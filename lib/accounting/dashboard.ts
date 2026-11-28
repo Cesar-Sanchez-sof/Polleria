@@ -499,26 +499,6 @@ export function computeKpiValues(
   from = "1900-01-01",
   to = "9999-12-31"
 ): KpiValues {
-  // Calculate income, expenses, profit directly from period P&L accounts
-  const income = sumByType(periodAccounts, ["Ingreso"]);
-  const expenses = sumByType(periodAccounts, ["Gasto", "Costo"]);
-  const profit = round2(income - expenses);
-  return {
-    income,
-    expenses,
-    profit,
-    caja_bancos: sumByPrefix(balanceAccounts, "10"),
-    por_cobrar: sumByPrefix(balanceAccounts, "12"),
-    por_pagar: sumByPrefix(balanceAccounts, "42"),
-    entries: entryCount,
-  };
-}
-  periodAccounts: AccountMovement[],
-  balanceAccounts: AccountMovement[],
-  entryCount: number,
-  from = "1900-01-01",
-  to = "9999-12-31"
-): KpiValues {
   const pnl = computeIncomeStatementKpis(periodAccounts, from, to);
   return {
     ...pnl,
@@ -528,6 +508,7 @@ export function computeKpiValues(
     entries: entryCount,
   };
 }
+
 
 /** Construye las 7 tarjetas KPI con su variación vs el período anterior. */
 export function buildDashboardKpis(input: DashboardInput): {

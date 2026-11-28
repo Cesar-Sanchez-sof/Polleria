@@ -142,6 +142,10 @@ export async function createPurchaseOrder(data: PurchaseOrderInput) {
 
 
   export async function registerUnifiedPurchase(data: UnifiedPurchaseInput) {
+  // Validate items presence
+  if (!data.items || data.items.length === 0) {
+    throw new Error("La orden debe tener al menos una línea de insumo");
+  }
   // Permission check for creating a purchase
   const session = await requirePermission('compras.crear');
   const actorEmployeeId = data.receivedById ?? (await sessionEmployeeId(session));
