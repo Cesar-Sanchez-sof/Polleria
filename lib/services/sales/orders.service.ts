@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import {
+  deductProductStock,
   deductOrderItemStock,
   restoreProductStock,
   totalsByProduct,
@@ -397,7 +398,7 @@ export async function createOrder(data: CreateOrderInput): Promise<{
         });
 
         // El stock baja con el pedido (incluyendo insumos de receta): si no alcanza, toda la transacción se revierte.
-        await deductOrderItemStock(
+        await deductProductStock(
           tx,
           { productId: product.id, quantity, orderItemId: createdItem.id },
           `Venta pedido ${code}`

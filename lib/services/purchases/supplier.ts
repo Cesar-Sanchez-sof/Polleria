@@ -66,13 +66,16 @@ export async function createSupplier(data: SupplierInput) {
 }
 
 export async function createSupplierAction(data: SupplierInput) {
+  // Ensure permission check is performed at the action level
+  const session = await requirePermission('proveedores.crear');
   try {
     const created = await createSupplier(data);
     return { success: true as const, data: created };
   } catch (err: any) {
-    return { success: false as const, error: err?.message || "Error al registrar proveedor" };
+    return { success: false as const, error: err?.message || 'Error al registrar proveedor' };
   }
 }
+
 
 export async function updateSupplier(id: number, data: SupplierInput) {
   const session = await requirePermission("proveedores.editar");
