@@ -55,7 +55,7 @@ const ENDPOINTS = [
   { name: 'usuarios',             url: '/api/users' },
 ];
 
-export default function () {
+export default function k6LoadTest () {
   // 1. LOGIN - k6 almacena Set-Cookie en el jar automaticamente
   const jar = http.cookieJar();
 
@@ -80,7 +80,7 @@ export default function () {
     const res = http.get(`${BASE_URL}${url}`, { jar });
     const ok = check(res, {
       [`${name} status 200`]: (r) => r.status === 200,
-      [`${name} json`]:       (r) => { try { JSON.parse(r.body); return true; } catch (_) { return false; } },
+      [`${name} json`]:       (r) => { try { JSON.parse(r.body); return true; } catch { return false; } },
     });
     errorRate.add(!ok);
   });

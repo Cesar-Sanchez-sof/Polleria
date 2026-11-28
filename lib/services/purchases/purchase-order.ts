@@ -28,6 +28,7 @@ export interface UnifiedPurchaseInput {
   series: string;
   number: number;
   issuedAt: Date | string;
+  dueDate?: Date | string | null;
   paymentCondition: "Contado" | "Credito";
   paymentTypeId?: number;
   items: Array<{
@@ -137,44 +138,25 @@ export async function createPurchaseOrder(data: PurchaseOrderInput) {
   return created;
 }
 
-export async function registerUnifiedPurchase(data: UnifiedPurchaseInput) {
-  const session = await requirePermission("compras.crear");
+
+
+
+  export async function registerUnifiedPurchase(data: UnifiedPurchaseInput) {
+  // Permission check for creating a purchase
+  const session = await requirePermission('compras.crear');
   const actorEmployeeId = data.receivedById ?? (await sessionEmployeeId(session));
-  if (!data.supplierId) {
-    throw new Error("Debe seleccionar un proveedor");
-  }
-  if (!data.items || data.items.length === 0) {
-    throw new Error("La orden debe tener al menos una línea de insumo");
-  }
-  if (!data.voucherType || !data.series || !data.number) {
-    throw new Error("Faltan datos del comprobante");
-  }
-  if (data.number <= 0 || data.number > 99999999) {
-    throw new Error("El número de comprobante debe ser un número válido entre 1 y 99999999 (máximo 8 dígitos)");
-  }
 
-  for (const item of data.items) {
-    if (item.quantity <= 0) {
-      throw new Error("La cantidad debe ser mayor a 0");
-    }
-    if (item.unitPrice < 0) {
-      throw new Error("El precio unitario no puede ser negativo");
-    }
-  }
-
-  // Validaciones y generación previa fuera de la transacción para no consumir el timeout
   const existingInvoice = await prisma.purchaseInvoice.findFirst({
     where: {
       supplierId: data.supplierId,
-      voucherType: data.voucherType,
       series: data.series,
       number: data.number,
     },
   });
-
   if (existingInvoice) {
     throw new Error("Ya existe un comprobante con ese número para este proveedor");
   }
+
 
   let orderNumber = await generateOrderNumber();
   const existingOrder = await prisma.purchaseOrder.findUnique({ where: { orderNumber } });
@@ -277,6 +259,10 @@ export async function registerUnifiedPurchase(data: UnifiedPurchaseInput) {
           series: data.series,
           number: data.number,
           issuedAt: issuedDate,
+          dueDate:
+            data.paymentCondition === "Credito" && data.dueDate
+              ? new Date(data.dueDate)
+              : null,
           subtotal: subtotalGeneral,
           igv: igvGeneral,
           totalAmount: totalGeneral,
@@ -399,6 +385,18 @@ export async function registerUnifiedPurchase(data: UnifiedPurchaseInput) {
   });
   return registered;
 }
+
+export async function registerUnifiedPurchaseAction(data: UnifiedPurchaseInput) {
+  // Ensure permission check is performed at the action level
+  const session = await requirePermission('compras.crear');
+  try {
+    const registered = await registerUnifiedPurchase(data);
+    return { success: true as const, data: registered };
+  } catch (err: any) {
+    return { success: false as const, error: err?.message || 'Error al registrar compra' };
+  }
+}
+
 
 export async function getPurchaseOrders() {
   await requirePermission("compras.ver");

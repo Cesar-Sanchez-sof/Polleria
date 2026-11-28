@@ -24,7 +24,6 @@ import {
 import {
   Utensils,
   Plus,
-  Edit,
   Eye,
   CheckCircle2,
   Camera,
@@ -42,7 +41,6 @@ import {
   PackageCheck,
   Flame,
   Check,
-  MessageSquare,
   Receipt,
   Banknote,
   QrCode,
@@ -54,23 +52,17 @@ import {
   LayoutGrid,
   Clock,
   CircleDollarSign,
-  Phone,
-  Calendar,
   AlertCircle,
   FileText,
   DollarSign,
   TrendingUp,
-  ArrowRight,
   Copy,
   XCircle,
   Lock,
   Unlock,
   Coins,
-  ShieldAlert,
   ArrowDownCircle,
-  Wallet,
   GlassWater,
-  Snowflake,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -104,7 +96,6 @@ import {
   canEditOrder,
 } from "@/lib/utils/sales-helpers";
 import { isBeverage } from "@/lib/utils/product-category";
-import { KitchenBoard } from "@/components/restaurant/KitchenBoard";
 import { DrinksDispatchBoard } from "@/components/restaurant/DrinksDispatchBoard";
 import {
   getCashSessionStatus,
@@ -114,10 +105,7 @@ import {
   type CashRegisterStatus,
   type CloseCashAudit,
   type CashDenominations,
-  type CashMovementItem,
   INITIAL_DENOMINATIONS,
-  calculateDenominationsTotal,
-  formatDenominationsSummary,
 } from "@/lib/services/sales/cash-register.service";
 import { DenominationsCounter } from "@/components/restaurant/DenominationsCounter";
 import { useRealtimeEvents } from "@/hooks/useRealtimeEvents";
@@ -200,6 +188,7 @@ function SalesManagementContent() {
   const [voucherTypeFilter, setVoucherTypeFilter] = useState<"todos" | "Boleta" | "Factura" | "Ticket">("todos");
   const [voucherPaymentFilter, setVoucherPaymentFilter] = useState("todos");
   const [voucherOriginFilter, setVoucherOriginFilter] = useState("todos");
+  const [voucherCustomerFilter, setVoucherCustomerFilter] = useState("todos");
 
   // Filtros de Ventanilla
   const [counterSearch, setCounterSearch] = useState("");
@@ -342,6 +331,8 @@ function SalesManagementContent() {
   // ESTADO CAJA Y COBRO EN VENTANILLA
   // ---------------------------------------------------------------------------
   const [orderToCharge, setOrderToCharge] = useState<OrderSummary | null>(null);
+  const [invoiceQuantities, setInvoiceQuantities] = useState<Record<number, number>>({});
+  const [counterReceiptNumber, setCounterReceiptNumber] = useState<1 | 2>(1);
   const [paymentSource, setPaymentSource] = useState<string>("");
   const [paymentMethod, setPaymentMethod] = useState<"efectivo" | "yape" | "pos" | "mixto">("efectivo");
   const [amountGiven, setAmountGiven] = useState<string>("");
@@ -504,12 +495,23 @@ function SalesManagementContent() {
   }, [orderItems]);
 
   // Cálculos para cobro en Ventanilla
-  const counterPaymentTotal = orderToCharge ? orderToCharge.total : 0;
+  const selectedCounterItems = useMemo(
+    () =>
+      (orderToCharge?.items ?? []).flatMap((item) => {
+        const quantity = item.id === undefined ? 0 : invoiceQuantities[item.id] ?? 0;
+        return quantity > 0 ? [{ ...item, quantity }] : [];
+      }),
+    [orderToCharge, invoiceQuantities],
+  );
+  const counterPaymentTotal = selectedCounterItems.reduce(
+    (total, item) => total + item.unitPrice * item.quantity,
+    0,
+  );
   const counterBreakdown = useMemo(() => {
     return calculateTotals(
-      orderToCharge ? orderToCharge.items.map((i) => ({ quantity: i.quantity, unitPrice: i.unitPrice })) : []
+      selectedCounterItems.map((item) => ({ quantity: item.quantity, unitPrice: item.unitPrice }))
     );
-  }, [orderToCharge]);
+  }, [selectedCounterItems]);
 
   const counterChangeDue = useMemo(() => {
     const given = Number(amountGiven);
@@ -581,7 +583,8 @@ function SalesManagementContent() {
           table: { id: m.id, number: m.number },
           notes: m.activeOrder.tableNotes,
           items: m.activeOrder.items,
-          total: m.activeOrder.total,
+          total: m.activeOrder.remainingTotal,
+          remainingTotal: m.activeOrder.remainingTotal,
           editable: m.activeOrder.editable,
         };
 
@@ -593,7 +596,7 @@ function SalesManagementContent() {
           orderedAt: m.activeOrder.orderedAt,
           kitchenStatus: m.activeOrder.status,
           items: m.activeOrder.items,
-          total: m.activeOrder.total,
+          total: m.activeOrder.remainingTotal,
           editable: m.activeOrder.editable,
           tableObj: m,
           orderObj: orderObj,
@@ -612,9 +615,9 @@ function SalesManagementContent() {
           orderedAt: p.orderedAt,
           kitchenStatus: p.status,
           items: p.items,
-          total: p.total,
+          total: p.remainingTotal ?? p.total,
           editable: p.editable,
-          orderObj: p,
+          orderObj: { ...p, total: p.remainingTotal ?? p.total },
         });
       }
     }
@@ -671,7 +674,8 @@ function SalesManagementContent() {
           table: { id: m.id, number: m.number },
           notes: m.activeOrder.tableNotes,
           items: m.activeOrder.items,
-          total: m.activeOrder.total,
+          total: m.activeOrder.remainingTotal,
+          remainingTotal: m.activeOrder.remainingTotal,
           editable: m.activeOrder.editable,
         };
 
@@ -691,7 +695,7 @@ function SalesManagementContent() {
           items: m.activeOrder.items,
           total: m.activeOrder.total,
           notes: m.activeOrder.tableNotes,
-          orderObj: orderObj,
+          orderObj: { ...orderObj, total: m.activeOrder.remainingTotal, remainingTotal: m.activeOrder.remainingTotal },
           isDelivered,
         });
       }
@@ -718,7 +722,7 @@ function SalesManagementContent() {
           items: p.items,
           total: p.total,
           notes: p.notes,
-          orderObj: p,
+          orderObj: { ...p, total: p.remainingTotal ?? p.total },
           isDelivered,
         });
       }
@@ -1175,10 +1179,24 @@ function SalesManagementContent() {
   // ---------------------------------------------------------------------------
   // ACCIONES COBRO EN VENTANILLA / CAJA
   // ---------------------------------------------------------------------------
-  const goToCounterPayment = (order: OrderSummary, origin: string) => {
+  const selectCounterOrder = (order: OrderSummary, origin: string) => {
     setOrderToCharge(order);
+    setInvoiceQuantities(
+      Object.fromEntries(
+        order.items.flatMap((item) => {
+          if (item.id === undefined) return [];
+          const remaining = item.remainingQuantity ?? item.quantity;
+          return remaining > 0 ? [[item.id, remaining]] : [];
+        }),
+      ),
+    );
+    setCounterReceiptNumber(1);
     setPaymentSource(origin);
     setAmountGiven("");
+  };
+
+  const goToCounterPayment = (order: OrderSummary, origin: string) => {
+    selectCounterOrder(order, origin);
     const idEf = paymentTypes.find((t) => t.name.toLowerCase().includes("efectivo"))?.id ?? 1;
     const idYap = paymentTypes.find((t) => t.name.toLowerCase().includes("yape"))?.id ?? 2;
     setPaymentParts([
@@ -1200,6 +1218,11 @@ function SalesManagementContent() {
       return;
     }
 
+    if (selectedCounterItems.length === 0) {
+      toast.error("Selecciona al menos una unidad para este comprobante.");
+      return;
+    }
+
     // Validar documento si se ingresó
     if (customerDoc.trim()) {
       const personType = voucherType === "Factura" ? "Legal" : "Natural";
@@ -1215,6 +1238,9 @@ function SalesManagementContent() {
 
     const salePayload: any = {
       orderId: orderToCharge.id,
+      orderItems: selectedCounterItems.flatMap((item) =>
+        item.id === undefined ? [] : [{ orderItemId: item.id, quantity: item.quantity }],
+      ),
       cashSessionId: cashSessionState.activeSession?.id,
       voucherType: voucherType,
       customer: {
@@ -1289,8 +1315,27 @@ function SalesManagementContent() {
       setIssuedVoucher(res.invoice);
       setTicketModalOpen(true);
 
-      setOrderToCharge(null);
-      setPaymentSource("");
+      if (res.remainingItems.length > 0) {
+        const remainingItems: OrderLineItem[] = res.remainingItems.map((item) => ({
+          ...item,
+          billedQuantity: 0,
+          remainingQuantity: item.quantity,
+        }));
+        const remainingTotal = remainingItems.reduce((sum, item) => sum + item.subtotal, 0);
+        setOrderToCharge((current) =>
+          current ? { ...current, items: remainingItems, total: remainingTotal } : current,
+        );
+        setInvoiceQuantities(Object.fromEntries(remainingItems.flatMap((item) =>
+          item.id === undefined ? [] : [[item.id, item.quantity]],
+        )));
+        setCounterReceiptNumber(2);
+        toast.info("El saldo quedó listo para emitir el segundo comprobante.");
+      } else {
+        setOrderToCharge(null);
+        setInvoiceQuantities({});
+        setCounterReceiptNumber(1);
+        setPaymentSource("");
+      }
       setAmountGiven("");
       setCounterYapeProofImage("");
       const idEf = paymentTypes.find((t) => t.name.toLowerCase().includes("efectivo"))?.id ?? 1;
@@ -1766,7 +1811,12 @@ function SalesManagementContent() {
         normalizeFilterText(voucher.origin).includes(
           normalizeFilterText(voucherOriginFilter)
         );
-      return matchesSearch && matchesType && matchesPayment && matchesOrigin;
+      const voucherCustomerKey = String(
+        voucher.customer.id ?? voucher.customer.documentNumber ?? voucher.customer.firstName
+      );
+      const matchesCustomer =
+        voucherCustomerFilter === "todos" || voucherCustomerKey === voucherCustomerFilter;
+      return matchesSearch && matchesType && matchesPayment && matchesOrigin && matchesCustomer;
     });
   }, [
     saleVouchers,
@@ -1774,7 +1824,24 @@ function SalesManagementContent() {
     voucherTypeFilter,
     voucherPaymentFilter,
     voucherOriginFilter,
+    voucherCustomerFilter,
   ]);
+
+  const voucherCustomerOptions = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const voucher of saleVouchers) {
+      const key = String(
+        voucher.customer.id ?? voucher.customer.documentNumber ?? voucher.customer.firstName
+      );
+      if (!map.has(key)) {
+        const doc = voucher.customer.documentNumber ? ` (${voucher.customer.documentNumber})` : "";
+        map.set(key, `${voucher.customer.firstName}${doc}`);
+      }
+    }
+    return Array.from(map.entries())
+      .map(([value, label]) => ({ value, label }))
+      .sort((a, b) => a.label.localeCompare(b.label, "es"));
+  }, [saleVouchers]);
 
   const voucherPaymentOptions = useMemo(
     () =>
@@ -3188,9 +3255,7 @@ function SalesManagementContent() {
                           key={c.orderId}
                           data-testid={`cuenta-pendiente-${c.identifier.toLowerCase().replace(/\s+/g, "-")}`}
                           onClick={() => {
-                            setOrderToCharge(c.orderObj);
-                            setPaymentSource(c.identifier);
-                            setAmountGiven("");
+                            selectCounterOrder(c.orderObj, c.identifier);
                           }}
                           className={`p-3 rounded-xl border text-xs cursor-pointer transition-all ${isSelected
                             ? "bg-red-50/80 border-red-500 ring-2 ring-red-500/20 shadow-xs"
@@ -3252,7 +3317,7 @@ function SalesManagementContent() {
                   </span>
                   {orderToCharge && (
                     <Badge className="bg-red-700 text-white font-bold text-xs">
-                      {paymentSource}
+                      {paymentSource} · comprobante {counterReceiptNumber}
                     </Badge>
                   )}
                 </h3>
@@ -3273,7 +3338,7 @@ function SalesManagementContent() {
                     <div className="bg-slate-50 rounded-xl p-3 border border-slate-200 text-xs">
                       <div className="flex items-center justify-between mb-2">
                         <span className="font-bold text-slate-800">
-                          Consumo de la Cuenta ({orderToCharge.items.length} productos):
+                          Productos disponibles ({orderToCharge.items.length}):
                         </span>
                         <div className="flex items-center gap-1.5">
                           <Button
@@ -3321,10 +3386,10 @@ function SalesManagementContent() {
                           >
                             <div className="flex flex-col min-w-0 pr-2">
                               <span className="font-medium">
-                                <strong className="text-red-700 font-mono mr-1.5">
-                                  {it.quantity}x
-                                </strong>
                                 {it.name || (it as any).productName}
+                              </span>
+                              <span className="text-[10px] text-muted-foreground">
+                                Pendiente: {it.remainingQuantity ?? it.quantity} · Para este comprobante:
                               </span>
                               {it.notes && (
                                 <span className="text-[10px] text-amber-700 italic">
@@ -3332,12 +3397,37 @@ function SalesManagementContent() {
                                 </span>
                               )}
                             </div>
-                            <span className="font-bold shrink-0 text-slate-900">
-                              S/ {it.subtotal.toFixed(2)}
-                            </span>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <Input
+                                aria-label={`Cantidad de ${it.name} para este comprobante`}
+                                type="number"
+                                min={0}
+                                max={it.remainingQuantity ?? it.quantity}
+                                step={1}
+                                disabled={processingSale || counterReceiptNumber === 2 || it.id === undefined}
+                                value={it.id === undefined ? 0 : invoiceQuantities[it.id] ?? 0}
+                                onChange={(event) => {
+                                  const value = Number(event.target.value);
+                                  const maximum = it.remainingQuantity ?? it.quantity;
+                                  const itemId = it.id;
+                                  if (Number.isInteger(value) && value >= 0 && value <= maximum && itemId !== undefined) {
+                                    setInvoiceQuantities((current) => ({ ...current, [itemId]: value }));
+                                  }
+                                }}
+                                className="h-8 w-16 bg-white text-center"
+                              />
+                              <span className="font-bold text-slate-900">
+                                S/ {((it.id === undefined ? 0 : invoiceQuantities[it.id] ?? 0) * it.unitPrice).toFixed(2)}
+                              </span>
+                            </div>
                           </div>
                         ))}
                       </div>
+                      {counterPaymentTotal < orderToCharge.total && counterReceiptNumber === 1 && (
+                        <p className="mt-2 text-[11px] text-amber-800">
+                          Las unidades restantes se cobrarán en el segundo comprobante.
+                        </p>
+                      )}
                     </div>
 
                     {/* Tipo de Comprobante Fiscal */}
@@ -4256,14 +4346,16 @@ function SalesManagementContent() {
               Number(salesDateFilter !== "hoy") +
               Number(voucherTypeFilter !== "todos") +
               Number(voucherPaymentFilter !== "todos") +
-              Number(voucherOriginFilter !== "todos")
+              Number(voucherOriginFilter !== "todos") +
+              Number(voucherCustomerFilter !== "todos")
             }
             hasActiveFilters={
               Boolean(voucherSearch.trim()) ||
               salesDateFilter !== "hoy" ||
               voucherTypeFilter !== "todos" ||
               voucherPaymentFilter !== "todos" ||
-              voucherOriginFilter !== "todos"
+              voucherOriginFilter !== "todos" ||
+              voucherCustomerFilter !== "todos"
             }
             onClear={() => {
               setVoucherSearch("");
@@ -4271,6 +4363,7 @@ function SalesManagementContent() {
               setVoucherTypeFilter("todos");
               setVoucherPaymentFilter("todos");
               setVoucherOriginFilter("todos");
+              setVoucherCustomerFilter("todos");
             }}
             resultCount={filteredSaleVouchers.length}
             itemLabel={`de ${saleVouchers.length} comprobantes`}
@@ -4325,6 +4418,19 @@ function SalesManagementContent() {
                 ))}
               </NativeSelect>
             </label>
+            <label className="flex min-w-[170px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              Cliente
+              <NativeSelect
+                value={voucherCustomerFilter}
+                onChange={(e) => setVoucherCustomerFilter(e.target.value)}
+                className="h-9 rounded-lg text-xs"
+              >
+                <NativeSelectOption value="todos">Todos los clientes</NativeSelectOption>
+                {voucherCustomerOptions.map((c) => (
+                  <NativeSelectOption key={c.value} value={c.value}>{c.label}</NativeSelectOption>
+                ))}
+              </NativeSelect>
+            </label>
           </AdvancedFilterBar>}
 
           {/* Tabla de Facturas y Boletas */}
@@ -4333,7 +4439,7 @@ function SalesManagementContent() {
             rows={filteredSaleVouchers}
             rowKey={(comp) => comp.id}
             defaultSort={{ key: "issuedAt", direction: "desc" }}
-            pageResetKey={`${salesDateFilter}|${voucherSearch}|${voucherTypeFilter}|${voucherPaymentFilter}|${voucherOriginFilter}`}
+            pageResetKey={`${salesDateFilter}|${voucherSearch}|${voucherTypeFilter}|${voucherPaymentFilter}|${voucherOriginFilter}|${voucherCustomerFilter}`}
             pagination={{ defaultPageSize: 15, itemLabel: "comprobantes" }}
             emptyState={{
               icon: <Receipt className="h-7 w-7" />,

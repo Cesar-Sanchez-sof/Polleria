@@ -29,9 +29,16 @@ export const dynamic = "force-dynamic";
 export const GET = createApiHandler<unknown, { id: string }>({
   permission: ["pedidos.ver", "cocina.ver", "ventas.ver"],
   handler: async ({ params }) => {
-    const id = Number(params?.id);
-    const order = await getOrderById(id);
-    return NextResponse.json(order);
+    // Resolve params which may be a Promise (as in tests)
+    const resolvedParams = await (params instanceof Promise ? params : Promise.resolve(params));
+    const id = Number(resolvedParams?.id);
+    try {
+      const order = await getOrderById(id);
+      return NextResponse.json(order);
+    } catch (err: any) {
+      const status = err.name === "NotFoundError" ? 404 : 400;
+      return NextResponse.json({ error: err.message }, { status });
+    }
   },
 });
 
