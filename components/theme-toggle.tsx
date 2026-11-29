@@ -24,14 +24,13 @@ export function ThemeToggle({ className }: Readonly<{ className?: string }>) {
   const active = mounted ? (theme ?? "system") : "system";
 
   return (
-    <div
+    <fieldset
       className={cn(
         "flex items-center justify-center bg-surface-container-low rounded-full p-1 gap-1 mx-space-sm",
         className,
       )}
-      role="group"
-      aria-label="Selector de tema"
     >
+      <legend className="sr-only">Selector de tema</legend>
       {OPTIONS.map(({ value, label, icon: Icon }) => {
         const isActive = active === value;
         return (
@@ -53,6 +52,6 @@ export function ThemeToggle({ className }: Readonly<{ className?: string }>) {
           </button>
         );
       })}
-    </div>
+    </fieldset>
   );
 }
