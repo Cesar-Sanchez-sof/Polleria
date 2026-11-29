@@ -17,13 +17,17 @@ import { formatDateToIso } from "@/lib/dates";
 function todayIso(): string {
   const now = new Date();
   return formatDateToIso(
-    new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
+    new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+    ),
   );
 }
 
 function firstDayOfMonthIso(): string {
   const now = new Date();
-  return formatDateToIso(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)));
+  return formatDateToIso(
+    new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)),
+  );
 }
 
 /**
@@ -38,7 +42,7 @@ function firstDayOfMonthIso(): string {
 export default function IncomeStatementPage() {
   const defaults = useMemo(
     () => ({ from: firstDayOfMonthIso(), to: todayIso() }),
-    []
+    [],
   );
 
   const [from, setFrom] = useState<string>(defaults.from);
@@ -65,7 +69,9 @@ export default function IncomeStatementPage() {
       if (request !== requestRef.current) return;
       setResult(null);
       setError(
-        e instanceof Error ? e.message : "No se pudo generar el Estado de Resultados."
+        e instanceof Error
+          ? e.message
+          : "No se pudo generar el Estado de Resultados.",
       );
     } finally {
       if (request === requestRef.current) setLoading(false);
@@ -94,7 +100,9 @@ export default function IncomeStatementPage() {
     : error;
   const isLoading = loading && !invalidRange;
   const periodLabel =
-    !invalidRange && from && to ? formatPeriodLabel(from, to) : "Periodo inválido";
+    !invalidRange && from && to
+      ? formatPeriodLabel(from, to)
+      : "Periodo inválido";
 
   return (
     <>
@@ -103,8 +111,8 @@ export default function IncomeStatementPage() {
         subtitle="Ingresos, costos, gastos y utilidad del periodo según el PCGE 2019."
         icon={TrendingUp}
         iconClassName="bg-emerald-100 text-emerald-800"
-      >
-        <div className="flex items-center gap-2">
+
+        primaryButton={
           <ReportInterpreterButton
             reportType="income-statement"
             reportTitle="Estado de Resultados"
@@ -112,11 +120,12 @@ export default function IncomeStatementPage() {
             getData={() => result}
             disabled={isLoading || !result}
           />
-          <span className="bg-slate-100 px-2.5 py-1.5 rounded-lg text-xs text-slate-500">
-            Periodo:{" "}
-            <span className="font-semibold text-slate-900">{periodLabel}</span>
-          </span>
-        </div>
+        }
+      >
+        <span className="bg-slate-100 px-2.5 py-1.5 rounded-lg text-xs text-slate-500">
+          Periodo:{" "}
+          <span className="font-semibold text-slate-900">{periodLabel}</span>
+        </span>
       </ModuleHeader>
 
       <main className="relative flex-1 w-full min-w-0 p-3 sm:p-4 md:p-6">

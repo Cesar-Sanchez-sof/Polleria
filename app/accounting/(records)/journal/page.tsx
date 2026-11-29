@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { BookOpen } from "lucide-react";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
-import { AdvancedFilterToggle } from "@/components/shared/AdvancedFilterToggle";
 
 import { JournalEntryDetail } from "../entries/components/JournalEntryDetail";
 import { JournalEntryPagination } from "../entries/components/JournalEntryPagination";
@@ -222,19 +221,10 @@ export default function DailyBookPage() {
         subtitle="Asientos ordenados cronológicamente, del más reciente al más antiguo."
         icon={BookOpen}
         iconClassName="bg-red-100 text-red-700"
-      >
-        <AdvancedFilterToggle
-          open={filtersOpen}
-          onToggle={() => setFiltersOpen((open) => !open)}
-        />
-        <span className="bg-slate-100 px-2.5 py-1.5 rounded-lg text-xs text-slate-500">
-          <span className="tabular-nums font-semibold text-slate-900">
-            {displayedTotal}
-          </span>{" "}
-          asiento{displayedTotal === 1 ? "" : "s"}
-          {hasFilters && !invalidRange ? " con los filtros aplicados" : ""}
-        </span>
-      </ModuleHeader>
+        enableFilter
+        filterOpen={filtersOpen}
+        onFilterToggle={() => setFiltersOpen((open) => !open)}
+      />
       {/* Main Content */}
       <main className="relative flex-1 w-full min-w-0 p-3 sm:p-4 md:p-6">
         <div className="flex flex-col w-full gap-5">

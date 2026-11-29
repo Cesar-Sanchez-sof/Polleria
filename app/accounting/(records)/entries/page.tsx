@@ -296,9 +296,14 @@ function EntriesPageContent() {
         subtitle="Registro y consulta de asientos del periodo"
         icon={Calculator}
         iconClassName="bg-red-100 text-red-700"
+        enableFilter
+        filterOpen={filtersOpen}
+        onFilterToggle={() => setFiltersOpen((open) => !open)}
+        enableAddNew
+        addNewLabel="Nuevo asiento"
+        onAddNew={() => setNewOpen(true)}
       >
         <JournalEntryToolbar
-          onNew={() => setNewOpen(true)}
           onExport={handleExport}
           exporting={exporting}
           fromShown={fromShown}
@@ -308,8 +313,6 @@ function EntriesPageContent() {
           page={page}
           totalPages={totalPages}
           onPage={changePage}
-          filtersOpen={filtersOpen}
-          onToggleFilters={() => setFiltersOpen((open) => !open)}
         />
       </ModuleHeader>
       {/* Main Content */}

@@ -277,7 +277,7 @@ export default function PleBooksPage() {
                             Es 100 % local: no se comunica con SUNAT, no usa credenciales ni guarda nada, y no descarga
                             ningún archivo.
                           </li>
-                          <li>Requiere el RUC de 11 dígitos configurado en los datos del restaurante.</li>
+                          <li>Requiere el RUC de 11 dígitos configurado en los datos de la empresa.</li>
                         </ul>
                       </TooltipContent>
                     </Tooltip>

@@ -8,11 +8,10 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
-import { AdvancedFilterToggle } from "@/components/shared/AdvancedFilterToggle";
 import { DataTable, type DataTableColumn } from "@/components/shared/DataTable";
 import { RowActions } from "@/components/shared/RowActions";
 import { StatusBadge } from "@/components/shared/StatusBadge";
-import { BookOpen, CalendarDays, Plus } from "lucide-react";
+import { BookOpen, CalendarDays } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -157,19 +156,13 @@ export default function AccountingPeriodsPage() {
         subtitle="Períodos mensuales agrupados por año fiscal (enero – diciembre)"
         icon={BookOpen}
         iconClassName="bg-red-100 text-red-700"
+        enableFilter
+        filterOpen={filtersOpen}
+        onFilterToggle={() => setFiltersOpen((open) => !open)}
+        enableAddNew
+        addNewLabel="Nuevo periodo"
+        onAddNew={() => setNewOpen(true)}
       >
-        <AdvancedFilterToggle
-          open={filtersOpen}
-          onToggle={() => setFiltersOpen((open) => !open)}
-        />
-        <Button
-          className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white shadow-xs transition-all hover:bg-red-800"
-          type="button"
-          onClick={() => setNewOpen(true)}
-        >
-          <Plus className="h-4 w-4" />
-          <span>Nuevo periodo</span>
-        </Button>
       </ModuleHeader>
 
       <main className="relative w-full min-w-0 flex-1 p-3 sm:p-4 md:p-6">

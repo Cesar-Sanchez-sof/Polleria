@@ -76,10 +76,11 @@ export default function PayablesPage() {
         subtitle="Cartera de acreedores comerciales (Cta. 42), amortizaciones y pagos."
         icon={HandCoins}
         iconClassName="bg-amber-100 text-amber-700"
+        enableFilter
+        filterOpen={filtersOpen}
+        onFilterToggle={() => setFiltersOpen((open) => !open)}
       >
         <PayablesToolbar
-          filtersOpen={filtersOpen}
-          onToggleFilters={() => setFiltersOpen((open) => !open)}
           sortOrder={filters.sortOrder}
           onToggleSort={() => setFilters((f) => ({ ...f, sortOrder: f.sortOrder === "desc" ? "asc" : "desc" }))}
           onExport={() => exportPayablesCsv(filterPayables(invoices, filters))}
