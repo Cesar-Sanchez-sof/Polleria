@@ -70,13 +70,18 @@ async function absencesIn(employeeId: number, from: string, to: string, today: s
   const end = to < today ? to : today;
   if (end < from) return 0;
   // employeeAttendance rechaza rangos de más de 62 días y un semestre dura ~180: se consulta por tramos.
-  let faltas = 0;
+  const ranges: Array<[string, string]> = [];
   for (let chunkFrom = from; chunkFrom <= end; chunkFrom = addDaysIso(chunkFrom, ABSENCE_CHUNK_DAYS)) {
     const last = addDaysIso(chunkFrom, ABSENCE_CHUNK_DAYS - 1);
-    const attendance = await employeeAttendance(employeeId, chunkFrom, last < end ? last : end);
-    faltas += attendance.days.filter((d) => d.status === "Falta").length;
+    ranges.push([chunkFrom, last < end ? last : end]);
   }
-  return faltas;
+  const attendanceChunks = await Promise.all(
+    ranges.map(([chunkFrom, chunkTo]) => employeeAttendance(employeeId, chunkFrom, chunkTo))
+  );
+  return attendanceChunks.reduce(
+    (total, attendance) => total + attendance.days.filter((day) => day.status === "Falta").length,
+    0
+  );
 }
 
 async function usedVacationDays(employeeId: number): Promise<number> {
@@ -110,41 +115,47 @@ export async function listSocialBenefits(kindRaw: unknown, yearRaw: unknown, hal
   const byEmployee = new Map<number, typeof contracts>();
   for (const c of contracts) byEmployee.set(c.employeeId, [...(byEmployee.get(c.employeeId) ?? []), c]);
 
+  const employeeEntries = [...byEmployee.entries()];
   const lines: BenefitLineDto[] = [];
-  for (const [employeeId, list] of byEmployee) {
-    const c = list[0];
-    const base = n(c.baseSalary);
-    if (base <= 0) continue;
-    const start = formatDateToIso(list[list.length - 1].startDate);
-    const endDate = c.terminationDate ?? c.endDate;
-    const end = endDate ? formatDateToIso(endDate) : null;
-    const familyAllowance = c.familyAllowance ? familyAllowanceAmount() : 0;
-    const absenceDays = await absencesIn(employeeId, period.from > start ? period.from : start, period.to, today);
-    const type = c.contractType as ContractTypeCode;
+  // Limita a cinco trabajadores a la vez; cada uno puede requerir varios tramos de asistencia.
+  for (let offset = 0; offset < employeeEntries.length; offset += 5) {
+    const batch = employeeEntries.slice(offset, offset + 5);
+    const batchLines: Array<BenefitLineDto | null> = await Promise.all(batch.map(async ([employeeId, list]): Promise<BenefitLineDto | null> => {
+      const c = list[0];
+      const base = n(c.baseSalary);
+      if (base <= 0) return null;
+      const start = formatDateToIso(list[list.length - 1].startDate);
+      const endDate = c.terminationDate ?? c.endDate;
+      const end = endDate ? formatDateToIso(endDate) : null;
+      const familyAllowance = c.familyAllowance ? familyAllowanceAmount() : 0;
+      const absenceDays = await absencesIn(employeeId, period.from > start ? period.from : start, period.to, today);
+      const type = c.contractType as ContractTypeCode;
 
-    let line: Omit<BenefitLineDto, "employee_id" | "employee_name" | "employee_dni" | "contract_id" | "regime" | "contract_type" | "base_salary" | "absence_days">;
-    if (kind === "gratificacion") {
-      const computable = computableRemuneration({ baseSalary: base, familyAllowance });
-      const g = calculateGratification({ regime: c.laborRegime, type, computable, serviceStart: start, serviceEnd: end, period, absenceDays });
-      line = { computable, months: g.months, days: 0, amount: g.amount, bonus: g.bonus, total: g.total, notes: g.notes };
-    } else {
-      const lastGratification = computableRemuneration({ baseSalary: base, familyAllowance }) * gratificationFactor(c.laborRegime, type);
-      const computable = computableRemuneration({ baseSalary: base, familyAllowance, lastGratification });
-      const t = calculateCts({ regime: c.laborRegime, type, computable, serviceStart: start, serviceEnd: end, period, absenceDays });
-      line = { computable, months: t.months, days: t.days, amount: t.amount, bonus: 0, total: t.amount, notes: t.notes };
-    }
-    if (!line.total && line.notes.length === 0) continue;
-    lines.push({
-      employee_id: employeeId,
-      employee_name: fullName(c.employee),
-      employee_dni: c.employee.dni,
-      contract_id: c.id,
-      regime: c.laborRegime,
-      contract_type: c.contractType,
-      base_salary: base,
-      absence_days: absenceDays,
-      ...line,
-    });
+      let line: Omit<BenefitLineDto, "employee_id" | "employee_name" | "employee_dni" | "contract_id" | "regime" | "contract_type" | "base_salary" | "absence_days">;
+      if (kind === "gratificacion") {
+        const computable = computableRemuneration({ baseSalary: base, familyAllowance });
+        const g = calculateGratification({ regime: c.laborRegime, type, computable, serviceStart: start, serviceEnd: end, period, absenceDays });
+        line = { computable, months: g.months, days: 0, amount: g.amount, bonus: g.bonus, total: g.total, notes: g.notes };
+      } else {
+        const lastGratification = computableRemuneration({ baseSalary: base, familyAllowance }) * gratificationFactor(c.laborRegime, type);
+        const computable = computableRemuneration({ baseSalary: base, familyAllowance, lastGratification });
+        const t = calculateCts({ regime: c.laborRegime, type, computable, serviceStart: start, serviceEnd: end, period, absenceDays });
+        line = { computable, months: t.months, days: t.days, amount: t.amount, bonus: 0, total: t.amount, notes: t.notes };
+      }
+      if (!line.total && line.notes.length === 0) return null;
+      return {
+        employee_id: employeeId,
+        employee_name: fullName(c.employee),
+        employee_dni: c.employee.dni,
+        contract_id: c.id,
+        regime: c.laborRegime,
+        contract_type: c.contractType,
+        base_salary: base,
+        absence_days: absenceDays,
+        ...line,
+      } satisfies BenefitLineDto;
+    }));
+    lines.push(...batchLines.filter((line): line is BenefitLineDto => line !== null));
   }
   lines.sort((a, b) => a.employee_name.localeCompare(b.employee_name, "es"));
   const totalAmount = r2(lines.reduce((s, l) => s + l.amount, 0));
