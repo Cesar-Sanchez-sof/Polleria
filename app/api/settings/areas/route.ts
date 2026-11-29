@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import {
   listEnrichedDiningAreas,
   saveDiningArea,
+  updateDiningAreaTableNumbers,
   deleteDiningArea,
   type DiningArea,
 } from "@/lib/services/settings/restaurant-config.service";
@@ -64,14 +65,49 @@ export const POST = createApiHandler<Partial<DiningArea>>({
   },
 });
 
-export const PUT = createApiHandler<DiningArea>({
+export const PUT = createApiHandler<Partial<DiningArea>>({
   permission: "configuracion.editar",
   handler: async ({ body }) => {
     if (!body || !body.id) {
       throw new ValidationError("ID del salón a actualizar es requerido.");
     }
 
-    const updatedList = await saveDiningArea(body);
+    if (body.tableNumbers !== undefined && body.name === undefined) {
+      if (
+        !Array.isArray(body.tableNumbers) ||
+        body.tableNumbers.some(
+          (tableNumber) =>
+            typeof tableNumber !== "number" ||
+            !Number.isSafeInteger(tableNumber) ||
+            tableNumber < 1,
+        )
+      ) {
+        throw new ValidationError("La distribución contiene números de mesa inválidos.");
+      }
+
+      const data = await updateDiningAreaTableNumbers(
+        body.id,
+        body.tableNumbers,
+      );
+      return NextResponse.json({
+        message: "Distribución de mesas actualizada con éxito.",
+        data,
+      });
+    }
+
+    if (typeof body.name !== "string" || !body.name.trim()) {
+      throw new ValidationError("El nombre del área o salón es requerido.");
+    }
+
+    const updatedList = await saveDiningArea({
+      id: body.id,
+      name: body.name.trim(),
+      level: body.level?.trim() || "Piso 1",
+      description: body.description?.trim() || "",
+      tableNumbers: body.tableNumbers ?? [],
+      active: body.active ?? true,
+      color: body.color,
+    });
     return NextResponse.json({
       message: "Salón / Área actualizado con éxito.",
       data: updatedList,

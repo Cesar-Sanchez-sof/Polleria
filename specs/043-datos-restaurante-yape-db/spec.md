@@ -1,4 +1,4 @@
-# Feature Specification: Datos del Restaurante y Yape Persistentes en PostgreSQL y S3
+# Feature Specification: Datos de la empresa y Yape Persistentes en PostgreSQL y S3
 
 **Feature Branch**: `feature/datos-restaurante-yape-db`  
 **Created**: 2026-10-27  

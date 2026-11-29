@@ -69,7 +69,7 @@ export const PUT = createApiHandler<Partial<RestaurantInfo>>({
     const updated = await updateRestaurantInfo(body, { actor, ipAddress: ip });
 
     return NextResponse.json({
-      message: "Datos del restaurante actualizados correctamente.",
+      message: "Datos de la empresa actualizados correctamente.",
       data: updated,
     });
   },

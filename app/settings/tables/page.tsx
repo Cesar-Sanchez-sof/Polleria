@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Armchair,
-  Plus,
   RefreshCw,
   CheckCircle2,
   Users,
@@ -14,7 +13,6 @@ import {
 import { toast } from "sonner";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
-import { AdvancedFilterToggle } from "@/components/shared/AdvancedFilterToggle";
 import { StatCard } from "@/components/shared/StatCard";
 import { SegmentedTabs } from "@/components/shared/SegmentedTabs";
 import { Card } from "@/components/ui/card";
@@ -252,28 +250,16 @@ export default function TablesManagementPage() {
         subtitle="Registro de mesas, capacidades de comensales y control de disponibilidad física"
         icon={Armchair}
         iconClassName="bg-emerald-100 text-emerald-800"
-      >
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void loadTables()}
-            className="text-xs h-9 font-semibold gap-1.5 rounded-xl border-border hover:bg-muted cursor-pointer"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
-            <span>Refrescar</span>
-          </Button>
-          <AdvancedFilterToggle open={filtersOpen} onToggle={() => setFiltersOpen((open) => !open)} />
-          <Button
-            size="sm"
-            onClick={handleOpenCreateModal}
-            className="text-xs h-9 font-bold gap-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white shadow-xs cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Nueva Mesa</span>
-          </Button>
-        </div>
-      </ModuleHeader>
+        enableFilter
+        filterOpen={filtersOpen}
+        onFilterToggle={() => setFiltersOpen((open) => !open)}
+        enableRefresh
+        refreshing={loading}
+        onRefresh={() => loadTables()}
+        enableAddNew
+        addNewLabel="Nueva Mesa"
+        onAddNew={handleOpenCreateModal}
+      />
 
       <main className="flex-1 p-4 sm:p-6 flex flex-col gap-5 max-w-7xl mx-auto w-full">
         {/* KPI Cards */}

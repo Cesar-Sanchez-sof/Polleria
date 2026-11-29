@@ -3,8 +3,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Layers,
-  Plus,
-  RefreshCw,
   Users,
   Edit2,
   Trash2,
@@ -15,7 +13,6 @@ import {
 import { toast } from "sonner";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { AdvancedFilterBar, normalizeFilterText } from "@/components/shared/AdvancedFilterBar";
-import { AdvancedFilterToggle } from "@/components/shared/AdvancedFilterToggle";
 import { StatCard } from "@/components/shared/StatCard";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -190,7 +187,12 @@ export default function RestaurantAreasPage() {
         }),
       });
 
-      if (!res.ok) throw new Error("No se pudo actualizar la distribución de mesas.");
+      if (!res.ok) {
+        const error = await res.json().catch(() => ({}));
+        throw new Error(
+          error.error || "No se pudo actualizar la distribución de mesas.",
+        );
+      }
       toast.success(`Mesas actualizadas para ${areaToAssign.name}.`);
       setAssignModalOpen(false);
       await loadAreas();
@@ -224,29 +226,16 @@ export default function RestaurantAreasPage() {
         subtitle="Estructuración física, niveles de salón y distribución de mesas para el equipo de atención"
         icon={Layers}
         iconClassName="bg-emerald-100 text-emerald-800"
-      >
-        <div className="flex items-center gap-2">
-          <AdvancedFilterToggle open={filtersOpen} onToggle={() => setFiltersOpen((open) => !open)} />
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={loadAreas}
-            disabled={loading}
-            className="h-9 px-3 rounded-xl border-border hover:bg-muted text-xs font-semibold cursor-pointer"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${loading ? "animate-spin" : ""}`} />
-            <span>Actualizar</span>
-          </Button>
-          <Button
-            size="sm"
-            onClick={handleOpenCreateModal}
-            className="h-9 px-3.5 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold text-xs shadow-xs cursor-pointer"
-          >
-            <Plus className="w-4 h-4 mr-1.5" />
-            <span>Nuevo Salón</span>
-          </Button>
-        </div>
-      </ModuleHeader>
+        enableFilter
+        filterOpen={filtersOpen}
+        onFilterToggle={() => setFiltersOpen((open) => !open)}
+        enableRefresh
+        refreshing={loading}
+        onRefresh={loadAreas}
+        enableAddNew
+        addNewLabel="Nuevo salón"
+        onAddNew={handleOpenCreateModal}
+      />
 
       <main className="flex-1 p-4 sm:p-6 flex flex-col gap-5 max-w-7xl mx-auto w-full">
         {/* Tarjetas de Resumen de Aforo */}
