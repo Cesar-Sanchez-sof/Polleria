@@ -24,7 +24,6 @@ import {
   TrendingDown,
   TrendingUp,
   CircleDollarSign,
-  Layers,
   CheckCircle2,
 } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
@@ -37,6 +36,14 @@ interface TransformationFormProps {
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
+
+function StepNumber({ number }: Readonly<{ number: number }>) {
+  return (
+    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-primary bg-background text-sm font-bold text-primary" aria-label={`Paso ${number}`}>
+      {number}
+    </span>
+  );
+}
 
 export function TransformationForm({
   recipes,
@@ -147,31 +154,27 @@ export function TransformationForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      {/* ── Panel de Configuración de Lote ── */}
-      <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-card p-5 sm:p-6 shadow-xs space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0 border border-amber-200/80 dark:border-amber-900/60 shadow-2xs">
-              <Repeat className="h-5 w-5" />
+    <form onSubmit={handleSubmit} className="w-full min-w-0">
+      <div className="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-3 lg:items-start">
+        <section className="min-w-0 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-card p-4 sm:p-6 shadow-xs">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-4">
+            <div className="flex items-center gap-2.5">
+              <StepNumber number={1} />
+              <div>
+              <h2 className="text-sm font-bold text-foreground">Define el lote</h2>
+              <p className="text-xs text-muted-foreground">Elige qué producto producir y en qué cantidad.</p>
+              </div>
             </div>
-            <div>
-              <h2 className="text-base font-bold text-foreground">Estación de Transformación</h2>
-              <p className="text-xs text-muted-foreground">
-                Selecciona la receta y cuántas unidades producir para calcular el impacto en inventario.
-              </p>
-            </div>
-          </div>
           <span className="text-xs font-medium text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-900/60 px-3 py-1 rounded-full self-start sm:self-auto font-mono">
             {activeRecipes.length} receta{activeRecipes.length > 1 ? "s" : ""} activa{activeRecipes.length > 1 ? "s" : ""}
           </span>
-        </div>
+          </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid min-w-0 grid-cols-1 gap-4">
           {/* Selector de Receta */}
-          <div className="space-y-2 md:col-span-2">
+          <div className="min-w-0 space-y-2">
             <Label htmlFor="recipeSelect" className="text-xs font-semibold">
-              Producto a producir <span className="text-red-500">*</span>
+              Producto terminado <span className="text-red-500">*</span>
             </Label>
             <Select
               value={selectedProductId ? selectedProductId.toString() : ""}
@@ -190,12 +193,17 @@ export function TransformationForm({
                 ))}
               </SelectContent>
             </Select>
+            {selectedRecipe && (
+              <p className="text-[11px] text-muted-foreground">
+                La receta descuenta {selectedRecipe.ingredients.length} insumo{selectedRecipe.ingredients.length === 1 ? "" : "s"} del inventario.
+              </p>
+            )}
           </div>
 
           {/* Cantidad a producir */}
-          <div className="space-y-2">
+          <div className="min-w-0 space-y-2">
             <Label htmlFor="quantity" className="text-xs font-semibold">
-              ¿Cuántas unidades producir? <span className="text-red-500">*</span>
+              Cantidad a producir <span className="text-red-500">*</span>
             </Label>
             <div className="relative">
               <Input
@@ -214,17 +222,18 @@ export function TransformationForm({
             </div>
           </div>
         </div>
-      </div>
+        </section>
 
       {/* ── Previsualización Gráfica del Flujo de Transformación (Ingredientes → Producto) ── */}
       {selectedRecipe && (
-        <div className="rounded-2xl border border-amber-200/60 dark:border-amber-900/40 bg-gradient-to-br from-card via-card to-amber-50/20 dark:to-amber-950/10 p-5 sm:p-6 shadow-xs space-y-4">
+        <section aria-labelledby="transformation-flow-title" className="min-w-0 rounded-2xl border border-amber-200/60 dark:border-amber-900/40 bg-gradient-to-br from-card via-card to-amber-50/20 dark:to-amber-950/10 p-4 sm:p-6 shadow-xs space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
             <div className="flex items-center gap-2">
-              <Layers className="h-4 w-4 text-amber-600 dark:text-amber-400" />
-              <span className="text-xs font-bold text-foreground uppercase tracking-wide">
-                Flujo del Lote Programado (× {runQuantity})
-              </span>
+              <StepNumber number={2} />
+              <div>
+                <span id="transformation-flow-title" className="text-sm font-bold text-foreground">Revisa el impacto en inventario</span>
+                <p className="text-xs text-muted-foreground">Se descontarán estos insumos y se ingresará el producto terminado.</p>
+              </div>
             </div>
             {totalConsumedCost > 0 && (
               <span className="text-xs font-mono font-bold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-full flex items-center gap-1.5">
@@ -234,9 +243,9 @@ export function TransformationForm({
             )}
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-11 gap-4 items-stretch">
+          <div className="grid min-w-0 grid-cols-1 items-stretch gap-3">
             {/* INGREDIENTES (CONSUMO / SALIDA) */}
-            <div className="lg:col-span-5 rounded-xl border border-rose-200/80 dark:border-rose-900/60 bg-rose-50/40 dark:bg-rose-950/20 p-4 space-y-3">
+            <div className="min-w-0 rounded-xl border border-rose-200/80 dark:border-rose-900/60 bg-rose-50/40 dark:bg-rose-950/20 p-3 sm:p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <div className="h-8 w-8 rounded-lg bg-rose-100 text-rose-700 dark:bg-rose-900/60 dark:text-rose-300 flex items-center justify-center">
@@ -273,14 +282,14 @@ export function TransformationForm({
             </div>
 
             {/* CONECTOR FLECHA */}
-            <div className="lg:col-span-1 flex items-center justify-center py-2 lg:py-0">
-              <div className="h-10 w-10 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 flex items-center justify-center border border-amber-300 dark:border-amber-800 shadow-2xs rotate-90 lg:rotate-0">
+            <div className="flex items-center justify-center py-0.5">
+              <div className="h-9 w-9 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 flex items-center justify-center border border-amber-300 dark:border-amber-800 shadow-2xs rotate-90">
                 <ArrowRight className="h-5 w-5" />
               </div>
             </div>
 
             {/* PRODUCTO TERMINADO (PRODUCCIÓN / ENTRADA) */}
-            <div className="lg:col-span-5 rounded-xl border border-emerald-200/80 dark:border-emerald-900/60 bg-emerald-50/40 dark:bg-emerald-950/20 p-4 flex flex-col justify-between space-y-3">
+            <div className="min-w-0 rounded-xl border border-emerald-200/80 dark:border-emerald-900/60 bg-emerald-50/40 dark:bg-emerald-950/20 p-3 sm:p-4 flex flex-col justify-between space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <div className="h-8 w-8 rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300 flex items-center justify-center">
@@ -351,39 +360,47 @@ export function TransformationForm({
           {!hasInsufficientStock && (
             <div className="flex items-center gap-2 text-xs text-emerald-700 dark:text-emerald-400 bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-800/50 p-2.5 rounded-xl">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
-              <span>Stock disponible verificado. La operación descontará los ingredientes, incrementará el producto terminado en Kardex y registrará el asiento 211 / 241 en el diario.</span>
+              <span>Hay stock suficiente para producir esta cantidad.</span>
             </div>
           )}
-        </div>
+        </section>
       )}
 
       {/* ── Observaciones y Ejecución ── */}
-      <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-card p-5 sm:p-6 shadow-xs space-y-4">
-        <div className="space-y-2">
-          <Label htmlFor="notes" className="text-xs font-semibold">
-            Observaciones o Notas del Lote (Opcional)
-          </Label>
-          <Textarea
-            id="notes"
-            placeholder="Ej: Producción para el turno noche, corte según estándar de cocina, lote #12..."
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            rows={2}
-            maxLength={200}
-            className="text-xs resize-none bg-background rounded-xl border-slate-200 dark:border-slate-800"
-          />
+      <section aria-labelledby="transformation-notes-title" className="min-w-0 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-card p-4 sm:p-6 shadow-xs">
+        <div className="mb-4 border-b border-border/70 pb-4">
+          <div className="flex items-center gap-2.5">
+            <StepNumber number={selectedRecipe ? 3 : 2} />
+            <div>
+            <h2 id="transformation-notes-title" className="text-sm font-bold text-foreground">Añade una nota y confirma</h2>
+            <p className="text-xs text-muted-foreground">La nota es opcional y quedará asociada al lote.</p>
+            </div>
+          </div>
         </div>
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="space-y-2">
+            <Label htmlFor="notes" className="text-xs font-semibold">Nota del lote <span className="font-normal text-muted-foreground">(opcional)</span></Label>
+            <Textarea
+              id="notes"
+              placeholder="Ej.: Producción para el turno noche..."
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              rows={2}
+              maxLength={200}
+              className="min-h-24 w-full resize-y text-xs bg-background rounded-xl border-slate-200 dark:border-slate-800"
+            />
+          </div>
 
-        <div className="flex justify-end pt-1">
           <Button
             type="submit"
             disabled={loading || hasInsufficientStock || runQuantity <= 0}
-            className="h-10 px-6 font-semibold text-xs flex items-center gap-2 cursor-pointer shadow-xs"
+            className="h-10 w-full px-6 font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-xs"
           >
             {loading ? <Spinner className="h-4 w-4" /> : <Repeat className="h-4 w-4" />}
             Confirmar y Ejecutar Lote
           </Button>
         </div>
+      </section>
       </div>
     </form>
   );
