@@ -709,7 +709,7 @@ export default function ProductsCatalogPage() {
             resultCount={filteredProducts.length}
             itemLabel={`de ${products.length} productos`}
           >
-            <label className="flex min-w-[145px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            <label className="flex min-w-36.25 flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
               Categoría
               <NativeSelect
                 value={categoryFilter}
@@ -724,7 +724,7 @@ export default function ProductsCatalogPage() {
                 <NativeSelectOption value="bebidas">Bebidas</NativeSelectOption>
               </NativeSelect>
             </label>
-            <label className="flex min-w-[145px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            <label className="flex min-w-36.25 flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
               Estado
               <NativeSelect
                 value={statusFilter}
@@ -740,7 +740,7 @@ export default function ProductsCatalogPage() {
                 </NativeSelectOption>
               </NativeSelect>
             </label>
-            <label className="flex min-w-[145px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            <label className="flex min-w-36.25 flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
               Stock
               <NativeSelect
                 value={stockFilter}
@@ -779,7 +779,7 @@ export default function ProductsCatalogPage() {
                 </NativeSelectOption>
               </NativeSelect>
             </label>
-            <label className="flex min-w-[145px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            <label className="flex min-w-36.25 flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
               Tipo
               <NativeSelect
                 value={typeFilter}
