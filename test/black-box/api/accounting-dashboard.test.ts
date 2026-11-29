@@ -58,6 +58,10 @@ describe("GET /api/accounting/dashboard", () => {
   });
 
   it("devuelve 200 con los KPI calculados a partir de los agregados (rango + acumulado)", async () => {
+    // El Estado de Resultados por función reconoce gastos imputados en 94/95.
+    accountFindManyMock.mockResolvedValue(createAccounts().map((account) =>
+      account.id === 4 ? { ...account, code: "941", name: "Gastos administrativos" } : account
+    ));
     // 6 llamadas a groupBy (Promise.all):
     // 0: rango actual, 1: acumulado actual, 2: rango previo, 3: acumulado previo
     // (el conteo de asientos usa entryCountMock, no groupBy)

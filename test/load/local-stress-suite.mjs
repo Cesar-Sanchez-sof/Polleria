@@ -174,11 +174,11 @@ async function discoverSampleIds(baseUrl, cookieHeader) {
         headers: { Cookie: cookieHeader },
         signal: AbortSignal.timeout(8_000),
       });
-      if (!res.ok) return 1;
+      if (!res.ok) return null;
       const json = await res.json();
-      return pick(json) ?? 1;
+      return pick(json) ?? null;
     } catch {
-      return 1;
+      return null;
     }
   };
 
@@ -207,7 +207,7 @@ async function discoverSampleIds(baseUrl, cookieHeader) {
       extractFirstId("/api/roles", firstFrom),
       extractFirstId("/api/sales", firstFrom),
       extractFirstId("/api/journal-entries", firstFrom),
-      extractFirstId("/api/cash-sessions", (json) => json?.activeSession?.id ?? 1),
+      extractFirstId("/api/cash-sessions", (json) => json?.activeSession?.id ?? null),
     ]);
 
   return { account, order, product, employee, contract, payroll, schedule, role, sale, journalEntry, cashSession };
@@ -232,7 +232,8 @@ async function sweepAllReadApis(baseUrl, cookieHeader, endpoints) {
         domain: ep.domain,
         status: res.status,
         ms: Number((performance.now() - started).toFixed(1)),
-        ok: res.status >= 200 && res.status < 400,
+        ok: (res.status >= 200 && res.status < 400) || ep.expectedStatuses?.includes(res.status) === true,
+        expectedNotFound: ep.expectedStatuses?.includes(res.status) === true,
       });
     } catch (err) {
       results.push({
@@ -265,6 +266,26 @@ async function runVuStage({ baseUrl, cookieHeader, urls, vus, durationSec, isStr
   elHistogram.enable();
 
   const stageStarted = performance.now();
+  const hostSamples = [];
+  const sampleHost = () => {
+    const cpus = os.cpus();
+    const cpuTotal = cpus.reduce((total, cpu) => {
+      for (const value of Object.values(cpu.times)) total += value;
+      return total;
+    }, 0);
+    const cpuIdle = cpus.reduce((total, cpu) => total + cpu.times.idle, 0);
+    const previous = hostSamples.at(-1);
+    let cpuPercent = 0;
+    if (previous) {
+      const totalDelta = cpuTotal - previous.cpuTotal;
+      const idleDelta = cpuIdle - previous.cpuIdle;
+      if (totalDelta > 0) cpuPercent = ((totalDelta - idleDelta) / totalDelta) * 100;
+    }
+    const memory = process.memoryUsage();
+    hostSamples.push({ cpuTotal, cpuIdle, cpuPercent, rssBytes: memory.rss, heapUsedBytes: memory.heapUsed, freeMemoryBytes: os.freemem() });
+  };
+  sampleHost();
+  const sampleTimer = setInterval(sampleHost, 500);
 
   async function virtualUser(vuIdx) {
     let cursor = vuIdx % urls.length;
@@ -298,6 +319,8 @@ async function runVuStage({ baseUrl, cookieHeader, urls, vus, durationSec, isStr
   }
 
   await Promise.all(Array.from({ length: vus }, (_, i) => virtualUser(i)));
+  clearInterval(sampleTimer);
+  sampleHost();
   const totalWallSec = Math.max(0.1, (performance.now() - stageStarted) / 1000);
   elHistogram.disable();
 
@@ -305,6 +328,19 @@ async function runVuStage({ baseUrl, cookieHeader, urls, vus, durationSec, isStr
   const failureCount = server5xx + netErrors;
   const errorRatePct = totalRequests > 0 ? Number(((failureCount / totalRequests) * 100).toFixed(2)) : 100;
   const latencyStats = summarizeLatencies(latencies);
+  const resourceSamples = hostSamples.slice(1);
+  const avg = (key) => resourceSamples.length ? resourceSamples.reduce((sum, sample) => sum + sample[key], 0) / resourceSamples.length : 0;
+  const peak = (key) => resourceSamples.length ? Math.max(...resourceSamples.map((sample) => sample[key])) : 0;
+  const hostResources = {
+    scope: "host del generador de carga (Node.js), no incluye métricas internas de PostgreSQL/Neon",
+    cpuAveragePercent: Number(avg("cpuPercent").toFixed(1)),
+    cpuPeakPercent: Number(peak("cpuPercent").toFixed(1)),
+    processRssAverageMb: Number((avg("rssBytes") / 1024 ** 2).toFixed(1)),
+    processRssPeakMb: Number((peak("rssBytes") / 1024 ** 2).toFixed(1)),
+    processHeapAverageMb: Number((avg("heapUsedBytes") / 1024 ** 2).toFixed(1)),
+    processHeapPeakMb: Number((peak("heapUsedBytes") / 1024 ** 2).toFixed(1)),
+    hostFreeRamMinimumGb: Number((Math.min(...resourceSamples.map((sample) => sample.freeMemoryBytes)) / 1024 ** 3).toFixed(2)),
+  };
   const rps = Number((totalRequests / totalWallSec).toFixed(1));
   const slaPassed = latencyStats.p95 <= 3000 && errorRatePct < 5;
 
@@ -319,6 +355,7 @@ async function runVuStage({ baseUrl, cookieHeader, urls, vus, durationSec, isStr
     netErrors,
     errorRatePct,
     latency: latencyStats,
+    hostResources,
     clientEventLoopP95Ms: Number((elHistogram.percentile(95) / 1e6).toFixed(2)),
     slaPassed,
     statusCounts,
@@ -683,6 +720,18 @@ function generateMarkdownReport(report) {
   lines.push("## 2. Escalado HTTP de Todas las APIs (CA-01)");
   lines.push("");
   lines.push(`- **Rutas de lectura cubiertas en barrido inicial:** ${report.apiSweep.okCount}/${report.apiSweep.total} respondieron OK (<400)`);
+  if (report.apiSweep.skippedCount > 0) {
+    lines.push(`- **Rutas por ID omitidas:** ${report.apiSweep.skippedCount} porque no había registros de muestra para consultar.`);
+  }
+  if (report.apiSweep.failedRoutes.length > 0) {
+    lines.push("- **Rutas con error real durante el barrido:**");
+    for (const failed of report.apiSweep.failedRoutes) {
+      lines.push(`  - \`${failed.route}\` → HTTP ${failed.status}${failed.error ? ` (${failed.error})` : ""} · ${failed.ms} ms`);
+    }
+  }
+  if (report.apiSweep.expectedNotFoundCount > 0) {
+    lines.push(`- **Muestras de archivo ausentes (404 esperado):** ${report.apiSweep.expectedNotFoundCount}.`);
+  }
   if (Array.isArray(report.apiSweep.slowestRoutes) && report.apiSweep.slowestRoutes.length > 0) {
     lines.push(
       `- **Endpoints más lentos en barrido:** ${report.apiSweep.slowestRoutes
@@ -698,6 +747,15 @@ function generateMarkdownReport(report) {
     lines.push(
       `| **${s.vus}** | ${s.totalRequests} | ${s.rps} | ${s.latency.p50} | ${s.latency.p95} | ${s.latency.p99} | ${s.latency.max} | ${s.errorRatePct}% | ${s.slaPassed ? "PASA" : "QUIEBRE"} |`
     );
+  }
+  lines.push("");
+  lines.push("### CPU y RAM durante cada escalón (host del generador de carga)");
+  lines.push("CPU/RAM de este equipo y del proceso Node del generador; no son métricas internas del servidor remoto ni de Neon.");
+  lines.push("");
+  lines.push("| VUs | CPU promedio / pico | RAM Node RSS promedio / pico | Heap Node pico | RAM libre mínima host |");
+  lines.push("| :---: | :---: | :---: | :---: | :---: |");
+  for (const s of report.vuStages) {
+    lines.push(`| ${s.vus} | ${s.hostResources.cpuAveragePercent}% / ${s.hostResources.cpuPeakPercent}% | ${s.hostResources.processRssAverageMb} / ${s.hostResources.processRssPeakMb} MB | ${s.hostResources.processHeapPeakMb} MB | ${s.hostResources.hostFreeRamMinimumGb} GB |`);
   }
   lines.push("");
   lines.push(`- **Concurrencia SSE (\`/api/realtime\`):** ${report.sseStress.connectedOk}/${report.sseStress.requestedClients} clientes simultáneos conectados, ${report.sseStress.broadcastsOk}/5 broadcasts entregados (${report.sseStress.elapsedMs} ms).`);
@@ -799,7 +857,9 @@ async function main() {
   // Autodescubrir IDs reales y preparar URLs de lectura seguras
   const ids = await discoverSampleIds(args.baseUrl, login.cookieHeader);
   const resolvedCatalog = buildCatalogUrls({ ids });
-  const safeReadEndpoints = resolvedCatalog.filter((e) => e.safety === "read");
+  const readEndpoints = resolvedCatalog.filter((e) => e.safety === "read");
+  const skippedSampleRoutes = readEndpoints.filter((e) => !e.url);
+  const safeReadEndpoints = readEndpoints.filter((e) => Boolean(e.url));
 
   console.log(`\n[2/5] Barrido funcional de ${safeReadEndpoints.length} APIs de lectura seguras (CA-01)...`);
   const sweep = await sweepAllReadApis(args.baseUrl, login.cookieHeader, safeReadEndpoints);
@@ -902,6 +962,11 @@ async function main() {
       totalMemoryGb: Number((os.totalmem() / 1024 ** 3).toFixed(1)),
       nodeVersion: process.version,
       platform: os.platform(),
+      cpuModel: os.cpus()[0]?.model ?? "desconocido",
+    },
+    resourceMeasurement: {
+      scope: "CPU total del host y memoria del proceso Node.js que ejecuta la carga; no incluye el servidor remoto ni la base de datos Neon.",
+      samplingIntervalMs: 500,
     },
     verdict: {
       maxHealthyVus,
@@ -915,6 +980,9 @@ async function main() {
       total: sweep.length,
       okCount: okUrls.length,
       failedRoutes: failedSweep,
+      skippedCount: skippedSampleRoutes.length,
+      skippedRoutes: skippedSampleRoutes.map((e) => ({ route: e.route, domain: e.domain, reason: "No existe un registro para usar como ID de muestra." })),
+      expectedNotFoundCount: sweep.filter((result) => result.expectedNotFound).length,
       slowestRoutes: slowestSweepRoutes,
     },
     vuStages,
