@@ -8,6 +8,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -37,6 +38,7 @@ import {
   ArrowDownCircle,
   RefreshCw,
   Info,
+  ListOrdered,
 } from "lucide-react";
 import {
   Tooltip,
@@ -47,6 +49,7 @@ import {
 import { InventoryMovementType } from "@prisma/client";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
+import { ModuleHeader } from "@/components/shared/ModuleHeader";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Helpers
@@ -116,6 +119,7 @@ function isMovementPositive(type: InventoryMovementType, quantity: number) {
 interface KardexDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  inline?: boolean;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -132,6 +136,7 @@ export function KardexDialog({
   open,
   onOpenChange,
   products = [],
+  inline = false,
 }: KardexDialogProps & { products?: Product[] }) {
   // ── Filtros ──
   const [search, setSearch] = useState("");
@@ -139,6 +144,7 @@ export function KardexDialog({
   const [movementType, setMovementType] = useState<string>("all");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   // ── Paginación ──
   const [page, setPage] = useState(1);
@@ -205,20 +211,25 @@ export function KardexDialog({
   // Render
   // ─────────────────────────────────────────────────────────────────────────
 
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[95vw] sm:max-w-6xl max-h-[92vh] flex flex-col p-0 gap-0 overflow-hidden shadow-2xl">
-        {/* ── Header ── */}
-        <DialogHeader className="px-5 py-3.5 border-b shrink-0 bg-slate-50/70 dark:bg-slate-900/50">
+  const content = (
+    <>
+        {/* El encabezado del diálogo se conserva para el uso modal. */}
+        {!inline && <DialogHeader className="px-5 py-3.5 border-b shrink-0 bg-slate-50/70 dark:bg-slate-900/50">
           <div className="flex flex-wrap items-center justify-between gap-3 pr-6">
             <div className="flex items-center gap-2.5">
               <span className="inline-flex items-center justify-center h-8 w-8 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400">
                 <RefreshCw className="h-4 w-4" />
               </span>
               <div>
-                <DialogTitle className="text-base font-bold flex items-center gap-2">
-                  Kardex de Movimientos de Inventario
-                </DialogTitle>
+                {inline ? (
+                  <h2 className="text-base font-bold flex items-center gap-2">
+                    Kardex de Movimientos de Inventario
+                  </h2>
+                ) : (
+                  <DialogTitle className="text-base font-bold flex items-center gap-2">
+                    Kardex de Movimientos de Inventario
+                  </DialogTitle>
+                )}
                 <p className="text-xs text-muted-foreground">
                   Historial de entradas y salidas de insumos valorizado
                 </p>
@@ -228,10 +239,10 @@ export function KardexDialog({
               {total} movimiento{total !== 1 ? "s" : ""}
             </span>
           </div>
-        </DialogHeader>
+        </DialogHeader>}
 
         {/* ── Filtros ── */}
-        <div className="px-5 py-3 border-b bg-card shrink-0">
+        {(!inline || filtersOpen) && <div className={`shrink-0 bg-card ${inline ? "rounded-xl border px-4 py-3" : "border-b px-5 py-3"}`}>
           <div className="flex flex-wrap items-end gap-2.5">
             {/* Selector de insumo específico */}
             <div className="flex flex-col gap-1.5 flex-1 min-w-[190px] max-w-[240px]">
@@ -362,7 +373,7 @@ export function KardexDialog({
                   Limpiar
                 </Button>
               )}
-              <Button
+              {!inline && <Button
                 variant="outline"
                 size="sm"
                 onClick={() => fetchData()}
@@ -371,13 +382,13 @@ export function KardexDialog({
               >
                 <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${loading ? "animate-spin" : ""}`} />
                 Refrescar
-              </Button>
+              </Button>}
             </div>
           </div>
-        </div>
+        </div>}
 
         {/* ── Tabla ── */}
-        <div className="flex-1 overflow-y-auto px-5 py-2">
+        <div className={`flex-1 overflow-y-auto py-2 ${inline ? "min-w-0" : "px-5"}`}>
           {loading ? (
             <div className="flex items-center justify-center h-56 gap-2 text-muted-foreground">
               <Loader2 className="h-5 w-5 animate-spin text-primary" />
@@ -522,7 +533,7 @@ export function KardexDialog({
 
         {/* ── Paginación ── */}
         {!loading && total > 0 && (
-          <div className="px-6 py-3 border-t shrink-0">
+          <div className={`py-3 border-t shrink-0 ${inline ? "px-2" : "px-6"}`}>
             <TablePagination
               currentPage={page}
               pageSize={pageSize}
@@ -535,6 +546,39 @@ export function KardexDialog({
             />
           </div>
         )}
+    </>
+  );
+
+  if (inline) {
+    return (
+      <>
+        <ModuleHeader
+          title="Kardex"
+          subtitle="Historial de entradas y salidas de inventario"
+          icon={ListOrdered}
+          iconClassName="bg-emerald-100 text-emerald-800"
+          enableFilter
+          filterOpen={filtersOpen}
+          onFilterToggle={() => setFiltersOpen((value) => !value)}
+          enableRefresh
+          refreshing={loading}
+          onRefresh={fetchData}
+        >
+          <Badge className="whitespace-nowrap border-red-900 bg-red-900 font-mono text-xs text-white hover:bg-red-950">
+            {total} movimiento{total !== 1 ? "s" : ""}
+          </Badge>
+        </ModuleHeader>
+        <main className="relative flex-1 w-full min-w-0 space-y-4 p-3 sm:p-4 md:p-6">
+          {content}
+        </main>
+      </>
+    );
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="flex max-h-[92vh] w-[95vw] flex-col gap-0 overflow-hidden p-0 shadow-2xl sm:max-w-6xl">
+        {content}
       </DialogContent>
     </Dialog>
   );

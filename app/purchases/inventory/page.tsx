@@ -5,7 +5,7 @@ import { InventoryTable } from "@/components/purchases/inventory/InventoryTable"
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Kardex e Inventario | Compras",
+  title: "Inventario | Compras",
 };
 
 export default async function InventoryPage() {

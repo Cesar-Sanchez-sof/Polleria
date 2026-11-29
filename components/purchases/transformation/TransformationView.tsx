@@ -8,7 +8,6 @@ import { TransformationRecipeItem, RecipeProductItem } from "./RecipeDialog";
 import { TransformationDetailRecord } from "./TransformationDetailDialog";
 import { Repeat, Sparkles, History } from "lucide-react";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
-import { AdvancedFilterToggle } from "@/components/shared/AdvancedFilterToggle";
 
 interface TransformationViewProps {
   products: RecipeProductItem[];
@@ -31,6 +30,9 @@ export function TransformationView({
         subtitle="Define recetas de producción y ejecútalas por lote para convertir materias primas en productos terminados"
         icon={Repeat}
         iconClassName="bg-orange-100 text-orange-800"
+        enableFilter={activeTab === "history"}
+        filterOpen={filtersOpen}
+        onFilterToggle={() => setFiltersOpen((open) => !open)}
       >
           {/* Selector de Tabs Moderno y Segmentado */}
           <div className="flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 w-fit max-w-full overflow-x-auto shadow-2xs">
@@ -91,12 +93,6 @@ export function TransformationView({
               </span>
             </button>
           </div>
-          {activeTab === "history" && (
-            <AdvancedFilterToggle
-              open={filtersOpen}
-              onToggle={() => setFiltersOpen((open) => !open)}
-            />
-          )}
       </ModuleHeader>
       <main className="relative flex-1 w-full min-w-0 p-3 sm:p-4 md:p-6">
         <div className="flex flex-col w-full gap-5">
