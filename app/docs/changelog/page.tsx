@@ -9,10 +9,11 @@ import {
 } from "lucide-react";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 const CHANGELOG = [
   {
+    id: "2026-11-29",
+    release: "29 nov 2026",
     date: "29 de noviembre de 2026",
     changes: [
       {
@@ -53,6 +54,8 @@ const CHANGELOG = [
     ],
   },
   {
+    id: "2026-11-28",
+    release: "28 nov 2026",
     date: "28 de noviembre de 2026",
     changes: [
       {
@@ -72,6 +75,8 @@ const CHANGELOG = [
     ],
   },
   {
+    id: "2026-11-26",
+    release: "26 nov 2026",
     date: "26 de noviembre de 2026",
     changes: [
       {
@@ -97,56 +102,73 @@ export default function ChangelogPage() {
     <>
       <ModuleHeader
         title="Changelog"
-        subtitle="Historial de mejoras y cambios recientes del sistema"
+        subtitle="Novedades, mejoras y correcciones de Pollería ERP"
         icon={History}
         iconClassName="bg-violet-100 text-violet-700"
       />
-      <main className="mx-auto w-full max-w-5xl space-y-8 p-4 sm:p-6">
-        <p className="text-sm text-muted-foreground">
-          Novedades organizadas por fecha para que puedas revisar cómo evoluciona
-          Pollería ERP.
-        </p>
-
-        {CHANGELOG.map((release) => (
-          <section key={release.date} aria-labelledby={`release-${release.date}`}>
-            <div className="mb-4 flex items-center gap-3">
-              <h2
-                id={`release-${release.date}`}
-                className="text-lg font-bold text-foreground"
+      <main className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-8 p-4 sm:p-6 lg:grid-cols-[13rem_minmax(0,1fr)]">
+        <aside className="self-start lg:sticky lg:top-24">
+          <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            En esta página
+          </h2>
+          <nav aria-label="Versiones del changelog" className="flex gap-2 overflow-x-auto lg:flex-col lg:overflow-visible">
+            {CHANGELOG.map((release) => (
+              <a
+                key={release.id}
+                href={`#release-${release.id}`}
+                className="shrink-0 rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
-                {release.date}
-              </h2>
-              <Badge variant="outline">
-                {release.changes.length} novedades
-              </Badge>
-            </div>
-            <div className="grid gap-3 md:grid-cols-2">
-              {release.changes.map((change) => {
-                const Icon = change.icon;
-                return (
-                  <Card key={change.title}>
-                    <CardHeader className="flex flex-row items-start gap-3 space-y-0 pb-2">
-                      <span className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                        <Icon aria-hidden="true" className="size-4" />
+                {release.release}
+              </a>
+            ))}
+          </nav>
+        </aside>
+
+        <div className="min-w-0 space-y-10">
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            Historial de cambios publicados en Pollería ERP, ordenados del más reciente al más antiguo.
+          </p>
+
+          {CHANGELOG.map((release) => (
+            <section
+              key={release.id}
+              id={`release-${release.id}`}
+              aria-labelledby={`title-${release.id}`}
+              className="scroll-mt-24 border-b border-border pb-8 last:border-0"
+            >
+              <div className="mb-5 flex flex-wrap items-center gap-3">
+                <h2 id={`title-${release.id}`} className="text-xl font-bold text-foreground">
+                  {release.date}
+                </h2>
+                <Badge variant="outline">{release.changes.length} cambios</Badge>
+              </div>
+
+              <ul className="space-y-5 border-l border-border pl-4 sm:pl-6">
+                {release.changes.map((change) => {
+                  const Icon = change.icon;
+                  return (
+                    <li key={change.title} className="relative">
+                      <span className="absolute -left-[1.55rem] top-0.5 flex size-7 items-center justify-center rounded-full border border-border bg-background text-primary sm:-left-[1.95rem]">
+                        <Icon aria-hidden="true" className="size-3.5" />
                       </span>
-                      <div className="min-w-0 space-y-1">
-                        <CardTitle className="text-sm">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="text-sm font-semibold text-foreground">
                           {change.title}
-                        </CardTitle>
+                        </h3>
                         <Badge variant="secondary" className="text-[10px]">
                           {change.category}
                         </Badge>
                       </div>
-                    </CardHeader>
-                    <CardContent className="pl-[3.75rem] text-sm leading-relaxed text-muted-foreground">
-                      {change.description}
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
-          </section>
-        ))}
+                      <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                        {change.description}
+                      </p>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
+        </div>
       </main>
     </>
   );
