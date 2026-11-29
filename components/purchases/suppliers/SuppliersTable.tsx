@@ -7,7 +7,6 @@ import { setSupplierStatus } from "@/lib/services/purchases/supplier";
 import { toast } from "sonner";
 import { DataTable, type DataTableColumn } from "@/components/shared/DataTable";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
-import { AdvancedFilterToggle } from "@/components/shared/AdvancedFilterToggle";
 import {
   AdvancedFilterBar,
   normalizeFilterText,
@@ -279,19 +278,13 @@ export function SuppliersTable({ initialSuppliers }: SuppliersTableProps) {
         subtitle="Catálogo de proveedores y datos de contacto"
         icon={Users}
         iconClassName="bg-amber-100 text-amber-800"
+        enableFilter
+        filterOpen={filtersOpen}
+        onFilterToggle={() => setFiltersOpen((open) => !open)}
+        enableAddNew
+        addNewLabel="Nuevo proveedor"
+        onAddNew={handleNew}
       >
-        <AdvancedFilterToggle
-          open={filtersOpen}
-          onToggle={() => setFiltersOpen((open) => !open)}
-        />
-        <Button
-          onClick={handleNew}
-          size="sm"
-          className="h-9 gap-1.5 rounded-lg px-4 text-xs font-semibold"
-        >
-          <Plus className="h-4 w-4" />
-          Nuevo Proveedor
-        </Button>
       </ModuleHeader>
 
       <main className="relative flex-1 w-full min-w-0 p-3 sm:p-4 md:p-6">

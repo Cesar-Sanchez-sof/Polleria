@@ -1,3 +1,5 @@
+import benchmarkEx from "@/lib/ai-assistant/model-ex-summary.json";
+
 /**
  * Catálogo de modelos del asistente (seguro para cliente y servidor: sin claves ni configuración).
  *
@@ -20,6 +22,7 @@ export interface ModelInfo {
   nombre: string;
   version: string;
   descripcion: string;
+  executionAccuracy?: { correct: number; total: number; rate: number; generatedAt?: string };
 }
 
 export const MODEL_INFO: Readonly<Record<AssistantModelId, ModelInfo>> = {
@@ -34,12 +37,14 @@ export const MODEL_INFO: Readonly<Record<AssistantModelId, ModelInfo>> = {
     nombre: "Gemini",
     version: "Flash 3.5 lite",
     descripcion: "Consulta datos del ERP con SELECT de solo lectura",
+    executionAccuracy: { ...benchmarkEx.models["gemini-erp"] },
   },
   "groq-erp": {
     id: "groq-erp",
     nombre: "GPT",
     version: "OSS 120B",
     descripcion: "Consulta datos del ERP con SELECT de solo lectura desde Groq",
+    executionAccuracy: { ...benchmarkEx.models["groq-erp"] },
   },
 };
 

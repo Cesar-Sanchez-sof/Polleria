@@ -16,7 +16,7 @@ from agents_service.validation.allowlist import load_allowlist
 from agents_service.validation.validator import SqlValidator
 
 SERVICE_ROOT = Path(__file__).resolve().parents[3]  # agents-service/
-ALLOWLIST_FILE = "allowlist.readonly_erp.json"  # misma allowlist que el Modelo R con datos reales
+ALLOWLIST_FILE = "allowlist.readonly_erp.json"  # misma allowlist que el XiYanSQL-QwenCoder-7B-QLoRA con datos reales
 ERP_MODULES_FILE = "erp_modules_v1.json"  # módulos del ERP: permisos por usuario
 
 

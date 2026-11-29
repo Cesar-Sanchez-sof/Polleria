@@ -62,7 +62,7 @@ function newId(): string {
   return typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now() + Math.random());
 }
 
-function CalculationDetail({ detalle }: { detalle: ReplyDetail }) {
+function CalculationDetail({ detalle }: Readonly<{ detalle: ReplyDetail }>) {
   return (
     <Collapsible className="mt-2">
       <CollapsibleTrigger className="group/detail flex items-center gap-1 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded">
@@ -109,7 +109,7 @@ function ragLabel(trace: Diagnostic): string {
   return "semántico + léxico";
 }
 
-function TechnicalTrace({ trace }: { trace: Diagnostic }) {
+function TechnicalTrace({ trace }: Readonly<{ trace: Diagnostic }>) {
   const model = trace.modelo_sql;
   return (
     <Collapsible className="mt-2">
@@ -191,7 +191,7 @@ function TechnicalTrace({ trace }: { trace: Diagnostic }) {
   );
 }
 
-function ResultTable({ tabla }: { tabla: AgentTable }) {
+function ResultTable({ tabla }: Readonly<{ tabla: AgentTable }>) {
   return (
     <div className="mt-2 max-h-64 overflow-auto rounded-md border bg-background/60">
       <table className="w-full border-collapse text-xs">
@@ -220,7 +220,7 @@ function ResultTable({ tabla }: { tabla: AgentTable }) {
   );
 }
 
-function ExecutedQuery({ sql }: { sql: string }) {
+function ExecutedQuery({ sql }: Readonly<{ sql: string }>) {
   return (
     <Collapsible className="mt-2">
       <CollapsibleTrigger className="group/sql flex items-center gap-1 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded">
@@ -228,13 +228,13 @@ function ExecutedQuery({ sql }: { sql: string }) {
         <ChevronDown className="size-3.5 transition-transform group-data-[panel-open]/sql:rotate-180" aria-hidden />
       </CollapsibleTrigger>
       <CollapsibleContent>
-        <pre className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-md border bg-background/60 p-2 text-[11px] leading-snug">{sql}</pre>
+        <pre className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap wrap-break-word rounded-md border bg-background/60 p-2 text-[11px] leading-snug">{sql}</pre>
       </CollapsibleContent>
     </Collapsible>
   );
 }
 
-function AssistantBubble({ message }: { message: Extract<ChatMessage, { rol: "asistente" }> }) {
+function AssistantBubble({ message }: Readonly<{ message: Extract<ChatMessage, { rol: "asistente" }> }>) {
   const tone =
     message.estado === "error"
       ? "border-destructive/30 bg-destructive/10 text-destructive"
@@ -299,7 +299,7 @@ export default function AssistantWidget() {
       .then((r) => r.json().catch(() => null))
       .then((data: Status | null) => {
         const key = userKeyFrom(data);
-        setStatus(data && data.enabled ? data : null);
+        setStatus(data?.enabled ? data : null);
         // El modelo elegido debe seguir disponible; si no, se usa el predeterminado del servidor.
         setModel((selected) => {
           const ids = (data?.modelos ?? []).map((m) => m.id);
@@ -369,10 +369,11 @@ export default function AssistantWidget() {
             diagnostico: data.diagnostico ?? undefined,
           });
         } else {
+          const errorText = typeof data?.error === "string" ? data.error : CONNECTION_ERROR;
           dispatch({
             type: "error",
             id: newId(),
-            texto: typeof data?.error === "string" ? data.error : CONNECTION_ERROR,
+            texto: errorText,
             codigo: typeof data?.codigo === "string" ? data.codigo : undefined,
             diagnostico: data?.diagnostico ?? undefined,
           });
@@ -405,16 +406,14 @@ export default function AssistantWidget() {
     ? "el Dashboard Contable"
     : "este reporte contable";
 
-  const suggestions =
-    model === "modelo-r"
-      ? (status.suggestions ?? [])
-      : isAccountingReport
-      ? [
-          `¿Qué interpretación y diagnóstico financiero puedes darme sobre ${reportName}?`,
-          `¿Cuáles son las principales alertas o variaciones en ${reportName}?`,
-          `¿Qué ratios o recomendaciones de liquidez y rentabilidad sugieres para ${reportName}?`,
-        ]
-      : [];
+  const reportSuggestions = isAccountingReport
+    ? [
+        `¿Qué interpretación y diagnóstico financiero puedes darme sobre ${reportName}?`,
+        `¿Cuáles son las principales alertas o variaciones en ${reportName}?`,
+        `¿Qué ratios o recomendaciones de liquidez y rentabilidad sugieres para ${reportName}?`,
+      ]
+    : [];
+  const suggestions = [...new Set([...(status?.suggestions ?? []), ...reportSuggestions])];
   // El dictado solo rellena la caja: el usuario revisa el texto y lo envía él mismo.
   const appendDictation = (text: string) => {
     setVoiceError(null);
@@ -447,23 +446,16 @@ export default function AssistantWidget() {
             </span>
             <div className="min-w-0 flex-1">
               <h2 className="truncate text-sm font-semibold leading-tight">Asistente financiero</h2>
-              <p className="truncate text-[11px] text-muted-foreground">
-                {isAgent
-                  ? "Asientos y cuentas contables del ERP"
-                  : status.fakeData
-                    ? "Consultas de saldos de cuentas"
-                    : "Ventas, compras, cobros, pagos y cuentas"}
-              </p>
               {noModels ? null : isAgent ? (
-                <Badge variant="outline" className="mt-1 border-sky-500/50 text-sky-700 dark:text-sky-400" title={`${agentName} solo ve la estructura de las tablas; la base se consulta con un rol de solo lectura`}>
+                <Badge variant="outline" className="text-xs mt-1 border-sky-500/50 text-sky-700 dark:text-sky-400" title={`${agentName} solo ve la estructura de las tablas; la base se consulta con un rol de solo lectura`}>
                   Datos del ERP · solo lectura
                 </Badge>
               ) : status.fakeData ? (
-                <Badge variant="outline" className="mt-1 border-amber-500/50 text-amber-700 dark:text-amber-400">
+                <Badge variant="outline" className="text-xs mt-1 border-amber-500/50 text-amber-700 dark:text-amber-400">
                   Datos ficticios
                 </Badge>
               ) : (
-                <Badge variant="outline" className="mt-1 border-sky-500/50 text-sky-700 dark:text-sky-400" title="Prueba local controlada con datos reales del ERP">
+                <Badge variant="outline" className="text-xs mt-1 border-sky-500/50 text-sky-700 dark:text-sky-400" title="Prueba local controlada con datos reales del ERP">
                   Datos reales (prueba)
                 </Badge>
               )}            </div>
@@ -522,7 +514,7 @@ export default function AssistantWidget() {
                       key={suggestion}
                       variant="outline"
                       size="sm"
-                      className="h-auto justify-start whitespace-normal py-2 text-left"
+                      className="h-auto justify-start whitespace-normal py-2 text-left text-[13px]"
                       onClick={() => ask(suggestion)}
                     >
                       {suggestion}
@@ -593,6 +585,11 @@ export default function AssistantWidget() {
                             {info.nombre} <span className="text-muted-foreground">{info.version}</span>
                           </span>
                           <span className="text-[11px] leading-snug text-muted-foreground">{info.descripcion}</span>
+                          <span className="mt-1 text-[11px] leading-snug text-foreground/75">
+                            EX más reciente: {info.executionAccuracy
+                              ? `${(info.executionAccuracy.rate * 100).toFixed(2)}% (${info.executionAccuracy.correct}/${info.executionAccuracy.total})${info.executionAccuracy.generatedAt ? ` · ${new Date(info.executionAccuracy.generatedAt).toLocaleDateString("es-PE")}` : ""}`
+                              : "sin evaluación registrada"}
+                          </span>
                         </span>
                         {!available ? (
                           <span className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-1.5 py-0.5 text-[10px] text-muted-foreground">

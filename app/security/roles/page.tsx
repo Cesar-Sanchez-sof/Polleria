@@ -5,7 +5,6 @@ import Link from "next/link";
 import { Eye, Pencil, ShieldCheck, Trash2 } from "lucide-react";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { AdvancedFilterBar, normalizeFilterText } from "@/components/shared/AdvancedFilterBar";
-import { AdvancedFilterToggle } from "@/components/shared/AdvancedFilterToggle";
 import { usePermissions } from "@/components/personalized/PermissionsProvider";
 import { Button } from "@/components/ui/button";
 import { DataTable, type DataTableColumn } from "@/components/shared/DataTable";
@@ -133,13 +132,17 @@ export default function RolesPage() {
         title="Roles y permisos"
         subtitle="Define qué ventanas y acciones tiene cada rol del sistema."
         icon={ShieldCheck}
+        enableFilter
+        filterOpen={filtersOpen}
+        onFilterToggle={() => setFiltersOpen((open) => !open)}
+        enableAddNew={can("roles.crear")}
+        addNewLabel="Nuevo rol"
+        onAddNew={() => abrir(null)}
       >
         <div className="flex gap-2">
-          <AdvancedFilterToggle open={filtersOpen} onToggle={() => setFiltersOpen((open) => !open)} />
           <Button variant="outline" nativeButton={false} render={<Link href="/security/users" />}>
             Usuarios
           </Button>
-          {can("roles.crear") && <Button onClick={() => abrir(null)}>Nuevo rol</Button>}
         </div>
       </ModuleHeader>
       <main className="relative flex-1 w-full min-w-0 p-3 sm:p-4 md:p-6 flex flex-col gap-4">

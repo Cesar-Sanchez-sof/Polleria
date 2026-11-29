@@ -10,6 +10,7 @@ import { WidgetRenderer } from "@/components/dashboards/WidgetRenderer";
 import { CrossFilterClearButton } from "@/components/dashboards/CrossFilterClearButton";
 import { CrossFilterChip } from "@/components/dashboards/CrossFilterChip";
 import { DashboardActionBar } from "@/components/dashboards/DashboardActionBar";
+import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { cn } from "@/lib/utils";
 
 interface DashboardDetailClientViewProps {
@@ -39,45 +40,24 @@ export function DashboardDetailClientView({
       <main className="flex-1 flex flex-col h-full overflow-y-auto bg-muted/15 select-none">
         {/* Barra superior de información del Tablero (Ocultable en Pantalla Completa) */}
         {!isFullscreen && (
-          <header className="h-14 border-b border-border/80 bg-background/60 backdrop-blur-md px-6 flex items-center justify-between shrink-0 sticky top-0 z-10">
-            <div className="flex items-center gap-3">
-              <div className="size-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                <LayoutDashboard className="size-4" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h1 className="text-base font-semibold tracking-tight text-foreground">
-                    {dashboard.name}
-                  </h1>
-                  {dashboard.section && (
-                    <Badge variant="outline" className="text-[11px] font-normal">
-                      {dashboard.section.name}
-                    </Badge>
-                  )}
-                  <Badge
-                    variant="outline"
-                    className={`text-[10px] h-4.5 px-2 font-medium ${
-                      dashboard.isPublished
-                        ? "bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-800/40"
-                        : "bg-amber-50 text-amber-700 border-amber-200/80 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-800/40"
-                    }`}
-                  >
-                    {dashboard.isPublished ? "Publicado" : "Borrador"}
-                  </Badge>
-                </div>
-                <p className="text-[11px] text-muted-foreground">
-                  Creado el{" "}
-                  {new Date(dashboard.createdAt).toLocaleDateString("es-PE", {
-                    day: "2-digit",
-                    month: "short",
-                    year: "numeric",
-                  })}
-                </p>
-              </div>
-            </div>
-
-            {/* Acciones de Lectura / Navegar a Modo Edición */}
+          <ModuleHeader
+            title={dashboard.name}
+            subtitle={`Creado el ${new Date(dashboard.createdAt).toLocaleDateString("es-PE", { day: "2-digit", month: "short", year: "numeric" })}`}
+            icon={LayoutDashboard}
+            iconClassName="bg-blue-100 text-blue-700"
+          >
             <div className="flex items-center gap-2">
+              {dashboard.section && <Badge variant="outline" className="hidden sm:inline-flex text-[11px] font-normal">{dashboard.section.name}</Badge>}
+              <Badge
+                variant="outline"
+                className={`hidden sm:inline-flex text-[10px] h-4.5 px-2 font-medium ${
+                  dashboard.isPublished
+                    ? "bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-800/40"
+                    : "bg-amber-50 text-amber-700 border-amber-200/80 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-800/40"
+                }`}
+              >
+                {dashboard.isPublished ? "Publicado" : "Borrador"}
+              </Badge>
               {canEdit && (
                 <Link href={`/dashboards/${dashboard.id}/edit`}>
                   <Button
@@ -90,7 +70,7 @@ export function DashboardDetailClientView({
                 </Link>
               )}
             </div>
-          </header>
+          </ModuleHeader>
         )}
 
         {/* 3. Barra de Acciones y Filtros Globales (Power BI Style) */}

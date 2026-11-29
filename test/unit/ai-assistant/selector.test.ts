@@ -17,7 +17,7 @@ function deps(fetchFn: typeof fetch, overrides: Partial<ProxyDeps> = {}): ProxyD
 }
 
 describe("selector de modelos", () => {
-  it("modelo desconocido → 404 y Modelo R deshabilitado → 404", async () => {
+  it("modelo desconocido → 404 y XiYanSQL-QwenCoder-7B-QLoRA deshabilitado → 404", async () => {
     const fetchFn = (async () => Response.json({})) as typeof fetch;
     expect((await handleQuery(JSON.stringify({ mensaje: "Saldo de caja" }), deps(fetchFn))).status).toBe(404);
     expect((await handleQuery(JSON.stringify({ mensaje: "Hola", modelo: "otro" }), deps(fetchFn))).status).toBe(404);
@@ -66,7 +66,7 @@ describe("Gemini + ERP (agente de solo lectura en agents-service)", () => {
     expect(await ids(deps(fetch, { geminiErp: true }))).not.toContain("gemini-erp");
   });
 
-  it("el Modelo R se puede ocultar sin afectar a Gemini + ERP", async () => {
+  it("el XiYanSQL-QwenCoder-7B-QLoRA se puede ocultar sin afectar a Gemini + ERP", async () => {
     const ids = async (d: ProxyDeps) => ((await handleStatus(d)).body.modelos as { id: string }[]).map((m) => m.id);
     expect(await ids(deps(fetch, { config: R_ON, geminiErp: true, modelR: false }))).toEqual(["gemini-erp"]);
     expect(await ids(deps(fetch, { config: R_ON, geminiErp: true }))).toContain("modelo-r");
@@ -133,7 +133,7 @@ describe("Groq + ERP (mismo agente de solo lectura, otra ruta en agents-service)
     expect(await ids(deps(fetch, { groqErp: true }))).not.toContain("groq-erp");
   });
 
-  it("Gemini + ERP y Groq + ERP son independientes y el Modelo R se puede ocultar", async () => {
+  it("Gemini + ERP y Groq + ERP son independientes y el XiYanSQL-QwenCoder-7B-QLoRA se puede ocultar", async () => {
     expect(await ids(deps(fetch, { config: R_ON, geminiErp: true, groqErp: true, modelR: false }))).toEqual(["gemini-erp", "groq-erp"]);
     expect(await ids(deps(fetch, { config: R_ON, geminiErp: true, modelR: false }))).toEqual(["gemini-erp"]);
     expect(await ids(deps(fetch, { config: R_ON, groqErp: true, modelR: false }))).toEqual(["groq-erp"]);
@@ -194,7 +194,7 @@ describe("agents-service y ai-service son despliegues independientes", () => {
   const body = { id_traza: TRACE, estado: "respondida", texto: "Encontré 1 resultado(s).", tabla: { columnas: ["total"], filas: [["19"]] }, sql: "SELECT 1" };
   const ids = async (d: ProxyDeps) => ((await handleStatus(d)).body.modelos as { id: string }[]).map((m) => m.id);
 
-  it("los agentes funcionan sin ai-service; el Modelo R no aparece", async () => {
+  it("los agentes funcionan sin ai-service; el XiYanSQL-QwenCoder-7B-QLoRA no aparece", async () => {
     const d = deps(fetch, { config: AGENTS_ONLY, geminiErp: true, groqErp: true });
     expect(await ids(d)).toEqual(["gemini-erp", "groq-erp"]);
     const status = (await handleStatus(d)).body;
@@ -211,13 +211,13 @@ describe("agents-service y ai-service son despliegues independientes", () => {
     expect(calls).toHaveLength(1);
     expect(calls[0].url).toBe("https://polleria-agents.onrender.com/v1/agent/groq/queries");
     expect(calls[0].headers["X-Internal-Token"]).toBe(AGENTS.token);
-    // Sin ai-service configurado, el Modelo R responde 404 sin llamar a nadie.
+    // Sin ai-service configurado, el XiYanSQL-QwenCoder-7B-QLoRA responde 404 sin llamar a nadie.
     const r = await handleQuery(JSON.stringify({ mensaje: "Saldo de caja", modelo: "modelo-r" }), deps(fetchFn, { config: AGENTS_ONLY, geminiErp: true }));
     expect(r.status).toBe(404);
     expect(calls).toHaveLength(1);
   });
 
-  it("el Modelo R funciona sin agents-service; los agentes no aparecen", async () => {
+  it("el XiYanSQL-QwenCoder-7B-QLoRA funciona sin agents-service; los agentes no aparecen", async () => {
     expect(await ids(deps(fetch, { config: R_ONLY, geminiErp: true, groqErp: true }))).toEqual(["modelo-r"]);
     let called = false;
     const fetchFn = (async () => ((called = true), Response.json(body))) as typeof fetch;
@@ -226,7 +226,7 @@ describe("agents-service y ai-service son despliegues independientes", () => {
     expect(called).toBe(false);
   });
 
-  it("el Modelo R sigue yendo a ai-service con su token aunque haya agentes configurados", async () => {
+  it("el XiYanSQL-QwenCoder-7B-QLoRA sigue yendo a ai-service con su token aunque haya agentes configurados", async () => {
     const calls: { url: string; headers: Record<string, string> }[] = [];
     const fetchFn = (async (url: string | URL | Request, init?: RequestInit) => {
       calls.push({ url: String(url), headers: init?.headers as Record<string, string> });

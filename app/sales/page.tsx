@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { SegmentedTabs, type SegmentedTabItem } from "@/components/shared/SegmentedTabs";
 import { AdvancedFilterBar, normalizeFilterText } from "@/components/shared/AdvancedFilterBar";
-import { AdvancedFilterToggle } from "@/components/shared/AdvancedFilterToggle";
+import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { DataTable, type DataTableColumn } from "@/components/shared/DataTable";
 import { RowActions } from "@/components/shared/RowActions";
 import { StatCard } from "@/components/shared/StatCard";
@@ -1812,7 +1812,7 @@ function SalesManagementContent() {
           normalizeFilterText(voucherOriginFilter)
         );
       const voucherCustomerKey = String(
-        voucher.customer.id ?? voucher.customer.documentNumber ?? voucher.customer.firstName
+        (voucher.customer as typeof voucher.customer & { id?: number | string }).id ?? voucher.customer.documentNumber ?? voucher.customer.firstName
       );
       const matchesCustomer =
         voucherCustomerFilter === "todos" || voucherCustomerKey === voucherCustomerFilter;
@@ -1831,7 +1831,7 @@ function SalesManagementContent() {
     const map = new Map<string, string>();
     for (const voucher of saleVouchers) {
       const key = String(
-        voucher.customer.id ?? voucher.customer.documentNumber ?? voucher.customer.firstName
+        (voucher.customer as typeof voucher.customer & { id?: number | string }).id ?? voucher.customer.documentNumber ?? voucher.customer.firstName
       );
       if (!map.has(key)) {
         const doc = voucher.customer.documentNumber ? ` (${voucher.customer.documentNumber})` : "";
@@ -1962,29 +1962,36 @@ function SalesManagementContent() {
 
   return (
     <>
-      {/* Header Superior Responsivo */}
-      <header className="sticky top-0 z-30 bg-background/95 backdrop-blur-md border-b border-slate-200 pl-12 pr-3 sm:px-6 py-3.5 flex items-center justify-between gap-2 shadow-xs">
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-red-700 flex items-center justify-center text-white shadow-xs shrink-0">
-            <Utensils className="w-5 h-5" />
-          </div>
-
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 min-w-0">
-              <h1 className="text-sm sm:text-base font-bold text-slate-900 leading-tight truncate">
-                Módulo de Ventas &amp; Salón
-              </h1>
-              <Badge className="hidden sm:inline-flex bg-red-100 text-red-800 text-[10px] font-bold border-none shrink-0">
-                ERP Pollería
-              </Badge>
-            </div>
-            <p className="text-[11px] sm:text-xs text-slate-500 truncate">
-              Mesas, Clientes, Ventas Diarias, Cobro Mozo &amp; Ventanilla
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+      <ModuleHeader
+        title="Ventas & Salón"
+        subtitle="Mesas, clientes, ventas diarias, cobro de mozo y ventanilla"
+        icon={Utensils}
+        iconClassName="bg-red-100 text-red-700"
+        enableFilter={(["cashier", "customers", "invoices"] as TabType[]).includes(activeTab)}
+        filterOpen={filtersOpen}
+        onFilterToggle={() => setFiltersOpen((open) => !open)}
+        enableRefresh
+        refreshing={loading}
+        onRefresh={() => loadData()}
+        enableAddNew={activeTab === "customers"}
+        addNewLabel="Nuevo cliente"
+        onAddNew={() => {
+          setNewCustomerType("Natural");
+          setNewCustomerDoc("");
+          setNewCustomerName("");
+          setNewCustomerLastName("");
+          setNewCustomerPhone("");
+          setNewCustomerModalOpen(true);
+        }}
+        primaryButton={activeTab === "invoices" ? (
+          <Button
+            onClick={() => goToTab("cashier")}
+            className="bg-red-700 hover:bg-red-800 text-white font-bold text-xs h-8 sm:h-9 px-2.5 sm:px-4 rounded-xl flex items-center gap-1.5 shadow-xs cursor-pointer"
+          >
+            <Receipt className="w-4 h-4" />
+            <span>Nueva Venta</span>
+          </Button>
+        ) : activeTab !== "customers" ? (
           <Button
             onClick={openTakeawayOrder}
             className="bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs h-8 sm:h-9 px-2.5 sm:px-4 rounded-xl flex items-center gap-1.5 shadow-xs cursor-pointer"
@@ -1993,41 +2000,9 @@ function SalesManagementContent() {
             <span className="hidden sm:inline">+ Para Llevar</span>
             <span className="sm:hidden">+ Llevar</span>
           </Button>
-
-          {(["cashier", "customers", "invoices"] as TabType[]).includes(activeTab) && (
-            <AdvancedFilterToggle
-              open={filtersOpen}
-              onToggle={() => setFiltersOpen((open) => !open)}
-            />
-          )}
-
-          {activeTab === "customers" && (
-            <Button
-              onClick={() => {
-                setNewCustomerType("Natural");
-                setNewCustomerDoc("");
-                setNewCustomerName("");
-                setNewCustomerLastName("");
-                setNewCustomerPhone("");
-                setNewCustomerModalOpen(true);
-              }}
-              className="bg-red-700 hover:bg-red-800 text-white font-bold text-xs h-8 sm:h-9 px-2.5 sm:px-4 rounded-xl flex items-center gap-1.5 shadow-xs cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Nuevo Cliente</span>
-            </Button>
-          )}
-
-          {activeTab === "invoices" && (
-            <Button
-              onClick={() => goToTab("cashier")}
-              className="bg-red-700 hover:bg-red-800 text-white font-bold text-xs h-8 sm:h-9 px-2.5 sm:px-4 rounded-xl flex items-center gap-1.5 shadow-xs cursor-pointer"
-            >
-              <Receipt className="w-4 h-4" />
-              <span>Nueva Venta</span>
-            </Button>
-          )}
-
+        ) : undefined}
+      >
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <div className="hidden lg:flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-full border border-slate-200 text-xs font-mono font-semibold text-slate-700">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
             <span>{currentTime || "12:00:00"}</span>
@@ -2053,17 +2028,8 @@ function SalesManagementContent() {
             <span>{isRealtimeConnected ? "En Vivo" : "Sincronizando..."}</span>
           </div>
 
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={() => void loadData()}
-            title="Refrescar datos"
-            className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl cursor-pointer"
-          >
-            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
-          </Button>
         </div>
-      </header>
+      </ModuleHeader>
 
       {/* Barra de pestañas del módulo Ventas (SegmentedTabs de la guía de estilos, scroll horizontal en móvil) */}
       <div className="no-scrollbar overflow-x-auto border-b border-slate-200 bg-white px-3 py-3 sm:px-6">
@@ -2591,9 +2557,8 @@ function SalesManagementContent() {
               </div>
             </div>
 
-            {/* Búsqueda y Botón Refrescar */}
-            <div className="flex items-center gap-2">
-              <div className="relative flex-1 sm:w-64">
+            {/* Búsqueda */}
+            <div className="relative flex-1 sm:w-64">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <Input
                   value={readySearch}
@@ -2601,19 +2566,6 @@ function SalesManagementContent() {
                   placeholder="Buscar mesa, código o cliente..."
                   className="pl-9 h-9 rounded-xl text-xs bg-slate-50 border-slate-200 focus:bg-white"
                 />
-              </div>
-
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => void loadData()}
-                disabled={loading}
-                className="h-9 px-3 rounded-xl border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer font-bold text-xs shrink-0"
-                title="Actualizar estado de comandas"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
-                <span className="hidden sm:inline ml-1">Actualizar</span>
-              </Button>
             </div>
           </Card>
 

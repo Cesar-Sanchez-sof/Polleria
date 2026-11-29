@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { isValidVoucherSeries } from "@/lib/utils/series-validation";
 import { uploadYapeQrToS3 } from "@/lib/services/integrations/s3-storage.service";
 import { logAudit } from "@/lib/services/security/audit.service";
+import { NotFoundError, ValidationError } from "@/lib/http/errors";
 
 export interface RestaurantInfo {
   name: string;
@@ -274,7 +275,7 @@ export function updateRestaurantInfo(
 
   const asyncPromise = (async (): Promise<RestaurantInfo> => {
     let finalQrUrl = info.yapeQrImageUrl;
-    if (finalQrUrl && finalQrUrl.startsWith("data:")) {
+    if (finalQrUrl?.startsWith("data:")) {
       try {
         const uploadRes = await uploadYapeQrToS3({ imageBase64: finalQrUrl });
         finalQrUrl = uploadRes.publicUrl;
@@ -284,7 +285,7 @@ export function updateRestaurantInfo(
     }
 
     // Salvaguarda: NUNCA permitir que un string base64 alcance Prisma (excede VARCHAR(500))
-    if (finalQrUrl && finalQrUrl.startsWith("data:")) {
+    if (finalQrUrl?.startsWith("data:")) {
       finalQrUrl = inMemoryRestaurantCache.yapeQrImageUrl || "";
     }
 
@@ -347,7 +348,7 @@ export function updateRestaurantInfo(
           module: "Configuracion",
           entity: "RestaurantConfig",
           entityId: "default",
-          description: `Actualización de identidad y datos del restaurante (${mapped.commercialName})`,
+          description: `Actualización de identidad y datos de la empresa (${mapped.commercialName})`,
           details: {
             changedFields: Object.keys(info),
             ruc: mapped.ruc,
@@ -516,6 +517,42 @@ export async function saveDiningArea(area: DiningArea): Promise<DiningArea[]> {
     });
   } catch (error) {
     console.error("[restaurant-config] Error al guardar salón en Prisma:", error);
+    throw error;
+  }
+
+  return listDiningAreas();
+}
+
+/** Actualiza únicamente las mesas asignadas a un salón existente. */
+export async function updateDiningAreaTableNumbers(
+  areaId: string,
+  tableNumbers: number[],
+): Promise<DiningArea[]> {
+  const normalizedAreaId = areaId.trim();
+  if (!normalizedAreaId) {
+    throw new ValidationError("ID del salón a actualizar es requerido.");
+  }
+  if (
+    !Array.isArray(tableNumbers) ||
+    tableNumbers.some((tableNumber) => !Number.isSafeInteger(tableNumber) || tableNumber < 1)
+  ) {
+    throw new ValidationError("La distribución contiene números de mesa inválidos.");
+  }
+
+  try {
+    await prisma.diningArea.update({
+      where: { id: normalizedAreaId },
+      data: { tableNumbers: [...new Set(tableNumbers)].sort((a, b) => a - b) },
+    });
+  } catch (error) {
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      error.code === "P2025"
+    ) {
+      throw new NotFoundError("No se encontró el salón que deseas actualizar.");
+    }
     throw error;
   }
 

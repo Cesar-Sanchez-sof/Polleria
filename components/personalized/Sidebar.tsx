@@ -1,13 +1,13 @@
 "use client";
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Component, User, LogOut, X, Menu, ChevronDown, Ticket, ChefHat, ShoppingCart,
   FileText, BarChart3, Calculator, UtensilsCrossed, Wallet, ShieldCheck, Settings, BookOpen, Briefcase, LayoutDashboard, Users, Clock,
   HeartHandshake, CalendarClock, type LucideIcon,
+  Settings2,
 } from "lucide-react";
 import Link from "next/link";
 
-import React from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { toast } from "sonner";
@@ -42,6 +42,7 @@ interface NavSection {
 }
 
 const SUBGROUP_ICONS: Record<string, LucideIcon> = {
+  "Configuración": Settings2,
   "Salón": UtensilsCrossed,
   "Cocina": ChefHat,
   "Caja": Wallet,
@@ -55,12 +56,14 @@ const SUBGROUP_ICONS: Record<string, LucideIcon> = {
 const NAV_SECTIONS: NavSection[] = [
   {
     key: "tableros",
-    label: "TABLEROS",
+    label: "TABLEROS BI",
     icon: LayoutDashboard,
     permissions: "tableros",
     items: [
-      { label: "Ver Tableros", href: "/dashboards", path: "dashboards" },
-      { label: "Configuración", href: "/dashboards/config", path: "dashboards-config" },
+      { label: "Mis tableros", href: "/dashboards", path: "dashboards" },
+      { group: "Configuración", label: "Secciones", href: "/dashboards/config/secciones", path: "dashboards-secciones" },
+      { group: "Configuración", label: "Tableros", href: "/dashboards/config/tableros", path: "dashboards-config" },
+      { group: "Configuración", label: "Compartir enlaces", href: "/dashboards/config/enlaces", path: "dashboards-enlaces" },
     ],
   },
   {
@@ -71,7 +74,7 @@ const NAV_SECTIONS: NavSection[] = [
       { group: "Salón", label: "Pedidos Listos", href: "/sales?tab=kitchen", path: "kitchen" },
       { group: "Salón", label: "Pedidos no cobrados", href: "/sales?tab=payments", path: "cobros-pendientes" },
       { group: "Cocina", label: "Flujo de Cocina (KDS)", href: "/sales/kitchen/kds", path: "cocina-kds" },
-      { group: "Cocina", label: "Productos y carta", href: "/sales/kitchen/products", path: "productos-carta" },
+      { group: "Cocina", label: "Productos en carta", href: "/sales/kitchen/products", path: "productos-carta" },
       { group: "Caja", label: "Ventanilla", href: "/sales?tab=cashier", path: "caja-ventanilla" },
       { group: "Caja", label: "Clientes", href: "/sales?tab=customers", path: "clientes" },
       { group: "Caja", label: "Facturas de Venta", href: "/sales?tab=invoices", path: "facturas-de-venta" },
@@ -82,7 +85,8 @@ const NAV_SECTIONS: NavSection[] = [
     items: [
       { label: "Dashboard", href: "/purchases/dashboard", path: "dashboard-compras" },
       { label: "Compras", href: "/purchases/list", path: "list" },
-      { label: "Kardex e Inventario", href: "/purchases/inventory", path: "inventory" },
+      { label: "Inventario", href: "/purchases/inventory", path: "inventory" },
+      { label: "Kardex", href: "/purchases/kardex", path: "kardex" },
       { label: "Transformación", href: "/purchases/transformation", path: "transformation" },
       { label: "Proveedores", href: "/purchases/suppliers", path: "suppliers" },
     ],
@@ -130,7 +134,7 @@ const NAV_SECTIONS: NavSection[] = [
     key: "configuracion", label: "CONFIGURACIÓN", icon: Settings, permissions: "settings",
     items: [
       { label: "Comprobantes e Impresión", href: "/settings/printers", path: "impresoras-comanderas" },
-      { label: "Datos del Restaurante", href: "/settings/business", path: "datos-empresa" },
+      { label: "Datos de la empresa", href: "/settings/business", path: "datos-empresa" },
       { label: "Desarrollador", href: "/settings/developer", path: "desarrollador" },
       { label: "Guía Contable", href: "/settings/accounting-guide", path: "guide-contable" },
       { label: "Mesas", href: "/settings/tables", path: "gestion-mesas" },
@@ -141,12 +145,13 @@ const NAV_SECTIONS: NavSection[] = [
   {
     key: "documentacion", label: "DOCUMENTACIÓN", icon: BookOpen, permissions: "documentation",
     items: [
+      { label: "Changelog", href: "/docs/changelog", path: "changelog" },
+      { label: "Arquitectura", href: "/docs/architecture", path: "architecture" },
+      { label: "Diagrama BD", href: "/docs/db-diagram", path: "db-diagram" },
+      { label: "Endpoints", href: "/docs/swagger", path: "endpoints" },
+      { label: "Guía de Estilos", href: "/docs/style-guide", path: "style-guide" },
       { label: "Manual de Usuario", href: "/docs/user-manual", path: "user-manual" },
       { label: "Manual de Despliegue", href: "/docs/deployment", path: "deployment" },
-      { label: "Endpoints", href: "/docs/swagger", path: "endpoints" },
-      { label: "Diagrama DB", href: "/docs/db-diagram", path: "db-diagram" },
-      { label: "Arquitectura", href: "/docs/architecture", path: "architecture" },
-      { label: "Guía de Estilos", href: "/docs/style-guide", path: "style-guide" },
     ],
   },
 ];

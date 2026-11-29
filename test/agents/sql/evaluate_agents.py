@@ -616,6 +616,7 @@ def write_reports(
     reports_dir: Path | None = None,
     results_dir: Path | None = None,
 ) -> tuple[list[Path], Path]:
+    update_ui_summary = reports_dir is None and results_dir is None
     reports_dir = reports_dir or Path(__file__).parent / "reports"
     results_dir = results_dir or Path(__file__).parent / "results"
     reports_dir.mkdir(parents=True, exist_ok=True)
@@ -636,6 +637,28 @@ def write_reports(
         markdown_path = reports_dir / f"report_{slug}.md"
         markdown_paths.append(markdown_path)
         _write_agent_markdown(markdown_path, cumulative)
+
+    if update_ui_summary:
+        project_root = Path(__file__).resolve().parents[3]
+        summary_path = project_root / "lib" / "ai-assistant" / "model-ex-summary.json"
+        try:
+            summary = json.loads(summary_path.read_text(encoding="utf-8"))
+        except (FileNotFoundError, json.JSONDecodeError):
+            summary = {"models": {}}
+        model_ids = {"gemini": "gemini-erp", "groq": "groq-erp"}
+        generated_at = datetime.now().astimezone().isoformat()
+        for result in results:
+            model_id = model_ids.get(result["agent"])
+            if not model_id:
+                continue
+            accuracy = result.get("execution_accuracy_rate")
+            summary.setdefault("models", {})[model_id] = {
+                "correct": result.get("execution_accuracy_count"),
+                "total": result.get("execution_accuracy_denominator"),
+                "rate": accuracy,
+                "generatedAt": generated_at,
+            }
+        summary_path.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
 
     json_path.write_text(
         json.dumps(

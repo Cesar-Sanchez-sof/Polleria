@@ -10,7 +10,6 @@ import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Tag } from "@/components/shared/TagCell";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { AdvancedFilterBar, normalizeFilterText } from "@/components/shared/AdvancedFilterBar";
-import { AdvancedFilterToggle } from "@/components/shared/AdvancedFilterToggle";
 import { Pencil, Users } from "lucide-react";
 import { UserForm, type Role, type UserRow } from "./UserForm";
 import { usePermissions } from "@/components/personalized/PermissionsProvider";
@@ -158,13 +157,17 @@ export default function UsersPage() {
   title="Usuarios"
   subtitle="Registro, edición y activación de usuarios del sistema."
   icon={Users}
+  enableFilter
+  filterOpen={filtersOpen}
+  onFilterToggle={() => setFiltersOpen((open) => !open)}
+  enableAddNew={can("usuarios.crear")}
+  addNewLabel="Nuevo usuario"
+  onAddNew={() => abrir(null)}
 >
     <div className="flex gap-2">
-    <AdvancedFilterToggle open={filtersOpen} onToggle={() => setFiltersOpen((open) => !open)} />
     {can("roles.ver") && (
       <Button variant="outline" nativeButton={false} render={<Link href="/security/roles" />}>Roles y permisos</Button>
     )}
-    {can("usuarios.crear") && <Button onClick={() => abrir(null)}>Nuevo usuario</Button>}
   </div>
 </ModuleHeader>
       <main className="relative flex-1 w-full min-w-0 p-3 sm:p-4 md:p-6 flex flex-col gap-4">

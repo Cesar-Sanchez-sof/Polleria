@@ -1,20 +1,18 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
   Share2,
   Star,
-  ChevronDown,
-  Layers,
   LayoutDashboard,
-  Link2,
   Settings,
   Check,
   Copy,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import {
   Dialog,
   DialogContent,
@@ -33,33 +31,17 @@ export function DashboardHeader() {
 
   const isConfigRoute = pathname.startsWith("/dashboards/config");
   const isDashboardsActive = !isConfigRoute;
+  const configSubtitle = pathname.endsWith("/secciones")
+    ? "Organiza las secciones de tus tableros"
+    : pathname.endsWith("/enlaces")
+      ? "Administra los enlaces compartidos"
+      : pathname.endsWith("/tableros")
+        ? "Gestiona tableros, permisos y accesos"
+        : "Administración de tableros, secciones y enlaces";
 
   const [isFavorite, setIsFavorite] = useState(false);
   const [shareDialogOpen, setShareDialogOpen] = useState(false);
   const [copied, setCopied] = useState(false);
-
-  // Estado para el menú desplegable de Configuración
-  const [configOpen, setConfigOpen] = useState(false);
-  const configMenuRef = useRef<HTMLDivElement>(null);
-
-  // Cerrar el dropdown al hacer clic fuera
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (
-        configMenuRef.current &&
-        !configMenuRef.current.contains(event.target as Node)
-      ) {
-        setConfigOpen(false);
-      }
-    }
-
-    if (configOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [configOpen]);
 
   const toggleFavorite = () => {
     setIsFavorite((prev) => {
@@ -86,7 +68,12 @@ export function DashboardHeader() {
 
   return (
     <>
-      <header className="relative z-50 h-14 border-b border-border bg-card/90 backdrop-blur-md px-4 flex items-center justify-between shrink-0 select-none">
+      <ModuleHeader
+        title={isConfigRoute ? "Configuración de Tableros" : "Tableros"}
+        subtitle={isConfigRoute ? configSubtitle : "Paneles, indicadores y métricas del ERP"}
+        icon={isConfigRoute ? Settings : LayoutDashboard}
+        iconClassName="bg-blue-100 text-blue-700"
+      >
         {/* Lado Izquierdo: Pestañas de Navegación estilo Odoo */}
         <div className="flex items-center gap-1 sm:gap-2">
           {/* Pestaña Única: Tableros (Izquierda) */}
@@ -102,68 +89,6 @@ export function DashboardHeader() {
             <span className="tracking-tight">Tableros</span>
           </Link>
 
-          {/* Botón Acceso Rápido: Configuración (Dropdown desplegable) */}
-          <div className="relative" ref={configMenuRef}>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                setConfigOpen((prev) => !prev);
-              }}
-              aria-expanded={configOpen}
-              className={`flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium rounded-md transition-colors cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                isConfigRoute
-                  ? "bg-primary/10 text-primary font-semibold"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted/70"
-              }`}
-            >
-              <Settings className="size-3.5 sm:size-4" />
-              <span>Configuración</span>
-              <ChevronDown
-                className={`size-3.5 opacity-60 ml-0.5 transition-transform duration-200 ${
-                  configOpen ? "rotate-180" : ""
-                }`}
-              />
-            </button>
-
-            {/* Menú de Opciones Desplegable */}
-            {configOpen && (
-              <div className="absolute left-0 top-full mt-1.5 z-50 w-56 rounded-md border border-border bg-popover p-1.5 text-popover-foreground shadow-xl animate-in fade-in-0 zoom-in-95 duration-100">
-                <div className="px-2 py-1 text-xs font-semibold text-muted-foreground">
-                  Ajustes de Tableros
-                </div>
-                <div className="h-px bg-border my-1" />
-
-                <Link
-                  href="/dashboards/config/secciones"
-                  onClick={() => setConfigOpen(false)}
-                  className="w-full flex items-center gap-2.5 rounded-sm px-2.5 py-2 text-xs sm:text-sm hover:bg-accent hover:text-accent-foreground text-left cursor-pointer transition-colors"
-                >
-                  <Layers className="size-4 text-muted-foreground" />
-                  <span>Secciones</span>
-                </Link>
-
-                <Link
-                  href="/dashboards/config/tableros"
-                  onClick={() => setConfigOpen(false)}
-                  className="w-full flex items-center gap-2.5 rounded-sm px-2.5 py-2 text-xs sm:text-sm hover:bg-accent hover:text-accent-foreground text-left cursor-pointer transition-colors"
-                >
-                  <LayoutDashboard className="size-4 text-muted-foreground" />
-                  <span>Tableros</span>
-                </Link>
-
-                <Link
-                  href="/dashboards/config/enlaces"
-                  onClick={() => setConfigOpen(false)}
-                  className="w-full flex items-center gap-2.5 rounded-sm px-2.5 py-2 text-xs sm:text-sm hover:bg-accent hover:text-accent-foreground text-left cursor-pointer transition-colors"
-                >
-                  <Link2 className="size-4 text-muted-foreground" />
-                  <span>Compartir enlaces</span>
-                </Link>
-              </div>
-            )}
-          </div>
         </div>
 
         {/* Lado Derecho: Acciones (Compartir y Favorito) solo en la vista de tableros */}
@@ -199,7 +124,7 @@ export function DashboardHeader() {
             </Button>
           </div>
         )}
-      </header>
+      </ModuleHeader>
 
       {/* Diálogo de Compartir */}
       <Dialog open={shareDialogOpen} onOpenChange={setShareDialogOpen}>

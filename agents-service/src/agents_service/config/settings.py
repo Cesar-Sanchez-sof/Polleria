@@ -51,7 +51,7 @@ _HOST_RE = re.compile(r"^[A-Za-z0-9.-]{1,253}$")
 # Únicas claves que pueden leerse de agents-service/.env (ignorado por Git).
 DOTENV_KEYS = frozenset(
     {
-        TOKEN_VAR, IDENTITY_KEY_VAR, READONLY_DSN_VAR, "GEMINI_API_KEY", "GEMINI_MODEL", "GROQ_API_KEY", "GROQ_MODEL",
+        TOKEN_VAR, IDENTITY_KEY_VAR, READONLY_DSN_VAR, "GEMINI_API_KEY", "GROQ_API_KEY",
     }
 )
 

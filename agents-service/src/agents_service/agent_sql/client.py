@@ -91,14 +91,15 @@ class GeminiHttpClient:
     def last_token_usage(self) -> dict[str, int] | None:
         return self._last_token_usage.copy() if self._last_token_usage is not None else None
 
-    def generate(self, system: str, user: str) -> str:
+    def generate(self, system: str, user: str, *, model: str | None = None) -> str:
         self._last_token_usage = None
         generation_config: dict[str, Any] = {
             "maxOutputTokens": MAX_OUTPUT_TOKENS,
             "responseMimeType": "application/json",
             "responseSchema": RESPONSE_SCHEMA,
         }
-        if self._settings.model.startswith("gemini-3."):
+        selected_model = model or self._settings.model
+        if selected_model.startswith("gemini-3."):
             generation_config["thinkingConfig"] = {"thinkingLevel": "MINIMAL"}
         else:
             generation_config["temperature"] = 0
@@ -108,7 +109,7 @@ class GeminiHttpClient:
             "contents": [{"role": "user", "parts": [{"text": user}]}],
             "generationConfig": generation_config,
         }
-        url = f"{BASE_URL}/{self._settings.model}:generateContent"
+        url = f"{BASE_URL}/{selected_model}:generateContent"
         response = _post_with_retry(
             self._client, url, headers={"x-goog-api-key": self._settings.api_key}, body=body, prefix="GEMINI", error=GeminiError
         )
@@ -149,16 +150,17 @@ class GroqHttpClient:
     def last_token_usage(self) -> dict[str, int] | None:
         return self._last_token_usage.copy() if self._last_token_usage is not None else None
 
-    def generate(self, system: str, user: str) -> str:
+    def generate(self, system: str, user: str, *, model: str | None = None) -> str:
         self._last_token_usage = None
+        selected_model = model or self._settings.model
         body = {
-            "model": self._settings.model,
+            "model": selected_model,
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
             "temperature": 0,
             "max_tokens": MAX_OUTPUT_TOKENS,
             "response_format": {"type": "json_object"},
         }
-        if self._settings.model.startswith("openai/gpt-oss"):
+        if selected_model.startswith("openai/gpt-oss"):
             body["reasoning_effort"] = "low"  # modelo con razonamiento: menos tokens y respuesta más rápida
         response = _post_with_retry(
             self._client,

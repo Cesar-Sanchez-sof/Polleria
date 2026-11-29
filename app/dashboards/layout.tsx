@@ -1,5 +1,7 @@
 import React, { Suspense } from "react";
+import { LayoutDashboard } from "lucide-react";
 import { DashboardHeader } from "@/components/dashboards/DashboardHeader";
+import { ModuleHeader } from "@/components/shared/ModuleHeader";
 
 export const metadata = {
   title: "Tableros | ERP Pollería",
@@ -15,14 +17,7 @@ export default function DashboardsLayout({
     <div className="flex flex-col h-screen max-h-screen w-full bg-background overflow-hidden">
       {/* Barra de Navegación Superior (Header) */}
       <Suspense
-        fallback={
-          <header className="relative z-50 h-14 border-b border-border bg-card/60 px-4 flex items-center justify-between shrink-0">
-            <div className="flex items-center gap-2">
-              <div className="size-8 rounded-md bg-muted animate-pulse" />
-              <div className="h-4 w-24 bg-muted rounded animate-pulse" />
-            </div>
-          </header>
-        }
+        fallback={<ModuleHeader title="Tableros" subtitle="Cargando paneles…" icon={LayoutDashboard} iconClassName="bg-blue-100 text-blue-700" />}
       >
         <DashboardHeader />
       </Suspense>

@@ -19,7 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { createSupplierAction, updateSupplierAction, SupplierInput } from "@/lib/services/purchases/supplier";
+import { createSupplierAction, updateSupplier, SupplierInput } from "@/lib/services/purchases/supplier";
 import { lookupDocument } from "@/lib/services/purchases/document-lookup";
 import { toast } from "sonner";
 import { Spinner } from "@/components/ui/spinner";
@@ -157,13 +157,9 @@ export function SupplierDialog({
     setLoading(true);
     try {
       if (supplierToEdit) {
-        const res = await updateSupplierAction(supplierToEdit.id, formData);
-        if (!res.success) {
-          toast.error(res.error);
-          return;
-        }
+        const updated = await updateSupplier(supplierToEdit.id, formData);
         toast.success("Proveedor actualizado exitosamente");
-        onSuccess(res.data as unknown as Supplier);
+        onSuccess(updated as Supplier);
       } else {
         const res = await createSupplierAction(formData);
         if (!res.success) {

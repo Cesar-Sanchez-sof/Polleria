@@ -21,5 +21,7 @@ export default defineConfig({
     setupFiles: ["./test/setup-permissions.ts"],
     include: ["**/*.test.ts", "**/*.test.tsx"],
     exclude: ["node_modules/**", ".next/**", "out/**", "build/**", "test/functional/**"],
+    reporters: ["default", "json"],
+    outputFile: { json: ".reports-vitest.json" },
   },
 });

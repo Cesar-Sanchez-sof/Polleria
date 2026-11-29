@@ -46,7 +46,9 @@ export default function ExecutiveSummaryPage() {
       if (request !== requestRef.current) return;
       setSummary(null);
       setError(
-        e instanceof Error ? e.message : "No se pudo generar el Resumen Ejecutivo."
+        e instanceof Error
+          ? e.message
+          : "No se pudo generar el Resumen Ejecutivo.",
       );
     } finally {
       if (request === requestRef.current) setLoading(false);
@@ -69,8 +71,8 @@ export default function ExecutiveSummaryPage() {
         subtitle="Efectivo, rentabilidad, balance, rendimiento y posición del ejercicio."
         icon={LayoutDashboard}
         iconClassName="bg-slate-900 text-white"
-      >
-        <div className="flex items-center gap-2">
+
+        primaryButton={
           <ReportInterpreterButton
             reportType="executive-summary"
             reportTitle="Resumen Ejecutivo"
@@ -78,11 +80,14 @@ export default function ExecutiveSummaryPage() {
             getData={() => summary}
             disabled={loading || !summary}
           />
-          <span className="bg-slate-100 px-2.5 py-1.5 rounded-lg text-xs text-slate-500">
-            Ejercicio:{" "}
-            <span className="font-semibold text-slate-900">{formatYear(year)}</span>
+        }
+      >
+        <span className="bg-slate-100 px-2.5 py-1.5 rounded-lg text-xs text-slate-500">
+          Ejercicio:{" "}
+          <span className="font-semibold text-slate-900">
+            {formatYear(year)}
           </span>
-        </div>
+        </span>
       </ModuleHeader>
 
       <main className="relative flex-1 w-full min-w-0 p-3 sm:p-4 md:p-6">
@@ -97,7 +102,11 @@ export default function ExecutiveSummaryPage() {
               isCustomYear={isCustomYear}
               currentYear={currentYear}
             />
-            <ExecutiveSummaryPanel summary={summary} loading={loading} error={error} />
+            <ExecutiveSummaryPanel
+              summary={summary}
+              loading={loading}
+              error={error}
+            />
           </Card>
         </div>
       </main>

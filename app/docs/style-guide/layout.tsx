@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Home, LayoutGrid, Droplet, MousePointerClick, Navigation, Palette } from "lucide-react";
+import { Home, LayoutGrid, Droplet, MousePointerClick, Navigation, Palette, PanelsTopLeft } from "lucide-react";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { NavTree, type NavTreeNode } from "@/components/shared/NavTree";
 import { entryHref, STYLE_GUIDE_CATEGORIES } from "@/components/style-guide/registry";
@@ -12,6 +12,7 @@ const CATEGORY_ICONS: Record<string, ReactNode> = {
   visualization: <LayoutGrid />,
   navigation: <Navigation />,
   inputs: <MousePointerClick />,
+  layout: <PanelsTopLeft />,
 };
 
 /** Tree of the style guide built from the registry: "Inicio" plus one group per category. */

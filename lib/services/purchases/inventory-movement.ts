@@ -34,25 +34,29 @@ const movementInclude = {
     select: { name: true, unitOfMeasure: true },
   },
   purchaseOrderItem: {
-    include: {
+    select: {
       purchaseOrder: {
-        include: {
-          invoices: true, // PurchaseInvoice[] — tomamos el primero
+        select: {
+          id: true,
+          invoices: {
+            select: { voucherType: true, series: true, number: true },
+          },
         },
       },
     },
   },
   transformationItem: {
-    include: {
+    select: {
       transformation: { select: { id: true } },
     },
   },
   orderItem: {
-    include: {
+    select: {
       order: {
-        include: {
+        select: {
+          code: true,
           tables: {
-            include: {
+            select: {
               table: { select: { number: true } }, // DiningTable.number
             },
           },
@@ -74,7 +78,14 @@ type MovementWithIncludes = Prisma.InventoryMovementGetPayload<{
 // Tipo de item enriquecido que devolvemos al frontend
 // ─────────────────────────────────────────────────────────────────────────────
 
-export type EnrichedInventoryMovement = MovementWithIncludes & {
+export interface EnrichedInventoryMovement {
+  id: number;
+  movementType: InventoryMovementType;
+  quantity: number;
+  unitCost: number | null;
+  reason: string | null;
+  movedAt: string;
+  product: { name: string; unitOfMeasure: string } | null;
   /** Referencia legible: comprobante, TR-X, CM-X, mesa, o null */
   reference: string | null;
   /**
@@ -82,7 +93,7 @@ export type EnrichedInventoryMovement = MovementWithIncludes & {
    * Solo se calcula cuando se filtra por productId; de lo contrario undefined.
    */
   runningBalance?: number;
-};
+}
 
 export interface PaginatedInventoryMovements {
   items: EnrichedInventoryMovement[];
@@ -224,11 +235,18 @@ export async function getInventoryMovementsPaginated(
     }
 
     // 3️⃣ Enriquecer items con reference y saldoCorrido
-    const items: EnrichedInventoryMovement[] = movements.map((m) => ({
-      ...m,
-      reference: deriveReference(m),
+    const items: EnrichedInventoryMovement[] = movements.map((movement) => ({
+      id: movement.id,
+      movementType: movement.movementType,
+      quantity: Number(movement.quantity),
+      unitCost:
+        movement.unitCost === null ? null : Number(movement.unitCost),
+      reason: movement.reason,
+      movedAt: movement.movedAt.toISOString(),
+      product: movement.product,
+      reference: deriveReference(movement),
       ...(filters.productId !== undefined && {
-        runningBalance: runningBalances[m.id] ?? 0,
+        runningBalance: runningBalances[movement.id] ?? 0,
       }),
     }));
 

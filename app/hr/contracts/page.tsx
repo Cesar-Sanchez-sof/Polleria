@@ -1,12 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { AlertTriangle, Eye, FilePlus2, FileSignature, FileText, FileX, RefreshCw, UserX } from "lucide-react";
-import { AppButton } from "@/components/shared/AppButton";
+import { AlertTriangle, Eye, FileSignature, FileText, FileX, RefreshCw, UserX } from "lucide-react";
 import { toast } from "sonner";
 import { DataTable, type DataTableColumn } from "@/components/shared/DataTable";
 import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
-import { AdvancedFilterToggle } from "@/components/shared/AdvancedFilterToggle";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { RowActions } from "@/components/shared/RowActions";
 import { SegmentedTabs } from "@/components/shared/SegmentedTabs";
@@ -176,16 +174,17 @@ export default function ContractsPage() {
 
   return (
     <>
-      <ModuleHeader title="Contratos" subtitle="Vigencias, renovaciones, adendas y ceses" icon={FileSignature}>
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          <AdvancedFilterToggle open={filtersOpen} onToggle={() => setFiltersOpen((open) => !open)} />
-          {can("contratos.crear") && (
-            <AppButton size="sm" icon={<FilePlus2 />} onClick={() => setMode({ kind: "new", employee: null })}>
-              Nuevo contrato
-            </AppButton>
-          )}
-        </div>
-      </ModuleHeader>
+      <ModuleHeader
+        title="Contratos"
+        subtitle="Vigencias, renovaciones, adendas y ceses"
+        icon={FileSignature}
+        enableFilter
+        filterOpen={filtersOpen}
+        onFilterToggle={() => setFiltersOpen((open) => !open)}
+        enableAddNew={can("contratos.crear")}
+        addNewLabel="Nuevo contrato"
+        onAddNew={() => setMode({ kind: "new", employee: null })}
+      />
       <main className="flex min-w-0 flex-1 flex-col gap-5 p-4 sm:p-6">
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           <StatCard layout="label-first" tone="emerald" icon={<FileSignature />} label="Contratos vigentes" value={counts.current} colorValue />

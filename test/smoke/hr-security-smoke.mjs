@@ -248,14 +248,15 @@ async function main() {
     check("Horarios de la semana (200)", r.status === 200 && Array.isArray(week), `${r.status}`);
     check("El trabajador contratado aparece programado en la semana/siguiente", week.some((s) => s.employees.some((e) => e.employee_id === empId)) || (await rrhh.call("GET", `/api/schedules?from=${addDays(monday, 7)}&to=${addDays(monday, 13)}`)).json?.some((s) => s.employees.some((e) => e.employee_id === empId)), "no aparece en 2 semanas");
     const evName = `QA evento ${stamp.slice(-3)}`;
-    r = await rrhh.call("POST", "/api/schedules", { name: evName, date: addDays(start, 3), start_time: "18:00", end_time: "23:00" });
+    // Usar una franja fuera del turno base del trabajador (18:00–23:30) para no provocar un conflicto válido.
+    r = await rrhh.call("POST", "/api/schedules", { name: evName, date: addDays(start, 3), start_time: "10:00", end_time: "11:00" });
     check("Crear horario eventual (201)", r.status === 201, `${r.status} ${msg(r)}`);
     const ev = r.json;
-    r = await rrhh.call("POST", "/api/schedules", { name: evName, date: addDays(start, 3), start_time: "18:00", end_time: "23:00" });
+    r = await rrhh.call("POST", "/api/schedules", { name: evName, date: addDays(start, 3), start_time: "10:00", end_time: "11:00" });
     check("Horario duplicado (mismo nombre y fecha) → 409", r.status === 409, `${r.status} ${msg(r)}`);
-    r = await rrhh.call("POST", "/api/schedules", { name: "", date: addDays(start, 3), start_time: "18:00", end_time: "23:00" });
+    r = await rrhh.call("POST", "/api/schedules", { name: "", date: addDays(start, 3), start_time: "10:00", end_time: "11:00" });
     check("Horario sin nombre → 400", r.status === 400, `${r.status} ${msg(r)}`);
-    r = await rrhh.call("POST", "/api/schedules", { name: `${evName}x`, date: addDays(start, 3), start_time: "18:00", end_time: "18:00" });
+    r = await rrhh.call("POST", "/api/schedules", { name: `${evName}x`, date: addDays(start, 3), start_time: "10:00", end_time: "10:00" });
     check("Horario con fin = inicio → 400", r.status === 400, `${r.status} ${msg(r)}`);
     if (ev) {
       r = await rrhh.call("PUT", `/api/schedules/${ev.shift_id}/employees`, { employee_ids: [empId] });

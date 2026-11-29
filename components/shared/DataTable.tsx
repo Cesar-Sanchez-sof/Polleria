@@ -130,6 +130,8 @@ export interface DataTableProps<T> {
   pageResetKey?: unknown;
   /** Extra classes of a row (e.g. to fade annulled records). */
   rowClassName?: (row: T) => string | undefined;
+  /** Classes applied directly to the table element, useful for fixed-width layouts. */
+  tableClassName?: string;
   /** Native tooltip of every row. */
   rowTitle?: string;
   /** Extra <TableRow>s drawn before the data rows (e.g. "balance before the period"). Hidden while loading or on error. */
@@ -231,6 +233,7 @@ export function DataTable<T>({
   pageResetKey,
   rowClassName,
   rowTitle,
+  tableClassName,
   prependRows,
   appendRows,
   groupBy,
@@ -341,7 +344,7 @@ export function DataTable<T>({
       {/* The base Table wraps <table> in its own overflow-x-auto box, which would capture the sticky
           header; it is made visible so this div is the only scroll container. */}
       <div className={cn("overflow-auto transition-opacity [&_[data-slot=table-container]]:overflow-visible", maxHeight, dimmed && "opacity-60")}>
-        <Table className="min-w-max">
+        <Table className={cn("min-w-max", tableClassName)}>
           <TableHeader
             className={cn(
               stickyHeader &&

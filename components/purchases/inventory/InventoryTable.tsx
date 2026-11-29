@@ -14,13 +14,11 @@ import {
 } from "@/components/ui/dialog";
 import { ProductDialog } from "./ProductDialog";
 import { AdjustmentDialog } from "./AdjustmentDialog";
-import { KardexDialog } from "./KardexDialog";
 import { DataTable, type DataTableColumn } from "@/components/shared/DataTable";
 import {
   AdvancedFilterBar,
   normalizeFilterText,
 } from "@/components/shared/AdvancedFilterBar";
-import { AdvancedFilterToggle } from "@/components/shared/AdvancedFilterToggle";
 import { RowActions } from "@/components/shared/RowActions";
 import { Tag } from "@/components/shared/TagCell";
 import {
@@ -39,7 +37,6 @@ import {
   Power,
   Package,
   Pencil,
-  ListOrdered,
   Boxes,
 } from "lucide-react";
 import { ProductType, AffectationIgv } from "@prisma/client";
@@ -83,7 +80,6 @@ export function InventoryTable({ initialProducts }: InventoryTableProps) {
   const [productDialogOpen, setProductDialogOpen] = useState(false);
   const [adjustmentDialogOpen, setAdjustmentDialogOpen] = useState(false);
   const [productToAdjust, setProductToAdjust] = useState<Product | null>(null);
-  const [kardexOpen, setKardexOpen] = useState(false);
 
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editValue, setEditValue] = useState<string>("");
@@ -588,35 +584,19 @@ export function InventoryTable({ initialProducts }: InventoryTableProps) {
   return (
     <>
       <ModuleHeader
-        title="Kardex e Inventario"
+        title="Inventario"
         subtitle="Stock, estado, tipo y costo de materias primas y productos terminados"
         icon={Boxes}
         iconClassName="bg-emerald-100 text-emerald-800"
-      >
-        <Button
-          variant="outline"
-          onClick={() => setKardexOpen(true)}
-          size="sm"
-          className="h-9 px-3.5 text-xs flex items-center gap-1.5 cursor-pointer shadow-xs"
-        >
-          <ListOrdered className="h-4 w-4" /> Ver Kardex
-        </Button>
-
-        <AdvancedFilterToggle
-          open={filtersOpen}
-          onToggle={() => setFiltersOpen((open) => !open)}
-        />
-        <Button
-          onClick={() => setProductDialogOpen(true)}
-          size="sm"
-          className="h-9 px-3.5 text-xs flex items-center gap-1.5 cursor-pointer shadow-xs"
-        >
-          <Plus className="h-4 w-4" /> Nuevo Insumo
-        </Button>
-      </ModuleHeader>
+        enableFilter
+        filterOpen={filtersOpen}
+        onFilterToggle={() => setFiltersOpen((open) => !open)}
+        enableAddNew
+        addNewLabel="Nuevo insumo"
+        onAddNew={() => setProductDialogOpen(true)}
+      />
 
       <main className="relative flex-1 w-full min-w-0 space-y-4 p-3 sm:p-4 md:p-6">
-
       {filtersOpen && <AdvancedFilterBar
         search={search}
         onSearchChange={setSearch}
@@ -816,17 +796,6 @@ export function InventoryTable({ initialProducts }: InventoryTableProps) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-
-      {/* ── Kardex Dialog ── */}
-      <KardexDialog
-        open={kardexOpen}
-        onOpenChange={setKardexOpen}
-        products={products.map((s) => ({
-          id: s.id,
-          name: s.name,
-          unitOfMeasure: s.unitOfMeasure,
-        }))}
-      />
       </main>
     </>
   );

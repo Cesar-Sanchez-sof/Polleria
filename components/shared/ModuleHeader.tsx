@@ -1,5 +1,10 @@
 import type { LucideIcon } from "lucide-react";
+import { Plus, RefreshCw } from "lucide-react";
 import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
+import { AdvancedFilterToggle } from "@/components/shared/AdvancedFilterToggle";
+import { ModuleHeaderClock } from "@/components/shared/ModuleHeaderClock";
+import { Button } from "@/components/ui/button";
 
 interface ModuleHeaderProps {
   title: string;
@@ -7,6 +12,27 @@ interface ModuleHeaderProps {
   icon: LucideIcon;
   /** Tailwind classes for the icon container (background + icon color). */
   iconClassName?: string;
+  /** Optional classes for the header container. */
+  className?: string;
+  /** Shows the current local time before the standard header actions. */
+  enableRealTime?: boolean;
+  /** Shows the standard filter button when the current view supports filters. */
+  enableFilter?: boolean;
+  filterOpen?: boolean;
+  onFilterToggle?: () => void;
+  /** Shows the standard reload button when the view can refresh its data. */
+  enableRefresh?: boolean;
+  refreshing?: boolean;
+  refreshDisabled?: boolean;
+  onRefresh?: () => void | Promise<void>;
+  /** Shows the standard create button for the module. */
+  enableAddNew?: boolean;
+  addNewLabel?: string;
+  addingNew?: boolean;
+  addNewDisabled?: boolean;
+  onAddNew?: () => void | Promise<void>;
+  /** Main action, rendered in its own slot before secondary children. */
+  primaryButton?: ReactNode;
   children?: ReactNode;
 }
 
@@ -18,10 +44,25 @@ export function ModuleHeader({
   subtitle,
   icon: Icon,
   iconClassName = "bg-red-100 text-red-700",
+  className,
+  enableRealTime = false,
+  enableFilter = false,
+  filterOpen = false,
+  onFilterToggle,
+  enableRefresh = false,
+  refreshing = false,
+  refreshDisabled = false,
+  onRefresh,
+  enableAddNew = false,
+  addNewLabel = "Nuevo",
+  addingNew = false,
+  addNewDisabled = false,
+  onAddNew,
+  primaryButton,
   children,
 }: Readonly<ModuleHeaderProps>) {
   return (
-    <header className="sticky top-0 z-30 bg-background/90 backdrop-blur-md border-b border-border pl-12 pr-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between shadow-xs">
+    <header className={cn("sticky top-0 z-30 bg-background/90 backdrop-blur-md border-b border-border pl-12 pr-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between shadow-xs", className)}>
       <div className="flex items-center gap-3 min-w-0">
         <div
           className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${iconClassName}`}
@@ -34,7 +75,42 @@ export function ModuleHeader({
         </div>
       </div>
 
-      {children ? <div className="flex items-center gap-3 shrink-0">{children}</div> : null}
+      {enableRealTime || enableFilter || enableRefresh || enableAddNew || primaryButton || children ? (
+        <div className="flex items-center gap-2 shrink-0">
+          {enableRealTime ? <ModuleHeaderClock /> : null}
+          {enableFilter && onFilterToggle ? (
+            <AdvancedFilterToggle open={filterOpen} onToggle={onFilterToggle} />
+          ) : null}
+          {enableRefresh ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void onRefresh?.()}
+              disabled={refreshing || refreshDisabled || !onRefresh}
+              aria-label="Actualizar datos"
+              title="Actualizar datos"
+              className="h-9 w-9 rounded-lg border-border bg-white p-0 text-foreground shadow-xs hover:bg-muted dark:bg-background"
+            >
+              <RefreshCw className={cn("h-3.5 w-3.5", refreshing && "animate-spin")} />
+            </Button>
+          ) : null}
+          {children}
+          {primaryButton}
+          {enableAddNew ? (
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => void onAddNew?.()}
+              disabled={addingNew || addNewDisabled || !onAddNew}
+              className="h-9 gap-1.5 rounded-lg px-3 text-xs font-semibold"
+            >
+              <Plus className={cn("h-3.5 w-3.5", addingNew && "animate-pulse")} />
+              <span>{addingNew ? "Creando…" : addNewLabel}</span>
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
     </header>
   );
 }

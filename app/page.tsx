@@ -3,7 +3,20 @@ import type { Metadata } from "next";
 import { requireServerSession } from "@/lib/auth/guard";
 import { getBranding } from "@/lib/services/settings/branding.service";
 import type { UpdateEntry } from "@/lib/branding/defaults";
-import { ArrowRight, Flame, Megaphone } from "lucide-react";
+import {
+  BookOpen,
+  Calculator,
+  Flame,
+  LayoutDashboard,
+  Megaphone,
+  Briefcase,
+  Settings,
+  ShieldCheck,
+  ShoppingCart,
+  Ticket,
+  type LucideIcon,
+} from "lucide-react";
+import { hasPermission, permissionsForUser } from "@/lib/auth/permissions";
 
 // El nombre y los textos se editan desde Configuración → Personalización.
 export const dynamic = "force-dynamic";
@@ -32,6 +45,70 @@ function formatUpdateDate(date: string): string {
   const sameYear = parsed.getFullYear() === new Date().getFullYear();
   return parsed.toLocaleDateString("es-PE", { day: "numeric", month: "short", ...(sameYear ? {} : { year: "numeric" }) });
 }
+
+const HOME_MODULES: Array<{
+  label: string;
+  icon: LucideIcon;
+  routes: Array<{ href: string; permission: string }>;
+}> = [
+  { label: "Tableros", icon: LayoutDashboard, routes: [{ href: "/dashboards", permission: "tableros.ver" }] },
+  { label: "Ventas", icon: Ticket, routes: [
+    ...["pedidos.ver", "bebidas.ver", "listos.ver", "ventas.ver", "caja.ver", "clientes.ver", "facturas.ver"].map((permission) => ({ href: "/sales", permission })),
+    { href: "/sales/kitchen/kds", permission: "cocina.ver" },
+    { href: "/sales/kitchen/products", permission: "platos.ver" },
+  ] },
+  { label: "Compras e inventario", icon: ShoppingCart, routes: [
+    { href: "/purchases/dashboard", permission: "dashcompras.ver" },
+    { href: "/purchases/list", permission: "compras.ver" },
+    { href: "/purchases/inventory", permission: "inventario.ver" },
+    { href: "/purchases/transformation", permission: "transformacion.ver" },
+    { href: "/purchases/suppliers", permission: "proveedores.ver" },
+  ] },
+  { label: "Contabilidad", icon: Calculator, routes: [
+    { href: "/accounting/entries", permission: "asientos.ver" },
+    { href: "/accounting/payables", permission: "pagar.ver" },
+    { href: "/accounting/accounts", permission: "cuentas.ver" },
+    { href: "/accounting/periods", permission: "periodos.ver" },
+    { href: "/accounting/reports/trial-balance", permission: "comprobacion.ver" },
+    { href: "/accounting/reports/balance", permission: "balance.ver" },
+    { href: "/accounting/reports/dashboard", permission: "dashboard.ver" },
+    { href: "/accounting/reports/income-statement", permission: "resultados.ver" },
+    { href: "/accounting/reports/cash-flow", permission: "flujo.ver" },
+    { href: "/accounting/reports/ledger", permission: "mayor.ver" },
+    { href: "/accounting/reports/ple", permission: "ple.ver" },
+    { href: "/accounting/reports/executive-summary", permission: "resumen.ver" },
+  ] },
+  { label: "Recursos humanos", icon: Briefcase, routes: [
+    { href: "/hr/employees", permission: "empleados.ver" },
+    { href: "/hr/contracts", permission: "contratos.ver" },
+    { href: "/hr/schedules", permission: "horarios.ver" },
+    { href: "/hr/attendance", permission: "asistencia.ver" },
+    { href: "/hr/leaves", permission: "vacaciones.ver" },
+    { href: "/hr/benefits", permission: "seguros.ver" },
+    { href: "/hr/payroll", permission: "planilla.ver" },
+  ] },
+  { label: "Seguridad", icon: ShieldCheck, routes: [
+    { href: "/security/users", permission: "usuarios.ver" },
+    { href: "/security/roles", permission: "roles.ver" },
+    { href: "/security/audit", permission: "auditoria.ver" },
+  ] },
+  { label: "Configuración", icon: Settings, routes: [
+    { href: "/settings/business", permission: "datos.ver" },
+    { href: "/settings/printers", permission: "configuracion.ver" },
+    { href: "/settings/tables", permission: "mesas.ver" },
+    { href: "/settings/areas", permission: "areas.ver" },
+    { href: "/settings/accounting-guide", permission: "guia.ver" },
+    { href: "/settings/developer", permission: "desarrollador.ver" },
+    { href: "/settings/personalization", permission: "personalizacion.ver" },
+  ] },
+  { label: "Documentación", icon: BookOpen, routes: [
+    { href: "/docs/user-manual", permission: "manual.ver" },
+    { href: "/docs/deployment", permission: "despliegue.ver" },
+    { href: "/docs/swagger", permission: "endpoints.ver" },
+    { href: "/docs/db-diagram", permission: "diagrama.ver" },
+    { href: "/docs/style-guide", permission: "estilos.ver" },
+  ] },
+];
 
 function UpdatesPanel({ title, updates }: Readonly<{ title: string; updates: UpdateEntry[] }>) {
   return (
@@ -65,10 +142,19 @@ function UpdatesPanel({ title, updates }: Readonly<{ title: string; updates: Upd
 }
 
 export default async function HomePage() {
-  await requireServerSession();
+  const session = await requireServerSession();
   const today = formatToday();
-  const { content, assets } = await getBranding();
+  const [{ content, assets }, access] = await Promise.all([
+    getBranding(),
+    permissionsForUser(session.userId),
+  ]);
   const home = content.home;
+  const visibleModules = HOME_MODULES.flatMap((module) => {
+    const route = module.routes.find(({ permission }) =>
+      hasPermission(access, permission),
+    );
+    return route ? [{ ...module, href: route.href }] : [];
+  });
 
   return (
     <main className="min-h-screen w-full min-w-0 overflow-x-hidden bg-surface text-on-surface">
@@ -108,21 +194,26 @@ export default async function HomePage() {
 
             <p className="max-w-2xl text-base leading-relaxed text-white/75 sm:text-lg">{home.subtitle}</p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Link
-                href={home.primaryHref}
-                className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-on-primary shadow-lg shadow-primary/30 transition hover:bg-primary-container active:scale-[0.98]"
-              >
-                {home.primaryLabel}
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href={home.secondaryHref}
-                className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 py-3 text-sm font-bold text-white backdrop-blur-sm transition hover:bg-white/18"
-              >
-                {home.secondaryLabel}
-              </Link>
-            </div>
+            <nav aria-label="Módulos del sistema" className="space-y-2 pt-2">
+              <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {visibleModules.map((module) => {
+                  const Icon = module.icon;
+                  return (
+                    <li key={module.label}>
+                      <Link
+                        href={module.href}
+                        className="group flex h-full min-h-16 items-center gap-2.5 rounded-xl border border-white/15 bg-black/30 px-3 py-2.5 text-white backdrop-blur-sm transition hover:border-white/35 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                      >
+                        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white/10 text-amber-200 transition group-hover:bg-amber-300/20">
+                          <Icon aria-hidden="true" className="size-4" />
+                        </span>
+                          <span className="min-w-0 text-sm font-bold leading-tight">{module.label}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
           </div>
 
           {home.updates.length > 0 ? <UpdatesPanel title={home.updatesTitle} updates={home.updates} /> : null}

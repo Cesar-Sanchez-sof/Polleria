@@ -4,7 +4,7 @@ import { readAssistantConfig } from "@/lib/ai-assistant/config";
 import { handleQuery, handleStatus, MAX_BODY_BYTES, type ProxyDeps, type ProxyResult } from "@/lib/ai-assistant/proxy";
 import { readVoiceConfig } from "@/lib/ai-assistant/transcribe";
 import { authorize, permissionsForUser } from "@/lib/auth/permissions";
-import { getDeveloperFlags } from "@/lib/services/settings/developer-settings.service";
+import { getAssistantModelSettings, getDeveloperFlags } from "@/lib/services/settings/developer-settings.service";
 
 export const dynamic = "force-dynamic";
 // Vercel: límite de la función (60 s cabe en todos los planes). El proxy corta antes (55 s en evaluación)
@@ -13,6 +13,7 @@ export const maxDuration = 60;
 
 async function deps(): Promise<ProxyDeps> {
   const flags = await getDeveloperFlags();
+  const modelSettings = await getAssistantModelSettings().catch(() => ({ geminiModel: "gemini-3.5-flash-lite", groqModel: "openai/gpt-oss-120b" }));
   const geminiErp = flags["assistant.gemini_sql"];
   const groqErp = flags["assistant.groq_sql"];
   return {
@@ -20,7 +21,9 @@ async function deps(): Promise<ProxyDeps> {
     voice: readVoiceConfig(flags).enabled,
     geminiErp,
     groqErp,
-    // Con un agente (Gemini o Groq) activo, el Modelo R solo aparece si se habilita de forma explícita.
+    geminiModel: modelSettings.geminiModel,
+    groqModel: modelSettings.groqModel,
+    // Con un agente (Gemini o Groq) activo, el XiYanSQL-QwenCoder-7B-QLoRA solo aparece si se habilita de forma explícita.
     modelR: (!geminiErp && !groqErp) || flags["assistant.model_r"],
     session: () => currentSession(),
     fetchFn: fetch,

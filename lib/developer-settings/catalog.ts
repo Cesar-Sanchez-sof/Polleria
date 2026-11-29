@@ -10,6 +10,7 @@ export interface DeveloperSettingDefinition {
   description: string;
   /** Barrera de seguridad o salida de datos a un tercero: la pantalla pide confirmar antes de encenderla. */
   sensitive?: boolean;
+  options?: readonly { value: string; label: string }[];
 }
 
 export const DEVELOPER_SETTINGS = [
@@ -41,25 +42,25 @@ export const DEVELOPER_SETTINGS = [
     description: "Muestra el botón de micrófono en el asistente. El audio se envía a Groq, un tercero, y requiere GROQ_API_KEY en el servidor.",
     sensitive: true,
   },
-  // Modelo LoRA (Modelo R, servido por ai-service).
+  // Modelo LoRA (XiYanSQL-QwenCoder-7B-QLoRA, servido por ai-service).
   {
     key: "assistant.model_r",
     group: "Modelo LoRA",
-    label: "Mostrar el Modelo R en el selector",
-    description: "Con un agente activo, el Modelo R se oculta salvo que esté encendido. Sin agentes activos aparece siempre. Requiere su servidor de inferencia (ai-service).",
+    label: "Mostrar el XiYanSQL-QwenCoder-7B-QLoRA en el selector",
+    description: "Con un agente activo, el XiYanSQL-QwenCoder-7B-QLoRA se oculta salvo que esté encendido. Sin agentes activos aparece siempre. Requiere su servidor de inferencia (ai-service).",
   },
   {
     key: "assistant.real_data",
     group: "Modelo LoRA",
     label: "Consultar datos reales",
-    description: "El Modelo R pasa de los datos ficticios a la base real, en solo lectura. Exige la clave de identidad y, en evaluación, cuentas evaluadoras. Los agentes siempre usan datos reales.",
+    description: "El XiYanSQL-QwenCoder-7B-QLoRA pasa de los datos ficticios a la base real, en solo lectura. Exige la clave de identidad y, en evaluación, cuentas evaluadoras. Los agentes siempre usan datos reales.",
     sensitive: true,
   },
   {
     key: "assistant.diagnostics",
     group: "Modelo LoRA",
     label: "Traza técnica de cada consulta",
-    description: "Pide al Modelo R etapas, modelo, SQL generado y tiempos en cada respuesta. Exige la clave de identidad y, en evaluación, cuentas evaluadoras.",
+    description: "Pide al XiYanSQL-QwenCoder-7B-QLoRA etapas, modelo, SQL generado y tiempos en cada respuesta. Exige la clave de identidad y, en evaluación, cuentas evaluadoras.",
     sensitive: true,
   },
   // Agentes de solo lectura (Gemini y GPT OSS, servidos por agents-service).
@@ -70,10 +71,29 @@ export const DEVELOPER_SETTINGS = [
     description: "Ofrece el agente Gemini en el selector. Requiere agents-service con identidad firmada y GEMINI_API_KEY allí.",
   },
   {
+    key: "assistant.gemini_model",
+    group: "Agentes",
+    label: "Modelo Gemini Flash",
+    description: "Elige la versión Flash usada por el agente Gemini.",
+    options: [
+      { value: "gemini-3.5-flash-lite", label: "Gemini 3.5 Flash Lite" },
+      { value: "gemini-3.6-flash", label: "Gemini 3.6 Flash" },
+      { value: "gemini-3.7-flash", label: "Gemini 3.7 Flash" },
+      { value: "gemini-3.8-flash", label: "Gemini 3.8 Flash" },
+    ],
+  },
+  {
     key: "assistant.groq_sql",
     group: "Agentes",
     label: "Agente GPT OSS (Groq)",
     description: "Ofrece el agente GPT OSS en el selector. Requiere agents-service con identidad firmada y GROQ_API_KEY allí.",
+  },
+  {
+    key: "assistant.groq_model",
+    group: "Agentes",
+    label: "Modelo Groq",
+    description: "Modelo habilitado para el agente GPT de Groq.",
+    options: [{ value: "openai/gpt-oss-120b", label: "GPT OSS 120B" }],
   },
 ] as const satisfies readonly DeveloperSettingDefinition[];
 

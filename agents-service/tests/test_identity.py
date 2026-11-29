@@ -60,6 +60,12 @@ class VerifierTests(GuardedTestCase):
         self.assertEqual((identity.user_id, identity.rol, identity.trace_id), (7, "contador_demo", TRACE))
         self.assertEqual(verify(sign(claims(aud=["ai-service"]))).user_id, 7)
 
+    def test_model_selection_is_bound_to_signed_identity_and_allowlisted(self) -> None:
+        identity = verify(sign(claims(gm="gemini-3.8-flash", gr="openai/gpt-oss-120b")))
+        self.assertEqual((identity.gemini_model, identity.groq_model), ("gemini-3.8-flash", "openai/gpt-oss-120b"))
+        with self.assertRaises(IdentityError):
+            verify(sign(claims(gm="../../other-model")))
+
     def test_compatible_with_jose_from_the_proxy(self) -> None:
         identity = verify(JOSE_VECTOR, key=bytes.fromhex("11" * 32), now=1_791_900_030)
         self.assertEqual((identity.user_id, identity.rol), (7, "contador_demo"))

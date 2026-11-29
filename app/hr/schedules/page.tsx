@@ -5,7 +5,6 @@ import { AlertCircle, CalendarClock, CalendarDays, ChevronLeft, ChevronRight, Cl
 import { toast } from "sonner";
 import { AppButton } from "@/components/shared/AppButton";
 import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
-import { AdvancedFilterToggle } from "@/components/shared/AdvancedFilterToggle";
 import { DataTable, type DataTableColumn } from "@/components/shared/DataTable";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { RowActions } from "@/components/shared/RowActions";
@@ -198,6 +197,9 @@ export default function SchedulesPage() {
         title="Horarios Laborales"
         subtitle="Turnos de la semana y personal asignado a cada uno"
         icon={CalendarClock}
+        enableFilter={view === "list"}
+        filterOpen={filtersOpen}
+        onFilterToggle={() => setFiltersOpen((open) => !open)}
       >
         <div className="flex flex-wrap items-center justify-end gap-2">
           <SegmentedTabs<View>
@@ -209,7 +211,6 @@ export default function SchedulesPage() {
               { value: "list", label: "Lista", icon: <List />, tone: "brand" },
             ]}
           />
-          {view === "list" && <AdvancedFilterToggle open={filtersOpen} onToggle={() => setFiltersOpen((open) => !open)} />}
           <AppButton size="sm" variant="secondary" icon={<Layers />} onClick={() => setTemplatesOpen(true)}>
             Turnos base
           </AppButton>

@@ -1,7 +1,6 @@
 import React from "react";
 import { getSections } from "@/lib/services/settings/dashboard.service";
 import { SectionsTable } from "@/components/dashboards/config/SectionsTable";
-import { ConfigNavHeader } from "@/components/dashboards/config/ConfigNavHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +14,6 @@ export default async function ConfigSeccionesPage() {
 
   return (
     <div className="flex-1 flex flex-col h-full overflow-hidden">
-      <ConfigNavHeader />
       <SectionsTable initialSections={sections} />
     </div>
   );

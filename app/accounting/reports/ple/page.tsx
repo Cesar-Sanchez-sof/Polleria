@@ -277,7 +277,7 @@ export default function PleBooksPage() {
                             Es 100 % local: no se comunica con SUNAT, no usa credenciales ni guarda nada, y no descarga
                             ningún archivo.
                           </li>
-                          <li>Requiere el RUC de 11 dígitos configurado en los datos del restaurante.</li>
+                          <li>Requiere el RUC de 11 dígitos configurado en los datos de la empresa.</li>
                         </ul>
                       </TooltipContent>
                     </Tooltip>
@@ -380,7 +380,7 @@ function PreviewTable({ preview }: Readonly<{ preview: PlePreview }>) {
   }
   return (
     <div>
-      <div className="max-h-[28rem] overflow-auto rounded-lg border border-slate-200 dark:border-slate-700">
+      <div className="max-h-112 overflow-auto rounded-lg border border-slate-200 dark:border-slate-700">
         <table className="w-max min-w-full border-collapse text-xs">
           <thead className="sticky top-0 z-10 bg-slate-100 dark:bg-slate-800">
             <tr>

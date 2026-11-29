@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from "react";
 import { Eye, ShieldCheck } from "lucide-react";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
-import { AdvancedFilterToggle } from "@/components/shared/AdvancedFilterToggle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -125,8 +124,10 @@ export default function AuditPage() {
         title="Auditoría"
         subtitle="Registro de cambios: fecha, hora, usuario, acción, módulo y detalle"
         icon={ShieldCheck}
+        enableFilter
+        filterOpen={filtersOpen}
+        onFilterToggle={() => setFiltersOpen((open) => !open)}
       >
-        <AdvancedFilterToggle open={filtersOpen} onToggle={() => setFiltersOpen((open) => !open)} />
       </ModuleHeader>
       <main className="relative flex-1 w-full min-w-0 p-3 sm:p-4 md:p-6 flex flex-col gap-4">
         {filtersOpen && (

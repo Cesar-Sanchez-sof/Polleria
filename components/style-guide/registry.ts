@@ -47,6 +47,13 @@ export const STYLE_GUIDE_CATEGORIES: readonly StyleGuideCategory[] = [
       { slug: "tabs", title: "Tabs / SegmentedTabs", description: "Pestañas con contador para filtrar por estado." },
     ],
   },
+  {
+    key: "layout",
+    label: "Estructura",
+    entries: [
+      { slug: "module-header", title: "ModuleHeader", description: "Cabecera fija de módulo con título, subtítulo, icono y acciones opcionales." },
+    ],
+  },
 ];
 
 export function entryHref(categoryKey: string, slug: string): string {

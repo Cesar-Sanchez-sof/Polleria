@@ -15,7 +15,7 @@
  *   clave de identidad. Por defecto el asistente usa datos ficticios.
  *
  * Agentes de solo lectura (Gemini y GPT OSS vía Groq): viven en `agents-service`, un despliegue aparte de
- * `ai-service` (que solo sirve al Modelo R). Cada servicio tiene su propia URL y su propio token, y ninguno
+ * `ai-service` (que solo sirve al XiYanSQL-QwenCoder-7B-QLoRA). Cada servicio tiene su propia URL y su propio token, y ninguno
  * hace falta para el otro: basta con configurar uno de los dos.
  * - `AGENTS_SERVICE_URL`: `https://<servicio>.onrender.com` (sin puerto, ruta ni `/` final) o, solo en el modo
  *   demostración local, `http://127.0.0.1:<puerto>`.
@@ -30,7 +30,7 @@
  *   en cada despliegue). Con `VERCEL_ENV=production` exige ADEMÁS el interruptor `assistant.allow_production_eval`
  *   (habilitación temporal y explícita para la evaluación). En `development` o fuera de Vercel queda
  *   deshabilitado. `NODE_ENV` no sirve para distinguirlos: Preview y Production compilan con `production`.
- * - `AI_SERVICE_URL` (Modelo R; opcional si hay `AGENTS_SERVICE_URL`): túnel HTTPS temporal hacia el FastAPI local, exactamente
+ * - `AI_SERVICE_URL` (XiYanSQL-QwenCoder-7B-QLoRA; opcional si hay `AGENTS_SERVICE_URL`): túnel HTTPS temporal hacia el FastAPI local, exactamente
  *   `https://<subdominio>.trycloudflare.com` (Cloudflare Quick Tunnel) o el dominio estático de ngrok
  *   del proyecto (`EVAL_NGROK_URL`); ningún otro dominio de ngrok. Sin puerto, ruta ni `/` final.
  *   `AI_SERVICE_INTERNAL_TOKEN` y `AI_ASSISTANT_IDENTITY_KEY` (P-9) son obligatorios.
@@ -65,7 +65,7 @@ export interface ServiceConnection {
 export type AssistantConfig =
   | {
       enabled: true;
-      /** Modelo R (`ai-service`); `null` si solo se configuraron los agentes. */
+      /** XiYanSQL-QwenCoder-7B-QLoRA (`ai-service`); `null` si solo se configuraron los agentes. */
       serviceUrl: string | null;
       token: string | null;
       /** Agentes de solo lectura (`agents-service`); ausente o `null` si no se configuraron. */
