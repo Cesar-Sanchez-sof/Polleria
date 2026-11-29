@@ -11,6 +11,7 @@ import {
   Settings,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ModuleHeader } from "@/components/shared/ModuleHeader";
 
 export function ConfigNavHeader() {
   const pathname = usePathname();
@@ -34,46 +35,31 @@ export function ConfigNavHeader() {
   ];
 
   return (
-    <div className="border-b border-border bg-card/60 backdrop-blur-xs px-6 pt-4 pb-0 shrink-0">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3">
-        <div className="flex items-center gap-3">
-          <Link href="/dashboards">
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              className="size-7 rounded-md hover:bg-muted"
-              title="Volver a la vista de tableros"
-            >
+    <>
+      <ModuleHeader
+        title="Configuración de Tableros"
+        subtitle="Administración centralizada de vistas, permisos y enlaces"
+        icon={Settings}
+        iconClassName="bg-blue-100 text-blue-700"
+      >
+        <div className="flex items-center gap-1.5">
+          <Link href="/dashboards" aria-label="Volver a la vista de tableros">
+            <Button variant="ghost" size="icon-xs" className="size-8 rounded-md hover:bg-muted" title="Volver a la vista de tableros">
               <ArrowLeft className="size-4" />
             </Button>
           </Link>
-          <div className="flex items-center gap-2">
-            <div className="size-7 rounded-md bg-primary/10 text-primary flex items-center justify-center font-bold">
-              <Settings className="size-4" />
-            </div>
-            <div>
-              <h1 className="text-base font-bold tracking-tight text-foreground leading-none">
-                Configuración de Tableros
-              </h1>
-              <p className="text-[11px] text-muted-foreground mt-0.5">
-                Administración centralizada de vistas, permisos y enlaces
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2">
           <Link href="/dashboards">
-            <Button variant="outline" size="xs" className="h-7 text-xs gap-1.5">
+            <Button variant="outline" size="sm" className="h-8 text-xs gap-1.5">
               <LayoutDashboard className="size-3.5" />
               <span>Ver Tableros</span>
             </Button>
           </Link>
         </div>
-      </div>
+      </ModuleHeader>
 
-      {/* Menú de Pestañas estilo Odoo */}
-      <div className="flex items-center gap-1 -mb-px">
+      {/* Navegación entre las pantallas de configuración */}
+      <div className="shrink-0 border-b border-border bg-card/60 px-6 pt-2">
+        <div className="flex items-center gap-1">
         {tabs.map((tab) => {
           const isActive = pathname.startsWith(tab.href);
           const Icon = tab.icon;
@@ -92,7 +78,8 @@ export function ConfigNavHeader() {
             </Link>
           );
         })}
+        </div>
       </div>
-    </div>
+    </>
   );
 }

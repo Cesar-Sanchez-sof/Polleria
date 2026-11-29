@@ -15,6 +15,7 @@ import {
   Copy,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import {
   Dialog,
   DialogContent,
@@ -86,7 +87,12 @@ export function DashboardHeader() {
 
   return (
     <>
-      <header className="relative z-50 h-14 border-b border-border bg-card/90 backdrop-blur-md px-4 flex items-center justify-between shrink-0 select-none">
+      <ModuleHeader
+        title="Tableros"
+        subtitle={isConfigRoute ? "Administración de tableros y enlaces" : "Paneles, indicadores y métricas del ERP"}
+        icon={LayoutDashboard}
+        iconClassName="bg-blue-100 text-blue-700"
+      >
         {/* Lado Izquierdo: Pestañas de Navegación estilo Odoo */}
         <div className="flex items-center gap-1 sm:gap-2">
           {/* Pestaña Única: Tableros (Izquierda) */}
@@ -199,7 +205,7 @@ export function DashboardHeader() {
             </Button>
           </div>
         )}
-      </header>
+      </ModuleHeader>
 
       {/* Diálogo de Compartir */}
       <Dialog open={shareDialogOpen} onOpenChange={setShareDialogOpen}>

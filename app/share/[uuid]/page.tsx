@@ -9,6 +9,7 @@ import { logAudit } from "@/lib/services/security/audit.service";
 import { getShareWithDashboard } from "@/lib/services/dashboards/dashboard-share-reader.service";
 import { ShareModeProvider } from "@/components/dashboards/share-mode-context";
 import { WidgetRenderer } from "@/components/dashboards/WidgetRenderer";
+import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CrossFilterChip } from "@/components/dashboards/CrossFilterChip";
@@ -110,35 +111,20 @@ export default async function SharePage(props: SharePageProps) {
   return (
     <ShareModeProvider value={true}>
       <div className="flex flex-col min-h-screen bg-muted/20">
-        {/* Header de modo share (sin sidebar, layout limpio) */}
-        <header className="h-14 border-b border-border/80 bg-background/80 backdrop-blur-md px-6 flex items-center justify-between shrink-0 sticky top-0 z-10">
-          <div className="flex items-center gap-3">
-            <div className="size-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
-              <LayoutDashboard className="size-4" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-base font-semibold tracking-tight text-foreground">
-                  {dashboard.name}
-                </h1>
-                {dashboard.section && (
-                  <Badge variant="outline" className="text-[11px] font-normal">
-                    {dashboard.section.name}
-                  </Badge>
-                )}
-                <Badge
-                  variant="outline"
-                  className="text-[10px] h-4.5 px-2 font-medium bg-sky-50 text-sky-700 border-sky-200/80 dark:bg-sky-950/30 dark:text-sky-400 dark:border-sky-800/40"
-                >
-                  Vista compartida
-                </Badge>
-              </div>
-              <p className="text-[11px] text-muted-foreground">
-                Acceso de solo lectura
-              </p>
-            </div>
+        <ModuleHeader
+          title={dashboard.name}
+          subtitle="Acceso de solo lectura"
+          icon={LayoutDashboard}
+          iconClassName="bg-sky-100 text-sky-700"
+        className="px-4 sm:px-6"
+        >
+          <div className="flex items-center gap-2">
+            {dashboard.section && <Badge variant="outline" className="hidden sm:inline-flex text-[11px] font-normal">{dashboard.section.name}</Badge>}
+            <Badge variant="outline" className="text-[10px] h-5 px-2 font-medium bg-sky-50 text-sky-700 border-sky-200/80 dark:bg-sky-950/30 dark:text-sky-400 dark:border-sky-800/40">
+              Vista compartida
+            </Badge>
           </div>
-        </header>
+        </ModuleHeader>
 
         {/* Lienzo principal */}
         <main

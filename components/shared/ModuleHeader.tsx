@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
 
 interface ModuleHeaderProps {
   title: string;
@@ -7,6 +8,8 @@ interface ModuleHeaderProps {
   icon: LucideIcon;
   /** Tailwind classes for the icon container (background + icon color). */
   iconClassName?: string;
+  /** Optional classes for the header container. */
+  className?: string;
   children?: ReactNode;
 }
 
@@ -18,10 +21,11 @@ export function ModuleHeader({
   subtitle,
   icon: Icon,
   iconClassName = "bg-red-100 text-red-700",
+  className,
   children,
 }: Readonly<ModuleHeaderProps>) {
   return (
-    <header className="sticky top-0 z-30 bg-background/90 backdrop-blur-md border-b border-border pl-12 pr-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between shadow-xs">
+    <header className={cn("sticky top-0 z-30 bg-background/90 backdrop-blur-md border-b border-border pl-12 pr-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between shadow-xs", className)}>
       <div className="flex items-center gap-3 min-w-0">
         <div
           className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${iconClassName}`}

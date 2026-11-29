@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Home, LayoutGrid, Droplet, MousePointerClick, Navigation, Palette } from "lucide-react";
+import { Home, LayoutGrid, Droplet, MousePointerClick, Navigation, Palette, PanelsTopLeft } from "lucide-react";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { NavTree, type NavTreeNode } from "@/components/shared/NavTree";
 import { entryHref, STYLE_GUIDE_CATEGORIES } from "@/components/style-guide/registry";
@@ -12,6 +12,7 @@ const CATEGORY_ICONS: Record<string, ReactNode> = {
   visualization: <LayoutGrid />,
   navigation: <Navigation />,
   inputs: <MousePointerClick />,
+  layout: <PanelsTopLeft />,
 };
 
 /** Tree of the style guide built from the registry: "Inicio" plus one group per category. */
@@ -39,7 +40,11 @@ export default function StyleGuideLayout({ children }: Readonly<{ children: Reac
         subtitle="Componentes reutilizables y sus parámetros"
         icon={Palette}
         iconClassName="bg-violet-100 text-violet-700"
-      />
+      >
+        <span className="whitespace-nowrap rounded-full bg-violet-100 px-2.5 py-1 text-[11px] font-semibold text-violet-800 dark:bg-violet-950/60 dark:text-violet-300">
+          {STYLE_GUIDE_CATEGORIES.reduce((sum, category) => sum + category.entries.length, 0)} componentes
+        </span>
+      </ModuleHeader>
       <div className="flex w-full px-6 py-6">
         <aside className="hidden w-60 shrink-0 border-r border-slate-200 pr-3 md:block dark:border-slate-800">
           <NavTree

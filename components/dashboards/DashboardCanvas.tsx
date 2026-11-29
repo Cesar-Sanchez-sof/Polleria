@@ -15,9 +15,11 @@ import {
   Lock,
   Unlock,
   Pencil,
+  LayoutDashboard,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { WidgetRenderer } from "./WidgetRenderer";
 import { PropertiesPanel } from "./editor/PropertiesPanel";
 import { EditorToolbar } from "./editor/EditorToolbar";
@@ -220,15 +222,14 @@ export function DashboardCanvas({ dashboard, isShareMode = false }: DashboardCan
       {/* ==================================================================== */}
       {/* Header Superior del Constructor                                     */}
       {/* ==================================================================== */}
-      <header
-        onClick={(e) => e.stopPropagation()}
-        className="h-14 border-b border-border/80 bg-background/80 backdrop-blur-md px-6 flex items-center justify-between shrink-0 sticky top-0 z-30"
-      >
-        <div className="flex items-center gap-3">
+      <div onClick={(event) => event.stopPropagation()} className="shrink-0">
+        <ModuleHeader
+          title={dashboard.name}
+          subtitle="Diseño y organización de widgets del tablero"
+          icon={LayoutDashboard}
+          iconClassName="bg-blue-100 text-blue-700"
+        >
           <div className="flex items-center gap-2">
-            <h1 className="text-base font-semibold text-foreground tracking-tight">
-              {dashboard.name}
-            </h1>
             {isPreviewMode ? (
               <Badge
                 variant="outline"
@@ -245,15 +246,7 @@ export function DashboardCanvas({ dashboard, isShareMode = false }: DashboardCan
                 Modo Edición
               </Badge>
             )}
-            {dashboard.section && (
-              <Badge variant="outline" className="text-[10px] font-normal">
-                {dashboard.section.name}
-              </Badge>
-            )}
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2">
+            {dashboard.section && <Badge variant="outline" className="hidden sm:inline-flex text-[10px] font-normal">{dashboard.section.name}</Badge>}
           {isPreviewMode ? (
             <Button
               size="sm"
@@ -286,8 +279,9 @@ export function DashboardCanvas({ dashboard, isShareMode = false }: DashboardCan
               </Button>
             </>
           )}
-        </div>
-      </header>
+          </div>
+        </ModuleHeader>
+      </div>
 
       {/* ==================================================================== */}
       {/* Contenedor Principal: Lienzo Interactivo + Panel de Propiedades        */}

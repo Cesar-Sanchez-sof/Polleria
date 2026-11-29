@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import { SegmentedTabs, type SegmentedTabItem } from "@/components/shared/SegmentedTabs";
 import { AdvancedFilterBar, normalizeFilterText } from "@/components/shared/AdvancedFilterBar";
 import { AdvancedFilterToggle } from "@/components/shared/AdvancedFilterToggle";
+import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { DataTable, type DataTableColumn } from "@/components/shared/DataTable";
 import { RowActions } from "@/components/shared/RowActions";
 import { StatCard } from "@/components/shared/StatCard";
@@ -1812,7 +1813,7 @@ function SalesManagementContent() {
           normalizeFilterText(voucherOriginFilter)
         );
       const voucherCustomerKey = String(
-        voucher.customer.id ?? voucher.customer.documentNumber ?? voucher.customer.firstName
+        (voucher.customer as typeof voucher.customer & { id?: number | string }).id ?? voucher.customer.documentNumber ?? voucher.customer.firstName
       );
       const matchesCustomer =
         voucherCustomerFilter === "todos" || voucherCustomerKey === voucherCustomerFilter;
@@ -1831,7 +1832,7 @@ function SalesManagementContent() {
     const map = new Map<string, string>();
     for (const voucher of saleVouchers) {
       const key = String(
-        voucher.customer.id ?? voucher.customer.documentNumber ?? voucher.customer.firstName
+        (voucher.customer as typeof voucher.customer & { id?: number | string }).id ?? voucher.customer.documentNumber ?? voucher.customer.firstName
       );
       if (!map.has(key)) {
         const doc = voucher.customer.documentNumber ? ` (${voucher.customer.documentNumber})` : "";
@@ -1962,28 +1963,15 @@ function SalesManagementContent() {
 
   return (
     <>
-      {/* Header Superior Responsivo */}
-      <header className="sticky top-0 z-30 bg-background/95 backdrop-blur-md border-b border-slate-200 pl-12 pr-3 sm:px-6 py-3.5 flex items-center justify-between gap-2 shadow-xs">
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-red-700 flex items-center justify-center text-white shadow-xs shrink-0">
-            <Utensils className="w-5 h-5" />
-          </div>
-
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 min-w-0">
-              <h1 className="text-sm sm:text-base font-bold text-slate-900 leading-tight truncate">
-                Módulo de Ventas &amp; Salón
-              </h1>
-              <Badge className="hidden sm:inline-flex bg-red-100 text-red-800 text-[10px] font-bold border-none shrink-0">
-                ERP Pollería
-              </Badge>
-            </div>
-            <p className="text-[11px] sm:text-xs text-slate-500 truncate">
-              Mesas, Clientes, Ventas Diarias, Cobro Mozo &amp; Ventanilla
-            </p>
-          </div>
+      <ModuleHeader
+        title="Módulo de Ventas & Salón"
+        subtitle="Mesas, clientes, ventas diarias, cobro de mozo y ventanilla"
+        icon={Utensils}
+        iconClassName="bg-red-100 text-red-700"
+      >
+        <div className="hidden sm:block">
+          <Badge className="bg-red-100 text-red-800 text-[10px] font-bold border-none shrink-0">ERP Pollería</Badge>
         </div>
-
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <Button
             onClick={openTakeawayOrder}
@@ -2063,7 +2051,7 @@ function SalesManagementContent() {
             <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
           </Button>
         </div>
-      </header>
+      </ModuleHeader>
 
       {/* Barra de pestañas del módulo Ventas (SegmentedTabs de la guía de estilos, scroll horizontal en móvil) */}
       <div className="no-scrollbar overflow-x-auto border-b border-slate-200 bg-white px-3 py-3 sm:px-6">
