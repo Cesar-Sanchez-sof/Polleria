@@ -7,6 +7,7 @@ import {
   Share2,
   Star,
   LayoutDashboard,
+  Settings,
   Check,
   Copy,
 } from "lucide-react";
@@ -30,6 +31,13 @@ export function DashboardHeader() {
 
   const isConfigRoute = pathname.startsWith("/dashboards/config");
   const isDashboardsActive = !isConfigRoute;
+  const configSubtitle = pathname.endsWith("/secciones")
+    ? "Organiza las secciones de tus tableros"
+    : pathname.endsWith("/enlaces")
+      ? "Administra los enlaces compartidos"
+      : pathname.endsWith("/tableros")
+        ? "Gestiona tableros, permisos y accesos"
+        : "Administración de tableros, secciones y enlaces";
 
   const [isFavorite, setIsFavorite] = useState(false);
   const [shareDialogOpen, setShareDialogOpen] = useState(false);
@@ -61,9 +69,9 @@ export function DashboardHeader() {
   return (
     <>
       <ModuleHeader
-        title="Tableros"
-        subtitle={isConfigRoute ? "Administración de tableros y enlaces" : "Paneles, indicadores y métricas del ERP"}
-        icon={LayoutDashboard}
+        title={isConfigRoute ? "Configuración de Tableros" : "Tableros"}
+        subtitle={isConfigRoute ? configSubtitle : "Paneles, indicadores y métricas del ERP"}
+        icon={isConfigRoute ? Settings : LayoutDashboard}
         iconClassName="bg-blue-100 text-blue-700"
       >
         {/* Lado Izquierdo: Pestañas de Navegación estilo Odoo */}

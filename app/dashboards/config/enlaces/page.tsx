@@ -1,7 +1,6 @@
 import React from "react";
 import { getShareLinks, getDashboards } from "@/lib/services/settings/dashboard.service";
 import { ShareLinksTable } from "@/components/dashboards/config/ShareLinksTable";
-import { ConfigNavHeader } from "@/components/dashboards/config/ConfigNavHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +22,6 @@ export default async function ConfigEnlacesPage() {
 
   return (
     <div className="flex-1 flex flex-col h-full overflow-hidden">
-      <ConfigNavHeader />
       <ShareLinksTable
         initialLinks={links}
         availableDashboards={availableDashboards}

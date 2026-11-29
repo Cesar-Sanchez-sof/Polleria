@@ -4,6 +4,7 @@ import {
   Component, User, LogOut, X, Menu, ChevronDown, Ticket, ChefHat, ShoppingCart,
   FileText, BarChart3, Calculator, UtensilsCrossed, Wallet, ShieldCheck, Settings, BookOpen, Briefcase, LayoutDashboard, Users, Clock,
   HeartHandshake, CalendarClock, type LucideIcon,
+  Settings2,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -41,6 +42,7 @@ interface NavSection {
 }
 
 const SUBGROUP_ICONS: Record<string, LucideIcon> = {
+  "Configuración": Settings2,
   "Salón": UtensilsCrossed,
   "Cocina": ChefHat,
   "Caja": Wallet,
@@ -54,12 +56,14 @@ const SUBGROUP_ICONS: Record<string, LucideIcon> = {
 const NAV_SECTIONS: NavSection[] = [
   {
     key: "tableros",
-    label: "TABLEROS",
+    label: "TABLEROS BI",
     icon: LayoutDashboard,
     permissions: "tableros",
     items: [
-      { label: "Ver Tableros", href: "/dashboards", path: "dashboards" },
-      { label: "Configuración", href: "/dashboards/config", path: "dashboards-config" },
+      { label: "Mis tableros", href: "/dashboards", path: "dashboards" },
+      { group: "Configuración", label: "Secciones", href: "/dashboards/config/secciones", path: "dashboards-secciones" },
+      { group: "Configuración", label: "Tableros", href: "/dashboards/config/tableros", path: "dashboards-config" },
+      { group: "Configuración", label: "Compartir enlaces", href: "/dashboards/config/enlaces", path: "dashboards-enlaces" },
     ],
   },
   {
@@ -129,9 +133,6 @@ const NAV_SECTIONS: NavSection[] = [
   {
     key: "configuracion", label: "CONFIGURACIÓN", icon: Settings, permissions: "settings",
     items: [
-      { group: "Tableros", label: "Secciones", href: "/dashboards/config/secciones", path: "dashboards-secciones" },
-      { group: "Tableros", label: "Tableros", href: "/dashboards/config/tableros", path: "dashboards-config" },
-      { group: "Tableros", label: "Compartir enlaces", href: "/dashboards/config/enlaces", path: "dashboards-enlaces" },
       { label: "Comprobantes e Impresión", href: "/settings/printers", path: "impresoras-comanderas" },
       { label: "Datos de la empresa", href: "/settings/business", path: "datos-empresa" },
       { label: "Desarrollador", href: "/settings/developer", path: "desarrollador" },

@@ -6,7 +6,6 @@ import {
   getUsersForAccess,
 } from "@/lib/services/settings/dashboard.service";
 import { DashboardsTable } from "@/components/dashboards/config/DashboardsTable";
-import { ConfigNavHeader } from "@/components/dashboards/config/ConfigNavHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -37,7 +36,6 @@ export default async function ConfigTablerosPage() {
 
   return (
     <div className="flex-1 flex flex-col h-full overflow-hidden">
-      <ConfigNavHeader />
       <DashboardsTable
         initialDashboards={dashboards}
         sections={sections}
