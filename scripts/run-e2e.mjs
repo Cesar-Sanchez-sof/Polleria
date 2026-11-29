@@ -35,10 +35,4 @@ try {
 } catch (error) {
   console.error(error instanceof Error ? error.message : "Falló la preparación de E2E.");
   process.exitCode = error.status ?? 1;
-} finally {
-  const source = path.resolve(process.cwd(), ".reports-playwright.json");
-  const destination = process.env.PLAYWRIGHT_JSON_OUTPUT_NAME || source;
-  if (fs.existsSync(source) && source !== destination) {
-    fs.copyFileSync(source, destination);
-  }
 }
