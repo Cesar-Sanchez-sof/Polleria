@@ -219,8 +219,8 @@ export const USER_MANUAL_SECTIONS: readonly ManualSection[] = [
         actionPermission: "cocina.editar",
       },
       {
-        title: "Administrar productos y carta",
-        description: "En Productos y Carta puedes consultar precios, disponibilidad, categorías y vincular recetas con insumos de almacén para descontar stock automáticamente.",
+        title: "Administrar productos en carta",
+        description: "En Productos en carta puedes consultar precios, disponibilidad, categorías y vincular recetas con insumos de almacén para descontar stock automáticamente.",
         where: "/sales/kitchen/products",
         actionPermission: "platos.ver",
       },
