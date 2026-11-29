@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { AlertTriangle, BookOpenCheck, Download, FileText, FlaskConical, Loader2, Sheet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { BOOK_FORMATS, type PleBookId } from "@/lib/ple/constants";
@@ -55,6 +56,16 @@ const MONTHS = [
 
 function formatTotal(value: number): string {
   return value.toLocaleString("es-PE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function stablePleRowKeys(rows: readonly string[][]): string[] {
+  const occurrences = new Map<string, number>();
+  return rows.map((row) => {
+    const signature = JSON.stringify(row);
+    const occurrence = occurrences.get(signature) ?? 0;
+    occurrences.set(signature, occurrence + 1);
+    return `${signature}:${occurrence}`;
+  });
 }
 
 /**
@@ -137,42 +148,28 @@ export default function PleBooksPage() {
         iconClassName="bg-blue-100 text-blue-700"
       >
           <div className="flex items-center gap-2">
-            <label className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              Año
-              <select
-                value={year}
-                onChange={(e) => {
-                  setYear(Number(e.target.value));
-                  setPreview(null);
-                  setSireTest(null);
-                }}
-                className="h-8 w-auto rounded-lg border border-slate-200 bg-white px-2 text-sm font-normal normal-case text-slate-800"
-              >
-                {years.map((value) => (
-                  <option key={value} value={value}>
-                    {value}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              Mes
-              <select
-                value={month}
-                onChange={(e) => {
-                  setMonth(Number(e.target.value));
-                  setPreview(null);
-                  setSireTest(null);
-                }}
-                className="h-8 w-auto rounded-lg border border-slate-200 bg-white px-2 text-sm font-normal normal-case text-slate-800"
-              >
-                {MONTHS.map((name, index) => (
-                  <option key={name} value={index + 1}>
-                    {name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <span id="ple-year-label">Año</span>
+              <Select value={String(year)} onValueChange={(value) => { setYear(Number(value)); setPreview(null); setSireTest(null); }}>
+                <SelectTrigger size="sm" aria-labelledby="ple-year-label" className="w-auto bg-white text-sm font-normal normal-case text-slate-800">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {years.map((value) => <SelectItem key={value} value={String(value)}>{value}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <span id="ple-month-label">Mes</span>
+              <Select value={String(month)} onValueChange={(value) => { setMonth(Number(value)); setPreview(null); setSireTest(null); }}>
+                <SelectTrigger size="sm" aria-labelledby="ple-month-label" className="w-auto bg-white text-sm font-normal normal-case text-slate-800">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {MONTHS.map((name, index) => <SelectItem key={name} value={String(index + 1)}>{name}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
       </ModuleHeader>
 
@@ -378,6 +375,7 @@ function PreviewTable({ preview }: Readonly<{ preview: PlePreview }>) {
   if (preview.rows.length === 0) {
     return <p className="text-sm text-slate-500">El libro no tiene registros en este periodo.</p>;
   }
+  const rowKeys = stablePleRowKeys(preview.rows);
   return (
     <div>
       <div className="max-h-112 overflow-auto rounded-lg border border-slate-200 dark:border-slate-700">
@@ -400,11 +398,11 @@ function PreviewTable({ preview }: Readonly<{ preview: PlePreview }>) {
           </thead>
           <tbody>
             {preview.rows.map((row, rowIndex) => (
-              <tr key={rowIndex} className="odd:bg-white even:bg-slate-50/60 dark:odd:bg-transparent">
+              <tr key={rowKeys[rowIndex]} className="odd:bg-white even:bg-slate-50/60 dark:odd:bg-transparent">
                 <td className="px-2 py-1 text-right text-slate-400">{rowIndex + 1}</td>
                 {row.map((cell, cellIndex) => (
                   <td
-                    key={cellIndex}
+                    key={preview.columns[cellIndex]!.index}
                     className="whitespace-nowrap border-l border-slate-100 px-2 py-1 font-mono text-slate-800 dark:text-slate-200"
                   >
                     {cell}

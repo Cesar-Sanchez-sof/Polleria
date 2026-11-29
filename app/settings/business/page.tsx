@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type SubmitEvent } from "react";
 import Image from "next/image";
 import {
   Building2,
@@ -107,7 +107,7 @@ export default function RestaurantBusinessSettingsPage() {
     setForm((prev) => ({ ...prev, [field]: value }));
   };
 
-  const handleSave = async (e: FormEvent<HTMLFormElement>) => {
+  const handleSave = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     if (!form.name.trim()) {
@@ -388,10 +388,10 @@ export default function RestaurantBusinessSettingsPage() {
 
               {/* Imagen del QR Oficial de Yape */}
               <div className="pt-2 border-t border-border flex flex-col gap-2">
-                <label className="text-xs font-bold text-foreground block">
+                <h3 className="text-xs font-bold text-foreground block">
                   Código QR Oficial de Yape (Recomendado para escaneo sin
                   errores)
-                </label>
+                </h3>
                 <p className="text-[11px] text-muted-foreground">
                   Sube la imagen de tu código QR oficial (el que descargas desde
                   tu app Yape en <strong>Cobrar con QR</strong> o la foto de tu
