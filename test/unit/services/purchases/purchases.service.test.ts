@@ -108,6 +108,9 @@ vi.mock("@/lib/prisma", () => {
       findFirst: vi.fn().mockResolvedValue({ id: 1, firstName: "Test" }),
       upsert: vi.fn().mockResolvedValue({ id: 1, firstName: "Test" }),
     },
+    auditLog: {
+      create: vi.fn().mockResolvedValue({ id: 1 }),
+    },
     $transaction: vi.fn((cb) => cb(mockPrisma)),
   };
   return { prisma: mockPrisma };
