@@ -107,6 +107,7 @@ class AuthorizationContext:
     autenticado: bool = False
     # Módulos del ERP permitidos al usuario (claim firmada ``mod``); ``None``: sin restricción adicional.
     modulos: frozenset[str] | None = None
+    modelo: str | None = None
 
     def __post_init__(self) -> None:
         # ``erp-session`` solo existe tras verificar la aserción firmada del proxy (P-9).

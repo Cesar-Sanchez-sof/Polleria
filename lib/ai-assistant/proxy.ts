@@ -8,7 +8,7 @@
  *   sesión y nunca del navegador. Roles no permitidos → 403. En evaluación, además, solo las cuentas
  *   de `AI_ASSISTANT_EVAL_USER_IDS` (otras cuentas del mismo rol → 403).
  * - El navegador solo puede enviar `mensaje`, `historial`, `ruta` y `modelo`; cualquier otra clave → 400.
- * - Selector de modelos: el Modelo R pasa por `ai-service` y los agentes de solo lectura (Gemini y GPT OSS vía
+ * - Selector de modelos: el XiYanSQL-QwenCoder-7B-QLoRA pasa por `ai-service` y los agentes de solo lectura (Gemini y GPT OSS vía
  *   Groq) por `agents-service` (otro despliegue, con su propia URL y token), ambos con la misma identidad
  *   firmada.
  * - Al servicio solo se reenvían los turnos del usuario (las respuestas previas pueden contener
@@ -63,8 +63,10 @@ export interface ProxyDeps {
   groqErp?: boolean;
   /** Dictado por voz disponible (interruptor `assistant.voice` y `GROQ_API_KEY`): solo se informa al navegador para mostrar el botón. */
   voice?: boolean;
-  /** Modelo R disponible; por defecto sí. Con un agente activo solo si se enciende el interruptor `assistant.model_r`. */
+  /** XiYanSQL-QwenCoder-7B-QLoRA disponible; por defecto sí. Con un agente activo solo si se enciende el interruptor `assistant.model_r`. */
   modelR?: boolean;
+  geminiModel?: string;
+  groqModel?: string;
 }
 
 export interface ProxyResult {
@@ -76,7 +78,7 @@ const error = (status: number, message: string): ProxyResult => ({ status, body:
 
 type Gate = { ok: true; session: SessionPayload; role: string } | { ok: false; result: ProxyResult };
 
-/** Modelo R configurado (`AI_SERVICE_URL`): independiente de los agentes. */
+/** XiYanSQL-QwenCoder-7B-QLoRA configurado (`AI_SERVICE_URL`): independiente de los agentes. */
 const modelRConfigured = (config: AssistantConfig): boolean => config.enabled && config.serviceUrl !== null && config.token !== null;
 
 /** Agentes configurados (`AGENTS_SERVICE_URL`) y con identidad firmada. */
@@ -132,13 +134,22 @@ export async function handleStatus(deps: ProxyDeps): Promise<ProxyResult> {
       fakeData: rOn && config.enabled ? !config.realData : false,
       usuario: checked.session.userId,
       dictado: deps.voice === true && disponibles.length > 0,
-      // Los agentes consultan siempre datos reales; los datos ficticios son solo del Modelo R.
+      // Los agentes consultan siempre datos reales; los datos ficticios son solo del XiYanSQL-QwenCoder-7B-QLoRA.
       suggestions: config.enabled ? (rOn && !config.realData ? DEMO_SUGGESTIONS : REAL_DATA_SUGGESTIONS) : [],
-      modelos: disponibles.map((id) => MODEL_INFO[id]),
-      catalogo: ASSISTANT_MODELS.map((id) => ({ ...MODEL_INFO[id], disponible: disponibles.includes(id) })),
+      modelos: disponibles.map((id) => modelInfoFor(deps, id)),
+      catalogo: ASSISTANT_MODELS.map((id) => ({ ...modelInfoFor(deps, id), disponible: disponibles.includes(id) })),
       modeloPredeterminado: rOn ? DEFAULT_MODEL : (disponibles[0] ?? DEFAULT_MODEL),
     },
   };
+}
+
+function modelInfoFor(deps: ProxyDeps, id: AssistantModelId) {
+  if (id === "gemini-erp" && deps.geminiModel) {
+    const version = deps.geminiModel.replace(/^gemini-/, "").replaceAll("-", " ").replace(/\bflash\b/i, "Flash");
+    return { ...MODEL_INFO[id], version };
+  }
+  if (id === "groq-erp") return { ...MODEL_INFO[id], version: "GPT OSS 120B" };
+  return MODEL_INFO[id];
 }
 
 /** Fecha de hoy en Lima (YYYY-MM-DD), calculada en el servidor (BR-10). */
@@ -205,7 +216,7 @@ export async function handleQuery(rawBody: string, deps: ProxyDeps): Promise<Pro
   if (!deps.config.enabled) return error(404, MESSAGES.disabled);
   const config = deps.config;
   const agentModel = isAgentModel(input.modelo) ? input.modelo : null;
-  // Cada modelo tiene su servicio: `agents-service` para los agentes y `ai-service` para el Modelo R.
+  // Cada modelo tiene su servicio: `agents-service` para los agentes y `ai-service` para el XiYanSQL-QwenCoder-7B-QLoRA.
   const target = agentModel ? config.agents : config.serviceUrl !== null && config.token !== null ? { serviceUrl: config.serviceUrl, token: config.token } : null;
   if (!target) return error(404, MESSAGES.disabled);
 
@@ -219,7 +230,7 @@ export async function handleQuery(rawBody: string, deps: ProxyDeps): Promise<Pro
   };
 
   const headers: Record<string, string> = { "Content-Type": "application/json", [TOKEN_HEADER]: target.token };
-  if (config.diagnostics && !agentModel) headers[DIAGNOSTICS_HEADER] = "1"; // la traza técnica es del Modelo R
+  if (config.diagnostics && !agentModel) headers[DIAGNOSTICS_HEADER] = "1"; // la traza técnica es del XiYanSQL-QwenCoder-7B-QLoRA
   if (config.identityKey) {
     // P-9: identidad firmada a partir de la sesión del servidor; el navegador no interviene.
     // Módulos del ERP según los permisos reales del usuario: ai-service no lee tablas de otros módulos
@@ -231,6 +242,8 @@ export async function handleQuery(rawBody: string, deps: ProxyDeps): Promise<Pro
       {
         userId: checked.session.userId, rol: checked.role, traceId: payload.id_traza,
         ...(access ? { modulos: allowedModules(access) } : {}),
+        ...(agentModel === "gemini-erp" && deps.geminiModel ? { geminiModel: deps.geminiModel } : {}),
+        ...(agentModel === "groq-erp" && deps.groqModel ? { groqModel: deps.groqModel } : {}),
       },
       deps.now(),
     );

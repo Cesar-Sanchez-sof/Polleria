@@ -19,6 +19,8 @@ import {
   getDeveloperFlags,
   listDeveloperSettings,
   setDeveloperSetting,
+  setDeveloperSettingValue,
+  getAssistantModelSettings,
 } from "@/lib/services/settings/developer-settings.service";
 
 beforeEach(() => {
@@ -118,6 +120,28 @@ describe("setDeveloperSetting", () => {
     await expect(setDeveloperSetting("assistant.demo", true, { actor: null })).resolves.toBeDefined();
     expect(m.upsert).toHaveBeenCalled();
     warn.mockRestore();
+  });
+});
+
+describe("selección de modelos del asistente", () => {
+  it("solo expone Gemini Flash 3.5–3.8 y GPT OSS 120B", async () => {
+    const list = await listDeveloperSettings();
+    expect(list.find((setting) => setting.key === "assistant.gemini_model")?.options?.map((option) => option.value)).toEqual([
+      "gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.7-flash", "gemini-3.8-flash",
+    ]);
+    expect(list.find((setting) => setting.key === "assistant.groq_model")?.options?.map((option) => option.value)).toEqual([
+      "openai/gpt-oss-120b",
+    ]);
+  });
+
+  it("persiste el modelo permitido y rechaza cualquier valor fuera del catálogo", async () => {
+    m.findMany.mockResolvedValue([{ key: "assistant.gemini_model", value: "gemini-3.8-flash", updatedAt: new Date(), updatedBy: "admin", enabled: false }]);
+    await expect(getAssistantModelSettings()).resolves.toEqual({ geminiModel: "gemini-3.8-flash", groqModel: "openai/gpt-oss-120b" });
+    await setDeveloperSettingValue("assistant.gemini_model", "gemini-3.7-flash", { actor: null });
+    expect(m.upsert).toHaveBeenCalledWith(expect.objectContaining({
+      where: { key: "assistant.gemini_model" }, create: expect.objectContaining({ value: "gemini-3.7-flash" }),
+    }));
+    await expect(setDeveloperSettingValue("assistant.gemini_model", "gemini-4-pro", { actor: null })).rejects.toThrow();
   });
 });
 

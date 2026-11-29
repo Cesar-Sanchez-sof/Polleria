@@ -564,7 +564,7 @@ export const ARCHITECTURE_NODES: ArchitectureNodeData[] = [
   {
     id: 'ai-service',
     title: 'ai-service (Python / FastAPI)',
-    subtitle: 'Modelo R (XiYanSQL + LoRA)',
+    subtitle: 'XiYanSQL-QwenCoder-7B-QLoRA (XiYanSQL + LoRA)',
     tier: 'ai',
     module: 'ai',
     color: '#d97706',

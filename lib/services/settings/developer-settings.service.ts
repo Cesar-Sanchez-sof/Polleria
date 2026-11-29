@@ -14,6 +14,8 @@ export interface DeveloperSettingDto {
   description: string;
   sensitive: boolean;
   enabled: boolean;
+  value: string | null;
+  options: readonly { value: string; label: string }[] | null;
   updatedBy: string | null;
   updatedAt: string | null;
 }
@@ -57,10 +59,56 @@ export async function listDeveloperSettings(): Promise<DeveloperSettingDto[]> {
       description: s.description,
       sensitive: "sensitive" in s && s.sensitive === true,
       enabled: row?.enabled ?? false,
+      value: row?.value ?? ("options" in s ? s.options[0]?.value ?? null : null),
+      options: "options" in s ? s.options : null,
       updatedBy: row?.updatedBy ?? null,
       updatedAt: row ? row.updatedAt.toISOString() : null,
     };
   });
+}
+
+/** Preferencias seleccionables del proveedor, leídas desde la misma tabla de Desarrollador. */
+export async function getAssistantModelSettings(): Promise<{ geminiModel: string; groqModel: string }> {
+  const rows = await prisma.developerSetting.findMany({ where: { key: { in: ["assistant.gemini_model", "assistant.groq_model"] } }, select: { key: true, value: true } });
+  const values = new Map(rows.map((row) => [row.key, row.value]));
+  return {
+    geminiModel: values.get("assistant.gemini_model") || "gemini-3.5-flash-lite",
+    groqModel: values.get("assistant.groq_model") || "openai/gpt-oss-120b",
+  };
+}
+
+/** Guarda un valor limitado a las opciones declaradas en el catálogo. */
+export async function setDeveloperSettingValue(
+  key: DeveloperSettingKey,
+  value: string,
+  options: { actor: AuditActor | null; ipAddress?: string | null },
+): Promise<DeveloperSettingDto[]> {
+  const definition = DEVELOPER_SETTINGS.find((setting) => setting.key === key);
+  if (!definition || !("options" in definition) || !definition.options.some((option) => option.value === value)) {
+    throw new Error("Valor de configuración no permitido.");
+  }
+  const updatedBy = options.actor?.username ?? null;
+  const previous = await prisma.developerSetting.findUnique({ where: { key }, select: { value: true } });
+  await prisma.developerSetting.upsert({
+    where: { key },
+    create: { key, enabled: false, value, updatedBy },
+    update: { value, updatedBy },
+  });
+  try {
+    await logAudit({
+      actor: options.actor,
+      action: "UPDATE",
+      module: "Configuracion",
+      entity: "DeveloperSetting",
+      entityId: key,
+      description: `Cambió la configuración ${key}`,
+      details: { antes: previous?.value ?? null, despues: value },
+      ipAddress: options.ipAddress ?? null,
+    });
+  } catch (auditError) {
+    console.warn("[developer-settings] Aviso al registrar auditoría:", auditError);
+  }
+  return listDeveloperSettings();
 }
 
 /** Enciende o apaga un interruptor y deja constancia en la bitácora. */
@@ -69,6 +117,8 @@ export async function setDeveloperSetting(
   enabled: boolean,
   options: { actor: AuditActor | null; ipAddress?: string | null },
 ): Promise<DeveloperSettingDto[]> {
+  const definition = DEVELOPER_SETTINGS.find((setting) => setting.key === key);
+  if (definition && "options" in definition) throw new Error("Esta configuración requiere un valor del catálogo.");
   const updatedBy = options.actor?.username ?? null;
   const previous = await prisma.developerSetting.findUnique({ where: { key }, select: { enabled: true } });
   await prisma.developerSetting.upsert({

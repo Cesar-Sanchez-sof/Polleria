@@ -7,7 +7,7 @@
 #  - Genera (una sola vez) el token interno y la clave de identidad, y los guarda en los .env (ignorados por git).
 #    No muestra ningun secreto.
 #  - Completa en el .env de la raiz las variables de Next.js que faltan. No pisa valores existentes
-#    (no toca AI_SERVICE_URL: el Modelo R de ai-service es independiente).
+#    (no toca AI_SERVICE_URL: el XiYanSQL-QwenCoder-7B-QLoRA de ai-service es independiente).
 #  - Desactiva AI_ASSISTANT_EVAL_ENABLED en ese .env (el modo evaluacion solo funciona en Vercel).
 #  - Exige que agents-service/.env tenga DATABASE_URL_READONLY y al menos una clave (GEMINI_API_KEY o GROQ_API_KEY).
 #  - Arranca agents-service en 127.0.0.1:8002.

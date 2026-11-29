@@ -5,11 +5,11 @@ recibe la pregunta y el esquema permitido al rol (nunca datos), propone **un** `
 (prefiltro, filtro P-4, SQL Validator con allowlist) y lo ejecuta con el rol `ai_readonly` en una transacción
 `READ ONLY`. Las filas no vuelven al modelo.
 
-Es un despliegue **independiente** de [`ai-service`](../ai-service) (que ahora solo sirve al Modelo R / LoRA):
+Es un despliegue **independiente** de [`ai-service`](../ai-service) (que ahora solo sirve al XiYanSQL-QwenCoder-7B-QLoRA / LoRA):
 
 | Servicio | Qué sirve | Despliegue | Lo llama el proxy con |
 | --- | --- | --- | --- |
-| `ai-service` | Modelo R (XiYanSQL + LoRA) | como antes (local + túnel) | `AI_SERVICE_URL` + `AI_SERVICE_INTERNAL_TOKEN` |
+| `ai-service` | XiYanSQL-QwenCoder-7B-QLoRA (XiYanSQL + LoRA) | como antes (local + túnel) | `AI_SERVICE_URL` + `AI_SERVICE_INTERNAL_TOKEN` |
 | `agents-service` | Gemini y Groq | Render (Python) | `AGENTS_SERVICE_URL` + `AGENTS_SERVICE_INTERNAL_TOKEN` |
 
 Los contratos no cambiaron: `POST /v1/agent/queries` (Gemini), `POST /v1/agent/groq/queries` (Groq) y
@@ -22,6 +22,9 @@ Ver [`.env.example.agents`](.env.example.agents). Obligatorias: `AGENTS_SERVICE_
 `AI_ASSISTANT_IDENTITY_KEY`, `DATABASE_URL_READONLY` y al menos un agente: cada clave activa el suyo
 (`GEMINI_API_KEY` para Gemini, `GROQ_API_KEY` para GPT OSS vía Groq). Si el servicio arranca con una configuración
 inválida, termina con código 2 sin escuchar.
+
+La versión del modelo se selecciona en Configuración → Desarrollador del ERP. El proxy la envía al agente
+en la identidad firmada; no se necesita configurar una variable de entorno de modelo en este servicio.
 
 > Si solo quieres un agente, deja vacía la clave del otro: sin clave, ese agente no existe. Una clave presente pero
 > mal formada impide arrancar.
@@ -56,7 +59,7 @@ inválida, termina con código 2 sin escuchar.
    ```
 
    Que cada agente aparezca en el selector se enciende en Configuración → Desarrollador («Agente Gemini» y
-   «Agente GPT OSS»). Con eso los agentes funcionan **sin** `AI_SERVICE_URL`; el Modelo R aparece solo si además configuras `ai-service`.
+   «Agente GPT OSS»). Con eso los agentes funcionan **sin** `AI_SERVICE_URL`; el XiYanSQL-QwenCoder-7B-QLoRA aparece solo si además configuras `ai-service`.
 
 Notas de Render:
 - El plan *free* se suspende por inactividad; la primera consulta tras una pausa tarda cerca de un minuto y el proxy

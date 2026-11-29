@@ -312,7 +312,7 @@ describe("configuración de agents-service (agentes de solo lectura en Render)",
   const demo = { AI_ASSISTANT_DEMO: "1", AI_ASSISTANT_IDENTITY_KEY: identity, AGENTS_SERVICE_URL: URL, AGENTS_SERVICE_INTERNAL_TOKEN: agentsToken };
   const evalEnv = { ...demo, AI_ASSISTANT_DEMO: undefined, NODE_ENV: "production", VERCEL_ENV: "preview", AI_ASSISTANT_EVAL_ENABLED: "1" };
 
-  it("los agentes bastan sin ai-service (Modelo R sin configurar)", () => {
+  it("los agentes bastan sin ai-service (XiYanSQL-QwenCoder-7B-QLoRA sin configurar)", () => {
     for (const env of [demo, evalEnv]) {
       expect(readAssistantConfig(env)).toMatchObject({
         enabled: true, serviceUrl: null, token: null, agents: { serviceUrl: URL, token: agentsToken }, identityKey: identity,

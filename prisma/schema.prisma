@@ -1288,6 +1288,7 @@ model RestaurantConfig {
 model DeveloperSetting {
   key       String   @id @db.VarChar(60)
   enabled   Boolean  @default(false)
+  value     String?  @db.VarChar(120)
   /// Copia del username de quien la cambió por última vez.
   updatedBy String?  @map("updated_by") @db.VarChar(50)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamp(6)

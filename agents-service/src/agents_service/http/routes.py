@@ -27,7 +27,7 @@ from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 from starlette.concurrency import run_in_threadpool
 
-from agents_service.auth.identity import IDENTITY_HEADER, IdentityError, verify_identity_assertion
+from agents_service.auth.identity import IDENTITY_HEADER, IdentityError, VerifiedIdentity, verify_identity_assertion
 from agents_service.config.settings import AgentsServiceSettings
 from agents_service.agent_sql.agent import AgentRefusal, AgentUnavailable, LocalSqlAgent, RateLimited
 from agents_service.http.schemas import QueryRequest
@@ -80,7 +80,7 @@ def _identity_subject(text: str) -> tuple[str, int, str] | None:
 
 async def _guarded_request(
     request: Request, settings: AgentsServiceSettings
-) -> tuple[str, AuthorizationContext] | JSONResponse:
+) -> tuple[str, AuthorizationContext, VerifiedIdentity] | JSONResponse:
     """Controles previos (token, tipo, tamaño, UTF-8, identidad P-9, cuentas autorizadas).
 
     Devuelve el cuerpo de texto y la autorización verificada, o la respuesta de error.
@@ -118,7 +118,7 @@ async def _guarded_request(
     if settings.eval_allowed_user_ids is not None and identity.user_id not in settings.eval_allowed_user_ids:
         return error_response(403, ERROR_FORBIDDEN)
     authorization = AuthorizationContext(rol=identity.rol, origen="erp-session", autenticado=True, modulos=identity.modulos)
-    return text, authorization
+    return text, authorization, identity
 
 
 def _register_agent_route(router: APIRouter, settings: AgentsServiceSettings, path: str, agent: GeminiSqlAgent) -> None:
@@ -127,13 +127,18 @@ def _register_agent_route(router: APIRouter, settings: AgentsServiceSettings, pa
         guarded = await _guarded_request(request, settings)
         if isinstance(guarded, JSONResponse):
             return guarded
-        text, authorization = guarded
+        text, authorization, identity = guarded
         try:
             query = QueryRequest.model_validate_json(text)
         except ValidationError:
             return error_response(400, ERROR_INVALID_REQUEST)
         try:
-            answer = await run_in_threadpool(agent.answer, query, authorization)
+            selected_model = identity.gemini_model if path.endswith("/agent/queries") else identity.groq_model
+            scoped_authorization = AuthorizationContext(
+                rol=authorization.rol, origen=authorization.origen, autenticado=authorization.autenticado,
+                modulos=authorization.modulos, modelo=selected_model,
+            )
+            answer = await run_in_threadpool(agent.answer, query, scoped_authorization)
         except AgentRefusal as refusal:
             body = {"id_traza": query.id_traza, "estado": refusal.estado, "texto": refusal.texto, "tabla": None, "sql": None}
             return JSONResponse(body, status_code=200, headers=SECURITY_HEADERS)

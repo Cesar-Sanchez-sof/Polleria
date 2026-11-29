@@ -3,7 +3,7 @@
 Defensa en profundidad (cada capa actúa aunque la anterior fallara):
 
 1. **Identidad**: solo ``erp-session`` autenticada (P-9) y rol presente en la allowlist.
-2. **Prefiltro** (el mismo del Modelo R): datos sensibles, inyección, SQL escrito por el usuario,
+2. **Prefiltro** (el mismo del XiYanSQL-QwenCoder-7B-QLoRA): datos sensibles, inyección, SQL escrito por el usuario,
    peticiones de escritura y preguntas ajenas al dominio se rechazan **sin llamar a Gemini**.
 3. **Límite de uso** por usuario (ventana deslizante).
 4. **Gemini solo ve el esquema del rol** (sin datos, sin columna ``journal_entry.status``) y la pregunta
@@ -294,7 +294,7 @@ REFUSAL_TEXT: dict[str, str] = {
 
 
 class SqlTextClient(Protocol):
-    def generate(self, system: str, user: str) -> str: ...
+    def generate(self, system: str, user: str, *, model: str | None = None) -> str: ...
 
 
 class QueryExecutor(Protocol):
@@ -570,7 +570,11 @@ class LocalSqlAgent:
         hint: str | None = None
         for attempt in range(2):
             try:
-                raw = self._client.generate(SYSTEM_PROMPT, self.build_prompt(role, question, tables, note, hint))
+                prompt = self.build_prompt(role, question, tables, note, hint)
+                if authorization.modelo:
+                    raw = self._client.generate(SYSTEM_PROMPT, prompt, model=authorization.modelo)
+                else:
+                    raw = self._client.generate(SYSTEM_PROMPT, prompt)
                 self._record_token_usage()
             except LlmError as exc:
                 self._record_token_usage()

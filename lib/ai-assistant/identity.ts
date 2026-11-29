@@ -21,12 +21,16 @@ function hexToBytes(hex: string): Uint8Array {
 
 export async function signIdentity(
   keyHex: string,
-  identity: { userId: number; rol: string; traceId: string; modulos?: readonly string[] },
+  identity: { userId: number; rol: string; traceId: string; modulos?: readonly string[]; geminiModel?: string; groqModel?: string },
   now: Date,
 ): Promise<string> {
   const issuedAt = Math.floor(now.getTime() / 1000);
   // `mod`: módulos del ERP permitidos por los permisos del usuario (solo si se calcularon).
-  const claims = identity.modulos ? { rol: identity.rol, mod: [...identity.modulos] } : { rol: identity.rol };
+  const claims = {
+    ...(identity.modulos ? { rol: identity.rol, mod: [...identity.modulos] } : { rol: identity.rol }),
+    ...(identity.geminiModel ? { gm: identity.geminiModel } : {}),
+    ...(identity.groqModel ? { gr: identity.groqModel } : {}),
+  };
   return new SignJWT(claims)
     .setProtectedHeader({ alg: "HS256", typ: "JWT" })
     .setIssuer(IDENTITY_ISSUER)

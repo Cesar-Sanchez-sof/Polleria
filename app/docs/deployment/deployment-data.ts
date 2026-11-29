@@ -109,7 +109,7 @@ export const DEPLOYMENT_ENV_VARS: readonly DeploymentEnvVar[] = [
     service: "Asistente IA / Agents",
     required: false,
     example: "http://127.0.0.1:8001 | gsk_xxxx",
-    description: "Servicio LoRA (Modelo R) y clave de Groq para dictado por voz (Whisper).",
+    description: "Servicio LoRA (XiYanSQL-QwenCoder-7B-QLoRA) y clave de Groq para dictado por voz (Whisper).",
   },
 ];
 

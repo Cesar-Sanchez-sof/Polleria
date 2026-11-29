@@ -539,7 +539,6 @@ class ConfigTests(GuardedTestCase):
         cases = {
             "no-identity": (self.env(), False),
             "short-key": (self.env(GEMINI_API_KEY="corta"), True),
-            "bad-model": (self.env(GEMINI_MODEL="../../x"), True),
             "no-dsn": ({k: v for k, v in self.env().items() if k != "DATABASE_URL_READONLY"}, True),
             "dsn-not-postgres": (self.env(DATABASE_URL_READONLY="mysql://x:y@h/db"), True),
             "dsn-equals-erp-connection": (self.env(DATABASE_URL=self.DSN), True),
@@ -661,8 +660,6 @@ class GroqTests(GuardedTestCase):
         self.assertIsNone(load_groq_sql_settings({"DATABASE_URL_READONLY": self.DSN}, {}, identity_key_configured=True))
         self.assertIsNone(load_groq_sql_settings({"GROQ_API_KEY": "  "}, {}, identity_key_configured=True))
         self.assertEqual(load_groq_sql_settings(self.env(), {}, identity_key_configured=True).model, "openai/gpt-oss-120b")
-        settings = load_groq_sql_settings(self.env(GROQ_MODEL="qwen/qwen3.8-27b"), {}, identity_key_configured=True)
-        self.assertEqual(settings.model, "qwen/qwen3.8-27b")
         for secret in (self.KEY, "clave_ficticia", "db-ficticia"):
             self.assertNotIn(secret, repr(settings))
 
@@ -670,7 +667,6 @@ class GroqTests(GuardedTestCase):
         cases = {
             "no-identity": (self.env(), False),
             "short-key": (self.env(GROQ_API_KEY="corta"), True),
-            "bad-model": (self.env(GROQ_MODEL="../../x"), True),
             "no-dsn": ({k: v for k, v in self.env().items() if k != "DATABASE_URL_READONLY"}, True),
             "dsn-equals-erp-connection": (self.env(DATABASE_URL=self.DSN), True),
             "bad-timeout": (self.env(AI_GROQ_SQL_TIMEOUT_S="9999"), True),

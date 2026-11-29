@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authorize, hasPermission, permissionsForUser } from "@/lib/auth/permissions";
-import { isDeveloperSettingKey } from "@/lib/developer-settings/catalog";
-import { listDeveloperSettings, setDeveloperSetting } from "@/lib/services/settings/developer-settings.service";
+import { DEVELOPER_SETTINGS, isDeveloperSettingKey } from "@/lib/developer-settings/catalog";
+import { listDeveloperSettings, setDeveloperSetting, setDeveloperSettingValue } from "@/lib/services/settings/developer-settings.service";
 import { requestIp } from "@/lib/services/security/audit.service";
 
 export const dynamic = "force-dynamic";
@@ -22,14 +22,31 @@ export async function GET() {
 export async function PUT(request: NextRequest) {
   const auth = await authorize("desarrollador.editar");
   if (!auth.ok) return auth.response;
-  const body = (await request.json().catch(() => null)) as { key?: unknown; enabled?: unknown } | null;
-  if (!body || !isDeveloperSettingKey(body.key) || typeof body.enabled !== "boolean") {
+  const body = (await request.json().catch(() => null)) as { key?: unknown; enabled?: unknown; value?: unknown } | null;
+  if (!body || !isDeveloperSettingKey(body.key)) {
+    return NextResponse.json({ error: "Datos de entrada inválidos." }, { status: 400 });
+  }
+  const definition = DEVELOPER_SETTINGS.find((setting) => setting.key === body.key);
+  const isModelSetting = definition !== undefined && "options" in definition;
+  if (isModelSetting) {
+    if (typeof body.value !== "string" || body.enabled !== undefined || !definition.options.some((option) => option.value === body.value)) {
+      return NextResponse.json({ error: "El modelo seleccionado no está permitido." }, { status: 400 });
+    }
+  } else if (typeof body.enabled !== "boolean" || body.value !== undefined) {
     return NextResponse.json({ error: "Datos de entrada inválidos." }, { status: 400 });
   }
   try {
-    const data = await setDeveloperSetting(body.key, body.enabled, {
+    const actor = {
       actor: { userId: auth.session.userId, username: auth.session.username },
       ipAddress: requestIp(request),
+    };
+    if (isModelSetting && typeof body.value === "string") {
+      const data = await setDeveloperSettingValue(body.key, body.value, actor);
+      return NextResponse.json({ data });
+    }
+    if (typeof body.enabled !== "boolean") return NextResponse.json({ error: "Datos de entrada inválidos." }, { status: 400 });
+    const data = await setDeveloperSetting(body.key, body.enabled, {
+      ...actor,
     });
     return NextResponse.json({ data });
   } catch {

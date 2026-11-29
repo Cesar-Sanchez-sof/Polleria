@@ -42,7 +42,7 @@ const MERMAID_DIAGRAM_CODE = `flowchart TD
     %% 4. MICROSERVICIOS DE IA
     subgraph AI_SERVICES ["4. MICROSERVICIOS IA ASISTENTE"]
         direction TB
-        AI_R["ai-service (Python / FastAPI): Modelo R (XiYanSQL + LoRA)"]
+        AI_R["ai-service (Python / FastAPI): XiYanSQL-QwenCoder-7B-QLoRA (XiYanSQL + LoRA)"]
         AI_AGENTS["agents-service (Python / Render): Gemini + Groq (P-4 Filter)"]
     end
 
@@ -170,7 +170,7 @@ export function MermaidView() {
             4. Microservicios IA Asistente
           </div>
           <p className="text-xs text-foreground/80">
-            ai-service (Python / Modelo R LoRA) y agents-service (Gemini / Groq) con rol de solo lectura ai_readonly.
+            ai-service (Python / XiYanSQL-QwenCoder-7B-QLoRA LoRA) y agents-service (Gemini / Groq) con rol de solo lectura ai_readonly.
           </p>
         </div>
 

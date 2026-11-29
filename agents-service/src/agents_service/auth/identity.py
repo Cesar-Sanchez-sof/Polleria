@@ -51,6 +51,8 @@ class IdentityError(Exception):
 
 MODULE_RE = re.compile(r"^[a-z][a-z_]{2,29}$")
 MAX_MODULES = 20
+GEMINI_MODELS = frozenset({"gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.7-flash", "gemini-3.8-flash"})
+GROQ_MODELS = frozenset({"openai/gpt-oss-120b"})
 
 
 @dataclass(frozen=True)
@@ -61,6 +63,8 @@ class VerifiedIdentity:
     # Claim opcional ``mod``: módulos del ERP que el usuario puede consultar según SUS permisos (los
     # calcula el proxy desde la base). ``None`` si el proxy no la envía (compatibilidad).
     modulos: frozenset[str] | None = None
+    gemini_model: str | None = None
+    groq_model: str | None = None
 
 
 def _b64decode(segment: str) -> bytes:
@@ -134,4 +138,8 @@ def verify_identity_assertion(
                 or not all(isinstance(m, str) and MODULE_RE.match(m) for m in raw)):
             raise IdentityError("MALFORMED")
         modules = frozenset(raw)
-    return VerifiedIdentity(user_id=user_id, rol=rol, trace_id=trace_id, modulos=modules)
+    gemini_model = claims.get("gm")
+    groq_model = claims.get("gr")
+    if (gemini_model is not None and gemini_model not in GEMINI_MODELS) or (groq_model is not None and groq_model not in GROQ_MODELS):
+        raise IdentityError("MALFORMED")
+    return VerifiedIdentity(user_id=user_id, rol=rol, trace_id=trace_id, modulos=modules, gemini_model=gemini_model, groq_model=groq_model)
