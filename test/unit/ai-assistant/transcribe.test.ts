@@ -13,7 +13,7 @@ import {
 } from "@/lib/ai-assistant/transcribe";
 
 const GROQ_KEY = "gsk_" + "x".repeat(40);
-const VOICE: VoiceConfig = { enabled: true, apiKey: GROQ_KEY, model: "whisper-large-v3-turbo" };
+const VOICE: VoiceConfig = { enabled: true, apiKey: GROQ_KEY };
 const CONFIG: AssistantConfig = {
   enabled: true, serviceUrl: null, token: null, agents: { serviceUrl: "https://polleria-agents.onrender.com", token: "ef".repeat(32) },
   identityKey: "cd".repeat(32), realData: false, demo: false, mode: "eval", timeoutMs: 1000, allowedUserIds: [7],
@@ -59,21 +59,15 @@ describe("configuración del dictado", () => {
     expect(readVoiceConfig(OFF, { AI_ASSISTANT_VOICE: "1", GROQ_API_KEY: GROQ_KEY })).toEqual({ enabled: false });
   });
 
-  it("se activa con el interruptor y una clave válida; el modelo por defecto es el turbo", () => {
+  it("se activa con el interruptor y una clave válida", () => {
     expect(readVoiceConfig(ON, { GROQ_API_KEY: GROQ_KEY })).toEqual({
-      enabled: true, apiKey: GROQ_KEY, model: "whisper-large-v3-turbo",
-    });
-    expect(readVoiceConfig(ON, { GROQ_API_KEY: GROQ_KEY, GROQ_WHISPER_MODEL: "whisper-large-v3" })).toMatchObject({
-      enabled: true, model: "whisper-large-v3",
+      enabled: true, apiKey: GROQ_KEY,
     });
   });
 
-  it("rechaza claves mal formadas y modelos desconocidos (falla cerrado)", () => {
+  it("rechaza claves mal formadas (falla cerrado)", () => {
     for (const GROQ_API_KEY of ["", "corta", "con espacios " + "x".repeat(30)]) {
       expect(readVoiceConfig(ON, { GROQ_API_KEY })).toEqual({ enabled: false });
-    }
-    for (const GROQ_WHISPER_MODEL of ["otro-modelo", "../../x", "openai/gpt-oss-120b"]) {
-      expect(readVoiceConfig(ON, { GROQ_API_KEY: GROQ_KEY, GROQ_WHISPER_MODEL })).toEqual({ enabled: false });
     }
   });
 });
