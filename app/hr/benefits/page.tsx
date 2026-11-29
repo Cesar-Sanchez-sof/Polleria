@@ -5,7 +5,6 @@ import { Ban, Banknote, CheckCircle2, Edit2, HandCoins, HeartHandshake, MinusCir
 import { toast } from "sonner";
 import { AppButton } from "@/components/shared/AppButton";
 import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
-import { AdvancedFilterToggle } from "@/components/shared/AdvancedFilterToggle";
 import { DataTable, type DataTableColumn } from "@/components/shared/DataTable";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { RowActions } from "@/components/shared/RowActions";
@@ -34,8 +33,14 @@ export default function BenefitsPage() {
 
   return (
     <>
-      <ModuleHeader title="Seguros y adelantos" subtitle="Coberturas del personal y adelantos de sueldo" icon={HeartHandshake}>
-        <AdvancedFilterToggle open={filtersOpen} onToggle={() => setFiltersOpen((open) => !open)} />
+      <ModuleHeader
+        title="Seguros y adelantos"
+        subtitle="Coberturas del personal y adelantos de sueldo"
+        icon={HeartHandshake}
+        enableFilter
+        filterOpen={filtersOpen}
+        onFilterToggle={() => setFiltersOpen((open) => !open)}
+      >
         <SegmentedTabs<Tab>
           ariaLabel="Sección"
           value={tab}

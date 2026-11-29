@@ -7,7 +7,6 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { AppButton } from "@/components/shared/AppButton";
 import { DataTable, type DataTableColumn } from "@/components/shared/DataTable";
 import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
-import { AdvancedFilterToggle } from "@/components/shared/AdvancedFilterToggle";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { RowActions } from "@/components/shared/RowActions";
 import { SegmentedTabs } from "@/components/shared/SegmentedTabs";
@@ -210,16 +209,17 @@ export default function EmployeesPage() {
 
   return (
     <>
-      <ModuleHeader title="Empleados" subtitle="Personal, contratos y condiciones laborales" icon={Users}>
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          <AdvancedFilterToggle open={filtersOpen} onToggle={() => setFiltersOpen((open) => !open)} />
-          {can("empleados.crear") && (
-            <AppButton size="sm" icon={<UserPlus />} onClick={() => setHiring(true)}>
-              Contratar personal
-            </AppButton>
-          )}
-        </div>
-      </ModuleHeader>
+      <ModuleHeader
+        title="Empleados"
+        subtitle="Personal, contratos y condiciones laborales"
+        icon={Users}
+        enableFilter
+        filterOpen={filtersOpen}
+        onFilterToggle={() => setFiltersOpen((open) => !open)}
+        enableAddNew={can("empleados.crear")}
+        addNewLabel="Contratar personal"
+        onAddNew={() => setHiring(true)}
+      />
 
       <main className="flex min-w-0 flex-1 flex-col gap-5 p-4 sm:p-6">
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">

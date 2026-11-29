@@ -10,7 +10,6 @@ import { getShareWithDashboard } from "@/lib/services/dashboards/dashboard-share
 import { ShareModeProvider } from "@/components/dashboards/share-mode-context";
 import { WidgetRenderer } from "@/components/dashboards/WidgetRenderer";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CrossFilterChip } from "@/components/dashboards/CrossFilterChip";
 import { CrossFilterClearButton } from "@/components/dashboards/CrossFilterClearButton";
@@ -116,15 +115,8 @@ export default async function SharePage(props: SharePageProps) {
           subtitle="Acceso de solo lectura"
           icon={LayoutDashboard}
           iconClassName="bg-sky-100 text-sky-700"
-        className="px-4 sm:px-6"
-        >
-          <div className="flex items-center gap-2">
-            {dashboard.section && <Badge variant="outline" className="hidden sm:inline-flex text-[11px] font-normal">{dashboard.section.name}</Badge>}
-            <Badge variant="outline" className="text-[10px] h-5 px-2 font-medium bg-sky-50 text-sky-700 border-sky-200/80 dark:bg-sky-950/30 dark:text-sky-400 dark:border-sky-800/40">
-              Vista compartida
-            </Badge>
-          </div>
-        </ModuleHeader>
+          className="px-4 sm:px-6"
+        />
 
         {/* Lienzo principal */}
         <main

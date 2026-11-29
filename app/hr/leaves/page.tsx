@@ -1,11 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Ban, CalendarRange, CheckCircle2, Clock, Plus, Umbrella, XCircle } from "lucide-react";
+import { Ban, CalendarRange, CheckCircle2, Clock, Umbrella, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { AppButton } from "@/components/shared/AppButton";
 import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
-import { AdvancedFilterToggle } from "@/components/shared/AdvancedFilterToggle";
 import { DataTable, type DataTableColumn } from "@/components/shared/DataTable";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { RowActions } from "@/components/shared/RowActions";
@@ -148,16 +147,17 @@ export default function LeavesPage() {
 
   return (
     <>
-      <ModuleHeader title="Vacaciones y permisos" subtitle="Solicitudes, aprobaciones, adelantos de vacaciones y licencias" icon={Umbrella}>
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          <AdvancedFilterToggle open={filtersOpen} onToggle={() => setFiltersOpen((open) => !open)} />
-          {can("vacaciones.crear") && (
-            <AppButton size="sm" icon={<Plus />} onClick={() => setCreating(true)}>
-              Registrar
-            </AppButton>
-          )}
-        </div>
-      </ModuleHeader>
+      <ModuleHeader
+        title="Vacaciones y permisos"
+        subtitle="Solicitudes, aprobaciones, adelantos de vacaciones y licencias"
+        icon={Umbrella}
+        enableFilter
+        filterOpen={filtersOpen}
+        onFilterToggle={() => setFiltersOpen((open) => !open)}
+        enableAddNew={can("vacaciones.crear")}
+        addNewLabel="Registrar solicitud"
+        onAddNew={() => setCreating(true)}
+      />
       <main className="flex min-w-0 flex-1 flex-col gap-5 p-4 sm:p-6">
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           <StatCard layout="label-first" tone="amber" icon={<Clock />} label="Por revisar" value={metrics.pending} colorValue />

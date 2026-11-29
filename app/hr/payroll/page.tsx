@@ -5,7 +5,6 @@ import { Banknote, BookOpenCheck, Calculator, CheckCircle2, Edit2, Eye, FileText
 import { toast } from "sonner";
 import { AppButton } from "@/components/shared/AppButton";
 import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
-import { AdvancedFilterToggle } from "@/components/shared/AdvancedFilterToggle";
 import { DataTable, type DataTableColumn } from "@/components/shared/DataTable";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { RowActions } from "@/components/shared/RowActions";
@@ -152,14 +151,20 @@ export default function PayrollPage() {
 
   return (
     <>
-      <ModuleHeader title="Planilla de sueldos" subtitle="Cálculo mensual, boletas de pago y su impacto contable" icon={Wallet}>
+      <ModuleHeader
+        title="Planilla de sueldos"
+        subtitle="Cálculo mensual, boletas de pago y su impacto contable"
+        icon={Wallet}
+        enableFilter
+        filterOpen={filtersOpen}
+        onFilterToggle={() => setFiltersOpen((open) => !open)}
+        primaryButton={can("planilla.crear") && (!p || draft) ? (
+          <AppButton size="sm" variant="soft" icon={<Calculator />} loading={busy === "calc"} onClick={calculate}>
+            {p ? "Recalcular" : "Calcular planilla"}
+          </AppButton>
+        ) : undefined}
+      >
         <div className="flex flex-wrap items-center justify-end gap-2">
-          <AdvancedFilterToggle open={filtersOpen} onToggle={() => setFiltersOpen((open) => !open)} />
-          {can("planilla.crear") && (!p || draft) && (
-            <AppButton size="sm" variant="soft" icon={<Calculator />} loading={busy === "calc"} onClick={calculate}>
-              {p ? "Recalcular" : "Calcular planilla"}
-            </AppButton>
-          )}
           {can("planilla.editar") && draft && (
             <AppButton size="sm" icon={<CheckCircle2 />} loading={busy === "approve"} onClick={approve}>
               Aprobar y contabilizar

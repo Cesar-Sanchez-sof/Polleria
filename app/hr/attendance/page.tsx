@@ -5,7 +5,6 @@ import { CalendarCheck2, ChevronLeft, ChevronRight, Clock, Edit2, LogIn, LogOut,
 import { toast } from "sonner";
 import { AppButton } from "@/components/shared/AppButton";
 import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
-import { AdvancedFilterToggle } from "@/components/shared/AdvancedFilterToggle";
 import { DataTable, type DataTableColumn } from "@/components/shared/DataTable";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { SegmentedTabs } from "@/components/shared/SegmentedTabs";
@@ -214,11 +213,14 @@ export default function AttendancePage() {
 
   return (
     <>
-      <ModuleHeader title="Asistencia" subtitle="Control diario de entradas, salidas, tardanzas y faltas" icon={CalendarCheck2}>
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          <AdvancedFilterToggle open={filtersOpen} onToggle={() => setFiltersOpen((open) => !open)} />
-        </div>
-      </ModuleHeader>
+      <ModuleHeader
+        title="Asistencia"
+        subtitle="Control diario de entradas, salidas, tardanzas y faltas"
+        icon={CalendarCheck2}
+        enableFilter
+        filterOpen={filtersOpen}
+        onFilterToggle={() => setFiltersOpen((open) => !open)}
+      />
       <main className="flex min-w-0 flex-1 flex-col gap-5 p-4 sm:p-6">
         {filtersOpen && (
           <AdvancedFilterBar
