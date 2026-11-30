@@ -1,0 +1,11 @@
+# Dependencias de DESARROLLO del servidor MCP (solo ai-service/.venv-mcp; no se necesitan para ejecutarlo).
+# Misma versión de pytest que el .venv de Modelo R.
+#
+#   .venv-mcp\Scripts\python.exe -m pip install -r requirements\mcp-dev.txt -c requirements\mcp-constraints.txt
+pytest==9.1.1
+# Dependencias de pytest instaladas y verificadas el 2026-11-01 (todas Python puro):
+colorama==0.4.6
+iniconfig==2.3.1
+packaging==26.3
+pluggy==1.7.0
+Pygments==2.21.0
