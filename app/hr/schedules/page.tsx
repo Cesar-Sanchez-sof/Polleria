@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { AlertCircle, CalendarClock, CalendarDays, ChevronLeft, ChevronRight, Clock, Edit2, List, Plus, Trash2, UserPlus, Users } from "lucide-react";
+import { AlertCircle, CalendarClock, CalendarDays, ChevronLeft, ChevronRight, Clock, Edit2, Layers, List, Plus, Trash2, UserPlus, Users, Wand2 } from "lucide-react";
+import { toast } from "sonner";
 import { AppButton } from "@/components/shared/AppButton";
+import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
 import { DataTable, type DataTableColumn } from "@/components/shared/DataTable";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { RowActions } from "@/components/shared/RowActions";
@@ -14,6 +16,9 @@ import { usePermissions } from "@/components/personalized/PermissionsProvider";
 import { addDays, formatLongCap, formatWeekRange, mondayOf, todayLima } from "./dates";
 import { AssignEmployeesDialog, DeleteScheduleDialog, ScheduleDetailDialog, ScheduleForm, type ScheduleRow } from "./ScheduleDialogs";
 import { WeekGrid } from "./WeekGrid";
+import { TemplatesDialog } from "./TemplatesDialog";
+import { api } from "../_lib/hr-client";
+import type { GenerateWeekResult } from "@/lib/services/hr/schedules.service";
 
 type View = "week" | "list";
 
@@ -22,6 +27,8 @@ export default function SchedulesPage() {
   const [today, setToday] = useState<string | null>(null);
   const [monday, setMonday] = useState<string | null>(null);
   const [view, setView] = useState<View>("week");
+  const [search, setSearch] = useState("");
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [schedules, setSchedules] = useState<ScheduleRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -31,6 +38,8 @@ export default function SchedulesPage() {
   const [newDate, setNewDate] = useState("");
   const [assigning, setAssigning] = useState<ScheduleRow | null>(null);
   const [deleting, setDeleting] = useState<ScheduleRow | null>(null);
+  const [templatesOpen, setTemplatesOpen] = useState(false);
+  const [generating, setGenerating] = useState(false);
   const { can } = usePermissions();
 
   useEffect(() => {
@@ -70,6 +79,24 @@ export default function SchedulesPage() {
     }),
     [schedules],
   );
+
+  /** Programa la semana visible con el horario pactado en los contratos vigentes. */
+  async function generateWeek() {
+    if (!monday) return;
+    setGenerating(true);
+    try {
+      const r = await api<GenerateWeekResult>("/api/schedules/generate", { method: "POST", body: { monday } });
+      const skipped = r.skipped.length ? ` · ${r.skipped.length} omitida(s)` : "";
+      toast.success(`Semana programada: ${r.assignments} asignación(es), ${r.shifts_created} horario(s) nuevo(s)${skipped}`, {
+        description: r.skipped.slice(0, 4).map((x) => `${x.employee} ${x.date} ${x.shift}: ${x.reason}`).join("\n") || undefined,
+      });
+      load();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "No se pudo programar la semana");
+    } finally {
+      setGenerating(false);
+    }
+  }
 
   function openCreate(date: string) {
     setEditing(null);
@@ -155,6 +182,14 @@ export default function SchedulesPage() {
   ];
 
   const isCurrentWeek = today !== null && monday === mondayOf(today);
+  const query = search.trim().toLowerCase();
+  const visibleSchedules = schedules.filter(
+    (schedule) =>
+      !query ||
+      schedule.name.toLowerCase().includes(query) ||
+      schedule.date.includes(query) ||
+      schedule.employees.some((employee) => employee.full_name.toLowerCase().includes(query)),
+  );
 
   return (
     <>
@@ -162,6 +197,9 @@ export default function SchedulesPage() {
         title="Horarios Laborales"
         subtitle="Turnos de la semana y personal asignado a cada uno"
         icon={CalendarClock}
+        enableFilter={view === "list"}
+        filterOpen={filtersOpen}
+        onFilterToggle={() => setFiltersOpen((open) => !open)}
       >
         <div className="flex flex-wrap items-center justify-end gap-2">
           <SegmentedTabs<View>
@@ -173,6 +211,21 @@ export default function SchedulesPage() {
               { value: "list", label: "Lista", icon: <List />, tone: "brand" },
             ]}
           />
+          <AppButton size="sm" variant="secondary" icon={<Layers />} onClick={() => setTemplatesOpen(true)}>
+            Turnos base
+          </AppButton>
+          {can("horarios.crear") && (
+            <AppButton
+              size="sm"
+              variant="soft"
+              icon={<Wand2 />}
+              loading={generating}
+              disabled={!monday || !today || addDays(monday, 6) < today}
+              onClick={generateWeek}
+            >
+              Programar desde contratos
+            </AppButton>
+          )}
           {can("horarios.crear") && (
             <AppButton size="sm" icon={<Plus />} onClick={() => openCreate(today ?? "")}>
               Nuevo Horario
@@ -215,6 +268,18 @@ export default function SchedulesPage() {
           </p>
         )}
 
+        {view === "list" && filtersOpen && (
+          <AdvancedFilterBar
+            search={search}
+            onSearchChange={setSearch}
+            searchPlaceholder="Buscar horario, fecha o trabajador..."
+            activeFilterCount={search.trim() ? 1 : 0}
+            hasActiveFilters={search.trim() !== ""}
+            onClear={() => setSearch("")}
+            resultCount={visibleSchedules.length}
+            itemLabel="horarios"
+          />
+        )}
         {view === "week" && monday ? (
           <WeekGrid
             monday={monday}
@@ -227,11 +292,12 @@ export default function SchedulesPage() {
         ) : (
           <DataTable
             columns={columns}
-            rows={schedules}
+            rows={visibleSchedules}
             rowKey={(s) => s.shift_id}
             loading={loading}
             loadingMode="auto"
             defaultSort={{ key: "date", direction: "asc" }}
+            pageResetKey={search}
             pagination={{ defaultPageSize: 15, itemLabel: "horarios" }}
             emptyState={{
               icon: <CalendarClock className="h-7 w-7" />,
@@ -281,6 +347,7 @@ export default function SchedulesPage() {
           load();
         }}
       />
+      <TemplatesDialog open={templatesOpen} onClose={() => setTemplatesOpen(false)} canEdit={can("horarios.editar")} />
       <DeleteScheduleDialog
         schedule={deleting}
         onClose={() => setDeleting(null)}

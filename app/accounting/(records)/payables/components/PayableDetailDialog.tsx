@@ -20,7 +20,7 @@ import {
   CheckCircle2,
   Clock,
 } from "lucide-react";
-import type { PayableInvoice } from "@/lib/services/accounting-payables.service";
+import type { PayableInvoice } from "@/lib/services/accounting/accounting-payables.service";
 
 interface PayableDetailDialogProps {
   open: boolean;
@@ -119,6 +119,11 @@ export function PayableDetailDialog({
               <p className="text-xs text-muted-foreground mt-0.5">
                 Antigüedad: {invoice.daysOpen} días
               </p>
+              {invoice.dueDate && (
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Vencimiento: <span className="font-semibold text-foreground">{formatDate(invoice.dueDate)}</span>
+                </p>
+              )}
               <div className="mt-1">
                 {invoice.isOverdue ? (
                   <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-destructive">

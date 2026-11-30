@@ -1,0 +1,813 @@
+{
+  "source_cases": 238,
+  "black_box_cases": 110,
+  "split_cases": [
+    "1.1",
+    "1.7",
+    "2.3",
+    "2.9",
+    "2.10",
+    "2.11",
+    "3.5",
+    "3.15",
+    "4.8",
+    "5.9",
+    "6.5",
+    "6.6",
+    "7.8",
+    "8.6",
+    "8.9",
+    "9.2",
+    "9.3",
+    "9.4",
+    "9.8",
+    "10.11",
+    "11.12",
+    "11.13",
+    "12.7",
+    "13.6",
+    "14.4",
+    "14.6",
+    "16.6",
+    "17.2",
+    "17.5",
+    "18.7",
+    "20.4",
+    "21.1",
+    "22.8",
+    "23.8"
+  ],
+  "step_count_bb": 172,
+  "details": [
+    {
+      "id": "1.1.BB",
+      "source": "1.1",
+      "name": "Inicio de sesión con credenciales válidas",
+      "steps": 1,
+      "split": true
+    },
+    {
+      "id": "1.2",
+      "source": "1.2",
+      "name": "Inicio de sesión con contraseña incorrecta",
+      "steps": 4,
+      "split": false
+    },
+    {
+      "id": "1.3",
+      "source": "1.3",
+      "name": "Inicio de sesión con usuario inexistente",
+      "steps": 2,
+      "split": false
+    },
+    {
+      "id": "1.4",
+      "source": "1.4",
+      "name": "Inicio de sesión con usuario desactivado",
+      "steps": 2,
+      "split": false
+    },
+    {
+      "id": "1.6",
+      "source": "1.6",
+      "name": "Campos obligatorios en el formulario de acceso",
+      "steps": 2,
+      "split": false
+    },
+    {
+      "id": "1.7.BB",
+      "source": "1.7",
+      "name": "Cierre de sesión",
+      "steps": 1,
+      "split": true
+    },
+    {
+      "id": "1.8",
+      "source": "1.8",
+      "name": "Acceso a una página protegida sin sesión",
+      "steps": 2,
+      "split": false
+    },
+    {
+      "id": "1.9",
+      "source": "1.9",
+      "name": "Usuario autenticado que abre /login",
+      "steps": 1,
+      "split": false
+    },
+    {
+      "id": "1.10",
+      "source": "1.10",
+      "name": "Sesión con cookie alterada o expirada",
+      "steps": 2,
+      "split": false
+    },
+    {
+      "id": "2.2",
+      "source": "2.2",
+      "name": "Documento (DNI) con formato inválido",
+      "steps": 1,
+      "split": false
+    },
+    {
+      "id": "2.3.BB",
+      "source": "2.3",
+      "name": "Nombre de usuario con formato inválido",
+      "steps": 2,
+      "split": true
+    },
+    {
+      "id": "2.4",
+      "source": "2.4",
+      "name": "Correo con formato inválido",
+      "steps": 1,
+      "split": false
+    },
+    {
+      "id": "2.5",
+      "source": "2.5",
+      "name": "Contraseña que no cumple la política",
+      "steps": 3,
+      "split": false
+    },
+    {
+      "id": "2.6",
+      "source": "2.6",
+      "name": "Usuario o correo duplicado",
+      "steps": 2,
+      "split": false
+    },
+    {
+      "id": "2.7",
+      "source": "2.7",
+      "name": "DNI duplicado",
+      "steps": 1,
+      "split": false
+    },
+    {
+      "id": "2.9.BB",
+      "source": "2.9",
+      "name": "Cambio de rol de un usuario",
+      "steps": 1,
+      "split": true
+    },
+    {
+      "id": "2.10.BB",
+      "source": "2.10",
+      "name": "Desactivación y reactivación de un usuario",
+      "steps": 2,
+      "split": true
+    },
+    {
+      "id": "2.11.BB",
+      "source": "2.11",
+      "name": "Cambio de contraseña por el administrador",
+      "steps": 1,
+      "split": true
+    },
+    {
+      "id": "2.12",
+      "source": "2.12",
+      "name": "Un no administrador no puede modificar a un administrador",
+      "steps": 1,
+      "split": false
+    },
+    {
+      "id": "2.13",
+      "source": "2.13",
+      "name": "Un no administrador no puede asignar un rol de sistema",
+      "steps": 1,
+      "split": false
+    },
+    {
+      "id": "3.2",
+      "source": "3.2",
+      "name": "Nombre de rol inválido",
+      "steps": 2,
+      "split": false
+    },
+    {
+      "id": "3.3",
+      "source": "3.3",
+      "name": "Nombre de rol duplicado",
+      "steps": 1,
+      "split": false
+    },
+    {
+      "id": "3.5.BB",
+      "source": "3.5",
+      "name": "Modificación de permisos de un rol",
+      "steps": 1,
+      "split": true
+    },
+    {
+      "id": "3.8",
+      "source": "3.8",
+      "name": "Desactivar un rol con usuarios asignados",
+      "steps": 2,
+      "split": false
+    },
+    {
+      "id": "3.10",
+      "source": "3.10",
+      "name": "Eliminar un rol con usuarios asignados",
+      "steps": 1,
+      "split": false
+    },
+    {
+      "id": "3.11",
+      "source": "3.11",
+      "name": "Protección del rol de sistema ADMIN",
+      "steps": 3,
+      "split": false
+    },
+    {
+      "id": "3.12",
+      "source": "3.12",
+      "name": "Permiso desconocido enviado por API",
+      "steps": 1,
+      "split": false
+    },
+    {
+      "id": "3.15.BB",
+      "source": "3.15",
+      "name": "Acceso del rol a tableros: efecto en el usuario",
+      "steps": 2,
+      "split": true
+    },
+    {
+      "id": "3.16",
+      "source": "3.16",
+      "name": "Efecto inmediato del cambio de permisos",
+      "steps": 2,
+      "split": false
+    },
+    {
+      "id": "4.7",
+      "source": "4.7",
+      "name": "Auditoría de acceso restringido",
+      "steps": 2,
+      "split": false
+    },
+    {
+      "id": "4.8.BB",
+      "source": "4.8",
+      "name": "La auditoría no guarda contraseñas",
+      "steps": 1,
+      "split": true
+    },
+    {
+      "id": "5.3",
+      "source": "5.3",
+      "name": "RR. HH. no puede asignar un rol de sistema",
+      "steps": 1,
+      "split": false
+    },
+    {
+      "id": "5.4",
+      "source": "5.4",
+      "name": "Validaciones del paso Datos personales",
+      "steps": 2,
+      "split": false
+    },
+    {
+      "id": "5.5",
+      "source": "5.5",
+      "name": "Validaciones del paso Contrato",
+      "steps": 3,
+      "split": false
+    },
+    {
+      "id": "5.6",
+      "source": "5.6",
+      "name": "DNI duplicado al contratar",
+      "steps": 1,
+      "split": false
+    },
+    {
+      "id": "5.7",
+      "source": "5.7",
+      "name": "Contratación sin usuario del sistema",
+      "steps": 2,
+      "split": false
+    },
+    {
+      "id": "5.9.BB",
+      "source": "5.9",
+      "name": "Dar acceso al sistema desde la ficha",
+      "steps": 1,
+      "split": true
+    },
+    {
+      "id": "5.10",
+      "source": "5.10",
+      "name": "Dar acceso a un empleado cesado",
+      "steps": 1,
+      "split": false
+    },
+    {
+      "id": "5.14",
+      "source": "5.14",
+      "name": "Acceso restringido a Empleados",
+      "steps": 2,
+      "split": false
+    },
+    {
+      "id": "5.17",
+      "source": "5.17",
+      "name": "Directorio de personal sin permiso de horarios",
+      "steps": 1,
+      "split": false
+    },
+    {
+      "id": "6.2",
+      "source": "6.2",
+      "name": "Indeterminado no admite fecha de término",
+      "steps": 1,
+      "split": false
+    },
+    {
+      "id": "6.3",
+      "source": "6.3",
+      "name": "Contrato a plazo fijo exige fecha de fin",
+      "steps": 3,
+      "split": false
+    },
+    {
+      "id": "6.4",
+      "source": "6.4",
+      "name": "Sueldo menor a la RMV",
+      "steps": 2,
+      "split": false
+    },
+    {
+      "id": "6.5.BB",
+      "source": "6.5",
+      "name": "Contrato a tiempo parcial",
+      "steps": 1,
+      "split": true
+    },
+    {
+      "id": "6.6.BB",
+      "source": "6.6",
+      "name": "Convenio de prácticas",
+      "steps": 1,
+      "split": true
+    },
+    {
+      "id": "6.8",
+      "source": "6.8",
+      "name": "Pensión: ONP o AFP obligatoria",
+      "steps": 2,
+      "split": false
+    },
+    {
+      "id": "6.9",
+      "source": "6.9",
+      "name": "Contrato superpuesto del mismo empleado",
+      "steps": 2,
+      "split": false
+    },
+    {
+      "id": "6.14",
+      "source": "6.14",
+      "name": "Cese: validaciones",
+      "steps": 2,
+      "split": false
+    },
+    {
+      "id": "6.16",
+      "source": "6.16",
+      "name": "Acceso restringido a Contratos",
+      "steps": 2,
+      "split": false
+    },
+    {
+      "id": "7.2",
+      "source": "7.2",
+      "name": "Validaciones del horario",
+      "steps": 4,
+      "split": false
+    },
+    {
+      "id": "7.5",
+      "source": "7.5",
+      "name": "Asignación inválida",
+      "steps": 4,
+      "split": false
+    },
+    {
+      "id": "7.6",
+      "source": "7.6",
+      "name": "Límite de 48 horas semanales (horario pactado)",
+      "steps": 2,
+      "split": false
+    },
+    {
+      "id": "7.7",
+      "source": "7.7",
+      "name": "Límites del practicante (horario pactado)",
+      "steps": 2,
+      "split": false
+    },
+    {
+      "id": "7.8.BB",
+      "source": "7.8",
+      "name": "Programar desde contratos",
+      "steps": 1,
+      "split": true
+    },
+    {
+      "id": "7.12",
+      "source": "7.12",
+      "name": "Acceso restringido a Horarios",
+      "steps": 2,
+      "split": false
+    },
+    {
+      "id": "8.6.BB",
+      "source": "8.6",
+      "name": "Horas extra",
+      "steps": 1,
+      "split": true
+    },
+    {
+      "id": "8.9.BB",
+      "source": "8.9",
+      "name": "Corregir asistencia",
+      "steps": 1,
+      "split": true
+    },
+    {
+      "id": "9.2.BB",
+      "source": "9.2",
+      "name": "Aprobación de una solicitud",
+      "steps": 1,
+      "split": true
+    },
+    {
+      "id": "9.3.BB",
+      "source": "9.3",
+      "name": "Rechazo con motivo obligatorio",
+      "steps": 1,
+      "split": true
+    },
+    {
+      "id": "9.4.BB",
+      "source": "9.4",
+      "name": "Registro directo por RR. HH.",
+      "steps": 1,
+      "split": true
+    },
+    {
+      "id": "9.5",
+      "source": "9.5",
+      "name": "Validaciones de fechas",
+      "steps": 3,
+      "split": false
+    },
+    {
+      "id": "9.6",
+      "source": "9.6",
+      "name": "Permiso sin motivo",
+      "steps": 1,
+      "split": false
+    },
+    {
+      "id": "9.7",
+      "source": "9.7",
+      "name": "Solicitudes que se cruzan o exceden el saldo",
+      "steps": 2,
+      "split": false
+    },
+    {
+      "id": "9.8.BB",
+      "source": "9.8",
+      "name": "Anulación de una solicitud",
+      "steps": 1,
+      "split": true
+    },
+    {
+      "id": "10.2",
+      "source": "10.2",
+      "name": "Seguro sin póliza o con fechas inválidas",
+      "steps": 2,
+      "split": false
+    },
+    {
+      "id": "10.3",
+      "source": "10.3",
+      "name": "Un seguro activo por tipo",
+      "steps": 1,
+      "split": false
+    },
+    {
+      "id": "10.6",
+      "source": "10.6",
+      "name": "Adelanto mayor al 50 % del sueldo",
+      "steps": 2,
+      "split": false
+    },
+    {
+      "id": "10.7",
+      "source": "10.7",
+      "name": "Cuotas y adelanto en curso",
+      "steps": 2,
+      "split": false
+    },
+    {
+      "id": "10.9",
+      "source": "10.9",
+      "name": "No se puede aprobar el propio adelanto",
+      "steps": 1,
+      "split": false
+    },
+    {
+      "id": "10.11.BB",
+      "source": "10.11",
+      "name": "Registrar descuento manual y anular",
+      "steps": 2,
+      "split": true
+    },
+    {
+      "id": "10.12",
+      "source": "10.12",
+      "name": "Acceso restringido a Seguros y adelantos",
+      "steps": 1,
+      "split": false
+    },
+    {
+      "id": "11.2",
+      "source": "11.2",
+      "name": "No se calcula un mes que aún no empieza",
+      "steps": 1,
+      "split": false
+    },
+    {
+      "id": "11.12.BB",
+      "source": "11.12",
+      "name": "Aprobación solo al cierre del mes",
+      "steps": 2,
+      "split": true
+    },
+    {
+      "id": "11.13.BB",
+      "source": "11.13",
+      "name": "Registro del pago de la planilla",
+      "steps": 2,
+      "split": true
+    },
+    {
+      "id": "11.14",
+      "source": "11.14",
+      "name": "Una planilla pagada no se reabre",
+      "steps": 1,
+      "split": false
+    },
+    {
+      "id": "11.15",
+      "source": "11.15",
+      "name": "Acceso restringido a Planilla",
+      "steps": 2,
+      "split": false
+    },
+    {
+      "id": "12.6",
+      "source": "12.6",
+      "name": "Liquidación de un contrato vigente",
+      "steps": 2,
+      "split": false
+    },
+    {
+      "id": "12.7.BB",
+      "source": "12.7",
+      "name": "Registro del asiento de la liquidación",
+      "steps": 1,
+      "split": true
+    },
+    {
+      "id": "13.4",
+      "source": "13.4",
+      "name": "Aislamiento de datos entre trabajadores",
+      "steps": 1,
+      "split": false
+    },
+    {
+      "id": "13.6.BB",
+      "source": "13.6",
+      "name": "Solicitud de adelanto desde el autoservicio",
+      "steps": 1,
+      "split": true
+    },
+    {
+      "id": "13.7",
+      "source": "13.7",
+      "name": "Usuario sin contrato vigente",
+      "steps": 1,
+      "split": false
+    },
+    {
+      "id": "14.4.BB",
+      "source": "14.4",
+      "name": "Anulación de un producto ya enviado",
+      "steps": 1,
+      "split": true
+    },
+    {
+      "id": "14.6.BB",
+      "source": "14.6",
+      "name": "Cambio de mesa",
+      "steps": 1,
+      "split": true
+    },
+    {
+      "id": "14.9",
+      "source": "14.9",
+      "name": "Cantidad inválida en el pedido",
+      "steps": 1,
+      "split": false
+    },
+    {
+      "id": "14.10",
+      "source": "14.10",
+      "name": "Acceso restringido a Mesas y pedidos",
+      "steps": 1,
+      "split": false
+    },
+    {
+      "id": "15.6",
+      "source": "15.6",
+      "name": "Acceso restringido a Cocina",
+      "steps": 1,
+      "split": false
+    },
+    {
+      "id": "16.3",
+      "source": "16.3",
+      "name": "Pago insuficiente",
+      "steps": 1,
+      "split": false
+    },
+    {
+      "id": "16.6.BB",
+      "source": "16.6",
+      "name": "Pago mixto",
+      "steps": 1,
+      "split": true
+    },
+    {
+      "id": "16.8",
+      "source": "16.8",
+      "name": "Apertura de caja con una sesión ya abierta",
+      "steps": 1,
+      "split": false
+    },
+    {
+      "id": "16.11",
+      "source": "16.11",
+      "name": "Cobro de un pedido ya facturado o cancelado",
+      "steps": 2,
+      "split": false
+    },
+    {
+      "id": "17.2.BB",
+      "source": "17.2",
+      "name": "Registro de un cliente con RUC",
+      "steps": 1,
+      "split": true
+    },
+    {
+      "id": "17.3",
+      "source": "17.3",
+      "name": "Cliente duplicado",
+      "steps": 1,
+      "split": false
+    },
+    {
+      "id": "17.5.BB",
+      "source": "17.5",
+      "name": "Emisión de factura con RUC",
+      "steps": 1,
+      "split": true
+    },
+    {
+      "id": "18.2",
+      "source": "18.2",
+      "name": "Validaciones del producto",
+      "steps": 4,
+      "split": false
+    },
+    {
+      "id": "18.7.BB",
+      "source": "18.7",
+      "name": "Ajuste manual de inventario (conteo real)",
+      "steps": 2,
+      "split": true
+    },
+    {
+      "id": "18.8",
+      "source": "18.8",
+      "name": "Acceso restringido a Inventario",
+      "steps": 1,
+      "split": false
+    },
+    {
+      "id": "19.2",
+      "source": "19.2",
+      "name": "Proveedor con documento inválido o duplicado",
+      "steps": 2,
+      "split": false
+    },
+    {
+      "id": "19.4",
+      "source": "19.4",
+      "name": "Compra con comprobante duplicado",
+      "steps": 1,
+      "split": false
+    },
+    {
+      "id": "20.2",
+      "source": "20.2",
+      "name": "Asiento descuadrado",
+      "steps": 2,
+      "split": false
+    },
+    {
+      "id": "20.3",
+      "source": "20.3",
+      "name": "Asiento en un periodo cerrado",
+      "steps": 2,
+      "split": false
+    },
+    {
+      "id": "20.4.BB",
+      "source": "20.4",
+      "name": "Plan de cuentas",
+      "steps": 1,
+      "split": true
+    },
+    {
+      "id": "20.12",
+      "source": "20.12",
+      "name": "Acceso restringido a Contabilidad",
+      "steps": 2,
+      "split": false
+    },
+    {
+      "id": "21.1.BB",
+      "source": "21.1",
+      "name": "Registro de mesas",
+      "steps": 1,
+      "split": true
+    },
+    {
+      "id": "21.7",
+      "source": "21.7",
+      "name": "Acceso a Configuración restringido",
+      "steps": 1,
+      "split": false
+    },
+    {
+      "id": "22.7",
+      "source": "22.7",
+      "name": "Acceso a un tablero sin permiso",
+      "steps": 1,
+      "split": false
+    },
+    {
+      "id": "22.8.BB",
+      "source": "22.8",
+      "name": "Asistente de consultas (SQL con IA)",
+      "steps": 1,
+      "split": true
+    },
+    {
+      "id": "23.5",
+      "source": "23.5",
+      "name": "Acceso por URL a una pantalla sin permiso",
+      "steps": 1,
+      "split": false
+    },
+    {
+      "id": "23.6",
+      "source": "23.6",
+      "name": "API sin permiso devuelve 403",
+      "steps": 2,
+      "split": false
+    },
+    {
+      "id": "23.7",
+      "source": "23.7",
+      "name": "API sin sesión devuelve 401",
+      "steps": 1,
+      "split": false
+    },
+    {
+      "id": "23.8.BB",
+      "source": "23.8",
+      "name": "Encabezados de seguridad y validación de entradas",
+      "steps": 1,
+      "split": true
+    }
+  ]
+}

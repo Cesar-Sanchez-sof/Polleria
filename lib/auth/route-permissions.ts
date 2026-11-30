@@ -10,10 +10,11 @@ const RECORD_VIEWS = ["asientos.ver", "pagar.ver", "cuentas.ver", "periodos.ver"
 const REPORT_VIEWS = [
   "comprobacion.ver", "balance.ver", "dashboard.ver", "resultados.ver", "flujo.ver", "mayor.ver", "ple.ver", "resumen.ver",
 ];
-const DOC_VIEWS = ["endpoints.ver", "diagrama.ver", "estilos.ver"];
+const DOC_VIEWS = ["manual.ver", "despliegue.ver", "endpoints.ver", "diagrama.ver", "estilos.ver"];
 
 /** Permisos "ver" cuya presencia (cualquiera) hace visible cada sección del menú. */
 export const SECTIONS: Record<string, string[]> = {
+  tableros: ["tableros.ver"],
   restaurant: [...SALES_VIEWS, "cocina.ver", "platos.ver"],
   sales: ["mesas.ver", ...SALES_VIEWS],
   kitchen: ["cocina.ver", "platos.ver"],
@@ -21,16 +22,27 @@ export const SECTIONS: Record<string, string[]> = {
   records: RECORD_VIEWS,
   reports: REPORT_VIEWS,
   accounting: [...RECORD_VIEWS, ...REPORT_VIEWS],
-  hr: ["empleados.ver", "horarios.ver"],
+  hr: ["empleados.ver", "contratos.ver", "horarios.ver", "asistencia.ver", "vacaciones.ver", "seguros.ver", "anticipos.ver", "planilla.ver"],
   security: ["usuarios.ver", "roles.ver", "auditoria.ver"],
-  settings: ["mesas.ver", "configuracion.ver", "datos.ver", "areas.ver", "guia.ver"],
+  settings: ["mesas.ver", "configuracion.ver", "datos.ver", "areas.ver", "guia.ver", "desarrollador.ver", "personalizacion.ver", "tableros.ver"],
   documentation: DOC_VIEWS,
 };
 
 /** Permiso "ver" de cada enlace del menú, tal cual se escribe en el href. */
 const LINK_PERMISSION: Record<string, string> = {
+  "/dashboards": "tableros.ver",
+  "/dashboards/config": "tableros.ver",
+  "/dashboards/config/secciones": "tableros.ver",
+  "/dashboards/config/tableros": "tableros.ver",
+  "/dashboards/config/enlaces": "tableros.ver",
+  "/hr/directory": "empleados.ver",
   "/hr/employees": "empleados.ver",
+  "/hr/contracts": "contratos.ver",
   "/hr/schedules": "horarios.ver",
+  "/hr/attendance": "asistencia.ver",
+  "/hr/leaves": "vacaciones.ver",
+  "/hr/benefits": "seguros.ver",
+  "/hr/payroll": "planilla.ver",
   "/sales?tab=tables": "pedidos.ver",
   "/sales?tab=drinks": "bebidas.ver",
   "/sales?tab=kitchen": "listos.ver",
@@ -44,10 +56,13 @@ const LINK_PERMISSION: Record<string, string> = {
   "/settings/areas": "areas.ver",
   "/settings/business": "datos.ver",
   "/settings/printers": "configuracion.ver",
+  "/settings/developer": "desarrollador.ver",
+  "/settings/personalization": "personalizacion.ver",
   "/purchases/dashboard": "dashcompras.ver",
   "/purchases/add": "compras.ver",
   "/purchases/list": "compras.ver",
   "/purchases/inventory": "inventario.ver",
+  "/purchases/kardex": "inventario.ver",
   "/purchases/transformation": "transformacion.ver",
   "/purchases/suppliers": "proveedores.ver",
   "/purchases/purchase-without-voucher": "compras.ver",
@@ -64,11 +79,17 @@ const LINK_PERMISSION: Record<string, string> = {
   "/accounting/reports/income-statement": "resultados.ver",
   "/accounting/reports/ledger": "mayor.ver",
   "/accounting/reports/ple": "ple.ver",
+  "/accounting/reports/sire-compras": "ple.ver",
   "/security/users": "usuarios.ver",
   "/security/roles": "roles.ver",
   "/security/audit": "auditoria.ver",
+  "/docs/user-manual": "manual.ver",
+  "/docs/changelog": "manual.ver",
+  "/docs/deployment": "despliegue.ver",
   "/docs/swagger": "endpoints.ver",
   "/docs/db-diagram": "diagrama.ver",
+  "/docs/use-cases": "diagrama.ver",
+  "/docs/architecture": "diagrama.ver",
   "/docs/style-guide": "estilos.ver",
 };
 
@@ -79,6 +100,7 @@ export function linkPermission(href: string): string | null {
 
 /** Reglas por ruta: basta con tener UNO de los permisos. Gana el prefijo más específico. */
 const ROUTE_RULES: Array<{ prefix: string; permissions: string[] }> = [
+  { prefix: "/dashboards", permissions: ["tableros.ver"] },
   { prefix: "/sales", permissions: SECTIONS.sales },
   { prefix: "/sales/kitchen/kds", permissions: ["cocina.ver"] },
   { prefix: "/sales/kitchen/products", permissions: ["platos.ver"] },
@@ -86,7 +108,10 @@ const ROUTE_RULES: Array<{ prefix: string; permissions: string[] }> = [
   { prefix: "/settings/areas", permissions: ["areas.ver"] },
   { prefix: "/settings/business", permissions: ["datos.ver"] },
   { prefix: "/settings/printers", permissions: ["configuracion.ver"] },
+  { prefix: "/settings/developer", permissions: ["desarrollador.ver"] },
+  { prefix: "/settings/personalization", permissions: ["personalizacion.ver"] },
   { prefix: "/purchases/dashboard", permissions: ["dashcompras.ver"] },
+  { prefix: "/purchases/kardex", permissions: ["inventario.ver"] },
   { prefix: "/purchases/inventory", permissions: ["inventario.ver"] },
   { prefix: "/purchases/transformation", permissions: ["transformacion.ver"] },
   { prefix: "/purchases/suppliers", permissions: ["proveedores.ver"] },
@@ -106,15 +131,27 @@ const ROUTE_RULES: Array<{ prefix: string; permissions: string[] }> = [
   { prefix: "/accounting/reports/income-statement", permissions: ["resultados.ver"] },
   { prefix: "/accounting/reports/ledger", permissions: ["mayor.ver"] },
   { prefix: "/accounting/reports/ple", permissions: ["ple.ver"] },
+  { prefix: "/accounting/reports/sire-compras", permissions: ["ple.ver"] },
   { prefix: "/accounting", permissions: [...RECORD_VIEWS, ...REPORT_VIEWS] },
   { prefix: "/settings", permissions: SECTIONS.settings },
+  { prefix: "/hr/directory", permissions: ["empleados.ver"] },
   { prefix: "/hr/employees", permissions: ["empleados.ver"] },
+  { prefix: "/hr/contracts", permissions: ["contratos.ver"] },
   { prefix: "/hr/schedules", permissions: ["horarios.ver"] },
+  { prefix: "/hr/attendance", permissions: ["asistencia.ver"] },
+  { prefix: "/hr/leaves", permissions: ["vacaciones.ver"] },
+  { prefix: "/hr/benefits", permissions: ["seguros.ver", "anticipos.ver"] },
+  { prefix: "/hr/payroll", permissions: ["planilla.ver"] },
   { prefix: "/security/users", permissions: ["usuarios.ver"] },
   { prefix: "/security/roles", permissions: ["roles.ver"] },
   { prefix: "/security/audit", permissions: ["auditoria.ver"] },
+  { prefix: "/docs/user-manual", permissions: ["manual.ver"] },
+  { prefix: "/docs/changelog", permissions: ["manual.ver"] },
+  { prefix: "/docs/deployment", permissions: ["despliegue.ver"] },
   { prefix: "/docs/swagger", permissions: ["endpoints.ver"] },
   { prefix: "/docs/db-diagram", permissions: ["diagrama.ver"] },
+  { prefix: "/docs/use-cases", permissions: ["diagrama.ver"] },
+  { prefix: "/docs/architecture", permissions: ["diagrama.ver"] },
   { prefix: "/docs/style-guide", permissions: ["estilos.ver"] },
 ].sort((a, b) => b.prefix.length - a.prefix.length);
 

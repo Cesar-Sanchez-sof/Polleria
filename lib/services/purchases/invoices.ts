@@ -4,8 +4,9 @@ import { prisma } from "@/lib/prisma";
 import {
   postPurchaseJournalEntries,
   postPurchasePaymentJournalEntry,
-} from "@/lib/services/accounting-posting.service";
+} from "@/lib/services/accounting/accounting-posting.service";
 import { requirePermission } from "@/lib/auth/permissions";
+import { auditPurchase, plain } from "./purchase-audit";
 
 export interface PurchaseVoucherInput {
   supplierId: number;
@@ -45,7 +46,7 @@ export async function getReceiptsWithoutVoucher() {
 }
 
 export async function createPurchaseVoucher(data: PurchaseVoucherInput) {
-  await requirePermission("compras.crear");
+  const session = await requirePermission("compras.crear");
   const purchaseOrderId = data.purchaseOrderId || data.receiptId;
   if (!data.supplierId) {
     throw new Error("Debe seleccionar un proveedor");
@@ -66,7 +67,7 @@ export async function createPurchaseVoucher(data: PurchaseVoucherInput) {
     throw new Error("Debe seleccionar el tipo de pago para venta al contado");
   }
 
-  return await prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx) => {
     const duplicate = await tx.purchaseInvoice.findFirst({
       where: {
         supplierId: data.supplierId,
@@ -147,6 +148,22 @@ export async function createPurchaseVoucher(data: PurchaseVoucherInput) {
 
     return { ...voucher, journalEntryIds };
   });
+
+  await auditPurchase(session, {
+    action: "CREATE",
+    entity: "ComprobanteCompra",
+    entityId: result.id,
+    description: `Registró el comprobante ${result.voucherType} ${result.series}-${result.number} de la orden #${purchaseOrderId}`,
+    details: {
+      after: plain({
+        purchase_order_id: purchaseOrderId,
+        supplier_id: result.supplierId,
+        total: result.totalAmount,
+        payment_condition: data.paymentCondition,
+      }),
+    },
+  });
+  return result;
 }
 
 export async function getPurchaseVouchers() {
@@ -203,7 +220,7 @@ export async function registerPurchasePayment(
   paymentTypeId: number,
   amount: number
 ) {
-  await requirePermission("compras.editar");
+  const session = await requirePermission("compras.editar");
   if (amount <= 0) {
     throw new Error("El monto del pago debe ser mayor a 0");
   }
@@ -226,7 +243,7 @@ export async function registerPurchasePayment(
     throw new Error(`El monto supera el saldo pendiente (S/ ${pendingBalance.toFixed(2)})`);
   }
 
-  return await prisma.$transaction(async (tx) => {
+  const paid = await prisma.$transaction(async (tx) => {
     const payment = await tx.purchasePayment.create({
       data: {
         purchaseInvoiceId,
@@ -257,6 +274,18 @@ export async function registerPurchasePayment(
       })
     );
   });
+
+  await auditPurchase(session, {
+    action: "CREATE",
+    entity: "PagoCompra",
+    entityId: paid?.id ?? null,
+    description: `Registró un pago de S/ ${amount.toFixed(2)} al comprobante ${voucher.voucherType} ${voucher.series}-${voucher.number}`,
+    details: {
+      before: { pending_balance: Math.round(pendingBalance * 100) / 100 },
+      after: { amount, payment_type_id: paymentTypeId, pending_balance: Math.round((pendingBalance - amount) * 100) / 100 },
+    },
+  });
+  return paid;
 }
 
 export async function getPaymentTypes() {
@@ -270,4 +299,39 @@ export async function getPaymentTypes() {
     console.error("Error al obtener tipos de pago:", error);
     return [];
   }
+}
+
+
+/** Devuelve los comprobantes de compra locales formateados para cotejo/conciliación SIRE. */
+export async function listLocalPurchasesForReconciliation() {
+  await requirePermission("compras.ver");
+  const invoices = await prisma.purchaseInvoice.findMany({
+    where: { active: true },
+    select: {
+      id: true,
+      voucherType: true,
+      series: true,
+      number: true,
+      issuedAt: true,
+      totalAmount: true,
+      supplier: {
+        select: {
+          ruc: true,
+          businessName: true,
+        },
+      },
+    },
+    orderBy: { issuedAt: "desc" },
+  });
+
+  return invoices.map((inv) => ({
+    id: inv.id,
+    voucherType: inv.voucherType,
+    series: inv.series,
+    number: String(inv.number),
+    issuedAt: inv.issuedAt ? inv.issuedAt.toISOString().slice(0, 10) : "",
+    totalAmount: Number(inv.totalAmount),
+    supplierDocument: inv.supplier?.ruc ?? "",
+    supplierName: inv.supplier?.businessName ?? "",
+  }));
 }

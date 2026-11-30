@@ -1,0 +1,1 @@
+ALTER TABLE "developer_setting" ADD COLUMN IF NOT EXISTS "value" VARCHAR(120);

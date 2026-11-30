@@ -6,17 +6,20 @@ import { Scale } from "lucide-react";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { BalanceSheetFilters } from "./components/BalanceSheetFilters";
 import { BalanceSheetTable } from "./components/BalanceSheetTable";
+import { ReportInterpreterButton } from "@/components/accounting/ReportInterpreterButton";
 import {
   formatCutOffDate,
   getBalanceSheet,
   type BalanceSheetStatement,
-} from "@/lib/services/balance-sheet.service";
+} from "@/lib/services/accounting/balance-sheet.service";
 import { formatDateToIso } from "@/lib/dates";
 
 function todayIso(): string {
   const now = new Date();
   return formatDateToIso(
-    new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
+    new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+    ),
   );
 }
 
@@ -26,7 +29,9 @@ function todayIso(): string {
 export default function BalanceSheetPage() {
   const today = useMemo(() => todayIso(), []);
   const [asOf, setAsOf] = useState<string>(today);
-  const [statement, setStatement] = useState<BalanceSheetStatement | null>(null);
+  const [statement, setStatement] = useState<BalanceSheetStatement | null>(
+    null,
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const requestRef = useRef(0);
@@ -49,7 +54,9 @@ export default function BalanceSheetPage() {
       if (request !== requestRef.current) return;
       setStatement(null);
       setError(
-        e instanceof Error ? e.message : "No se pudo generar el Estado de Situación Financiera."
+        e instanceof Error
+          ? e.message
+          : "No se pudo generar el Estado de Situación Financiera.",
       );
     } finally {
       if (request === requestRef.current) setLoading(false);
@@ -72,10 +79,22 @@ export default function BalanceSheetPage() {
         subtitle="Estado de Situación Financiera conforme al PCGE (activo, pasivo y patrimonio)."
         icon={Scale}
         iconClassName="bg-slate-900 text-white"
+
+        primaryButton={
+          <ReportInterpreterButton
+            reportType="balance"
+            reportTitle="Balance General"
+            periodOrCutOff={formatCutOffDate(asOf)}
+            getData={() => statement}
+            disabled={loading || !statement}
+          />
+        }
       >
         <span className="bg-slate-100 px-2.5 py-1.5 rounded-lg text-xs text-slate-500">
           Corte:{" "}
-          <span className="font-semibold text-slate-900">{formatCutOffDate(asOf)}</span>
+          <span className="font-semibold text-slate-900">
+            {formatCutOffDate(asOf)}
+          </span>
         </span>
       </ModuleHeader>
 
@@ -89,7 +108,11 @@ export default function BalanceSheetPage() {
               onPrint={() => window.print()}
               hasCustomDate={asOf !== today}
             />
-            <BalanceSheetTable statement={statement} loading={loading} error={error} />
+            <BalanceSheetTable
+              statement={statement}
+              loading={loading}
+              error={error}
+            />
           </Card>
         </div>
       </main>

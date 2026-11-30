@@ -1,20 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Layers,
-  Plus,
-  RefreshCw,
   Users,
   Edit2,
   Trash2,
   Armchair,
-  CheckCircle2,
   Building2,
   Check,
 } from "lucide-react";
 import { toast } from "sonner";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
+import { AdvancedFilterBar, normalizeFilterText } from "@/components/shared/AdvancedFilterBar";
 import { StatCard } from "@/components/shared/StatCard";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -52,6 +50,8 @@ export default function RestaurantAreasPage() {
   const [areas, setAreas] = useState<EnrichedArea[]>([]);
   const [allTables, setAllTables] = useState<AreaTable[]>([]);
   const [loading, setLoading] = useState(true);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [search, setSearch] = useState("");
 
   // Modal Crear / Editar Área
   const [modalOpen, setModalOpen] = useState(false);
@@ -187,7 +187,12 @@ export default function RestaurantAreasPage() {
         }),
       });
 
-      if (!res.ok) throw new Error("No se pudo actualizar la distribución de mesas.");
+      if (!res.ok) {
+        const error = await res.json().catch(() => ({}));
+        throw new Error(
+          error.error || "No se pudo actualizar la distribución de mesas.",
+        );
+      }
       toast.success(`Mesas actualizadas para ${areaToAssign.name}.`);
       setAssignModalOpen(false);
       await loadAreas();
@@ -200,6 +205,19 @@ export default function RestaurantAreasPage() {
 
   const totalGlobalCapacity = areas.reduce((acc, a) => acc + a.totalCapacity, 0);
   const totalTablesAssigned = areas.reduce((acc, a) => acc + a.tableCount, 0);
+  const filteredAreas = useMemo(() => {
+    const query = normalizeFilterText(search.trim());
+    if (!query) return areas;
+
+    return areas.filter((area) =>
+      [
+        area.name,
+        area.level,
+        area.description,
+        ...area.tableNumbers.map(String),
+      ].some((value) => normalizeFilterText(value).includes(query))
+    );
+  }, [areas, search]);
 
   return (
     <>
@@ -208,28 +226,16 @@ export default function RestaurantAreasPage() {
         subtitle="Estructuración física, niveles de salón y distribución de mesas para el equipo de atención"
         icon={Layers}
         iconClassName="bg-emerald-100 text-emerald-800"
-      >
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={loadAreas}
-            disabled={loading}
-            className="h-9 px-3 rounded-xl border-border hover:bg-muted text-xs font-semibold cursor-pointer"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${loading ? "animate-spin" : ""}`} />
-            <span>Actualizar</span>
-          </Button>
-          <Button
-            size="sm"
-            onClick={handleOpenCreateModal}
-            className="h-9 px-3.5 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold text-xs shadow-xs cursor-pointer"
-          >
-            <Plus className="w-4 h-4 mr-1.5" />
-            <span>Nuevo Salón</span>
-          </Button>
-        </div>
-      </ModuleHeader>
+        enableFilter
+        filterOpen={filtersOpen}
+        onFilterToggle={() => setFiltersOpen((open) => !open)}
+        enableRefresh
+        refreshing={loading}
+        onRefresh={loadAreas}
+        enableAddNew
+        addNewLabel="Nuevo salón"
+        onAddNew={handleOpenCreateModal}
+      />
 
       <main className="flex-1 p-4 sm:p-6 flex flex-col gap-5 max-w-7xl mx-auto w-full">
         {/* Tarjetas de Resumen de Aforo */}
@@ -239,9 +245,22 @@ export default function RestaurantAreasPage() {
           <StatCard enableGradient={false} enableHover={false} tone="purple" icon={<Armchair />} label="Mesas Distribuidas" value={totalTablesAssigned} unit={`de ${allTables.length} mesas`} />
       </div>
 
+      {filtersOpen && (
+        <AdvancedFilterBar
+          search={search}
+          onSearchChange={setSearch}
+          searchPlaceholder="Buscar salón, nivel, descripción o mesa..."
+          activeFilterCount={0}
+          hasActiveFilters={Boolean(search.trim())}
+          onClear={() => setSearch("")}
+          resultCount={filteredAreas.length}
+          itemLabel="salones"
+        />
+      )}
+
       {/* Grid de Salones */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-        {areas.map((area) => (
+        {filteredAreas.map((area) => (
           <Card
             key={area.id}
             className={`rounded-2xl bg-white dark:bg-slate-900 border transition-all overflow-hidden flex flex-col justify-between ${
@@ -357,6 +376,11 @@ export default function RestaurantAreasPage() {
           </Card>
         ))}
       </div>
+      {search.trim() && filteredAreas.length === 0 && (
+        <p className="py-8 text-center text-sm text-muted-foreground">
+          No se encontraron salones para la búsqueda indicada.
+        </p>
+      )}
 
       {/* Modal Crear / Editar Salón */}
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>

@@ -25,6 +25,7 @@ const ROLES_BASE: Array<{ name: string; description: string; permissions: string
       ...p("caja", "ver", "crear", "editar"),
       ...p("clientes", "ver", "crear", "editar"),
       ...p("pedidos", "ver"),
+      ...p("manual", "ver"),
     ],
   },
   {
@@ -37,6 +38,7 @@ const ROLES_BASE: Array<{ name: string; description: string; permissions: string
       ...p("mesas", "ver", "editar"),
       ...p("platos", "ver"),
       ...p("clientes", "ver"),
+      ...p("manual", "ver"),
     ],
   },
   {
@@ -49,6 +51,7 @@ const ROLES_BASE: Array<{ name: string; description: string; permissions: string
       ...p("platos", "ver"),
       ...p("inventario", "ver"),
       ...p("transformacion", "ver", "crear"),
+      ...p("manual", "ver"),
     ],
   },
   {
@@ -75,9 +78,47 @@ const ROLES_BASE: Array<{ name: string; description: string; permissions: string
       ...p("ventas", "ver"),
       ...p("facturas", "ver"),
       ...p("auditoria", "ver"),
+      ...p("manual", "ver"),
     ],
   },
 ];
+
+// Recursos humanos: gestiona personal, contratos, horarios, asistencia, licencias y beneficios.
+ROLES_BASE.push({
+  name: "RRHH",
+  description: "Gestiona el personal: contratos, horarios, asistencia, vacaciones, seguros y adelantos",
+  permissions: [
+    ...p("empleados", "ver", "crear", "editar"),
+    ...p("contratos", "ver", "crear", "editar"),
+    ...p("horarios", "ver", "crear", "editar", "eliminar"),
+    ...p("asistencia", "ver", "crear", "editar"),
+    ...p("vacaciones", "ver", "crear", "editar"),
+    ...p("seguros", "ver", "crear", "editar"),
+    ...p("anticipos", "ver", "crear", "editar"),
+    ...p("planilla", "ver", "crear", "editar"),
+    ...p("manual", "ver"),
+  ],
+});
+
+// El contador revisa la planilla y sus asientos (no la calcula ni la aprueba: segregación de funciones).
+ROLES_BASE.find((r) => r.name === "CONTADOR")?.permissions.push(...p("planilla", "ver"));
+
+// Gerente: opera todo el negocio, pero en seguridad/configuración técnica solo consulta y nunca elimina.
+const GERENTE_VIEW_ONLY = new Set(["usuarios", "roles", "desarrollador", "personalizacion"]);
+ROLES_BASE.push({
+  name: "GERENTE",
+  description: "Gestiona la operación completa del negocio; en seguridad solo consulta",
+  permissions: PERMISSIONS_CATALOG.filter((c) => (GERENTE_VIEW_ONLY.has(c.module) ? c.action === "ver" : c.action !== "eliminar")).map(
+    (c) => c.code,
+  ),
+});
+
+// Empleado: colaborador sin pantallas de gestión; usa el autoservicio (Mi horario, asistencia, boletas).
+ROLES_BASE.push({
+  name: "EMPLEADO",
+  description: "Colaborador: solo autoservicio (mi horario, mi asistencia y mis boletas)",
+  permissions: [],
+});
 
 export async function seedRolesPermissions(prisma: PrismaClient) {
   // 1. Sincroniza el catálogo (alta/actualización y baja de códigos obsoletos).
@@ -113,6 +154,18 @@ export async function seedRolesPermissions(prisma: PrismaClient) {
 
   const all = await prisma.permission.findMany({ select: { id: true, code: true } });
   const idByCode = new Map(all.map((x) => [x.code, x.id]));
+
+  // Manual de usuario: al incorporarse por primera vez al catálogo, se habilita para todos los roles existentes.
+  if (!known.has("manual.ver") && idByCode.has("manual.ver")) {
+    const manualPermId = idByCode.get("manual.ver")!;
+    const existingRoles = await prisma.role.findMany({ select: { id: true } });
+    if (existingRoles.length > 0) {
+      await prisma.rolePermission.createMany({
+        data: existingRoles.map((r) => ({ roleId: r.id, permissionId: manualPermId })),
+        skipDuplicates: true,
+      });
+    }
+  }
 
   // 2. ADMIN: rol de sistema con todos los permisos (se re-sincroniza siempre).
   const admin = await prisma.role.upsert({

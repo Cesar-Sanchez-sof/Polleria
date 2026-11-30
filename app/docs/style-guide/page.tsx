@@ -24,6 +24,7 @@ const CATEGORY_META: Record<string, { icon: LucideIcon; description: string }> =
   inputs: { icon: MousePointerClick, description: "Controles con los que el usuario captura datos y dispara acciones." },
   visualization: { icon: LayoutGrid, description: "Componentes para mostrar datos: tablas, celdas, indicadores y estados." },
   navigation: { icon: Navigation, description: "Componentes para moverse entre secciones y filtrar contenido." },
+  layout: { icon: LayoutGrid, description: "Estructura compartida que da contexto y acciones a cada módulo." },
 };
 
 const ENTRY_ICONS: Record<string, LucideIcon> = {
@@ -38,27 +39,13 @@ const ENTRY_ICONS: Record<string, LucideIcon> = {
   "status-badge": Tag,
   "nav-tree": ListTree,
   tabs: Layers,
+  "module-header": Layers,
 };
 
 /** Home of the style guide: every documented component grouped by category. */
 export default function StyleGuideHomePage() {
-  const total = STYLE_GUIDE_CATEGORIES.reduce((sum, category) => sum + category.entries.length, 0);
-
   return (
     <div className="space-y-12 pb-10">
-      <header className="space-y-2">
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-3xl font-extrabold tracking-tight text-foreground">Guía de estilos</h1>
-          <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-800 dark:bg-blue-950/60 dark:text-blue-300">
-            {total} componentes
-          </span>
-        </div>
-        <p className="max-w-2xl text-sm text-muted-foreground">
-          Cada componente cuenta con su propia ruta dedicada, con variantes documentadas en vivo y los parámetros que
-          acepta.
-        </p>
-      </header>
-
       {STYLE_GUIDE_CATEGORIES.map((category) => {
         const meta = CATEGORY_META[category.key];
         const CategoryIcon = meta?.icon ?? LayoutGrid;

@@ -1,14 +1,18 @@
 "use client";
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Component, User, LogOut, X, Menu, ChevronDown, Ticket, ChefHat, ShoppingCart,
-  FileText, BarChart3, Calculator, UtensilsCrossed, Wallet, ShieldCheck, Settings, BookOpen, Briefcase, type LucideIcon,
+  FileText, BarChart3, Calculator, UtensilsCrossed, Wallet, ShieldCheck, Settings, BookOpen, Briefcase, LayoutDashboard, Users, Clock,
+  HeartHandshake, CalendarClock, type LucideIcon,
+  Settings2,
 } from "lucide-react";
 import Link from "next/link";
 
-import React from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { usePermissions } from "@/components/personalized/PermissionsProvider";
 import { SECTIONS, linkPermission } from "@/lib/auth/route-permissions";
 
@@ -33,19 +37,35 @@ interface NavSection {
   label: string;
   icon: LucideIcon;
   /** Clave en SECTIONS: permisos cuya presencia hace visible el grupo. */
-  permissions: string;
+  permissions?: string;
   items: NavItem[];
 }
 
 const SUBGROUP_ICONS: Record<string, LucideIcon> = {
+  "Configuración": Settings2,
   "Salón": UtensilsCrossed,
   "Cocina": ChefHat,
   "Caja": Wallet,
   "Registros": FileText,
   "Reportes": BarChart3,
+  "Personal": Users,
+  "Jornada": Clock,
+  "Remuneraciones": HeartHandshake,
 };
 
 const NAV_SECTIONS: NavSection[] = [
+  {
+    key: "tableros",
+    label: "TABLEROS BI",
+    icon: LayoutDashboard,
+    permissions: "tableros",
+    items: [
+      { label: "Mis tableros", href: "/dashboards", path: "dashboards" },
+      { group: "Configuración", label: "Secciones", href: "/dashboards/config/secciones", path: "dashboards-secciones" },
+      { group: "Configuración", label: "Tableros", href: "/dashboards/config/tableros", path: "dashboards-config" },
+      { group: "Configuración", label: "Compartir enlaces", href: "/dashboards/config/enlaces", path: "dashboards-enlaces" },
+    ],
+  },
   {
     key: "ventas", label: "VENTAS", icon: Ticket, permissions: "restaurant",
     items: [
@@ -54,7 +74,7 @@ const NAV_SECTIONS: NavSection[] = [
       { group: "Salón", label: "Pedidos Listos", href: "/sales?tab=kitchen", path: "kitchen" },
       { group: "Salón", label: "Pedidos no cobrados", href: "/sales?tab=payments", path: "cobros-pendientes" },
       { group: "Cocina", label: "Flujo de Cocina (KDS)", href: "/sales/kitchen/kds", path: "cocina-kds" },
-      { group: "Cocina", label: "Productos y carta", href: "/sales/kitchen/products", path: "productos-carta" },
+      { group: "Cocina", label: "Productos en carta", href: "/sales/kitchen/products", path: "productos-carta" },
       { group: "Caja", label: "Ventanilla", href: "/sales?tab=cashier", path: "caja-ventanilla" },
       { group: "Caja", label: "Clientes", href: "/sales?tab=customers", path: "clientes" },
       { group: "Caja", label: "Facturas de Venta", href: "/sales?tab=invoices", path: "facturas-de-venta" },
@@ -65,7 +85,8 @@ const NAV_SECTIONS: NavSection[] = [
     items: [
       { label: "Dashboard", href: "/purchases/dashboard", path: "dashboard-compras" },
       { label: "Compras", href: "/purchases/list", path: "list" },
-      { label: "Kardex e Inventario", href: "/purchases/inventory", path: "inventory" },
+      { label: "Inventario", href: "/purchases/inventory", path: "inventory" },
+      { label: "Kardex", href: "/purchases/kardex", path: "kardex" },
       { label: "Transformación", href: "/purchases/transformation", path: "transformation" },
       { label: "Proveedores", href: "/purchases/suppliers", path: "suppliers" },
     ],
@@ -85,13 +106,20 @@ const NAV_SECTIONS: NavSection[] = [
       { group: "Reportes", label: "Libro Mayor", href: "/accounting/reports/ledger", path: "libro-mayor" },
       { group: "Reportes", label: "Libros SUNAT (PLE)", href: "/accounting/reports/ple", path: "libros-sunat-ple" },
       { group: "Reportes", label: "Resumen Ejecutivo", href: "/accounting/reports/executive-summary", path: "resumen-ejecutivo" },
+      { group: "Reportes", label: "SIRE · Comprobantes de compras", href: "/accounting/reports/sire-compras", path: "sire-comprobantes-compras" },
     ],
   },
     {
     key: "rrhh", label: "RECURSOS HUMANOS", icon: Briefcase, permissions: "hr",
     items: [
-      { label: "Empleados", href: "/hr/employees", path: "empleados" },
-      { label: "Horarios Laborales", href: "/hr/schedules", path: "horarios" },
+      { group: "Personal", label: "Directorio de Personal", href: "/hr/directory", path: "directorio-personal" },
+      { group: "Personal", label: "Empleados", href: "/hr/employees", path: "empleados" },
+      { group: "Personal", label: "Contratos", href: "/hr/contracts", path: "contratos" },
+      { group: "Jornada", label: "Horarios Laborales", href: "/hr/schedules", path: "horarios" },
+      { group: "Jornada", label: "Asistencia", href: "/hr/attendance", path: "asistencia" },
+      { group: "Jornada", label: "Vacaciones y Permisos", href: "/hr/leaves", path: "vacaciones" },
+      { group: "Remuneraciones", label: "Planilla de Sueldos", href: "/hr/payroll", path: "planilla" },
+      { group: "Remuneraciones", label: "Seguros y Adelantos", href: "/hr/benefits", path: "beneficios" },
     ],
   },
   {
@@ -106,18 +134,25 @@ const NAV_SECTIONS: NavSection[] = [
     key: "configuracion", label: "CONFIGURACIÓN", icon: Settings, permissions: "settings",
     items: [
       { label: "Comprobantes e Impresión", href: "/settings/printers", path: "impresoras-comanderas" },
-      { label: "Datos del Restaurante", href: "/settings/business", path: "datos-empresa" },
+      { label: "Datos de la empresa", href: "/settings/business", path: "datos-empresa" },
+      { label: "Desarrollador", href: "/settings/developer", path: "desarrollador" },
       { label: "Guía Contable", href: "/settings/accounting-guide", path: "guide-contable" },
       { label: "Mesas", href: "/settings/tables", path: "gestion-mesas" },
+      { label: "Personalización", href: "/settings/personalization", path: "personalizacion" },
       { label: "Salones y Áreas", href: "/settings/areas", path: "salones-areas" },
     ],
   },
   {
     key: "documentacion", label: "DOCUMENTACIÓN", icon: BookOpen, permissions: "documentation",
     items: [
+      { label: "Changelog", href: "/docs/changelog", path: "changelog" },
+      { label: "Arquitectura", href: "/docs/architecture", path: "architecture" },
+      { label: "Diagrama BD", href: "/docs/db-diagram", path: "db-diagram" },
+      { label: "Casos de uso", href: "/docs/use-cases", path: "use-cases" },
       { label: "Endpoints", href: "/docs/swagger", path: "endpoints" },
-      { label: "Diagrama DB", href: "/docs/db-diagram", path: "db-diagram" },
       { label: "Guía de Estilos", href: "/docs/style-guide", path: "style-guide" },
+      { label: "Manual de Usuario", href: "/docs/user-manual", path: "user-manual" },
+      { label: "Manual de Despliegue", href: "/docs/deployment", path: "deployment" },
     ],
   },
 ];
@@ -126,11 +161,44 @@ const NAV_SECTIONS: NavSection[] = [
 function groupItems(items: NavItem[]): Array<{ group?: string; items: NavItem[] }> {
   const out: Array<{ group?: string; items: NavItem[] }> = [];
   for (const item of items) {
-    const last = out[out.length - 1];
+    const last = out.at(-1);
     if (last && last.group === item.group) last.items.push(item);
     else out.push({ group: item.group, items: [item] });
   }
   return out;
+}
+
+type SearchParamsReader = Pick<URLSearchParams, "get">;
+
+function hasMatchingQuery(hrefQuery: string, hrefPath: string, searchParams: SearchParamsReader): boolean {
+  const wanted = new URLSearchParams(hrefQuery);
+  for (const [key, value] of wanted.entries()) {
+    const current = searchParams.get(key);
+    if (key === "tab" && value === "tables" && hrefPath === "/sales") {
+      if (current && current !== "tables") return false;
+    } else if (current !== value) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function isNavItemActive(href: string, pathname: string | null, searchParams: SearchParamsReader): boolean {
+  if (!pathname || href === "#") return false;
+  const [hrefPath, hrefQuery = ""] = href.split("?");
+  const cleanHref = hrefPath || "/";
+  if (cleanHref === "/") return pathname === "/";
+
+  const exactOnly = Boolean(hrefQuery) || cleanHref === "/sales" || cleanHref === "/dashboards";
+  const pathMatches = pathname === cleanHref || (!exactOnly && pathname.startsWith(`${cleanHref}/`));
+  if (!pathMatches) return false;
+  if (hrefQuery) return hasMatchingQuery(hrefQuery, cleanHref, searchParams);
+  if (cleanHref === "/sales") {
+    const tab = searchParams.get("tab");
+    return !tab || tab === "tables";
+  }
+  if (cleanHref === "/accounting/entries") return !searchParams.get("journal");
+  return true;
 }
 
 interface SidebarProps {
@@ -141,7 +209,12 @@ interface SidebarProps {
 export default function Sidebar({ mobileOpen: controlledOpen, onCloseMobile }: SidebarProps = {}) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { can, canAny } = usePermissions();
+  const { can, canAny, loading } = usePermissions();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
   const [internalOpen, setInternalOpen] = useState(false);
   const [user, setUser] = useState<{ username: string; role: string } | null>(null);
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({});
@@ -191,57 +264,56 @@ export default function Sidebar({ mobileOpen: controlledOpen, onCloseMobile }: S
     };
   }, [pathname]);
 
-  async function closeSession() {
-    await fetch("/api/auth/logout", { method: "POST" }).catch(() => undefined);
+  // Aviso de la marcación automática hecha al iniciar sesión.
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem("attendance-login");
+      if (!raw) return;
+      sessionStorage.removeItem("attendance-login");
+      const a = JSON.parse(raw) as { status: string; message: string };
+      if (a.status === "marked") toast.success(a.message, { description: "Asistencia registrada al iniciar sesión" });
+      else toast.info(a.message);
+    } catch {
+      /* sin almacenamiento */
+    }
+  }, []);
+
+  const [exitPrompt, setExitPrompt] = useState<{ check_in: string; expected_end: string | null; minutes_to_end: number | null } | null>(null);
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  async function logout(markExit: boolean) {
+    setLoggingOut(true);
+    const res = await fetch("/api/auth/logout", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mark_exit: markExit }),
+    }).catch(() => null);
+    const data = res ? await res.json().catch(() => ({})) : {};
+    if (data?.attendance?.message) {
+      try {
+        sessionStorage.setItem("attendance-logout", data.attendance.message);
+      } catch {
+        /* sin almacenamiento */
+      }
+    }
     window.location.href = "/login";
+  }
+
+  /** Si el trabajador tiene la entrada marcada sin salida, se le ofrece registrar su salida. */
+  async function closeSession() {
+    const res = await fetch("/api/me/attendance", { cache: "no-store" }).catch(() => null);
+    const data = res?.ok ? await res.json().catch(() => null) : null;
+    if (data?.open) {
+      setExitPrompt(data.open);
+      return;
+    }
+    await logout(false);
   }
   const isControlled = typeof onCloseMobile === "function";
   const mobileOpen = isControlled ? !!controlledOpen : internalOpen;
 
-  const isLinkActive = (href: string) => {
-    if (!pathname || href === "#") return false;
-
-    const [hrefPath, hrefQuery = ""] = href.split("?");
-    const cleanHref = hrefPath || "/";
-
-    if (cleanHref === "/") return pathname === "/";
-    // Los enlaces con query (/sales?tab=...) y /sales son pantallas de una sola ruta: sus subrutas
-    // (/sales/kitchen/products, /sales/kitchen/kds...) tienen su propio enlace en el menú.
-    const exactOnly = Boolean(hrefQuery) || cleanHref === "/sales";
-    if (!(pathname === cleanHref || (!exactOnly && pathname.startsWith(cleanHref + "/")))) return false;
-
-    // Si el enlace trae query (p.ej. ?tab=tables), solo activo si coincide exactamente
-    if (hrefQuery) {
-      const wanted = new URLSearchParams(hrefQuery);
-      for (const [key, value] of wanted.entries()) {
-        const current = searchParams.get(key);
-        // /sales sin ?tab se trata como pestaña "tables" por defecto
-        if (key === "tab" && value === "tables" && cleanHref === "/sales") {
-          if (current && current !== "tables") return false;
-          continue;
-        }
-        if (current !== value) return false;
-      }
-      return true;
-    }
-
-    // Enlace sin query a /sales: activo solo si no hay tab o es el default "tables"
-    if (cleanHref === "/sales") {
-      const tab = searchParams.get("tab");
-      return !tab || tab === "tables";
-    }
-
-    // Enlace sin query a /accounting/entries: activo solo si no hay journal especificado
-    if (cleanHref === "/accounting/entries" && !hrefQuery) {
-      const journal = searchParams.get("journal");
-      return !journal;
-    }
-
-    return true;
-  };
-
   const getLinkClass = (href: string) => {
-    const active = isLinkActive(href);
+    const active = isNavItemActive(href, pathname, searchParams);
     if (active) {
       return "flex items-center px-space-md py-1 rounded-lg text-[12px] font-bold transition-all bg-primary/10 text-primary shadow-xs";
     }
@@ -264,7 +336,7 @@ export default function Sidebar({ mobileOpen: controlledOpen, onCloseMobile }: S
   // Abre el grupo que contiene la página actual para que siempre se vea dónde estás.
   useEffect(() => {
     for (const sec of NAV_SECTIONS) {
-      const item = sec.items.find((it) => isLinkActive(it.href));
+      const item = sec.items.find((it) => isNavItemActive(it.href, pathname, searchParams));
       if (!item) continue;
       const keys = [sec.key, ...(item.group ? [`${sec.key}:${item.group}`] : [])];
       setOpenSections((prev) => (keys.every((k) => prev[k]) ? prev : { ...prev, ...Object.fromEntries(keys.map((k) => [k, true])) }));
@@ -319,22 +391,43 @@ export default function Sidebar({ mobileOpen: controlledOpen, onCloseMobile }: S
               target="_top"
               onClick={handleLinkClick}
             >
-              ERP EMPRESARIAL
+              ERP Agéntico con IA
             </NavLink>
             <span className="font-label text-[10px] text-on-surface-variant uppercase tracking-wider font-semibold">
-              SISTEMA INTEGRAL
+              EMPRESA: LOS BETOS
             </span>
           </div>
 
           <ThemeToggle />
 
+          {/* Autoservicio: todo usuario con sesión ve su horario, marca asistencia y pide vacaciones. */}
+          {mounted && user && (
+            <Link
+              href="/hr/me"
+              target="_top"
+              onClick={handleLinkClick}
+              className={`mx-space-xs ${getLinkClass("/hr/me")} gap-2 py-1.5`}
+            >
+              <CalendarClock className="h-4 w-4 shrink-0" />
+              Mi horario y asistencia
+            </Link>
+          )}
+
           {/* Navigation */}
           <nav className="flex flex-col gap-1 px-space-xs">
-            {NAV_SECTIONS.map((section) => {
-              if (!canAny(SECTIONS[section.permissions])) return null;
+            {!mounted || loading ? (
+              <div className="flex flex-col gap-1.5 px-space-xs py-1" aria-hidden="true">
+                <div className="h-8 rounded-lg bg-surface-container-high/40 animate-pulse" />
+                <div className="h-8 rounded-lg bg-surface-container-high/40 animate-pulse" />
+                <div className="h-8 rounded-lg bg-surface-container-high/40 animate-pulse" />
+                <div className="h-8 rounded-lg bg-surface-container-high/40 animate-pulse" />
+              </div>
+            ) : (
+              NAV_SECTIONS.map((section) => {
+              if (section.permissions && !canAny(SECTIONS[section.permissions])) return null;
               const Icon = section.icon;
               const open = isSectionOpen(section.key);
-              const hasActive = section.items.some((item) => isLinkActive(item.href));
+              const hasActive = section.items.some((item) => isNavItemActive(item.href, pathname, searchParams));
               return (
                 <div key={section.key} className="flex flex-col gap-0.5">
                   <button
@@ -359,6 +452,7 @@ export default function Sidebar({ mobileOpen: controlledOpen, onCloseMobile }: S
                     <div className="flex flex-col ml-[1.15rem] pl-2 gap-0.5 border-l border-surface-container-high">
                       {groupItems(section.items).map(({ group, items }) => {
                         const visible = items.filter((item) => {
+                          if (!section.permissions) return true;
                           const permission = linkPermission(item.href);
                           // Denegado por defecto: un enlace sin permiso asignado no se muestra.
                           return permission !== null && can(permission);
@@ -381,7 +475,7 @@ export default function Sidebar({ mobileOpen: controlledOpen, onCloseMobile }: S
                         const subKey = `${section.key}:${group}`;
                         const SubIcon = SUBGROUP_ICONS[group];
                         const subOpen = isSectionOpen(subKey);
-                        const subActive = visible.some((item) => isLinkActive(item.href));
+                        const subActive = visible.some((item) => isNavItemActive(item.href, pathname, searchParams));
                         return (
                           <div key={subKey} className="flex flex-col gap-0.5">
                             <button
@@ -416,7 +510,8 @@ export default function Sidebar({ mobileOpen: controlledOpen, onCloseMobile }: S
                   )}
                 </div>
               );
-            })}
+            })
+          )}
           </nav>
         </div>
 
@@ -446,6 +541,29 @@ export default function Sidebar({ mobileOpen: controlledOpen, onCloseMobile }: S
           </button>
         </div>
       </aside>
+
+      <Dialog open={exitPrompt !== null} onOpenChange={(o) => !o && !loggingOut && setExitPrompt(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>¿Registrar tu salida?</DialogTitle>
+            <DialogDescription>
+              Marcaste tu entrada a las {exitPrompt?.check_in}
+              {exitPrompt?.expected_end ? ` y tu turno termina a las ${exitPrompt.expected_end}` : ""}.
+              {exitPrompt?.minutes_to_end != null && exitPrompt.minutes_to_end > 30
+                ? " Si solo cambias de usuario o sales un momento, cierra la sesión sin marcar la salida."
+                : " Si terminaste tu jornada, registra tu salida al cerrar la sesión."}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2">
+            <Button variant="outline" disabled={loggingOut} onClick={() => logout(false)}>
+              Solo cerrar sesión
+            </Button>
+            <Button disabled={loggingOut} onClick={() => logout(true)}>
+              Marcar salida y cerrar sesión
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

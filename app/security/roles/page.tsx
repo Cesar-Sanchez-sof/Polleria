@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Eye, Pencil, ShieldCheck, Trash2 } from "lucide-react";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
+import { AdvancedFilterBar, normalizeFilterText } from "@/components/shared/AdvancedFilterBar";
 import { usePermissions } from "@/components/personalized/PermissionsProvider";
 import { Button } from "@/components/ui/button";
 import { DataTable, type DataTableColumn } from "@/components/shared/DataTable";
@@ -19,6 +20,8 @@ export default function RolesPage() {
   const [error, setError] = useState<string | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<RoleRow | null>(null);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [search, setSearch] = useState("");
 
   const load = useCallback(async () => {
     try {
@@ -44,6 +47,17 @@ export default function RolesPage() {
     setEditing(r);
     setFormOpen(true);
   }
+
+  const filteredRoles = useMemo(() => {
+    const query = normalizeFilterText(search.trim());
+    if (!query) return roles;
+
+    return roles.filter((role) =>
+      [role.name, role.description ?? "", ...role.permissions].some((value) =>
+        normalizeFilterText(value).includes(query)
+      )
+    );
+  }, [roles, search]);
 
   async function removeRole(r: RoleRow) {
     if (!window.confirm(`¿Eliminar el rol ${r.name}? Esta acción no se puede deshacer.`)) return;
@@ -118,12 +132,17 @@ export default function RolesPage() {
         title="Roles y permisos"
         subtitle="Define qué ventanas y acciones tiene cada rol del sistema."
         icon={ShieldCheck}
+        enableFilter
+        filterOpen={filtersOpen}
+        onFilterToggle={() => setFiltersOpen((open) => !open)}
+        enableAddNew={can("roles.crear")}
+        addNewLabel="Nuevo rol"
+        onAddNew={() => abrir(null)}
       >
         <div className="flex gap-2">
           <Button variant="outline" nativeButton={false} render={<Link href="/security/users" />}>
             Usuarios
           </Button>
-          {can("roles.crear") && <Button onClick={() => abrir(null)}>Nuevo rol</Button>}
         </div>
       </ModuleHeader>
       <main className="relative flex-1 w-full min-w-0 p-3 sm:p-4 md:p-6 flex flex-col gap-4">
@@ -134,9 +153,22 @@ export default function RolesPage() {
         </p>
       )}
 
+      {filtersOpen && (
+        <AdvancedFilterBar
+          search={search}
+          onSearchChange={setSearch}
+          searchPlaceholder="Buscar rol, descripción o permiso..."
+          activeFilterCount={0}
+          hasActiveFilters={Boolean(search.trim())}
+          onClear={() => setSearch("")}
+          resultCount={filteredRoles.length}
+          itemLabel="roles"
+        />
+      )}
+
       <DataTable
         columns={columns}
-        rows={roles}
+        rows={filteredRoles}
         rowKey={(r) => r.role_id}
         loading={loading}
         loadingMode="auto"

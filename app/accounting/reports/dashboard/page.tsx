@@ -20,18 +20,24 @@ import { DashboardCharts } from "./components/DashboardCharts";
 import { DashboardFilters } from "./components/DashboardFilters";
 import { FinancialHealthBanner } from "./components/FinancialHealthBanner";
 import { exportDashboardCsv } from "./components/dashboard-utils";
+import { ReportInterpreterButton } from "@/components/accounting/ReportInterpreterButton";
 import {
   getDashboard,
   formatCutOffDate,
   type DashboardPayload,
-} from "@/lib/services/dashboard.service";
+} from "@/lib/services/settings/dashboard.service";
 import { formatDateToIso } from "@/lib/dates";
-import { formatRangeLabel, resolveDefaultRange } from "@/lib/accounting/dashboard";
+import {
+  formatRangeLabel,
+  resolveDefaultRange,
+} from "@/lib/accounting/dashboard";
 
 function todayIso(): string {
   const now = new Date();
   return formatDateToIso(
-    new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
+    new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+    ),
   );
 }
 
@@ -39,10 +45,16 @@ function addMonths(iso: string, months: number): string {
   const [y, m, d] = iso.split("-").map(Number);
   const target = new Date(Date.UTC(y, m - 1 + months, 1));
   const lastDay = new Date(
-    Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)
+    Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0),
   ).getUTCDate();
   return formatDateToIso(
-    new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth(), Math.min(d, lastDay)))
+    new Date(
+      Date.UTC(
+        target.getUTCFullYear(),
+        target.getUTCMonth(),
+        Math.min(d, lastDay),
+      ),
+    ),
   );
 }
 
@@ -52,9 +64,14 @@ interface DateRange {
 }
 
 /** Periodo contable abierto, si existe (GET /api/accounting-periods?status=open). */
-async function fetchOpenPeriod(): Promise<{ startDate: string; endDate: string } | null> {
+async function fetchOpenPeriod(): Promise<{
+  startDate: string;
+  endDate: string;
+} | null> {
   try {
-    const res = await fetch("/api/accounting-periods?status=open", { cache: "no-store" });
+    const res = await fetch("/api/accounting-periods?status=open", {
+      cache: "no-store",
+    });
     if (!res.ok) return null;
     const body: unknown = await res.json();
     if (!Array.isArray(body) || body.length === 0) return null;
@@ -79,9 +96,10 @@ async function fetchOpenPeriod(): Promise<{ startDate: string; endDate: string }
  */
 export default function AccountingDashboardPage() {
   const [range, setRange] = useState<DateRange | null>(null);
-  const [openPeriod, setOpenPeriod] = useState<{ startDate: string; endDate: string } | null>(
-    null
-  );
+  const [openPeriod, setOpenPeriod] = useState<{
+    startDate: string;
+    endDate: string;
+  } | null>(null);
   const [payload, setPayload] = useState<DashboardPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -113,7 +131,9 @@ export default function AccountingDashboardPage() {
       if (request !== requestRef.current) return;
       setPayload(null);
       setError(
-        e instanceof Error ? e.message : "No se pudo generar el Dashboard Contable."
+        e instanceof Error
+          ? e.message
+          : "No se pudo generar el Dashboard Contable.",
       );
     } finally {
       if (request === requestRef.current) setLoading(false);
@@ -152,8 +172,10 @@ export default function AccountingDashboardPage() {
   }, [payload]);
 
   const visibleLabel = useMemo(
-    () => payload?.period.label ?? (range ? formatRangeLabel(range.from, range.to) : "—"),
-    [payload, range]
+    () =>
+      payload?.period.label ??
+      (range ? formatRangeLabel(range.from, range.to) : "—"),
+    [payload, range],
   );
 
   return (
@@ -163,17 +185,25 @@ export default function AccountingDashboardPage() {
         subtitle="Centro de inteligencia financiera: KPIs, balance patrimonial, liquidez y tendencias operativas."
         icon={LayoutDashboard}
         iconClassName="bg-slate-900 text-white dark:bg-primary dark:text-primary-foreground"
+
+        primaryButton={
+          <ReportInterpreterButton
+            reportType="dashboard"
+            reportTitle="Dashboard Contable"
+            periodOrCutOff={visibleLabel}
+            getData={() => payload}
+            disabled={loading || !payload}
+          />
+        }
       >
-        <div className="flex items-center gap-2">
-          <span className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-semibold text-muted-foreground shadow-2xs">
-            <Coins className="h-3.5 w-3.5 text-primary" />
-            <span>Moneda: PEN (Soles)</span>
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-medium text-foreground shadow-2xs">
-            <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
-            <span className="font-bold text-foreground">{visibleLabel}</span>
-          </span>
-        </div>
+        <span className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-semibold text-muted-foreground shadow-2xs">
+          <Coins className="h-3.5 w-3.5 text-primary" />
+          <span>Moneda: PEN (Soles)</span>
+        </span>
+        <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-medium text-foreground shadow-2xs">
+          <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
+          <span className="font-bold text-foreground">{visibleLabel}</span>
+        </span>
       </ModuleHeader>
 
       <main className="relative flex-1 w-full min-w-0 p-3 sm:p-5 md:p-6">
@@ -190,7 +220,9 @@ export default function AccountingDashboardPage() {
                 onOpenPeriod={currentPeriod}
                 loading={loading}
                 onRefresh={handleRefresh}
-                onExportCsv={payload && !payload.meta.empty ? handleExportCsv : undefined}
+                onExportCsv={
+                  payload && !payload.meta.empty ? handleExportCsv : undefined
+                }
               />
             ) : (
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -236,7 +268,8 @@ export default function AccountingDashboardPage() {
                   Sin movimientos contables en este período
                 </h3>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  No se encontraron asientos vigentes ni transacciones para el rango del{" "}
+                  No se encontraron asientos vigentes ni transacciones para el
+                  rango del{" "}
                   <span className="font-semibold text-foreground">
                     {formatCutOffDate(range?.from ?? "")}
                   </span>{" "}
@@ -259,7 +292,10 @@ export default function AccountingDashboardPage() {
                 </Button>
                 <Link
                   href="/accounting/entries"
-                  className={cn(buttonVariants({ size: "sm" }), "text-xs gap-1.5")}
+                  className={cn(
+                    buttonVariants({ size: "sm" }),
+                    "text-xs gap-1.5",
+                  )}
                 >
                   <PlusCircle className="h-3.5 w-3.5" />
                   Registrar Asiento Contable

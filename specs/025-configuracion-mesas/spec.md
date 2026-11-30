@@ -27,7 +27,7 @@ Como administrador o supervisor del restaurante, quiero tener un menú de **CONF
 ### User Story 2 - Sugerencias de Parametrización en el Módulo Configuración (Priority: P2)
 Como dueño de negocio, quiero ver opciones adicionales recomendadas en el menú de configuración para la futura parametrización del restaurante:
 - **Salones y Áreas**: Gestión de ambientes (Salón Principal, Terraza, 2do Piso, Barra).
-- **Datos del Restaurante**: Razón Social, RUC, Dirección fiscal, Teléfono, Logotipo para comprobantes.
+- **Datos de la empresa**: Razón Social, RUC, Dirección fiscal, Teléfono, Logotipo para comprobantes.
 - **Comprobantes e Impresoras**: Configuración de comanderas térmicas (Cocina / Bar / Caja) y series de facturación electrónica.
 
 ---

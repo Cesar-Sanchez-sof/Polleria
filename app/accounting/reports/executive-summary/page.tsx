@@ -6,11 +6,12 @@ import { LayoutDashboard } from "lucide-react";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { ExecutiveSummaryFilters } from "./components/ExecutiveSummaryFilters";
 import { ExecutiveSummaryPanel } from "./components/ExecutiveSummaryPanel";
+import { ReportInterpreterButton } from "@/components/accounting/ReportInterpreterButton";
 import {
   getExecutiveSummary,
   formatYear,
   type ExecutiveSummary,
-} from "@/lib/services/executive-summary.service";
+} from "@/lib/services/accounting/executive-summary.service";
 
 /** Años ofrecidos en el selector: 5 atrás, el actual y el siguiente. */
 function yearOptions(current: number): number[] {
@@ -45,7 +46,9 @@ export default function ExecutiveSummaryPage() {
       if (request !== requestRef.current) return;
       setSummary(null);
       setError(
-        e instanceof Error ? e.message : "No se pudo generar el Resumen Ejecutivo."
+        e instanceof Error
+          ? e.message
+          : "No se pudo generar el Resumen Ejecutivo.",
       );
     } finally {
       if (request === requestRef.current) setLoading(false);
@@ -68,10 +71,22 @@ export default function ExecutiveSummaryPage() {
         subtitle="Efectivo, rentabilidad, balance, rendimiento y posición del ejercicio."
         icon={LayoutDashboard}
         iconClassName="bg-slate-900 text-white"
+
+        primaryButton={
+          <ReportInterpreterButton
+            reportType="executive-summary"
+            reportTitle="Resumen Ejecutivo"
+            periodOrCutOff={formatYear(year)}
+            getData={() => summary}
+            disabled={loading || !summary}
+          />
+        }
       >
         <span className="bg-slate-100 px-2.5 py-1.5 rounded-lg text-xs text-slate-500">
           Ejercicio:{" "}
-          <span className="font-semibold text-slate-900">{formatYear(year)}</span>
+          <span className="font-semibold text-slate-900">
+            {formatYear(year)}
+          </span>
         </span>
       </ModuleHeader>
 
@@ -87,7 +102,11 @@ export default function ExecutiveSummaryPage() {
               isCustomYear={isCustomYear}
               currentYear={currentYear}
             />
-            <ExecutiveSummaryPanel summary={summary} loading={loading} error={error} />
+            <ExecutiveSummaryPanel
+              summary={summary}
+              loading={loading}
+              error={error}
+            />
           </Card>
         </div>
       </main>

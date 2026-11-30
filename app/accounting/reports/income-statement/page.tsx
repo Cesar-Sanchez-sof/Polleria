@@ -6,23 +6,28 @@ import { TrendingUp } from "lucide-react";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { IncomeStatementFilters } from "./components/IncomeStatementFilters";
 import { IncomeStatementTable } from "./components/IncomeStatementTable";
+import { ReportInterpreterButton } from "@/components/accounting/ReportInterpreterButton";
 import {
   formatPeriodLabel,
   getIncomeStatement,
   type IncomeStatementResult,
-} from "@/lib/services/income-statement-api.service";
+} from "@/lib/services/accounting/income-statement-api.service";
 import { formatDateToIso } from "@/lib/dates";
 
 function todayIso(): string {
   const now = new Date();
   return formatDateToIso(
-    new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
+    new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+    ),
   );
 }
 
 function firstDayOfMonthIso(): string {
   const now = new Date();
-  return formatDateToIso(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)));
+  return formatDateToIso(
+    new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)),
+  );
 }
 
 /**
@@ -37,7 +42,7 @@ function firstDayOfMonthIso(): string {
 export default function IncomeStatementPage() {
   const defaults = useMemo(
     () => ({ from: firstDayOfMonthIso(), to: todayIso() }),
-    []
+    [],
   );
 
   const [from, setFrom] = useState<string>(defaults.from);
@@ -64,7 +69,9 @@ export default function IncomeStatementPage() {
       if (request !== requestRef.current) return;
       setResult(null);
       setError(
-        e instanceof Error ? e.message : "No se pudo generar el Estado de Resultados."
+        e instanceof Error
+          ? e.message
+          : "No se pudo generar el Estado de Resultados.",
       );
     } finally {
       if (request === requestRef.current) setLoading(false);
@@ -93,7 +100,9 @@ export default function IncomeStatementPage() {
     : error;
   const isLoading = loading && !invalidRange;
   const periodLabel =
-    !invalidRange && from && to ? formatPeriodLabel(from, to) : "Periodo inválido";
+    !invalidRange && from && to
+      ? formatPeriodLabel(from, to)
+      : "Periodo inválido";
 
   return (
     <>
@@ -102,6 +111,16 @@ export default function IncomeStatementPage() {
         subtitle="Ingresos, costos, gastos y utilidad del periodo según el PCGE 2019."
         icon={TrendingUp}
         iconClassName="bg-emerald-100 text-emerald-800"
+
+        primaryButton={
+          <ReportInterpreterButton
+            reportType="income-statement"
+            reportTitle="Estado de Resultados"
+            periodOrCutOff={periodLabel}
+            getData={() => result}
+            disabled={isLoading || !result}
+          />
+        }
       >
         <span className="bg-slate-100 px-2.5 py-1.5 rounded-lg text-xs text-slate-500">
           Periodo:{" "}

@@ -1,11 +1,10 @@
 "use client";
 
-import { SegmentedTabs } from "@/components/shared/SegmentedTabs";
+import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   UtensilsCrossed,
   Plus,
-  Search,
   CheckCircle2,
   AlertCircle,
   Edit2,
@@ -24,6 +23,10 @@ import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Tag } from "@/components/shared/TagCell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@/components/ui/native-select";
 import {
   Dialog,
   DialogContent,
@@ -68,39 +71,201 @@ interface IngredientOption {
   averageCost: number;
 }
 
+interface RecipeDraftItem {
+  key: string;
+  ingredientId: number;
+  quantityRequired: number;
+}
+
+type ProductStatusFilter = "todos" | "active" | "inactive";
+type ProductStockFilter = "todos" | "agotado" | "bajo" | "disponible";
+type ProductRecipeFilter = "todos" | "con-receta" | "sin-receta";
+type ProductTypeFilter = "todos" | "FinishedProduct" | "RawMaterial";
+
+function messageFromError(error: unknown, fallback: string): string {
+  return error instanceof Error ? error.message : fallback;
+}
+
+function getProductSaveLabel(saving: boolean, isEditing: boolean): string {
+  if (saving) return "Guardando...";
+  if (isEditing) return "Actualizar Producto";
+  return "Guardar Producto";
+}
+
+interface ProductFilters {
+  search: string;
+  category: string;
+  status: ProductStatusFilter;
+  stock: ProductStockFilter;
+  recipe: ProductRecipeFilter;
+  type: ProductTypeFilter;
+  minimumPrice: string;
+  maximumPrice: string;
+  minimumStock: string;
+  maximumStock: string;
+  minimumCost: string;
+  maximumCost: string;
+}
+
+function matchesProductFilters(product: ProductItem, filters: ProductFilters): boolean {
+  const search = filters.search.toLowerCase();
+  const matchesSearch =
+    product.name.toLowerCase().includes(search) ||
+    product.description.toLowerCase().includes(search) ||
+    product.recipe.some((item) => item.ingredientName?.toLowerCase().includes(search));
+  const matchesCategory = filters.category === "todos" || product.category.toLowerCase() === filters.category.toLowerCase();
+  const matchesStatus = filters.status === "todos" || product.active === (filters.status === "active");
+  const matchesStock =
+    filters.stock === "todos" ||
+    (filters.stock === "agotado" && product.stock <= 0) ||
+    (filters.stock === "bajo" && product.stock > 0 && product.stock <= 5) ||
+    (filters.stock === "disponible" && product.available && product.stock > 0);
+  const matchesRecipe =
+    filters.recipe === "todos" ||
+    (filters.recipe === "con-receta" && product.recipe.length > 0) ||
+    (filters.recipe === "sin-receta" && product.recipe.length === 0);
+  const matchesType = filters.type === "todos" || product.type === filters.type;
+  const minimumPrice = filters.minimumPrice === "" ? undefined : Number(filters.minimumPrice);
+  const maximumPrice = filters.maximumPrice === "" ? undefined : Number(filters.maximumPrice);
+  const matchesPrice =
+    (minimumPrice === undefined || product.price >= minimumPrice) &&
+    (maximumPrice === undefined || product.price <= maximumPrice);
+  const minimumStock = filters.minimumStock === "" ? undefined : Number(filters.minimumStock);
+  const maximumStock = filters.maximumStock === "" ? undefined : Number(filters.maximumStock);
+  const matchesStockRange =
+    (minimumStock === undefined || product.stock >= minimumStock) &&
+    (maximumStock === undefined || product.stock <= maximumStock);
+  const minimumCost = filters.minimumCost === "" ? undefined : Number(filters.minimumCost);
+  const maximumCost = filters.maximumCost === "" ? undefined : Number(filters.maximumCost);
+  const matchesCost =
+    (minimumCost === undefined || product.recipeCost >= minimumCost) &&
+    (maximumCost === undefined || product.recipeCost <= maximumCost);
+  return matchesSearch && matchesCategory && matchesStatus && matchesStock && matchesRecipe && matchesType && matchesPrice && matchesStockRange && matchesCost;
+}
+
+function renderProductCategory(product: ProductItem) {
+  const toneByCategory = { pollos: "rose", bebidas: "blue" } as const;
+  const tone = product.category in toneByCategory
+    ? toneByCategory[product.category as keyof typeof toneByCategory]
+    : "amber";
+  return <Tag tone={tone} size="sm" className="capitalize">{product.category}</Tag>;
+}
+
+function renderProductStock(product: ProductItem) {
+  return (
+    <span
+      className={`font-mono text-sm font-bold ${product.stock <= 0 ? "text-rose-600" : "text-foreground"}`}
+      title="Se llena con compras, transformaciones o ajustes en Kardex e Inventario"
+    >
+      {product.stock}{" "}
+      <span className="text-[10px] font-normal text-muted-foreground">{product.unitOfMeasure}</span>
+    </span>
+  );
+}
+
+function renderProductRecipe(product: ProductItem) {
+  if (product.recipe.length === 0) {
+    return <span className="flex items-center gap-1 text-[11px] italic text-muted-foreground"><Info className="h-3.5 w-3.5 text-amber-500" />Sin receta asignada</span>;
+  }
+  return (
+    <div className="flex min-w-0 flex-wrap gap-1">
+      {product.recipe.map((item) => (
+        <span
+          key={item.id ?? item.ingredientId}
+          className="inline-flex max-w-full items-center gap-1 rounded-lg border border-border bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+          title={`Costo unitario: S/ ${(item.costPerUnit || 0).toFixed(2)}`}
+        >
+          <span className="font-bold text-primary">{item.quantityRequired} {item.unitOfMeasure}</span>
+          <span className="truncate">{item.ingredientName}</span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function renderProductCost(product: ProductItem) {
+  if (product.recipeCost <= 0) return <span className="text-[11px] text-muted-foreground">—</span>;
+  const margin = product.price > 0 ? Math.round(((product.price - product.recipeCost) / product.price) * 100) : 0;
+  return (
+    <div>
+      <span className="block font-mono text-xs font-bold text-slate-700 dark:text-slate-300">S/ {product.recipeCost.toFixed(2)}</span>
+      <span className={`text-[10px] font-bold ${margin > 0 ? "text-emerald-600" : "text-rose-600"}`}>Margen: {margin}%</span>
+    </div>
+  );
+}
+
+function renderProductStatus(product: ProductItem, onToggle: (product: ProductItem) => void) {
+  return (
+    <button type="button" onClick={() => onToggle(product)} className="cursor-pointer" title="Haga clic para alternar disponibilidad en la carta" aria-label={`Cambiar disponibilidad de ${product.name}`}>
+      <StatusBadge tone={product.active ? "success" : "neutral"} pulse={product.active}>{product.active ? "En Carta" : "Pausado"}</StatusBadge>
+    </button>
+  );
+}
+
+function renderProductActions(
+  product: ProductItem,
+  onEdit: (product: ProductItem) => void,
+  onDeactivate: (product: ProductItem) => void,
+) {
+  return (
+    <RowActions
+      size="sm"
+      actions={[
+        { key: "edit", label: "Editar producto y receta", icon: <Edit2 />, tone: "blue", onClick: () => onEdit(product) },
+        { key: "deactivate", label: "Desactivar / ocultar producto de la carta", icon: <Trash2 />, tone: "rose", onClick: () => onDeactivate(product) },
+      ]}
+    />
+  );
+}
+
 export default function ProductsCatalogPage() {
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [ingredients, setIngredients] = useState<IngredientOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("todos");
-  const [statusFilter, setStatusFilter] = useState<"todos" | "active" | "inactive">("todos");
+  const [statusFilter, setStatusFilter] = useState<ProductStatusFilter>("todos");
+  const [stockFilter, setStockFilter] = useState<ProductStockFilter>("todos");
+  const [recipeFilter, setRecipeFilter] = useState<ProductRecipeFilter>("todos");
+  const [typeFilter, setTypeFilter] = useState<ProductTypeFilter>("todos");
+  const [minimumPrice, setMinimumPrice] = useState("");
+  const [maximumPrice, setMaximumPrice] = useState("");
+  const [minimumStock, setMinimumStock] = useState("");
+  const [maximumStock, setMaximumStock] = useState("");
+  const [minimumCost, setMinimumCost] = useState("");
+  const [maximumCost, setMaximumCost] = useState("");
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   // Modal Crear / Editar Producto
   const [modalOpen, setModalOpen] = useState(false);
-  const [editingProduct, setEditingProduct] = useState<ProductItem | null>(null);
+  const [editingProduct, setEditingProduct] = useState<ProductItem | null>(
+    null,
+  );
   const [saving, setSaving] = useState(false);
 
   // Formulario de Producto
   const [formName, setFormName] = useState("");
   const [formPrice, setFormPrice] = useState("");
   const [formDescription, setFormDescription] = useState("");
-  const [formType, setFormType] = useState<"FinishedProduct" | "RawMaterial">("FinishedProduct");
+  const [formType, setFormType] = useState<"FinishedProduct" | "RawMaterial">(
+    "FinishedProduct",
+  );
   const [formUnit, setFormUnit] = useState("UND");
-  const [formRecipes, setFormRecipes] = useState<
-    Array<{ ingredientId: number; quantityRequired: number }>
-  >([]);
+  const [formRecipes, setFormRecipes] = useState<RecipeDraftItem[]>([]);
 
   // Modal Confirmar Desactivación (Eliminar producto cambiando estado)
   const [deactivateModalOpen, setDeactivateModalOpen] = useState(false);
-  const [productToDeactivate, setProductToDeactivate] = useState<ProductItem | null>(null);
+  const [productToDeactivate, setProductToDeactivate] =
+    useState<ProductItem | null>(null);
 
   // Cargar productos y suministros
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
       const [resProducts, resIngredients] = await Promise.all([
-        fetch("/api/products?sellable=true&includeInactive=true&includeRecipes=true"),
+        fetch(
+          "/api/products?sellable=true&includeInactive=true&includeRecipes=true",
+        ),
         fetch("/api/products"),
       ]);
 
@@ -112,8 +277,8 @@ export default function ProductsCatalogPage() {
         const json = await resIngredients.json();
         setIngredients(json.data || []);
       }
-    } catch (err: any) {
-      toast.error("Error al cargar la carta de productos.");
+    } catch (error: unknown) {
+      toast.error(messageFromError(error, "Error al cargar la carta de productos."));
     } finally {
       setLoading(false);
     }
@@ -141,13 +306,16 @@ export default function ProductsCatalogPage() {
     setFormName(product.name);
     setFormPrice(String(product.price));
     setFormDescription(product.description || "");
-    setFormType(product.type === "RawMaterial" ? "RawMaterial" : "FinishedProduct");
+    setFormType(
+      product.type === "RawMaterial" ? "RawMaterial" : "FinishedProduct",
+    );
     setFormUnit(product.unitOfMeasure || "UND");
     setFormRecipes(
       product.recipe.map((r) => ({
+        key: crypto.randomUUID(),
         ingredientId: r.ingredientId,
         quantityRequired: r.quantityRequired,
-      }))
+      })),
     );
     setModalOpen(true);
   };
@@ -160,16 +328,20 @@ export default function ProductsCatalogPage() {
     }
     // Seleccionar el primer insumo disponible que aún no esté en la receta
     const usedIds = new Set(formRecipes.map((r) => r.ingredientId));
-    const firstAvailable = ingredients.find((s) => !usedIds.has(s.id)) || ingredients[0];
+    const firstAvailable =
+      ingredients.find((s) => !usedIds.has(s.id)) || ingredients[0];
 
-    setFormRecipes([...formRecipes, { ingredientId: firstAvailable.id, quantityRequired: 1 }]);
+    setFormRecipes([
+      ...formRecipes,
+      { key: crypto.randomUUID(), ingredientId: firstAvailable.id, quantityRequired: 1 },
+    ]);
   };
 
   // Actualizar fila de receta
   const handleUpdateRecipeItem = (
     index: number,
     field: "ingredientId" | "quantityRequired",
-    val: number
+    val: number,
   ) => {
     const updated = [...formRecipes];
     updated[index] = { ...updated[index], [field]: val };
@@ -227,7 +399,9 @@ export default function ProductsCatalogPage() {
           })),
       };
 
-      const url = editingProduct ? `/api/products/${editingProduct.id}` : "/api/products";
+      const url = editingProduct
+        ? `/api/products/${editingProduct.id}`
+        : "/api/products";
       const method = editingProduct ? "PUT" : "POST";
 
       const res = await fetch(url, {
@@ -241,11 +415,15 @@ export default function ProductsCatalogPage() {
         throw new Error(json.error || "Error al guardar el producto.");
       }
 
-      toast.success(editingProduct ? "Producto actualizado correctamente." : "Producto creado exitosamente.");
+      toast.success(
+        editingProduct
+          ? "Producto actualizado correctamente."
+          : "Producto creado exitosamente.",
+      );
       setModalOpen(false);
       void loadData();
-    } catch (err: any) {
-      toast.error(err.message || "No se pudo guardar el producto.");
+    } catch (error: unknown) {
+      toast.error(messageFromError(error, "No se pudo guardar el producto."));
     } finally {
       setSaving(false);
     }
@@ -267,11 +445,11 @@ export default function ProductsCatalogPage() {
       toast.success(
         nextStatus
           ? `Producto "${product.name}" habilitado en la carta.`
-          : `Producto "${product.name}" pausado (desactivado de la carta).`
+          : `Producto "${product.name}" pausado (desactivado de la carta).`,
       );
       void loadData();
-    } catch (err: any) {
-      toast.error(err.message || "Error al cambiar estado.");
+    } catch (error: unknown) {
+      toast.error(messageFromError(error, "Error al cambiar estado."));
     }
   };
 
@@ -283,78 +461,98 @@ export default function ProductsCatalogPage() {
         method: "DELETE",
       });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error || "Error al desactivar producto.");
+      if (!res.ok)
+        throw new Error(json.error || "Error al desactivar producto.");
 
-      toast.success(`Producto "${productToDeactivate.name}" marcado como inactivo.`);
+      toast.success(
+        `Producto "${productToDeactivate.name}" marcado como inactivo.`,
+      );
       setDeactivateModalOpen(false);
       setProductToDeactivate(null);
       void loadData();
-    } catch (err: any) {
-      toast.error(err.message || "No se pudo desactivar el producto.");
+    } catch (error: unknown) {
+      toast.error(messageFromError(error, "No se pudo desactivar el producto."));
     }
   };
 
   // Filtrado de productos
   const filteredProducts = useMemo(() => {
-    return products.filter((product) => {
-      const matchesSearch =
-        product.name.toLowerCase().includes(search.toLowerCase()) ||
-        product.description.toLowerCase().includes(search.toLowerCase()) ||
-        product.recipe.some((r) => r.ingredientName?.toLowerCase().includes(search.toLowerCase()));
-
-      const matchesCat =
-        categoryFilter === "todos" || product.category.toLowerCase() === categoryFilter.toLowerCase();
-
-      const matchesStatus =
-        statusFilter === "todos"
-          ? true
-          : statusFilter === "active"
-          ? product.active
-          : !product.active;
-
-      return matchesSearch && matchesCat && matchesStatus;
-    });
-  }, [products, search, categoryFilter, statusFilter]);
+    const filters: ProductFilters = {
+      search, category: categoryFilter, status: statusFilter, stock: stockFilter,
+      recipe: recipeFilter, type: typeFilter, minimumPrice, maximumPrice,
+      minimumStock, maximumStock, minimumCost, maximumCost,
+    };
+    return products.filter((product) => matchesProductFilters(product, filters));
+  }, [
+    products,
+    search,
+    categoryFilter,
+    statusFilter,
+    stockFilter,
+    recipeFilter,
+    typeFilter,
+    minimumPrice,
+    maximumPrice,
+    minimumStock,
+    maximumStock,
+    minimumCost,
+    maximumCost,
+  ]);
 
   // Métricas
   const metrics = useMemo(() => {
     const total = products.length;
     const active = products.filter((d) => d.active).length;
     const inactive = total - active;
-    const withRecipe = products.filter((d) => d.recipe && d.recipe.length > 0).length;
+    const withRecipe = products.filter(
+      (d) => d.recipe && d.recipe.length > 0,
+    ).length;
     return { total, active, inactive, withRecipe };
   }, [products]);
+
+  const invalidPriceRange =
+    minimumPrice !== "" &&
+    maximumPrice !== "" &&
+    Number(minimumPrice) > Number(maximumPrice);
+  const invalidStockRange =
+    minimumStock !== "" &&
+    maximumStock !== "" &&
+    Number(minimumStock) > Number(maximumStock);
+  const invalidCostRange =
+    minimumCost !== "" &&
+    maximumCost !== "" &&
+    Number(minimumCost) > Number(maximumCost);
+
+  const handleOpenDeactivate = (product: ProductItem) => {
+    setProductToDeactivate(product);
+    setDeactivateModalOpen(true);
+  };
 
   const columns: DataTableColumn<ProductItem>[] = [
     {
       key: "name",
       header: "Producto",
-      width: "min-w-[240px]",
+      width: "w-[26%]",
       sortable: true,
       sortValue: (product) => product.name,
       primary: {
         title: (product) => product.name,
         subtitle: (product) => product.description || undefined,
-        icon: <UtensilsCrossed />,
-        iconTone: "amber",
+        enableIcon: false,
       },
     },
     {
       key: "category",
       header: "Categoría",
-      width: "w-32",
+      width: "w-[9%]",
       sortable: true,
       sortValue: (product) => product.category,
-      cell: (product) => (
-        <Tag tone={product.category === "pollos" ? "rose" : product.category === "bebidas" ? "blue" : "amber"} size="sm" className="capitalize">
-          {product.category}
-        </Tag>
-      ),
+      cell: renderProductCategory,
     },
     {
       key: "price",
       header: "Precio Venta",
-      width: "w-32",
+      width: "w-[9%]",
       sortable: true,
       sortValue: (product) => product.price,
       cellClassName: "font-mono text-sm font-extrabold text-foreground",
@@ -364,187 +562,340 @@ export default function ProductsCatalogPage() {
       key: "stock",
       header: "Stock",
       align: "right",
-      width: "w-28",
+      width: "w-[8%]",
       sortable: true,
       sortValue: (product) => product.stock,
-      cell: (product) => (
-        <span
-          className={`font-mono text-sm font-bold ${product.stock <= 0 ? "text-rose-600" : "text-foreground"}`}
-          title="Se llena con compras, transformaciones o ajustes en Kardex e Inventario"
-        >
-          {product.stock} <span className="text-[10px] font-normal text-muted-foreground">{product.unitOfMeasure}</span>
-        </span>
-      ),
+      cell: renderProductStock,
     },
     {
       key: "recipe",
       header: "Receta e Ingredientes",
-      width: "min-w-[240px]",
-      cell: (product) =>
-        product.recipe && product.recipe.length > 0 ? (
-          <div className="flex max-w-xs flex-wrap gap-1">
-            {product.recipe.map((r, idx) => (
-              <span
-                key={idx}
-                className="inline-flex items-center gap-1 rounded-lg border border-border bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300"
-                title={`Costo unitario: S/ ${(r.costPerUnit || 0).toFixed(2)}`}
-              >
-                <span className="font-bold text-primary">
-                  {r.quantityRequired} {r.unitOfMeasure}
-                </span>
-                <span>{r.ingredientName}</span>
-              </span>
-            ))}
-          </div>
-        ) : (
-          <span className="flex items-center gap-1 text-[11px] italic text-muted-foreground">
-            <Info className="h-3.5 w-3.5 text-amber-500" />
-            Sin receta asignada
-          </span>
-        ),
+      width: "w-[24%]",
+      cell: renderProductRecipe,
     },
     {
       key: "cost",
       header: "Costo Estimado",
-      width: "w-36",
+      width: "w-[10%]",
       sortable: true,
       sortValue: (product) => product.recipeCost,
-      cell: (product) =>
-        product.recipeCost > 0 ? (
-          <div>
-            <span className="block font-mono text-xs font-bold text-slate-700 dark:text-slate-300">
-              S/ {product.recipeCost.toFixed(2)}
-            </span>
-            <span className={`text-[10px] font-bold ${product.price > product.recipeCost ? "text-emerald-600" : "text-rose-600"}`}>
-              Margen: {Math.round(((product.price - product.recipeCost) / product.price) * 100)}%
-            </span>
-          </div>
-        ) : (
-          <span className="text-[11px] text-muted-foreground">—</span>
-        ),
+      cell: renderProductCost,
     },
     {
       key: "status",
       header: "Disponibilidad",
       align: "center",
-      width: "w-36",
+      width: "w-[9%]",
       sortable: true,
       sortValue: (product) => (product.active ? 1 : 0),
-      cell: (product) => (
-        <button
-          type="button"
-          onClick={() => handleToggleProductStatus(product)}
-          className="cursor-pointer"
-          title="Haga clic para alternar disponibilidad en la carta"
-        >
-          <StatusBadge tone={product.active ? "success" : "neutral"} pulse={product.active}>
-            {product.active ? "En Carta" : "Pausado"}
-          </StatusBadge>
-        </button>
-      ),
+      cell: (product) => renderProductStatus(product, handleToggleProductStatus),
     },
     {
       key: "actions",
       header: "Acciones",
       align: "right",
-      width: "w-36",
-      cell: (product) => (
-        <RowActions
-          size="sm"
-          actions={[
-            { key: "edit", label: "Editar producto y receta", icon: <Edit2 />, tone: "blue", onClick: () => handleOpenEditModal(product) },
-            {
-              key: "deactivate",
-              label: "Desactivar / ocultar producto de la carta",
-              icon: <Trash2 />,
-              tone: "rose",
-              onClick: () => {
-                setProductToDeactivate(product);
-                setDeactivateModalOpen(true);
-              },
-            },
-          ]}
-        />
-      ),
+      width: "w-[5%]",
+      cell: (product) => renderProductActions(product, handleOpenEditModal, handleOpenDeactivate),
     },
   ];
+
+  const productSaveLabel = getProductSaveLabel(saving, Boolean(editingProduct));
 
   return (
     <>
       <ModuleHeader
-        title="Productos y Carta"
-        subtitle="Lo que se vende en el salón: precio, receta (ingredientes por unidad) y stock disponible"
+        title="Productos en carta"
+        subtitle="Precio, receta con ingredientes por unidad y stock disponible"
         icon={ChefHat}
         iconClassName="bg-amber-100 text-amber-800"
-      >
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          <div className="relative w-56">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              type="text"
-              placeholder="Buscar producto o ingrediente..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="pl-9 text-xs rounded-xl h-9"
-            />
-          </div>
-          <SegmentedTabs
-            ariaLabel="Filtrar por categoría"
-            value={categoryFilter}
-            onValueChange={setCategoryFilter}
-            className="max-w-full overflow-x-auto"
-            items={[
-              { value: "todos", label: "Todos", tone: "brand" },
-              { value: "pollos", label: "Pollos", tone: "brand" },
-              { value: "adicionales", label: "Guarniciones", tone: "brand" },
-              { value: "bebidas", label: "Bebidas", tone: "brand" },
-            ]}
-          />
-          <SegmentedTabs
-            ariaLabel="Filtrar por estado"
-            value={statusFilter}
-            onValueChange={setStatusFilter}
-            className="max-w-full overflow-x-auto"
-            items={[
-              { value: "todos", label: "Todo Estado", tone: "brand" },
-              { value: "active", label: "Activos", tone: "success" },
-              { value: "inactive", label: "Pausados", tone: "warning" },
-            ]}
-          />
-          <Button
-            size="sm"
-            onClick={handleOpenCreateModal}
-            className="text-xs h-9 font-bold gap-1.5 rounded-xl bg-red-700 hover:bg-red-800 text-white shadow-xs cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Nuevo Producto</span>
-          </Button>
-        </div>
-      </ModuleHeader>
+        enableFilter
+        filterOpen={filtersOpen}
+        onFilterToggle={() => setFiltersOpen((open) => !open)}
+        enableAddNew
+        addNewLabel="Nuevo producto"
+        onAddNew={handleOpenCreateModal}
+      />
 
       <main className="flex-1 w-full min-w-0 p-4 sm:p-6 flex flex-col gap-5">
         {/* KPI Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-          <StatCard layout="label-first" tone="neutral" icon={<UtensilsCrossed />} label="Total Productos" value={metrics.total} />
-          <StatCard layout="label-first" tone="emerald" icon={<CheckCircle2 />} label="Activos en Carta" value={metrics.active} colorValue />
-          <StatCard layout="label-first" tone="amber" icon={<AlertCircle />} label="Pausados / Inactivos" value={metrics.inactive} colorValue />
-          <StatCard layout="label-first" tone="blue" icon={<Scale />} label="Con Receta (Escandallo)" value={metrics.withRecipe} colorValue />
+          <StatCard
+            layout="label-first"
+            tone="neutral"
+            icon={<UtensilsCrossed />}
+            label="Total Productos"
+            value={metrics.total}
+          />
+          <StatCard
+            layout="label-first"
+            tone="emerald"
+            icon={<CheckCircle2 />}
+            label="Activos en Carta"
+            value={metrics.active}
+            colorValue
+          />
+          <StatCard
+            layout="label-first"
+            tone="amber"
+            icon={<AlertCircle />}
+            label="Pausados / Inactivos"
+            value={metrics.inactive}
+            colorValue
+          />
+          <StatCard
+            layout="label-first"
+            tone="blue"
+            icon={<Scale />}
+            label="Con Receta (Escandallo)"
+            value={metrics.withRecipe}
+            colorValue
+          />
         </div>
+
+        {filtersOpen && (
+          <AdvancedFilterBar
+            search={search}
+            onSearchChange={setSearch}
+            searchPlaceholder="Buscar producto, descripción o ingrediente..."
+            activeFilterCount={
+              Number(categoryFilter !== "todos") +
+              Number(statusFilter !== "todos") +
+              Number(stockFilter !== "todos") +
+              Number(recipeFilter !== "todos") +
+              Number(typeFilter !== "todos") +
+              Number(minimumPrice !== "") +
+              Number(maximumPrice !== "") +
+              Number(minimumStock !== "") +
+              Number(maximumStock !== "") +
+              Number(minimumCost !== "") +
+              Number(maximumCost !== "")
+            }
+            hasActiveFilters={
+              Boolean(search.trim()) ||
+              categoryFilter !== "todos" ||
+              statusFilter !== "todos" ||
+              stockFilter !== "todos" ||
+              recipeFilter !== "todos" ||
+              typeFilter !== "todos" ||
+              minimumPrice !== "" ||
+              maximumPrice !== "" ||
+              minimumStock !== "" ||
+              maximumStock !== "" ||
+              minimumCost !== "" ||
+              maximumCost !== ""
+            }
+            onClear={() => {
+              setSearch("");
+              setCategoryFilter("todos");
+              setStatusFilter("todos");
+              setStockFilter("todos");
+              setRecipeFilter("todos");
+              setTypeFilter("todos");
+              setMinimumPrice("");
+              setMaximumPrice("");
+              setMinimumStock("");
+              setMaximumStock("");
+              setMinimumCost("");
+              setMaximumCost("");
+            }}
+            resultCount={filteredProducts.length}
+            itemLabel={`de ${products.length} productos`}
+          >
+            <label className="flex min-w-36.25 flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              Categoría
+              <NativeSelect
+                value={categoryFilter}
+                onChange={(e) => setCategoryFilter(e.target.value)}
+                className="h-9 rounded-lg text-xs"
+              >
+                <NativeSelectOption value="todos">Todas</NativeSelectOption>
+                <NativeSelectOption value="pollos">Pollos</NativeSelectOption>
+                <NativeSelectOption value="adicionales">
+                  Guarniciones
+                </NativeSelectOption>
+                <NativeSelectOption value="bebidas">Bebidas</NativeSelectOption>
+              </NativeSelect>
+            </label>
+            <label className="flex min-w-36.25 flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              Estado
+              <NativeSelect
+                value={statusFilter}
+                onChange={(e) =>
+                  setStatusFilter(e.target.value as typeof statusFilter)
+                }
+                className="h-9 rounded-lg text-xs"
+              >
+                <NativeSelectOption value="todos">Todos</NativeSelectOption>
+                <NativeSelectOption value="active">Activos</NativeSelectOption>
+                <NativeSelectOption value="inactive">
+                  Pausados
+                </NativeSelectOption>
+              </NativeSelect>
+            </label>
+            <label className="flex min-w-36.25 flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              Stock
+              <NativeSelect
+                value={stockFilter}
+                onChange={(e) =>
+                  setStockFilter(e.target.value as typeof stockFilter)
+                }
+                className="h-9 rounded-lg text-xs"
+              >
+                <NativeSelectOption value="todos">
+                  Cualquier stock
+                </NativeSelectOption>
+                <NativeSelectOption value="agotado">Agotado</NativeSelectOption>
+                <NativeSelectOption value="bajo">
+                  Stock bajo (1-5)
+                </NativeSelectOption>
+                <NativeSelectOption value="disponible">
+                  Disponible
+                </NativeSelectOption>
+              </NativeSelect>
+            </label>
+            <label className="flex min-w-[145px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              Receta
+              <NativeSelect
+                value={recipeFilter}
+                onChange={(e) =>
+                  setRecipeFilter(e.target.value as typeof recipeFilter)
+                }
+                className="h-9 rounded-lg text-xs"
+              >
+                <NativeSelectOption value="todos">Todas</NativeSelectOption>
+                <NativeSelectOption value="con-receta">
+                  Con receta
+                </NativeSelectOption>
+                <NativeSelectOption value="sin-receta">
+                  Sin receta
+                </NativeSelectOption>
+              </NativeSelect>
+            </label>
+            <label className="flex min-w-36.25 flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              Tipo
+              <NativeSelect
+                value={typeFilter}
+                onChange={(e) =>
+                  setTypeFilter(e.target.value as typeof typeFilter)
+                }
+                className="h-9 rounded-lg text-xs"
+              >
+                <NativeSelectOption value="todos">
+                  Todos los tipos
+                </NativeSelectOption>
+                <NativeSelectOption value="FinishedProduct">
+                  Producto terminado
+                </NativeSelectOption>
+                <NativeSelectOption value="RawMaterial">
+                  Materia prima
+                </NativeSelectOption>
+              </NativeSelect>
+            </label>
+            <label className="flex min-w-[105px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              Precio desde
+              <Input
+                type="number"
+                min="0"
+                step="0.10"
+                value={minimumPrice}
+                onChange={(e) => setMinimumPrice(e.target.value)}
+                placeholder="S/ 0"
+                className="h-9 rounded-lg text-xs"
+              />
+            </label>
+            <label className="flex min-w-[105px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              Precio hasta
+              <Input
+                type="number"
+                min="0"
+                step="0.10"
+                value={maximumPrice}
+                onChange={(e) => setMaximumPrice(e.target.value)}
+                placeholder="S/ 100"
+                className="h-9 rounded-lg text-xs"
+              />
+            </label>
+            <label className="flex min-w-[105px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              Stock desde
+              <Input
+                type="number"
+                min="0"
+                step="0.01"
+                value={minimumStock}
+                onChange={(e) => setMinimumStock(e.target.value)}
+                placeholder="0"
+                className="h-9 rounded-lg text-xs"
+              />
+            </label>
+            <label className="flex min-w-[105px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              Stock hasta
+              <Input
+                type="number"
+                min="0"
+                step="0.01"
+                value={maximumStock}
+                onChange={(e) => setMaximumStock(e.target.value)}
+                placeholder="Máximo"
+                className="h-9 rounded-lg text-xs"
+              />
+            </label>
+            <label className="flex min-w-[105px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              Costo desde
+              <Input
+                type="number"
+                min="0"
+                step="0.10"
+                value={minimumCost}
+                onChange={(e) => setMinimumCost(e.target.value)}
+                placeholder="S/ 0"
+                className="h-9 rounded-lg text-xs"
+              />
+            </label>
+            <label className="flex min-w-[105px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              Costo hasta
+              <Input
+                type="number"
+                min="0"
+                step="0.10"
+                value={maximumCost}
+                onChange={(e) => setMaximumCost(e.target.value)}
+                placeholder="S/ 100"
+                className="h-9 rounded-lg text-xs"
+              />
+            </label>
+          </AdvancedFilterBar>
+        )}
+
+        {(invalidPriceRange || invalidStockRange || invalidCostRange) && (
+          <p className="text-xs font-semibold text-amber-700">
+            {invalidPriceRange &&
+              "El precio mínimo no puede superar el precio máximo. "}
+            {invalidStockRange &&
+              "El stock mínimo no puede superar el stock máximo. "}
+            {invalidCostRange &&
+              "El costo mínimo no puede superar el costo máximo."}
+          </p>
+        )}
 
         {/* Tabla / Listado de Productos */}
         <DataTable
           columns={columns}
           rows={filteredProducts}
           rowKey={(product) => product.id}
+          density="compact"
+          tableClassName="w-full min-w-0 table-fixed"
           defaultSort={{ key: "name", direction: "asc" }}
-          pageResetKey={`${search}|${categoryFilter}|${statusFilter}`}
+          pageResetKey={`${search}|${categoryFilter}|${statusFilter}|${stockFilter}|${recipeFilter}|${typeFilter}|${minimumPrice}|${maximumPrice}|${minimumStock}|${maximumStock}|${minimumCost}|${maximumCost}`}
           pagination={{ defaultPageSize: 15, itemLabel: "productos" }}
           loading={loading}
           loadingMode="auto"
-          rowClassName={(product) => (product.active ? undefined : "opacity-60")}
+          rowClassName={(product) =>
+            product.active ? undefined : "opacity-60"
+          }
           emptyState={{
             icon: <UtensilsCrossed className="h-7 w-7" />,
-            title: "No se encontraron productos que coincidan con los criterios de búsqueda.",
+            title:
+              "No se encontraron productos que coincidan con los criterios de búsqueda.",
           }}
         />
       </main>
@@ -557,11 +908,15 @@ export default function ProductsCatalogPage() {
           <DialogHeader className="pb-3 border-b border-border">
             <DialogTitle className="text-base font-bold text-foreground flex items-center gap-2">
               <ChefHat className="w-5 h-5 text-red-700" />
-              <span>{editingProduct ? "Editar Producto y Receta" : "Registrar Nuevo Producto"}</span>
+              <span>
+                {editingProduct
+                  ? "Editar Producto y Receta"
+                  : "Registrar Nuevo Producto"}
+              </span>
             </DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground">
-              Configure los datos de venta del producto y vincule los ingredientes necesarios para su
-              preparación y costeo automático.
+              Configure los datos de venta del producto y vincule los
+              ingredientes necesarios para su preparación y costeo automático.
             </DialogDescription>
           </DialogHeader>
 
@@ -569,10 +924,11 @@ export default function ProductsCatalogPage() {
             {/* Datos Básicos */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-foreground mb-1">
+                <label htmlFor="product-name" className="block text-xs font-bold text-foreground mb-1">
                   Nombre del Producto <span className="text-red-500">*</span>
                 </label>
                 <Input
+                  id="product-name"
                   type="text"
                   placeholder="Ej: 1/4 Pollo a la Brasa con Papas"
                   value={formName}
@@ -582,10 +938,11 @@ export default function ProductsCatalogPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-foreground mb-1">
+                <label htmlFor="product-price" className="block text-xs font-bold text-foreground mb-1">
                   Precio de Venta (S/) <span className="text-red-500">*</span>
                 </label>
                 <Input
+                  id="product-price"
                   type="number"
                   step="0.10"
                   placeholder="24.00"
@@ -596,10 +953,17 @@ export default function ProductsCatalogPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-foreground mb-1">Tipo de producto</label>
+                <label htmlFor="product-type" className="block text-xs font-bold text-foreground mb-1">
+                  Tipo de producto
+                </label>
                 <select
+                  id="product-type"
                   value={formType}
-                  onChange={(e) => setFormType(e.target.value as "FinishedProduct" | "RawMaterial")}
+                  onChange={(e) =>
+                    setFormType(
+                      e.target.value as "FinishedProduct" | "RawMaterial",
+                    )
+                  }
                   className="w-full text-xs h-9 rounded-xl border border-input bg-background px-3 focus:outline-none focus:ring-2 focus:ring-primary"
                 >
                   <option value="FinishedProduct">Producto terminado</option>
@@ -608,8 +972,11 @@ export default function ProductsCatalogPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-foreground mb-1">Unidad de medida</label>
+                <label htmlFor="product-unit" className="block text-xs font-bold text-foreground mb-1">
+                  Unidad de medida
+                </label>
                 <Input
+                  id="product-unit"
                   type="text"
                   placeholder="UND"
                   value={formUnit}
@@ -620,23 +987,29 @@ export default function ProductsCatalogPage() {
 
               {editingProduct ? (
                 <p className="sm:col-span-2 rounded-xl bg-muted/50 p-2.5 text-[11px] text-muted-foreground">
-                  Stock actual: <strong className="font-mono text-foreground">{editingProduct.stock}</strong>{" "}
-                  {editingProduct.unitOfMeasure}. El stock sube por compra o transformación y se corrige con un ajuste en{" "}
+                  Stock actual:{" "}
+                  <strong className="font-mono text-foreground">
+                    {editingProduct.stock}
+                  </strong>{" "}
+                  {editingProduct.unitOfMeasure}. El stock sube por compra o
+                  transformación y se corrige con un ajuste en{" "}
                   <strong>Kardex e Inventario</strong>.
                 </p>
               ) : (
                 <p className="sm:col-span-2 rounded-xl bg-muted/50 p-2.5 text-[11px] text-muted-foreground">
-                  El producto nace con stock 0. Agrégalo con una compra, una transformación o un ajuste en{" "}
+                  El producto nace con stock 0. Agrégalo con una compra, una
+                  transformación o un ajuste en{" "}
                   <strong>Kardex e Inventario</strong>.
                 </p>
               )}
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-foreground mb-1">
+              <label htmlFor="product-description" className="block text-xs font-bold text-foreground mb-1">
                 Descripción / Notas de Carta (Opcional)
               </label>
               <textarea
+                id="product-description"
                 placeholder="Incluye papas fritas crocantes, ensalada fresca y salsas de la casa..."
                 value={formDescription}
                 onChange={(e) => setFormDescription(e.target.value)}
@@ -651,10 +1024,14 @@ export default function ProductsCatalogPage() {
                 <div>
                   <h4 className="text-xs font-extrabold text-foreground flex items-center gap-1.5 uppercase tracking-wider">
                     <Scale className="w-4 h-4 text-primary" />
-                    <span>Ingredientes y Cantidades Requeridas (Escandallo)</span>
+                    <span>
+                      Ingredientes y Cantidades Requeridas (Escandallo)
+                    </span>
                   </h4>
                   <p className="text-[11px] text-muted-foreground">
-                    Ingredientes por 1 unidad: sirven para costear y son los que consume una transformación (Compras → Transformación). La venta descuenta el stock del propio producto.
+                    Ingredientes por 1 unidad: sirven para costear y son los que
+                    consume una transformación (Compras → Transformación). La
+                    venta descuenta el stock del propio producto.
                   </p>
                 </div>
                 <Button
@@ -671,41 +1048,53 @@ export default function ProductsCatalogPage() {
 
               {formRecipes.length === 0 ? (
                 <div className="text-center py-6 border border-dashed border-border rounded-xl text-muted-foreground text-xs">
-                  <p className="font-medium">No se han vinculado ingredientes a este producto.</p>
+                  <p className="font-medium">
+                    No se han vinculado ingredientes a este producto.
+                  </p>
                   <p className="text-[11px] text-muted-foreground/80 mt-0.5">
-                    Haga clic en &quot;Añadir Ingrediente&quot; para vincular insumos del almacén con sus
-                    cantidades exactas.
+                    Haga clic en &quot;Añadir Ingrediente&quot; para vincular
+                    insumos del almacén con sus cantidades exactas.
                   </p>
                 </div>
               ) : (
                 <div className="flex flex-col gap-2">
                   {formRecipes.map((item, idx) => {
-                    const selectedProduct = ingredients.find((s) => s.id === item.ingredientId);
+                    const selectedProduct = ingredients.find(
+                      (s) => s.id === item.ingredientId,
+                    );
                     const unitCost = selectedProduct
-                      ? selectedProduct.averageCost || selectedProduct.lastCost || 0
+                      ? selectedProduct.averageCost ||
+                        selectedProduct.lastCost ||
+                        0
                       : 0;
                     const lineCost = item.quantityRequired * unitCost;
 
                     return (
                       <div
-                        key={idx}
+                        key={item.key}
                         className="flex flex-col sm:flex-row sm:items-center gap-2 p-2.5 rounded-xl bg-background border border-border"
                       >
                         {/* Selector de Insumo */}
                         <div className="flex-1 min-w-[200px]">
-                          <label className="text-[10px] font-bold text-muted-foreground block mb-0.5">
+                          <label htmlFor={`recipe-ingredient-${item.key}`} className="text-[10px] font-bold text-muted-foreground block mb-0.5">
                             Ingrediente #{idx + 1}
                           </label>
                           <select
+                            id={`recipe-ingredient-${item.key}`}
                             value={item.ingredientId}
                             onChange={(e) =>
-                              handleUpdateRecipeItem(idx, "ingredientId", Number(e.target.value))
+                              handleUpdateRecipeItem(
+                                idx,
+                                "ingredientId",
+                                Number(e.target.value),
+                              )
                             }
                             className="w-full text-xs h-8 rounded-lg border border-input bg-background px-2 focus:outline-none focus:ring-1 focus:ring-primary"
                           >
                             {ingredients.map((s) => (
                               <option key={s.id} value={s.id}>
-                                {s.name} ({s.unitOfMeasure}) — Stock: {s.currentStock}
+                                {s.name} ({s.unitOfMeasure}) — Stock:{" "}
+                                {s.currentStock}
                               </option>
                             ))}
                           </select>
@@ -713,16 +1102,21 @@ export default function ProductsCatalogPage() {
 
                         {/* Cantidad requerida */}
                         <div className="w-28">
-                          <label className="text-[10px] font-bold text-muted-foreground block mb-0.5">
+                          <label htmlFor={`recipe-quantity-${item.key}`} className="text-[10px] font-bold text-muted-foreground block mb-0.5">
                             Cantidad ({selectedProduct?.unitOfMeasure || "und"})
                           </label>
                           <Input
+                            id={`recipe-quantity-${item.key}`}
                             type="number"
                             step="0.0001"
                             min="0.0001"
                             value={item.quantityRequired}
                             onChange={(e) =>
-                              handleUpdateRecipeItem(idx, "quantityRequired", Number(e.target.value))
+                              handleUpdateRecipeItem(
+                                idx,
+                                "quantityRequired",
+                                Number(e.target.value),
+                              )
                             }
                             className="text-xs h-8 rounded-lg font-mono"
                           />
@@ -730,9 +1124,9 @@ export default function ProductsCatalogPage() {
 
                         {/* Costo de la línea */}
                         <div className="w-24 text-right">
-                          <label className="text-[10px] font-bold text-muted-foreground block mb-0.5">
+                          <span className="text-[10px] font-bold text-muted-foreground block mb-0.5">
                             Costo Insumo
-                          </label>
+                          </span>
                           <span className="font-mono text-xs font-semibold text-foreground">
                             S/ {lineCost.toFixed(2)}
                           </span>
@@ -766,7 +1160,9 @@ export default function ProductsCatalogPage() {
                   {Number(formPrice) > 0 && (
                     <span
                       className={`font-semibold ${
-                        estimatedFormMargin >= 0 ? "text-emerald-600" : "text-rose-600"
+                        estimatedFormMargin >= 0
+                          ? "text-emerald-600"
+                          : "text-rose-600"
                       }`}
                     >
                       Margen Bruto Estimado: {estimatedFormMargin}%
@@ -794,7 +1190,9 @@ export default function ProductsCatalogPage() {
               className="bg-red-700 hover:bg-red-800 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-xs cursor-pointer"
             >
               <ChefHat className="w-3.5 h-3.5" />
-              <span>{saving ? "Guardando..." : editingProduct ? "Actualizar Producto" : "Guardar Producto"}</span>
+              <span>
+                {productSaveLabel}
+              </span>
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -815,13 +1213,15 @@ export default function ProductsCatalogPage() {
           <div className="py-3 text-xs text-muted-foreground flex flex-col gap-2">
             <p>
               ¿Está seguro de que desea retirar el producto{" "}
-              <strong className="text-foreground">&quot;{productToDeactivate?.name}&quot;</strong> de la
-              carta?
+              <strong className="text-foreground">
+                &quot;{productToDeactivate?.name}&quot;
+              </strong>{" "}
+              de la carta?
             </p>
             <p className="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 p-2.5 rounded-xl text-amber-800 dark:text-amber-200">
-              ℹ️ El producto se marcará como <strong>Inactivo</strong>. No se eliminarán sus registros
-              contables ni las ventas pasadas donde fue consumido, pero no aparecerá en el salón para
-              nuevos pedidos.
+              ℹ️ El producto se marcará como <strong>Inactivo</strong>. No se
+              eliminarán sus registros contables ni las ventas pasadas donde fue
+              consumido, pero no aparecerá en el salón para nuevos pedidos.
             </p>
           </div>
 

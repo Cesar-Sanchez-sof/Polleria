@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 export type TagTone = "amber" | "blue" | "emerald" | "rose" | "indigo" | "neutral";
 export type TagVariant = "soft" | "outline" | "solid";
 export type TagSize = "sm" | "md";
+const DEFAULT_TAG_TONE: TagTone = "rose";
 
 export interface TagProps {
   tone?: TagTone;
@@ -44,7 +45,7 @@ const SOLID: Record<TagTone, string> = {
 const VARIANTS: Record<TagVariant, Record<TagTone, string>> = { soft: SOFT, outline: OUTLINE, solid: SOLID };
 
 /** Small label ("RUC", "DNI", "Activo"...) with tone, variant and size. */
-export function Tag({ tone = "neutral", variant = "soft", size = "md", icon, className, children }: Readonly<TagProps>) {
+export function Tag({ tone = DEFAULT_TAG_TONE, variant = "solid", size = "md", icon, className, children }: Readonly<TagProps>) {
   return (
     <span
       className={cn(
@@ -86,7 +87,7 @@ export interface TagCellProps {
 export function TagCell({
   tag,
   value,
-  tone = "amber",
+  tone = DEFAULT_TAG_TONE,
   variant = "soft",
   size = "md",
   tagIcon,

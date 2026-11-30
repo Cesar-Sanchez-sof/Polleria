@@ -17,7 +17,7 @@ import {
   getAccountingPayables,
   type PayableInvoice,
   type PayablesSummary,
-} from "@/lib/services/accounting-payables.service";
+} from "@/lib/services/accounting/accounting-payables.service";
 
 /**
  * Cuentas por Pagar (Cta. 42 - Acreedores comerciales).
@@ -33,6 +33,7 @@ export default function PayablesPage() {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [filters, setFilters] = useState<PayablesFilters>(DEFAULT_PAYABLES_FILTERS);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   // Sólo la última petición puede escribir estado.
   const requestRef = useRef(0);
@@ -75,16 +76,15 @@ export default function PayablesPage() {
         subtitle="Cartera de acreedores comerciales (Cta. 42), amortizaciones y pagos."
         icon={HandCoins}
         iconClassName="bg-amber-100 text-amber-700"
+        enableFilter
+        filterOpen={filtersOpen}
+        onFilterToggle={() => setFiltersOpen((open) => !open)}
       >
-        {summary && (
-          <PayablesToolbar
-            search={filters.search}
-            onSearch={(search) => setFilters((f) => ({ ...f, search }))}
-            sortOrder={filters.sortOrder}
-            onToggleSort={() => setFilters((f) => ({ ...f, sortOrder: f.sortOrder === "desc" ? "asc" : "desc" }))}
-            onExport={() => exportPayablesCsv(filterPayables(invoices, filters))}
-          />
-        )}
+        <PayablesToolbar
+          sortOrder={filters.sortOrder}
+          onToggleSort={() => setFilters((f) => ({ ...f, sortOrder: f.sortOrder === "desc" ? "asc" : "desc" }))}
+          onExport={() => exportPayablesCsv(filterPayables(invoices, filters))}
+        />
       </ModuleHeader>
 
       <main className="relative flex-1 w-full min-w-0 p-3 sm:p-4 md:p-6">
@@ -119,6 +119,7 @@ export default function PayablesPage() {
                 onRefresh={() => void load()}
                 filters={filters}
                 onFiltersChange={setFilters}
+                filtersOpen={filtersOpen}
               />
             </>
           )}

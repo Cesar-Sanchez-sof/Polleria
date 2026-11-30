@@ -19,7 +19,11 @@ export default defineConfig({
   test: {
     environment: "node",
     setupFiles: ["./test/setup-permissions.ts"],
-    include: ["**/*.test.ts"],
-    exclude: ["node_modules/**", ".next/**", "out/**", "build/**"],
+    include: ["**/*.test.ts", "**/*.test.tsx"],
+    exclude: ["node_modules/**", ".next/**", "out/**", "build/**", "test/functional/**"],
+    reporters: ["default", "json"],
+    outputFile: {
+      json: process.env.VITEST_JSON_OUTPUT_FILE || ".reports-vitest.json",
+    },
   },
 });

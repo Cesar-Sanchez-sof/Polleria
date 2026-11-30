@@ -4,54 +4,23 @@ import { currentSession } from "@/lib/auth/current-session";
 import { unauthorized } from "@/lib/auth/responses";
 import type { SessionPayload } from "@/lib/auth/session";
 
-/**
- * Jerarquía de errores de dominio y aplicación para mapeo HTTP uniforme.
- */
-export class DomainError extends Error {
-  constructor(
-    message: string,
-    public statusCode: number = 400,
-    public details?: unknown
-  ) {
-    super(message);
-    this.name = "DomainError";
-  }
-}
+import {
+  DomainError,
+  NotFoundError,
+  ConflictError,
+  ValidationError,
+  UnauthorizedError,
+  ForbiddenError,
+} from "./errors";
 
-export class NotFoundError extends DomainError {
-  constructor(message = "Recurso no encontrado") {
-    super(message, 404);
-    this.name = "NotFoundError";
-  }
-}
-
-export class ConflictError extends DomainError {
-  constructor(message: string) {
-    super(message, 409);
-    this.name = "ConflictError";
-  }
-}
-
-export class ValidationError extends DomainError {
-  constructor(message = "Error de validación en la solicitud.", details?: unknown) {
-    super(message, 400, details);
-    this.name = "ValidationError";
-  }
-}
-
-export class UnauthorizedError extends DomainError {
-  constructor(message = "No autenticado") {
-    super(message, 401);
-    this.name = "UnauthorizedError";
-  }
-}
-
-export class ForbiddenError extends DomainError {
-  constructor(message = "No tienes permiso para realizar esta acción") {
-    super(message, 403);
-    this.name = "ForbiddenError";
-  }
-}
+export {
+  DomainError,
+  NotFoundError,
+  ConflictError,
+  ValidationError,
+  UnauthorizedError,
+  ForbiddenError,
+};
 
 export interface HandlerContext<TBody = unknown, TParams = Record<string, string | string[]>> {
   req: NextRequest;
@@ -75,18 +44,24 @@ export interface RouteHandlerConfig<TBody = unknown, TParams = Record<string, st
   handler: (ctx: HandlerContext<TBody, TParams>) => Promise<unknown>;
 }
 
+export interface NextRouteHandler<TParams = Record<string, string | string[]>> {
+  (req?: NextRequest, context?: { params?: Promise<TParams> | TParams }): Promise<Response>;
+  (req: NextRequest, context: { params: Promise<TParams> }): Promise<Response>;
+}
+
 /**
  * Helper estándar para route handlers en app/api.
  * Centraliza autorización RBAC, parseo/validación de entrada y mapeo de errores.
  */
 export function createApiHandler<TBody = unknown, TParams = Record<string, string | string[]>>(
   config: RouteHandlerConfig<TBody, TParams>
-) {
-  return async (
-    req: NextRequest,
+): NextRouteHandler<TParams> {
+  const handlerFn = async (
+    req?: NextRequest,
     context?: { params?: Promise<TParams> | TParams }
   ): Promise<Response> => {
     try {
+      const safeReq = req || (new NextRequest("http://localhost") as unknown as NextRequest);
       let session: SessionPayload | undefined;
       let superuser = false;
 
@@ -108,11 +83,11 @@ export function createApiHandler<TBody = unknown, TParams = Record<string, strin
 
       // 2. Parseo y Validación de Body (para métodos con carga útil)
       let parsedBody = undefined as TBody;
-      const method = req.method.toUpperCase();
+      const method = (safeReq.method || "GET").toUpperCase();
       if (["POST", "PUT", "PATCH"].includes(method)) {
-        const contentType = req.headers.get("content-type") || "";
+        const contentType = safeReq.headers?.get("content-type") || "";
         if (contentType.includes("application/json")) {
-          const raw = await req.json().catch(() => null);
+          const raw = await safeReq.json().catch(() => null);
           if (config.schema) {
             try {
               if (typeof config.schema === "function") {
@@ -141,11 +116,13 @@ export function createApiHandler<TBody = unknown, TParams = Record<string, strin
           ? await context.params
           : context.params
         : ({} as TParams);
-      const searchParams = req.nextUrl?.searchParams || new URL(req.url).searchParams;
+      const searchParams =
+        safeReq.nextUrl?.searchParams ||
+        (safeReq.url ? new URL(safeReq.url).searchParams : new URLSearchParams());
 
       // 4. Ejecución del Handler de Dominio
       const result = await config.handler({
-        req,
+        req: safeReq,
         session,
         superuser,
         body: parsedBody,
@@ -188,4 +165,5 @@ export function createApiHandler<TBody = unknown, TParams = Record<string, strin
       );
     }
   };
+  return handlerFn as NextRouteHandler<TParams>;
 }
