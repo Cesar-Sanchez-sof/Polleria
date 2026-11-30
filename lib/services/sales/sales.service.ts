@@ -530,7 +530,7 @@ export async function registerSale(body: RegisterSaleInput): Promise<RegisterSal
     }
 
     return { invoice, journalEntryIds, fullyBilled, remainingItems };
-  });
+  }, { maxWait: 10000, timeout: 30000 });
 
   let finalS3Url: string = typeof transaction.invoice.s3Url === "string" ? transaction.invoice.s3Url : "";
   const yapeProofUrl: string | null = null;

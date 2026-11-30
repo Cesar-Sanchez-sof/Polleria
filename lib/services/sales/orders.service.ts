@@ -592,7 +592,7 @@ export async function updateOrder(
       });
       await tx.diningTable.update({ where: { id: requestedTableId }, data: { active: true } });
     }
-  });
+  }, { maxWait: 10000, timeout: 30000 });
 
   const updated = await prisma.salesOrder.findUnique({
     where: { id },
