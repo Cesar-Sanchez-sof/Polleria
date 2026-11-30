@@ -1,0 +1,148 @@
+# Milvus/Zilliz: estado real y plan de actualización final (2026-11-30)
+
+**Estado de este documento:** procedimiento preparado, **no ejecutado**. No se creó, sobrescribió ni eliminó ninguna colección.
+
+- **Evidencia:** `zilliz_estado_20261130.json`, generado por `ai-service/scripts/rag/inspeccionar_zilliz.py`.
+- **Cliente usado:** uno que solo permite `list_collections`, `describe_collection`, `describe_index`, `list_indexes`, `get_collection_stats`, `get_load_state`, `get_server_version` y `query`. Cualquier otro método lanza `PermissionError`.
+- **Métodos invocados de verdad:** solo esos (registro en el JSON).
+
+Este documento sustituye la tabla de estado de `PROCEDIMIENTO_MILVUS_ZILLIZ.md` (2026-11-26). Su procedimiento azul/verde sigue siendo válido y aquí se concreta.
+
+## 1. Estado real (inspección del 2026-11-30)
+
+| | `erp_ai_rag_v1` | `erp_ai_rag_v2` |
+|---|---|---|
+| Filas / estado de carga | 18 / Loaded | 18 / Loaded |
+| Esquema | `id`, `vector` (FLOAT_VECTOR 384), `tipo`, `fuente`, `version`, `contenido` (≤ 4 096) | Igual |
+| Índice | AUTOINDEX, COSINE | AUTOINDEX, COSINE |
+| Ids frente al corpus local aprobado (`0a52719a…`, 18 fragmentos) | Los 18; no falta ninguno | Los 18; no falta ninguno |
+| Versión de los 8 fragmentos de esquema y relaciones | `fcbda3c6…` (metadatos anteriores) | `5e471d76…` (actual) |
+| Texto distinto del local | **1**: `schema:table:journal_entry` (no tiene la columna `transformation_id`) | 0 |
+| **Vector ↔ texto** (coseno ≥ 0,999 con el embedding E5 recalculado en local) | 18/18 con su propio texto. Con el texto actual, el fragmento desfasado da 0,99938 | **18/18 con el texto actual** |
+| ¿Quién la usa? | Nadie. Era el valor por defecto de `AI_RAG_MILVUS_COLLECTION` (eliminado el 2026-11-30) | **El `.env` local** (`AI_RAG_MILVUS_COLLECTION=erp_ai_rag_v2`): es la colección que de verdad usa el servicio |
+
+**Correspondencia real de los vectores.** No se dedujo solo de los metadatos. El script descargó cada vector, recalculó en local (CPU, sin red) el embedding E5 del texto remoto y del texto local, y comparó los cosenos.
+
+**Corrección respecto de los documentos anteriores:**
+- `erp_ai_rag_v2` no está «sin uso»: es la colección **funcional** en este equipo y está al día.
+- `erp_ai_rag_v1` es la desfasada. Desde el 2026-11-30 ya no puede usarse por omisión: sin la variable, el servicio no arranca en modo Milvus.
+
+**Modelo de embeddings:**
+- `intfloat/multilingual-e5-small` (ONNX en CPU, 384 dimensiones, *mean pooling* y normalización L2);
+- prefijos `passage:` y `query:`;
+- es el mismo en la indexación, en la consulta y en la recuperación local.
+
+## 2. Qué conocimiento usa cada ruta
+
+| Ruta | Recuperación | Qué llega a XiYanSQL |
+|---|---|---|
+| **Saldo de cuenta** | Híbrida (léxico + Milvus) sobre el corpus v1 de 18 fragmentos | Solo las **relaciones** entre las 4 tablas contables (política `relaciones`, ≤ 2 fragmentos). El texto sale siempre del corpus local aprobado; de Milvus solo se usa el id y la puntuación |
+| Familia entrenada | Se calcula la misma recuperación, pero **no se usa**: la evidencia es la fija del entrenamiento | Nada de Milvus |
+| Ampliada (libre) | **Local**: módulos del ERP (E5 + léxico) | Esquema del módulo |
+| Intérprete (estrategia D) | **Local**: corpus v2.1.1 (`rag_v21_knowledge.json`, 69 documentos + fichas de familias) | No aplica (va a OpenAI) |
+| Métrica y compuestas | Ninguna (catálogo determinista o pasos reutilizados) | — |
+
+**Conclusión:**
+- **Milvus queda solo para la ruta de saldo**, con el corpus v1 (glosario, reglas, métricas, ejemplos, esquema y relaciones de las 4 tablas contables). Las reglas, las métricas y los ejemplos solo se enviarían con `AI_RAG_MODEL_EVIDENCE=ampliada`, que no está activo.
+- **El intérprete sigue con recuperación local.** Su corpus no necesita Zilliz: 88 vectores, búsqueda exacta, 80–90 ms, sin red y sin enviar el vector de la pregunta a un tercero.
+- **No falta conocimiento para las rutas actuales.** La prueba funcional de saldo (F09) usó las relaciones correctas. Su diferencia (no incluye la divisionaria 1011) es una **regla de la ruta**, no un problema de recuperación. No se añaden fragmentos: más conocimiento en Milvus no cambiaría ninguna respuesta actual.
+
+## 3. Dependencia crítica con la integración de `develop`
+
+`origin/develop` cambió `prisma/schema.prisma`: en `journal_entry` añade `payroll_period_id` (relación con `payroll_period`). Por eso `tests/test_schema_metadata.py` ya falla en `develop`.
+
+Si se regenera `knowledge/erp_schema_metadata.json` (`python -m ai_service.knowledge.schema_metadata`):
+
+| | Antes | Después |
+|---|---|---|
+| Versión de los fragmentos de esquema | `5e471d76…` | `ac7d9967…` |
+| Texto | — | Cambia `schema:table:journal_entry` (nueva columna) |
+| **Huella del corpus** (`AI_RAG_REMOTE_CORPUS_SHA256`) | `0a52719a…` | **`b90c3966…`** |
+
+Con `AI_RAG_MODE=milvus`, si la huella aprobada no coincide, el servicio **no arranca** (`CorpusNotApproved`, por diseño). Por eso, regenerar los metadatos, aprobar la nueva huella y crear la colección nueva **tienen que hacerse juntos** (§4, fase B). Hasta entonces:
+- no se regeneran los metadatos;
+- la prueba de metadatos se documenta como fallo conocido de `develop`.
+
+## 4. Plan de actualización (cada escritura **requiere tu autorización expresa**)
+
+**Cambio aplicado en el código (2026-11-30, sin escrituras en Zilliz).**
+- `AI_RAG_MILVUS_COLLECTION` **ya no tiene valor por defecto**. Con `AI_RAG_MODE=milvus`, si falta, el servicio **no arranca** (`ServiceConfigError`), en lugar de usar en silencio `erp_ai_rag_v1`.
+- Si la colección llega vacía por otra vía, `retrieval/factory.py` también la rechaza.
+- Prueba: `tests/test_definiciones_negocio.py::test_milvus_requires_an_explicit_collection`.
+- Las tres pruebas existentes que usaban el valor por defecto (`test_eval_mode`, `test_model_evidence`, `test_semantic_rag`) ahora declaran `erp_ai_rag_v2`.
+
+**Uso real de Milvus en la configuración final.** Con `AI_ROBUST=jerarquia`, una pregunta de saldo con código de cuenta («saldo de la cuenta 101») va a la ruta de métricas: plantillas fijas y árbol del catálogo, **sin Milvus**. Milvus solo interviene cuando la cuenta se nombra sin código (por ejemplo, «saldo de Caja») y el intérprete la resuelve hacia la ruta de saldo entrenada. La transición de Zilliz es, por tanto, de bajo impacto. Aun así, un par incoherente impide arrancar el servicio en modo Milvus, así que debe hacerse completa.
+
+**Fase A (ahora, sin escrituras).**
+- Mantener `AI_RAG_MILVUS_COLLECTION=erp_ai_rag_v2` y `AI_RAG_REMOTE_CORPUS_SHA256=0a52719a…`, que es el estado verificado.
+- **Fijar ambas variables explícitamente en todo entorno**; hoy solo hay uno, el equipo local tras ngrok.
+
+**Pares verificados sin red** (`scripts/rag/verificar_par_rag.py`; evidencia en `verificacion_pares_rag_20261130.txt`):
+
+| Metadatos de esquema | Colección | Huella | ¿Arranca? |
+|---|---|---|---|
+| Actuales (`5e471d76…`) | `erp_ai_rag_v2` | `0a52719a…` | **Sí** (estado actual y par de reversión) |
+| De `develop` (`ac7d9967…`) | `erp_ai_rag_v2` | `0a52719a…` | **No** (`CorpusNotApproved`): no se pueden regenerar los metadatos sin cambiar el par |
+| De `develop` (`ac7d9967…`) | `erp_ai_rag_saldo_b90c3966` (nueva) | `b90c3966…` | **Sí** (par de la fase B) |
+
+**Fase B: procedimiento exacto tras integrar `develop`.** Cada escritura en Zilliz requiere tu autorización expresa.
+
+1. **Regenerar los metadatos** en la rama integrada (sin red):
+
+   ```powershell
+   cd ai-service; $env:PYTHONPATH = "src"
+   .venv\Scripts\python.exe -m ai_service.knowledge.schema_metadata --schema ..\prisma\schema.prisma --out knowledge\erp_schema_metadata.json
+   .venv\Scripts\python.exe -m pytest tests\test_schema_metadata.py -q            # debe pasar (hoy falla en develop)
+   .venv\Scripts\python.exe -m ai_service.retrieval.milvus_sync                   # huella nueva y 18 fragmentos (sin red)
+   ```
+
+   - La huella esperada es `b90c3966511a…` si el esquema no vuelve a cambiar; si cambia, se usa la que muestre el comando.
+   - Hay que revisar que solo cambie `schema:table:journal_entry` (nueva columna `payroll_period_id`) y la etiqueta de versión de los 8 fragmentos de esquema.
+   - La copia de los metadatos de `develop` calculados el 2026-11-30 está en `erp_schema_metadata_develop_ddcd06b.json`.
+2. **Comprobar el par nuevo sin red:**
+
+   ```powershell
+   .venv\Scripts\python.exe scripts\rag\verificar_par_rag.py --coleccion erp_ai_rag_saldo_<8 primeros de la huella> --huella <huella>
+   ```
+
+   Debe terminar en `OK`.
+3. **Comprobar que el nombre no existe** con `scripts\rag\inspeccionar_zilliz.py` (solo lectura). **Abortar si existe.**
+4. **Crear e indexar solo la colección nueva** (escritura; autorización):
+
+   ```powershell
+   $env:AI_RAG_MODE = "milvus"; $env:AI_RAG_MILVUS_COLLECTION = "erp_ai_rag_saldo_<8>"; $env:AI_RAG_REMOTE_CORPUS_SHA256 = "<huella>"
+   .venv\Scripts\python.exe -m ai_service.retrieval.milvus_sync --sync
+   ```
+
+   `erp_ai_rag_v1` y `erp_ai_rag_v2` no se tocan.
+5. **Verificar con `inspeccionar_zilliz.py`:**
+   - 18 filas;
+   - versión `ac7d9967…`;
+   - texto igual al local en 18/18;
+   - vector ↔ texto local con coseno ≥ 0,999 en 18/18.
+
+   Además, el Recall@5 de `retrieval/evaluate_gold.py` debe ser ≥ 0,86.
+6. **Cambio atómico** en `ai-service\.env`: `AI_RAG_MILVUS_COLLECTION` y `AI_RAG_REMOTE_CORPUS_SHA256` a la vez, con los metadatos nuevos ya en el código desplegado. Después:
+   - reiniciar FastAPI;
+   - comprobar `/v1/health`;
+   - hacer una consulta de saldo por nombre de cuenta (usa Milvus) y una por código (ruta de métricas).
+7. **Reversión** (verificada sin red, par 1):
+   - volver a `erp_ai_rag_v2` + `0a52719a…` **y** a los metadatos anteriores, es decir, al código anterior a la regeneración;
+   - reiniciar.
+
+   Si solo se revierte una de las tres piezas, el servicio no arranca en modo Milvus: es un fallo seguro.
+8. **Retiro de duplicados** (escritura irreversible: autorización aparte, después del periodo de observación):
+   1. eliminar `erp_ai_rag_v1` (obsoleta, sin uso);
+   2. eliminar `erp_ai_rag_v2`.
+
+   **Estado final:** una sola colección con un nombre que indica su contenido.
+
+**Si no se integra `develop` todavía:** la única acción útil es retirar `erp_ai_rag_v1` (autorización aparte). Ya no puede usarse por omisión.
+
+## 5. Cuota y costos
+
+- **Colecciones:** 2 de 5 permitidas en el plan Free. Durante la fase B habría 3, y al final 1.
+- **Tamaño:** 18 × 384 × 4 B ≈ 28 KB de vectores más unos 25 KB de texto por colección. Muy por debajo de los 5 GB.
+- **Consumo:** una búsqueda por consulta en las rutas de saldo y familia, bajo para los 2,5 M de vCU al mes.
+- **Costo:** 0 en el plan Free. **La API de datos no permite saber qué plan está contratado**; hay que confirmarlo en la consola de Zilliz antes de la fase B.
+- **Optimización posible** (no aplicada; sería un cambio de código): la ruta de familia hace una búsqueda en Milvus que luego no usa. Omitirla ahorraría unos 60–90 ms y una consulta a Zilliz por pregunta de familia.

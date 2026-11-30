@@ -62,3 +62,27 @@ backups/
 
 # Resultados locales del benchmark de latencia
 ai-service/perf_results/
+
+# Evidencias de Modelo R que se conservan solo en local: datos del ERP (réplicas, Gold ejecutado, resultados y
+# trazas), grabaciones completas de OpenAI, copias del código y del adaptador, e informes con cifras reales.
+eval/**/llm_grabado*.jsonl
+eval/**/trazas*.jsonl
+eval/**/resultados*.jsonl
+eval/**/replica_neon.json
+eval/**/ts_suite.json
+eval/**/gold_*.json
+eval/**/comparacion_*.json
+eval/**/respuestas.json
+eval/**/validacion_respuestas*.json
+eval/**/metricas_no_comparables_*.json
+eval/**/erp_schema_metadata_develop_*.json
+eval/**/adaptador_qlora_*/
+eval/**/codigo/
+eval/**/evidencias_350/
+eval/**/INFORME_INTEGRACION_MODELO_R*.md
+ai-service/docs/modelo_r/mejora_2026-11/01_diagnostico_revision.md
+ai-service/docs/modelo_r/mejora_2026-11/04_pruebas_antes_despues.md
+eval/**/__pycache__/
+# Copias temporales de trabajo
+*.v184_backup
+*.v184_compact_backup
