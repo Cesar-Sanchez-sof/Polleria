@@ -1,0 +1,66 @@
+{
+ "descripcion": "Perfiles de configuración de Modelo R (fuente única para iniciar_ai_service.ps1, presentacion.ps1 y la prueba test_perfiles_modelo_r.py). 'estable' = comportamiento anterior (ninguna bandera); 'final' = configuración recomendada (consolidada + AI_ROBUST + definiciones de negocio, 2026-11-30). Los componentes permiten la activación progresiva en el orden indicado.",
+ "limpiar_siempre": [
+  "AI_METRICS_CATALOG",
+  "AI_PERIOD_YEAR",
+  "AI_SEMANTIC_REPAIR",
+  "AI_EXPLAIN_CONTEXT",
+  "AI_RAG_INTERPRETER",
+  "AI_INTEGRAL",
+  "AI_COMPOSITE",
+  "AI_PERIOD_RANGES",
+  "AI_ROBUST",
+  "AI_RAG_CORPUS",
+  "AI_RAG_SQL_K",
+  "XIYAN_EXPERIMENTAL_MAX_TOTAL_TOKENS",
+  "AI_EVAL_LLM_REPLAY",
+  "AI_EVAL_LLM_REPLAY_WRITE",
+  "AI_EVAL_LLM_REPLAY_STRICT",
+  "AI_TRACE_FILE"
+ ],
+ "componentes": [
+  {
+   "nombre": "contable",
+   "banderas": {
+    "AI_METRICS_CATALOG": "1",
+    "AI_PERIOD_YEAR": "1",
+    "AI_SEMANTIC_REPAIR": "1",
+    "AI_EXPLAIN_CONTEXT": "1"
+   }
+  },
+  {
+   "nombre": "interprete",
+   "banderas": {
+    "AI_RAG_INTERPRETER": "v21_familias"
+   }
+  },
+  {
+   "nombre": "integral",
+   "banderas": {
+    "AI_INTEGRAL": "proyeccion,cuentas"
+   }
+  },
+  {
+   "nombre": "compuestas",
+   "banderas": {
+    "AI_COMPOSITE": "2",
+    "AI_PERIOD_RANGES": "1"
+   }
+  },
+  {
+   "nombre": "robustez",
+   "banderas": {
+    "AI_ROBUST": "claves,estados,sin_movimientos,metricas,empates"
+   }
+  },
+  {
+   "nombre": "definiciones",
+   "banderas": {
+    "AI_ROBUST": "pedidos,inventario,jerarquia,periodos,pronosticos"
+   }
+  }
+ ],
+ "acumulables": [
+  "AI_ROBUST"
+ ]
+}
