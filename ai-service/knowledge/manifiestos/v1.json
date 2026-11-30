@@ -1,0 +1,277 @@
+{
+ "version": "manifiesto-conocimiento-v1",
+ "corpus": "erp_ai_rag_v1",
+ "fuentes": {
+  "prisma": {
+   "accounting_account": "46e601bcef61dd51eb2b27b636f56b88c9b1fdbad6177b64f8413484e3251c18",
+   "accounting_period": "6338adfc3ddab971ea60ebee4a43a951920ede384981efdc631604a38121b7e9",
+   "cash_movement": "29ecc4bedc2ac535334366990c02ae9486b88b745c3ae27fcf994f91e85a5b32",
+   "cash_register": "4c4e254f8849e83776c9eaa5edfdf436fda6f47da43b498a320fd8aa545af2fb",
+   "cash_session": "edac8a4e25542f5917bedd6df0d4626412c629a4a51675516bb275c8be315b5f",
+   "dining_table": "b5a1e6e380b9df47bd864654a574910fc14f128bd268fb03948fb3df219647a1",
+   "informal_purchase": "57514f5c7c63e626087858f1a2dfa99520a58bcf5256a21ad620bd01c39b2121",
+   "inventory_movement": "242e4d55956a7f62096a4711d801fea4924cf0d149f6bff25118c1b1087592e4",
+   "journal_entry": "09a428d7376829dc34d23a98e74514a17ed49ec222bfc8e4a1eda826d50ae0d6",
+   "journal_entry_detail": "9767b1eca27e0264ec489f31c8208cf09db36ff5666afa3058af58467cef3e69",
+   "order_item": "171c646778beec65b64f1ff8d8306af6381fa637e016131d6c9b73c8ec45be43",
+   "order_table": "f072546d61a992f898ad5ecd66a0d1d670d7b39549b678d3c306dd5c35e1af9b",
+   "payment_type": "41c2f7433b4fadbc2ba0a0a7b29779167545124e920ae09427dfc1a5f04f901a",
+   "product": "293110033847f74c5a38379cc4d6224c7c150fef254a8911dbc99a8c8b45868b",
+   "product_recipe": "cc8632a5d09ae0773a06950d54fdc15f7539c3ddd67f017094efffee86ed38d5",
+   "purchase_invoice": "8e3d5b4f4e11d395a69b4340b58e0e01fb8ec3f67f2410f7a50425229e33fb21",
+   "purchase_order": "c05f54e2c91b1a27899f7b8285a11eafbcd386b48bdb75bf5cc765948ba3fa3a",
+   "purchase_order_item": "e821e4dd9910a7e6fb66a16bed3b0cf708118a5d723081a714ee8ab08e6aac85",
+   "purchase_payment": "2f52fe252b34a5a0f04b611cc3e00e2fdef7339918980b7c069e3893f087c1a9",
+   "sales_invoice": "b8072b9915e8075571797ea3e14249110eca6f49a69f5e6d0286ad561de0ce2f",
+   "sales_order": "5cd13b047a5a0e8182b29fa5ec5b62dfc3b2bc9ac6889b865e0d6b30dee69bfc",
+   "sales_payment": "a91c5f65a01db7198521653db9ce6ff0b76cf97b82c944ec5cea13953fec1f46",
+   "supplier": "730873010f3cd97d555012f38f19f9d0093b572db7be4f0755c1ccd2d222312f",
+   "transformation": "6a521d760e4847853f88660e43b9e6193be5c32a7097cd8b736dc300919b9d92",
+   "transformation_item": "1f279586bf7f4f6b260e6c9abcdb2c1e9b755302ff95dab0f8efd62c3f868128"
+  },
+  "pg": {
+   "tablas": {
+    "accounting_account": "d44643ead99b13c791a6bf2d3347d2249996d2341d99045508e0815154b6d0e0",
+    "accounting_period": "67d9e4ffa59d49e2d44d52cdc0b09013dcb5e79c24f240533d5f5159edee79a5",
+    "cash_movement": "71ca56570a6395bf4b9527097590d0ff212c4d4a944d88708c65dcb176eab5f5",
+    "cash_register": "2e5a5a4e03697fc97f64103b566d50300ef56c60d0a5e4217627122ca6095d7e",
+    "cash_session": "2f24f99ddd0df0b69104ed1c48e91737db4c3ea3cf37ad8676e8dced9e35df81",
+    "dining_table": "f5f6384c22b437b5c2b253408e99d644d8274ea7422846568d74e98faa969d51",
+    "informal_purchase": "d86c155510aac072a78ad9886dbcc2aa13b779242381016f4b191c5cdafe4a09",
+    "inventory_movement": "53a6977fb476c4519d6bc0af253c15b8d6301598f29cb69c7bb67b810ad1b10a",
+    "journal_entry": "ed371084b00f512279d1b0514454b54f85e81b56fac1bbcb330284d9f64c2d52",
+    "journal_entry_detail": "d33affdee010b508e95692e40b02980650d35c8be643779051c57f42a360d931",
+    "order_item": "b3acb8a517017e94b00e775fa972df6aee46e7d2ce17743f34d8dba8e4a4c04a",
+    "order_table": "b32ec310d0586784af41391e2bd724174370276464efd1aeb516414aede4494d",
+    "payment_type": "8825bb6beb4af68360970a77b0b0302153e52663899c4ed46a84d1bcc8370c67",
+    "product": "b6b61f57e99e13f8997b0c7bc3fd3a8a10ed1aa57bd15c21506af0cb5c471173",
+    "product_recipe": "49a5763f22cde043ad691cc4747cd3b3323fb56b896ed9f981d8468b9694f9c5",
+    "purchase_invoice": "fa4d265e429e13fc8b675b393505882a24a14cd6d7cc534b7775e542cb97309c",
+    "purchase_order": "b4de06d317a4222d8739b146a05dabe268533bc016fd4115795ed414461194db",
+    "purchase_order_item": "ec510998c549fa08eef80bf572fc12779e64617ad881bec59a3a7302b11cc8b5",
+    "purchase_payment": "fb455b8ac42a8a7a3f9ad21abe1ea0eff8dc207f7b204a34bdb6c1aa04693167",
+    "sales_invoice": "63718c80ab7df92c0e35451c1efc0db7dd41df17e375cd5e778bcae6cc591349",
+    "sales_order": "21f6ca006d0981befb6329e48ecdcb26ffecfcdb89cfdd9ab72548467ad32d91",
+    "sales_payment": "83abf2d1b9ad5c0b5f60130686d30d567762fb267cfb2b22c02870d5b3403db5",
+    "supplier": "83883c74494e691b4d4bcc76203acdc0bf97890f84c028e7b226797b4c744afc",
+    "transformation": "2f4b0c92aee5f6de1ef58216bcc2097d67e77f05c94dc865f7468b03ed68e2e7",
+    "transformation_item": "3ca27b649f6a8e36e23101af974572ce57826b390ffbcc4536663bd9c2a7631e"
+   },
+   "no_autorizadas": {
+    "accounting_account": "5882ee23a696b4bccac03465c1cfbb51ed0a18e7161d879348e244474991706f",
+    "accounting_period": "1f413f6af6a98b29bd89f1b9eda9d265fc32225777d66d3ddfcefa29f6f3da36",
+    "cash_movement": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "cash_register": "8092749ec6921f9993b185f828f7266d2572755e310af1f2aa45c100364df832",
+    "cash_session": "014926109ebc295f4cd6570ca7e0acc4e9c27cfda40a2aafd0e46ecddf2a94ed",
+    "dining_table": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "informal_purchase": "dd10217d29728611b25f9d64d937fd71dacf894858172903f45167de5fb19bf2",
+    "inventory_movement": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "journal_entry": "dc91006b58f7beb13ac6f79748ca893962cfc75d64fec89b66e5a020e42e7d99",
+    "journal_entry_detail": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "order_item": "0146ee04328fdfd723f79a08d6e2c6ccfe837d341f2de368362459d825d4624a",
+    "order_table": "0146ee04328fdfd723f79a08d6e2c6ccfe837d341f2de368362459d825d4624a",
+    "payment_type": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "product": "1df88a0899d4d30310786090f6c71fa0bbb3d693f3c4fcd2c587a55782ec0fa4",
+    "product_recipe": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "purchase_invoice": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "purchase_order": "d6140226bcceb2532b09d971854bccd8627c683d8ec79c7835dbd1213cb87481",
+    "purchase_order_item": "036b2fcfa2696890bac6fc8d224ccdfef2d3b1154eb4aebc5d21bc6ff5688d30",
+    "purchase_payment": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "sales_invoice": "b053a3e43a0ca652e52d9136784cc38329be56f6f0a2335a34e4d1365e8c5696",
+    "sales_order": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "sales_payment": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "supplier": "4df3b23a06df5017f9b0fccb12d72403cd3f1f897e8f359b5fa3b31aef9df6d6",
+    "transformation": "4cc13ce88324982ee24c3ea427c605705ff5da738aa92f5a10fe01bb7d2703bc",
+    "transformation_item": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+   },
+   "fks": "42fc9f94a20d1d9717da140f7e3e9e7835b1a2a2946bdd7ccd3086730d9d4d34",
+   "enums": {
+    "accounting_period.status": "6407f88ce1c4aac1e91615490fbcbc6d79ffbb64dc3c6531d41fdf6b84e6c47b",
+    "cash_movement.type": "71bb0789467de7da5314b02f8c86486119ff6aaf6c353d90bb3551a63e672f78",
+    "cash_session.status": "6407f88ce1c4aac1e91615490fbcbc6d79ffbb64dc3c6531d41fdf6b84e6c47b",
+    "informal_purchase.expense_category": "c5cbce2b9cdebd75a10e6c29de25e2e833a701f021c0c774bc6d3c88fef874e7",
+    "informal_purchase.purchase_type": "febf77e2e743d145a2096a5898d9c2534e94151f6717ee31e4e6721bcfc608d1",
+    "inventory_movement.movement_type": "4e33970ac58ad9d62caba772db9deddd3c9064e3415ce95c4111c755da315e4d",
+    "product.affectation_igv": "e068a40debc38c1a2793396ae9d6f7793e46b8bb16b06cc7e7da3fad987eae0a",
+    "product.type": "694bd45972225958114516f2024ad153c22c03fcb2d5ca62ab03d316c8e5da87",
+    "purchase_order.status": "89533840a6c89c9e58725e0bdc17e9bb80fc577f612d47ec5922b88d6a1521ca",
+    "purchase_order_item.affectation_igv_applied": "e068a40debc38c1a2793396ae9d6f7793e46b8bb16b06cc7e7da3fad987eae0a"
+   }
+  },
+  "allowlist": "a060148f7bea29e94a9fe8b0f7b72fa88bfb94d11f8875262881f72234dbbc40",
+  "modulos": "01731041846109cc644eda04a45c983fd15c3163ae763d9968416e4395cc1825",
+  "reglas": "7c9f4080c8e4102ae20187f82b56ade7d58a60730d3e9528a9fab893dafb41a5",
+  "archivos": {}
+ },
+ "documentos": {
+  "schema:table:accounting_account": {
+   "hash": "8de6178ac2d73598fa97f982edbabffec9e3337fc17050f6822834d9ec4b9190",
+   "tablas": [
+    "accounting_account"
+   ],
+   "columnas": [],
+   "archivos": []
+  },
+  "schema:table:accounting_period": {
+   "hash": "9ec383f0c1dd7bd8fd039200ef25c97e37c6c55629029b8f81bb19183858b7e6",
+   "tablas": [
+    "accounting_period"
+   ],
+   "columnas": [],
+   "archivos": []
+  },
+  "schema:table:journal_entry": {
+   "hash": "8443354060afdd5fe139d4228726445730c40edcd02641a5a6caeb8c63e5609c",
+   "tablas": [
+    "journal_entry"
+   ],
+   "columnas": [],
+   "archivos": []
+  },
+  "schema:table:journal_entry_detail": {
+   "hash": "2792a55bdac70df51b7c018c3ca7a7d57c06bd529eff5be49a7782111f36dd36",
+   "tablas": [
+    "journal_entry_detail"
+   ],
+   "columnas": [],
+   "archivos": []
+  },
+  "schema:relation:accounting_account.parent_id->accounting_account.id": {
+   "hash": "695c42bcf9402cbb7ca10cfe435705a8fd76576ba9dffeea21eb7869c6e28dea",
+   "tablas": [
+    "accounting_account"
+   ],
+   "columnas": [
+    "accounting_account.id",
+    "accounting_account.parent_id"
+   ],
+   "archivos": []
+  },
+  "schema:relation:journal_entry.period_id->accounting_period.id": {
+   "hash": "7f5da6720c3dcdfc0395e8eb4893141a6f517bd419704f37d23b661e558afe6e",
+   "tablas": [
+    "accounting_period",
+    "journal_entry"
+   ],
+   "columnas": [
+    "accounting_period.id",
+    "journal_entry.period_id"
+   ],
+   "archivos": []
+  },
+  "schema:relation:journal_entry_detail.entry_id->journal_entry.id": {
+   "hash": "eb30555e8150af3aac5f8467833f792c8f6c4db88d44eec8f32cb9a98f94fed6",
+   "tablas": [
+    "journal_entry",
+    "journal_entry_detail"
+   ],
+   "columnas": [
+    "journal_entry.id",
+    "journal_entry_detail.entry_id"
+   ],
+   "archivos": []
+  },
+  "schema:relation:journal_entry_detail.account_id->accounting_account.id": {
+   "hash": "52a63087d6eff3bdbe576132aa0b7f8ad91a394cb4d9498fdd15308e19621b98",
+   "tablas": [
+    "accounting_account",
+    "journal_entry_detail"
+   ],
+   "columnas": [
+    "accounting_account.id",
+    "journal_entry_detail.account_id"
+   ],
+   "archivos": []
+  },
+  "rule:naturaleza-saldo": {
+   "hash": "975412e97966756ad21cea4172b941255ad35a8838cb7d431c0afd51b328589a",
+   "tablas": [],
+   "columnas": [],
+   "archivos": []
+  },
+  "rule:saldo-libro-mayor": {
+   "hash": "82df4ac61e0a309845e8b215cb2fcd732a085a508683630a4dc65ad8cddf015e",
+   "tablas": [],
+   "columnas": [],
+   "archivos": []
+  },
+  "rule:asiento-periodo": {
+   "hash": "74a38aef221b338152be41cf57bcdba157c603f04eb185af31367c444caa5a3a",
+   "tablas": [],
+   "columnas": [],
+   "archivos": []
+  },
+  "rule:partida-doble": {
+   "hash": "cb4aa0c0eb42d917440397e2ac06a53fe39a3cea1aeedbdce9006d30ca44f354",
+   "tablas": [],
+   "columnas": [],
+   "archivos": []
+  },
+  "metric:saldo-neto-periodo": {
+   "hash": "841102b2e62094f40a23bbd80ae124310ef23525b54a9edadc4c320bfc9a8fcd",
+   "tablas": [
+    "journal_entry",
+    "journal_entry_detail"
+   ],
+   "columnas": [
+    "journal_entry.status"
+   ],
+   "archivos": []
+  },
+  "metric:total-debe": {
+   "hash": "19db666a195acf58af4d52bc42ce0e1cacfe4d241cfdf7019503b6c122af8cc1",
+   "tablas": [
+    "journal_entry_detail"
+   ],
+   "columnas": [
+    "journal_entry_detail.account_id",
+    "journal_entry_detail.debit",
+    "journal_entry_detail.entry_id"
+   ],
+   "archivos": []
+  },
+  "metric:total-haber": {
+   "hash": "2abc75d678e77732980be2306a5717dd018a4e9558cdb3945d038e90b254ab7f",
+   "tablas": [
+    "journal_entry_detail"
+   ],
+   "columnas": [
+    "journal_entry_detail.account_id",
+    "journal_entry_detail.credit",
+    "journal_entry_detail.entry_id"
+   ],
+   "archivos": []
+  },
+  "metric:asiento-registrado": {
+   "hash": "95fa47cbd993d140c9735eec4f32d917e38ff145a730e3f2b2ec4290df2c8c5e",
+   "tablas": [
+    "journal_entry"
+   ],
+   "columnas": [
+    "journal_entry.status"
+   ],
+   "archivos": []
+  },
+  "example:saldo-cuenta-periodo": {
+   "hash": "06b5c803a476a0d79a8436cc27c926153b5942ba2ac1b6fbb7893eb226cb2aca",
+   "tablas": [
+    "accounting_account",
+    "journal_entry",
+    "journal_entry_detail"
+   ],
+   "columnas": [],
+   "archivos": []
+  },
+  "example:movimientos-cuenta-periodo": {
+   "hash": "967e8bf85598e9a2583b75704ea37ae55e125e35ea7420cd7f2ce80ac5a7952f",
+   "tablas": [
+    "accounting_account",
+    "journal_entry",
+    "journal_entry_detail"
+   ],
+   "columnas": [],
+   "archivos": []
+  }
+ },
+ "generado": "2026-11-26T02:03:17+00:00"
+}

@@ -53,6 +53,7 @@ def eval_env(**overrides: str) -> dict[str, str]:
         EVAL_MODE_VAR: "1",
         SQL_EXECUTOR_VAR: "ficticio",
         RAG_MODE_VAR: "milvus",
+        "AI_RAG_MILVUS_COLLECTION": "erp_ai_rag_v2",
         ZILLIZ_URI_VAR: "https://in01-ficticio.zillizcloud.invalid",
         ZILLIZ_TOKEN_VAR: ZILLIZ_TOKEN,
         RAG_APPROVED_CORPUS_VAR: corpus_fingerprint(CORPUS),

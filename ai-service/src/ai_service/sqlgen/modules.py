@@ -129,8 +129,19 @@ class ErpModules:
             lines += ["〖Foreign keys〗", *foreign]
         return "\n".join(lines)
 
-    def evidence(self, tables: Sequence[str], grants: Mapping[str, Sequence[str]], hint: str | None = None) -> str:
-        """Evidencia en inglés: qué es cada tabla y el significado de sus estados (columnas visibles)."""
+    def evidence(
+        self,
+        tables: Sequence[str],
+        grants: Mapping[str, Sequence[str]],
+        hint: str | None = None,
+        context: Sequence[str] = (),
+        limit: int = MAX_EVIDENCE_CHARS,
+    ) -> str:
+        """Evidencia en inglés: qué es cada tabla y el significado de sus estados (columnas visibles).
+
+        ``context`` (``AI_RAG_CORPUS=v2``): conocimiento recuperado, ya ordenado. Se añade DESPUÉS de la evidencia v1
+        (idéntica, hasta 700 caracteres), solo con documentos completos (nunca se corta una regla o fórmula) y mientras
+        quepan en ``limit``. Así el contexto v2 nunca desplaza lo que la evidencia v1 ya entregaba."""
         parts, extra = [], []
         for name in tables:
             table = self.tables.get(name)
@@ -147,7 +158,11 @@ class ErpModules:
         if hint:
             parts.insert(0, hint)  # corrección controlada: va primero para que no se recorte
         text = " ".join(parts)
-        return text[:MAX_EVIDENCE_CHARS].rsplit(" ", 1)[0] if len(text) > MAX_EVIDENCE_CHARS else text
+        text = text[:MAX_EVIDENCE_CHARS].rsplit(" ", 1)[0] if len(text) > MAX_EVIDENCE_CHARS else text
+        for doc in context:
+            if doc not in text and len(text) + 1 + len(doc) <= limit:
+                text = f"{text} {doc}" if text else doc
+        return text
 
 
     # ------------------------------------------------------------------ estados y tipos
@@ -332,6 +347,39 @@ class ErpModules:
                         listed >= {v.lower() for v in (doc.values or {}).get(node.this.name, ())}:
                     return "FILTER_NOOP"
         return None
+
+    def strip_noop_filters(self, sql: str, tables: Sequence[str]) -> tuple[str, bool]:
+        """Quita los ``IN`` que enumeran TODOS los valores de una lista cerrada cuando son una condición ``AND`` del
+        ``WHERE`` (``type IN ('INCOME', 'EXPENSE')``): no filtran nada. Si la pregunta pedía un valor concreto, al
+        quitarlo ``filter_problem`` informa ``FILTER_NOT_APPLIED`` y el reintento recibe el valor exacto."""
+        import sqlglot
+        from sqlglot import exp
+        from sqlglot.errors import SqlglotError
+
+        try:
+            tree = sqlglot.parse_one(sql, read="postgres")
+        except SqlglotError:
+            return sql, False
+        changed = False
+        for node in list(tree.find_all(exp.In)):
+            if not isinstance(node.this, exp.Column) or not isinstance(node.parent, (exp.And, exp.Where)):
+                continue
+            listed = {e.this.lower() for e in node.expressions if isinstance(e, exp.Literal) and e.is_string}
+            noop = any(
+                (doc := self.tables.get(t)) and node.this.name in doc.closed and len(listed) > 1
+                and listed >= {v.lower() for v in (doc.values or {}).get(node.this.name, ())}
+                for t in tables
+            )
+            if not noop:
+                continue
+            parent = node.parent
+            if isinstance(parent, exp.Where):
+                parent.pop()
+            else:
+                other = parent.expression if parent.this is node else parent.this
+                parent.replace(other.copy())
+            changed = True
+        return (tree.sql(dialect="postgres"), True) if changed else (sql, False)
 
     def unrequested_flags(self, sql: str, requested: str, tables: Sequence[str]) -> list[str]:
         """Columnas booleanas de estado de negocio (``active``, ``sellable``…) comparadas con TRUE/FALSE en el SQL sin

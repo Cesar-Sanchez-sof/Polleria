@@ -28,6 +28,8 @@ from collections.abc import Callable, Sequence
 from typing import Literal, Protocol
 
 import sqlglot
+
+from ai_service.sqlgen.totals import coalesce_totals
 from sqlglot import exp
 from sqlglot.errors import SqlglotError
 
@@ -59,7 +61,9 @@ from ai_service.sqlgen.plan_to_request import (
     plan_to_request,
     serialize_request,
 )
-from ai_service.sqlgen.prompt import PromptError, build_user_content
+from ai_service.sqlgen.modules import MAX_EVIDENCE_CHARS as MODULES_EVIDENCE_CHARS
+from ai_service.sqlgen.profile import DEFAULT_MAX_NEW_TOKENS, MAX_TOTAL_TOKENS
+from ai_service.sqlgen.prompt import MAX_USER_CONTENT_CHARS, PromptError, build_user_content
 from ai_service.sqlgen.result_adapter import ensure_verifiable_saldo_shape
 from ai_service.sqlgen.wire import GenerateResponse
 from ai_service.validation.allowlist import Allowlist
@@ -84,6 +88,21 @@ TRAINED_COLUMNS: dict[str, dict[str, frozenset[str]]] = {
 }
 
 
+# Presupuesto en tokens del prompt (servicio de inferencia: prompt + max_new_tokens <= 1024 → prompt <= 768).
+# Calibrado con 29 prompts reales y el recuento del servidor (optimizacion_rag_v2/ablacion_desarrollo/trazas_A.jsonl):
+# tokens ≈ 107 + 0,56·solicitud + 0,29·esquema + 0,18·evidencia (caracteres; error máx. +36, RMSE 20). La evidencia v2
+# es más densa (≈ 4,25 caracteres por token): se presupuesta a 4,0 y con margen de 48 tokens.
+PROMPT_TOKEN_LIMIT = MAX_TOTAL_TOKENS - DEFAULT_MAX_NEW_TOKENS
+TEMPLATE_TOKENS = 107
+TOKEN_MARGIN = 48
+
+
+def evidence_chars_for_tokens(question: str, schema: str) -> int:
+    """Caracteres de evidencia que caben sin superar el límite de tokens (estimación conservadora)."""
+    used = TEMPLATE_TOKENS + 0.56 * len(question) + 0.30 * len(schema)
+    return max(0, int((PROMPT_TOKEN_LIMIT - TOKEN_MARGIN - used) * 4.0))
+
+
 class GenerationClient(Protocol):
     def generate(self, user_content: str) -> GenerateResponse: ...
 
@@ -100,6 +119,9 @@ class XiYanSqlGenerator:
         data_source: DataSource,
         families: FamilyCatalog | None = None,
         modules: ErpModules | None = None,
+        coalesce_totals: bool = False,
+        robust: frozenset[str] = frozenset(),
+        context_chars: int = 1400 * MAX_TOTAL_TOKENS // 1024,
     ) -> None:
         if not accepted_origins:
             raise ValueError("Debe declararse qué origen de autorización acepta el generador.")
@@ -111,6 +133,12 @@ class XiYanSqlGenerator:
         self._data_source = data_source
         self._families = families
         self._modules = modules
+        # ``AI_SEMANTIC_REPAIR``: SUM escalar sin filas → 0 (``sqlgen.totals``).
+        self._coalesce_totals = coalesce_totals
+        # ``AI_ROBUST``: claves de entidad y estados del ERP en el SQL de la ruta libre (``sqlgen.robust``).
+        self._robust = frozenset(robust)
+        # ``AI_RAG_CORPUS=v2``: tope de caracteres de la evidencia cuando el plan trae contexto RAG.
+        self._context_chars = context_chars
         self.calls = 0
 
     def _authorized_role(self, plan: QueryPlan) -> str:
@@ -177,6 +205,15 @@ class XiYanSqlGenerator:
             content = build_user_content(question, schema, evidence.text)
         except PromptError:
             raise GenerationInputRejected("PROMPT_NOT_BUILDABLE") from None
+        trace = diagnostics.current()
+        if trace is not None:  # ruta de saldo: qué fragmentos recuperados (Milvus) entraron y cuáles se descartaron
+            trace.prompt = {
+                "ruta": plan.kind,
+                "caracteres": {"solicitud": len(question), "esquema": len(schema), "evidencia": len(evidence.text),
+                               "total": len(content)},
+                "fragmentos_recuperados": [f.fuente for f in fragments],
+                "fragmentos_usados": list(evidence.fragment_ids),
+            }
         # El Modelo 2 es local, pero la entrada se revisa igual (defensa en profundidad, BR-13).
         ensure_no_sensitive_data(content)
         return content
@@ -204,6 +241,13 @@ class XiYanSqlGenerator:
             content = build_user_content(question, schema, evidence)
         except PromptError:
             raise GenerationInputRejected("PROMPT_NOT_BUILDABLE") from None
+        trace = diagnostics.current()
+        if trace is not None:  # familia: evidencia fija del entrenamiento; los fragmentos RAG no se usan
+            trace.prompt = {
+                "ruta": "familia",
+                "caracteres": {"solicitud": len(question), "esquema": len(schema), "evidencia": len(evidence),
+                               "total": len(content)},
+            }
         ensure_no_sensitive_data(content)
         return content
 
@@ -218,10 +262,23 @@ class XiYanSqlGenerator:
         except UnsupportedPlan:
             raise GenerationInputRejected("UNSUPPORTED_PLAN") from None
         tables = list(plan.tablas)
+        docs: list = []
         while tables:
             schema = self._modules.mschema(tables, grants)
             hint = " ".join(p for p in (plan.pista, plan.objetivo) if p) or None  # corrección primero, luego el objetivo
-            evidence = self._modules.evidence(tables, grants, hint) or "Use only the tables and columns listed."
+            # RAG v2: solo documentos cuyas tablas siguen en el prompt (el contexto se subordina al plan).
+            docs = [d for d in plan.contexto if set(d.tablas) <= set(tables)]
+            limit = MODULES_EVIDENCE_CHARS
+            if docs:
+                try:  # espacio real que deja el resto del prompt (la pregunta y el esquema nunca se recortan)
+                    room = MAX_USER_CONTENT_CHARS - len(build_user_content(question, schema, "x")) + 1
+                except PromptError:
+                    tables.pop()
+                    continue
+                limit = max(1, min(self._context_chars, room, evidence_chars_for_tokens(question, schema)))
+            evidence = self._modules.evidence(
+                tables, grants, hint, [d.evidencia for d in docs], limit
+            ) or "Use only the tables and columns listed."
             try:
                 content = build_user_content(question, schema, evidence)
                 break
@@ -232,6 +289,15 @@ class XiYanSqlGenerator:
         trace = diagnostics.current()
         if trace is not None:
             trace.tablas_prompt = tuple(tables)
+            used = [d.id for d in docs if d.evidencia in evidence]
+            trace.prompt = {
+                **(trace.prompt or {}),  # selección del pipeline (candidatos, modo, ms)
+                "ruta": "libre", "tablas": list(tables),
+                "caracteres": {"solicitud": len(question), "esquema": len(schema), "evidencia": len(evidence),
+                               "total": len(content)},
+                "contexto_usado": used,
+                "contexto_recortado": [d.id for d in plan.contexto if d.id not in used],
+            }
         ensure_no_sensitive_data(content)
         return content
 
@@ -281,6 +347,50 @@ class XiYanSqlGenerator:
             sql, tied = self._modules.latest_tiebreak(sql)
             if tied and trace is not None and trace.ajuste is None:
                 trace.ajuste = "LATEST_TIEBREAK"
+        if self._coalesce_totals and plan.kind == "libre" and self._modules is not None:
+            sql, stripped = self._modules.strip_noop_filters(sql, plan.tablas)
+            if stripped and trace is not None and trace.ajuste is None:
+                trace.ajuste = "NOOP_FILTER_REMOVED"
+        if self._coalesce_totals and plan.kind in ("libre", "familia"):
+            sql, wrapped = coalesce_totals(sql)
+            if wrapped and trace is not None and trace.ajuste is None:
+                trace.ajuste = "TOTAL_COALESCED"
+        if plan.kind in ("libre", "familia") and self._robust & {"claves", "estados", "empates", "pedidos"}:
+            from ai_service.sqlgen import robust
+
+            notes = []
+            if "claves" in self._robust:
+                sql, keys = robust.add_entity_keys(sql)
+                notes += [f"clave {k}" for k in keys]
+            if "estados" in self._robust or "pedidos" in self._robust:
+                import json as _json
+
+                asked = f"{plan.objetivo or ''} {_json.dumps(plan.solicitud or {}, ensure_ascii=False)}"
+                order_state = plan.estado_pedidos if "pedidos" in self._robust else None
+                if "estados" in self._robust:
+                    sql, rules = robust.add_canonical_filters(sql, asked, order_state=order_state)
+                else:
+                    sql, rules = robust.apply_order_state(sql, order_state)
+                notes += rules
+            if "empates" in self._robust and plan.kind == "libre" and plan.empates:
+                sql, tied = robust.include_ties(sql)
+                notes += ["empates incluidos"] if tied else []
+            if notes and trace is not None:
+                trace.prompt = {**(trace.prompt or {}), "robusto": notes}
+                if trace.ajuste is None:
+                    trace.ajuste = "SEMANTIC_ROBUSTNESS"
+        if plan.kind in ("familia", "libre") and plan.proyeccion is not None:
+            # ``AI_INTEGRAL=proyeccion``: la forma pedida (total o columnas) sobre el SQL ya generado.
+            from ai_service.sqlgen import projection
+
+            if plan.kind == "familia":
+                sql, reason = projection.apply(sql, self._family(plan), plan.proyeccion)  # type: ignore[arg-type]
+            else:
+                sql, reason = projection.drop_identifiers(sql)
+            if reason and trace is not None:
+                trace.prompt = {**(trace.prompt or {}), "proyeccion": reason}
+                if trace.ajuste is None:
+                    trace.ajuste = "FAMILY_PROJECTION"
         if plan.kind in REGISTERED_ENTRIES_KINDS or (plan.kind == "familia" and self._family(plan).contable):
             try:
                 sql = apply_registered_entries_filter(sql)  # P-4, determinista; el validador revisa el resultado

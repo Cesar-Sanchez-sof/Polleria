@@ -39,12 +39,14 @@ def _emit(line: str, stream: TextIO | None = None) -> None:
     out.flush()
 
 
-def print_outcome(outcome: Any, stream: TextIO | None = None) -> None:
-    """Bloque ``[PERF]``/``[OPT]`` de una consulta (``PipelineOutcome``) ya auditada."""
+def print_outcome(outcome: Any, stream: TextIO | None = None, canal: str | None = None) -> None:
+    """Bloque ``[PERF]``/``[OPT]`` de una consulta (``PipelineOutcome``) ya auditada; ``canal``: proxy o mcp."""
     audit, trace = getattr(outcome, "audit", None), getattr(outcome, "trace", None)
     if audit is None or trace is None:
         return
     head = f"[PERF] consulta {audit.id_traza[:16]}  ruta={trace.ruta or '-'}  estado={audit.estado}  http={outcome.status_code}"
+    if canal:
+        head += f"  canal={canal}"
     _emit(head, stream)
     model = trace.modelo_sql
     labels = _labels(dict(audit.versiones or {}))

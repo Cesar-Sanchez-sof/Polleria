@@ -17,6 +17,9 @@ Este módulo la verifica antes de que exista cualquier ``AuthorizationContext``:
 - ``mod`` (opcional): lista de módulos del ERP que el usuario puede consultar, calculada por el proxy a
   partir de sus permisos reales; si viene, el asistente solo lee tablas de esos módulos.
 
+El servidor MCP firma la misma aserción con **su propia** clave (``AI_MCP_IDENTITY_KEY``) e
+``iss = "polleria-mcp"``; la API elige clave y emisor según el canal del token interno, nunca cruzados.
+
 Los errores solo llevan un código fijo: nunca el token, la clave ni los claims.
 """
 
@@ -31,6 +34,7 @@ from dataclasses import dataclass
 from typing import Any
 
 ISSUER = "polleria-erp"
+MCP_ISSUER = "polleria-mcp"  # aserciones del servidor MCP, firmadas con su propia clave (AI_MCP_IDENTITY_KEY)
 AUDIENCE = "ai-service"
 IDENTITY_HEADER = "X-ERP-Identity"
 MAX_LIFETIME_S = 60
@@ -96,6 +100,7 @@ def verify_identity_assertion(
     user_id: int,
     rol: str,
     now: float,
+    issuer: str = ISSUER,
 ) -> VerifiedIdentity:
     if not isinstance(token, str) or not token:
         raise IdentityError("MISSING")
@@ -112,7 +117,7 @@ def verify_identity_assertion(
     claims = _json_object(payload_b64)
     if not REQUIRED_CLAIMS <= set(claims):
         raise IdentityError("MALFORMED")
-    if claims["iss"] != ISSUER:
+    if claims["iss"] != issuer:
         raise IdentityError("BAD_ISSUER")
     audience = claims["aud"]
     if not (audience == AUDIENCE or (isinstance(audience, list) and audience == [AUDIENCE])):

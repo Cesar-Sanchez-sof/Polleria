@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Sequence
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta, timezone
 from decimal import Decimal
 
 from ai_service.audit.masking import contains_sensitive
@@ -29,7 +29,10 @@ MAX_FIGURES = 20
 MAX_ROWS_SHOWN = 8
 MAX_TEXT_LABELS = 5
 MAX_LABEL_CHARS = 80
+_ORDINALS = ("primer", "segundo", "tercer", "cuarto", "quinto")  # significados sin dígitos (PlainLabel)
 HIDDEN_LABEL = "(dato oculto)"
+# El ERP (Prisma) guarda las fechas con hora en UTC y la interfaz las muestra en hora de Lima: se muestran igual.
+LIMA = timezone(timedelta(hours=-5), "America/Lima")  # Perú no aplica horario de verano
 _MONEY_RE = re.compile(
     r"(amount|total|subtotal|price|cost|igv|paid|payment|revenue|sales|income|expense|debit|credit|difference|"
     r"balance|importe|monto|precio|costo|venta|compra|gasto|pago|cobro|saldo)"
@@ -67,7 +70,8 @@ def _is_number(value: object) -> bool:
 
 def _text(value: object) -> str:
     if isinstance(value, datetime):
-        text = value.strftime("%d/%m/%Y %H:%M")
+        utc = value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value
+        text = utc.astimezone(LIMA).strftime("%d/%m/%Y %H:%M")
     elif isinstance(value, date):
         text = value.strftime("%d/%m/%Y")
     elif isinstance(value, time):
@@ -165,13 +169,19 @@ class FreeResultAdapter:
                     add(_number(rows[0][column], unit), unit, f"Primer lugar · {row_label(rows[0])} · {humanize(column)}",
                         "executor", meaning=f"{humanize(column)} del primer lugar")
                     text(row_label(rows[0]), "nombre del primer lugar")
-            add(Decimal(len(rows)), "N", "Registros devueltos", "motor", meaning="cantidad de registros")
+            # Pocas filas agrupadas (p. ej. ingresos y egresos): se explican TODAS por su etiqueta (marcador eN, el
+            # dato nunca va al Modelo 1) y no un total entre grupos que pueden tener sentidos opuestos.
+            per_group = (2 <= len(rows) <= 4 and bool(textual) and bool(numeric)
+                         and len(rows) * min(len(numeric), 2) <= 6 and (plan.solicitud or {}).get("intent") != "ranking")
+            add(Decimal(len(rows)), "N", "Registros devueltos", "motor",
+                meaning=None if per_group else "cantidad de registros")
             for column in numeric:  # total entre filas solo de magnitudes sumables (stock, cantidades, importes)
                 name = column.lower()
                 if _ADDITIVE_RE.search(name) and not _NON_ADDITIVE_RE.search(name) and len(figures) < 3:
                     unit = _unit(column)
                     total = sum((_number(r[column], unit) for r in rows if r.get(column) is not None), Decimal("0"))
-                    add(total, unit, f"Total · {humanize(column)}", "motor", meaning=f"total de {humanize(column)}")
+                    add(total, unit, f"Total · {humanize(column)}", "motor",
+                        meaning=None if per_group else f"total de {humanize(column)}")
             per_row = max(1, len(numeric))
             shown = min(len(rows), MAX_ROWS_SHOWN, (MAX_FIGURES - len(figures)) // per_row if numeric else 0)
             for index, row in enumerate(rows[:shown]):
@@ -179,11 +189,14 @@ class FreeResultAdapter:
                 for column in numeric:
                     if row.get(column) is not None:
                         unit = _unit(column)
-                        add(_number(row[column], unit), unit, f"{label} · {humanize(column)}", "executor",
-                            meaning=f"{humanize(column)} del primer registro" if index == 0 and len(primary) < 2 else None)
+                        if per_group and column in numeric[:2]:  # sin dígitos ni datos: va al Modelo 1
+                            meaning = f"{humanize(column)} del {_ORDINALS[index]} elemento de la lista"
+                        else:
+                            meaning = f"{humanize(column)} del primer registro" if index == 0 and len(primary) < 2 else None
+                        add(_number(row[column], unit), unit, f"{label} · {humanize(column)}", "executor", meaning=meaning)
             if textual:
-                for row in rows[:MAX_TEXT_LABELS]:
-                    text(row_label(row), "elemento de la lista")
+                for index, row in enumerate(rows[:MAX_TEXT_LABELS]):
+                    text(row_label(row), f"{_ORDINALS[index]} elemento de la lista" if per_group else "elemento de la lista")
             if not numeric and textual:
                 listed = ", ".join(row_label(r) for r in rows[:MAX_ROWS_SHOWN])
                 notes.append(f"Registros: {listed}"[:180])

@@ -58,7 +58,7 @@ _FINANCE_RE = re.compile(
     r"\b(?:saldo|cajas?|registradoras?|banco\w*|cuenta\w*|asiento\w*|debe|haber|balance|ingreso\w*|gasto\w*|"
     r"costo\w*|venta\w*|compra\w*|proveedor\w*|cliente\w*|deuda\w*|debo|deben|pag\w+|cobr\w+|"
     r"dinero|plata|efectivo|libro|mayor|diario|utilidad\w*|ganancia\w*|p[eé]rdida\w*|margen|"
-    r"liquidez|patrimonio|activo\w*|pasivo\w*|impuesto\w*|igv|factura\w*|contab\w*|financ\w*|"
+    r"liquidez|patrimonio|activo\w*|pasivo\w*|impuesto\w*|igv|factur\w*|contab\w*|financ\w*|"
     r"movimiento\w*|total\w*|per[ií]odo\w*|"
     # Formas verbales y conceptos del negocio ("¿cuánto vendimos?", "gastamos", "ganamos"): sin ellas
     # preguntas financieras legítimas se cerraban como fuera de dominio antes de llegar al modelo.

@@ -163,7 +163,7 @@ class SettingsFromDotenvTests(GuardedTestCase):
 
     def test_milvus_and_flag_are_read_from_dotenv_without_leaking_the_token(self) -> None:
         dotenv = (
-            f"{RAG_MODE_VAR}=milvus\n{RAG_APPROVED_CORPUS_VAR}={APPROVED_SHA256}\n{RAG_MODEL_EVIDENCE_VAR}=ampliada\n"
+            f"{RAG_MODE_VAR}=milvus\nAI_RAG_MILVUS_COLLECTION=erp_ai_rag_v2\n{RAG_APPROVED_CORPUS_VAR}={APPROVED_SHA256}\n{RAG_MODEL_EVIDENCE_VAR}=ampliada\n"
             f"{ZILLIZ_URI_VAR}=https://in01-ficticio.zillizcloud.invalid\n{ZILLIZ_TOKEN_VAR}={ZILLIZ_TOKEN}\n"
             "DATABASE_URL=postgresql://no-debe-leerse\n"
         )
