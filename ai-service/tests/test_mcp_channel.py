@@ -89,7 +89,7 @@ class McpChannelApiTests(GuardedTestCase):
         self.proxy_key = bytes.fromhex(self.env[IDENTITY_KEY_VAR])
         self.mcp_key = bytes.fromhex(self.env[MCP_IDENTITY_KEY_VAR])
         self.spy, self.agent = SpyOrchestrator(), SpyAgent()
-        app = create_app(self.settings, self.spy, agent=self.agent)
+        app = create_app(self.settings, self.spy)  # develop: los agentes Gemini/Groq viven en agents-service
         self.client = TestClient(app, base_url="http://127.0.0.1", raise_server_exceptions=False)
         self.addCleanup(self.client.close)
 
@@ -146,8 +146,9 @@ class McpChannelApiTests(GuardedTestCase):
         self.assertEqual(self.spy.calls, [])
 
     def test_agents_never_accept_the_mcp_channel(self) -> None:
+        # En develop los agentes se trasladaron a agents-service: ai-service ya no expone /v1/agent/queries.
         response = self.mcp(path="/v1/agent/queries")
-        self.assertEqual(response.status_code, 401)
+        self.assertEqual(response.status_code, 404)
         self.assertEqual(self.agent.calls, 0)
 
     def test_mcp_cannot_request_diagnostics(self) -> None:
