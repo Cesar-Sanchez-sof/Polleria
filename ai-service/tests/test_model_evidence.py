@@ -45,7 +45,9 @@ CORPUS = build_corpus(
     load_json(K / "metrics_v1.json"), load_json(K / "sql_examples_v1.json"),
 )
 BY_ID = {f.fuente: f for f in CORPUS}
-APPROVED_SHA256 = "0a52719ade77a8c74bd8bedf46664a664e96373ce00bfa202a681c072182c84d"
+# Huella del corpus v1 aprobada para Milvus tras regenerar los metadatos con el esquema de develop (2026-11-30).
+# La colección vigente (erp_ai_rag_v2) usa la anterior, 0a52719a…; ver PLAN_ACTUALIZACION_ZILLIZ_FINAL.md.
+APPROVED_SHA256 = "b90c3966511aaff7072e81f941b7af4505342f085aa4d865c0dad47c8d922518"
 TABLES = [model["table"] for model in METADATA["models"]]
 # M-Schema de saldo_cuenta (sin journal_entry.status, oculta al modelo por P-4).
 VISIBLE = {

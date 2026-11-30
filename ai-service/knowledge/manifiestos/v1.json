@@ -11,18 +11,18 @@
    "dining_table": "b5a1e6e380b9df47bd864654a574910fc14f128bd268fb03948fb3df219647a1",
    "informal_purchase": "57514f5c7c63e626087858f1a2dfa99520a58bcf5256a21ad620bd01c39b2121",
    "inventory_movement": "242e4d55956a7f62096a4711d801fea4924cf0d149f6bff25118c1b1087592e4",
-   "journal_entry": "09a428d7376829dc34d23a98e74514a17ed49ec222bfc8e4a1eda826d50ae0d6",
+   "journal_entry": "bef80d66a31f9634c48e8154e219f3a095dd0141278614c97fc41882a72c47d9",
    "journal_entry_detail": "9767b1eca27e0264ec489f31c8208cf09db36ff5666afa3058af58467cef3e69",
-   "order_item": "171c646778beec65b64f1ff8d8306af6381fa637e016131d6c9b73c8ec45be43",
+   "order_item": "7a4573051536a3f2379444a02a1a1113077831af7323a1a753ace4c08b1b454e",
    "order_table": "f072546d61a992f898ad5ecd66a0d1d670d7b39549b678d3c306dd5c35e1af9b",
    "payment_type": "41c2f7433b4fadbc2ba0a0a7b29779167545124e920ae09427dfc1a5f04f901a",
    "product": "293110033847f74c5a38379cc4d6224c7c150fef254a8911dbc99a8c8b45868b",
    "product_recipe": "cc8632a5d09ae0773a06950d54fdc15f7539c3ddd67f017094efffee86ed38d5",
-   "purchase_invoice": "8e3d5b4f4e11d395a69b4340b58e0e01fb8ec3f67f2410f7a50425229e33fb21",
+   "purchase_invoice": "6b94d67246a5ed4c1b674da6d716be38f8d8e9d9b91511e4ab5a6060975675de",
    "purchase_order": "c05f54e2c91b1a27899f7b8285a11eafbcd386b48bdb75bf5cc765948ba3fa3a",
    "purchase_order_item": "e821e4dd9910a7e6fb66a16bed3b0cf708118a5d723081a714ee8ab08e6aac85",
    "purchase_payment": "2f52fe252b34a5a0f04b611cc3e00e2fdef7339918980b7c069e3893f087c1a9",
-   "sales_invoice": "b8072b9915e8075571797ea3e14249110eca6f49a69f5e6d0286ad561de0ce2f",
+   "sales_invoice": "749a9bfd7d240fc8d0ed7d783c66a7a2bb145fffaae3cc9c76c3dffcf9665dcd",
    "sales_order": "5cd13b047a5a0e8182b29fa5ec5b62dfc3b2bc9ac6889b865e0d6b30dee69bfc",
    "sales_payment": "a91c5f65a01db7198521653db9ce6ff0b76cf97b82c944ec5cea13953fec1f46",
    "supplier": "730873010f3cd97d555012f38f19f9d0093b572db7be4f0755c1ccd2d222312f",
@@ -68,12 +68,12 @@
     "inventory_movement": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "journal_entry": "dc91006b58f7beb13ac6f79748ca893962cfc75d64fec89b66e5a020e42e7d99",
     "journal_entry_detail": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-    "order_item": "0146ee04328fdfd723f79a08d6e2c6ccfe837d341f2de368362459d825d4624a",
+    "order_item": "38f3b36cd025c6124f071bf1fcdf9127355cec9d744975f24baedbf922048c39",
     "order_table": "0146ee04328fdfd723f79a08d6e2c6ccfe837d341f2de368362459d825d4624a",
     "payment_type": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "product": "1df88a0899d4d30310786090f6c71fa0bbb3d693f3c4fcd2c587a55782ec0fa4",
     "product_recipe": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-    "purchase_invoice": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "purchase_invoice": "64ea348b9ae206896b0a842f4a108ef80049f7f08f7d606fe5eb4affdcabb1e2",
     "purchase_order": "d6140226bcceb2532b09d971854bccd8627c683d8ec79c7835dbd1213cb87481",
     "purchase_order_item": "036b2fcfa2696890bac6fc8d224ccdfef2d3b1154eb4aebc5d21bc6ff5688d30",
     "purchase_payment": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -100,7 +100,7 @@
   },
   "allowlist": "a060148f7bea29e94a9fe8b0f7b72fa88bfb94d11f8875262881f72234dbbc40",
   "modulos": "01731041846109cc644eda04a45c983fd15c3163ae763d9968416e4395cc1825",
-  "reglas": "7c9f4080c8e4102ae20187f82b56ade7d58a60730d3e9528a9fab893dafb41a5",
+  "reglas": "732bb1cf4c72ecec69994f1623adb530800ff397b263d9d9f8d39128d1bf6e31",
   "archivos": {}
  },
  "documentos": {
@@ -121,7 +121,7 @@
    "archivos": []
   },
   "schema:table:journal_entry": {
-   "hash": "8443354060afdd5fe139d4228726445730c40edcd02641a5a6caeb8c63e5609c",
+   "hash": "49c3cc95588b031ca0778ae11a8bca644e360bdd8a966b10e2fd680faa0617c9",
    "tablas": [
     "journal_entry"
    ],
@@ -273,5 +273,5 @@
    "archivos": []
   }
  },
- "generado": "2026-11-26T02:03:17+00:00"
+ "generado": "2026-11-30T17:47:46+00:00"
 }

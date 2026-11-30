@@ -11,18 +11,18 @@
    "dining_table": "b5a1e6e380b9df47bd864654a574910fc14f128bd268fb03948fb3df219647a1",
    "informal_purchase": "57514f5c7c63e626087858f1a2dfa99520a58bcf5256a21ad620bd01c39b2121",
    "inventory_movement": "242e4d55956a7f62096a4711d801fea4924cf0d149f6bff25118c1b1087592e4",
-   "journal_entry": "09a428d7376829dc34d23a98e74514a17ed49ec222bfc8e4a1eda826d50ae0d6",
+   "journal_entry": "bef80d66a31f9634c48e8154e219f3a095dd0141278614c97fc41882a72c47d9",
    "journal_entry_detail": "9767b1eca27e0264ec489f31c8208cf09db36ff5666afa3058af58467cef3e69",
-   "order_item": "171c646778beec65b64f1ff8d8306af6381fa637e016131d6c9b73c8ec45be43",
+   "order_item": "7a4573051536a3f2379444a02a1a1113077831af7323a1a753ace4c08b1b454e",
    "order_table": "f072546d61a992f898ad5ecd66a0d1d670d7b39549b678d3c306dd5c35e1af9b",
    "payment_type": "41c2f7433b4fadbc2ba0a0a7b29779167545124e920ae09427dfc1a5f04f901a",
    "product": "293110033847f74c5a38379cc4d6224c7c150fef254a8911dbc99a8c8b45868b",
    "product_recipe": "cc8632a5d09ae0773a06950d54fdc15f7539c3ddd67f017094efffee86ed38d5",
-   "purchase_invoice": "8e3d5b4f4e11d395a69b4340b58e0e01fb8ec3f67f2410f7a50425229e33fb21",
+   "purchase_invoice": "6b94d67246a5ed4c1b674da6d716be38f8d8e9d9b91511e4ab5a6060975675de",
    "purchase_order": "c05f54e2c91b1a27899f7b8285a11eafbcd386b48bdb75bf5cc765948ba3fa3a",
    "purchase_order_item": "e821e4dd9910a7e6fb66a16bed3b0cf708118a5d723081a714ee8ab08e6aac85",
    "purchase_payment": "2f52fe252b34a5a0f04b611cc3e00e2fdef7339918980b7c069e3893f087c1a9",
-   "sales_invoice": "b8072b9915e8075571797ea3e14249110eca6f49a69f5e6d0286ad561de0ce2f",
+   "sales_invoice": "749a9bfd7d240fc8d0ed7d783c66a7a2bb145fffaae3cc9c76c3dffcf9665dcd",
    "sales_order": "5cd13b047a5a0e8182b29fa5ec5b62dfc3b2bc9ac6889b865e0d6b30dee69bfc",
    "sales_payment": "a91c5f65a01db7198521653db9ce6ff0b76cf97b82c944ec5cea13953fec1f46",
    "supplier": "730873010f3cd97d555012f38f19f9d0093b572db7be4f0755c1ccd2d222312f",
@@ -102,19 +102,19 @@
   "modulos": "01731041846109cc644eda04a45c983fd15c3163ae763d9968416e4395cc1825",
   "reglas": "732bb1cf4c72ecec69994f1623adb530800ff397b263d9d9f8d39128d1bf6e31",
   "archivos": {
-   "app/api/general-ledger/route.ts": "53a78a29f8bbdadd253dd93d74befa5819cac8c4aa1f6c2404776669a0a3c97e",
-   "app/api/journal-entries/route.ts": "e79869127a79890109a1b214cdebfb7a13507b9dd110023de0e531ccf1414d72",
-   "app/api/orders/[id]/route.ts": "95738a62e88567da80b0e24549ef865eb154e790b17b205e03b10cf2e192d12b",
-   "app/api/orders/drinks/route.ts": "ea0ed806d9795feb9af3576f6c3386e64342abcbf8317a72b81ec625054997f2",
-   "app/api/orders/route.ts": "2babacc3b3030425c5240b075829ed88ddcf0f5a14932061bb6a4885ccb6029b",
-   "app/api/sales/route.ts": "0cf7e342d54add692cb54e40fcc4a39dad8052d0ccb2dd5de6f0a795590648bf",
+   "app/api/general-ledger/route.ts": "1ba9c719f3e2a527f39e9c2f8be0f39ade7d21ac8ea1e2e30494cd5127f68ebb",
+   "app/api/journal-entries/route.ts": "fc6a5c6df459dae7d1b6588c5741a573d00852e8eb0211ee8a6b93a092e6ea25",
+   "app/api/orders/[id]/route.ts": "63826c8be0d165d14ec101508e6a5b179971e21e133fe7f2cf22111465433e31",
+   "app/api/orders/drinks/route.ts": "94c63653a3baab7fd89594d9eeb87163760167531a3fbd7305349215bee67e4b",
+   "app/api/orders/route.ts": "fd86725df4faf677be648b51f35c92272d55cf78048db6b753b956d2f0b33a07",
+   "app/api/sales/route.ts": "eaf81dd63ba7107408b34aadd3fc9104fda2a377b793412238581310ec4aed28",
    "components/purchases/dashboard/PurchasesDashboard.tsx": "0bb25aa49c49114081cd36b791f4cb67de0f65499b13b6d45d094e4309214a68",
-   "lib/services/accounting-posting.service.ts": "590239321baf94aa3625ea3149e53b5cd4c26ea60067d1477f42a184f6e7e081",
-   "lib/services/product-stock.service.ts": "e8029a9967490eeb3741cd425a37237a29547df84fa1677c9b435c96326d5fd8",
-   "lib/services/purchases/inventory-movement.ts": "e648e051af7928a099377962ee3b59d2c642c884cafd62b2d76dc43a64f846c2",
+   "lib/services/accounting-posting.service.ts": "NO_EXISTE",
+   "lib/services/product-stock.service.ts": "NO_EXISTE",
+   "lib/services/purchases/inventory-movement.ts": "f5f2dd8681a7fd900a7e18a63fdb04800025cc67fc512b5d67555351e5b6e15f",
    "lib/services/purchases/product.ts": "73416b4960ac2ca4f22afa6000dc40a3edf8b382fe78ecac79369e17c5141296",
-   "lib/services/purchases/purchase-without-voucher.ts": "3a22f4abf2a2585710e47cea291b64e65dd96210e8e60072959e5cecaca99536",
-   "lib/services/tables.service.ts": "d72feb739e2fbaf7c9f14afb81f9a52b285f28a958e2d3a2daad6cf9d98faeea"
+   "lib/services/purchases/purchase-without-voucher.ts": "af05c9057f0894585d842fbd81786eb50826def3ec70ed532430c5d2ae6a8d1d",
+   "lib/services/tables.service.ts": "NO_EXISTE"
   }
  },
  "documentos": {
@@ -864,5 +864,5 @@
    "archivos": []
   }
  },
- "generado": "2026-11-30T12:50:58+00:00"
+ "generado": "2026-11-30T17:47:40+00:00"
 }
