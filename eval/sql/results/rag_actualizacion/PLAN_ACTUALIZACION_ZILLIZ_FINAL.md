@@ -8,6 +8,26 @@
 
 Este documento sustituye la tabla de estado de `PROCEDIMIENTO_MILVUS_ZILLIZ.md` (2026-11-26). Su procedimiento azul/verde sigue siendo válido y aquí se concreta.
 
+## 0. Ficha definitiva de la colección nueva (tras integrar `develop`, 2026-11-30)
+
+Los metadatos ya están regenerados y confirmados en la rama (`chore(ai-service): regenerar metadatos…`). **Crear la colección sigue pendiente de autorización.**
+
+| Campo | Valor |
+|---|---|
+| Nombre propuesto | `erp_ai_rag_saldo_b90c3966` (nuevo; hay que comprobar que no existe antes de crearla) |
+| Huella definitiva (`AI_RAG_REMOTE_CORPUS_SHA256`) | `b90c3966511aaff7072e81f941b7af4505342f085aa4d865c0dad47c8d922518` |
+| Fragmentos | 18: 4 de esquema, 4 relaciones, 4 reglas, 4 métricas y 2 ejemplos |
+| Versión de esquema de los fragmentos | `ac7d9967b4ca` (Prisma integrado). Cambia el texto de `schema:table:journal_entry`, que añade `payroll_period_id` |
+| Modelo de embeddings | `intfloat/multilingual-e5-small` (ONNX, CPU), prefijo `passage:` |
+| Dimensión / índice | 384 / AUTOINDEX, COSINE |
+| Cuota | 2 de 5 colecciones en uso; 3 durante la transición; ≈ 28 KB de vectores |
+| Costo | 0 en el plan Free (hay que confirmar el plan en la consola: la API no lo informa) |
+| Configuración | `AI_RAG_MODE=milvus`, `AI_RAG_MILVUS_COLLECTION=erp_ai_rag_saldo_b90c3966` y `AI_RAG_REMOTE_CORPUS_SHA256=b90c3966…`, cambiados **a la vez** en `ai-service/.env` |
+| Validación | `inspeccionar_zilliz.py`: 18 filas, versión `ac7d9967…`, texto y vector ↔ texto local 18/18 (coseno ≥ 0,999). Además, Recall@5 ≥ 0,86 y `verificar_par_rag.py` en `OK` |
+| Reversión | Mantener `erp_ai_rag_v2` intacta. Para volver: `AI_RAG_MILVUS_COLLECTION=erp_ai_rag_v2` + huella `0a52719a…` **y** los metadatos anteriores (`git revert` del commit de regeneración). Verificado sin red: arranca |
+
+**Estado actual tras integrar:** el `.env` local sigue con `erp_ai_rag_v2` + `0a52719a…`. Con los metadatos nuevos ese par **no arranca** en modo Milvus (`CorpusNotApproved`). Es la comprobación de integridad, que no se desactivó. Hasta crear la colección nueva, el servicio en modo Milvus requiere uno de estos dos caminos: la fase B o la reversión del commit de regeneración.
+
 ## 1. Estado real (inspección del 2026-11-30)
 
 | | `erp_ai_rag_v1` | `erp_ai_rag_v2` |
