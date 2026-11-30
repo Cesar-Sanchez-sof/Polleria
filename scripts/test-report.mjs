@@ -409,6 +409,8 @@ function createPdf(report) {
           column === row.length - 1 ? "F2" : "F1",
           column === row.length - 1 && cell === "APROBADO"
             ? COLORS.green
+            : column === row.length - 1 && cell === "FALLIDO"
+              ? COLORS.red
             : COLORS.ink,
         );
         x += widths[column];
@@ -482,13 +484,13 @@ function createPdf(report) {
         /(?:Resultados Vitest|Resultados E2E|Resumen smoke):[^\n]*/,
       )?.[0];
       if (summaryLine) drawParagraph(summaryLine, { font: "F2", size: 11 });
-      const smokeChecks = [...report.source.matchAll(/^\s*[✔✘]\s+(.+)$/gm)].map(
-        (match) => match[1],
+      const smokeChecks = [...report.source.matchAll(/^\s*([✔✘])\s+(.+)$/gm)].map(
+        (match) => [match[2], match[1] === "✔" ? "APROBADO" : "FALLIDO"],
       );
       if (smokeChecks.length)
         drawTable(
           ["COMPROBACION", "ESTADO"],
-          smokeChecks.map((check) => [check, "REVISAR"]),
+          smokeChecks,
           [450, 78],
         );
       if (!summaryLine && !smokeChecks.length)

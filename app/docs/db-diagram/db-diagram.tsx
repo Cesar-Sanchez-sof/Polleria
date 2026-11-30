@@ -8,7 +8,7 @@ import {
 	type Edge,
 	EdgeLabelRenderer,
 	type EdgeProps,
-	getSmoothStepPath,
+	getBezierPath,
 	Handle,
 	type InternalNode,
 	MiniMap,
@@ -22,7 +22,7 @@ import {
 	useReactFlow,
 } from '@xyflow/react';
 import { Database, Download, Key, Link } from 'lucide-react';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { downloadDiagramSvg } from './export-svg';
 
 type FieldKind = 'pk' | 'fk' | 'field';
@@ -115,7 +115,7 @@ const ENTITIES: EntityDef[] = [
 			{ name: 'active', type: 'Boolean', kind: 'field' },
 		],
 	},
-		{
+	{
 		id: 'EmployeeShift', label: 'EmployeeShift', module: 'RRHH', color: '#8b5cf6',
 		fields: [
 			{ name: 'id', type: 'Int', kind: 'pk' },
@@ -169,7 +169,7 @@ const ENTITIES: EntityDef[] = [
 		id: 'EmploymentContract', label: 'EmploymentContract', module: 'RRHH', color: '#8b5cf6',
 		fields: [
 			{ name: 'id', type: 'Int', kind: 'pk' },
-			{ name: 'employeeId', type: 'Int', kind: 'fk' },
+			{ name: 'createdById', type: 'Int', kind: 'fk', optional: true },
 			{ name: 'contractType', type: 'ContractType', kind: 'field' },
 			{ name: 'laborRegime', type: 'LaborRegime', kind: 'field' },
 			{ name: 'position', type: 'String', kind: 'field' },
@@ -190,7 +190,7 @@ const ENTITIES: EntityDef[] = [
 			{ name: 'renewedFromId', type: 'Int', kind: 'fk', optional: true },
 			{ name: 'createdAt', type: 'Timestamp', kind: 'field' },
 			{ name: 'updatedAt', type: 'Timestamp', kind: 'field' },
-			{ name: 'createdById', type: 'Int', kind: 'fk', optional: true },
+			{ name: 'employeeId', type: 'Int', kind: 'fk' },
 		],
 	},
 	{
@@ -226,7 +226,6 @@ const ENTITIES: EntityDef[] = [
 		id: 'LeaveRequest', label: 'LeaveRequest', module: 'RRHH', color: '#8b5cf6',
 		fields: [
 			{ name: 'id', type: 'Int', kind: 'pk' },
-			{ name: 'employeeId', type: 'Int', kind: 'fk' },
 			{ name: 'type', type: 'LeaveType', kind: 'field' },
 			{ name: 'startDate', type: 'Date', kind: 'field' },
 			{ name: 'endDate', type: 'Date', kind: 'field' },
@@ -236,10 +235,11 @@ const ENTITIES: EntityDef[] = [
 			{ name: 'reason', type: 'String', kind: 'field', optional: true },
 			{ name: 'documentRef', type: 'String', kind: 'field', optional: true },
 			{ name: 'status', type: 'RequestStatus', kind: 'field' },
-			{ name: 'reviewedById', type: 'Int', kind: 'fk', optional: true },
 			{ name: 'reviewedAt', type: 'Time', kind: 'field', optional: true },
 			{ name: 'reviewNote', type: 'String', kind: 'field', optional: true },
 			{ name: 'createdAt', type: 'Time', kind: 'field' },
+			{ name: 'reviewedById', type: 'Int', kind: 'fk', optional: true },
+			{ name: 'employeeId', type: 'Int', kind: 'fk' },
 		],
 	},
 	{
@@ -263,6 +263,7 @@ const ENTITIES: EntityDef[] = [
 		id: 'SalaryAdvance', label: 'SalaryAdvance', module: 'RRHH', color: '#8b5cf6',
 		fields: [
 			{ name: 'id', type: 'Int', kind: 'pk' },
+			{ name: 'reviewedById', type: 'Int', kind: 'fk', optional: true },
 			{ name: 'employeeId', type: 'Int', kind: 'fk' },
 			{ name: 'amount', type: 'Decimal', kind: 'field' },
 			{ name: 'installments', type: 'Int', kind: 'field' },
@@ -270,7 +271,6 @@ const ENTITIES: EntityDef[] = [
 			{ name: 'requestDate', type: 'Date', kind: 'field' },
 			{ name: 'reason', type: 'String', kind: 'field' },
 			{ name: 'status', type: 'AdvanceStatus', kind: 'field' },
-			{ name: 'reviewedById', type: 'Int', kind: 'fk', optional: true },
 			{ name: 'reviewedAt', type: 'Time', kind: 'field', optional: true },
 			{ name: 'reviewNote', type: 'String', kind: 'field', optional: true },
 			{ name: 'paidAt', type: 'Time', kind: 'field', optional: true },
@@ -320,9 +320,9 @@ const ENTITIES: EntityDef[] = [
 		id: 'Payroll', label: 'Payroll', module: 'RRHH', color: '#8b5cf6',
 		fields: [
 			{ name: 'id', type: 'Int', kind: 'pk' },
-			{ name: 'employeeId', type: 'Int', kind: 'fk' },
 			{ name: 'periodId', type: 'Int', kind: 'fk', optional: true },
 			{ name: 'contractId', type: 'Int', kind: 'fk', optional: true },
+			{ name: 'employeeId', type: 'Int', kind: 'fk' },
 			{ name: 'month', type: 'Int', kind: 'field' },
 			{ name: 'year', type: 'Int', kind: 'field' },
 			{ name: 'baseSalary', type: 'Decimal', kind: 'field' },
@@ -418,9 +418,9 @@ const ENTITIES: EntityDef[] = [
 		id: 'InventoryMovement', label: 'InventoryMovement', module: 'Compras', color: '#f59e0b',
 		fields: [
 			{ name: 'id', type: 'Int', kind: 'pk' },
+			{ name: 'transformationItemId', type: 'Int', kind: 'fk', optional: true },
 			{ name: 'productId', type: 'Int', kind: 'fk' },
 			{ name: 'purchaseOrderItemId', type: 'Int', kind: 'fk', optional: true },
-			{ name: 'transformationItemId', type: 'Int', kind: 'fk', optional: true },
 			{ name: 'orderItemId', type: 'Int', kind: 'fk', optional: true },
 			{ name: 'informalPurchaseId', type: 'Int', kind: 'fk', optional: true },
 			{ name: 'movementType', type: 'Enum', kind: 'field' },
@@ -549,8 +549,8 @@ const ENTITIES: EntityDef[] = [
 		id: 'OrderTable', label: 'OrderTable', module: 'Ventas', color: '#ec4899',
 		fields: [
 			{ name: 'id', type: 'Int', kind: 'pk' },
-			{ name: 'tableId', type: 'Int', kind: 'fk' },
 			{ name: 'orderId', type: 'Int', kind: 'fk' },
+			{ name: 'tableId', type: 'Int', kind: 'fk' },
 			{ name: 'notes', type: 'String', kind: 'field', optional: true },
 		],
 	},
@@ -572,8 +572,8 @@ const ENTITIES: EntityDef[] = [
 		fields: [
 			{ name: 'id', type: 'Int', kind: 'pk' },
 			{ name: 'orderId', type: 'Int', kind: 'fk' },
-			{ name: 'customerId', type: 'Int', kind: 'fk' },
 			{ name: 'cashSessionId', type: 'Int', kind: 'fk', optional: true },
+			{ name: 'customerId', type: 'Int', kind: 'fk' },
 			{ name: 'voucherType', type: 'String', kind: 'field' },
 			{ name: 'series', type: 'String', kind: 'field' },
 			{ name: 'number', type: 'Int', kind: 'field' },
@@ -623,11 +623,11 @@ const ENTITIES: EntityDef[] = [
 		fields: [
 			{ name: 'id', type: 'Int', kind: 'pk' },
 			{ name: 'periodId', type: 'Int', kind: 'fk' },
-			{ name: 'salesInvoiceId', type: 'Int', kind: 'fk', optional: true },
 			{ name: 'purchaseInvoiceId', type: 'Int', kind: 'fk', optional: true },
-			{ name: 'payrollId', type: 'Int', kind: 'fk', optional: true },
 			{ name: 'payrollPeriodId', type: 'Int', kind: 'fk', optional: true },
+			{ name: 'payrollId', type: 'Int', kind: 'fk', optional: true },
 			{ name: 'transformationId', type: 'Int', kind: 'fk', optional: true },
+			{ name: 'salesInvoiceId', type: 'Int', kind: 'fk', optional: true },
 			{ name: 'entryDate', type: 'Date', kind: 'field' },
 			{ name: 'description', type: 'String', kind: 'field' },
 			{ name: 'book', type: 'String', kind: 'field' },
@@ -662,8 +662,6 @@ const ENTITIES: EntityDef[] = [
 		fields: [
 			{ name: 'id', type: 'Int', kind: 'pk' },
 			{ name: 'cashRegisterId', type: 'Int', kind: 'fk' },
-			{ name: 'openedById', type: 'Int', kind: 'fk' },
-			{ name: 'closedById', type: 'Int', kind: 'fk', optional: true },
 			{ name: 'openedAt', type: 'Timestamp', kind: 'field' },
 			{ name: 'closedAt', type: 'Timestamp', kind: 'field', optional: true },
 			{ name: 'initialAmount', type: 'Decimal', kind: 'field' },
@@ -674,6 +672,8 @@ const ENTITIES: EntityDef[] = [
 			{ name: 'countedAmount', type: 'Decimal', kind: 'field', optional: true },
 			{ name: 'difference', type: 'Decimal', kind: 'field', optional: true },
 			{ name: 'status', type: 'CashSessionStatus', kind: 'field' },
+			{ name: 'openedById', type: 'Int', kind: 'fk' },
+			{ name: 'closedById', type: 'Int', kind: 'fk', optional: true },
 		],
 	},
 	{
@@ -797,20 +797,15 @@ const RELATIONS: RelationDef[] = [
 ];
 
 const MODULE_LAYOUT: Record<string, { col: number; rows: string[] }> = {
-	__col0: { col: 0, rows: ['Permission', '____________', '____________', '____________', '____________', '____________', '____________', '____________', '____________', '____________', 'ProductRecipe'] },
-	__col1: { col: 1, rows: ['RolePermission', '____________', '____________', '____________', '____________', '____________', '____________', '____________', '____________', '____________', '____________', 'Product'] },
-	__col2: { col: 2, rows: ['AuditLog',      'Role'        , '____________', '____________', '____________', '____________', 'TransformationItem', '____________', '____________', 'OrderItem',] },
-	__col3: { col: 3, rows: ['____________', '____________', 'User', '____________', '____________', 'Employee', '____________', '____________', '____________', '____________', 'Transformation', 'SalesOrder'] },
-	Seguri: { col: 4, rows: ['____________', '____________', '____________', '____________', '____________', 'InformalPurchase', 'PurchaseOrderItem', 'InventoryMovement', '____________', '____________', '____________', 'OrderTable'] },
-	__RRHH: { col: 5, rows: ['CashRegister', '____________', '____________', '____________', 'PurchaseOrder', '____________', '____________', '____________', '____________', '____________', '____________', '____________', '____________', 'DiningTable'] },
-	Compra: { col: 6, rows: ['____________', 'CashSession',  '____________', '____________', '____________', '____________', '____________', '____________', 'Supplier'] },
-    Ventas: { col: 7, rows: ['CashMovement', '____________', '____________', '____________', 'AccountingPeriod', '____________', '____________', '____________', 'PurchaseInvoice', 'SalesInvoice'] },
-	Contab: { col: 8, rows: ['____________', '____________', '____________', '____________', '____________', '____________', 'JournalEntry', '____________', 'PurchasePayment', '____________', '____________', 'Customer'] },
-	__Caja: { col: 9, rows: ['____________', '____________', '____________', '____________', 'JournalEntryDetail', 'AccountingAccount', '____________', '____________', '____________', 'PaymentType', 'SalesPayment'] },
-	___C3: { col: 10, rows: ['DiningArea', '____________', 'PrinterConfig'] },
-	__HR1: { col: 11, rows: ['EmploymentContract', 'ContractScheduleDay', 'ShiftTemplate', 'EmployeeShift', 'Shift'] },
-	__HR3: { col: 13, rows: ['PayrollPeriod', 'Payroll'] },
-	__HR2: { col: 12, rows: ['Attendance', 'AttendanceMark', 'LeaveRequest', 'EmployeeInsurance', 'SalaryAdvance'] },
+	__col0: { col: 0, rows: ['DiningArea', '____________', 'PrinterConfig', 'Shift', 'Permission', '____________', '____________', '____________', '____________', '____________', '____________', '____________', 'ProductRecipe'] },
+	__col1: { col: 1, rows: ['LeaveRequest', 'EmployeeInsurance', 'EmployeeShift', 'RolePermission', '____________', '____________', '____________', '____________', '____________', '____________', 'Product'] },
+	__col2: { col: 2, rows: ['ShiftTemplate', 'AuditLog', 'SalaryAdvance', '____________', '____________', 'Role', 'TransformationItem', '____________', '____________', '____________', '____________', 'OrderItem'] },
+	__col3: { col: 3, rows: ['ContractScheduleDay', '____________', '____________', '____________', 'User', 'Employee', '____________', '____________', '____________', '____________', 'Transformation', 'InventoryMovement', 'PurchasePayment', 'SalesOrder', 'DiningTable'] },
+	__col4: { col: 4, rows: ['PayrollPeriod', 'EmploymentContract', 'AttendanceMark', '____________', '____________', 'InformalPurchase', 'PurchaseOrderItem', 'PaymentType', '____________', 'OrderTable'] },
+	__col5: { col: 5, rows: ['CashMovement', 'CashRegister', '____________', '____________', 'PurchaseOrder', '____________', '____________', '____________', 'Attendance', '____________', '____________', '____________', '____________', '____________', 'SalesPayment', '____________', 'Customer'] },
+	__col6: { col: 6, rows: ['CashSession', 'AccountingPeriod', 'Supplier', 'Payroll', '____________', '____________', '____________', '____________', '____________', '____________', '____________', 'SalesInvoice'] },
+	__col8: { col: 7, rows: ['____________', '____________', '____________', '____________', '____________', 'JournalEntry'] },
+	__col9: { col: 8, rows: ['____________', '____________', '____________', '____________', 'JournalEntryDetail', 'AccountingAccount'] },
 };
 
 const MODULE_COLORS: Record<string, string> = {
@@ -838,7 +833,7 @@ function handleId(entity: string, field: string, side: 'left' | 'right', kind: '
 function CardinalityEdge({
 	id, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, style, label, data,
 }: EdgeProps) {
-	const [path, labelX, labelY] = getSmoothStepPath({ sourceX, sourceY, sourcePosition, targetX, targetY, targetPosition });
+	const [path, labelX, labelY] = getBezierPath({ sourceX, sourceY, sourcePosition, targetX, targetY, targetPosition, curvature: 0.45 });
 	const card = data as { sourceCardinality: string; targetCardinality: string };
 	const near = (x: number, y: number, position: Position) => ({
 		x: x + (position === Position.Left ? -12 : 12),
@@ -939,8 +934,11 @@ function buildInitialNodes(): EntityNode[] {
 	return nodes;
 }
 
+let globalShowFields = true;
+
 function EntityCardNode({ data }: NodeProps) {
 	const entity = data as unknown as EntityDef;
+	const [showFields, setShowFields] = useState(globalShowFields);
 
 	return (
 		<div
@@ -962,8 +960,9 @@ function EntityCardNode({ data }: NodeProps) {
 				<span className="text-[12px] font-bold tracking-tight" style={{ color: entity.color }}>
 					{entity.label}
 				</span>
+				<button type="button" className="nodrag ml-auto rounded px-1 text-[10px] text-muted-foreground hover:bg-muted" title={showFields ? 'Ocultar atributos' : 'Mostrar atributos'} aria-label={showFields ? `Ocultar atributos de ${entity.label}` : `Mostrar atributos de ${entity.label}`} onClick={() => setShowFields((visible) => !visible)}>{showFields ? '−' : '+'}</button>
 				<span
-					className="ml-auto rounded-full px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide"
+					className="rounded-full px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide"
 					style={{ background: `${entity.color}20`, color: entity.color }}
 				>
 					{entity.module}
@@ -971,7 +970,7 @@ function EntityCardNode({ data }: NodeProps) {
 			</div>
 
 			{/* Fields */}
-			<div className="flex flex-col divide-y divide-border/40">
+			{showFields && <div className="flex flex-col divide-y divide-border/40">
 				{entity.fields.map((field) => (
 					<div
 						key={field.name}
@@ -1011,7 +1010,7 @@ function EntityCardNode({ data }: NodeProps) {
 						</span>
 					</div>
 				))}
-			</div>
+			</div>}
 		</div>
 	);
 }
@@ -1047,6 +1046,8 @@ export function DbDiagram() {
 	const initialNodes = useMemo(() => buildInitialNodes(), []);
 
 	const [nodes, , onNodesChange] = useNodesState<Node>(initialNodes);
+	const [showAllFields, setShowAllFields] = useState(true);
+	useState(() => { globalShowFields = showAllFields; });
 	const edges = useMemo(() => buildEdges(nodes), [nodes]);
 
 	return (
@@ -1073,6 +1074,7 @@ export function DbDiagram() {
 				<span className="flex items-center gap-1 text-xs" style={{ color: 'var(--color-text-disabled)' }}>
 					<Link style={{ width: 10, height: 10, color: '#60a5fa' }} /> FK
 				</span>
+				<button type="button" className="ml-auto rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-foreground hover:bg-surface-container" onClick={() => setShowAllFields((show) => !show)}>{showAllFields ? 'Ocultar todos los atributos' : 'Mostrar todos los atributos'}</button>
 			</div>
 
 			{/* Flow */}
@@ -1088,6 +1090,9 @@ export function DbDiagram() {
 						fitViewOptions={{ padding: 0.1 }}
 						minZoom={0.08}
 						maxZoom={2}
+						snapToGrid
+						snapGrid={[350, 44]}
+						/* Las columnas se agrupan por dominio; las entidades compartidas se mantienen en el centro. */
 						nodesDraggable
 						nodesConnectable={false}
 						elementsSelectable

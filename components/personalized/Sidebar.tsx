@@ -148,6 +148,7 @@ const NAV_SECTIONS: NavSection[] = [
       { label: "Changelog", href: "/docs/changelog", path: "changelog" },
       { label: "Arquitectura", href: "/docs/architecture", path: "architecture" },
       { label: "Diagrama BD", href: "/docs/db-diagram", path: "db-diagram" },
+      { label: "Casos de uso", href: "/docs/use-cases", path: "use-cases" },
       { label: "Endpoints", href: "/docs/swagger", path: "endpoints" },
       { label: "Guía de Estilos", href: "/docs/style-guide", path: "style-guide" },
       { label: "Manual de Usuario", href: "/docs/user-manual", path: "user-manual" },

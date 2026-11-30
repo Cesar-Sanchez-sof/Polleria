@@ -36,6 +36,7 @@ export async function proxy(request: NextRequest) {
   const rawCookie = request.cookies.get(SESSION_COOKIE)?.value;
   const session = await verifySession(rawCookie);
 
+
   // Recursos estáticos públicos e imágenes de marca
   if (
     pathname.match(/\.(png|jpg|jpeg|svg|webp|ico|css|js)$/i) ||
