@@ -77,6 +77,7 @@ test.describe("Escenario 1: Flujo de Venta Completo", () => {
 
     // 4. Confirmar que el pedido enviado aparece en la vista de Cocina.
     await page.goto("/sales?tab=kitchen");
+    await page.getByRole("button", { name: /Todos los Activos/i }).click();
     await expect(page.locator("body")).toContainText(new RegExp(selectedProductText.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"), { timeout: 20000 });
 
     // 5. Ir a Caja -> Cobrar en Efectivo -> Emitir Boleta
