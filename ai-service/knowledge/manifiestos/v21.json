@@ -1,6 +1,6 @@
 {
  "version": "manifiesto-conocimiento-v1",
- "corpus": "rag-v2.1.2-2026-11-30",
+ "corpus": "rag-v2.1.3-2026-11-30",
  "fuentes": {
   "prisma": {
    "accounting_account": "46e601bcef61dd51eb2b27b636f56b88c9b1fdbad6177b64f8413484e3251c18",
@@ -104,17 +104,17 @@
   "archivos": {
    "app/api/general-ledger/route.ts": "1ba9c719f3e2a527f39e9c2f8be0f39ade7d21ac8ea1e2e30494cd5127f68ebb",
    "app/api/journal-entries/route.ts": "fc6a5c6df459dae7d1b6588c5741a573d00852e8eb0211ee8a6b93a092e6ea25",
-   "app/api/orders/[id]/route.ts": "63826c8be0d165d14ec101508e6a5b179971e21e133fe7f2cf22111465433e31",
    "app/api/orders/drinks/route.ts": "94c63653a3baab7fd89594d9eeb87163760167531a3fbd7305349215bee67e4b",
    "app/api/orders/route.ts": "fd86725df4faf677be648b51f35c92272d55cf78048db6b753b956d2f0b33a07",
    "app/api/sales/route.ts": "eaf81dd63ba7107408b34aadd3fc9104fda2a377b793412238581310ec4aed28",
    "components/purchases/dashboard/PurchasesDashboard.tsx": "0bb25aa49c49114081cd36b791f4cb67de0f65499b13b6d45d094e4309214a68",
-   "lib/services/accounting-posting.service.ts": "NO_EXISTE",
-   "lib/services/product-stock.service.ts": "NO_EXISTE",
+   "lib/services/accounting/accounting-posting.service.ts": "6f1fcab7218173f2d5a99c5a84e9c80718826a593e1953c108dcf2399daf5adc",
+   "lib/services/inventory/inventory.service.ts": "52d6280340207dce87a4093c3f3ac0e37cf6d55841531b8a29bd723a4ab85e07",
    "lib/services/purchases/inventory-movement.ts": "f5f2dd8681a7fd900a7e18a63fdb04800025cc67fc512b5d67555351e5b6e15f",
    "lib/services/purchases/product.ts": "73416b4960ac2ca4f22afa6000dc40a3edf8b382fe78ecac79369e17c5141296",
    "lib/services/purchases/purchase-without-voucher.ts": "af05c9057f0894585d842fbd81786eb50826def3ec70ed532430c5d2ae6a8d1d",
-   "lib/services/tables.service.ts": "NO_EXISTE"
+   "lib/services/sales/orders.service.ts": "b941cbe2a8b605235a8558e18d30fed8c9ea2dc7cc9339710fbaefac715684e2",
+   "lib/services/sales/tables.service.ts": "018c7090fe59dcb82e071478e5fea745a1b7a95408611341f89699bda5152308"
   }
  },
  "documentos": {
@@ -241,8 +241,8 @@
     "sales_order.status"
    ],
    "archivos": [
-    "app/api/orders/[id]/route.ts",
-    "lib/services/tables.service.ts"
+    "lib/services/sales/orders.service.ts",
+    "lib/services/sales/tables.service.ts"
    ]
   },
   "ventas_estado_plato": {
@@ -703,7 +703,7 @@
    "archivos": []
   },
   "conta_periodo_asiento": {
-   "hash": "54d0efe1a72f507a96e9d30533398fa8f7216e385b5467185f8b55f9f091a510",
+   "hash": "8121efc41c09f0b4bc4633105f192db255cea82891aaec2e5f8a263c0aeae20d",
    "tablas": [
     "accounting_period",
     "journal_entry"
@@ -714,8 +714,7 @@
     "journal_entry.period_id"
    ],
    "archivos": [
-    "app/api/journal-entries/route.ts",
-    "lib/services/accounting-posting.service.ts"
+    "lib/services/accounting/accounting-posting.service.ts"
    ]
   },
   "conta_partida_doble": {
@@ -753,7 +752,7 @@
    ],
    "columnas": [],
    "archivos": [
-    "lib/services/product-stock.service.ts",
+    "lib/services/inventory/inventory.service.ts",
     "lib/services/purchases/product.ts"
    ]
   },
@@ -864,5 +863,5 @@
    "archivos": []
   }
  },
- "generado": "2026-11-30T17:47:40+00:00"
+ "generado": "2026-11-30T18:09:04+00:00"
 }

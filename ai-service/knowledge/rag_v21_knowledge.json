@@ -1,5 +1,5 @@
 {
- "version": "rag-v2.1.2-2026-11-30",
+ "version": "rag-v2.1.3-2026-11-30",
  "base": "rag-v2-sql-2026-11-25",
  "nota": "Conocimiento para el prompt de la ruta libre de XiYanSQL (AI_RAG_CORPUS=v2). Fuentes: esquema desplegado (erp_modules_v1.json, verificado contra Neon), prisma/schema.prisma, servicios del ERP y business_rules_v2.json. Sin preguntas ni SQL del benchmark, sin valores transaccionales. 'texto' (español) se usa para recuperar; 'evidencia' (inglés, breve) es lo que llega al prompt. 'tablas' vacío = conocimiento general de SQL; si no, el documento solo se usa cuando TODAS sus tablas están en el prompt. v2.1.2: definiciones de ventas, pedidos, kardex, cuentas y pronósticos (2026-11-30). v2.1: auditado contra Prisma, el catálogo real de PostgreSQL (columnas, FK y enums) y los servicios del ERP; 'destinos' indica qué componente puede recibir cada documento.",
  "cambios": [
@@ -74,6 +74,14 @@
    "motivo": "ídem"
   },
   {
+   "doc": "ventas_estados_pedido",
+   "accion": "modificado",
+   "campos": [
+    "fuente"
+   ],
+   "motivo": "v2.1.3: rutas reubicadas por develop; el contenido sigue vigente"
+  },
+  {
    "doc": "ventas_importe_pedido",
    "accion": "modificado",
    "campos": [
@@ -106,7 +114,7 @@
   {
    "doc": "conta_periodo_asiento",
    "accion": "nuevo",
-   "motivo": "app/api/journal-entries/route.ts L453-L463; lib/services/accounting-posting.service.ts L145-L170"
+   "motivo": "lib/services/accounting/accounting-posting.service.ts L160-L190 (ensureOpenPeriod) y L1364-L1369"
   },
   {
    "doc": "conta_partida_doble",
@@ -126,7 +134,7 @@
   {
    "doc": "inv_ajuste",
    "accion": "nuevo",
-   "motivo": "lib/services/purchases/product.ts L135-L165; lib/services/product-stock.service.ts (restoreProductStock)"
+   "motivo": "lib/services/purchases/product.ts L135-L165; lib/services/inventory/inventory.service.ts (restoreProductStock)"
   },
   {
    "doc": "compras_informal_inventario",
@@ -554,7 +562,7 @@
     "cerrados",
     "anulados"
    ],
-   "fuente": "lib/services/tables.service.ts L35; app/api/orders/[id]/route.ts L283",
+   "fuente": "lib/services/sales/tables.service.ts L37; lib/services/sales/orders.service.ts L16 (CLOSED_STATUSES) y L655 (anulación)",
    "texto": "Estados del pedido: Received, Preparing, Ready y Served (abiertos), Closed (pagado) y Cancelled (anulado).",
    "evidencia": "sales_order.status: Received, Preparing, Ready, Served are open; Closed is paid; Cancelled is void.",
    "destinos": [
@@ -1562,8 +1570,8 @@
     "período del asiento",
     "período cerrado"
    ],
-   "fuente": "app/api/journal-entries/route.ts L453-L463; lib/services/accounting-posting.service.ts L145-L170",
-   "texto": "journal_entry.period_id indica el período contable. Los asientos manuales no se registran en períodos CLOSED; los automáticos toman el período que contiene la fecha (o el último abierto) sin comprobar su estado. Para filtrar por fechas usar entry_date.",
+   "fuente": "lib/services/accounting/accounting-posting.service.ts L160-L190 (ensureOpenPeriod) y L1364-L1369",
+   "texto": "journal_entry.period_id indica el período contable. Ningún asiento, manual ni automático, se registra en un período CLOSED; si no hay período para la fecha se usa el último abierto o se crea el del mes. Para filtrar por fechas usar entry_date.",
    "evidencia": "journal_entry.period_id = accounting_period.id; to filter by dates use journal_entry.entry_date, not the period.",
    "destinos": [
     "interprete",
@@ -1654,7 +1662,7 @@
     "conteo físico",
     "devolución de stock"
    ],
-   "fuente": "lib/services/purchases/product.ts L135-L165; lib/services/product-stock.service.ts (restoreProductStock)",
+   "fuente": "lib/services/purchases/product.ts L135-L165; lib/services/inventory/inventory.service.ts (restoreProductStock)",
    "texto": "Adjustment guarda la diferencia del conteo físico (cantidad real − stock, con signo) o la devolución de stock de un pedido cancelado (positiva); unit_cost puede ser NULL.",
    "evidencia": "movement_type 'Adjustment' stores a signed physical-count difference or a positive stock return; unit_cost may be NULL.",
    "destinos": [

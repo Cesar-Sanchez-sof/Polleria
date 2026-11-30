@@ -11,7 +11,8 @@ import json
 from pathlib import Path
 
 KNOWLEDGE = Path(__file__).resolve().parents[2] / "knowledge"
-VERSION = "rag-v2.1.2-2026-11-30"  # v2.1.1: compras_informales; v2.1.2: ventas, pedidos, kardex, cuentas y pronósticos
+VERSION = "rag-v2.1.3-2026-11-30"  # v2.1.1: compras_informales; v2.1.2: ventas, pedidos, kardex, cuentas y pronósticos;
+# v2.1.3: fuentes reubicadas por develop (lib/services/{accounting,inventory,sales}) y período cerrado también en asientos automáticos
 
 # (id, campos que cambian, motivo)
 MODIFICAR: list[tuple[str, dict, str]] = [
@@ -58,9 +59,9 @@ NUEVOS: list[dict] = [
      "evidencia": "journal_entry.transformation_id = transformation.id links an entry to the internal production that created it."},
     {"id": "conta_periodo_asiento", "tipo": "regla", "modulos": ["contabilidad"], "tablas": ["journal_entry", "accounting_period"],
      "operaciones": [], "conceptos": ["período del asiento", "período cerrado"],
-     "fuente": "app/api/journal-entries/route.ts L453-L463; lib/services/accounting-posting.service.ts L145-L170",
-     "texto": "journal_entry.period_id indica el período contable. Los asientos manuales no se registran en períodos CLOSED; los automáticos "
-              "toman el período que contiene la fecha (o el último abierto) sin comprobar su estado. Para filtrar por fechas usar entry_date.",
+     "fuente": "lib/services/accounting/accounting-posting.service.ts L160-L190 (ensureOpenPeriod) y L1364-L1369",
+     "texto": "journal_entry.period_id indica el período contable. Ningún asiento, manual ni automático, se registra en un período CLOSED; "
+              "si no hay período para la fecha se usa el último abierto o se crea el del mes. Para filtrar por fechas usar entry_date.",
      "evidencia": "journal_entry.period_id = accounting_period.id; to filter by dates use journal_entry.entry_date, not the period."},
     {"id": "conta_partida_doble", "tipo": "regla", "modulos": ["contabilidad"], "tablas": ["journal_entry_detail"],
      "operaciones": [], "conceptos": ["partida doble", "cuadre del asiento"], "fuente": "app/api/journal-entries/route.ts L425-L431 (v1: rule:partida-doble)",
@@ -78,7 +79,7 @@ NUEVOS: list[dict] = [
      "evidencia": "inventory_movement origin links: order_item_id (sale), purchase_order_item_id (purchase), informal_purchase_id, transformation_item_id."},
     {"id": "inv_ajuste", "tipo": "regla", "modulos": ["inventario"], "tablas": ["inventory_movement"],
      "operaciones": [], "conceptos": ["ajuste de inventario", "conteo físico", "devolución de stock"],
-     "fuente": "lib/services/purchases/product.ts L135-L165; lib/services/product-stock.service.ts (restoreProductStock)",
+     "fuente": "lib/services/purchases/product.ts L135-L165; lib/services/inventory/inventory.service.ts (restoreProductStock)",
      "texto": "Adjustment guarda la diferencia del conteo físico (cantidad real − stock, con signo) o la devolución de stock de un pedido cancelado (positiva); unit_cost puede ser NULL.",
      "evidencia": "movement_type 'Adjustment' stores a signed physical-count difference or a positive stock return; unit_cost may be NULL."},
     {"id": "compras_informal_inventario", "tipo": "regla", "modulos": ["compras", "inventario"], "tablas": ["informal_purchase"],
@@ -118,6 +119,9 @@ NUEVOS: list[dict] = [
 # app/api/orders/route.ts: pedidos activos = ni 'Closed' ni 'Cancelled'; app/api/general-ledger/route.ts: una cuenta
 # padre incluye los movimientos de todas sus descendientes).
 MODIFICAR += [
+    ("ventas_estados_pedido", {
+        "fuente": "lib/services/sales/tables.service.ts L37; lib/services/sales/orders.service.ts L16 (CLOSED_STATUSES) y L655 (anulación)"},
+     "v2.1.3: rutas reubicadas por develop; el contenido sigue vigente"),
     ("ventas_importe_pedido", {
         "texto": "El pedido (sales_order) no tiene importes: el importe es SUM(order_item.subtotal) por order_id. Importe de pedidos "
                  "registrados = sin los Cancelled (anulados). Lo vendido o las ventas realizadas = solo pedidos Closed (cobrados, con "

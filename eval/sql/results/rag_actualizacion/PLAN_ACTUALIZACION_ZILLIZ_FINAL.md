@@ -26,7 +26,66 @@ Los metadatos ya están regenerados y confirmados en la rama (`chore(ai-service)
 | Validación | `inspeccionar_zilliz.py`: 18 filas, versión `ac7d9967…`, texto y vector ↔ texto local 18/18 (coseno ≥ 0,999). Además, Recall@5 ≥ 0,86 y `verificar_par_rag.py` en `OK` |
 | Reversión | Mantener `erp_ai_rag_v2` intacta. Para volver: `AI_RAG_MILVUS_COLLECTION=erp_ai_rag_v2` + huella `0a52719a…` **y** los metadatos anteriores (`git revert` del commit de regeneración). Verificado sin red: arranca |
 
-**Estado actual tras integrar:** el `.env` local sigue con `erp_ai_rag_v2` + `0a52719a…`. Con los metadatos nuevos ese par **no arranca** en modo Milvus (`CorpusNotApproved`). Es la comprobación de integridad, que no se desactivó. Hasta crear la colección nueva, el servicio en modo Milvus requiere uno de estos dos caminos: la fase B o la reversión del commit de regeneración.
+### 0.1 Ejecución autorizada (2026-11-30)
+
+**Plan verificado antes de escribir:**
+- La API de control de Zilliz (solo lectura, `GET /v2/clusters`) devuelve `clusterName=erp-polleria-rag`, `plan=Serverless`, **`deploymentOption=Free`** y `regionId=gcp-us-west1`.
+- Su `connectAddress` coincide con el endpoint del `.env`, y es el único clúster visible con la clave.
+- La consola (revisada por el responsable) muestra el plan Free y Billing a US$ 0,00, sin método de pago.
+- El campo `plan=Serverless` es la familia del producto; el plan gratuito lo indica `deploymentOption`.
+
+**Creación:** solo `erp_ai_rag_saldo_b90c3966`, con `milvus_sync --sync`. La huella `b90c3966…` se comprobó contra el corpus local antes de escribir, y se indexaron 18 fragmentos.
+
+**Validación** (`zilliz_estado_20261130_post.json`):
+
+| Comprobación | Resultado |
+|---|---|
+| Esquema e índice | `vector` FLOAT_VECTOR(384), AUTOINDEX COSINE, `Loaded` |
+| Filas | `count(*)` = 18. La estadística de Zilliz mostraba 0 hasta consolidar el segmento |
+| Ids | 18/18 del corpus local; no falta ninguno |
+| Versión | `ac7d9967b4ca` en los 8 fragmentos de esquema |
+| Texto | Igual al local en 18/18 |
+| Vectores | Coseno con el embedding E5 recalculado en local de 1,0 en 18/18 |
+| Colecciones anteriores | `erp_ai_rag_v1` y `erp_ai_rag_v2` **idénticas** a la inspección previa (ids, versiones, texto, vectores, índice, 18 filas) |
+| Cuota | 3 de 5 colecciones |
+
+**Recuperación** (`evaluar_recuperacion_zilliz.py` → `recuperacion_zilliz_20261130.json`):
+- **Referencia:** el Gold v1 (`ai-service/eval/gold/gold_v1.json`), con 16 preguntas redactadas para **este** corpus; 14 tienen fragmentos relevantes.
+- **Criterio:** no inferioridad frente a la colección anterior, con las mismas preguntas, el mismo recuperador y las mismas métricas.
+  - No se usa el 0,86 citado en informes anteriores: corresponde al corpus v2 local de la ruta libre (otra evaluación, otro corpus y otras preguntas).
+  - Un umbral absoluto no tendría base. Lo pertinente es demostrar que la nueva colección no recupera peor que la que sustituye.
+
+| Recuperador | Anterior (`erp_ai_rag_v2`) | Nueva |
+|---|---|---|
+| Servicio (híbrido RRF léxico + Milvus) | R@1 0,381 · R@3 0,548 · **R@5 0,762** · MRR@5 0,881 | **Idéntico** |
+| Solo Milvus | R@5 0,595 · MRR@5 0,833 | **Idéntico** |
+| Exacto local (control del ANN) | Igual que solo Milvus | Igual que solo Milvus |
+
+Ninguna pregunta empeora. El servicio respondió siempre por la vía semántica (Milvus), sin caer al léxico.
+
+**Configuración local:**
+- `ai-service/.env`: solo `AI_RAG_MILVUS_COLLECTION=erp_ai_rag_saldo_b90c3966` y `AI_RAG_REMOTE_CORPUS_SHA256=b90c3966…`.
+- Respaldo previo fuera del repositorio: `%LOCALAPPDATA%\erp-mcp\respaldo-env-ai-service-20261130.txt`, mismo hash que el `.env` anterior y acceso solo del usuario.
+- `verificar_par_rag.py`: `OK`. Las comprobaciones de integridad siguen activas.
+
+### 0.2 Reversión coordinada (sin `git reset --hard`)
+
+El par «colección + huella + metadatos» se revierte siempre **junto**; si no, el servicio no arranca en modo Milvus (fallo seguro).
+
+1. **Colección nueva con problemas, sin tocar el código (inmediata):** poner `AI_RAG_MODE=semantico` en `.env` y reiniciar.
+   - Usa el mismo corpus v1 en memoria (E5 local + léxico), sin Zilliz.
+   - La evaluación muestra que la búsqueda exacta local da los mismos resultados que Milvus en el Gold v1.
+   - Para volver: `AI_RAG_MODE=milvus`.
+2. **Volver al par anterior (`erp_ai_rag_v2` + `0a52719a…`):**
+   1. `git revert 4449b0b`, que restaura los metadatos de esquema, los manifiestos y la huella de la prueba. Es un commit nuevo, sin reescribir historia, y requiere autorización para crearlo.
+   2. Restaurar las dos claves de `.env` desde el respaldo.
+   3. Ejecutar `verificar_par_rag.py`, que debe dar `OK`, y reiniciar.
+
+   Verificado sin red: el par anterior con los metadatos anteriores arranca.
+3. **Corpus del intérprete v2.1.3 → v2.1.2:** sus cambios aún no están confirmados. Se deshacen con `git restore -- ai-service/knowledge/rag_v21_knowledge.json ai-service/knowledge/manifiestos/v21.json ai-service/scripts/rag/construir_corpus_v21.py`.
+4. **Sin eliminaciones:** `erp_ai_rag_v1`, `erp_ai_rag_v2` y la nueva colección se conservan. Retirar cualquiera de ellas requiere autorización aparte.
+
+**Estado anterior a la fase B** (registro histórico): el `.env` local tenía `erp_ai_rag_v2` + `0a52719a…`. Con los metadatos nuevos ese par **no arranca** en modo Milvus (`CorpusNotApproved`). Es la comprobación de integridad, que no se desactivó. Hasta crear la colección nueva, el servicio en modo Milvus requiere uno de estos dos caminos: la fase B o la reversión del commit de regeneración.
 
 ## 1. Estado real (inspección del 2026-11-30)
 
