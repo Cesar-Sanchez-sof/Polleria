@@ -131,7 +131,7 @@ function TechnicalTrace({ trace }: { trace: Diagnostic }) {
             <p>
               <span className="text-muted-foreground">Ruta: </span>
               <span className="font-medium">
-                {trace.ruta === "ampliada" ? "ampliada (fuera del catálogo entrenado)" : trace.ruta === "entrenada" ? "familia entrenada" : "saldo de cuenta"}
+                {trace.ruta === "metrica" ? "métrica contable (plantilla verificada, cálculo determinista)" : trace.ruta === "ampliada" ? "ampliada (fuera del catálogo entrenado)" : trace.ruta === "entrenada" ? "familia entrenada" : "saldo de cuenta"}
               </span>
               {trace.tablas_rag.length > 0 && <span className="text-muted-foreground"> · RAG: {trace.tablas_rag.join(", ")}</span>}
               {trace.tablas_prompt.length > 0 && <span className="text-muted-foreground"> · Esquema enviado: {trace.tablas_prompt.join(", ")}</span>}

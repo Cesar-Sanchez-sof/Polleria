@@ -81,8 +81,8 @@ export interface Diagnostic {
   concepto: string | null;
   /** Código si el backend ajustó la familia al concepto (p. ej. `FAMILY_ADJUSTED_TO_CONCEPT`). */
   ajuste: string | null;
-  /** `entrenada` (familia del entrenamiento), `saldo` (saldo de cuenta) o `ampliada` (fuera del catálogo). */
-  ruta: "entrenada" | "saldo" | "ampliada" | null;
+  /** `entrenada` (familia del entrenamiento), `saldo` (saldo de cuenta), `ampliada` (fuera del catálogo) o `metrica` (catálogo determinista). */
+  ruta: "entrenada" | "saldo" | "ampliada" | "metrica" | null;
   /** Tablas que propuso el RAG de módulos y las que llegaron al prompt (ruta ampliada). */
   tablas_rag: string[];
   tablas_prompt: string[];
@@ -244,7 +244,7 @@ export function parseDiagnostic(value: unknown): Diagnostic | undefined {
   const ajuste = v.ajuste ?? null;
   if (ajuste !== null && !(typeof ajuste === "string" && CODE_RE.test(ajuste))) return undefined;
   const ruta = v.ruta ?? null;
-  if (ruta !== null && ruta !== "entrenada" && ruta !== "saldo" && ruta !== "ampliada") return undefined;
+  if (ruta !== null && ruta !== "entrenada" && ruta !== "saldo" && ruta !== "ampliada" && ruta !== "metrica") return undefined;
   const tables = (value: unknown): string[] | undefined => {
     if (value === undefined || value === null) return [];
     if (!Array.isArray(value) || value.length > 10) return undefined;
