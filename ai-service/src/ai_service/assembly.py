@@ -102,6 +102,20 @@ class PerfComponents:
     active: list[str] = field(default_factory=list)
 
 
+def _composite_fingerprint(level: int = 1) -> str:
+    """Huella de las instrucciones y del esquema del plan compuesto: cambia el espacio de claves de las
+    interpretaciones grabadas o en caché cuando cambian (``AI_COMPOSITE``)."""
+    import hashlib
+    import json
+
+    from ai_service.composite.plan import INSTRUCTIONS, schema
+
+    from ai_service.composite.plan import instructions
+
+    text = instructions(level) if level >= 2 else INSTRUCTIONS  # v1: misma huella que antes
+    return hashlib.sha256((text + json.dumps(schema(), sort_keys=True)).encode("utf-8")).hexdigest()[:8]
+
+
 def build_dev_orchestrator(
     settings: ServiceSettings,
     *,
@@ -163,6 +177,16 @@ def build_dev_orchestrator(
         caches = {name: TtlCache(name) for name in ("interpretacion", "generacion_sql", "explicacion")}
         perf.caches = list(caches.values())
         perf.active.append("CACHE")
+    if settings.eval_llm_replay:
+        # Solo evaluación: interpretaciones y explicaciones grabadas (aislar componentes posteriores al intérprete).
+        from ai_service.perf.replay import ReplayCache
+
+        caches = dict(caches or {})
+        for name in ("interpretacion", "explicacion"):
+            caches[name] = ReplayCache(settings.eval_llm_replay, name, write_path=settings.eval_llm_replay_write,
+                                       strict=name in settings.eval_llm_replay_strict)
+        perf.caches = list(caches.values())
+        perf.active.append("LLM_REPLAY")
     versions = {
         "pipeline": "b3-sim", "api": "t028-dev", "allowlist": allowlist.version, "dataset": dev["version"],
         "rag": rag_version,
@@ -171,6 +195,8 @@ def build_dev_orchestrator(
     families: FamilyCatalog | None = None
     modules: ErpModules | None = None
     module_retriever = None
+    sql_context = None
+    interp_knowledge = None
     if xiyan:
         from ai_service.sqlgen.client import XiYanHttpClient
         from ai_service.sqlgen.dev_fixtures import SaldoFixtureExecutor
@@ -194,8 +220,33 @@ def build_dev_orchestrator(
             )
             versions["modules"] = modules.version
             versions["modules_rag"] = module_rag_version
+            if settings.rag_interpreter and families is not None:
+                # Conocimiento v2.1 (+ fichas de las consultas entrenadas) para el intérprete, en la misma llamada.
+                from ai_service.retrieval.interp_context import InterpreterKnowledge, family_docs
+                from ai_service.retrieval.sql_context import load_sql_knowledge as _load_docs
+
+                kdocs = _load_docs(root / "knowledge" / "rag_v21_knowledge.json")
+                if settings.rag_interpreter != "v21":
+                    kdocs = kdocs + family_docs(families)
+                kretriever, k_version = build_local_retriever(
+                    InterpreterKnowledge.fragments(kdocs), settings.rag.mode, embedder=rag_embedder
+                )
+                interp_knowledge = InterpreterKnowledge(kdocs, kretriever, mode=settings.rag_interpreter, k=4)
+                versions["rag_interprete"] = f"{kdocs[0].version}|{settings.rag_interpreter}|{k_version}"[:80]
+            if settings.rag_corpus != "v1":
+                # RAG v2 (experimental, reversible): conocimiento para el prompt de la ruta libre.
+                from ai_service.retrieval.sql_context import KNOWLEDGE_FILE, SqlContextSelector, load_sql_knowledge
+
+                sql_docs = load_sql_knowledge(root / "knowledge" / (
+                    "rag_v21_knowledge.json" if settings.rag_corpus == "v21" else KNOWLEDGE_FILE))
+                sql_retriever, sql_rag_version = build_local_retriever(
+                    [d.fragment() for d in sql_docs], settings.rag.mode, embedder=rag_embedder
+                )
+                mode = {"v2_naive": "naive", "v2_prio": "plan_prio"}.get(settings.rag_corpus, "plan")
+                sql_context = SqlContextSelector(sql_docs, sql_retriever, mode=mode, k=settings.rag_sql_k)
+                versions["rag_sql"] = f"{sql_docs[0].version}|{mode}|k{settings.rag_sql_k}|{sql_rag_version}"[:80]
         sqlgen_client = XiYanHttpClient(settings.sqlgen, transport=sqlgen_transport, keepalive_s=keepalive_s)
-        if caches is not None:
+        if caches is not None and "generacion_sql" in caches:  # la reproducción de evaluación no cachea XiYanSQL
             from ai_service.perf.cache import CachingGenerationClient
 
             sqlgen_client = CachingGenerationClient(
@@ -215,6 +266,8 @@ def build_dev_orchestrator(
             data_source="real" if real_db else "ficticio",
             families=families,
             modules=modules,
+            coalesce_totals=settings.semantic_repair,
+            robust=settings.robust,
         )
         executor: SqlExecutor
         if real_db:
@@ -272,6 +325,9 @@ def build_dev_orchestrator(
             modules=modules,
             explain_reasoning_effort=llm.explain_reasoning_effort,
             keepalive_s=keepalive_s,
+            explain_context=settings.explain_context,
+            rag_interpreter=bool(settings.rag_interpreter),
+            composite=settings.composite,
         )
         perf.provider = provider
         if llm.explain_reasoning_effort != llm.reasoning_effort:
@@ -300,7 +356,7 @@ def build_dev_orchestrator(
     effort = settings.llm.reasoning_effort if settings.llm else None
     explain_effort = settings.llm.explain_reasoning_effort if settings.llm else None
     interpreter = LlmBackedInterpreter(
-        gateway, cache=caches["interpretacion"] if caches else None, namespace=f"{model_name}|{effort}"
+        gateway, cache=caches["interpretacion"] if caches else None, namespace=f"{model_name}|{effort}" + (f"|compuesta-{_composite_fingerprint(settings.composite)}" if settings.composite else "")
     )
     explainer = LlmBackedExplainer(
         gateway, cache=caches["explicacion"] if caches else None, namespace=f"{model_name}|{explain_effort}"
@@ -329,5 +385,39 @@ def build_dev_orchestrator(
         modules=modules,
         module_retriever=module_retriever,
         parallel_retrieval=settings.perf_opt,
+        metrics_catalog=settings.metrics_catalog,
+        semantic_repair=settings.semantic_repair,
+        explain_context=settings.explain_context,
+        sql_context=sql_context,
+        interp_knowledge=interp_knowledge,
+        integral=settings.integral,
+        composite=settings.composite,
+        robust=settings.robust,
     )
+    for option in sorted(settings.robust):
+        perf.active.append(f"ROBUST_{option.upper()}")
+    if settings.composite:
+        perf.active.append("COMPOSITE")
+    for option in sorted(settings.integral):
+        perf.active.append(f"INTEGRAL_{option.upper()}")
+    if sql_context is not None:
+        perf.active.append(f"RAG_SQL_{settings.rag_corpus.upper()}")
+    if interp_knowledge is not None:
+        perf.active.append(f"RAG_INTERPRETE_{settings.rag_interpreter.upper()}")
+    if settings.metrics_catalog:
+        perf.active.append("METRICS_CATALOG")
+    if settings.semantic_repair:
+        perf.active.append("SEMANTIC_REPAIR")
+    if settings.explain_context:
+        perf.active.append("EXPLAIN_CONTEXT")
+    from ai_service.orchestrator.periods import YEAR_PERIODS
+
+    from ai_service.orchestrator.periods import RANGE_PERIODS
+
+    RANGE_PERIODS["enabled"] = settings.period_ranges  # intervalos continuos ("de agosto a noviembre")
+    if settings.period_ranges:
+        perf.active.append("PERIOD_RANGES")
+    YEAR_PERIODS["enabled"] = settings.period_year  # año explícito ("ejercicio 2026") como período completo
+    if settings.period_year:
+        perf.active.append("PERIOD_YEAR")
     return orchestrator, audit_sink

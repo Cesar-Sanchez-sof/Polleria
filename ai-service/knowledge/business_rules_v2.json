@@ -1,0 +1,176 @@
+{
+ "version": "business-rules-v2-2026-11-25",
+ "nota": "Inventario de indicadores y reglas verificadas en el código del ERP (rama feature/mcp-modelo-r, HEAD 250a258) y en el PCGE 2019 (MEF). Moneda: PEN. Cada regla cita su referencia. No contiene valores transaccionales ni preguntas del benchmark. 2026-11-30: ventas_realizadas, pedidos_pendientes y cuentas_jerarquia (definiciones aprobadas).",
+ "reglas": [
+  {
+   "id": "er_ingresos_operativos",
+   "indicador": "Ingresos operativos (ingresos de actividades ordinarias, ingreso total de operaciones)",
+   "formula": "Saldo acreedor de la cuenta 70 (haber − debe, excluye 709) − devoluciones 709 (debe − haber) − descuentos 74 (debe − haber)",
+   "fuente": "journal_entry_detail + journal_entry + accounting_account",
+   "filtros": "journal_entry.status = TRUE; accounting_account.active = TRUE; código de 2 o más dígitos; entry_date entre desde y hasta (incluidos)",
+   "anulados": "excluidos (status = FALSE)",
+   "null": "importes NULL = 0; sin movimientos = 0.00",
+   "periodo": "obligatorio (desde/hasta)",
+   "referencia": "lib/accounting/income-statement.ts (lineOf, natureOf, computeIncomeStatement); lib/services/income-statement.service.ts",
+   "texto": "Los ingresos operativos o ingresos de actividades ordinarias se calculan como en el Estado de Resultados del ERP: ventas de la cuenta 70 (haber menos debe) menos devoluciones 709 y descuentos 74, solo asientos registrados del período. No son la facturación (sales_invoice incluye IGV) ni los cobros (sales_payment)."
+  },
+  {
+   "id": "er_costo_ventas",
+   "indicador": "Costo de ventas",
+   "formula": "Saldo deudor de la cuenta 69 (debe − haber)",
+   "fuente": "asientos contables",
+   "filtros": "igual que er_ingresos_operativos",
+   "referencia": "income-statement.ts (lineOf '69'); accounting-posting.service.ts L42, L419",
+   "texto": "El costo de ventas es el saldo deudor de la cuenta 69 (691). El ERP lo registra automáticamente como un 40 % estimado del subtotal de cada venta, no con el costo promedio del kardex."
+  },
+  {
+   "id": "er_utilidad_bruta",
+   "indicador": "Utilidad bruta / margen bruto",
+   "formula": "Utilidad bruta = ingresos operativos − costo de ventas; margen bruto % = utilidad bruta ÷ ingresos operativos × 100 (no calculable si los ingresos son 0)",
+   "referencia": "income-statement.ts (grossProfit); app/accounting/reports/dashboard/components/dashboard-utils.ts (margen)",
+   "texto": "La utilidad bruta es ingresos operativos menos costo de ventas. El margen bruto es la utilidad bruta dividida entre los ingresos operativos por cien; si los ingresos son cero no se calcula."
+  },
+  {
+   "id": "er_utilidad_operativa",
+   "indicador": "Utilidad operativa",
+   "formula": "Utilidad bruta − gastos de administración (94) − gastos de ventas (95)",
+   "referencia": "income-statement.ts (operatingProfit); seed-accounts.ts no define 94 ni 95",
+   "texto": "La utilidad operativa es la utilidad bruta menos los gastos de administración (94) y de ventas (95). El plan de cuentas del ERP no tiene 94 ni 95, por lo que esos gastos valen cero; los gastos de personal (62) y compras (60, 61) no entran en el Estado de Resultados por función."
+  },
+  {
+   "id": "er_utilidad_neta",
+   "indicador": "Utilidad neta / resultado del ejercicio",
+   "formula": "Utilidad operativa + (75 + 76 − 65 − 66) + diferencia de cambio (776 − 676) + 77 − 67 − impuesto a la renta 88",
+   "referencia": "income-statement.ts (resultBeforeTaxes, netProfit)",
+   "texto": "La utilidad neta o resultado del ejercicio es la utilidad operativa más otros ingresos (75, 76) menos otros gastos (65, 66, incluida la 659), más la diferencia de cambio neta, más ingresos financieros (77) menos gastos financieros (67) y menos el impuesto a la renta (88). Un valor negativo es pérdida."
+  },
+  {
+   "id": "dash_definicion_distinta",
+   "indicador": "Ingresos y gastos del Dashboard",
+   "formula": "Σ saldo de cuentas por campo type (Ingreso; Gasto + Costo)",
+   "referencia": "app/api/accounting/dashboard/route.ts; lib/accounting/dashboard.ts computeKpiValues",
+   "texto": "El Dashboard contable, el Resumen Ejecutivo y el resultado del Balance clasifican por el campo type de la cuenta y no por el código, por eso pueden diferir del Estado de Resultados. El asistente usa la definición del Estado de Resultados (por código PCGE)."
+  },
+  {
+   "id": "pcge_elemento_vs_cuenta",
+   "indicador": "Elemento, cuenta y subcuenta del PCGE",
+   "formula": "Elemento = primer dígito; cuenta = dos dígitos; subcuenta/divisionaria = más dígitos con el mismo prefijo",
+   "referencia": "PCGE 2019 (MEF); income-statement.ts isDetailAccount; seed-accounts.ts (701 cuelga de 7)",
+   "texto": "Cuenta 7, elemento 7 o clase 7 se refiere a todo el elemento de ingresos: todas las cuentas cuyo código empieza por 7, sin la cabecera de un dígito. Cuenta 70 incluye sus subcuentas (701, 704, 709…). La cabecera de un dígito no es imputable."
+  },
+  {
+   "id": "pcge_naturaleza",
+   "indicador": "Naturaleza del saldo",
+   "formula": "Deudora: debe − haber (elementos 1, 2, 3, 6, 9 y correctoras 709, 74); acreedora: haber − debe (4, 5, 7)",
+   "referencia": "income-statement.ts natureOf; PCGE 2019",
+   "texto": "El saldo de una cuenta deudora (activos, gastos, costos) es debe menos haber; el de una acreedora (pasivos, patrimonio, ingresos) es haber menos debe. Dentro del elemento 7 las devoluciones 709 y en 74 los descuentos tienen saldo deudor y restan."
+  },
+  {
+   "id": "libro_mayor_anulados",
+   "indicador": "Libro mayor",
+   "formula": "Movimientos por cuenta y descendientes (parentId), saldo debe − haber",
+   "referencia": "app/api/general-ledger/route.ts L104-L151",
+   "texto": "El libro mayor del ERP incluye asientos anulados marcados como Anulado; el asistente solo consulta asientos registrados (status = TRUE), por eso sus totales pueden diferir del libro mayor."
+  },
+  {
+   "id": "ventas_facturacion",
+   "indicador": "Facturación (ventas facturadas)",
+   "formula": "Σ sales_invoice.total_amount (con IGV); sin IGV = subtotal; IGV = igv",
+   "fuente": "sales_invoice",
+   "filtros": "issued_at en el período; status 'Issued'",
+   "referencia": "app/api/sales/route.ts L165; lib/utils/sales-helpers.ts",
+   "texto": "La facturación es la suma de los comprobantes de venta emitidos (sales_invoice.total_amount, incluye IGV). La venta neta sin IGV es subtotal y el IGV de ventas es igv (total ÷ 1,18)."
+  },
+  {
+   "id": "ventas_cobros",
+   "indicador": "Cobros",
+   "formula": "Σ sales_payment.amount por paid_at",
+   "referencia": "app/api/sales/route.ts; postSaleJournalEntries",
+   "texto": "Los cobros son el dinero efectivamente recibido: sales_payment.amount por fecha de pago y medio (payment_type). Una factura puede tener varios pagos: no sumes total_amount después de unir sales_payment."
+  },
+  {
+   "id": "ventas_pendiente_cobro",
+   "indicador": "Cobros pendientes",
+   "formula": "Σ (total_amount − pagos de la factura) > 0",
+   "referencia": "sales_invoice + sales_payment",
+   "texto": "Lo pendiente de cobro es el total de cada factura menos sus pagos (agregados por factura antes de unir), solo cuando la diferencia es positiva."
+  },
+  {
+   "id": "compras_facturadas",
+   "indicador": "Compras facturadas e IGV de compras",
+   "formula": "Σ purchase_invoice.total_amount (active = TRUE); IGV = igv; sin IGV = subtotal",
+   "referencia": "lib/services/purchases/invoices.ts; purchase-order.ts L171-L214",
+   "texto": "Las compras con comprobante son purchase_invoice activas (total_amount con IGV). El IGV de compras es igv y se registra en la cuenta 40111 (crédito fiscal)."
+  },
+  {
+   "id": "compras_obligaciones",
+   "indicador": "Obligaciones con proveedores / pagos",
+   "formula": "Pendiente = Σ (total_amount − Σ purchase_payment.amount) > 0; pagos = Σ purchase_payment.amount por paid_at",
+   "referencia": "lib/services/accounting-payables.service.ts L145-L179",
+   "texto": "Lo que se debe a proveedores es el total de cada factura de compra activa menos sus pagos. Los pagos a proveedores son purchase_payment.amount."
+  },
+  {
+   "id": "gastos_operativos",
+   "indicador": "Gastos operativos (compras sin comprobante)",
+   "formula": "Σ informal_purchase.amount_paid con purchase_type = 'OperatingExpense' y annulled = FALSE",
+   "referencia": "prisma InformalPurchase; postInformalPurchase (659 D / 101 H)",
+   "texto": "Los gastos operativos (alquiler, servicios, suministros) se registran como compras informales de tipo OperatingExpense no anuladas; contablemente van a la cuenta 659."
+  },
+  {
+   "id": "inventario_valorizacion",
+   "indicador": "Valorización y costo promedio",
+   "formula": "Valor = Σ current_stock × average_cost; costo promedio ponderado móvil = (stock × promedio + cantidad × costo) ÷ nuevo stock",
+   "referencia": "PurchasesDashboard.tsx L145; purchase-order.ts L328-L348",
+   "texto": "El valor del inventario es el stock actual por el costo promedio de cada producto. El costo promedio es ponderado móvil y se actualiza con cada compra o transformación."
+  },
+  {
+   "id": "inventario_movimientos",
+   "indicador": "Existencias, entradas y salidas (kardex)",
+   "formula": "Salidas: Sale, TransformationOut, Shrinkage (cantidad positiva); entradas: Purchase, TransformationIn, InformalPurchase; Adjustment con signo",
+   "referencia": "lib/services/purchases/inventory-movement.ts L197-L224; product-stock.service.ts",
+   "texto": "Las existencias son product.current_stock (foto actual). Los movimientos del kardex están en inventory_movement: ventas, mermas y salidas a transformación restan; compras y entradas de transformación suman. La salida por venta se registra al crear el pedido, no al cobrar."
+  },
+  {
+   "id": "inventario_minimo",
+   "indicador": "Productos bajo el mínimo",
+   "formula": "current_stock <= minimum_stock",
+   "referencia": "components/purchases/dashboard/PurchasesDashboard.tsx L143; app/purchases/page.tsx L40 (corregido 2026-11-25: antes decía <)",
+   "texto": "Un producto está en stock bajo (en el mínimo o por debajo) cuando current_stock es menor o igual que minimum_stock, como en el panel de compras del ERP."
+  },
+  {
+   "id": "caja_movimientos",
+   "indicador": "Ingresos, egresos y saldo de caja",
+   "formula": "Ingresos/egresos manuales = cash_movement.amount por type INCOME/EXPENSE; esperado de la sesión = inicial + ventas en efectivo + ingresos − egresos; diferencia = contado − esperado",
+   "referencia": "app/api/cash-sessions/[id]/close/route.ts L94-L111; cash-sessions/movements/route.ts",
+   "texto": "Los ingresos y egresos de caja son movimientos manuales (cash_movement INCOME/EXPENSE). El monto esperado de una sesión es el inicial más ventas en efectivo más ingresos menos egresos; la diferencia es lo contado menos lo esperado (negativa = faltante). Los ingresos manuales no generan asiento contable."
+  },
+  {
+   "id": "pedidos_importes",
+   "indicador": "Importe de pedidos registrados (por tipo de pedido)",
+   "formula": "Σ order_item.subtotal por sales_order (order_type Mesa/Llevar), sin pedidos Cancelled",
+   "referencia": "app/api/orders/route.ts; prisma SalesOrder/OrderItem",
+   "texto": "Los pedidos (sales_order) no tienen importes: el importe de un pedido es la suma de order_item.subtotal. El importe de los pedidos registrados excluye los Cancelled (anulados). No es lo vendido: las ventas realizadas son solo los pedidos Closed."
+  },
+  {
+   "id": "ventas_realizadas",
+   "indicador": "Ventas realizadas (importe o unidades vendidas)",
+   "formula": "Σ order_item.subtotal (o quantity) de pedidos con status 'Closed'",
+   "referencia": "app/api/sales/route.ts (cobro: sales_invoice 'Issued' + sales_payment + sales_order 'Closed'); decisión de negocio 2026-11-30",
+   "texto": "Lo vendido son los pedidos cerrados (Closed): cobrados y con comprobante emitido. Período por ordered_at del pedido."
+  },
+  {
+   "id": "pedidos_pendientes",
+   "indicador": "Pedidos pendientes",
+   "formula": "sales_order con status NOT IN ('Closed', 'Cancelled')",
+   "referencia": "app/api/orders/route.ts (CLOSED_STATUSES; filtro 'activos')",
+   "texto": "Pedidos pendientes o abiertos: ni cerrados (Closed) ni anulados (Cancelled): Received, Preparing, Ready o Served."
+  },
+  {
+   "id": "cuentas_jerarquia",
+   "indicador": "Saldo de una cuenta con sus divisionarias",
+   "formula": "Σ debe/haber de la cuenta y de sus descendientes por parent_id (asientos registrados); naturaleza según el elemento",
+   "referencia": "app/api/general-ledger/route.ts (cuenta padre incluye a sus descendientes)",
+   "texto": "El saldo consolidado de una cuenta incluye sus divisionarias; los movimientos directos son solo los de la propia cuenta."
+  }
+ ]
+}

@@ -94,6 +94,7 @@ function executionAccuracyLabel(info: ModelInfo): string {
 }
 
 function diagnosticRouteLabel(route: NonNullable<Diagnostic["ruta"]>): string {
+  if (route === "metrica") return "métrica contable (plantilla verificada, cálculo determinista)";
   if (route === "ampliada") return "ampliada (fuera del catálogo entrenado)";
   if (route === "entrenada") return "familia entrenada";
   return "saldo de cuenta";

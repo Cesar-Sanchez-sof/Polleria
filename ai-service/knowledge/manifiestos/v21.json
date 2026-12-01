@@ -1,0 +1,867 @@
+{
+ "version": "manifiesto-conocimiento-v1",
+ "corpus": "rag-v2.1.3-2026-11-30",
+ "fuentes": {
+  "prisma": {
+   "accounting_account": "46e601bcef61dd51eb2b27b636f56b88c9b1fdbad6177b64f8413484e3251c18",
+   "accounting_period": "6338adfc3ddab971ea60ebee4a43a951920ede384981efdc631604a38121b7e9",
+   "cash_movement": "29ecc4bedc2ac535334366990c02ae9486b88b745c3ae27fcf994f91e85a5b32",
+   "cash_register": "4c4e254f8849e83776c9eaa5edfdf436fda6f47da43b498a320fd8aa545af2fb",
+   "cash_session": "edac8a4e25542f5917bedd6df0d4626412c629a4a51675516bb275c8be315b5f",
+   "dining_table": "b5a1e6e380b9df47bd864654a574910fc14f128bd268fb03948fb3df219647a1",
+   "informal_purchase": "57514f5c7c63e626087858f1a2dfa99520a58bcf5256a21ad620bd01c39b2121",
+   "inventory_movement": "242e4d55956a7f62096a4711d801fea4924cf0d149f6bff25118c1b1087592e4",
+   "journal_entry": "bef80d66a31f9634c48e8154e219f3a095dd0141278614c97fc41882a72c47d9",
+   "journal_entry_detail": "9767b1eca27e0264ec489f31c8208cf09db36ff5666afa3058af58467cef3e69",
+   "order_item": "7a4573051536a3f2379444a02a1a1113077831af7323a1a753ace4c08b1b454e",
+   "order_table": "f072546d61a992f898ad5ecd66a0d1d670d7b39549b678d3c306dd5c35e1af9b",
+   "payment_type": "41c2f7433b4fadbc2ba0a0a7b29779167545124e920ae09427dfc1a5f04f901a",
+   "product": "293110033847f74c5a38379cc4d6224c7c150fef254a8911dbc99a8c8b45868b",
+   "product_recipe": "cc8632a5d09ae0773a06950d54fdc15f7539c3ddd67f017094efffee86ed38d5",
+   "purchase_invoice": "6b94d67246a5ed4c1b674da6d716be38f8d8e9d9b91511e4ab5a6060975675de",
+   "purchase_order": "c05f54e2c91b1a27899f7b8285a11eafbcd386b48bdb75bf5cc765948ba3fa3a",
+   "purchase_order_item": "e821e4dd9910a7e6fb66a16bed3b0cf708118a5d723081a714ee8ab08e6aac85",
+   "purchase_payment": "2f52fe252b34a5a0f04b611cc3e00e2fdef7339918980b7c069e3893f087c1a9",
+   "sales_invoice": "749a9bfd7d240fc8d0ed7d783c66a7a2bb145fffaae3cc9c76c3dffcf9665dcd",
+   "sales_order": "5cd13b047a5a0e8182b29fa5ec5b62dfc3b2bc9ac6889b865e0d6b30dee69bfc",
+   "sales_payment": "a91c5f65a01db7198521653db9ce6ff0b76cf97b82c944ec5cea13953fec1f46",
+   "supplier": "730873010f3cd97d555012f38f19f9d0093b572db7be4f0755c1ccd2d222312f",
+   "transformation": "6a521d760e4847853f88660e43b9e6193be5c32a7097cd8b736dc300919b9d92",
+   "transformation_item": "1f279586bf7f4f6b260e6c9abcdb2c1e9b755302ff95dab0f8efd62c3f868128"
+  },
+  "pg": {
+   "tablas": {
+    "accounting_account": "d44643ead99b13c791a6bf2d3347d2249996d2341d99045508e0815154b6d0e0",
+    "accounting_period": "67d9e4ffa59d49e2d44d52cdc0b09013dcb5e79c24f240533d5f5159edee79a5",
+    "cash_movement": "71ca56570a6395bf4b9527097590d0ff212c4d4a944d88708c65dcb176eab5f5",
+    "cash_register": "2e5a5a4e03697fc97f64103b566d50300ef56c60d0a5e4217627122ca6095d7e",
+    "cash_session": "2f24f99ddd0df0b69104ed1c48e91737db4c3ea3cf37ad8676e8dced9e35df81",
+    "dining_table": "f5f6384c22b437b5c2b253408e99d644d8274ea7422846568d74e98faa969d51",
+    "informal_purchase": "d86c155510aac072a78ad9886dbcc2aa13b779242381016f4b191c5cdafe4a09",
+    "inventory_movement": "53a6977fb476c4519d6bc0af253c15b8d6301598f29cb69c7bb67b810ad1b10a",
+    "journal_entry": "ed371084b00f512279d1b0514454b54f85e81b56fac1bbcb330284d9f64c2d52",
+    "journal_entry_detail": "d33affdee010b508e95692e40b02980650d35c8be643779051c57f42a360d931",
+    "order_item": "b3acb8a517017e94b00e775fa972df6aee46e7d2ce17743f34d8dba8e4a4c04a",
+    "order_table": "b32ec310d0586784af41391e2bd724174370276464efd1aeb516414aede4494d",
+    "payment_type": "8825bb6beb4af68360970a77b0b0302153e52663899c4ed46a84d1bcc8370c67",
+    "product": "b6b61f57e99e13f8997b0c7bc3fd3a8a10ed1aa57bd15c21506af0cb5c471173",
+    "product_recipe": "49a5763f22cde043ad691cc4747cd3b3323fb56b896ed9f981d8468b9694f9c5",
+    "purchase_invoice": "fa4d265e429e13fc8b675b393505882a24a14cd6d7cc534b7775e542cb97309c",
+    "purchase_order": "b4de06d317a4222d8739b146a05dabe268533bc016fd4115795ed414461194db",
+    "purchase_order_item": "ec510998c549fa08eef80bf572fc12779e64617ad881bec59a3a7302b11cc8b5",
+    "purchase_payment": "fb455b8ac42a8a7a3f9ad21abe1ea0eff8dc207f7b204a34bdb6c1aa04693167",
+    "sales_invoice": "63718c80ab7df92c0e35451c1efc0db7dd41df17e375cd5e778bcae6cc591349",
+    "sales_order": "21f6ca006d0981befb6329e48ecdcb26ffecfcdb89cfdd9ab72548467ad32d91",
+    "sales_payment": "83abf2d1b9ad5c0b5f60130686d30d567762fb267cfb2b22c02870d5b3403db5",
+    "supplier": "83883c74494e691b4d4bcc76203acdc0bf97890f84c028e7b226797b4c744afc",
+    "transformation": "2f4b0c92aee5f6de1ef58216bcc2097d67e77f05c94dc865f7468b03ed68e2e7",
+    "transformation_item": "3ca27b649f6a8e36e23101af974572ce57826b390ffbcc4536663bd9c2a7631e"
+   },
+   "no_autorizadas": {
+    "accounting_account": "5882ee23a696b4bccac03465c1cfbb51ed0a18e7161d879348e244474991706f",
+    "accounting_period": "1f413f6af6a98b29bd89f1b9eda9d265fc32225777d66d3ddfcefa29f6f3da36",
+    "cash_movement": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "cash_register": "8092749ec6921f9993b185f828f7266d2572755e310af1f2aa45c100364df832",
+    "cash_session": "014926109ebc295f4cd6570ca7e0acc4e9c27cfda40a2aafd0e46ecddf2a94ed",
+    "dining_table": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "informal_purchase": "dd10217d29728611b25f9d64d937fd71dacf894858172903f45167de5fb19bf2",
+    "inventory_movement": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "journal_entry": "dc91006b58f7beb13ac6f79748ca893962cfc75d64fec89b66e5a020e42e7d99",
+    "journal_entry_detail": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "order_item": "38f3b36cd025c6124f071bf1fcdf9127355cec9d744975f24baedbf922048c39",
+    "order_table": "0146ee04328fdfd723f79a08d6e2c6ccfe837d341f2de368362459d825d4624a",
+    "payment_type": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "product": "1df88a0899d4d30310786090f6c71fa0bbb3d693f3c4fcd2c587a55782ec0fa4",
+    "product_recipe": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "purchase_invoice": "64ea348b9ae206896b0a842f4a108ef80049f7f08f7d606fe5eb4affdcabb1e2",
+    "purchase_order": "d6140226bcceb2532b09d971854bccd8627c683d8ec79c7835dbd1213cb87481",
+    "purchase_order_item": "036b2fcfa2696890bac6fc8d224ccdfef2d3b1154eb4aebc5d21bc6ff5688d30",
+    "purchase_payment": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "sales_invoice": "b053a3e43a0ca652e52d9136784cc38329be56f6f0a2335a34e4d1365e8c5696",
+    "sales_order": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "sales_payment": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "supplier": "4df3b23a06df5017f9b0fccb12d72403cd3f1f897e8f359b5fa3b31aef9df6d6",
+    "transformation": "4cc13ce88324982ee24c3ea427c605705ff5da738aa92f5a10fe01bb7d2703bc",
+    "transformation_item": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+   },
+   "fks": "42fc9f94a20d1d9717da140f7e3e9e7835b1a2a2946bdd7ccd3086730d9d4d34",
+   "enums": {
+    "accounting_period.status": "6407f88ce1c4aac1e91615490fbcbc6d79ffbb64dc3c6531d41fdf6b84e6c47b",
+    "cash_movement.type": "71bb0789467de7da5314b02f8c86486119ff6aaf6c353d90bb3551a63e672f78",
+    "cash_session.status": "6407f88ce1c4aac1e91615490fbcbc6d79ffbb64dc3c6531d41fdf6b84e6c47b",
+    "informal_purchase.expense_category": "c5cbce2b9cdebd75a10e6c29de25e2e833a701f021c0c774bc6d3c88fef874e7",
+    "informal_purchase.purchase_type": "febf77e2e743d145a2096a5898d9c2534e94151f6717ee31e4e6721bcfc608d1",
+    "inventory_movement.movement_type": "4e33970ac58ad9d62caba772db9deddd3c9064e3415ce95c4111c755da315e4d",
+    "product.affectation_igv": "e068a40debc38c1a2793396ae9d6f7793e46b8bb16b06cc7e7da3fad987eae0a",
+    "product.type": "694bd45972225958114516f2024ad153c22c03fcb2d5ca62ab03d316c8e5da87",
+    "purchase_order.status": "89533840a6c89c9e58725e0bdc17e9bb80fc577f612d47ec5922b88d6a1521ca",
+    "purchase_order_item.affectation_igv_applied": "e068a40debc38c1a2793396ae9d6f7793e46b8bb16b06cc7e7da3fad987eae0a"
+   }
+  },
+  "allowlist": "a060148f7bea29e94a9fe8b0f7b72fa88bfb94d11f8875262881f72234dbbc40",
+  "modulos": "01731041846109cc644eda04a45c983fd15c3163ae763d9968416e4395cc1825",
+  "reglas": "732bb1cf4c72ecec69994f1623adb530800ff397b263d9d9f8d39128d1bf6e31",
+  "archivos": {
+   "app/api/general-ledger/route.ts": "1ba9c719f3e2a527f39e9c2f8be0f39ade7d21ac8ea1e2e30494cd5127f68ebb",
+   "app/api/journal-entries/route.ts": "fc6a5c6df459dae7d1b6588c5741a573d00852e8eb0211ee8a6b93a092e6ea25",
+   "app/api/orders/drinks/route.ts": "94c63653a3baab7fd89594d9eeb87163760167531a3fbd7305349215bee67e4b",
+   "app/api/orders/route.ts": "fd86725df4faf677be648b51f35c92272d55cf78048db6b753b956d2f0b33a07",
+   "app/api/sales/route.ts": "eaf81dd63ba7107408b34aadd3fc9104fda2a377b793412238581310ec4aed28",
+   "components/purchases/dashboard/PurchasesDashboard.tsx": "0bb25aa49c49114081cd36b791f4cb67de0f65499b13b6d45d094e4309214a68",
+   "lib/services/accounting/accounting-posting.service.ts": "6f1fcab7218173f2d5a99c5a84e9c80718826a593e1953c108dcf2399daf5adc",
+   "lib/services/inventory/inventory.service.ts": "52d6280340207dce87a4093c3f3ac0e37cf6d55841531b8a29bd723a4ab85e07",
+   "lib/services/purchases/inventory-movement.ts": "f5f2dd8681a7fd900a7e18a63fdb04800025cc67fc512b5d67555351e5b6e15f",
+   "lib/services/purchases/product.ts": "73416b4960ac2ca4f22afa6000dc40a3edf8b382fe78ecac79369e17c5141296",
+   "lib/services/purchases/purchase-without-voucher.ts": "af05c9057f0894585d842fbd81786eb50826def3ec70ed532430c5d2ae6a8d1d",
+   "lib/services/sales/orders.service.ts": "b941cbe2a8b605235a8558e18d30fed8c9ea2dc7cc9339710fbaefac715684e2",
+   "lib/services/sales/tables.service.ts": "018c7090fe59dcb82e071478e5fea745a1b7a95408611341f89699bda5152308"
+  }
+ },
+ "documentos": {
+  "sql_proyeccion": {
+   "hash": "763620f907e4eae306a902afef28801a4c0a9c2ed3f7cc3eb6f544554dc57efe",
+   "tablas": [],
+   "columnas": [],
+   "archivos": []
+  },
+  "sql_nombre_no_id": {
+   "hash": "74bc13d89cb6f7246de59ee8cd0d4ca017bf0da755e99f3d8832d3b516e8e219",
+   "tablas": [
+    "cash_register",
+    "dining_table",
+    "payment_type",
+    "product",
+    "supplier"
+   ],
+   "columnas": [
+    "cash_register.name",
+    "dining_table.number",
+    "payment_type.name",
+    "product.name",
+    "supplier.business_name"
+   ],
+   "archivos": []
+  },
+  "sql_total_unico": {
+   "hash": "0ab92d4e7e556bdbe77fbf58c1468832d3945580e534da0f99f7c6d0f21605dd",
+   "tablas": [],
+   "columnas": [],
+   "archivos": []
+  },
+  "sql_conteo": {
+   "hash": "b08bc074da0cd510e5fd697ff1258ed5abc9225f9b706abfc1939972c6b1fe8d",
+   "tablas": [],
+   "columnas": [],
+   "archivos": []
+  },
+  "sql_promedio_por_entidad": {
+   "hash": "760c6da91b15825cef4852c0513958bf577b4302e415a4cce7337b84a6a2fd3d",
+   "tablas": [],
+   "columnas": [],
+   "archivos": []
+  },
+  "sql_ranking": {
+   "hash": "bc9d70d72f999c91f858161959d3afae7db07a3378c037c32cc4dd2f7f2bdf96",
+   "tablas": [],
+   "columnas": [],
+   "archivos": []
+  },
+  "sql_fanout": {
+   "hash": "13896e2c82bcd2f88574a8647b93c94daee4f51fccea58a37df00b4fa5890632",
+   "tablas": [],
+   "columnas": [],
+   "archivos": []
+  },
+  "sql_fechas": {
+   "hash": "4579598b794838ac120b8d24f57f490869579df51e2f3456754f0a2df03dfc92",
+   "tablas": [],
+   "columnas": [],
+   "archivos": []
+  },
+  "sql_serie_mensual": {
+   "hash": "6c7513f444c2672218a02cfe6e94d2c916d2fbcb2a53db632d4479e7dba0b0a5",
+   "tablas": [],
+   "columnas": [],
+   "archivos": []
+  },
+  "sql_sin_movimientos": {
+   "hash": "8f00e55cb155059f640240bfc9e80fa835a067e33beadfcf90a9a957ff97f2ac",
+   "tablas": [],
+   "columnas": [],
+   "archivos": []
+  },
+  "sql_having": {
+   "hash": "aed0390d186ccf1c8923a66655a2a60fa28176c2dc6c210b5babbd9b0630693a",
+   "tablas": [],
+   "columnas": [],
+   "archivos": []
+  },
+  "sql_porcentaje": {
+   "hash": "b0f5dd0155b46e9b389d74cf0901c1e1299fe70dfa350cb30cca22e59e2ab4c0",
+   "tablas": [],
+   "columnas": [],
+   "archivos": []
+  },
+  "sql_texto": {
+   "hash": "6b546f674a5e6c6b3edce69b0ff315f37ee7d160476176059c418bf78cdd3421",
+   "tablas": [
+    "product",
+    "supplier"
+   ],
+   "columnas": [],
+   "archivos": []
+  },
+  "sql_distinct": {
+   "hash": "338e6e56b966249521311fa4676ba5aae2c0438dc68a587017612ea9280b0102",
+   "tablas": [],
+   "columnas": [],
+   "archivos": []
+  },
+  "ventas_importe_pedido": {
+   "hash": "5a5d5d1b4d4682b9ea92607dc6b7fe82f2bab9c8e385832511c35689f8d26c84",
+   "tablas": [
+    "order_item",
+    "sales_order"
+   ],
+   "columnas": [
+    "order_item.subtotal",
+    "sales_order.status"
+   ],
+   "archivos": [
+    "app/api/orders/route.ts",
+    "app/api/sales/route.ts"
+   ]
+  },
+  "ventas_estados_pedido": {
+   "hash": "e1b694c5179a4793aee20f79ea5e3b3fde0b8f12f4099e6f23a20c315b3b0764",
+   "tablas": [
+    "sales_order"
+   ],
+   "columnas": [
+    "sales_order.status"
+   ],
+   "archivos": [
+    "lib/services/sales/orders.service.ts",
+    "lib/services/sales/tables.service.ts"
+   ]
+  },
+  "ventas_estado_plato": {
+   "hash": "49a0f60e8a846b0598f0b2df3c62507c274c35555599d68d28080e3bfe67a487",
+   "tablas": [
+    "order_item"
+   ],
+   "columnas": [
+    "order_item.dish_status"
+   ],
+   "archivos": [
+    "app/api/orders/drinks/route.ts"
+   ]
+  },
+  "ventas_pedidos_mesa": {
+   "hash": "94ad0eb817844ee03b4816b36ea3255a81965c8879d0eaf788d05f8f4f26ccf2",
+   "tablas": [
+    "dining_table",
+    "order_table",
+    "sales_order"
+   ],
+   "columnas": [
+    "dining_table.id",
+    "dining_table.number",
+    "order_table.order_id",
+    "order_table.table_id",
+    "sales_order.id"
+   ],
+   "archivos": []
+  },
+  "ventas_producto_vendido": {
+   "hash": "64be30574de19691ec18333b2a0d0f467305e04a34e4b5bbeddba846747e94b0",
+   "tablas": [
+    "inventory_movement",
+    "order_item",
+    "product"
+   ],
+   "columnas": [
+    "order_item.product_id",
+    "order_item.quantity",
+    "order_item.subtotal",
+    "product.id"
+   ],
+   "archivos": []
+  },
+  "ventas_facturacion": {
+   "hash": "fadb6e4b4e49d5f47a7ee30afc3f305244d91c5173bb0886dbeebac85afc8a59",
+   "tablas": [
+    "sales_invoice"
+   ],
+   "columnas": [
+    "sales_invoice.total_amount"
+   ],
+   "archivos": []
+  },
+  "ventas_comprobante": {
+   "hash": "ce1b468c4e7a7f6e6cf74597b26e7ca373f48621c9e359d48dd55a4be08972dd",
+   "tablas": [
+    "sales_invoice"
+   ],
+   "columnas": [],
+   "archivos": []
+  },
+  "ventas_cobros_medio": {
+   "hash": "ca91745fd787098a005399d7b86fa35bfc24589ab84b13ce74d61c566b2a6b03",
+   "tablas": [
+    "payment_type",
+    "sales_payment"
+   ],
+   "columnas": [
+    "payment_type.id",
+    "payment_type.name",
+    "sales_payment.amount",
+    "sales_payment.payment_type_id"
+   ],
+   "archivos": []
+  },
+  "ventas_pendiente_cobro": {
+   "hash": "f97f45bfa0ce9ddda9793cfff2f44fdccd341d6a7297d5d940534ffa9315ce07",
+   "tablas": [
+    "sales_invoice",
+    "sales_payment"
+   ],
+   "columnas": [
+    "sales_payment.amount"
+   ],
+   "archivos": []
+  },
+  "ventas_comprobante_pedido": {
+   "hash": "e915683e343c6407b68b0d301b71edd9f60686e3e0e90c0594831785853b43bb",
+   "tablas": [
+    "sales_invoice",
+    "sales_order"
+   ],
+   "columnas": [
+    "sales_invoice.order_id",
+    "sales_order.id",
+    "sales_order.order_type"
+   ],
+   "archivos": []
+  },
+  "ventas_comprobante_caja": {
+   "hash": "d1201a934dd6ffd2d9c13ebc80cb307a07ecbfea3b61ccfd3c937d47ec34c760",
+   "tablas": [
+    "cash_session",
+    "sales_invoice"
+   ],
+   "columnas": [
+    "cash_session.id",
+    "sales_invoice.cash_session_id"
+   ],
+   "archivos": []
+  },
+  "compras_ordenes_proveedor": {
+   "hash": "c78ed28908ae7b7bd9b6646d9f1972632ea55e4bd9fa6295f9cbdff0a04e1f9f",
+   "tablas": [
+    "purchase_order",
+    "supplier"
+   ],
+   "columnas": [
+    "purchase_order.supplier_id",
+    "supplier.business_name",
+    "supplier.id"
+   ],
+   "archivos": []
+  },
+  "compras_estados_orden": {
+   "hash": "4e7c022bb00ed364b5af6010ce70438ef65502f1f93e18fdf721365f100221a9",
+   "tablas": [
+    "purchase_order"
+   ],
+   "columnas": [
+    "purchase_order.status"
+   ],
+   "archivos": []
+  },
+  "compras_lineas_orden": {
+   "hash": "8e1c9fa309cb5d5095c56cb172c9a0b1d63950610bf6c8441ed44cbd30cabb6c",
+   "tablas": [
+    "product",
+    "purchase_order",
+    "purchase_order_item"
+   ],
+   "columnas": [
+    "product.id",
+    "purchase_order_item.product_id"
+   ],
+   "archivos": []
+  },
+  "compras_facturadas": {
+   "hash": "a20320e1aaa8603e0b7c5ab95d438ecc3df94dc6cf46cbb04a68a6401e1bef35",
+   "tablas": [
+    "purchase_invoice"
+   ],
+   "columnas": [
+    "purchase_invoice.total_amount"
+   ],
+   "archivos": []
+  },
+  "compras_factura_proveedor": {
+   "hash": "bdb9042cf33f4d832e6c28c9dde441f91a4365502286ea765a8389c622570abf",
+   "tablas": [
+    "purchase_invoice",
+    "supplier"
+   ],
+   "columnas": [
+    "purchase_invoice.supplier_id",
+    "supplier.business_name",
+    "supplier.id"
+   ],
+   "archivos": []
+  },
+  "compras_por_pagar": {
+   "hash": "2e60919859aa5fc2492668b3012187c892373ec1558e82764446975702254b14",
+   "tablas": [
+    "purchase_invoice",
+    "purchase_payment"
+   ],
+   "columnas": [
+    "purchase_payment.amount"
+   ],
+   "archivos": []
+  },
+  "compras_pagos": {
+   "hash": "78a4af86655d249b122034482cc9f9fc549cdd6f46f92643c075ce6c7b30c364",
+   "tablas": [
+    "payment_type",
+    "purchase_payment"
+   ],
+   "columnas": [
+    "payment_type.id",
+    "payment_type.name",
+    "purchase_payment.amount",
+    "purchase_payment.payment_type_id"
+   ],
+   "archivos": []
+  },
+  "compras_informales": {
+   "hash": "aac8680c43ca99229a24a584a08048778a671a377f2862c965f7bda5cb0ed262",
+   "tablas": [
+    "informal_purchase"
+   ],
+   "columnas": [],
+   "archivos": [
+    "lib/services/purchases/purchase-without-voucher.ts"
+   ]
+  },
+  "compras_factura_orden": {
+   "hash": "87f17f00c3da9b567772f936465974cee7ca16fef7a0693eb243833fa6ac5e01",
+   "tablas": [
+    "purchase_invoice",
+    "purchase_order"
+   ],
+   "columnas": [
+    "purchase_invoice.purchase_order_id",
+    "purchase_order.id"
+   ],
+   "archivos": []
+  },
+  "inv_stock": {
+   "hash": "b7688caf2193ae46364e5be8a16d24c48fd284405514d8dc83cf1b4b471c6313",
+   "tablas": [
+    "inventory_movement",
+    "product"
+   ],
+   "columnas": [
+    "product.current_stock"
+   ],
+   "archivos": [
+    "components/purchases/dashboard/PurchasesDashboard.tsx"
+   ]
+  },
+  "inv_valorizacion": {
+   "hash": "d89c57b23422a5481884c79a8336999313d1fc493bb29abe3d755a9b4684d2c6",
+   "tablas": [
+    "product"
+   ],
+   "columnas": [
+    "product.average_cost",
+    "product.current_stock"
+   ],
+   "archivos": []
+  },
+  "inv_kardex": {
+   "hash": "1353f9d9579ee517fe2129b83ae3516f6aa9b025c1f01904fba1b733bed4dc5b",
+   "tablas": [
+    "inventory_movement",
+    "product"
+   ],
+   "columnas": [],
+   "archivos": [
+    "lib/services/purchases/inventory-movement.ts"
+   ]
+  },
+  "inv_merma": {
+   "hash": "d558479b1fe64c4b65eb637d6c85688228e9a7b254689c8daac1d06e19d497b3",
+   "tablas": [
+    "inventory_movement"
+   ],
+   "columnas": [],
+   "archivos": [
+    "lib/services/purchases/inventory-movement.ts",
+    "lib/services/purchases/product.ts"
+   ]
+  },
+  "inv_tipos_producto": {
+   "hash": "5ae65fe703a06e38feb703e35f9e455cd0a10a82e318b06226f83e79cb5d71f8",
+   "tablas": [
+    "product"
+   ],
+   "columnas": [],
+   "archivos": []
+  },
+  "inv_recetas": {
+   "hash": "a00abed4ea4a36739a528212eeac8f97cdbdbdf1a34bf6baef3df1040da981cc",
+   "tablas": [
+    "product",
+    "product_recipe"
+   ],
+   "columnas": [
+    "product_recipe.product_id"
+   ],
+   "archivos": []
+  },
+  "inv_transformaciones": {
+   "hash": "2152002ce1581acd777aca376a7df2d5b7abafc52f3fc09e710dbdf12f481425",
+   "tablas": [
+    "transformation",
+    "transformation_item"
+   ],
+   "columnas": [
+    "transformation_item.item_type"
+   ],
+   "archivos": []
+  },
+  "caja_sesiones": {
+   "hash": "e177565113227e50c841f49da5cc263769271bf4a17769f793ea16de5e7b5ebd",
+   "tablas": [
+    "cash_register",
+    "cash_session"
+   ],
+   "columnas": [
+    "cash_register.name"
+   ],
+   "archivos": []
+  },
+  "caja_movimientos": {
+   "hash": "111c64ba4acb56f5eb8fdfe5b6d23ef7fa36c40537bafab2e1a1bdb36c5e261c",
+   "tablas": [
+    "cash_movement",
+    "cash_session"
+   ],
+   "columnas": [
+    "cash_movement.amount",
+    "cash_movement.session_id",
+    "cash_session.id"
+   ],
+   "archivos": []
+  },
+  "caja_ultima_sesion": {
+   "hash": "dd5ce10a1df85715fbbb72a71a91a66c87898dcb00ab6d2872f98af53501a47c",
+   "tablas": [
+    "cash_session"
+   ],
+   "columnas": [],
+   "archivos": []
+  },
+  "conta_movimientos": {
+   "hash": "7cd78928dd9f2dba72ed6a6ec25a2d326196ca4930a1837abb452947d4857488",
+   "tablas": [
+    "accounting_account",
+    "journal_entry",
+    "journal_entry_detail"
+   ],
+   "columnas": [
+    "accounting_account.id",
+    "journal_entry.id",
+    "journal_entry_detail.account_id",
+    "journal_entry_detail.debit",
+    "journal_entry_detail.entry_id"
+   ],
+   "archivos": []
+  },
+  "conta_jerarquia": {
+   "hash": "f63a5dad94bca31d76c133f7c31956469f255992648a581857cc387a7874d52d",
+   "tablas": [
+    "accounting_account"
+   ],
+   "columnas": [
+    "accounting_account.code"
+   ],
+   "archivos": []
+  },
+  "conta_naturaleza": {
+   "hash": "9e422816259cdaa80475ac2ebc36a7c6d2d110cd3f3b0639ce14ccf185f16ed0",
+   "tablas": [
+    "journal_entry_detail"
+   ],
+   "columnas": [],
+   "archivos": []
+  },
+  "conta_asientos": {
+   "hash": "de5e5c59af0d5c1d15ab01ae7b6edfff257477cd4b0ed1527bc1f1eca5504fce",
+   "tablas": [
+    "journal_entry",
+    "journal_entry_detail"
+   ],
+   "columnas": [],
+   "archivos": []
+  },
+  "conta_origen": {
+   "hash": "fe43945b7f9f3c8e6b7a2dcf4e2d1aa3724dfd7d6c8d1c37891335acd6ccd9b2",
+   "tablas": [
+    "journal_entry",
+    "sales_invoice"
+   ],
+   "columnas": [
+    "journal_entry.sales_invoice_id",
+    "sales_invoice.id"
+   ],
+   "archivos": []
+  },
+  "conta_periodos": {
+   "hash": "f4a0985f7f1b01a68bf8be657428bd3a8143761154124346ac91c8f1db0a9724",
+   "tablas": [
+    "accounting_period"
+   ],
+   "columnas": [],
+   "archivos": []
+  },
+  "ej_unidades_producto": {
+   "hash": "455651cbc4749cf0c33be4ec92e1ef1b7662eae2a53e6901668f5b8998a03c6a",
+   "tablas": [
+    "order_item",
+    "product",
+    "sales_order"
+   ],
+   "columnas": [],
+   "archivos": []
+  },
+  "ej_pendiente_cte": {
+   "hash": "9cc4b3a5a45abfacc82eb6bda9a69d003d8426a5ebf001ec6a0c2329dde130c8",
+   "tablas": [
+    "purchase_invoice",
+    "purchase_payment"
+   ],
+   "columnas": [],
+   "archivos": []
+  },
+  "ej_promedio_pedido": {
+   "hash": "2a1d9e2acd32e680cdbc3a70764109b4a5180c9b8bea0ebe0c1900f39da6ac80",
+   "tablas": [
+    "order_item",
+    "sales_order"
+   ],
+   "columnas": [],
+   "archivos": []
+  },
+  "ej_sin_ventas": {
+   "hash": "88d0adecfe5798c60b461466364c0f184d0191b53371fd4e2f99d57b6a31113d",
+   "tablas": [
+    "order_item",
+    "product"
+   ],
+   "columnas": [],
+   "archivos": []
+  },
+  "ej_serie_mensual": {
+   "hash": "53fd97bc1b030845d805e5168a17751b5dd3b9c79fba5aa66cce05544b6e1d97",
+   "tablas": [
+    "purchase_invoice"
+   ],
+   "columnas": [],
+   "archivos": []
+  },
+  "conta_origen_compra": {
+   "hash": "439dd15199cabb13714567ea4db0fc17c15a383701aed9a94f25d58e89fd0238",
+   "tablas": [
+    "journal_entry",
+    "purchase_invoice"
+   ],
+   "columnas": [
+    "journal_entry.purchase_invoice_id",
+    "purchase_invoice.id"
+   ],
+   "archivos": []
+  },
+  "conta_transformacion": {
+   "hash": "64bf83d375f651d090e38fd06b4057f73d73c013fe45ae44132a054c48400633",
+   "tablas": [
+    "journal_entry",
+    "transformation"
+   ],
+   "columnas": [
+    "journal_entry.transformation_id",
+    "transformation.id"
+   ],
+   "archivos": []
+  },
+  "conta_periodo_asiento": {
+   "hash": "8121efc41c09f0b4bc4633105f192db255cea82891aaec2e5f8a263c0aeae20d",
+   "tablas": [
+    "accounting_period",
+    "journal_entry"
+   ],
+   "columnas": [
+    "accounting_period.id",
+    "journal_entry.entry_date",
+    "journal_entry.period_id"
+   ],
+   "archivos": [
+    "lib/services/accounting/accounting-posting.service.ts"
+   ]
+  },
+  "conta_partida_doble": {
+   "hash": "102e9c033d0acb0d93a8308584b4a2013d0deaf7fcae0c4f1c30321bfe096f68",
+   "tablas": [
+    "journal_entry_detail"
+   ],
+   "columnas": [],
+   "archivos": [
+    "app/api/journal-entries/route.ts"
+   ]
+  },
+  "conta_tipo_vs_codigo": {
+   "hash": "570332db9947f956e65cd3dba21c0607e0433853090f667452bb782372327e65",
+   "tablas": [
+    "accounting_account"
+   ],
+   "columnas": [
+    "accounting_account.type"
+   ],
+   "archivos": []
+  },
+  "inv_origen_movimiento": {
+   "hash": "f046bb6a9cd7456bf2dd4c34a7d33c4be74f76074866dd0d9fbc06ea416c50db",
+   "tablas": [
+    "inventory_movement"
+   ],
+   "columnas": [],
+   "archivos": []
+  },
+  "inv_ajuste": {
+   "hash": "126d97f81211bbbd4cf8ab23cb2026ee4ca05786c5cc76930b2a207ca092f2b1",
+   "tablas": [
+    "inventory_movement"
+   ],
+   "columnas": [],
+   "archivos": [
+    "lib/services/inventory/inventory.service.ts",
+    "lib/services/purchases/product.ts"
+   ]
+  },
+  "compras_informal_inventario": {
+   "hash": "f3987e80424ff147dc37fe077f9a65e90c028b50161c9f382fd05c12f4e95715",
+   "tablas": [
+    "informal_purchase"
+   ],
+   "columnas": [],
+   "archivos": [
+    "lib/services/purchases/purchase-without-voucher.ts"
+   ]
+  },
+  "dist_ingreso_factura_cobro": {
+   "hash": "ea16839a651d5125c3ccb5e4ec81c8eea651c77629c47870017d21d13035512a",
+   "tablas": [
+    "sales_invoice",
+    "sales_payment"
+   ],
+   "columnas": [
+    "sales_invoice.total_amount",
+    "sales_payment.amount"
+   ],
+   "archivos": []
+  },
+  "dist_cantidad_importe": {
+   "hash": "d89388cdb2b7bfef05d0d3fc3ba7a5345b3921615f190df182834bce5a6112af",
+   "tablas": [],
+   "columnas": [],
+   "archivos": []
+  },
+  "dist_precio_costo": {
+   "hash": "d43e6be05925a62099823934edc0e7103c29403078d5165538c8a5d5b532cee0",
+   "tablas": [
+    "product"
+   ],
+   "columnas": [
+    "product.average_cost",
+    "product.last_cost",
+    "product.price"
+   ],
+   "archivos": []
+  },
+  "dist_stock_valor": {
+   "hash": "d01b7f126cbc9e7c92c171b547837d5f0823cb5ee7a59dd959e99e36a2feeac5",
+   "tablas": [
+    "product"
+   ],
+   "columnas": [],
+   "archivos": []
+  },
+  "dist_saldo_movimiento": {
+   "hash": "daaed0f31023fb058673bf39ff6a7517be5908d8137052e9024fa929f3eb5209",
+   "tablas": [
+    "journal_entry_detail"
+   ],
+   "columnas": [],
+   "archivos": []
+  },
+  "dist_promedio_total": {
+   "hash": "264ae08c75553a7b82157b8cf639d9c12297e7402f88c74999ad0562e82bd572",
+   "tablas": [],
+   "columnas": [],
+   "archivos": []
+  },
+  "dist_venta_pedido_factura_cobro": {
+   "hash": "fa858a73c324ed583414f5e8b532b45cef7c79bf518ce9226d92f6d29b4ebd1e",
+   "tablas": [
+    "order_item",
+    "sales_invoice",
+    "sales_order",
+    "sales_payment"
+   ],
+   "columnas": [
+    "sales_payment.amount"
+   ],
+   "archivos": [
+    "app/api/orders/route.ts",
+    "app/api/sales/route.ts"
+   ]
+  },
+  "dist_kardex_vendido": {
+   "hash": "d7697b7d86b6a0b04e6584cd1025d11e51bd2e9f69b594ccffc1db5a60c6b531",
+   "tablas": [
+    "inventory_movement",
+    "order_item"
+   ],
+   "columnas": [],
+   "archivos": [
+    "lib/services/purchases/inventory-movement.ts"
+   ]
+  },
+  "conta_jerarquia_cuentas": {
+   "hash": "d8f018782ddc63bc2f48120544916beb66dc3dcbcc825df707867bbd259c7f54",
+   "tablas": [
+    "accounting_account",
+    "journal_entry_detail"
+   ],
+   "columnas": [],
+   "archivos": [
+    "app/api/general-ledger/route.ts"
+   ]
+  },
+  "alcance_pronosticos": {
+   "hash": "75960ef549fc20d0a421ff18f98c3ed12a495ef2d0eca1fc7dfb617fb2131d4c",
+   "tablas": [],
+   "columnas": [],
+   "archivos": []
+  }
+ },
+ "generado": "2026-11-30T18:09:04+00:00"
+}

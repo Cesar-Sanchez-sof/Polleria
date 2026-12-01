@@ -57,6 +57,9 @@ class InterpretInput(StrictModel):
     mensaje: NonBlankMessage
     historial: Annotated[list[Turn], Field(max_length=MAX_HISTORY_TURNS)] = Field(default_factory=list)
     contexto: ScreenContext | None = None
+    # ``AI_RAG_INTERPRETER``: conocimiento verificado del ERP recuperado para esta pregunta (reglas, relaciones,
+    # distinciones y formas de las consultas entrenadas). Sin cifras ni datos del usuario. Ausente = cuerpo anterior.
+    conocimiento: Annotated[list[Annotated[str, Field(min_length=1, max_length=420)]], Field(max_length=8)] | None = None
 
 
 class ExplainInput(StrictModel):
@@ -71,6 +74,9 @@ class ExplainInput(StrictModel):
     # P1 (familias): título de la consulta y significado de cada marcador, escritos por el backend.
     consulta: PlainLabel | None = None
     significados: Annotated[list[Meaning], Field(max_length=20)] = Field(default_factory=list)
+    # ``AI_EXPLAIN_CONTEXT``: pregunta original ya prefiltrada (sin datos sensibles ni llaves), para que la
+    # respuesta conteste lo que se preguntó. Las cifras siguen saliendo solo de los marcadores verificados.
+    pregunta: Annotated[str, Field(min_length=1, max_length=300, pattern=r"^[^{}]+$")] | None = None
 
 
 class LlmRequest(StrictModel):
@@ -145,6 +151,9 @@ class FreeQuery(StrictModel):
         return value
 
 
+from ai_service.composite.plan import CompositeSpec  # noqa: E402  (solo modelos y constantes; sin ciclo)
+
+
 class Entities(StrictModel):
     cuenta: AccountCode | None = None
     periodo: Period | None = None
@@ -154,6 +163,8 @@ class Entities(StrictModel):
     consulta_libre: FreeQuery | None = None  # ruta ampliada (sin familia entrenada)
     restringido: bool = False  # pide datos restringidos (usuarios, contraseñas, datos personales, sueldos…)
     historico: bool = False  # sin fechas en la pregunta y abarca todo el historial ("en total", rankings generales)
+    # ``AI_COMPOSITE``: pasos y operaciones de una consulta compuesta (lista cerrada; el backend valida y ejecuta).
+    compuesta: "CompositeSpec | None" = None
 
 
 class InterpretOutput(StrictModel):

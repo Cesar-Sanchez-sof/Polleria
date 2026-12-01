@@ -40,6 +40,9 @@ vector = ["onnxruntime", "tokenizers", "huggingface_hub", "numpy", "pymilvus"]
 # transformers 5.17.0, peft 0.21.0, bitsandbytes 0.50.2, accelerate 1.15.0.
 # fastapi y uvicorn aún NO están instalados allí (pendiente de autorización, T057).
 inference = ["fastapi", "uvicorn", "pydantic>=2", "torch", "transformers", "peft", "bitsandbytes", "accelerate"]
+# Servidor MCP (ai_service.mcp_server): SOLO en ai-service/.venv-mcp, nunca en el .venv de Modelo R.
+# Versiones exactas en requirements/mcp-lock.txt y restricciones en requirements/mcp-constraints.txt.
+mcp = ["mcp==2.3.0"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

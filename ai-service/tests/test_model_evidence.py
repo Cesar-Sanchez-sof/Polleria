@@ -45,7 +45,9 @@ CORPUS = build_corpus(
     load_json(K / "metrics_v1.json"), load_json(K / "sql_examples_v1.json"),
 )
 BY_ID = {f.fuente: f for f in CORPUS}
-APPROVED_SHA256 = "0a52719ade77a8c74bd8bedf46664a664e96373ce00bfa202a681c072182c84d"
+# Huella del corpus v1 aprobada para Milvus tras regenerar los metadatos con el esquema de develop (2026-11-30).
+# La colección vigente (erp_ai_rag_v2) usa la anterior, 0a52719a…; ver PLAN_ACTUALIZACION_ZILLIZ_FINAL.md.
+APPROVED_SHA256 = "b90c3966511aaff7072e81f941b7af4505342f085aa4d865c0dad47c8d922518"
 TABLES = [model["table"] for model in METADATA["models"]]
 # M-Schema de saldo_cuenta (sin journal_entry.status, oculta al modelo por P-4).
 VISIBLE = {
@@ -163,7 +165,7 @@ class SettingsFromDotenvTests(GuardedTestCase):
 
     def test_milvus_and_flag_are_read_from_dotenv_without_leaking_the_token(self) -> None:
         dotenv = (
-            f"{RAG_MODE_VAR}=milvus\n{RAG_APPROVED_CORPUS_VAR}={APPROVED_SHA256}\n{RAG_MODEL_EVIDENCE_VAR}=ampliada\n"
+            f"{RAG_MODE_VAR}=milvus\nAI_RAG_MILVUS_COLLECTION=erp_ai_rag_v2\n{RAG_APPROVED_CORPUS_VAR}={APPROVED_SHA256}\n{RAG_MODEL_EVIDENCE_VAR}=ampliada\n"
             f"{ZILLIZ_URI_VAR}=https://in01-ficticio.zillizcloud.invalid\n{ZILLIZ_TOKEN_VAR}={ZILLIZ_TOKEN}\n"
             "DATABASE_URL=postgresql://no-debe-leerse\n"
         )

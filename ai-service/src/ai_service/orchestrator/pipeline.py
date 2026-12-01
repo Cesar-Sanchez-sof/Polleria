@@ -68,6 +68,7 @@ from ai_service.orchestrator.periods import (
     full_history,
     month_to_date,
     period_text,
+    compared_months,
     resolve_months,
     resolve_period,
     resolve_period_from,
@@ -94,6 +95,20 @@ from ai_service.orchestrator.security import SECURITY_INCIDENT, SecurityIncident
 from ai_service.sqlgen.families import FamilyCatalog, QueryFamily
 from ai_service.sqlgen.modules import MODULE_DOMAIN, ErpModules
 from ai_service.llm.provider import FreeFilter, FreeQuery
+from ai_service.finance.money import InvalidAmountError
+from ai_service.validation.fanout import join_fanout
+from ai_service.metrics.accounting import AccountRef, parse_account_ref
+from ai_service.metrics.catalog import (
+    Metric,
+    MetricOutcome,
+    account_group_sql,
+    compute_account_group,
+    compute_metric,
+    AVAILABLE_TEXT,
+    detect_metric,
+    income_statement_sql,
+    unavailable_indicator,
+)
 import sqlglot
 from sqlglot import exp
 from sqlglot.errors import SqlglotError
@@ -170,9 +185,17 @@ REASON_TEXTS: dict[str, str] = {
     "UNREQUESTED_FILTER": (
         "El modelo de SQL agregó un filtro que no pediste (por ejemplo, solo activos), así que no ejecuté la consulta."
     ),
+    "MISLEADING_ALIAS": (
+        "El modelo de SQL nombró un resultado con un dato que no contiene (por ejemplo, llamó «clientes» a un conteo "
+        "de pedidos), así que no ejecuté la consulta."
+    ),
     "LEFT_JOIN_NULLIFIED": (
         "El modelo de SQL generó una consulta que nunca podría encontrar registros sin movimientos, "
         "así que no la ejecuté."
+    ),
+    "JOIN_FANOUT": (
+        "El modelo de SQL sumó importes después de unir una tabla que tiene varios registros por cada fila (por "
+        "ejemplo, varios pagos por factura), lo que duplicaría montos; no ejecuté la consulta."
     ),
     "OPERATING_EXPENSES_NOT_AVAILABLE": (
         "Todavía no puedo consultar gastos operativos (alquiler, servicios, sueldos): el modelo de SQL no fue "
@@ -186,6 +209,16 @@ REASON_TEXTS: dict[str, str] = {
     "EXPLANATION_REJECTED": (
         "Obtuve el resultado, pero la redacción generada no pasó la verificación de cifras, así que no la muestro."
     ),
+    "FORECAST_NOT_SUPPORTED": (
+        "No hago pronósticos: no tengo una metodología de predicción verificada, así que no estimo cifras futuras. "
+        "Puedo darte los datos históricos para que los analices, por ejemplo «¿Cuánto se facturó en 2026?» o "
+        "«Compara lo facturado en octubre y en noviembre de 2026»."
+    ),
+    "PERIOD_MISMATCH": (
+        "El modelo de SQL usó fechas fuera del período consultado, así que no ejecuté la consulta: la cifra no habría "
+        "correspondido al período de la respuesta."
+    ),
+    "ACCOUNT_NOT_FOUND": "No encontré esa cuenta en el plan de cuentas del ERP. Revisa el código de la cuenta.",
 }
 ERROR_INVALID_REQUEST = "La solicitud no es válida."
 ERROR_FORBIDDEN = "No tienes permisos para usar el asistente financiero."
@@ -214,7 +247,19 @@ FILTER_NOT_APPLIED = "FILTER_NOT_APPLIED"
 FILTER_NOOP = "FILTER_NOOP"
 LEFT_JOIN_NULLIFIED = "LEFT_JOIN_NULLIFIED"
 UNREQUESTED_FILTER = "UNREQUESTED_FILTER"
+MISLEADING_ALIAS = "MISLEADING_ALIAS"
+JOIN_FANOUT = "JOIN_FANOUT"
+# Alias que afirman un dato (clientes, proveedores, observaciones) y las columnas o tablas que lo justifican: la
+# etiqueta de la respuesta sale del alias, así que "COUNT(DISTINCT so.id) AS customer_count" diría «clientes».
+_ALIAS_CLAIMS: tuple[tuple[re.Pattern[str], tuple[str, ...]], ...] = (
+    (re.compile(r"customer|client"), ("customer",)),
+    (re.compile(r"supplier|vendor"), ("supplier",)),
+    (re.compile(r"observ|note|comment|remark"), ("note", "observ", "comment", "description", "reason")),
+)
+_ID_NAME_RE = re.compile(r"(^|_)id$")
 VOIDED_ENTRIES_NOT_AVAILABLE = "VOIDED_ENTRIES_NOT_AVAILABLE"
+FORECAST_NOT_SUPPORTED = "FORECAST_NOT_SUPPORTED"
+ACCOUNT_NOT_FOUND = "ACCOUNT_NOT_FOUND"
 _VOIDED_RE = re.compile(r"\b(?:anulad[oa]s?|annul\w*|void\w*)\b", re.IGNORECASE)
 UNKNOWN_STATUS_VALUE = "UNKNOWN_STATUS_VALUE"
 
@@ -238,6 +283,9 @@ DETAIL_NOTES: dict[str, str] = {
 
 
 USAGE_LIMIT = "USAGE_LIMIT"
+_SHARE_RE = re.compile(r"porcentaje|proporci[oó]n|qu[eé] parte|participaci[oó]n|%", re.IGNORECASE)
+# ``AI_ROBUST=metricas``: la pregunta pide el detalle por cuenta (no una sola cifra).
+_BREAKDOWN_ACCOUNT_RE = re.compile(r"\bpor\s+(?:cada\s+)?(?:sub)?cuenta|\bcada\s+cuenta|\bdetall|\bdesglos|\blista", re.IGNORECASE)
 
 
 _EXPLICIT_ACCOUNT_RE = re.compile(r"\bcuenta\s+(?:n[°ºo.]\s*)?(\d{2,10})\b", re.IGNORECASE)
@@ -262,6 +310,7 @@ RETRY_HINTS: tuple[tuple[str, str], ...] = (
     ("INTENT_SQL_MISMATCH", "The answer must read table {table} and use aggregate functions when a total, count or average is asked."),
     ("UNRESOLVED_REFERENCE", "A previous attempt used a table or column that is not in the schema above. Use only the listed tables and columns."),
     ("FILTER_NOOP", "A previous attempt filtered by every possible value. Filter only the value the question asks for."),
+    ("MISLEADING_ALIAS", "Name each result column after the data it reads: never alias an id as a name, and do not name a column after data the query does not read."),
     ("LEFT_JOIN_NULLIFIED", "To find rows without related records use NOT EXISTS (SELECT 1 FROM ... WHERE ...); do not put conditions on a LEFT JOINed table in WHERE."),
     ("SET_OPERATION", "Write one SELECT from {table} only; do not use UNION."),
     ("STAR_NOT_ALLOWED", "SELECT * is not allowed: list the few columns needed to answer."),
@@ -277,6 +326,8 @@ RETRY_HINTS: tuple[tuple[str, str], ...] = (
     ("UNPARSEABLE_SQL", "A previous attempt was not valid PostgreSQL. Write one simple SELECT with only the listed tables and columns; do not build JSON."),
     ("SQLGEN_INVALID_OUTPUT", "Return exactly one PostgreSQL SELECT statement."),
     ("SQLEXEC_FAILED", "A previous attempt failed in the database. Write one simple SELECT using only the listed tables and columns."),
+    ("PERIOD_MISMATCH", "A previous attempt used dates outside the requested period. Use exactly the time range of the request: the date column >= start and < end_exclusive; no other dates."),
+    ("MISSING_OUTER_JOIN", "The question asks to include entities without records. Start FROM the entity table and LEFT JOIN the movements (put the movement conditions in the ON clause), and use COALESCE(SUM(...), 0) or COUNT(movement.id) so they appear with 0."),
 )
 _AGGREGATE_WORDS = re.compile(r"(count|total|sum|average|avg|mean|promedio|cantidad|number)")
 
@@ -315,13 +366,72 @@ def _requested_text(free: FreeQuery, message: str) -> str:
     return " ".join(parts).replace("_", " ")
 
 
-def _intent_mismatch(free: FreeQuery, tables: list[str], sql: str, modules: ErpModules, message: str = "") -> str | None:
+def _misleading_alias(tree: exp.Expression) -> bool:
+    """Un alias de la proyección presenta un identificador como nombre o afirma un dato que su expresión no lee."""
+    tables = {t.alias_or_name: t.name for t in tree.find_all(exp.Table)}
+    for node in tree.find_all(exp.Alias):
+        alias = (node.alias or "").lower()
+        if not alias:
+            continue
+        columns = [node.this] if isinstance(node.this, exp.Column) else list(node.this.find_all(exp.Column))
+        if isinstance(node.this, exp.Column) and _ID_NAME_RE.search(node.this.name.lower()) and not _ID_NAME_RE.search(alias):
+            return True
+        read = [c.name.lower() for c in columns] + [tables.get(c.table, c.table).lower() for c in columns if c.table]
+        if not columns:  # COUNT(*): lo que se cuenta son las tablas leídas
+            read = [t.lower() for t in tables.values()]
+        evidence = " ".join(read)
+        if any(claim.search(alias) and not any(s in evidence for s in sources) for claim, sources in _ALIAS_CLAIMS):
+            return True
+    return False
+
+
+def _inventory_question(message: str) -> bool:
+    from ai_service.sqlgen.robust import INVENTORY_RE
+
+    return bool(INVENTORY_RE.search(message or ""))
+
+
+_PER_PRODUCT_RE = re.compile(r"\b(?:cada|por|qu[eé]|cu[aá]les?)\s+(?:productos?|insumos?|platos?|art[ií]culos?)\b", re.IGNORECASE)
+
+
+def _inventory_free_query(message: str) -> FreeQuery | None:
+    """``AI_ROBUST=inventario``: solicitud de la ruta ampliada sobre el kardex (``inventory_movement``) con el tipo de
+    movimiento que nombra la pregunta. ``None`` si no nombra ninguno (se pide aclaración, no se adivina)."""
+    from ai_service.sqlgen.robust import inventory_reason
+
+    reason = inventory_reason(message)
+    if reason is None:
+        return None
+    per_product = bool(_PER_PRODUCT_RE.search(message or ""))
+    target = "per product (JOIN product for the name, GROUP BY product id and name)" if per_product else "in total"
+    return FreeQuery(
+        modulo="inventario", tablas=["inventory_movement", "product"] if per_product else ["inventory_movement"],
+        intent="aggregate", subject="inventory_movement", metrics=["quantity"],
+        dimensions=["product"] if per_product else [], group_by=["product_name"] if per_product else [],
+        filters=[FreeFilter(field="movement_type", operator="eq", value=reason)], usa_periodo=True,
+        concepto_tiempo="moved_at", busqueda=f"movimientos de inventario {reason}"[:200],
+        pregunta_en=(f"Sum inventory_movement.quantity of stock movements with movement_type '{reason}' {target}, "
+                     "dated by moved_at in the period. Do not use sales_order or order_item.")[:300],
+    )
+
+
+def _intent_mismatch(
+    free: FreeQuery, tables: list[str], sql: str, modules: ErpModules, message: str = "", semantic: bool = False,
+    robust: frozenset[str] = frozenset(), period: Period | None = None,
+) -> str | None:
     """Contradicción evidente entre la intención y el SQL validado (Caso B): la entidad principal no se lee,
-    o se pide un total/conteo/promedio y el SQL no agrega nada."""
+    o se pide un total/conteo/promedio y el SQL no agrega nada. ``period`` (``AI_ROBUST=periodos``): las fechas del
+    SQL no pueden salir del período del plan, que es el que dice la respuesta."""
     try:
         tree = sqlglot.parse_one(sql, read="postgres")
     except SqlglotError:
         return None
+    if period is not None:
+        from ai_service.sqlgen.robust import period_problem
+
+        problem = period_problem(sql, period.desde, period.hasta)
+        if problem:
+            return problem
     read = {t.name for t in tree.find_all(exp.Table)}
     keys = {c.name for c in tree.find_all(exp.Column)}
     # La entidad principal se lee directamente o por su clave ("proveedores distintos" = COUNT(DISTINCT supplier_id)).
@@ -335,16 +445,45 @@ def _intent_mismatch(free: FreeQuery, tables: list[str], sql: str, modules: ErpM
         return problem
     if modules.left_join_nullified(sql):
         return LEFT_JOIN_NULLIFIED
+    if semantic and join_fanout(sql):  # AI_SEMANTIC_REPAIR: importes duplicados por un JOIN 1:N antes del SUM
+        return JOIN_FANOUT
     requested = _requested_text(free, message)
     # Los textos buscados (un producto, un proveedor) los escribe el usuario: no valen las palabras del objetivo en
     # inglés, que nombran tablas ("supplier") y llevaron a ILIKE '%supplier%'.
     typed = " ".join([message, *(f.value for f in free.filters)])
-    if modules.unrequested_flags(sql, requested, tables) or modules.invented_patterns(sql, typed):
+    flags = modules.unrequested_flags(sql, requested, tables)
+    if "estados" in robust:  # filtros que exigen las reglas del ERP (``sqlgen.robust.CANONICAL``), no injustificados
+        from ai_service.sqlgen.robust import CANONICAL_COLUMNS
+
+        flags = [f for f in flags if not any((t, f) in CANONICAL_COLUMNS for t in tables)]
+    if flags or modules.invented_patterns(sql, typed):
         return UNREQUESTED_FILTER
+    if _misleading_alias(tree):
+        return MISLEADING_ALIAS
+    if "sin_movimientos" in robust:
+        from ai_service.sqlgen.robust import WANTS_ALL_ENTITIES_RE, has_outer_join
+
+        if WANTS_ALL_ENTITIES_RE.search(message) and not has_outer_join(sql):
+            return "MISSING_OUTER_JOIN"  # entidades sin movimientos: un JOIN interno las haría desaparecer
     wants_aggregate = free.intent == "aggregate" and any(_AGGREGATE_WORDS.search(m) for m in free.metrics)
     if wants_aggregate and tree.find(exp.AggFunc) is None:
         return INTENT_SQL_MISMATCH
     return None
+
+
+def _with_required_filters(free: FreeQuery, required: tuple[tuple[str, str, str, str], ...]) -> FreeQuery:
+    """``free`` con los filtros obligatorios de un paso compuesto (``(descripción, tabla, columna, valor)``) que aún no
+    pide; los de tablas sin columna conocida (p. ej. códigos de cuenta) solo se verifican después."""
+    from ai_service.llm.provider import FreeFilter
+
+    have = {(f.field, f.value.lower()) for f in free.filters}
+    # Solo si la consulta lee la tabla del valor ("ventas en efectivo de las sesiones de caja" usa sales_cash, no
+    # payment_type): un filtro en una tabla ajena cambiaría la pregunta.
+    extra = [FreeFilter(field=column, operator="eq", value=value) for _d, table, column, value in required
+             if column and (column, value.lower()) not in have and (not free.tablas or table in free.tablas)]
+    if not extra:
+        return free
+    return free.model_copy(update={"filters": [*free.filters, *extra][:6]})
 
 
 # Filtros de "higiene" que las familias entrenadas ya aplican a su modo (registrados, emitidos, activos).
@@ -356,6 +495,55 @@ _AGGREGATIONS = ("average", "avg", "mean", "minimum", "min_", "maximum", "max_",
 def _span(plans: list[QueryPlan]) -> Period:
     """Período que abarcan los planes (uno, o los dos que se comparan)."""
     return Period(desde=min(p.periodo.desde for p in plans), hasta=max(p.periodo.hasta for p in plans))
+
+
+def _span_periods(periods: list[Period]) -> Period:
+    return Period(desde=min(p.desde for p in periods), hasta=max(p.hasta for p in periods))
+
+
+def _compare_metric(outcomes: list[MetricOutcome], periods: list[Period]) -> FinanceResult:
+    """Cifra principal de una métrica en dos períodos: ambos valores, la diferencia y la variación (Decimal).
+
+    La variación porcentual solo se calcula si el primer valor no es 0 (división entre cero → se omite)."""
+    first, second = (o.result.figures[0] for o in outcomes)
+    if first.unidad != second.unidad:
+        raise FinanceEngineError("Unidades distintas entre períodos.")
+    name_a, name_b = period_text(periods[0]), period_text(periods[1])
+    metric = outcomes[0].titulo
+    delta = round2(second.valor - first.valor)
+    figures = [
+        Figure(marcador="c1", valor=first.valor, unidad=first.unidad, origen="motor"),
+        Figure(marcador="c2", valor=second.valor, unidad=second.unidad, origen="motor"),
+        Figure(marcador="c3", valor=delta, unidad=first.unidad, origen="motor"),
+    ]
+    labels = {"c1": f"{metric} · {name_a}", "c2": f"{metric} · {name_b}", "c3": f"Diferencia ({name_b} menos {name_a})"}
+    meanings = {"c1": "valor del primer período", "c2": "valor del segundo período",
+                "c3": "diferencia del segundo período respecto del primero",
+                "e1": "nombre del primer período", "e2": "nombre del segundo período"}
+    primary = ["c1", "c2", "c3"]
+    if first.unidad == "PEN" and first.valor != 0:
+        figures.append(Figure(marcador="c4", valor=round2(delta / abs(first.valor) * 100), unidad="%", origen="motor"))
+        labels["c4"] = "Variación porcentual respecto del primer período"
+        meanings["c4"] = "variación porcentual respecto del primer período"
+        primary.append("c4")
+    return FinanceResult(figures=tuple(figures), labels={k: v[:80] for k, v in labels.items()}, primary=tuple(primary),
+                         meanings=meanings, text_labels={"e1": name_a, "e2": name_b})
+
+
+def _metric_fallback_text(
+    result: FinanceResult, explained: tuple[Figure, ...], titulo: str, period: str, use_e1: bool = True
+) -> str:
+    """Redacción determinista de la ruta de métricas: título, período y cada cifra con su significado."""
+    from ai_service.explanation.markers import render_verified
+
+    subject = f"{titulo} de {{{{e1}}}}" if use_e1 and "e1" in result.text_labels else titulo
+    first, *rest = explained
+    text = f"{subject} ({period}): {{{{{first.marcador}}}}}."
+    if rest:
+        text += " Detalle: " + "; ".join(
+            f"{result.meanings.get(f.marcador, result.labels.get(f.marcador, 'cifra'))} {{{{{f.marcador}}}}}" for f in rest
+        ) + "."
+    return render_verified(text, explained, result.text_labels)
 
 
 def _public_codes(codes: list[str]) -> list[str]:
@@ -387,6 +575,12 @@ class PipelineOutcome:
     trace: Diagnostic | None = None
     """Traza técnica de la consulta, siempre calculada (para el log); el cuerpo solo la lleva si se pidió."""
     events: tuple[tuple[str, str], ...] = ()
+    metric: dict | None = None
+    """Ruta de métricas: fórmula, desglose y limitaciones (solo bitácora local ``AI_TRACE_FILE``)."""
+    knowledge: dict | None = None
+    """Conocimiento RAG entregado al intérprete (ids, modo, ms; solo bitácora local)."""
+    prompt: dict | None = None
+    """Composición del prompt de XiYanSQL (caracteres por sección, ids del contexto RAG; solo bitácora local)."""
     """Eventos de optimización (consola ``[OPT]``); nunca se envían al cliente."""
 
 
@@ -404,6 +598,17 @@ class _Run:
     evidences: list[Evidence] = field(default_factory=list)
     security_incident: bool = False
     detalle: Detail | None = None
+    # ``AI_COMPOSITE``: paso de una consulta compuesta. Se ejecuta la ruta completa sin explicación y se conserva
+    # el resultado verificado, su período, el plan y la ruta para que el ejecutor compuesto los combine.
+    sub: bool = False
+    result: FinanceResult | None = None
+    periodo: Period | None = None
+    plan: QueryPlan | None = None
+    ruta: str | None = None
+    # ``AI_COMPOSITE=2``: período impuesto por el ejecutor compuesto (se ignora el del mensaje) y filtros que el SQL
+    # del paso debe conservar (``(descripción, literal)``); vacíos = comportamiento anterior.
+    period_override: Period | None = None
+    required_filters: tuple[tuple[str, str], ...] = ()
 
 
 _RETRIEVAL_POOL: ThreadPoolExecutor | None = None
@@ -477,6 +682,14 @@ class Orchestrator:
         modules: ErpModules | None = None,
         module_retriever: Retriever | None = None,
         parallel_retrieval: bool = False,
+        metrics_catalog: bool = False,
+        semantic_repair: bool = False,
+        explain_context: bool = False,
+        sql_context: object | None = None,
+        interp_knowledge: object | None = None,
+        integral: frozenset[str] = frozenset(),
+        composite: bool = False,
+        robust: frozenset[str] = frozenset(),
     ) -> None:
         """``parallel_retrieval`` (``AI_PERF_OPT``): la recuperación RAG, que solo depende del mensaje, se lanza en
         un hilo al pasar el prefiltro y corre a la vez que la interpretación; sin él, se ejecuta en serie."""
@@ -505,6 +718,51 @@ class Orchestrator:
         self._modules = modules
         self._module_retriever = module_retriever
         self._parallel_retrieval = parallel_retrieval
+        # Catálogo de métricas contables deterministas (``AI_METRICS_CATALOG``): plantillas SQL fijas + Decimal.
+        self._metrics_catalog = metrics_catalog
+        # Validación semántica ampliada y reparación guiada (``AI_SEMANTIC_REPAIR``).
+        self._semantic_repair = semantic_repair
+        # La explicación recibe la pregunta prefiltrada (``AI_EXPLAIN_CONTEXT``).
+        self._explain_context = explain_context
+        # Contexto RAG v2 para el prompt de la ruta libre (``AI_RAG_CORPUS=v2``; ``None`` = comportamiento v1).
+        self._sql_context = sql_context
+        # Conocimiento RAG para el intérprete (``AI_RAG_INTERPRETER``; ``None`` = interpretación anterior).
+        self._interp_knowledge = interp_knowledge
+        # Optimización integral (``AI_INTEGRAL``): cuentas, proyeccion. Vacío = comportamiento anterior.
+        self._integral = frozenset(integral)
+        # Consultas compuestas (``AI_COMPOSITE``): planificación tipada, pasos y cálculo verificable.
+        self._composite = composite
+        # Robustez semántica (``AI_ROBUST``).
+        self._robust = frozenset(robust)
+
+    def _explain_extra(self, request: QueryRequest) -> dict[str, str]:
+        """``pregunta`` para el explicador: el mensaje ya prefiltrado, sin datos sensibles ni llaves; vacío si no."""
+        if not self._explain_context:
+            return {}
+        from ai_service.audit.masking import contains_sensitive
+
+        text = " ".join(request.mensaje.split())[:300].replace("{", "(").replace("}", ")")
+        if not text or contains_sensitive(text):
+            return {}
+        # Los códigos citados («cuenta 40111») no deben volver como números en la redacción (UNVERIFIED_QUANTITY):
+        # se conservan los años y las fechas dd/mm/aaaa, que la verificación admite; el resto se sustituye.
+        text = re.sub(r"(?<![\d/])(?!(?:19|20)\d{2}(?![\d/]))\d+(?![\d/])", "(código)", text)
+        return {"pregunta": text}
+
+    def _fallback_explanation(
+        self, run: _Run, result: FinanceResult, explained: tuple[Figure, ...], title: str, period: str
+    ) -> str | None:
+        """``AI_EXPLAIN_CONTEXT``: si la redacción del modelo no pasa la verificación, una redacción determinista con
+        los mismos marcadores verificados; ``None`` (respuesta descartada, como antes) sin la bandera o si tampoco pasa."""
+        if not self._explain_context or not explained:
+            return None
+        clean = replace(result, labels={k: re.sub(r"\d", "", v).strip(" ·-()") or "cifra" for k, v in result.labels.items()})
+        try:
+            text = _metric_fallback_text(clean, explained, re.sub(r"\d", "", title).strip() or "Resultado", period, use_e1=False)
+        except MarkerValidationError:
+            return None
+        run.codes.append("EXPLANATION_FALLBACK")
+        return text
 
     # ------------------------------------------------------------------ API pública
     def handle(
@@ -574,7 +832,8 @@ class Orchestrator:
             # Códigos fijos de auditoría (sin SQL, rutas ni credenciales): el proxy los traduce a un
             # mensaje que dice qué componente falló, en lugar de un "no disponible" indistinguible.
             body = ErrorBody(error=ERROR_UNAVAILABLE, errores=_public_codes(run.codes), diagnostico=attached)
-            return PipelineOutcome(status, body, audit, security_incident=run.security_incident, trace=trace, events=events)
+            return PipelineOutcome(status, body, audit, security_incident=run.security_incident, trace=trace, events=events,
+                                   metric=recorder.metric, prompt=recorder.prompt, knowledge=recorder.knowledge)
         response = QueryResponse(
             id_traza=request.id_traza,
             estado=run.estado,
@@ -585,7 +844,8 @@ class Orchestrator:
             detalle=run.detalle,
             diagnostico=attached,
         )
-        return PipelineOutcome(200, response, audit, trace=trace, events=events)
+        return PipelineOutcome(200, response, audit, trace=trace, events=events, metric=recorder.metric,
+                               prompt=recorder.prompt, knowledge=recorder.knowledge)
 
     # ------------------------------------------------------------------ flujo
     @staticmethod
@@ -595,6 +855,12 @@ class Orchestrator:
         if isinstance(payload, str):
             return QueryRequest.model_validate_json(payload)
         return QueryRequest.model_validate(payload, strict=False)
+
+    @staticmethod
+    def _capture(run: _Run, result: FinanceResult, period: Period | None, plan: QueryPlan | None) -> None:
+        """Paso de una consulta compuesta: resultado verificado sin explicación (``AI_COMPOSITE``)."""
+        run.estado, run.texto, run.figures = "respondida", "", result.figures
+        run.result, run.periodo, run.plan = result, period, plan
 
     def _finish(self, run: _Run, estado: ResponseState, text_key: str | None = None, code: str | None = None) -> None:
         run.estado = estado
@@ -613,6 +879,15 @@ class Orchestrator:
             text_key = "datos_sensibles" if decision.reason == "SENSITIVE_DATA" else None
             self._finish(run, decision.estado or "no_resoluble", text_key, decision.reason)
             return  # ningún modelo invocado
+        if "pronosticos" in self._robust:
+            from ai_service.sqlgen.robust import is_forecast_request
+
+            if is_forecast_request(request.mensaje):
+                # Sin metodología predictiva verificable no se presenta ninguna estimación (ni datos de otro período
+                # disfrazados de respuesta): se dice y se ofrecen datos históricos. Ningún modelo invocado.
+                trace.add("plan", "fallo", FORECAST_NOT_SUPPORTED)
+                self._finish(run, "no_resoluble", code=FORECAST_NOT_SUPPORTED)
+                return
 
         pending = _PendingRetrieval.start(self._retriever, request.mensaje, self._k) if self._parallel_retrieval else None
         try:
@@ -636,8 +911,17 @@ class Orchestrator:
         trace: tracing.TraceRecorder,
         pending: "_PendingRetrieval | None",
     ) -> None:
+        knowledge: list[str] = []
+        if self._interp_knowledge is not None:
+            # ``AI_RAG_INTERPRETER``: conocimiento verificado del ERP para la MISMA llamada de interpretación.
+            started = time.perf_counter()
+            docs = self._interp_knowledge.select(request.mensaje, list(user_turns(request)))
+            knowledge = self._interp_knowledge.texts(docs)
+            trace.knowledge = {"ids": [d.id for d in docs], "modo": self._interp_knowledge.mode,
+                               "ms": int((time.perf_counter() - started) * 1000), "caracteres": sum(map(len, knowledge))}
         with trace.stage("interpretacion"):
-            interpretation = self._interpreter.interpret(request)
+            interpretation = (self._interpreter.interpret(request, conocimiento=knowledge) if knowledge
+                              else self._interpreter.interpret(request))
         run.intencion = interpretation.intencion
         trace.intencion = interpretation.intencion
         if interpretation.cuenta and interpretation.cuenta.isdigit() and len(interpretation.cuenta) <= 10:
@@ -654,6 +938,47 @@ class Orchestrator:
         if interpretation.intencion == "fuera_de_dominio":
             self._finish(run, "fuera_de_dominio", code="OUT_OF_DOMAIN_INTENT")
             return
+        if self._composite == 1 and not run.sub and interpretation.compuesta is not None:
+            # ``AI_COMPOSITE=1``: plan tipado de pasos y operaciones; cada paso recorre este mismo pipeline.
+            from ai_service.composite.executor import run_composite
+
+            if run_composite(self, request, interpretation, run, trace, authorization):
+                return
+        if self._composite >= 2 and not run.sub:
+            # ``AI_COMPOSITE=2``: además identidad contable, filtros por paso, comparaciones agrupadas, rangos,
+            # detección determinista de comparaciones sin plan y presupuesto global.
+            from ai_service.composite.executor_v2 import run_composite as run_composite_v2
+
+            if run_composite_v2(self, request, interpretation, run, trace, authorization):
+                return
+        self._route(request, interpretation, run, trace, authorization, pending)
+
+    def _route(
+        self,
+        request: QueryRequest,
+        interpretation: Interpretation,
+        run: _Run,
+        trace: tracing.TraceRecorder,
+        authorization: AuthorizationContext,
+        pending: "_PendingRetrieval | None",
+    ) -> None:
+        """Ruta de una interpretación ya hecha: métricas contables, familia entrenada, saldo o ruta ampliada.
+        ``AI_COMPOSITE=2`` la reutiliza con un período forzado (``run.period_override``) sin otra interpretación."""
+        if self._metrics_catalog:
+            # Indicadores contables con definición del ERP (Estado de Resultados) o referencias a un elemento o
+            # cuenta de 1-2 dígitos del PCGE: se calculan con plantillas fijas, nunca con SQL libre ni con un LLM.
+            # ``AI_ROBUST=jerarquia``: también cuentas de 3 o más dígitos (con sus divisionarias, como el Libro Mayor).
+            account_ref = parse_account_ref(request.mensaje, max_digits=10 if "jerarquia" in self._robust else 2,
+                                            extended="cuentas" in self._integral)
+            metric = None if account_ref else detect_metric(request.mensaje, interpretation.indicador)
+            if account_ref is None and metric is None and unavailable_indicator(request.mensaje, interpretation.indicador):
+                trace.add("plan", "fallo", INDICATOR_NOT_AVAILABLE)
+                self._finish(run, "no_resoluble", code=INDICATOR_NOT_AVAILABLE)
+                run.texto = f"El ERP no calcula ese indicador financiero, así que no lo estimo. {AVAILABLE_TEXT}"
+                return
+            if account_ref is not None or metric is not None:
+                self._run_metric(request, interpretation, metric, account_ref, run, trace, authorization)
+                return
         free = interpretation.consulta_libre if self._modules is not None else None
         # P1: una familia de consulta entrenada elegida de la lista cerrada tiene prioridad (también
         # sobre un "indicador": p. ej. "¿ganancias o pérdidas?" → ventas frente a compras).
@@ -670,8 +995,24 @@ class Orchestrator:
             self._finish(run, "no_resoluble", code=OPERATING_EXPENSES_NOT_AVAILABLE)
             return
         focus = None
+        # ``AI_ROBUST=inventario``: «¿cuántas unidades salieron por ventas?» son movimientos del kardex (inventory_movement),
+        # no unidades vendidas en pedidos. Solo con un tipo de movimiento reconocible; si no, todo sigue igual.
+        inventory = None
+        if "inventario" in self._robust and not explicit_account and concepto != SALDO_CUENTA \
+                and _inventory_question(request.mensaje):
+            inventory = free if free is not None and "inventory_movement" in free.tablas else _inventory_free_query(request.mensaje)
         if explicit_account or concepto == SALDO_CUENTA or (free is not None and interpretation.consulta is None):
             family = None  # saldo de cuenta, o ruta ampliada (sin familia entrenada)
+            if inventory is not None and inventory is not free:
+                free = inventory
+                run.codes.append("INVENTORY_NOT_SALES")
+                trace.ajuste = "INVENTORY_NOT_SALES"
+        elif inventory is not None and (candidate := self._family_for(interpretation, concepto)[0]) is not None \
+                and "inventory_movement" not in candidate.real_tables:
+            # Una familia de ventas (platos vendidos) no responde una pregunta sobre movimientos de inventario.
+            family, free = None, inventory
+            run.codes.append("INVENTORY_NOT_SALES")
+            trace.ajuste = "INVENTORY_NOT_SALES"
         else:
             family, adjustment = self._family_for(interpretation, concepto)
             if family is not None:
@@ -697,8 +1038,20 @@ class Orchestrator:
         with trace.stage("plan"):
             if family is not None:
                 plans, defaulted = self._family_plans(request, family, authorization, interpretation.historico)
+                if run.period_override is not None:  # ``AI_COMPOSITE=2``: período impuesto por el ejecutor compuesto
+                    plans, defaulted = [self._family_plan(family, run.period_override, authorization)], False
+                if "pedidos" in self._robust:
+                    from ai_service.sqlgen.robust import order_state_intent
+
+                    plans = [replace(p, estado_pedidos=order_state_intent(request.mensaje)) for p in plans]
                 metric = self._family_metric(family, free)
-                plans = [replace(p, foco=focus, metrica=metric) for p in plans]
+                share = bool(self._metrics_catalog and focus and _SHARE_RE.search(request.mensaje))
+                shape = None
+                if "proyeccion" in self._integral and not focus:
+                    from ai_service.sqlgen import projection
+
+                    shape = projection.decide(request.mensaje, family, metric)
+                plans = [replace(p, foco=focus, metrica=metric, participacion=share, proyeccion=shape) for p in plans]
                 missing = ""
             else:
                 account = explicit_account or interpretation.cuenta
@@ -739,6 +1092,9 @@ class Orchestrator:
             self._finish(run, "sin_datos", code=NO_ROWS if family is not None else None)
             return
         result = self._compare_periods(plans, results) if len(results) == 2 else results[0]
+        if run.sub:  # paso de una consulta compuesta: sin explicación
+            self._capture(run, result, _span(plans), plans[0] if len(plans) == 1 else None)
+            return
 
         # La explicación muestra primero el resultado principal; el resto de cifras verificadas se
         # entrega en ``cifras`` y ``detalle`` ("Ver detalles del cálculo").
@@ -761,12 +1117,17 @@ class Orchestrator:
                     figures=explained,
                     cuenta_nombre=account_name,
                     **extra,
+                    **self._explain_extra(request),
                 )
         except MarkerValidationError as exc:
             run.codes.append(exc.code)
-            self._finish(run, "no_resoluble", code=EXPLANATION_REJECTED)  # explicación descartada (FR-020)
-            run.evidences = []
-            return
+            title = family.titulo if family is not None else (account_name or f"Cuenta {plan.cuenta}")
+            labels = result.labels or FIGURE_LABELS.get(plan.kind, {})
+            text = self._fallback_explanation(run, replace(result, labels=labels), explained, title, period_text(_span(plans)))
+            if text is None:
+                self._finish(run, "no_resoluble", code=EXPLANATION_REJECTED)  # explicación descartada (FR-020)
+                run.evidences = []
+                return
         run.estado = "respondida"
         run.texto = text
         run.figures = result.figures
@@ -800,8 +1161,20 @@ class Orchestrator:
             return None  # sin SQL: el validador y el Executor NO se invocan
         if trace.generated_sql is None:  # XiYanSQL ya registró su salida cruda (antes del filtro P-4)
             trace.generated_sql = candidate.sql
+        return self._validated_rows(candidate.sql, authorization, run, trace, check)
+
+    def _validated_rows(
+        self,
+        sql: str,
+        authorization: AuthorizationContext,
+        run: _Run,
+        trace: tracing.TraceRecorder,
+        check: Callable[[str], str | None] | None = None,
+    ) -> list | None:
+        """SQL Validator → permisos por módulo → coherencia (``check``) → Executor. Común al SQL de XiYanSQL y
+        a las plantillas del catálogo de métricas: ningún SQL llega a la base sin pasar por aquí."""
         with trace.stage("validacion_sql"):
-            verdict = self._validator.validate(candidate.sql, authorization.rol)
+            verdict = self._validator.validate(sql, authorization.rol)
         if not verdict.approved:
             trace.fail("validacion_sql", SQL_REJECTED)
             trace.rejection_reasons = list(verdict.reasons)
@@ -847,6 +1220,166 @@ class Orchestrator:
         run.evidences.append(self._evidence(verdict.normalized_sql, len(rows)))
         return list(rows)
 
+    # ------------------------------------------------------------------ ruta de métricas (catálogo determinista)
+    def _run_metric(
+        self,
+        request: QueryRequest,
+        interpretation: Interpretation,
+        metric: Metric | None,
+        account_ref: AccountRef | None,
+        run: _Run,
+        trace: tracing.TraceRecorder,
+        authorization: AuthorizationContext,
+    ) -> None:
+        """Indicador del Estado de Resultados o totales de un elemento/cuenta del PCGE.
+
+        Plantilla SQL fija (período y prefijo resueltos aquí) → SQL Validator → Executor de solo lectura →
+        cálculo con ``Decimal`` según las fórmulas del ERP → explicación con marcadores verificados. El período
+        nunca se inventa: sin período reconocible se pide (salvo que la pregunta abarque todo el historial)."""
+        assert metric is not None or account_ref is not None
+        trace.ruta = "metrica"
+        trace.consulta = metric.id if metric is not None else f"cuenta_{account_ref.scope}"  # type: ignore[union-attr]
+        reference = request.fecha_referencia_lima
+        defaulted = False
+        with trace.stage("plan"):
+            periods = compared_months(request.mensaje, reference)
+            if run.period_override is not None:  # ``AI_COMPOSITE=2``: período impuesto por el ejecutor compuesto
+                periods = [run.period_override]
+            elif len(periods) != 2:
+                period = resolve_period(request.mensaje, reference) or resolve_period_from(
+                    reversed(user_turns(request)), reference
+                )
+                filters = request.contexto.filtros if request.contexto else None
+                if period is None and filters and filters.desde and filters.hasta:
+                    period = Period(desde=filters.desde, hasta=filters.hasta)
+                if period is None and interpretation.historico:
+                    period, defaulted = full_history(reference), True
+                periods = [period] if period is not None else []
+        if not periods:
+            trace.fail("plan", MISSING_PERIOD)
+            run.codes.append(MISSING_ENTITIES)
+            self._finish(run, "requiere_aclaracion", code=MISSING_PERIOD)
+            subject = metric.titulo.lower() if metric is not None else f"los movimientos de la {account_ref.literal}"  # type: ignore[union-attr]
+            run.texto = (f"¿De qué período quieres {subject}? Indícalo, por ejemplo: «noviembre de 2026», «este año» "
+                         "o «del 01/10/2026 al 31/10/2026».")
+            return
+        span = _span_periods(periods)
+        trace.periodo = span
+        if account_ref is not None:
+            trace.cuenta = account_ref.prefix
+        if account_ref is not None and "jerarquia" in self._robust and (
+                account_ref.scope == "directa" or (account_ref.scope == "cuenta" and len(account_ref.prefix) >= 3)):
+            # Cuentas del árbol del catálogo (``parent_id``), como el Libro Mayor del ERP; una consulta de solo lectura que
+            # pasa por el validador como cualquier otra. Las de 1-2 dígitos siguen con el prefijo del PCGE (el ERP cuelga
+            # 101 de «1», no de «10»).
+            from ai_service.metrics.catalog import account_subtree, account_tree_sql
+
+            tree_rows = self._validated_rows(account_tree_sql(account_ref.prefix), authorization, _Run(), trace)
+            if tree_rows is None:
+                self._finish(run, "no_resoluble", code=RESULT_NOT_INTERPRETABLE)
+                return
+            subtree = account_subtree(account_ref.prefix, tree_rows)
+            if subtree is None:
+                trace.add("plan", "fallo", ACCOUNT_NOT_FOUND)
+                self._finish(run, "no_resoluble", code=ACCOUNT_NOT_FOUND)
+                return
+            account_ref = replace(account_ref, codes=(account_ref.prefix,) if account_ref.scope == "directa" else subtree)
+
+        outcomes: list[MetricOutcome] = []
+        for period in periods:
+            sql = (income_statement_sql(period) if metric is not None
+                   else account_group_sql(account_ref.prefix, period, account_ref.codes))  # type: ignore[union-attr]
+            if trace.generated_sql is None:
+                trace.generated_sql = sql  # plantilla del catálogo (no la escribió un modelo)
+            rows = self._validated_rows(sql, authorization, run, trace)
+            if rows is None:
+                return
+            try:
+                with trace.stage("calculo"):
+                    outcomes.append(compute_metric(metric, rows, period_text(period)) if metric is not None
+                                    else compute_account_group(account_ref, rows))  # type: ignore[arg-type]
+            except (FinanceEngineError, InvalidAmountError, ArithmeticError):
+                self._finish(run, "no_resoluble", code=RESULT_NOT_INTERPRETABLE)
+                run.evidences = []
+                return
+        robust_metric = "metricas" in self._robust and account_ref is not None and metric is None
+        if all(o.result.no_data for o in outcomes) and not robust_metric:
+            self._finish(run, "sin_datos", code=NO_ROWS)
+            scope_text = (f"la cuenta {account_ref.prefix}" if account_ref.codes  # type: ignore[union-attr]
+                          else f"las cuentas que empiezan por {account_ref.prefix}")  # type: ignore[union-attr]
+            run.texto = (f"No hay movimientos registrados en {scope_text} "
+                         f"{default_period_text(span) if defaulted else period_text(span)}.")
+            return
+        extra_notes: list[str] = []
+        if robust_metric:
+            # ``AI_ROBUST=metricas``: sin movimientos el saldo es 0 (no un dato faltante) y, si no se pide desglose, la
+            # cifra se lee también con UNA consulta agregada (convención del ERP: naturaleza de la cuenta) que debe
+            # coincidir con la calculada en Python; si no coincide, se avisa y se conserva el desglose.
+            if all(o.result.no_data for o in outcomes):
+                outcomes = [replace(o, result=replace(o.result, no_data=False)) for o in outcomes]
+                extra_notes.append("No hubo movimientos registrados en el período: el saldo es 0 (sin movimientos, no un dato faltante).")
+            if len(periods) == 1 and not _BREAKDOWN_ACCOUNT_RE.search(request.mensaje):
+                from ai_service.metrics.catalog import account_total_sql
+
+                total_sql = account_total_sql(account_ref.prefix, periods[0], account_ref.codes)  # type: ignore[union-attr]
+                total_rows = self._validated_rows(total_sql, authorization, _Run(), trace)
+                expected = outcomes[0].result.figures[0].valor if outcomes[0].result.figures else Decimal("0")
+                got = Decimal(str((total_rows or [{}])[0].get("saldo", "nan"))) if total_rows else None
+                if got is None or got != expected:
+                    extra_notes.append("La verificación con la consulta agregada no coincidió; se muestra el detalle por cuenta.")
+                    run.codes.append("METRIC_TOTAL_MISMATCH")
+                else:
+                    run.normalized_sql = total_sql
+        first = outcomes[0]
+        result = _compare_metric(outcomes, periods) if len(outcomes) == 2 else first.result
+        titulo = first.titulo
+        if run.sub:  # paso de una consulta compuesta: sin explicación (plantilla del catálogo, no reescribible)
+            self._capture(run, result, span, None)
+            return
+        explained = tuple(f for f in result.figures if f.marcador in result.primary)
+        meanings = {m: s for m, s in result.meanings.items() if m in result.primary or m.startswith("e")}
+        try:
+            with trace.stage("explicacion"):
+                text = self._explainer.explain(
+                    trace_id=request.id_traza, intencion=interpretation.intencion, periodo=span, figures=explained,
+                    cuenta_nombre=None, consulta=titulo[:90], meanings=meanings, text_labels=result.text_labels,
+                    **self._explain_extra(request),
+                )
+        except MarkerValidationError as exc:
+            # Las cifras ya están verificadas por el motor: en lugar de descartar la respuesta, se usa una redacción
+            # determinista con los mismos marcadores (también pasa por ``render_verified``).
+            run.codes.extend([exc.code, "EXPLANATION_FALLBACK"])
+            try:
+                text = _metric_fallback_text(result, explained, titulo,
+                                             default_period_text(span) if defaulted else period_text(span))
+            except MarkerValidationError:
+                self._finish(run, "no_resoluble", code=EXPLANATION_REJECTED)
+                run.evidences = []
+                return
+        notes: list[str] = []
+        if defaulted:
+            notes.append(f"No indicaste un período: se consultó {default_period_text(span)}.")
+        notes.extend(dict.fromkeys(l for o in outcomes for l in o.limitations))
+        notes.extend(extra_notes)
+        if notes:
+            text = f"{text}\n\nNota: " + " ".join(notes[:3])
+        run.estado, run.texto, run.figures = "respondida", text[:3900], result.figures
+        detail_title = titulo if metric is not None else (
+            f"Elemento {account_ref.element} del PCGE" if account_ref.scope == "elemento"  # type: ignore[union-attr]
+            else f"Cuenta {account_ref.prefix} (movimientos directos)" if account_ref.scope == "directa"  # type: ignore[union-attr]
+            else f"Cuenta {account_ref.prefix} y divisionarias" if account_ref.codes  # type: ignore[union-attr]
+            else f"Cuenta {account_ref.prefix} y subcuentas")  # type: ignore[union-attr]
+        run.detalle = Detail(
+            tipo="consulta", titulo=detail_title[:80], periodo=span,
+            etiquetas=[FigureLabel(marcador=f.marcador, etiqueta=result.labels[f.marcador][:80]) for f in result.figures],
+            nota=f"Fórmula: {first.formula}. Asientos registrados; definición del Estado de Resultados del ERP."[:200],
+        )
+        trace.metric = {
+            "id": trace.consulta, "formula": first.formula, "titulo": detail_title,
+            "periodos": [p.model_dump(mode="json") for p in periods],
+            "desglose": [list(o.breakdown) for o in outcomes], "limitaciones": notes,
+        }
+
     # ------------------------------------------------------------------ ruta ampliada
     def _run_free(
         self,
@@ -868,7 +1401,13 @@ class Orchestrator:
         defaulted = False
         with trace.stage("plan"):
             period = None
-            if free.usa_periodo:
+            if run.required_filters:
+                # ``AI_COMPOSITE=2``: filtros del paso que el SQL debe conservar; se añaden a la solicitud y los revisa
+                # el mecanismo existente (``filter_problem`` → reintento con el valor exacto).
+                free = _with_required_filters(free, run.required_filters)
+            if run.period_override is not None:
+                period, defaulted = run.period_override, False
+            elif free.usa_periodo:
                 reference = request.fecha_referencia_lima
                 period = resolve_period(request.mensaje, reference) or resolve_period_from(
                     reversed(user_turns(request)), reference
@@ -903,14 +1442,38 @@ class Orchestrator:
             time_concept, adjusted = modules.time_concept(free.concepto_tiempo, chosen, free.subject)
             if adjusted and trace.ajuste is None:
                 trace.ajuste = "TIME_CONCEPT_ADJUSTED"  # p. ej. created_at en una tabla sin esa columna
+        solicitud = _free_request(free, module, period, time_concept)
+        contexto: tuple = ()
+        if self._sql_context is not None:
+            # RAG v2 (``AI_RAG_CORPUS=v2``): conocimiento para el prompt, subordinado a las tablas del plan.
+            started = time.perf_counter()
+            query = " ".join(p for p in (request.mensaje, free.busqueda, free.pregunta_en) if p)
+            contexto = tuple(d.context() for d in self._sql_context.select(query, chosen, solicitud))
+            trace.prompt = {"seleccion_ms": int((time.perf_counter() - started) * 1000),
+                            "contexto_candidatos": [d.id for d in contexto], "modo": self._sql_context.mode}
         plan = QueryPlan(
             kind="libre", cuenta="", periodo=period, autorizacion=authorization,  # type: ignore[arg-type]
-            solicitud=_free_request(free, module, period, time_concept), tablas=tuple(chosen), modulo=module,
-            objetivo=free.pregunta_en or None,
+            solicitud=solicitud, tablas=tuple(chosen), modulo=module,
+            objetivo=free.pregunta_en or None, contexto=contexto,
         )
+        if "pedidos" in self._robust:
+            from ai_service.sqlgen.robust import order_state_intent
+
+            plan = replace(plan, estado_pedidos=order_state_intent(request.mensaje))
+        if "empates" in self._robust:
+            from ai_service.sqlgen.robust import TIES_RE
+
+            if TIES_RE.search(request.mensaje):
+                plan = replace(plan, empates=True)
+        if "proyeccion" in self._integral:
+            from ai_service.sqlgen import projection
+
+            if not projection.ASKS_IDENTIFIER_RE.search(request.mensaje):
+                plan = replace(plan, proyeccion=projection.FREE_IDENTIFIERS)
 
         def check(sql: str) -> str | None:
-            return _intent_mismatch(free, chosen, sql, modules, request.mensaje)
+            return _intent_mismatch(free, chosen, sql, modules, request.mensaje, semantic=self._semantic_repair,
+                                    robust=self._robust, period=period if "periodos" in self._robust else None)
 
         rows = self._sql_rows(plan, [], authorization, run, trace, check=check)
         if rows is None:
@@ -933,6 +1496,9 @@ class Orchestrator:
         if result.no_data:
             self._finish(run, "sin_datos", code=NO_ROWS)  # consulta válida sin registros
             return
+        if run.sub:  # paso de una consulta compuesta: sin explicación
+            self._capture(run, result, period, plan)
+            return
         name = modules.module_name(module)
         explained = tuple(f for f in result.figures if f.marcador in result.primary)
         meanings = {m: s for m, s in result.meanings.items() if m in result.primary or m.startswith("e")}
@@ -941,13 +1507,16 @@ class Orchestrator:
                 text = self._explainer.explain(
                     trace_id=request.id_traza, intencion=interpretation.intencion, periodo=period, figures=explained,
                     cuenta_nombre=None, consulta=f"Consulta sobre {name}"[:90], meanings=meanings,
-                    text_labels=result.text_labels,
+                    text_labels=result.text_labels, **self._explain_extra(request),
                 )
         except MarkerValidationError as exc:
             run.codes.append(exc.code)
-            self._finish(run, "no_resoluble", code=EXPLANATION_REJECTED)
-            run.evidences = []
-            return
+            period_label = (default_period_text(period) if defaulted else period_text(period)) if period else "datos actuales"
+            text = self._fallback_explanation(run, result, explained, f"Consulta sobre {name}", period_label)
+            if text is None:
+                self._finish(run, "no_resoluble", code=EXPLANATION_REJECTED)
+                run.evidences = []
+                return
         run.estado, run.texto, run.figures = "respondida", text, result.figures
         notes = list(result.notes)
         if defaulted:
@@ -984,6 +1553,9 @@ class Orchestrator:
             run.codes.append("RETRY_SKIPPED_TIME_BUDGET")
             return None
         codes = set(run.codes)
+        if "PROMPT_TOO_LONG" in codes and plan.contexto:
+            # RAG v2: antes de quitar una tabla, se quita el contexto recuperado (vuelve a la evidencia v1).
+            return "PROMPT_TOO_LONG", replace(plan, contexto=())
         if "PROMPT_TOO_LONG" in codes and len(plan.tablas) > 1:
             return "PROMPT_TOO_LONG", replace(plan, tablas=plan.tablas[:-1])
         assert self._modules is not None
@@ -1003,6 +1575,13 @@ class Orchestrator:
                 hint = f"Columns {', '.join(missing)} do not exist. Use only the listed columns"
                 hint += f"; date columns are {', '.join(dates)}." if dates else "."
                 return "UNRESOLVED_REFERENCE", replace(plan, pista=hint)
+        if JOIN_FANOUT in codes and trace.validated_sql:
+            pairs = join_fanout(trace.validated_sql)
+            if pairs:
+                one, many = pairs[0]
+                hint = (f"Do not SUM or COUNT columns of {one} after joining {many}: {many} has several rows per {one} row. "
+                        f"Aggregate {many} in a CTE grouped by its {one} key first, then join that CTE.")
+                return JOIN_FANOUT, replace(plan, pista=hint)
         if FILTER_NOT_APPLIED in codes:
             wanted = [self._modules.find_value(str(f.get("value", "")), plan.tablas) for f in (plan.solicitud or {}).get("filters") or []]
             exact = " ".join(f"Filter {t}.{c} = '{v}'." for t, c, v in filter(None, wanted))
@@ -1114,7 +1693,7 @@ class Orchestrator:
         """
         reference = request.fecha_referencia_lima
         # Escalares y agrupadas tienen un total comparable (en las agrupadas, el total del período: c1).
-        months = resolve_months(request.mensaje, reference) if family.shape in ("escalar", "agrupada") else []
+        months = compared_months(request.mensaje, reference) if family.shape in ("escalar", "agrupada") else []
         if len(months) == 2:
             return [self._family_plan(family, period, authorization) for period in months], False
         period = resolve_period(request.mensaje, reference) or resolve_period_from(

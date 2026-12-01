@@ -133,7 +133,8 @@ _SENSITIVE_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("[SECRETO]", re.compile(r"\bsk-[A-Za-z0-9_-]{10,}\b")),
     ("[CORREO]", re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")),
     ("[RUC]", re.compile(r"\b(?:10|15|17|20)\d{9}\b")),
-    ("[DNI]", re.compile(r"\b\d{8}\b")),
+    # Código de pedido del ERP (sales_order.code = "PED-" + 8 dígitos) no es un DNI: solo se excluye ese prefijo.
+    ("[DNI]", re.compile(r"(?<!PED-)(?<!ped-)\b\d{8}\b")),
     ("[IMPORTE]", re.compile(r"(?:S/|US\$|\$)\s?-?\d[\d,]*(?:\.\d+)?")),
 )
 

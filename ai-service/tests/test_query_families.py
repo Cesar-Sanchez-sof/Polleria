@@ -512,3 +512,25 @@ class InterpreterContractTests(GuardedTestCase):
                  "consulta": "inventada"},
                 list(CATALOG.ids),
             )
+
+
+class FocusShareTests(GuardedTestCase):
+    """Participación porcentual del grupo pedido (``AI_METRICS_CATALOG``): Decimal, sin división entre cero."""
+
+    def _plan(self, share: bool):
+        return QueryPlan(kind="familia", cuenta="", periodo=month_to_date(REFERENCE), familia="ventas_cobradas_por_medio_pago",
+                         foco="Yape", participacion=share)
+
+    def test_share_of_focus_group(self) -> None:
+        rows = [{"payment_type_id": 1, "payment_type_name": "Yape", "sales_payment_count": 1, "sales_payments_total": Decimal("25.00")},
+                {"payment_type_id": 2, "payment_type_name": "Efectivo", "sales_payment_count": 3, "sales_payments_total": Decimal("75.00")}]
+        result = FamilyResultAdapter(CATALOG).compute(self._plan(True), rows)
+        share = [f for f in result.figures if f.unidad == "%"]
+        self.assertEqual(len(share), 1)
+        self.assertEqual(share[0].valor, Decimal("25.00"))
+        self.assertIn(share[0].marcador, result.primary)
+
+    def test_no_share_without_request(self) -> None:
+        rows = [{"payment_type_id": 1, "payment_type_name": "Yape", "sales_payment_count": 1, "sales_payments_total": Decimal("25.00")}]
+        result = FamilyResultAdapter(CATALOG).compute(self._plan(False), rows)
+        self.assertFalse(any(f.unidad == "%" for f in result.figures))

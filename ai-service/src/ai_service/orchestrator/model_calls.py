@@ -153,6 +153,9 @@ class _CachedModelCall:
         if cached is not None:
             record_hit(stage)
             return cached
+        if getattr(self._cache, "strict", False):
+            # ``AI_EVAL_LLM_REPLAY_STRICT`` (solo evaluación): nada de llamadas nuevas ni sustituciones silenciosas.
+            raise ModelUnavailable("Salida no grabada en la reproducción estricta.", "REPLAY_MISSING")
         output = self._gateway.call(trace_id, entrada).salida
         self._cache.put(key, output)
         record_miss(stage)
@@ -173,10 +176,12 @@ class LlmBackedInterpreter(_CachedModelCall):
         self._cache = cache
         self._namespace = namespace
 
-    def interpret(self, request: QueryRequest) -> Interpretation:
+    def interpret(self, request: QueryRequest, conocimiento: list[str] | None = None) -> Interpretation:
+        """``conocimiento`` (``AI_RAG_INTERPRETER``): documentos verificados del ERP para esta pregunta."""
         history = [Turn(rol="usuario", texto=text) for text in user_turns(request)]
         entrada = InterpretInput(
-            tarea="interpretar", mensaje=request.mensaje, historial=history, contexto=request.contexto
+            tarea="interpretar", mensaje=request.mensaje, historial=history, contexto=request.contexto,
+            conocimiento=conocimiento or None,
         )
         output = self._cached_call(request.id_traza, entrada)
         if not isinstance(output, InterpretOutput):
@@ -191,6 +196,7 @@ class LlmBackedInterpreter(_CachedModelCall):
             consulta_libre=output.entidades.consulta_libre,
             restringido=output.entidades.restringido,
             historico=output.entidades.historico,
+            compuesta=output.entidades.compuesta,
         )
 
 
@@ -213,6 +219,7 @@ class LlmBackedExplainer(_CachedModelCall):
         consulta: str | None = None,
         meanings: Mapping[str, str] | None = None,
         text_labels: Mapping[str, str] | None = None,
+        pregunta: str | None = None,
     ) -> str:
         """``meanings`` (P1): significado genérico de cada marcador; ``text_labels``: textos ``eN`` de
         filas que se insertan tras validar y que **no** se envían al proveedor."""
@@ -224,6 +231,7 @@ class LlmBackedExplainer(_CachedModelCall):
             cuenta_nombre=cuenta_nombre,
             consulta=consulta,
             significados=[Meaning(marcador=m, significado=s) for m, s in (meanings or {}).items()],
+            pregunta=pregunta,
         )
         output = self._cached_call(trace_id, entrada)
         if not isinstance(output, ExplainOutput):

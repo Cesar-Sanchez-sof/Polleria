@@ -32,7 +32,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from ai_service.sqlgen.profile import BASE_MODEL_ID, TRAINING_MAX_LENGTH
+from ai_service.sqlgen.profile import BASE_MODEL_ID, MAX_TOTAL_TOKENS
 from ai_service.sqlgen.prompt import is_xiyan_user_content
 from ai_service.sqlgen.wire import TOKEN_HEADER, ErrorResponse, GenerateRequest, GenerateResponse, HealthResponse
 
@@ -182,7 +182,7 @@ def create_app(settings: ServerSettings, engine: InferenceEngine, *, background_
         try:
             rendered = engine.render(payload.user_content)
             prompt_tokens = engine.count_tokens(rendered)
-            if prompt_tokens + payload.max_new_tokens > TRAINING_MAX_LENGTH:
+            if prompt_tokens + payload.max_new_tokens > MAX_TOTAL_TOKENS:  # 1024 salvo experimento declarado
                 return error(422, "PROMPT_TOO_LONG")
             started = time.perf_counter()
             result = engine.generate(rendered, payload.max_new_tokens)

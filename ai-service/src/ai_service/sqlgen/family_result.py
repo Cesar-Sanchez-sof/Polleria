@@ -86,11 +86,14 @@ class FamilyResultAdapter:
             for row in rows
         ]
         labels = [self._row_label(family, row) for row in rows]
-        return _Builder(family, table, labels, plan.foco, plan.metrica).build()
+        return _Builder(family, table, labels, plan.foco, plan.metrica, plan.participacion).build()
 
     @staticmethod
     def _row_label(family: QueryFamily, row: Row) -> str:
         parts = [_text(row[c]) for c in family.labels if c in row and row[c] is not None]
+        if family.labels and not any(c in row for c in family.labels) and all(
+                c in family.metrics or any(c in a for a in family.aliases.values()) for c in row):
+            return "Total del período"  # ``AI_INTEGRAL=proyeccion``: total sin desglose (solo métricas)
         if family.labels and not parts:
             raise FinanceEngineError("Fila sin columnas de etiqueta.")
         if family.labels[:3] == ("voucher_type", "series", "number") and len(parts) >= 3:
@@ -100,8 +103,10 @@ class FamilyResultAdapter:
 
 class _Builder:
     def __init__(self, family: QueryFamily, table: list[list[_Value]], labels: list[str], focus: str | None = None,
-                 metric: str | None = None) -> None:
+                 metric: str | None = None, share: bool = False) -> None:
         self.family, self.table, self.row_labels, self.focus, self.metric = family, table, labels, focus, metric
+        self.share = share
+        self.focus_value: Decimal | None = None
         self.figures: list[Figure] = []
         self.labels: dict[str, str] = {}
         self.meanings: dict[str, str] = {}
@@ -152,8 +157,13 @@ class _Builder:
             if self.focus and shape in ("agrupada", "ranking"):
                 self._focus(money)
             if shape in ("agrupada", "serie", "lista") and money.unit in ("PEN", "N"):
-                self.add(self.total(money), money.unit, f"Total del período · {money.label}", "motor",
-                         meaning=None if self.focus else f"total del período ({money.label.lower()})")
+                total = self.total(money)
+                self.add(total, money.unit, f"Total del período · {money.label}", "motor",
+                         meaning=None if self.focus and not self.share else f"total del período ({money.label.lower()})")
+                if self.share and self.focus and self.focus_value is not None and total != 0:
+                    # Participación del grupo pedido sobre el total (Decimal; sin total no se calcula: división entre 0).
+                    self.add(round2(self.focus_value / total * 100), "%", f"Participación de {self.focus} en el total",
+                             "motor", meaning="porcentaje que representa el grupo consultado sobre el total")
             if shape == "agrupada" and not self.focus and len(self.table) > 1:
                 # Grupo con el mayor valor ("¿proveedores con más compras?"): calculado aquí, no por orden de filas.
                 column = first.index(money)
@@ -184,7 +194,9 @@ class _Builder:
                      meaning=f"{money.label.lower()} del grupo consultado")
             self.text(self.focus, "nombre del grupo consultado")  # type: ignore[arg-type]
             self.notes.append(f"No hubo registros de {self.focus} en el período.")
+            self.focus_value = Decimal("0")
             return
+        self.focus_value = self.table[index][column].value
         self.add(self.table[index][column].value, money.unit, f"{self.row_labels[index]} · {money.label}", "executor",
                  meaning=f"{money.label.lower()} del grupo consultado")
         self.text(self.row_labels[index], "nombre del grupo consultado")

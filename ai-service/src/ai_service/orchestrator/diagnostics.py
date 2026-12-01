@@ -68,6 +68,12 @@ class TraceRecorder:
     sql_previo: str | None = None
     cuenta: str | None = None
     periodo: Period | None = None
+    # Ruta de métricas: fórmula, desglose por cuenta y limitaciones (solo bitácora local; no van al cliente).
+    metric: dict | None = None
+    # Composición del prompt de XiYanSQL (caracteres por sección e ids del contexto RAG): solo bitácora local.
+    prompt: dict | None = None
+    # Conocimiento RAG entregado al intérprete (``AI_RAG_INTERPRETER``): ids y modo; solo bitácora local.
+    knowledge: dict | None = None
     # Eventos de optimización (``RAG_PARALLEL``, ``POOL_REUSE``…) para la consola ``[OPT]``. Solo códigos fijos y
     # números; nunca entran en ``Diagnostic`` (el contrato del proxy no cambia).
     events: list[tuple[str, str]] = field(default_factory=list)
@@ -141,7 +147,7 @@ class TraceRecorder:
             consulta=self.consulta,
             concepto=self.concepto,
             ajuste=self.ajuste if self.ajuste and _CODE_RE.match(self.ajuste) else None,
-            ruta=self.ruta if self.ruta in ("entrenada", "saldo", "ampliada") else None,  # type: ignore[arg-type]
+            ruta=self.ruta if self.ruta in ("entrenada", "saldo", "ampliada", "metrica") else None,  # type: ignore[arg-type]
             tablas_rag=list(self.tablas_rag)[:10],
             tablas_prompt=list(self.tablas_prompt)[:10],
             reintento=_safe_code(self.reintento),

@@ -223,7 +223,7 @@ class Diagnostic(StrictModel):
     consulta: Annotated[str, Field(pattern=r"^[a-z][a-z_]{2,59}$")] | None = None  # familia entrenada (P1)
     concepto: Annotated[str, Field(pattern=r"^[a-z][a-z_]{2,59}$")] | None = None  # magnitud contable del intérprete
     ajuste: AuditCode | None = None  # FAMILY_ADJUSTED_TO_CONCEPT / FAMILY_FROM_CONCEPT si el backend corrigió la familia
-    ruta: Literal["entrenada", "saldo", "ampliada"] | None = None
+    ruta: Literal["entrenada", "saldo", "ampliada", "metrica"] | None = None  # metrica: catálogo determinista
     tablas_rag: Annotated[list[Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]{0,62}$")]], Field(max_length=10)] = Field(default_factory=list)
     tablas_prompt: Annotated[list[Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]{0,62}$")]], Field(max_length=10)] = Field(default_factory=list)
     reintento: AuditCode | None = None  # motivo del único reintento de la ruta ampliada

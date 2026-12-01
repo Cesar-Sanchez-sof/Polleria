@@ -166,7 +166,7 @@ class FactoryTests(GuardedTestCase):
         self.assertEqual((retriever.last_source, retriever.failures), ("lexico", 1))
 
     def test_milvus_requires_the_approved_corpus(self) -> None:
-        rag = RagSettings(mode="milvus", milvus_uri="https://x.invalid", milvus_token=TOKEN, approved_corpus_sha256="0" * 64)
+        rag = RagSettings(mode="milvus", milvus_uri="https://x.invalid", milvus_token=TOKEN, collection="erp_ai_rag_v2", approved_corpus_sha256="0" * 64)
         with self.assertRaises(CorpusNotApproved):
             build_retriever(rag, CORPUS, embedder=FakeE5(), milvus_client_factory=FakeMilvus)
 
@@ -177,7 +177,7 @@ class FactoryTests(GuardedTestCase):
             {"id": "tabla:usuarios-inventada", "distance": 0.94},  # desconocido: se descarta
             {"id": "rule:partida-doble", "distance": "no-numero"},
         ])
-        rag = RagSettings(mode="milvus", milvus_uri="https://x.invalid", milvus_token=TOKEN, approved_corpus_sha256=approved)
+        rag = RagSettings(mode="milvus", milvus_uri="https://x.invalid", milvus_token=TOKEN, collection="erp_ai_rag_v2", approved_corpus_sha256=approved)
         retriever, version = build_retriever(rag, CORPUS, embedder=FakeE5(), milvus_client_factory=lambda: client)
         self.assertEqual(version, "hibrido-rrf-milvus-e5-small+lexico")
         results = retriever.retrieve("saldo neto", 5)
@@ -188,7 +188,7 @@ class FactoryTests(GuardedTestCase):
     def test_milvus_failure_falls_back_without_leaking(self) -> None:
         approved = corpus_fingerprint(CORPUS)
         client = FakeMilvus(fail=True)
-        rag = RagSettings(mode="milvus", milvus_uri="https://x.invalid", milvus_token=TOKEN, approved_corpus_sha256=approved)
+        rag = RagSettings(mode="milvus", milvus_uri="https://x.invalid", milvus_token=TOKEN, collection="erp_ai_rag_v2", approved_corpus_sha256=approved)
         retriever, _ = build_retriever(rag, CORPUS, embedder=FakeE5(), milvus_client_factory=lambda: client)
         self.assertEqual(len(retriever.retrieve("saldo de caja", 5)), 5)
         self.assertEqual(retriever.last_source, "lexico")
@@ -230,7 +230,8 @@ class SettingsTests(GuardedTestCase):
 
     def test_milvus_requires_credentials_and_corpus_approval(self) -> None:
         approved = "a" * 64
-        ok = {RAG_MODE_VAR: "milvus", ZILLIZ_URI_VAR: "https://in01-ficticio.zillizcloud.invalid", ZILLIZ_TOKEN_VAR: TOKEN, RAG_APPROVED_CORPUS_VAR: approved}
+        ok = {RAG_MODE_VAR: "milvus", ZILLIZ_URI_VAR: "https://in01-ficticio.zillizcloud.invalid", ZILLIZ_TOKEN_VAR: TOKEN,
+              "AI_RAG_MILVUS_COLLECTION": "erp_ai_rag_v2", RAG_APPROVED_CORPUS_VAR: approved}
         settings = load_service_settings(self.base(**ok))
         self.assertEqual((settings.rag.mode, settings.rag.approved_corpus_sha256), ("milvus", approved))
         self.assertNotIn(TOKEN, repr(settings))
