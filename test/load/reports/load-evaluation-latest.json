@@ -1,15 +1,18 @@
 {
-  "timestamp": "2026-11-29T23:00:05.031Z",
+  "timestamp": "2026-12-02T18:09:48.196Z",
   "config": {
     "baseUrl": "http://localhost:3000",
-    "mode": "safe",
+    "mode": "stress",
     "stages": [
       10,
       25,
       50,
-      100
+      100,
+      150,
+      200,
+      300
     ],
-    "durationSec": 7
+    "durationSec": 10
   },
   "hardware": {
     "cpus": 16,
@@ -24,13 +27,13 @@
   },
   "verdict": {
     "maxHealthyVus": 25,
-    "maxTestedVus": 100,
+    "maxTestedVus": 300,
     "breakpointVus": 50,
-    "breakpointReason": "p95=3338.1ms, error=0%"
+    "breakpointReason": "p95=3016.8ms, error=0%"
   },
   "apiSweep": {
-    "total": 63,
-    "okCount": 63,
+    "total": 62,
+    "okCount": 62,
     "failedRoutes": [],
     "skippedCount": 0,
     "skippedRoutes": [],
@@ -38,10 +41,10 @@
     "slowestRoutes": [
       {
         "route": "/api/attendance",
-        "url": "/api/attendance?date=2026-11-29",
+        "url": "/api/attendance?date=2026-12-02",
         "domain": "hr",
         "status": 200,
-        "ms": 4373.1,
+        "ms": 5904.4,
         "ok": true,
         "expectedNotFound": false
       },
@@ -50,25 +53,16 @@
         "url": "/api/payroll/social-benefits?type=cts&year=2026&half=2",
         "domain": "hr",
         "status": 200,
-        "ms": 4152.8,
+        "ms": 4112.1,
         "ok": true,
         "expectedNotFound": false
       },
       {
         "route": "/api/ple/[book]",
-        "url": "/api/ple/sales-register?year=2026&month=11&mode=preview",
+        "url": "/api/ple/sales-register?year=2026&month=12&mode=preview",
         "domain": "accounting",
         "status": 200,
-        "ms": 3164.3,
-        "ok": true,
-        "expectedNotFound": false
-      },
-      {
-        "route": "/api/sales",
-        "url": "/api/sales",
-        "domain": "sales",
-        "status": 200,
-        "ms": 2425.2,
+        "ms": 2770.2,
         "ok": true,
         "expectedNotFound": false
       },
@@ -77,34 +71,43 @@
         "url": "/api/me",
         "domain": "hr",
         "status": 200,
-        "ms": 2254.2,
+        "ms": 2697.1,
         "ok": true,
         "expectedNotFound": false
       },
       {
-        "route": "/api/schedules",
-        "url": "/api/schedules",
-        "domain": "hr",
+        "route": "/api/sales",
+        "url": "/api/sales",
+        "domain": "sales",
         "status": 200,
-        "ms": 2089.2,
-        "ok": true,
-        "expectedNotFound": false
-      },
-      {
-        "route": "/api/general-ledger",
-        "url": "/api/general-ledger?codigo=101&desde=2026-11-01&hasta=2026-11-29",
-        "domain": "accounting",
-        "status": 200,
-        "ms": 2063.7,
+        "ms": 2514.3,
         "ok": true,
         "expectedNotFound": false
       },
       {
         "route": "/api/orders/[id]",
-        "url": "/api/orders/173",
+        "url": "/api/orders/176",
         "domain": "sales",
         "status": 200,
-        "ms": 1951.1,
+        "ms": 2439.9,
+        "ok": true,
+        "expectedNotFound": false
+      },
+      {
+        "route": "/api/general-ledger",
+        "url": "/api/general-ledger?codigo=101&desde=2026-12-01&hasta=2026-12-02",
+        "domain": "accounting",
+        "status": 200,
+        "ms": 2323.2,
+        "ok": true,
+        "expectedNotFound": false
+      },
+      {
+        "route": "/api/contracts/alerts",
+        "url": "/api/contracts/alerts",
+        "domain": "hr",
+        "status": 200,
+        "ms": 2126.4,
         "ok": true,
         "expectedNotFound": false
       }
@@ -113,135 +116,237 @@
   "vuStages": [
     {
       "vus": 10,
-      "durationSec": 8.7,
-      "totalRequests": 90,
-      "rps": 10.3,
-      "success2xx": 90,
+      "durationSec": 11,
+      "totalRequests": 163,
+      "rps": 14.8,
+      "success2xx": 163,
       "client4xx": 0,
       "server5xx": 0,
       "netErrors": 0,
       "errorRatePct": 0,
       "latency": {
-        "min": 140.8,
-        "p50": 521.9,
-        "p95": 1980.6,
-        "p99": 2908.4,
-        "max": 2908.4
+        "min": 124,
+        "p50": 470.6,
+        "p95": 1632.4,
+        "p99": 1821,
+        "max": 2064.8
       },
       "hostResources": {
         "scope": "host del generador de carga (Node.js), no incluye métricas internas de PostgreSQL/Neon",
-        "cpuAveragePercent": 13.4,
-        "cpuPeakPercent": 28.1,
-        "processRssAverageMb": 82,
-        "processRssPeakMb": 83.7,
-        "processHeapAverageMb": 19.7,
-        "processHeapPeakMb": 21.2,
-        "hostFreeRamMinimumGb": 9.13
+        "cpuAveragePercent": 13.1,
+        "cpuPeakPercent": 27.1,
+        "processRssAverageMb": 82.8,
+        "processRssPeakMb": 87.7,
+        "processHeapAverageMb": 20.1,
+        "processHeapPeakMb": 21.5,
+        "hostFreeRamMinimumGb": 12.71
       },
-      "clientEventLoopP95Ms": 31.08,
+      "clientEventLoopP95Ms": 32.08,
       "slaPassed": true,
       "statusCounts": {
-        "200": 90
+        "200": 163
       }
     },
     {
       "vus": 25,
-      "durationSec": 8.9,
-      "totalRequests": 209,
-      "rps": 23.5,
-      "success2xx": 209,
+      "durationSec": 15.5,
+      "totalRequests": 351,
+      "rps": 22.6,
+      "success2xx": 351,
       "client4xx": 0,
       "server5xx": 0,
       "netErrors": 0,
       "errorRatePct": 0,
       "latency": {
-        "min": 69.6,
-        "p50": 680.7,
-        "p95": 2442.4,
-        "p99": 2669.7,
-        "max": 2981.7
+        "min": 11.7,
+        "p50": 483.3,
+        "p95": 2474.2,
+        "p99": 5471.6,
+        "max": 5665
       },
       "hostResources": {
         "scope": "host del generador de carga (Node.js), no incluye métricas internas de PostgreSQL/Neon",
-        "cpuAveragePercent": 31.3,
-        "cpuPeakPercent": 54.6,
-        "processRssAverageMb": 90.1,
-        "processRssPeakMb": 97.4,
-        "processHeapAverageMb": 21,
-        "processHeapPeakMb": 23.9,
-        "hostFreeRamMinimumGb": 8.78
+        "cpuAveragePercent": 18.7,
+        "cpuPeakPercent": 44.3,
+        "processRssAverageMb": 94.1,
+        "processRssPeakMb": 98.2,
+        "processHeapAverageMb": 20.5,
+        "processHeapPeakMb": 25.7,
+        "hostFreeRamMinimumGb": 12.34
       },
-      "clientEventLoopP95Ms": 32.92,
+      "clientEventLoopP95Ms": 32.13,
       "slaPassed": true,
       "statusCounts": {
-        "200": 209
+        "200": 351
       }
     },
     {
       "vus": 50,
-      "durationSec": 10.5,
-      "totalRequests": 280,
-      "rps": 26.6,
-      "success2xx": 280,
+      "durationSec": 15.2,
+      "totalRequests": 489,
+      "rps": 32.1,
+      "success2xx": 489,
       "client4xx": 0,
       "server5xx": 0,
       "netErrors": 0,
       "errorRatePct": 0,
       "latency": {
-        "min": 72.2,
-        "p50": 1127.9,
-        "p95": 3338.1,
-        "p99": 5340.4,
-        "max": 5778.1
+        "min": 30,
+        "p50": 731.6,
+        "p95": 3016.8,
+        "p99": 5729.6,
+        "max": 6881.5
       },
       "hostResources": {
         "scope": "host del generador de carga (Node.js), no incluye métricas internas de PostgreSQL/Neon",
-        "cpuAveragePercent": 29.1,
-        "cpuPeakPercent": 52.3,
-        "processRssAverageMb": 96.1,
-        "processRssPeakMb": 105.9,
-        "processHeapAverageMb": 19.7,
-        "processHeapPeakMb": 24.6,
-        "hostFreeRamMinimumGb": 8.46
+        "cpuAveragePercent": 24.4,
+        "cpuPeakPercent": 52.5,
+        "processRssAverageMb": 102.4,
+        "processRssPeakMb": 111.1,
+        "processHeapAverageMb": 19.3,
+        "processHeapPeakMb": 28.6,
+        "hostFreeRamMinimumGb": 12.67
       },
-      "clientEventLoopP95Ms": 32.06,
+      "clientEventLoopP95Ms": 32.01,
       "slaPassed": false,
       "statusCounts": {
-        "200": 280
+        "200": 489
       }
     },
     {
       "vus": 100,
-      "durationSec": 11,
-      "totalRequests": 334,
-      "rps": 30.4,
-      "success2xx": 330,
-      "client4xx": 4,
+      "durationSec": 15.2,
+      "totalRequests": 559,
+      "rps": 36.7,
+      "success2xx": 551,
+      "client4xx": 7,
       "server5xx": 0,
-      "netErrors": 0,
-      "errorRatePct": 0,
+      "netErrors": 1,
+      "errorRatePct": 0.18,
       "latency": {
-        "min": 703,
-        "p50": 2076,
-        "p95": 4132,
-        "p99": 6281.9,
-        "max": 7252.1
+        "min": 535.1,
+        "p50": 1683,
+        "p95": 3559.5,
+        "p99": 7183.1,
+        "max": 10002.5
       },
       "hostResources": {
         "scope": "host del generador de carga (Node.js), no incluye métricas internas de PostgreSQL/Neon",
-        "cpuAveragePercent": 36.2,
-        "cpuPeakPercent": 63.9,
-        "processRssAverageMb": 98.8,
-        "processRssPeakMb": 104.5,
-        "processHeapAverageMb": 19.8,
-        "processHeapPeakMb": 23.6,
-        "hostFreeRamMinimumGb": 8.66
+        "cpuAveragePercent": 31.8,
+        "cpuPeakPercent": 55.7,
+        "processRssAverageMb": 107.6,
+        "processRssPeakMb": 111.2,
+        "processHeapAverageMb": 20.6,
+        "processHeapPeakMb": 23.4,
+        "hostFreeRamMinimumGb": 12.62
       },
-      "clientEventLoopP95Ms": 31.8,
+      "clientEventLoopP95Ms": 32.03,
       "slaPassed": false,
       "statusCounts": {
-        "200": 330,
-        "404": 4
+        "200": 551,
+        "404": 7
+      }
+    },
+    {
+      "vus": 150,
+      "durationSec": 16.3,
+      "totalRequests": 612,
+      "rps": 37.6,
+      "success2xx": 599,
+      "client4xx": 10,
+      "server5xx": 0,
+      "netErrors": 3,
+      "errorRatePct": 0.49,
+      "latency": {
+        "min": 378.4,
+        "p50": 2555.5,
+        "p95": 4400.2,
+        "p99": 8056.1,
+        "max": 10005.2
+      },
+      "hostResources": {
+        "scope": "host del generador de carga (Node.js), no incluye métricas internas de PostgreSQL/Neon",
+        "cpuAveragePercent": 28.8,
+        "cpuPeakPercent": 51.9,
+        "processRssAverageMb": 109.3,
+        "processRssPeakMb": 114.4,
+        "processHeapAverageMb": 20.1,
+        "processHeapPeakMb": 25.8,
+        "hostFreeRamMinimumGb": 12.75
+      },
+      "clientEventLoopP95Ms": 32,
+      "slaPassed": false,
+      "statusCounts": {
+        "200": 599,
+        "404": 10
+      }
+    },
+    {
+      "vus": 200,
+      "durationSec": 16.6,
+      "totalRequests": 666,
+      "rps": 40.2,
+      "success2xx": 649,
+      "client4xx": 12,
+      "server5xx": 0,
+      "netErrors": 5,
+      "errorRatePct": 0.75,
+      "latency": {
+        "min": 786.2,
+        "p50": 3341.5,
+        "p95": 4953.5,
+        "p99": 8993.6,
+        "max": 10004.3
+      },
+      "hostResources": {
+        "scope": "host del generador de carga (Node.js), no incluye métricas internas de PostgreSQL/Neon",
+        "cpuAveragePercent": 30.5,
+        "cpuPeakPercent": 63.8,
+        "processRssAverageMb": 115.1,
+        "processRssPeakMb": 120.6,
+        "processHeapAverageMb": 21.7,
+        "processHeapPeakMb": 26.2,
+        "hostFreeRamMinimumGb": 12.69
+      },
+      "clientEventLoopP95Ms": 32.01,
+      "slaPassed": false,
+      "statusCounts": {
+        "200": 649,
+        "404": 12
+      }
+    },
+    {
+      "vus": 300,
+      "durationSec": 16.5,
+      "totalRequests": 763,
+      "rps": 46.1,
+      "success2xx": 741,
+      "client4xx": 11,
+      "server5xx": 0,
+      "netErrors": 11,
+      "errorRatePct": 1.44,
+      "latency": {
+        "min": 861,
+        "p50": 4989.9,
+        "p95": 6835.6,
+        "p99": 10000.8,
+        "max": 10008.5
+      },
+      "hostResources": {
+        "scope": "host del generador de carga (Node.js), no incluye métricas internas de PostgreSQL/Neon",
+        "cpuAveragePercent": 30.5,
+        "cpuPeakPercent": 60.9,
+        "processRssAverageMb": 125.6,
+        "processRssPeakMb": 132.3,
+        "processHeapAverageMb": 24,
+        "processHeapPeakMb": 30.6,
+        "hostFreeRamMinimumGb": 12.75
+      },
+      "clientEventLoopP95Ms": 31.62,
+      "slaPassed": false,
+      "statusCounts": {
+        "200": 741,
+        "404": 11
       }
     }
   ],
@@ -249,20 +354,20 @@
     "requestedClients": 40,
     "connectedOk": 40,
     "broadcastsOk": 5,
-    "elapsedMs": 652.9
+    "elapsedMs": 515.6
   },
   "authBurst": {
-    "parallelLogins": 6,
-    "ok": 6,
+    "parallelLogins": 12,
+    "ok": 12,
     "failed": 0,
-    "totalWallMs": 1966.7,
-    "rps": 3.05,
+    "totalWallMs": 2253.8,
+    "rps": 5.32,
     "latency": {
-      "min": 1755.3,
-      "p50": 1854.3,
-      "p95": 1966.1,
-      "p99": 1966.1,
-      "max": 1966.1
+      "min": 2087.4,
+      "p50": 2185.7,
+      "p95": 2253.3,
+      "p99": 2253.3,
+      "max": 2253.3
     }
   },
   "external": {
@@ -274,13 +379,13 @@
           "ok": 5,
           "p2024": 0,
           "otherErrors": 0,
-          "wallMs": 1015.2,
+          "wallMs": 1025.8,
           "latency": {
-            "min": 222.9,
-            "p50": 1006.3,
-            "p95": 1014.7,
-            "p99": 1014.7,
-            "max": 1014.7
+            "min": 224.5,
+            "p50": 1022.4,
+            "p95": 1025.4,
+            "p99": 1025.4,
+            "max": 1025.4
           }
         },
         {
@@ -288,13 +393,13 @@
           "ok": 15,
           "p2024": 0,
           "otherErrors": 0,
-          "wallMs": 1069,
+          "wallMs": 1034,
           "latency": {
-            "min": 107,
-            "p50": 994,
-            "p95": 1068.8,
-            "p99": 1068.8,
-            "max": 1068.8
+            "min": 109.4,
+            "p50": 976.8,
+            "p95": 1033.8,
+            "p99": 1033.8,
+            "max": 1033.8
           }
         },
         {
@@ -302,13 +407,27 @@
           "ok": 30,
           "p2024": 0,
           "otherErrors": 0,
-          "wallMs": 1038,
+          "wallMs": 1023.6,
           "latency": {
-            "min": 109.2,
-            "p50": 123.3,
-            "p95": 998.3,
-            "p99": 1037.9,
-            "max": 1037.9
+            "min": 107.6,
+            "p50": 114.3,
+            "p95": 966.2,
+            "p99": 1023.4,
+            "max": 1023.4
+          }
+        },
+        {
+          "concurrency": 50,
+          "ok": 50,
+          "p2024": 0,
+          "otherErrors": 0,
+          "wallMs": 355.2,
+          "latency": {
+            "min": 107,
+            "p50": 218.7,
+            "p95": 354.8,
+            "p99": 354.9,
+            "max": 354.9
           }
         }
       ]
@@ -320,26 +439,39 @@
           "concurrency": 10,
           "ok": 10,
           "errors": 0,
-          "wallMs": 1491.6,
+          "wallMs": 1234.7,
           "latency": {
-            "min": 1491.2,
-            "p50": 1491.2,
-            "p95": 1491.5,
-            "p99": 1491.5,
-            "max": 1491.5
+            "min": 1234.3,
+            "p50": 1234.3,
+            "p95": 1234.7,
+            "p99": 1234.7,
+            "max": 1234.7
           }
         },
         {
           "concurrency": 30,
           "ok": 30,
           "errors": 0,
-          "wallMs": 415,
+          "wallMs": 389.3,
           "latency": {
-            "min": 414.9,
-            "p50": 414.9,
-            "p95": 414.9,
-            "p99": 415,
-            "max": 415
+            "min": 389.2,
+            "p50": 389.2,
+            "p95": 389.2,
+            "p99": 389.2,
+            "max": 389.2
+          }
+        },
+        {
+          "concurrency": 60,
+          "ok": 60,
+          "errors": 0,
+          "wallMs": 216.9,
+          "latency": {
+            "min": 216.7,
+            "p50": 216.8,
+            "p95": 216.8,
+            "p99": 216.9,
+            "max": 216.9
           }
         }
       ]
@@ -351,11 +483,11 @@
         "ok": 15,
         "errors": 0,
         "latency": {
-          "min": 359.5,
-          "p50": 369.2,
-          "p95": 392.4,
-          "p99": 392.4,
-          "max": 392.4
+          "min": 364.7,
+          "p50": 377,
+          "p95": 381.4,
+          "p99": 381.4,
+          "max": 381.4
         }
       },
       "writeProbe": null
