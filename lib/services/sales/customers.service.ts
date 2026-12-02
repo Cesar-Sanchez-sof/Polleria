@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { PERSON_NAME_PATTERN } from "@/lib/utils/person-name";
 import { isValidOptionalPhone } from "@/lib/utils/input-constraints";
 import { validateCustomerDocument } from "@/lib/utils/sales-helpers";
 import {
@@ -128,6 +129,9 @@ export async function createCustomer(data: CreateCustomerInput | null): Promise<
 
   if (!firstName) {
     throw new ValidationError("El nombre o razón social es obligatorio.");
+  }
+  if (personType === "Natural" && (!PERSON_NAME_PATTERN.test(firstName) || (String(lastName ?? "").trim() && !PERSON_NAME_PATTERN.test(String(lastName).trim())))) {
+    throw new ValidationError("Los nombres y apellidos solo admiten letras, espacios, apóstrofo y guion.");
   }
 
   // Validar formato de documento según tipo de persona

@@ -1,6 +1,7 @@
 "use client";
 
 import { AdaptiveSelect } from "@/components/ui/searchable-select";
+import { sanitizePersonName } from "@/lib/utils/person-name";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -1857,7 +1858,7 @@ export function SalesOrderDialogs({
                     : "Ej: INVERSIONES GASTRONÓMICAS PERÚ S.A.C."
                 }
                 value={newCustomerName}
-                onChange={(e) => setNewCustomerName(e.target.value)}
+                onChange={(e) => setNewCustomerName(newCustomerType === "Natural" ? sanitizePersonName(e.target.value) : e.target.value)}
                 className="bg-slate-50 text-xs h-9 rounded-xl"
               />
             </div>
@@ -1870,7 +1871,7 @@ export function SalesOrderDialogs({
                 <Input
                   placeholder="Ej: Pérez Rodríguez"
                   value={newCustomerLastName}
-                  onChange={(e) => setNewCustomerLastName(e.target.value)}
+                  onChange={(e) => setNewCustomerLastName(sanitizePersonName(e.target.value))}
                   className="bg-slate-50 text-xs h-9 rounded-xl"
                 />
               </div>
