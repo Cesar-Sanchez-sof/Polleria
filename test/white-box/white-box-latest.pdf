@@ -1,0 +1,236 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 5996 >>
+stream
+1.000 1.000 1.000 rg
+0 0.0 612 792 re f
+0.060 0.110 0.200 rg
+0 594.0 612 198 re f
+0.670 0.040 0.070 rg
+0 594.0 8 198 re f
+0.850 0.890 0.960 rg
+BT /F2 9 Tf 1 0 0 1 42.0 752.0 Tm (POLLERIA  /  CALIDAD DE SOFTWARE) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 25 Tf 1 0 0 1 42.0 706.0 Tm (Informe de pruebas white-box) Tj ET
+0.800 0.840 0.900 rg
+BT /F1 11 Tf 1 0 0 1 42.0 683.0 Tm (Informe automatizado de ejecucion) Tj ET
+0.800 0.840 0.900 rg
+BT /F1 9 Tf 1 0 0 1 42.0 647.0 Tm (Generado: 2/12/2026, 11:54:43 a. m.) Tj ET
+0.670 0.040 0.070 rg
+488 707.0 82 28 re f
+1.000 1.000 1.000 rg
+BT /F2 10 Tf 1 0 0 1 502.0 717.0 Tm (FALLIDO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 523.0 124.5 58 re B
+0.020 0.480 0.330 rg
+42 523.0 3 58 re f
+0.380 0.430 0.520 rg
+BT /F2 7.5 Tf 1 0 0 1 54.0 561.0 Tm (CORRECTAS) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 16 Tf 1 0 0 1 54.0 539.0 Tm (49) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+176.5 523.0 124.5 58 re B
+0.670 0.040 0.070 rg
+176.5 523.0 3 58 re f
+0.380 0.430 0.520 rg
+BT /F2 7.5 Tf 1 0 0 1 188.5 561.0 Tm (FALLIDAS) Tj ET
+0.670 0.040 0.070 rg
+BT /F2 16 Tf 1 0 0 1 188.5 539.0 Tm (2) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+311 523.0 124.5 58 re B
+0.380 0.430 0.520 rg
+311 523.0 3 58 re f
+0.380 0.430 0.520 rg
+BT /F2 7.5 Tf 1 0 0 1 323.0 561.0 Tm (OMITIDAS) Tj ET
+0.380 0.430 0.520 rg
+BT /F2 16 Tf 1 0 0 1 323.0 539.0 Tm (0) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+445.5 523.0 124.5 58 re B
+0.060 0.110 0.200 rg
+445.5 523.0 3 58 re f
+0.380 0.430 0.520 rg
+BT /F2 7.5 Tf 1 0 0 1 457.5 561.0 Tm (ARCHIVOS) Tj ET
+0.060 0.110 0.200 rg
+BT /F2 16 Tf 1 0 0 1 457.5 539.0 Tm (6) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 453.0 124.5 58 re B
+0.060 0.110 0.200 rg
+42 453.0 3 58 re f
+0.380 0.430 0.520 rg
+BT /F2 7.5 Tf 1 0 0 1 54.0 491.0 Tm (DURACION) Tj ET
+0.060 0.110 0.200 rg
+BT /F2 16 Tf 1 0 0 1 54.0 469.0 Tm (15.13s) Tj ET
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 441.0 Tm (RESUMEN DE EJECUCION) Tj ET
+0.670 0.040 0.070 rg
+42 427.0 32 3 re f
+0.380 0.430 0.520 rg
+BT /F1 9 Tf 1 0 0 1 42.0 416.0 Tm (Indicadores consolidados y resultado del comando.) Tj ET
+0.080 0.120 0.200 rg
+BT /F2 11 Tf 1 0 0 1 42.0 398.0 Tm (49 pruebas correctas, 2 fallidas y 0 omitidas.) Tj ET
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 382.0 Tm (RESULTADOS POR ARCHIVO) Tj ET
+0.670 0.040 0.070 rg
+42 368.0 32 3 re f
+0.380 0.430 0.520 rg
+BT /F1 9 Tf 1 0 0 1 42.0 357.0 Tm (Estado, cantidad de casos y duracion reportados por Vitest.) Tj ET
+0.060 0.110 0.200 rg
+42 311.0 528 28 re f
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 50.0 327.0 Tm (ARCHIVO DE PRUEBA) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 376.0 327.0 Tm (CASOS) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 430.0 327.0 Tm (TIEMPO) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 502.0 327.0 Tm (ESTADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 284.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 294.0 Tm (test/white-box/architecture/db-diagram-hr.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 294.0 Tm (16) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 294.0 Tm (7ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 294.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 257.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 267.0 Tm (test/white-box/concurrency/auth-cache.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 267.0 Tm (3) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 267.0 Tm (71ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 267.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 230.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 240.0 Tm (test/white-box/architecture/architecture-doc.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 240.0 Tm (7) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 240.0 Tm (8ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 240.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 203.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 213.0 Tm (test/white-box/architecture/manuals-doc.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 213.0 Tm (7) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 213.0 Tm (623ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 213.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 176.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 186.0 Tm (test/white-box/concurrency/http-apis-concurrency.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 186.0 Tm (5) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 186.0 Tm (152ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 186.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 149.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 159.0 Tm (test/white-box/concurrency/typescript-async-concurrency.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 159.0 Tm (4) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 159.0 Tm (1955ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 159.0 Tm (APROBADO) Tj ET
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 134.0 Tm (ERRORES QUE REQUIEREN ATENCION) Tj ET
+0.670 0.040 0.070 rg
+42 120.0 32 3 re f
+0.670 0.040 0.070 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 109.0 Tm (D:/Polleria/test/white-box/architecture/layer-enforcement.test.ts: Arquitectura por Dominio - Cierre y) Tj ET
+0.670 0.040 0.070 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 96.0 Tm (Reforzamiento \(6/6\) Erradicacion total del monolito legacy: Cero importaciones directas de @/lib/prisma en todo el) Tj ET
+0.670 0.040 0.070 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 83.0 Tm (directorio app/) Tj ET
+0.870 0.890 0.930 RG
+1 w 42 42.0 m 570 42.0 l S
+0.380 0.430 0.520 rg
+BT /F1 8 Tf 1 0 0 1 42.0 25.0 Tm (Informe generado automaticamente por el conjunto de pruebas.) Tj ET
+0.380 0.430 0.520 rg
+BT /F2 8 Tf 1 0 0 1 520.0 25.0 Tm (Pagina 1) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 1058 >>
+stream
+1.000 1.000 1.000 rg
+0 0.0 612 792 re f
+0.670 0.040 0.070 rg
+0 784.0 612 8 re f
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 753.0 Tm (Informe de pruebas white-box) Tj ET
+0.380 0.430 0.520 rg
+BT /F2 8 Tf 1 0 0 1 409.0 753.0 Tm (DETALLE DE EJECUCION  /  FALLIDO) Tj ET
+0.870 0.890 0.930 RG
+1 w 42 740.0 m 570 740.0 l S
+0.670 0.040 0.070 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 716.0 Tm (D:/Polleria/test/white-box/concurrency/external-resources-concurrency.test.ts: Evaluacion CA-03: Concurrencia de) Tj ET
+0.670 0.040 0.070 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 703.0 Tm (Accesos a Base de Datos y Recursos Externos 2. AWS S3 / Neon Object Storage: carga concurrente en lotes procesa 50) Tj ET
+0.670 0.040 0.070 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 690.0 Tm (comprobantes concurrentes con maxConcurrency=20 sin colision de rutas S3) Tj ET
+0.870 0.890 0.930 RG
+1 w 42 42.0 m 570 42.0 l S
+0.380 0.430 0.520 rg
+BT /F1 8 Tf 1 0 0 1 42.0 25.0 Tm (Informe generado automaticamente por el conjunto de pruebas.) Tj ET
+0.380 0.430 0.520 rg
+BT /F2 8 Tf 1 0 0 1 520.0 25.0 Tm (Pagina 2) Tj ET
+endstream
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000191 00000 n 
+0000000266 00000 n 
+0000000402 00000 n 
+0000006450 00000 n 
+0000006586 00000 n 
+trailer
+<< /Size 9 /Root 1 0 R >>
+startxref
+7696
+%%EOF
