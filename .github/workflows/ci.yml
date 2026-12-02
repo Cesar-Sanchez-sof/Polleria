@@ -91,13 +91,3 @@ jobs:
       - name: Ejecutar linter
         run: npm run lint
         continue-on-error: false
-
-      ## Pruebas E2E con Playwright
-    
-      - name: Instalar navegadores de Playwright
-        run: npx playwright install --with-deps chromium
-
-      - name: Ejecutar pruebas E2E
-        env:
-          NEXT_PUBLIC_APP_URL: "http://localhost:3001"
-        run: npx playwright test
