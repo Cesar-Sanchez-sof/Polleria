@@ -1,5 +1,6 @@
 "use client";
 
+import { AdaptiveSelect } from "@/components/ui/searchable-select";
 import React, { useState, useMemo, useTransition } from "react";
 import {
   Link2,
@@ -455,7 +456,7 @@ export function ShareLinksTable({
                 <label className="text-xs font-semibold text-foreground">
                   Tablero a compartir *
                 </label>
-                <select
+                <AdaptiveSelect
                   required
                   value={newDashboardId}
                   onChange={(e) => setNewDashboardId(e.target.value)}
@@ -466,7 +467,7 @@ export function ShareLinksTable({
                       {d.name}
                     </option>
                   ))}
-                </select>
+                </AdaptiveSelect>
               </div>
             </div>
 

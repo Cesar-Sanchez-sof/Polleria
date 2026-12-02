@@ -1,5 +1,6 @@
 "use client";
 
+import { AdaptiveSelect } from "@/components/ui/searchable-select";
 import React, { useState } from "react";
 import { Hash, Plus, X, AlertCircle, CheckCircle2 } from "lucide-react";
 import { Label } from "@/components/ui/label";
@@ -194,7 +195,7 @@ export function MeasuresWellSection({
 
                 {/* Toggle de Serie para Combo */}
                 {showSeriesToggle && onToggleSeries && (
-                  <select
+                  <AdaptiveSelect
                     value={val.series || "column"}
                     onChange={(e) =>
                       onToggleSeries(val.originalIdx, e.target.value as "column" | "line")
@@ -204,11 +205,11 @@ export function MeasuresWellSection({
                   >
                     <option value="column">Columna</option>
                     <option value="line">Línea</option>
-                  </select>
+                  </AdaptiveSelect>
                 )}
 
                 {/* Selector de agregación */}
-                <select
+                <AdaptiveSelect
                   value={val.agg}
                   disabled={isCalculated}
                   onChange={(e) =>
@@ -222,7 +223,7 @@ export function MeasuresWellSection({
                       {agg}
                     </option>
                   ))}
-                </select>
+                </AdaptiveSelect>
 
                 <button
                   type="button"

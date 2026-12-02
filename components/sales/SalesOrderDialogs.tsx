@@ -1,5 +1,6 @@
 "use client";
 
+import { AdaptiveSelect } from "@/components/ui/searchable-select";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -1441,7 +1442,7 @@ export function SalesOrderDialogs({
                                 <span className="w-5 h-5 rounded-md bg-amber-100 text-amber-900 text-[10px] font-bold flex items-center justify-center shrink-0">
                                   #{index + 1}
                                 </span>
-                                <select
+                                <AdaptiveSelect
                                   value={part.paymentTypeId}
                                   onChange={(e) =>
                                     updatePaymentPart(
@@ -1458,7 +1459,7 @@ export function SalesOrderDialogs({
                                       {tp.name}
                                     </option>
                                   ))}
-                                </select>
+                                </AdaptiveSelect>
                                 <div className="w-24 relative shrink-0">
                                   <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-400">
                                     S/
@@ -1816,6 +1817,8 @@ export function SalesOrderDialogs({
                       : "Ej: 20601234567"
                   }
                   value={newCustomerDoc}
+                  inputMode="numeric"
+                  maxLength={newCustomerType === "Natural" ? 8 : 11}
                   onChange={(e) => setNewCustomerDoc(e.target.value)}
                   className="bg-slate-50 text-xs h-9 rounded-xl"
                 />
@@ -1880,6 +1883,7 @@ export function SalesOrderDialogs({
               <Input
                 placeholder="Ej: 987654321"
                 value={newCustomerPhone}
+                type="tel"
                 onChange={(e) => setNewCustomerPhone(e.target.value)}
                 className="bg-slate-50 text-xs h-9 rounded-xl"
               />

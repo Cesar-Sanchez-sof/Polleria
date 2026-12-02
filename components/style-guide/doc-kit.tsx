@@ -1,5 +1,6 @@
 "use client";
 
+import { AdaptiveSelect } from "@/components/ui/searchable-select";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { COMPONENT_USAGE, USAGE_MODULES, type StyleGuideComponent } from "./usage";
@@ -60,13 +61,13 @@ export function Choice<T extends string>({ label, value, options, onChange, desc
     <label className="flex flex-col gap-1 text-xs text-foreground">
       <span className="flex flex-wrap items-center gap-2">
         <code className="font-mono text-[12px] font-medium">{label}</code>
-        <select value={value} onChange={(e) => onChange(e.target.value as T)} className={`${FIELD_CLASS} px-1.5`}>
+        <AdaptiveSelect value={value} onChange={(e) => onChange(e.target.value as T)} className={`${FIELD_CLASS} px-1.5`}>
           {options.map((option) => (
             <option key={option} value={option}>
               {option}
             </option>
           ))}
-        </select>
+        </AdaptiveSelect>
       </span>
       <FieldHint>{description}</FieldHint>
     </label>

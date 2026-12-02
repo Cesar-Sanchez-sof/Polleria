@@ -1,5 +1,6 @@
 "use client";
 
+import { AdaptiveSelect } from "@/components/ui/searchable-select";
 import React from "react";
 import { ArrowDownAZ, ArrowUpZA } from "lucide-react";
 import { Label } from "@/components/ui/label";
@@ -44,7 +45,7 @@ export function SortAndLimitSection({
       <div className="grid grid-cols-2 gap-2">
         <div className="space-y-1">
           <span className="text-[10px] text-muted-foreground">Ordenar por:</span>
-          <select
+          <AdaptiveSelect
             value={currentSortBy}
             disabled={sortOptions.length === 0}
             onChange={(e) =>
@@ -60,7 +61,7 @@ export function SortAndLimitSection({
                 {opt.label}
               </option>
             ))}
-          </select>
+          </AdaptiveSelect>
         </div>
 
         <div className="space-y-1">

@@ -1,5 +1,6 @@
 "use client";
 
+import { AdaptiveSelect } from "@/components/ui/searchable-select";
 import React from "react";
 import { Calendar, X } from "lucide-react";
 import { Label } from "@/components/ui/label";
@@ -94,7 +95,7 @@ export function DateRangeWellSection({
         {dateFields.length > 1 && (
           <div className="space-y-1">
             <span className="text-[10px] text-muted-foreground">Campo de fecha:</span>
-            <select
+            <AdaptiveSelect
               value={activeField}
               onChange={(e) => handleFieldChange(e.target.value)}
               className="w-full h-7 text-xs rounded border border-input bg-background px-2 text-foreground"
@@ -104,13 +105,13 @@ export function DateRangeWellSection({
                   {f.label}
                 </option>
               ))}
-            </select>
+            </AdaptiveSelect>
           </div>
         )}
 
         <div className="space-y-1">
           <span className="text-[10px] text-muted-foreground">Período (America/Lima):</span>
-          <select
+          <AdaptiveSelect
             value={activePreset}
             onChange={(e) => handlePresetChange(e.target.value as DatePreset)}
             className="w-full h-7 text-xs rounded border border-input bg-background px-2 text-foreground font-medium"
@@ -120,7 +121,7 @@ export function DateRangeWellSection({
                 {p.label}
               </option>
             ))}
-          </select>
+          </AdaptiveSelect>
         </div>
 
         {activePreset === "custom" && (

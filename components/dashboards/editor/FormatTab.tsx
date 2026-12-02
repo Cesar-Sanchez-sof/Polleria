@@ -1,5 +1,6 @@
 "use client";
 
+import { AdaptiveSelect } from "@/components/ui/searchable-select";
 import React, { useState } from "react";
 import { HexColorPicker } from "react-colorful";
 import { Label } from "@/components/ui/label";
@@ -99,7 +100,7 @@ export function FormatTab({ widgetId }: { widgetId: string }) {
 
                   <div className="space-y-1">
                     <Label className="text-[11px] text-muted-foreground">Alineación</Label>
-                    <select
+                    <AdaptiveSelect
                       value={formatConfig.title.align || "left"}
                       onChange={(e) =>
                         updateWidgetFormat(widgetId, {
@@ -114,7 +115,7 @@ export function FormatTab({ widgetId }: { widgetId: string }) {
                       <option value="left">Izquierda</option>
                       <option value="center">Centro</option>
                       <option value="right">Derecha</option>
-                    </select>
+                    </AdaptiveSelect>
                   </div>
                 </div>
               </>
@@ -286,7 +287,7 @@ export function FormatTab({ widgetId }: { widgetId: string }) {
               <div className="grid grid-cols-2 gap-2">
                 <div className="space-y-1">
                   <Label className="text-[11px] text-muted-foreground">Curvatura</Label>
-                  <select
+                  <AdaptiveSelect
                     value={formatConfig.chartSpecific?.lineArea?.curveType ?? "monotone"}
                     onChange={(e) =>
                       updateWidgetFormat(widgetId, {
@@ -305,7 +306,7 @@ export function FormatTab({ widgetId }: { widgetId: string }) {
                   >
                     <option value="monotone">Suave (Monotone)</option>
                     <option value="linear">Recta (Linear)</option>
-                  </select>
+                  </AdaptiveSelect>
                 </div>
 
                 <div className="space-y-1">
@@ -446,7 +447,7 @@ export function FormatTab({ widgetId }: { widgetId: string }) {
                 <div className="grid grid-cols-2 gap-2">
                   <div className="space-y-1">
                     <Label className="text-[11px] text-muted-foreground">Posición</Label>
-                    <select
+                    <AdaptiveSelect
                       value={formatConfig.dataLabels?.position || caps.dataLabelPositions[0]}
                       onChange={(e) =>
                         updateWidgetFormat(widgetId, {
@@ -466,7 +467,7 @@ export function FormatTab({ widgetId }: { widgetId: string }) {
                             : "Fuera (Outside)"}
                         </option>
                       ))}
-                    </select>
+                    </AdaptiveSelect>
                   </div>
 
                   <div className="space-y-1">
@@ -512,7 +513,7 @@ export function FormatTab({ widgetId }: { widgetId: string }) {
               {formatConfig.legend.show && (
                 <div className="space-y-1">
                   <Label className="text-[11px] text-muted-foreground">Posición</Label>
-                  <select
+                  <AdaptiveSelect
                     value={formatConfig.legend.position || "top"}
                     onChange={(e) =>
                       updateWidgetFormat(widgetId, {
@@ -528,7 +529,7 @@ export function FormatTab({ widgetId }: { widgetId: string }) {
                     <option value="bottom">Abajo</option>
                     <option value="left">Izquierda</option>
                     <option value="right">Derecha</option>
-                  </select>
+                  </AdaptiveSelect>
                 </div>
               )}
             </AccordionContent>
@@ -619,7 +620,7 @@ export function FormatTab({ widgetId }: { widgetId: string }) {
               {caps.labelRotation && (
                 <div className="space-y-1 pt-1">
                   <Label className="text-[11px] text-muted-foreground">Rotación de etiquetas (Eje X)</Label>
-                  <select
+                  <AdaptiveSelect
                     value={formatConfig.axes?.labelRotation ?? 0}
                     onChange={(e) =>
                       updateWidgetFormat(widgetId, {
@@ -634,7 +635,7 @@ export function FormatTab({ widgetId }: { widgetId: string }) {
                     <option value={0}>0° (Horizontal)</option>
                     <option value={45}>45° (Inclinado)</option>
                     <option value={-45}>-45° (Inclinado opuesto)</option>
-                  </select>
+                  </AdaptiveSelect>
                 </div>
               )}
 
@@ -834,7 +835,7 @@ export function FormatTab({ widgetId }: { widgetId: string }) {
                       <div className="grid grid-cols-2 gap-2">
                         <div className="space-y-1">
                           <Label className="text-[10px] text-muted-foreground">Condición</Label>
-                          <select
+                          <AdaptiveSelect
                             value={rule.condition}
                             onChange={(e) => {
                               const updated = [...(formatConfig.conditionalColors || [])];
@@ -849,7 +850,7 @@ export function FormatTab({ widgetId }: { widgetId: string }) {
                             <option value="greaterThan">Mayor que (&gt;)</option>
                             <option value="lessThan">Menor que (&lt;)</option>
                             <option value="between">Entre (rango)</option>
-                          </select>
+                          </AdaptiveSelect>
                         </div>
 
                         <div className="space-y-1">

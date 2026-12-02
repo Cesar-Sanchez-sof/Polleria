@@ -288,6 +288,7 @@ export function SupplierDialog({
               <Label htmlFor="phone">Teléfono / Celular</Label>
               <Input
                 id="phone"
+                inputMode="numeric"
                 maxLength={9}
                 placeholder="987654321"
                 value={formData.phone}

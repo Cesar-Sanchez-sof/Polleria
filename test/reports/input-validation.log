@@ -1,0 +1,15 @@
+
+ RUN  v4.1.12 D:/Polleria
+
+stdout | test/black-box/characterization/sales-customers-payments.characterization.test.ts > Characterization: Sales, Customers, Payments & Realtime Domain Handlers > Mercado Pago & Realtime Handlers > POST /api/webhooks/mercadopago debe verificar firma y procesar notificación
+[Webhook MercadoPago] Evento recibido: undefined, Payment ID: pay_999
+
+ ✓ test/black-box/characterization/sales-customers-payments.characterization.test.ts (9 tests) 40ms
+ ✓ test/unit/utils/input-constraints.test.tsx (12 tests) 74ms
+
+ Test Files  2 passed (2)
+      Tests  21 passed (21)
+   Start at  12:44:55
+   Duration  1.96s (transform 237ms, setup 50ms, import 1.41s, tests 114ms, environment 702ms)
+
+JSON report written to D:/Polleria/test/vitest-latest.json

@@ -1,0 +1,27 @@
+
+ RUN  v4.1.12 D:/Polleria
+
+Warning: A vi.mock("@/lib/auth/current-session") call in "D:/Polleria/test/unit/dashboards/share-links.test.ts" is not at the top level of the module. Although it appears nested, it will be hoisted and executed before any tests run. Move it to the top level to reflect its actual execution order. This will become an error in a future version.
+See: https://vitest.dev/guide/mocking/modules#how-it-works
+ ✓ test/unit/dashboards/heatmap-matrix-order.test.ts (4 tests) 20ms
+ ✓ test/unit/dashboards/cross-filter-e4.test.ts (9 tests) 9ms
+ ✓ test/unit/dashboards/resolve-previous-range.test.ts (9 tests) 39ms
+ ✓ test/unit/dashboards/ui-part-fields-dnd.test.ts (14 tests) 27ms
+ ✓ test/unit/dashboards/ui-part-a.test.ts (11 tests) 72ms
+ ✓ test/unit/dashboards/share-links.test.ts (20 tests) 301ms
+ ✓ test/unit/dashboards/ui-part-c1.test.ts (21 tests) 69ms
+ ✓ test/unit/dashboards/format-advanced-e2.test.ts (18 tests) 29ms
+ ✓ test/unit/dashboards/cross-filter-e3.test.ts (9 tests) 9ms
+ ✓ test/unit/dashboards/ui-part-c2.test.ts (22 tests) 70ms
+ ✓ test/unit/dashboards/editor-toolbar-and-history.test.ts (16 tests) 85ms
+ ✓ test/unit/dashboards/ui-part-b1.test.ts (21 tests) 65ms
+ ✓ test/unit/utils/adaptive-select.test.tsx (9 tests) 676ms
+ ✓ test/unit/dashboards/cross-filter-correction.test.tsx (23 tests) 145ms
+ ✓ test/unit/dashboards/visual-render.test.tsx (27 tests) 231ms
+
+ Test Files  15 passed (15)
+      Tests  233 passed (233)
+   Start at  12:49:55
+   Duration  3.11s (transform 2.06s, setup 549ms, import 8.58s, tests 1.85s, environment 3.07s)
+
+JSON report written to D:/Polleria/test/vitest-latest.json

@@ -13,4 +13,6 @@
 
 ## Reportes PDF
 
-Los comandos de pruebas unitarias, black-box, white-box, integración, concurrencia, smoke, E2E y carga guardan el último informe en `reports/tests/<suite>-latest.pdf`. Las pruebas Vitest y Playwright incluyen conteos y fallos; los smoke incorporan su resumen; la carga añade las métricas del reporte Markdown/JSON. CPU y RAM de carga corresponden al host donde corre el generador Node, no al servicio remoto ni a Neon.
+Los reportes generales de ejecución quedan bajo `test/reports/`; los informes de carga quedan bajo `test/load/reports/`. Los reportes específicos de white-box y smoke se guardan junto a sus códigos. Las pruebas Vitest y Playwright incluyen conteos y fallos; los smoke incorporan su resumen; la carga añade las métricas del reporte Markdown/JSON. CPU y RAM de carga corresponden al host donde corre el generador Node, no al servicio remoto ni a Neon.
+
+Los archivos JSON predeterminados de Vitest y Playwright quedan en `test/`; los artefactos adjuntos de Playwright quedan en `test/playwright-results/`.

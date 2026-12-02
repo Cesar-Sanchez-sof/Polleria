@@ -1,0 +1,192 @@
+
+ RUN  v4.1.12 D:/Polleria
+
+Warning: A vi.mock("@/lib/auth/current-session") call in "D:/Polleria/test/unit/dashboards/share-links.test.ts" is not at the top level of the module. Although it appears nested, it will be hoisted and executed before any tests run. Move it to the top level to reflect its actual execution order. This will become an error in a future version.
+See: https://vitest.dev/guide/mocking/modules#how-it-works
+ ✓ test/unit/ai-assistant/proxy.test.ts (24 tests) 155ms
+ ✓ test/unit/ai-assistant/selector.test.ts (18 tests) 133ms
+ ✓ test/unit/dashboards/share-links.test.ts (20 tests) 341ms
+     ✓ retorna error si sin sesión  324ms
+ ✓ test/unit/dashboards/editor-toolbar-and-history.test.ts (16 tests) 115ms
+stderr | test/unit/services/integrations/mercadopago.test.ts > Módulo de Mercado Pago - Pruebas Unitarias y de Integración > Cobros con Yape Dinámico y Mercado Pago (createMercadoPagoYapePayment) > debe usar fallback seguro con monto exacto si la API de Mercado Pago falla o responde 401
+[MercadoPago Service] API Payments retornó estado no-OK para Yape: 401 {"message":"Unauthorized use of live credentials"}
+
+ ✓ test/unit/auth/security-permissions.test.ts (118 tests) 295ms
+stderr | test/unit/services/integrations/mercadopago.test.ts > Módulo de Mercado Pago - Pruebas Unitarias y de Integración > Procesamiento Atómico e Idempotente de Cobro (processMercadoPagoPaymentApproval) > debe procesar exitosamente un pedido pendiente, emitir comprobante B001 y emitir eventos en tiempo real
+[MercadoPago Service] Advertencia en asiento contable: TypeError: Cannot read properties of undefined (reading 'findMany')
+    at loadSaleCostItems (D:/Polleria/lib/services/accounting/accounting-posting.service.ts:519:35)
+    at postSaleJournalEntries (D:/Polleria/lib/services/accounting/accounting-posting.service.ts:444:62)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at D:/Polleria/lib/services/integrations/mercadopago.service.ts:810:7
+
+ ✓ test/unit/dashboards/ui-part-a.test.ts (11 tests) 69ms
+stderr | test/unit/sunat/sunat-fe-compras.test.ts > Facturación Electrónica en Compras SUNAT (UBL 2.1) > 3. Debe ejecutar el ciclo serverless completo de Liquidación de Compra a SUNAT y S3
+[SUNAT SOAP Client] Aviso en llamada a SUNAT Beta: SUNAT SOAP Fault: El nombre del archivo ZIP es incorrecto - Detalle: xxx.xxx.xxx value='ticket: 1796233839370 error: Validation ZIP Filename error: 20000000001-04-E001-00000042.zip'. Utilizando generación de CDR controlado.
+
+ ✓ test/unit/sunat/sunat-fe-compras.test.ts (5 tests) 270ms
+stderr | test/unit/sunat/sunat-fe.test.ts > Microservicio de Facturación Electrónica SUNAT (UBL 2.1) > 6. Debe ejecutar el ciclo de vida completo de emisión serverless
+[SUNAT SOAP Client] Aviso en llamada a SUNAT Beta: Request failed with status code 401. Utilizando generación de CDR controlado.
+
+ ✓ test/unit/sunat/sunat-fe.test.ts (7 tests) 332ms
+ ✓ test/unit/dashboards/ui-part-c2.test.ts (22 tests) 68ms
+ ✓ test/unit/services/integrations/cash-drawer.service.test.ts (9 tests) 83ms
+ ✓ test/unit/dashboards/ui-part-c1.test.ts (21 tests) 57ms
+stderr | test/unit/sire/purchases.test.ts > consulta a SUNAT > credenciales rechazadas (400/401/403): error de credenciales y ninguna llamada más
+[sire] token rechazado: http=400 error=invalid_grant
+
+stderr | test/unit/sire/purchases.test.ts > consulta a SUNAT > credenciales rechazadas (400/401/403): error de credenciales y ninguna llamada más
+[sire] token rechazado: http=401 error=invalid_grant
+
+stderr | test/unit/sire/purchases.test.ts > consulta a SUNAT > credenciales rechazadas (400/401/403): error de credenciales y ninguna llamada más
+[sire] token rechazado: http=403 error=invalid_grant
+
+stderr | test/unit/sire/purchases.test.ts > consulta a SUNAT > 401/403 después de aceptar el token: no es error de credenciales y no activa la pausa
+[sire] SUNAT respondió http=401 en ?
+
+stderr | test/unit/sire/purchases.test.ts > consulta a SUNAT > 401/403 después de aceptar el token: no es error de credenciales y no activa la pausa
+[sire] detalle: cod= msg=
+
+ ✓ test/unit/services/accounting/income-statement-api.service.test.ts (7 tests) 75ms
+stderr | test/unit/sire/purchases.test.ts > consulta a SUNAT > 401/403 después de aceptar el token: no es error de credenciales y no activa la pausa
+[sire] SUNAT respondió http=403 en ?
+
+stderr | test/unit/sire/purchases.test.ts > consulta a SUNAT > 401/403 después de aceptar el token: no es error de credenciales y no activa la pausa
+[sire] detalle: cod= msg=
+
+stderr | test/unit/sire/purchases.test.ts > consulta a SUNAT > errores de SUNAT: 5xx, red, sin respuesta útil y proceso con error
+[sire] SUNAT respondió http=404 en ?
+
+stderr | test/unit/sire/purchases.test.ts > consulta a SUNAT > errores de SUNAT: 5xx, red, sin respuesta útil y proceso con error
+[sire] detalle: cod= msg=
+
+ ✓ test/unit/sire/purchases.test.ts (15 tests) 99ms
+ ✓ test/unit/dashboards/ui-part-b1.test.ts (21 tests) 98ms
+ ✓ test/unit/dashboards/resolve-previous-range.test.ts (9 tests) 37ms
+ ✓ test/unit/accounting/dashboard.test.ts (31 tests) 54ms
+ ✓ test/unit/accounting/income-statement.test.ts (30 tests) 55ms
+ ✓ test/unit/utils/input-constraints.test.tsx (12 tests) 146ms
+ ✓ test/unit/services/accounting/journal-entries.service.test.ts (14 tests) 49ms
+ ✓ test/unit/ai-assistant/transcribe.test.ts (16 tests) 56ms
+ ✓ test/unit/utils/series-comprobantes.test.ts (13 tests) 66ms
+ ✓ test/unit/services/security/audit.service.test.ts (8 tests) 48ms
+ ✓ test/unit/services/security/auth.service.test.ts (6 tests) 1552ms
+       ✓ autentica con éxito, firma sesión y registra auditoría LOGIN  1540ms
+ ✓ test/integration/full-flow.test.ts (11 tests) 53ms
+ ✓ test/unit/services/security/users.service.test.ts (13 tests) 2180ms
+     ✓ guarda la contraseña como hash bcrypt y normaliza usuario y correo  769ms
+     ✓ rechaza un nombre de usuario repetido con 409  331ms
+     ✓ rechaza un correo repetido con 409  355ms
+     ✓ rechaza un documento repetido con 409  344ms
+     ✓ rechaza usuario inexistente o contraseña incorrecta con 401  367ms
+ ✓ test/unit/services/accounting/daily-book.service.test.ts (6 tests) 48ms
+ ✓ test/unit/services/purchases/purchases.service.test.ts (45 tests) 67ms
+ ✓ test/integration/products-http-domain.test.ts (12 tests) 44ms
+ ✓ test/unit/services/accounting/general-ledger.service.test.ts (6 tests) 49ms
+ ✓ test/unit/accounting/fiscal-years.test.ts (15 tests) 39ms
+ ✓ test/unit/dashboards/ui-part-fields-dnd.test.ts (14 tests) 20ms
+ ✓ test/unit/services/accounting/accounting-posting.cost.test.ts (6 tests) 54ms
+stderr | test/unit/services/integrations/mercadopago.test.ts > Módulo de Mercado Pago - Pruebas Unitarias y de Integración > Endpoints API de Mercado Pago > POST /api/webhooks/mercadopago > debe rechazar con 401 si la firma HMAC es inválida
+[Webhook MercadoPago] Firma rechazada: Firma criptográfica HMAC no coincide
+
+ ✓ test/unit/accounting/peru-payment-dates.test.ts (6 tests) 37ms
+ ✓ test/unit/services/integrations/mercadopago.test.ts (28 tests) 2069ms
+         ✓ debe generar el QR de Yape con el monto total exacto de la comanda  1977ms
+ ✓ test/unit/dashboards/heatmap-matrix-order.test.ts (4 tests) 27ms
+ ✓ test/unit/dashboards/format-advanced-e2.test.ts (18 tests) 29ms
+ ✓ test/unit/accounting/trial-balance.test.ts (10 tests) 28ms
+stderr | test/unit/services/integrations/document-lookup-s3.test.ts > Módulo de Consulta json.pe y Almacenamiento S3 - Pruebas Unitarias > 2. Almacenamiento S3 de Comprobantes (Bucket 'comprobantes') > debe subir y archivar la foto de comprobante de Yape en S3 con ruta organizada
+[uploadVoucherToS3] Error al subir a S3 remoto: Error: getaddrinfo ENOTFOUND s3.us-east-1.neon.tech
+    at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:122:26) {
+  errno: -3008,
+  code: 'ENOTFOUND',
+  syscall: 'getaddrinfo',
+  hostname: 's3.us-east-1.neon.tech',
+  '$metadata': { attempts: 3, totalRetryDelay: 155 }
+}
+
+ ✓ test/unit/accounting/balance-sheet.test.ts (8 tests) 26ms
+ ✓ test/unit/services/hr/employees.service.test.ts (19 tests) 28ms
+ ✓ test/unit/services/integrations/document-lookup-s3.test.ts (9 tests) 3124ms
+       ✓ debe operar en modo seguro cuando no hay credenciales S3 en .env  1239ms
+       ✓ debe procesar y soportar 20 comprobantes almacenados simultáneamente a la vez sin fallar  1404ms
+       ✓ debe subir y archivar la foto de comprobante de Yape en S3 con ruta organizada  471ms
+ ✓ test/unit/ai-assistant/presentation.test.ts (25 tests) 25ms
+ ✓ test/unit/hr/social-benefits-rules.test.ts (21 tests) 17ms
+ ✓ test/unit/services/settings/dashboard-semantic-and-store.test.ts (11 tests) 19ms
+ ✓ test/unit/services/settings/developer-settings.service.test.ts (11 tests) 26ms
+ ✓ test/unit/services/sales/cash-sessions-drawer.test.ts (5 tests) 21ms
+ ✓ test/unit/auth/security-access-control.test.ts (7 tests) 45ms
+ ✓ test/unit/services/accounting/income-statement.service.test.ts (11 tests) 16ms
+stderr | test/unit/services/settings/dashboard.service.test.ts > Dashboard Service (Módulo de Tableros) > getSections > maneja y propaga errores con try/catch
+Error al obtener las secciones de tableros: Error: DB error
+    at D:/Polleria/test/unit/services/settings/dashboard.service.test.ts:112:56
+    at file:///D:/Polleria/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11
+    at file:///D:/Polleria/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26
+    at file:///D:/Polleria/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20
+    at new Promise (<anonymous>)
+    at runWithCancel (file:///D:/Polleria/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)
+    at file:///D:/Polleria/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (file:///D:/Polleria/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)
+    at file:///D:/Polleria/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64
+
+ ✓ test/unit/services/settings/dashboard.service.test.ts (14 tests) 23ms
+ ✓ test/unit/services/hr/schedules.service.test.ts (22 tests) 26ms
+ ✓ test/unit/services/security/users.role-change.test.ts (7 tests) 15ms
+ ✓ test/unit/http/route-handler.test.ts (12 tests) 32ms
+ ✓ test/unit/services/sales/table-management.test.ts (25 tests) 15ms
+stderr | test/unit/hr/attendance-login.test.ts > checkInOnLogin (asistencia al iniciar sesión) > nunca hace fallar el inicio de sesión
+[asistencia] no se pudo marcar al iniciar sesión: Error: BD caída
+    at D:/Polleria/test/unit/hr/attendance-login.test.ts:88:40
+    at file:///D:/Polleria/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11
+    at file:///D:/Polleria/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26
+    at file:///D:/Polleria/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20
+    at new Promise (<anonymous>)
+    at runWithCancel (file:///D:/Polleria/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)
+    at file:///D:/Polleria/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (file:///D:/Polleria/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)
+    at file:///D:/Polleria/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64
+
+ ✓ test/unit/hr/attendance-login.test.ts (9 tests) 24ms
+ ✓ test/unit/utils/adaptive-select.test.tsx (9 tests) 1347ms
+     ✓ seis opciones permiten buscar y seleccionar enviando evento real y FormData  442ms
+ ✓ test/unit/services/settings/restaurant-config-persistence.test.ts (6 tests) 30ms
+ ✓ test/unit/ple/ple.test.ts (29 tests) 21ms
+ ✓ test/unit/realtime/realtime.test.ts (6 tests) 22ms
+ ✓ test/unit/hr/access.service.test.ts (9 tests) 13ms
+ ✓ test/unit/hr/leaves-benefits.service.test.ts (12 tests) 23ms
+ ✓ test/unit/services/security/roles.service.test.ts (18 tests) 23ms
+ ✓ test/unit/services/inventory/inventory.service.test.ts (9 tests) 15ms
+ ✓ test/unit/services/inventory/product-stock.service.test.ts (5 tests) 12ms
+ ✓ test/unit/auth/permissions.test.ts (11 tests) 18ms
+ ✓ test/unit/dashboards/cross-filter-correction.test.tsx (23 tests) 360ms
+ ✓ test/unit/services/sales/dining-tables.service.test.ts (14 tests) 23ms
+ ✓ test/unit/hr/labor-rules.test.ts (19 tests) 20ms
+ ✓ test/unit/branding/defaults.test.ts (10 tests) 13ms
+ ✓ test/unit/ai-assistant/conversation-state.test.ts (7 tests) 12ms
+ ✓ test/unit/services/hr/contracts.salary-history.test.ts (1 test) 15ms
+ ✓ test/unit/dashboards/visual-render.test.tsx (27 tests) 537ms
+ ✓ test/unit/services/settings/module-settings.test.ts (12 tests) 19ms
+ ✓ test/unit/utils/sales-business-boundaries.test.ts (20 tests) 10ms
+ ✓ test/unit/accounting/cash-flow-statement.test.ts (17 tests) 19ms
+ ✓ test/unit/hr/payroll-rules.test.ts (11 tests) 11ms
+ ✓ test/unit/sire/local-simulator.test.ts (2 tests) 12ms
+ ✓ test/unit/services/inventory/products.service.test.ts (13 tests) 18ms
+ ✓ test/unit/accounting/closing.test.ts (8 tests) 10ms
+ ✓ test/unit/accounting/executive-summary.test.ts (9 tests) 11ms
+ ✓ test/unit/services/sales/payment-methods.service.test.ts (1 test) 8ms
+ ✓ test/unit/dashboards/cross-filter-e4.test.ts (9 tests) 9ms
+ ✓ test/unit/utils/yape-qr.test.ts (6 tests) 7ms
+ ✓ test/unit/services/integrations/receipt-dni-lookup.test.ts (11 tests) 6ms
+ ✓ test/unit/ai-assistant/contract-final.test.ts (4 tests) 8ms
+ ✓ test/unit/ai-assistant/modules.test.ts (2 tests) 5ms
+ ✓ test/unit/hr/settlement-posting.test.ts (2 tests) 3ms
+ ✓ test/unit/dashboards/cross-filter-e3.test.ts (9 tests) 6ms
+
+ Test Files  86 passed (86)
+      Tests  1214 passed (1214)
+   Start at  12:50:28
+   Duration  5.91s (transform 8.03s, setup 2.13s, import 29.61s, tests 15.15s, environment 5.18s)
+
+JSON report written to D:/Polleria/test/reports/improved-suites.json

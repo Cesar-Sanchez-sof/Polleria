@@ -23,7 +23,7 @@ export default defineConfig({
     exclude: ["node_modules/**", ".next/**", "out/**", "build/**", "test/functional/**"],
     reporters: ["default", "json"],
     outputFile: {
-      json: process.env.VITEST_JSON_OUTPUT_FILE || ".reports-vitest.json",
+      json: process.env.VITEST_JSON_OUTPUT_FILE || "test/vitest-latest.json",
     },
   },
 });

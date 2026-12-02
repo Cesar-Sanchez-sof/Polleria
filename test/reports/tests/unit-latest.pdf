@@ -1,0 +1,1152 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R 9 0 R 11 0 R 13 0 R] /Count 5 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 6567 >>
+stream
+1.000 1.000 1.000 rg
+0 0.0 612 792 re f
+0.060 0.110 0.200 rg
+0 594.0 612 198 re f
+0.670 0.040 0.070 rg
+0 594.0 8 198 re f
+0.850 0.890 0.960 rg
+BT /F2 9 Tf 1 0 0 1 42.0 752.0 Tm (POLLERIA  /  CALIDAD DE SOFTWARE) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 25 Tf 1 0 0 1 42.0 706.0 Tm (Informe de pruebas unitarias) Tj ET
+0.800 0.840 0.900 rg
+BT /F1 11 Tf 1 0 0 1 42.0 683.0 Tm (Informe automatizado de ejecucion) Tj ET
+0.800 0.840 0.900 rg
+BT /F1 9 Tf 1 0 0 1 42.0 647.0 Tm (Generado: 29/11/2026, 3:15:21 p. m.) Tj ET
+0.020 0.480 0.330 rg
+488 707.0 82 28 re f
+1.000 1.000 1.000 rg
+BT /F2 10 Tf 1 0 0 1 502.0 717.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 523.0 124.5 58 re B
+0.020 0.480 0.330 rg
+42 523.0 3 58 re f
+0.380 0.430 0.520 rg
+BT /F2 7.5 Tf 1 0 0 1 54.0 561.0 Tm (CORRECTAS) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 16 Tf 1 0 0 1 54.0 539.0 Tm (1146) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+176.5 523.0 124.5 58 re B
+0.020 0.480 0.330 rg
+176.5 523.0 3 58 re f
+0.380 0.430 0.520 rg
+BT /F2 7.5 Tf 1 0 0 1 188.5 561.0 Tm (FALLIDAS) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 16 Tf 1 0 0 1 188.5 539.0 Tm (0) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+311 523.0 124.5 58 re B
+0.380 0.430 0.520 rg
+311 523.0 3 58 re f
+0.380 0.430 0.520 rg
+BT /F2 7.5 Tf 1 0 0 1 323.0 561.0 Tm (OMITIDAS) Tj ET
+0.380 0.430 0.520 rg
+BT /F2 16 Tf 1 0 0 1 323.0 539.0 Tm (0) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+445.5 523.0 124.5 58 re B
+0.060 0.110 0.200 rg
+445.5 523.0 3 58 re f
+0.380 0.430 0.520 rg
+BT /F2 7.5 Tf 1 0 0 1 457.5 561.0 Tm (ARCHIVOS) Tj ET
+0.060 0.110 0.200 rg
+BT /F2 16 Tf 1 0 0 1 457.5 539.0 Tm (80) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 453.0 124.5 58 re B
+0.060 0.110 0.200 rg
+42 453.0 3 58 re f
+0.380 0.430 0.520 rg
+BT /F2 7.5 Tf 1 0 0 1 54.0 491.0 Tm (DURACION) Tj ET
+0.060 0.110 0.200 rg
+BT /F2 16 Tf 1 0 0 1 54.0 469.0 Tm (5.02s) Tj ET
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 441.0 Tm (RESUMEN DE EJECUCION) Tj ET
+0.670 0.040 0.070 rg
+42 427.0 32 3 re f
+0.380 0.430 0.520 rg
+BT /F1 9 Tf 1 0 0 1 42.0 416.0 Tm (Indicadores consolidados y resultado del comando.) Tj ET
+0.080 0.120 0.200 rg
+BT /F2 11 Tf 1 0 0 1 42.0 398.0 Tm (1146 pruebas correctas, 0 fallidas y 0 omitidas.) Tj ET
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 382.0 Tm (RESULTADOS POR ARCHIVO) Tj ET
+0.670 0.040 0.070 rg
+42 368.0 32 3 re f
+0.380 0.430 0.520 rg
+BT /F1 9 Tf 1 0 0 1 42.0 357.0 Tm (Estado, cantidad de casos y duracion reportados por Vitest.) Tj ET
+0.060 0.110 0.200 rg
+42 311.0 528 28 re f
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 50.0 327.0 Tm (ARCHIVO DE PRUEBA) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 376.0 327.0 Tm (CASOS) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 430.0 327.0 Tm (TIEMPO) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 502.0 327.0 Tm (ESTADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 284.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 294.0 Tm (test/unit/services/integrations/cash-drawer.service.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 294.0 Tm (9) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 294.0 Tm (95ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 294.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 257.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 267.0 Tm (test/unit/sire/purchases.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 267.0 Tm (15) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 267.0 Tm (112ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 267.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 230.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 240.0 Tm (test/unit/ai-assistant/proxy.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 240.0 Tm (24) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 240.0 Tm (185ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 240.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 203.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 213.0 Tm (test/unit/ai-assistant/selector.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 213.0 Tm (18) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 213.0 Tm (174ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 213.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 176.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 186.0 Tm (test/unit/dashboards/share-links.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 186.0 Tm (20) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 186.0 Tm (354ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 186.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 149.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 159.0 Tm (test/unit/dashboards/editor-toolbar-and-history.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 159.0 Tm (16) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 159.0 Tm (114ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 159.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 122.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 132.0 Tm (test/unit/auth/security-permissions.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 132.0 Tm (118) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 132.0 Tm (316ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 132.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 95.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 105.0 Tm (test/unit/services/accounting/income-statement-api.service.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 105.0 Tm (7) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 105.0 Tm (78ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 105.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 68.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 78.0 Tm (test/unit/dashboards/ui-part-a.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 78.0 Tm (11) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 78.0 Tm (72ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 78.0 Tm (APROBADO) Tj ET
+0.870 0.890 0.930 RG
+1 w 42 42.0 m 570 42.0 l S
+0.380 0.430 0.520 rg
+BT /F1 8 Tf 1 0 0 1 42.0 25.0 Tm (Informe generado automaticamente por el conjunto de pruebas.) Tj ET
+0.380 0.430 0.520 rg
+BT /F2 8 Tf 1 0 0 1 520.0 25.0 Tm (Pagina 1) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 9870 >>
+stream
+1.000 1.000 1.000 rg
+0 0.0 612 792 re f
+0.670 0.040 0.070 rg
+0 784.0 612 8 re f
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 753.0 Tm (Informe de pruebas unitarias) Tj ET
+0.380 0.430 0.520 rg
+BT /F2 8 Tf 1 0 0 1 409.0 753.0 Tm (DETALLE DE EJECUCION  /  APROBADO) Tj ET
+0.870 0.890 0.930 RG
+1 w 42 740.0 m 570 740.0 l S
+0.060 0.110 0.200 rg
+42 688.0 528 28 re f
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 50.0 704.0 Tm (ARCHIVO DE PRUEBA) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 376.0 704.0 Tm (CASOS) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 430.0 704.0 Tm (TIEMPO) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 502.0 704.0 Tm (ESTADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 661.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 671.0 Tm (test/unit/sunat/sunat-fe-compras.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 671.0 Tm (5) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 671.0 Tm (298ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 671.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 634.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 644.0 Tm (test/unit/sunat/sunat-fe.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 644.0 Tm (7) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 644.0 Tm (308ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 644.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 607.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 617.0 Tm (test/unit/accounting/income-statement.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 617.0 Tm (30) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 617.0 Tm (56ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 617.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 580.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 590.0 Tm (test/unit/ai-assistant/transcribe.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 590.0 Tm (16) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 590.0 Tm (56ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 590.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 553.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 563.0 Tm (test/unit/dashboards/ui-part-c2.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 563.0 Tm (22) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 563.0 Tm (71ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 563.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 526.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 536.0 Tm (test/unit/dashboards/ui-part-b1.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 536.0 Tm (21) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 536.0 Tm (76ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 536.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 499.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 509.0 Tm (test/unit/accounting/dashboard.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 509.0 Tm (31) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 509.0 Tm (53ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 509.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 472.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 482.0 Tm (test/unit/dashboards/ui-part-c1.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 482.0 Tm (21) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 482.0 Tm (47ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 482.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 445.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 455.0 Tm (test/unit/utils/series-comprobantes.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 455.0 Tm (13) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 455.0 Tm (65ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 455.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 418.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 428.0 Tm (test/unit/services/accounting/general-ledger.service.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 428.0 Tm (6) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 428.0 Tm (42ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 428.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 391.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 401.0 Tm (test/unit/services/accounting/journal-entries.service.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 401.0 Tm (14) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 401.0 Tm (49ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 401.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 364.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 374.0 Tm (test/unit/services/security/audit.service.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 374.0 Tm (8) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 374.0 Tm (44ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 374.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 337.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 347.0 Tm (test/unit/dashboards/resolve-previous-range.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 347.0 Tm (9) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 347.0 Tm (33ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 347.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 310.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 320.0 Tm (test/unit/services/accounting/daily-book.service.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 320.0 Tm (6) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 320.0 Tm (41ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 320.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 283.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 293.0 Tm (test/unit/accounting/fiscal-years.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 293.0 Tm (15) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 293.0 Tm (39ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 293.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 256.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 266.0 Tm (test/unit/services/accounting/accounting-posting.cost.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 266.0 Tm (6) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 266.0 Tm (38ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 266.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 229.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 239.0 Tm (test/unit/services/purchases/purchases.service.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 239.0 Tm (45) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 239.0 Tm (54ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 239.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 202.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 212.0 Tm (test/unit/accounting/peru-payment-dates.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 212.0 Tm (6) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 212.0 Tm (34ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 212.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 175.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 185.0 Tm (test/unit/accounting/trial-balance.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 185.0 Tm (10) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 185.0 Tm (27ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 185.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 148.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 158.0 Tm (test/unit/services/hr/employees.service.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 158.0 Tm (19) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 158.0 Tm (27ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 158.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 121.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 131.0 Tm (test/unit/services/security/users.service.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 131.0 Tm (13) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 131.0 Tm (2114ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 131.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 94.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 104.0 Tm (test/unit/accounting/balance-sheet.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 104.0 Tm (8) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 104.0 Tm (25ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 104.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 67.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 77.0 Tm (test/unit/dashboards/format-advanced-e2.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 77.0 Tm (18) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 77.0 Tm (29ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 77.0 Tm (APROBADO) Tj ET
+0.870 0.890 0.930 RG
+1 w 42 42.0 m 570 42.0 l S
+0.380 0.430 0.520 rg
+BT /F1 8 Tf 1 0 0 1 42.0 25.0 Tm (Informe generado automaticamente por el conjunto de pruebas.) Tj ET
+0.380 0.430 0.520 rg
+BT /F2 8 Tf 1 0 0 1 520.0 25.0 Tm (Pagina 2) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 10 0 R >>
+endobj
+10 0 obj
+<< /Length 9916 >>
+stream
+1.000 1.000 1.000 rg
+0 0.0 612 792 re f
+0.670 0.040 0.070 rg
+0 784.0 612 8 re f
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 753.0 Tm (Informe de pruebas unitarias) Tj ET
+0.380 0.430 0.520 rg
+BT /F2 8 Tf 1 0 0 1 409.0 753.0 Tm (DETALLE DE EJECUCION  /  APROBADO) Tj ET
+0.870 0.890 0.930 RG
+1 w 42 740.0 m 570 740.0 l S
+0.060 0.110 0.200 rg
+42 688.0 528 28 re f
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 50.0 704.0 Tm (ARCHIVO DE PRUEBA) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 376.0 704.0 Tm (CASOS) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 430.0 704.0 Tm (TIEMPO) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 502.0 704.0 Tm (ESTADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 661.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 671.0 Tm (test/unit/services/security/auth.service.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 671.0 Tm (6) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 671.0 Tm (1578ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 671.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 634.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 644.0 Tm (test/unit/http/route-handler.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 644.0 Tm (12) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 644.0 Tm (28ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 644.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 607.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 617.0 Tm (test/unit/services/hr/schedules.service.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 617.0 Tm (22) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 617.0 Tm (24ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 617.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 580.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 590.0 Tm (test/unit/auth/security-access-control.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 590.0 Tm (7) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 590.0 Tm (30ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 590.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 553.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 563.0 Tm (test/unit/ai-assistant/presentation.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 563.0 Tm (25) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 563.0 Tm (24ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 563.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 526.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 536.0 Tm (test/unit/hr/attendance-login.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 536.0 Tm (9) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 536.0 Tm (25ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 536.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 499.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 509.0 Tm (test/unit/services/settings/dashboard.service.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 509.0 Tm (14) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 509.0 Tm (24ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 509.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 472.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 482.0 Tm (test/unit/dashboards/heatmap-matrix-order.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 482.0 Tm (4) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 482.0 Tm (21ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 482.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 445.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 455.0 Tm (test/unit/realtime/realtime.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 455.0 Tm (6) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 455.0 Tm (22ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 455.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 418.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 428.0 Tm (test/unit/services/integrations/mercadopago.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 428.0 Tm (28) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 428.0 Tm (1981ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 428.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 391.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 401.0 Tm (test/unit/services/settings/dashboard-semantic-and-store.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 401.0 Tm (11) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 401.0 Tm (18ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 401.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 364.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 374.0 Tm (test/unit/services/security/roles.service.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 374.0 Tm (18) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 374.0 Tm (21ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 374.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 337.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 347.0 Tm (test/unit/services/settings/restaurant-config-persistence.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 347.0 Tm (6) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 347.0 Tm (27ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 347.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 310.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 320.0 Tm (test/unit/ple/ple.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 320.0 Tm (29) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 320.0 Tm (21ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 320.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 283.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 293.0 Tm (test/unit/services/settings/developer-settings.service.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 293.0 Tm (11) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 293.0 Tm (23ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 293.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 256.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 266.0 Tm (test/unit/hr/leaves-benefits.service.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 266.0 Tm (12) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 266.0 Tm (22ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 266.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 229.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 239.0 Tm (test/unit/services/integrations/document-lookup-s3.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 239.0 Tm (9) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 239.0 Tm (3149ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 239.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 202.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 212.0 Tm (test/unit/accounting/cash-flow-statement.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 212.0 Tm (17) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 212.0 Tm (18ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 212.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 175.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 185.0 Tm (test/unit/services/accounting/income-statement.service.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 185.0 Tm (11) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 185.0 Tm (17ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 185.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 148.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 158.0 Tm (test/unit/services/inventory/product-stock.service.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 158.0 Tm (5) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 158.0 Tm (13ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 158.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 121.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 131.0 Tm (test/unit/services/sales/cash-sessions-drawer.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 131.0 Tm (5) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 131.0 Tm (17ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 131.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 94.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 104.0 Tm (test/unit/hr/social-benefits-rules.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 104.0 Tm (21) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 104.0 Tm (15ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 104.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 67.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 77.0 Tm (test/unit/hr/labor-rules.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 77.0 Tm (19) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 77.0 Tm (17ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 77.0 Tm (APROBADO) Tj ET
+0.870 0.890 0.930 RG
+1 w 42 42.0 m 570 42.0 l S
+0.380 0.430 0.520 rg
+BT /F1 8 Tf 1 0 0 1 42.0 25.0 Tm (Informe generado automaticamente por el conjunto de pruebas.) Tj ET
+0.380 0.430 0.520 rg
+BT /F2 8 Tf 1 0 0 1 520.0 25.0 Tm (Pagina 3) Tj ET
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 12 0 R >>
+endobj
+12 0 obj
+<< /Length 9842 >>
+stream
+1.000 1.000 1.000 rg
+0 0.0 612 792 re f
+0.670 0.040 0.070 rg
+0 784.0 612 8 re f
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 753.0 Tm (Informe de pruebas unitarias) Tj ET
+0.380 0.430 0.520 rg
+BT /F2 8 Tf 1 0 0 1 409.0 753.0 Tm (DETALLE DE EJECUCION  /  APROBADO) Tj ET
+0.870 0.890 0.930 RG
+1 w 42 740.0 m 570 740.0 l S
+0.060 0.110 0.200 rg
+42 688.0 528 28 re f
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 50.0 704.0 Tm (ARCHIVO DE PRUEBA) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 376.0 704.0 Tm (CASOS) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 430.0 704.0 Tm (TIEMPO) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 502.0 704.0 Tm (ESTADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 661.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 671.0 Tm (test/unit/services/sales/table-management.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 671.0 Tm (25) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 671.0 Tm (13ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 671.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 634.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 644.0 Tm (test/unit/auth/permissions.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 644.0 Tm (11) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 644.0 Tm (19ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 644.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 607.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 617.0 Tm (test/unit/services/inventory/inventory.service.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 617.0 Tm (9) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 617.0 Tm (14ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 617.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 580.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 590.0 Tm (test/unit/services/inventory/products.service.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 590.0 Tm (13) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 590.0 Tm (18ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 590.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 553.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 563.0 Tm (test/unit/services/security/users.role-change.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 563.0 Tm (7) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 563.0 Tm (16ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 563.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 526.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 536.0 Tm (test/unit/dashboards/ui-part-fields-dnd.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 536.0 Tm (14) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 536.0 Tm (18ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 536.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 499.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 509.0 Tm (test/unit/services/settings/module-settings.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 509.0 Tm (12) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 509.0 Tm (17ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 509.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 472.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 482.0 Tm (test/unit/hr/access.service.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 482.0 Tm (9) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 482.0 Tm (14ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 482.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 445.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 455.0 Tm (test/unit/branding/defaults.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 455.0 Tm (10) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 455.0 Tm (13ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 455.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 418.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 428.0 Tm (test/unit/services/sales/dining-tables.service.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 428.0 Tm (14) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 428.0 Tm (20ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 428.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 391.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 401.0 Tm (test/unit/accounting/executive-summary.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 401.0 Tm (9) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 401.0 Tm (10ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 401.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 364.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 374.0 Tm (test/unit/ai-assistant/conversation-state.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 374.0 Tm (7) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 374.0 Tm (10ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 374.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 337.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 347.0 Tm (test/unit/accounting/closing.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 347.0 Tm (8) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 347.0 Tm (10ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 347.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 310.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 320.0 Tm (test/unit/dashboards/cross-filter-correction.test.tsx) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 320.0 Tm (23) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 320.0 Tm (312ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 320.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 283.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 293.0 Tm (test/unit/dashboards/cross-filter-e4.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 293.0 Tm (9) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 293.0 Tm (10ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 293.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 256.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 266.0 Tm (test/unit/hr/payroll-rules.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 266.0 Tm (11) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 266.0 Tm (11ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 266.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 229.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 239.0 Tm (test/unit/sire/local-simulator.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 239.0 Tm (2) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 239.0 Tm (9ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 239.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 202.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 212.0 Tm (test/unit/services/hr/contracts.salary-history.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 212.0 Tm (1) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 212.0 Tm (11ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 212.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 175.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 185.0 Tm (test/unit/services/sales/payment-methods.service.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 185.0 Tm (1) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 185.0 Tm (7ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 185.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 148.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 158.0 Tm (test/unit/utils/yape-qr.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 158.0 Tm (6) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 158.0 Tm (9ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 158.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 121.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 131.0 Tm (test/unit/services/integrations/receipt-dni-lookup.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 131.0 Tm (11) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 131.0 Tm (7ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 131.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 94.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 104.0 Tm (test/unit/ai-assistant/modules.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 104.0 Tm (2) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 104.0 Tm (5ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 104.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 67.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 77.0 Tm (test/unit/dashboards/visual-render.test.tsx) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 77.0 Tm (27) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 77.0 Tm (282ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 77.0 Tm (APROBADO) Tj ET
+0.870 0.890 0.930 RG
+1 w 42 42.0 m 570 42.0 l S
+0.380 0.430 0.520 rg
+BT /F1 8 Tf 1 0 0 1 42.0 25.0 Tm (Informe generado automaticamente por el conjunto de pruebas.) Tj ET
+0.380 0.430 0.520 rg
+BT /F2 8 Tf 1 0 0 1 520.0 25.0 Tm (Pagina 4) Tj ET
+endstream
+endobj
+13 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 14 0 R >>
+endobj
+14 0 obj
+<< /Length 1673 >>
+stream
+1.000 1.000 1.000 rg
+0 0.0 612 792 re f
+0.670 0.040 0.070 rg
+0 784.0 612 8 re f
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 753.0 Tm (Informe de pruebas unitarias) Tj ET
+0.380 0.430 0.520 rg
+BT /F2 8 Tf 1 0 0 1 409.0 753.0 Tm (DETALLE DE EJECUCION  /  APROBADO) Tj ET
+0.870 0.890 0.930 RG
+1 w 42 740.0 m 570 740.0 l S
+0.060 0.110 0.200 rg
+42 688.0 528 28 re f
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 50.0 704.0 Tm (ARCHIVO DE PRUEBA) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 376.0 704.0 Tm (CASOS) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 430.0 704.0 Tm (TIEMPO) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 502.0 704.0 Tm (ESTADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 661.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 671.0 Tm (test/unit/hr/settlement-posting.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 671.0 Tm (2) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 671.0 Tm (4ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 671.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 634.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 644.0 Tm (test/unit/dashboards/cross-filter-e3.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 376.0 644.0 Tm (9) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 430.0 644.0 Tm (7ms) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 502.0 644.0 Tm (APROBADO) Tj ET
+0.870 0.890 0.930 RG
+1 w 42 42.0 m 570 42.0 l S
+0.380 0.430 0.520 rg
+BT /F1 8 Tf 1 0 0 1 42.0 25.0 Tm (Informe generado automaticamente por el conjunto de pruebas.) Tj ET
+0.380 0.430 0.520 rg
+BT /F2 8 Tf 1 0 0 1 520.0 25.0 Tm (Pagina 5) Tj ET
+endstream
+endobj
+xref
+0 15
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000141 00000 n 
+0000000211 00000 n 
+0000000286 00000 n 
+0000000422 00000 n 
+0000007041 00000 n 
+0000007177 00000 n 
+0000017099 00000 n 
+0000017236 00000 n 
+0000027205 00000 n 
+0000027343 00000 n 
+0000037238 00000 n 
+0000037376 00000 n 
+trailer
+<< /Size 15 /Root 1 0 R >>
+startxref
+39102
+%%EOF

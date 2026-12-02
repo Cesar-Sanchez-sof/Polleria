@@ -203,6 +203,7 @@ export default function RestaurantBusinessSettingsPage() {
                     <div className="relative">
                       <Input
                         id="business-ruc"
+                        inputMode="numeric"
                         required
                         maxLength={11}
                         placeholder="Ej: 20608976543"
@@ -289,7 +290,8 @@ export default function RestaurantBusinessSettingsPage() {
                     <div className="relative">
                       <Input
                         id="business-phone"
-                        placeholder="Ej: +51 987 654 321"
+                        type="tel"
+                        placeholder="Ej: +51987654321"
                         value={form.phone}
                         onChange={(e) => handleChange("phone", e.target.value)}
                         className="text-xs h-9 rounded-xl font-medium pl-8"
@@ -346,6 +348,7 @@ export default function RestaurantBusinessSettingsPage() {
                   <div className="relative">
                     <Input
                       id="yape-phone"
+                      inputMode="numeric"
                       placeholder="Ej: 987654321"
                       maxLength={9}
                       value={form.yapePhone || ""}
