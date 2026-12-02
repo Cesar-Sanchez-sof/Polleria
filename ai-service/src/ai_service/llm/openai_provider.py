@@ -167,7 +167,8 @@ def free_query_schema(modules: list[str], tables: list[str]) -> dict[str, Any]:
 
 
 def interpret_schema(
-    family_ids: list[str], concept_ids: list[str] | None = None, free: tuple[list[str], list[str]] | None = None
+    family_ids: list[str], concept_ids: list[str] | None = None, free: tuple[list[str], list[str]] | None = None,
+    composite: bool = False,
 ) -> dict[str, Any]:
     """Esquema estricto de ``interpretar``; con familias añade ``consulta``; con conceptos, ``concepto``;
     con la ruta ampliada, ``restringido`` y ``consulta_libre`` (todo cerrado o null)."""
@@ -183,6 +184,11 @@ def interpret_schema(
         properties["historico"] = {"type": "boolean"}
         properties["consulta_libre"] = free_query_schema(*free)
         required += ["restringido", "historico", "consulta_libre"]
+        if composite:  # ``AI_COMPOSITE``: plan tipado de la consulta compuesta (o null)
+            from ai_service.composite.plan import schema as composite_schema
+
+            properties["compuesta"] = composite_schema()
+            required.append("compuesta")
     return {**INTERPRET_SCHEMA, "properties": properties, "required": required}
 
 
@@ -236,7 +242,24 @@ Reglas:
 - Nunca digas "saldo final" ni "saldo de la cuenta" para c1.
 - Si el período es un mes completo, escríbelo como "septiembre de 2026"; si no, como "del dd/mm/aaaa al dd/mm/aaaa".
 - Usa cada marcador cN recibido exactamente una vez y no inventes otros.
+- Habla como un asistente de negocio: no uses el título de la consulta como sujeto ni palabras como "registros", "filas" o nombres de tablas.
+- Si recibes marcadores eN que describen un dato del registro (por ejemplo un estado, un nombre o una fecha), inclúyelos en la respuesta: son lo que se preguntó y van primero (por ejemplo "El pedido se registró el {{e1}}."). No respondas solo con la cantidad de registros.
+- Para un conteo, traduce al español lo que se contó según el significado de la cifra (por ejemplo "order count" son pedidos, "cash register count" son cajas registradoras e "invoice" son comprobantes); no lo llames "movimientos" si el significado no lo dice. Como no conoces el valor, usa una forma válida en singular y plural, por ejemplo "El número de pedidos cancelados es {{c1}}."
 - No escribas números (salvo años y fechas), montos, monedas ni porcentajes. Sin tecnicismos ni conclusiones que no se deduzcan del resultado (por ejemplo, una diferencia entre ventas y compras no es la utilidad contable)."""
+
+RAG_INTERPRET_INSTRUCTIONS = """
+Conocimiento del ERP (campo "conocimiento" de la entrada, cuando existe): son reglas, relaciones y definiciones verificadas
+del ERP recuperadas para esta pregunta, y la forma de salida de algunas consultas entrenadas. Úsalas para elegir la
+consulta, el concepto, las tablas, las métricas, las dimensiones, los filtros y la operación (total, promedio, conteo,
+ranking). No son datos ni cifras: nunca las cites como resultado. Si una consulta entrenada devuelve una forma distinta de
+la que pide la pregunta (un total sin desglose, otra agrupación, solo algunas columnas o un filtro que no sea un valor de su
+agrupación), deja consulta en null y describe la pregunta en consulta_libre.
+"""
+
+EXPLAIN_CONTEXT_INSTRUCTIONS = """
+- Si recibes "pregunta", es lo que preguntó el usuario: responde directamente a eso, nombrando el concepto con sus palabras cuando coincida con el significado de las cifras (por ejemplo "el ingreso total de operaciones"). No copies números de la pregunta; las cifras van solo como marcadores.
+- Si la pregunta pide algo que las cifras no cubren, no lo inventes: responde lo que sí cubren.
+- Si el significado de una cifra dice que es una pérdida o un resultado negativo, dilo con esa palabra sin repetir el signo (por ejemplo "el resultado neto fue {{c1}}, es decir, una pérdida")."""
 
 
 class OpenAiProviderError(Exception):
@@ -261,6 +284,9 @@ class OpenAiResponsesProvider:
         modules: ErpModules | None = None,
         explain_reasoning_effort: str | None | object = _SAME_EFFORT,
         keepalive_s: float | None = None,
+        explain_context: bool = False,
+        rag_interpreter: bool = False,
+        composite: bool | int = False,
     ) -> None:
         """``explain_reasoning_effort``: esfuerzo solo para ``explicar`` (por defecto, el de ``reasoning_effort``).
         ``keepalive_s``: vida de las conexiones inactivas (``None`` = valor por defecto de httpx, 5 s)."""
@@ -278,14 +304,23 @@ class OpenAiResponsesProvider:
         self._concept_ids = list(families.concepts) if families else []
         # Ruta ampliada: módulos y tablas consultables (sin columnas personales ni tablas de seguridad).
         self._free = (sorted(modules.modules), sorted(modules.tables)) if modules and families else None
-        self._interpret_schema = interpret_schema(self._family_ids, self._concept_ids, self._free)
+        # ``AI_COMPOSITE`` solo con la ruta ampliada (los pasos se resuelven por las rutas existentes).
+        self._composite = bool(composite and self._free)
+        self._composite_level = int(composite) if self._composite else 0
+        self._interpret_schema = interpret_schema(self._family_ids, self._concept_ids, self._free, self._composite)
         self._interpret_instructions = INTERPRET_INSTRUCTIONS.format(catalogo=self._catalog) + (
             FAMILY_INSTRUCTIONS.format(familias=families.menu()) if families else ""
         ) + (CONCEPT_INSTRUCTIONS.format(conceptos=families.concept_menu()) if self._concept_ids else "") + (
             FREE_INSTRUCTIONS.format(modulos=_module_menu(modules), reglas=_business_rules(modules)) if self._free else ""
-        )
+        ) + (RAG_INTERPRET_INSTRUCTIONS if rag_interpreter else "")
+        if self._composite:
+            from ai_service.composite.plan import instructions as composite_instructions
+
+            self._interpret_instructions += composite_instructions(self._composite_level)
         self._reasoning_effort = reasoning_effort
         self._explain_reasoning_effort = explain_reasoning_effort
+        # Sin ``AI_EXPLAIN_CONTEXT`` las instrucciones de ``explicar`` son exactamente las de antes.
+        self._explain_instructions = EXPLAIN_INSTRUCTIONS + (EXPLAIN_CONTEXT_INSTRUCTIONS if explain_context else "")
         limits = httpx.Limits(keepalive_expiry=keepalive_s) if keepalive_s is not None else httpx.Limits()
         self._client = httpx.Client(
             base_url=OPENAI_BASE_URL, transport=transport, trust_env=False, follow_redirects=False, limits=limits
@@ -302,8 +337,12 @@ class OpenAiResponsesProvider:
         task = request.entrada.tarea
         body: dict[str, Any] = {
             "model": self.model,
-            "instructions": self._interpret_instructions if task == "interpretar" else EXPLAIN_INSTRUCTIONS,
-            "input": request.entrada.model_dump_json(exclude={"tarea"}),
+            "instructions": self._interpret_instructions if task == "interpretar" else self._explain_instructions,
+            # ``pregunta`` solo viaja si existe: sin la bandera el cuerpo es idéntico al anterior.
+            "input": request.entrada.model_dump_json(
+                exclude={"tarea"} | ({"pregunta"} if getattr(request.entrada, "pregunta", None) is None and task == "explicar" else set())
+                | ({"conocimiento"} if task == "interpretar" and getattr(request.entrada, "conocimiento", None) is None else set())
+            ),
             "max_output_tokens": request.max_tokens_salida,
             "store": False,
             "text": {
@@ -335,7 +374,7 @@ class OpenAiResponsesProvider:
 
         try:
             payload = json.loads(text)
-            salida = self._to_output(task, payload, self._family_ids, self._concept_ids, self._free)
+            salida = self._to_output(task, payload, self._family_ids, self._concept_ids, self._free, self._composite)
             return LlmResponse(
                 id_traza=request.id_traza,
                 salida=salida,
@@ -411,14 +450,22 @@ class OpenAiResponsesProvider:
     @staticmethod
     def _to_output(
         task: str, payload: Any, family_ids: list[str] | None = None, concept_ids: list[str] | None = None,
-        free: tuple[list[str], list[str]] | None = None,
+        free: tuple[list[str], list[str]] | None = None, composite: bool = False,
     ) -> InterpretOutput | ExplainOutput:
         if not isinstance(payload, dict):
             raise ValueError("Salida no es un objeto.")
         if task == "interpretar":
             family_ids, concept_ids = family_ids or [], concept_ids or []
-            if set(payload) != set(interpret_schema(family_ids, concept_ids, free)["required"]):
+            if set(payload) != set(interpret_schema(family_ids, concept_ids, free, composite)["required"]):
                 raise ValueError("Campos inesperados.")
+            compuesta = None
+            if composite and payload.get("compuesta") is not None:
+                from ai_service.composite.plan import CompositeSpec
+
+                try:
+                    compuesta = CompositeSpec.model_validate(payload["compuesta"], strict=False)
+                except ValidationError:
+                    compuesta = None  # plan mal formado: la pregunta sigue como consulta simple
             consulta, concepto = payload.get("consulta"), payload.get("concepto")
             if consulta is not None and consulta not in family_ids:
                 raise ValueError("Consulta fuera de la lista cerrada.")
@@ -436,7 +483,7 @@ class OpenAiResponsesProvider:
                 entidades=Entities(cuenta=payload["cuenta"], indicador=payload["indicador"], consulta=consulta,
                                    concepto=concepto, consulta_libre=libre if free else None,
                                    restringido=bool(payload.get("restringido", False)),
-                                   historico=bool(payload.get("historico", False))),
+                                   historico=bool(payload.get("historico", False)), compuesta=compuesta),
                 necesita_aclaracion=payload["necesita_aclaracion"],
             )
         if set(payload) != {"texto"}:

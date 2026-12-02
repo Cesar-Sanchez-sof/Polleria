@@ -255,6 +255,53 @@ export function getRestaurantInfo(): Promise<RestaurantInfo> & RestaurantInfo {
   return makeThenable(inMemoryRestaurantCache, asyncPromise);
 }
 
+async function resolveYapeQrUrl(
+  incomingQrUrl: string | undefined,
+  current: RestaurantInfo,
+): Promise<string | undefined> {
+  if (!incomingQrUrl) return incomingQrUrl;
+  let finalQrUrl = incomingQrUrl;
+  if (finalQrUrl.startsWith("data:")) {
+    try {
+      const uploadRes = await uploadYapeQrToS3({ imageBase64: finalQrUrl });
+      finalQrUrl = uploadRes.publicUrl;
+    } catch (error) {
+      console.warn("[restaurant-config] Error al subir QR a S3:", error);
+    }
+  }
+  if (finalQrUrl.startsWith("data:")) {
+    finalQrUrl = inMemoryRestaurantCache.yapeQrImageUrl || "";
+  }
+  const isPresignedUrl = finalQrUrl.includes("X-Amz-Signature") || finalQrUrl.includes("X-Amz-Credential");
+  if (isPresignedUrl && current.yapeQrImageUrl) return current.yapeQrImageUrl;
+  return finalQrUrl;
+}
+
+async function logRestaurantInfoUpdate(
+  info: Partial<RestaurantInfo>,
+  mapped: RestaurantInfo,
+  options?: { actor?: { userId: number | null; username: string } | null; ipAddress?: string | null },
+): Promise<void> {
+  try {
+    await logAudit({
+      actor: options?.actor ?? null,
+      action: "UPDATE",
+      module: "Configuracion",
+      entity: "RestaurantConfig",
+      entityId: "default",
+      description: `Actualización de identidad y datos de la empresa (${mapped.commercialName})`,
+      details: {
+        changedFields: Object.keys(info),
+        ruc: mapped.ruc,
+        commercialName: mapped.commercialName,
+      },
+      ipAddress: options?.ipAddress ?? null,
+    });
+  } catch (error) {
+    console.warn("[restaurant-config] Aviso al registrar auditoría:", error);
+  }
+}
+
 /**
  * Actualiza los datos del restaurante e identidad fiscal en PostgreSQL mediante Prisma ORM.
  * Sube el QR de Yape a S3 si se envía en base64 y registra la auditoría del cambio.
@@ -274,27 +321,8 @@ export function updateRestaurantInfo(
   inMemoryRestaurantCache = { ...inMemoryRestaurantCache, ...safePreCache };
 
   const asyncPromise = (async (): Promise<RestaurantInfo> => {
-    let finalQrUrl = info.yapeQrImageUrl;
-    if (finalQrUrl?.startsWith("data:")) {
-      try {
-        const uploadRes = await uploadYapeQrToS3({ imageBase64: finalQrUrl });
-        finalQrUrl = uploadRes.publicUrl;
-      } catch (err) {
-        console.warn("[restaurant-config] Error al subir QR a S3:", err);
-      }
-    }
-
-    // Salvaguarda: NUNCA permitir que un string base64 alcance Prisma (excede VARCHAR(500))
-    if (finalQrUrl?.startsWith("data:")) {
-      finalQrUrl = inMemoryRestaurantCache.yapeQrImageUrl || "";
-    }
-
     const current = await getRestaurantInfo();
-
-    // Si se reenvía una presigned URL temporal (firmas AWS), conservar la URL canónica existente
-    if (finalQrUrl && (finalQrUrl.includes("X-Amz-Signature") || finalQrUrl.includes("X-Amz-Credential")) && current.yapeQrImageUrl) {
-      finalQrUrl = current.yapeQrImageUrl;
-    }
+    const finalQrUrl = await resolveYapeQrUrl(info.yapeQrImageUrl, current);
     const updatedData: RestaurantInfo = {
       ...current,
       ...info,
@@ -341,24 +369,7 @@ export function updateRestaurantInfo(
       inMemoryRestaurantCache = { ...mapped };
 
       // Criterio 5: Cada cambio de configuración genera un registro de auditoría
-      try {
-        await logAudit({
-          actor: options?.actor ?? null,
-          action: "UPDATE",
-          module: "Configuracion",
-          entity: "RestaurantConfig",
-          entityId: "default",
-          description: `Actualización de identidad y datos de la empresa (${mapped.commercialName})`,
-          details: {
-            changedFields: Object.keys(info),
-            ruc: mapped.ruc,
-            commercialName: mapped.commercialName,
-          },
-          ipAddress: options?.ipAddress ?? null,
-        });
-      } catch (auditErr) {
-        console.warn("[restaurant-config] Aviso al registrar auditoría:", auditErr);
-      }
+      await logRestaurantInfoUpdate(info, mapped, options);
 
       return mapped;
     } catch (error) {
@@ -696,10 +707,10 @@ export async function updatePrinterConfig(printers: Partial<PrinterConfig>): Pro
   const updated: PrinterConfig = {
     ...current,
     ...printers,
-    series: { ...current.series, ...(printers.series || {}) },
-    kitchenPrinter: { ...current.kitchenPrinter, ...(printers.kitchenPrinter || {}) },
-    barPrinter: { ...current.barPrinter, ...(printers.barPrinter || {}) },
-    cashierPrinter: { ...current.cashierPrinter, ...(printers.cashierPrinter || {}) },
+    series: { ...current.series, ...printers.series },
+    kitchenPrinter: { ...current.kitchenPrinter, ...printers.kitchenPrinter },
+    barPrinter: { ...current.barPrinter, ...printers.barPrinter },
+    cashierPrinter: { ...current.cashierPrinter, ...printers.cashierPrinter },
   };
 
   try {

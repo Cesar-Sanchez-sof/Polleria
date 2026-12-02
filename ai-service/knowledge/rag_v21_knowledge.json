@@ -1,0 +1,1949 @@
+{
+ "version": "rag-v2.1.3-2026-11-30",
+ "base": "rag-v2-sql-2026-11-25",
+ "nota": "Conocimiento para el prompt de la ruta libre de XiYanSQL (AI_RAG_CORPUS=v2). Fuentes: esquema desplegado (erp_modules_v1.json, verificado contra Neon), prisma/schema.prisma, servicios del ERP y business_rules_v2.json. Sin preguntas ni SQL del benchmark, sin valores transaccionales. 'texto' (español) se usa para recuperar; 'evidencia' (inglés, breve) es lo que llega al prompt. 'tablas' vacío = conocimiento general de SQL; si no, el documento solo se usa cuando TODAS sus tablas están en el prompt. v2.1.2: definiciones de ventas, pedidos, kardex, cuentas y pronósticos (2026-11-30). v2.1: auditado contra Prisma, el catálogo real de PostgreSQL (columnas, FK y enums) y los servicios del ERP; 'destinos' indica qué componente puede recibir cada documento.",
+ "cambios": [
+  {
+   "doc": "inv_kardex",
+   "accion": "modificado",
+   "campos": [
+    "evidencia",
+    "fuente",
+    "texto"
+   ],
+   "motivo": "v2 decía que todas las cantidades son positivas; el ERP guarda ajustes y anulaciones con signo (datos: Adjustment e InformalPurchase con negativos)"
+  },
+  {
+   "doc": "inv_merma",
+   "accion": "modificado",
+   "campos": [
+    "evidencia",
+    "fuente",
+    "texto"
+   ],
+   "motivo": "unit_cost puede ser NULL en movimientos registrados por ajuste"
+  },
+  {
+   "doc": "compras_informales",
+   "accion": "modificado",
+   "campos": [
+    "evidencia",
+    "fuente",
+    "texto"
+   ],
+   "motivo": "el intérprete filtraba purchase_type en preguntas sobre todas las compras informales y omitía las anuladas (regresión de D, 4 casos)"
+  },
+  {
+   "doc": "ej_unidades_producto",
+   "accion": "modificado",
+   "campos": [
+    "destinos"
+   ],
+   "motivo": "los ejemplos SQL indujeron agregaciones no pedidas en XiYanSQL (reservado RAG v2, RAG-015)"
+  },
+  {
+   "doc": "ej_pendiente_cte",
+   "accion": "modificado",
+   "campos": [
+    "destinos"
+   ],
+   "motivo": "ídem"
+  },
+  {
+   "doc": "ej_promedio_pedido",
+   "accion": "modificado",
+   "campos": [
+    "destinos"
+   ],
+   "motivo": "ídem"
+  },
+  {
+   "doc": "ej_sin_ventas",
+   "accion": "modificado",
+   "campos": [
+    "destinos"
+   ],
+   "motivo": "ídem"
+  },
+  {
+   "doc": "ej_serie_mensual",
+   "accion": "modificado",
+   "campos": [
+    "destinos"
+   ],
+   "motivo": "ídem"
+  },
+  {
+   "doc": "ventas_estados_pedido",
+   "accion": "modificado",
+   "campos": [
+    "fuente"
+   ],
+   "motivo": "v2.1.3: rutas reubicadas por develop; el contenido sigue vigente"
+  },
+  {
+   "doc": "ventas_importe_pedido",
+   "accion": "modificado",
+   "campos": [
+    "evidencia",
+    "fuente",
+    "texto"
+   ],
+   "motivo": "v2.1.1 decía que los no anulados «cuentan como venta»: incluía pedidos abiertos en lo vendido"
+  },
+  {
+   "doc": "ventas_producto_vendido",
+   "accion": "modificado",
+   "campos": [
+    "evidencia",
+    "fuente",
+    "texto"
+   ],
+   "motivo": "vendido = pedidos cerrados; se distingue de las salidas de inventario"
+  },
+  {
+   "doc": "conta_origen_compra",
+   "accion": "nuevo",
+   "motivo": "esquema (FK journal_entry.purchase_invoice_id, verificada en pg_constraint)"
+  },
+  {
+   "doc": "conta_transformacion",
+   "accion": "nuevo",
+   "motivo": "esquema (FK journal_entry.transformation_id)"
+  },
+  {
+   "doc": "conta_periodo_asiento",
+   "accion": "nuevo",
+   "motivo": "lib/services/accounting/accounting-posting.service.ts L160-L190 (ensureOpenPeriod) y L1364-L1369"
+  },
+  {
+   "doc": "conta_partida_doble",
+   "accion": "nuevo",
+   "motivo": "app/api/journal-entries/route.ts L425-L431 (v1: rule:partida-doble)"
+  },
+  {
+   "doc": "conta_tipo_vs_codigo",
+   "accion": "nuevo",
+   "motivo": "business_rules_v2: dash_definicion_distinta (sustituye v1 rule:naturaleza-saldo, que clasificaba por type)"
+  },
+  {
+   "doc": "inv_origen_movimiento",
+   "accion": "nuevo",
+   "motivo": "esquema (FK de inventory_movement, verificadas en pg_constraint)"
+  },
+  {
+   "doc": "inv_ajuste",
+   "accion": "nuevo",
+   "motivo": "lib/services/purchases/product.ts L135-L165; lib/services/inventory/inventory.service.ts (restoreProductStock)"
+  },
+  {
+   "doc": "compras_informal_inventario",
+   "accion": "nuevo",
+   "motivo": "lib/services/purchases/purchase-without-voucher.ts L110-L125"
+  },
+  {
+   "doc": "dist_ingreso_factura_cobro",
+   "accion": "nuevo",
+   "motivo": "business_rules_v2: er_ingresos_operativos, ventas_facturacion, ventas_cobros"
+  },
+  {
+   "doc": "dist_cantidad_importe",
+   "accion": "nuevo",
+   "motivo": "esquema (order_item.quantity/subtotal; purchase_order_item.quantity_ordered/final_amount_line)"
+  },
+  {
+   "doc": "dist_precio_costo",
+   "accion": "nuevo",
+   "motivo": "esquema product; nota price de erp_modules_v1"
+  },
+  {
+   "doc": "dist_stock_valor",
+   "accion": "nuevo",
+   "motivo": "business_rules_v2: inventario_valorizacion"
+  },
+  {
+   "doc": "dist_saldo_movimiento",
+   "accion": "nuevo",
+   "motivo": "business_rules_v2: pcge_naturaleza; v1 rule:saldo-libro-mayor"
+  },
+  {
+   "doc": "dist_promedio_total",
+   "accion": "nuevo",
+   "motivo": "reglas de agregación SQL"
+  },
+  {
+   "doc": "dist_venta_pedido_factura_cobro",
+   "accion": "nuevo",
+   "motivo": "app/api/sales/route.ts; app/api/orders/route.ts; business_rules_v2: ventas_realizadas, pedidos_importes, pedidos_pendientes"
+  },
+  {
+   "doc": "dist_kardex_vendido",
+   "accion": "nuevo",
+   "motivo": "lib/services/purchases/inventory-movement.ts; inv_origen_movimiento"
+  },
+  {
+   "doc": "conta_jerarquia_cuentas",
+   "accion": "nuevo",
+   "motivo": "app/api/general-ledger/route.ts (una cuenta padre incluye a todas sus descendientes por parent_id)"
+  },
+  {
+   "doc": "alcance_pronosticos",
+   "accion": "nuevo",
+   "motivo": "decisión de negocio 2026-11-30"
+  }
+ ],
+ "documentos": [
+  {
+   "id": "sql_proyeccion",
+   "tipo": "restriccion",
+   "modulos": [],
+   "tablas": [],
+   "operaciones": [
+    "list",
+    "detail",
+    "ranking",
+    "aggregate",
+    "comparison",
+    "timeseries"
+   ],
+   "conceptos": [
+    "columnas",
+    "proyeccion"
+   ],
+   "fuente": "contrato de consultas 1.0 (metrics, dimensions)",
+   "texto": "Qué columnas devolver: solo las que pide la pregunta (sus métricas, dimensiones y atributos solicitados). No agregar ids ni columnas descriptivas no pedidas. Columnas usadas solo para filtrar no se devuelven.",
+   "evidencia": "Return only the requested columns (the request metrics and dimensions); do not add id columns or extra columns; columns used only to filter are not returned.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "sql_nombre_no_id",
+   "tipo": "restriccion",
+   "modulos": [],
+   "tablas": [],
+   "operaciones": [
+    "list",
+    "detail",
+    "ranking",
+    "aggregate",
+    "comparison"
+   ],
+   "conceptos": [
+    "nombre",
+    "identificador",
+    "entidad"
+   ],
+   "fuente": "comprobación MISLEADING_ALIAS del pipeline",
+   "texto": "Cuando se pide una entidad (producto, proveedor, mesa, medio de pago, caja) se muestra su nombre o número legible y no su id.",
+   "evidencia": "Show an entity by its readable column (product.name, supplier.business_name, payment_type.name, dining_table.number, cash_register.name), not by its id, unless the id is asked.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "sql_total_unico",
+   "tipo": "patron_sql",
+   "modulos": [],
+   "tablas": [],
+   "operaciones": [
+    "aggregate"
+   ],
+   "conceptos": [
+    "total",
+    "suma",
+    "cuánto"
+   ],
+   "fuente": "reglas de agregación SQL",
+   "texto": "Un total único (cuánto suma, cuánto fue) es una sola fila con SUM y sin GROUP BY, salvo que se pida un desglose.",
+   "evidencia": "A single total is one row: SUM(...) without GROUP BY unless a breakdown is asked; wrap it as COALESCE(SUM(x), 0).",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "sql_conteo",
+   "tipo": "patron_sql",
+   "modulos": [],
+   "tablas": [],
+   "operaciones": [
+    "aggregate"
+   ],
+   "conceptos": [
+    "cuántos",
+    "conteo",
+    "cantidad de registros",
+    "distintos"
+   ],
+   "fuente": "reglas de agregación SQL",
+   "texto": "Contar: COUNT(*) cuenta filas; si un JOIN puede repetir la entidad contada se usa COUNT(DISTINCT tabla.id). Cuántos distintos clientes, productos o proveedores: COUNT(DISTINCT ...).",
+   "evidencia": "COUNT(*) counts rows; when a JOIN can repeat the counted entity use COUNT(DISTINCT entity.id).",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "sql_promedio_por_entidad",
+   "tipo": "patron_sql",
+   "modulos": [],
+   "tablas": [],
+   "operaciones": [
+    "aggregate",
+    "comparison"
+   ],
+   "conceptos": [
+    "promedio",
+    "ticket promedio",
+    "media por pedido"
+   ],
+   "fuente": "reglas de agregación SQL",
+   "texto": "Promedio por entidad (importe promedio por pedido o por factura): primero SUM por entidad en un CTE y después AVG sobre ese CTE; no promediar líneas.",
+   "evidencia": "An average per order/invoice: first SUM per entity in a CTE, then AVG over the CTE (do not average line rows).",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "sql_ranking",
+   "tipo": "patron_sql",
+   "modulos": [],
+   "tablas": [],
+   "operaciones": [
+    "ranking"
+   ],
+   "conceptos": [
+    "más vendido",
+    "mayor",
+    "menor",
+    "top",
+    "último",
+    "primero"
+   ],
+   "fuente": "función prohibida ROW_NUMBER (validador)",
+   "texto": "Ranking o el mayor/menor: ORDER BY la métrica DESC/ASC y LIMIT N. El último registro: ORDER BY la fecha DESC LIMIT 1. No usar ROW_NUMBER ni RANK.",
+   "evidencia": "For top/bottom N: ORDER BY the metric DESC/ASC LIMIT N; for the latest record ORDER BY its date DESC LIMIT 1. Do not use ROW_NUMBER or RANK.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "sql_fanout",
+   "tipo": "restriccion",
+   "modulos": [],
+   "tablas": [],
+   "operaciones": [
+    "aggregate",
+    "list",
+    "ranking",
+    "comparison"
+   ],
+   "conceptos": [
+    "duplicados",
+    "join",
+    "pagos",
+    "líneas"
+   ],
+   "fuente": "validation/fanout.py",
+   "texto": "No sumar un importe de la tabla padre después de unir sus filas hijas (factura con pagos, pedido con líneas): agregar primero la tabla hija por la clave del padre en un CTE y luego unir.",
+   "evidencia": "Do not SUM a parent amount after joining its child rows (invoice with payments, order with lines): aggregate the child per parent key in a CTE first, then join it.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "sql_fechas",
+   "tipo": "patron_sql",
+   "modulos": [],
+   "tablas": [],
+   "operaciones": [
+    "aggregate",
+    "list",
+    "ranking",
+    "comparison",
+    "timeseries",
+    "detail"
+   ],
+   "conceptos": [
+    "periodo",
+    "mes",
+    "fechas",
+    "rango"
+   ],
+   "fuente": "plan de consulta (time.start, time.end_exclusive)",
+   "texto": "Período: columna_fecha >= time.start AND columna_fecha < time.end_exclusive de la solicitud; usar la columna de fecha propia de la tabla principal.",
+   "evidencia": "Filter the period as date_col >= time.start AND date_col < time.end_exclusive, using the main table's own date column.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "sql_serie_mensual",
+   "tipo": "patron_sql",
+   "modulos": [],
+   "tablas": [],
+   "operaciones": [
+    "timeseries",
+    "comparison"
+   ],
+   "conceptos": [
+    "por mes",
+    "mensual",
+    "evolución",
+    "por día"
+   ],
+   "fuente": "funciones permitidas DATE_TRUNC/EXTRACT",
+   "texto": "Serie por mes o por día: DATE_TRUNC('month', fecha) en SELECT y GROUP BY, ordenado por esa columna.",
+   "evidencia": "Per month (or day): SELECT DATE_TRUNC('month', date_col) AS month ... GROUP BY 1 ORDER BY 1.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "sql_sin_movimientos",
+   "tipo": "patron_sql",
+   "modulos": [],
+   "tablas": [],
+   "operaciones": [
+    "list",
+    "aggregate"
+   ],
+   "conceptos": [
+    "sin ventas",
+    "sin movimientos",
+    "nunca",
+    "no tienen"
+   ],
+   "fuente": "comprobación LEFT_JOIN_NULLIFIED",
+   "texto": "Entidades sin registros en un período (productos sin ventas, proveedores sin compras): NOT EXISTS con el filtro de período dentro de la subconsulta; o LEFT JOIN con los filtros en el ON, no en el WHERE.",
+   "evidencia": "Entities without records: use NOT EXISTS (subquery with the period filter), or LEFT JOIN with movement filters in the ON clause, not in WHERE.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "sql_having",
+   "tipo": "patron_sql",
+   "modulos": [],
+   "tablas": [],
+   "operaciones": [
+    "list",
+    "aggregate",
+    "ranking"
+   ],
+   "conceptos": [
+    "más de",
+    "al menos",
+    "superan"
+   ],
+   "fuente": "reglas de agregación SQL",
+   "texto": "Condición sobre un agregado (proveedores con más de N compras, productos que superan un importe): HAVING, no WHERE.",
+   "evidencia": "A condition on an aggregate (more than N, at least) goes in HAVING, not WHERE.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "sql_porcentaje",
+   "tipo": "formula",
+   "modulos": [],
+   "tablas": [],
+   "operaciones": [
+    "aggregate",
+    "comparison"
+   ],
+   "conceptos": [
+    "porcentaje",
+    "participación",
+    "proporción",
+    "variación"
+   ],
+   "fuente": "metrics/catalog.py (Decimal, división por cero)",
+   "texto": "Porcentaje o participación: ROUND(100.0 * parte / NULLIF(total, 0), 2). Variación: (nuevo − anterior) / NULLIF(anterior, 0) * 100.",
+   "evidencia": "A share is ROUND(100.0 * part / NULLIF(total, 0), 2); a change is ROUND(100.0 * (new - old) / NULLIF(old, 0), 2).",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "sql_texto",
+   "tipo": "patron_sql",
+   "modulos": [],
+   "tablas": [],
+   "operaciones": [
+    "list",
+    "aggregate",
+    "detail",
+    "ranking"
+   ],
+   "conceptos": [
+    "nombre",
+    "contiene",
+    "llamado"
+   ],
+   "fuente": "notas de product.name y supplier.business_name",
+   "texto": "Nombres de productos o proveedores: coincidencia parcial con ILIKE '%palabra%' usando las palabras escritas por el usuario.",
+   "evidencia": "Match product or supplier names partially: name ILIKE '%word%' with the user's words.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "sql_distinct",
+   "tipo": "patron_sql",
+   "modulos": [],
+   "tablas": [],
+   "operaciones": [
+    "list"
+   ],
+   "conceptos": [
+    "qué tipos",
+    "cuáles",
+    "distintos",
+    "lista de valores"
+   ],
+   "fuente": "reglas SQL",
+   "texto": "Listar valores distintos de un atributo: SELECT DISTINCT o GROUP BY esa columna.",
+   "evidencia": "To list the different values of an attribute use SELECT DISTINCT col (or GROUP BY col).",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "ventas_importe_pedido",
+   "tipo": "regla",
+   "modulos": [
+    "ventas"
+   ],
+   "tablas": [
+    "sales_order",
+    "order_item"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "importe del pedido",
+    "venta por pedido",
+    "consumo"
+   ],
+   "fuente": "app/api/sales/route.ts (cobro → Issued + pagos + Closed); app/api/orders/route.ts (activos); decisión de negocio 2026-11-30",
+   "texto": "El pedido (sales_order) no tiene importes: el importe es SUM(order_item.subtotal) por order_id. Importe de pedidos registrados = sin los Cancelled (anulados). Lo vendido o las ventas realizadas = solo pedidos Closed (cobrados, con comprobante emitido). Pedidos pendientes = ni Closed ni Cancelled.",
+   "evidencia": "Order amount = SUM(order_item.subtotal) per order_id. Registered orders exclude sales_order.status 'Cancelled'; sold amounts (realized sales) use only status 'Closed'; pending orders are status NOT IN ('Closed', 'Cancelled').",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "ventas_estados_pedido",
+   "tipo": "estado",
+   "modulos": [
+    "ventas"
+   ],
+   "tablas": [
+    "sales_order"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "pedidos abiertos",
+    "pendientes",
+    "cerrados",
+    "anulados"
+   ],
+   "fuente": "lib/services/sales/tables.service.ts L37; lib/services/sales/orders.service.ts L16 (CLOSED_STATUSES) y L655 (anulación)",
+   "texto": "Estados del pedido: Received, Preparing, Ready y Served (abiertos), Closed (pagado) y Cancelled (anulado).",
+   "evidencia": "sales_order.status: Received, Preparing, Ready, Served are open; Closed is paid; Cancelled is void.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "ventas_estado_plato",
+   "tipo": "estado",
+   "modulos": [
+    "ventas"
+   ],
+   "tablas": [
+    "order_item"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "estado del plato",
+    "cocina",
+    "pendiente de preparar",
+    "servido",
+    "entregado"
+   ],
+   "fuente": "prisma OrderItem.itemStatus (texto); app/api/orders/drinks/route.ts L84",
+   "texto": "order_item.dish_status es el estado en cocina de cada línea; es texto libre con valores Pending, Received, Served y Delivered (Served o Delivered = ya entregado).",
+   "evidencia": "order_item.dish_status (kitchen state) values: Pending, Received, Served, Delivered; Served or Delivered means already delivered.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "ventas_pedidos_mesa",
+   "tipo": "relacion",
+   "modulos": [
+    "ventas"
+   ],
+   "tablas": [
+    "sales_order",
+    "order_table",
+    "dining_table"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "pedidos por mesa",
+    "mesa",
+    "salón"
+   ],
+   "fuente": "esquema (FK order_table)",
+   "texto": "Pedidos por mesa: sales_order JOIN order_table ON order_table.order_id = sales_order.id JOIN dining_table ON dining_table.id = order_table.table_id; mostrar dining_table.number.",
+   "evidencia": "Orders per table: sales_order JOIN order_table ON order_table.order_id = sales_order.id JOIN dining_table ON dining_table.id = order_table.table_id; show dining_table.number.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "ventas_producto_vendido",
+   "tipo": "relacion",
+   "modulos": [
+    "ventas",
+    "productos"
+   ],
+   "tablas": [
+    "order_item",
+    "product"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "productos vendidos",
+    "platos más vendidos",
+    "unidades vendidas"
+   ],
+   "fuente": "decisión de negocio 2026-11-30 (vendido = pedidos Closed); prisma OrderItem",
+   "texto": "Unidades vendidas por producto o plato: SUM(order_item.quantity) de pedidos Closed; importe vendido: SUM(order_item.subtotal); JOIN product ON product.id = order_item.product_id. No es lo mismo que las salidas del kardex (inventory_movement).",
+   "evidencia": "Units sold per product: SUM(order_item.quantity) of orders with status 'Closed'; amount SUM(order_item.subtotal); JOIN product ON product.id = order_item.product_id. Not the same as stock exits in inventory_movement.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "ventas_facturacion",
+   "tipo": "indicador",
+   "modulos": [
+    "ventas"
+   ],
+   "tablas": [
+    "sales_invoice"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "facturación",
+    "ventas facturadas",
+    "IGV de ventas",
+    "venta sin IGV"
+   ],
+   "fuente": "business_rules_v2: ventas_facturacion",
+   "texto": "Facturación = SUM(sales_invoice.total_amount) con IGV; sin IGV = subtotal; IGV = igv; período por issued_at.",
+   "evidencia": "Invoiced sales = SUM(sales_invoice.total_amount) (with IGV); without IGV = subtotal; IGV = igv; date column issued_at.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "ventas_comprobante",
+   "tipo": "sinonimo",
+   "modulos": [
+    "ventas"
+   ],
+   "tablas": [
+    "sales_invoice"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "boletas",
+    "facturas",
+    "comprobantes",
+    "serie",
+    "número"
+   ],
+   "fuente": "nota voucher_type de erp_modules_v1",
+   "texto": "Facturas = voucher_type 'Factura'; boletas = 'Boleta'; comprobantes o ventas incluyen ambos. Un comprobante se identifica por series y number.",
+   "evidencia": "'facturas' = voucher_type 'Factura', 'boletas' = 'Boleta', 'comprobantes' both; a voucher is identified by series and number.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "ventas_cobros_medio",
+   "tipo": "relacion",
+   "modulos": [
+    "ventas"
+   ],
+   "tablas": [
+    "sales_payment",
+    "payment_type"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "cobros por medio de pago",
+    "efectivo",
+    "yape",
+    "tarjeta"
+   ],
+   "fuente": "business_rules_v2: ventas_cobros",
+   "texto": "Cobros por medio de pago: SUM(sales_payment.amount) JOIN payment_type ON payment_type.id = sales_payment.payment_type_id, agrupado por payment_type.name; período por paid_at.",
+   "evidencia": "Collections by method: SUM(sales_payment.amount) JOIN payment_type ON payment_type.id = sales_payment.payment_type_id GROUP BY payment_type.name; date column paid_at.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "ventas_pendiente_cobro",
+   "tipo": "indicador",
+   "modulos": [
+    "ventas"
+   ],
+   "tablas": [
+    "sales_invoice",
+    "sales_payment"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "pendiente de cobro",
+    "saldo por cobrar",
+    "deuda de clientes"
+   ],
+   "fuente": "business_rules_v2: ventas_pendiente_cobro",
+   "texto": "Pendiente de cobro por comprobante = total_amount − COALESCE(pagado, 0), con pagado = SUM(sales_payment.amount) por sales_invoice_id en un CTE; solo diferencias positivas.",
+   "evidencia": "Pending per invoice = total_amount - COALESCE(p.paid, 0) with p = SUM(sales_payment.amount) per sales_invoice_id in a CTE; keep only positive differences.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "ventas_comprobante_pedido",
+   "tipo": "relacion",
+   "modulos": [
+    "ventas"
+   ],
+   "tablas": [
+    "sales_invoice",
+    "sales_order"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "comprobante del pedido",
+    "tipo de pedido facturado"
+   ],
+   "fuente": "esquema (FK sales_invoice.order_id)",
+   "texto": "sales_invoice.order_id une el comprobante con su pedido (por ejemplo, facturación por tipo de pedido Mesa o Llevar).",
+   "evidencia": "sales_invoice.order_id = sales_order.id links each voucher to its order (e.g. invoiced amount by sales_order.order_type).",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "ventas_comprobante_caja",
+   "tipo": "relacion",
+   "modulos": [
+    "ventas",
+    "caja"
+   ],
+   "tablas": [
+    "sales_invoice",
+    "cash_session"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "ventas por turno",
+    "sesión de caja"
+   ],
+   "fuente": "esquema (FK sales_invoice.cash_session_id)",
+   "texto": "sales_invoice.cash_session_id indica en qué sesión de caja se emitió el comprobante.",
+   "evidencia": "sales_invoice.cash_session_id = cash_session.id gives the cash shift in which the voucher was issued.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "compras_ordenes_proveedor",
+   "tipo": "relacion",
+   "modulos": [
+    "compras",
+    "proveedores"
+   ],
+   "tablas": [
+    "purchase_order",
+    "supplier"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "órdenes de compra por proveedor",
+    "monto de órdenes"
+   ],
+   "fuente": "esquema (FK purchase_order.supplier_id)",
+   "texto": "Órdenes de compra por proveedor: JOIN supplier ON supplier.id = purchase_order.supplier_id y mostrar supplier.business_name; importes total (con IGV), subtotal e igv; período por issued_at.",
+   "evidencia": "Purchase orders by supplier: JOIN supplier ON supplier.id = purchase_order.supplier_id, show supplier.business_name; amounts total (with IGV), subtotal, igv; date issued_at.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "compras_estados_orden",
+   "tipo": "estado",
+   "modulos": [
+    "compras"
+   ],
+   "tablas": [
+    "purchase_order"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "órdenes pendientes",
+    "recibidas",
+    "parcialmente recibidas",
+    "canceladas"
+   ],
+   "fuente": "prisma enum PurchaseOrderStatus",
+   "texto": "Estados de la orden de compra: Pending (por recibir), PartiallyReceived, FullyReceived (recibida, received_at) y Cancelled.",
+   "evidencia": "purchase_order.status: Pending (not received), PartiallyReceived, FullyReceived (received_at set), Cancelled.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "compras_lineas_orden",
+   "tipo": "relacion",
+   "modulos": [
+    "compras",
+    "productos"
+   ],
+   "tablas": [
+    "purchase_order_item",
+    "purchase_order",
+    "product"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "cantidad pedida",
+    "cantidad recibida",
+    "insumos comprados"
+   ],
+   "fuente": "esquema purchase_order_item",
+   "texto": "Líneas de la orden: quantity_ordered y quantity_received; importe de línea final_amount_line (con IGV), subtotal_line e igv_line; JOIN product para el nombre.",
+   "evidencia": "purchase_order_item: quantity_ordered, quantity_received, final_amount_line (with IGV), subtotal_line, igv_line; JOIN product ON product.id = purchase_order_item.product_id for the name.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "compras_facturadas",
+   "tipo": "indicador",
+   "modulos": [
+    "compras"
+   ],
+   "tablas": [
+    "purchase_invoice"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "compras facturadas",
+    "IGV de compras",
+    "crédito fiscal"
+   ],
+   "fuente": "business_rules_v2: compras_facturadas",
+   "texto": "Compras con comprobante = SUM(purchase_invoice.total_amount) WHERE active = TRUE; IGV = igv; sin IGV = subtotal; período por issued_at.",
+   "evidencia": "Purchases with voucher = SUM(purchase_invoice.total_amount) WHERE active = TRUE; IGV = igv; without IGV = subtotal; date issued_at.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "compras_factura_proveedor",
+   "tipo": "relacion",
+   "modulos": [
+    "compras",
+    "proveedores"
+   ],
+   "tablas": [
+    "purchase_invoice",
+    "supplier"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "compras por proveedor",
+    "a quién compramos"
+   ],
+   "fuente": "esquema (FK purchase_invoice.supplier_id)",
+   "texto": "Compras por proveedor: JOIN supplier ON supplier.id = purchase_invoice.supplier_id; mostrar supplier.business_name.",
+   "evidencia": "Purchases by supplier: JOIN supplier ON supplier.id = purchase_invoice.supplier_id; show supplier.business_name.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "compras_por_pagar",
+   "tipo": "indicador",
+   "modulos": [
+    "compras"
+   ],
+   "tablas": [
+    "purchase_invoice",
+    "purchase_payment"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "deuda con proveedores",
+    "por pagar",
+    "saldo pendiente"
+   ],
+   "fuente": "business_rules_v2: compras_obligaciones",
+   "texto": "Pendiente de pago por factura = total_amount − COALESCE(pagado, 0), con pagado = SUM(purchase_payment.amount) por purchase_invoice_id en un CTE; solo facturas activas.",
+   "evidencia": "Owed per purchase invoice = total_amount - COALESCE(p.paid, 0), p = SUM(purchase_payment.amount) per purchase_invoice_id in a CTE; only active invoices.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "compras_pagos",
+   "tipo": "relacion",
+   "modulos": [
+    "compras"
+   ],
+   "tablas": [
+    "purchase_payment",
+    "payment_type"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "pagos a proveedores",
+    "medio de pago de compras"
+   ],
+   "fuente": "business_rules_v2: compras_obligaciones",
+   "texto": "Pagos a proveedores = SUM(purchase_payment.amount) por paid_at; el medio por payment_type.name.",
+   "evidencia": "Supplier payments = SUM(purchase_payment.amount), date paid_at; method via payment_type ON payment_type.id = purchase_payment.payment_type_id.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "compras_informales",
+   "tipo": "indicador",
+   "modulos": [
+    "compras"
+   ],
+   "tablas": [
+    "informal_purchase"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "gastos operativos",
+    "compras sin comprobante",
+    "gastos menores"
+   ],
+   "fuente": "lib/services/purchases/purchase-without-voucher.ts L34-L98 (tipos) y L157-L240 (anulación: annulled = true y asiento inverso)",
+   "texto": "Compras sin comprobante (informal_purchase): excluir siempre las anuladas (annulled = FALSE); período por date; categoría expense_category. 'Compras informales' sin más incluye los dos tipos; solo 'gastos operativos' filtra purchase_type 'OperatingExpense' y solo las de inventario 'InventoryItem'.",
+   "evidencia": "Informal purchases: always exclude annulled rows (annulled = FALSE); date column date; category expense_category. Filter purchase_type only when the question asks for operating expenses ('OperatingExpense') or stock purchases ('InventoryItem').",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "compras_factura_orden",
+   "tipo": "relacion",
+   "modulos": [
+    "compras"
+   ],
+   "tablas": [
+    "purchase_invoice",
+    "purchase_order"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "factura de la orden",
+    "órdenes facturadas"
+   ],
+   "fuente": "esquema (FK purchase_invoice.purchase_order_id)",
+   "texto": "purchase_invoice.purchase_order_id une la factura de compra con su orden.",
+   "evidencia": "purchase_invoice.purchase_order_id = purchase_order.id links a purchase invoice to its order.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "inv_stock",
+   "tipo": "regla",
+   "modulos": [
+    "productos",
+    "inventario"
+   ],
+   "tablas": [
+    "product"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "stock actual",
+    "existencias",
+    "stock bajo",
+    "mínimo"
+   ],
+   "fuente": "components/purchases/dashboard/PurchasesDashboard.tsx L143",
+   "texto": "Stock actual = product.current_stock (unidad unit_of_measure); stock bajo = current_stock <= minimum_stock; nunca calcular el stock desde los movimientos.",
+   "evidencia": "Current stock is product.current_stock (unit_of_measure); low stock is current_stock <= minimum_stock; never compute stock from inventory_movement.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "inv_valorizacion",
+   "tipo": "formula",
+   "modulos": [
+    "inventario",
+    "productos"
+   ],
+   "tablas": [
+    "product"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "valor del inventario",
+    "valorización",
+    "costo promedio"
+   ],
+   "fuente": "business_rules_v2: inventario_valorizacion",
+   "texto": "Valor del inventario = SUM(current_stock * average_cost); por producto current_stock * average_cost.",
+   "evidencia": "Inventory value = SUM(product.current_stock * product.average_cost); per product current_stock * average_cost.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "inv_kardex",
+   "tipo": "regla",
+   "modulos": [
+    "inventario"
+   ],
+   "tablas": [
+    "inventory_movement",
+    "product"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "kardex",
+    "entradas",
+    "salidas",
+    "movimientos de inventario"
+   ],
+   "fuente": "lib/services/purchases/inventory-movement.ts L207-L221 (saldo corrido del kardex)",
+   "texto": "Kardex: las salidas Sale, TransformationOut y Shrinkage se guardan con cantidad positiva y restan; Purchase, TransformationIn, InformalPurchase y Adjustment suman con su signo (una anulación de compra menor o un ajuste negativo se guardan negativos); período por moved_at; JOIN product para el nombre.",
+   "evidencia": "Stock exits Sale, TransformationOut, Shrinkage are stored positive and subtract; Purchase, TransformationIn, InformalPurchase and Adjustment add with their sign (annulments and negative adjustments are negative); date moved_at; JOIN product for the name.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "inv_merma",
+   "tipo": "sinonimo",
+   "modulos": [
+    "inventario"
+   ],
+   "tablas": [
+    "inventory_movement"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "merma",
+    "pérdida",
+    "desperdicio"
+   ],
+   "fuente": "lib/services/purchases/inventory-movement.ts L207-L221; lib/services/purchases/product.ts L135-L165",
+   "texto": "Merma o pérdida = movement_type 'Shrinkage' (cantidad positiva que resta); su costo es quantity * unit_cost cuando unit_cost no es NULL.",
+   "evidencia": "Waste (merma) is movement_type 'Shrinkage' (positive quantity that subtracts); value it as quantity * unit_cost when unit_cost is not NULL.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "inv_tipos_producto",
+   "tipo": "sinonimo",
+   "modulos": [
+    "productos"
+   ],
+   "tablas": [
+    "product"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "insumos",
+    "materia prima",
+    "carta",
+    "platos"
+   ],
+   "fuente": "notas type y sellable de erp_modules_v1",
+   "texto": "Insumos o materia prima = type 'RawMaterial'; productos de la carta = sellable TRUE (FinishedProduct); price es el precio de venta.",
+   "evidencia": "Raw materials (insumos) are type 'RawMaterial'; menu items are sellable = TRUE (type 'FinishedProduct'); price is the sale price.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "inv_recetas",
+   "tipo": "relacion",
+   "modulos": [
+    "productos"
+   ],
+   "tablas": [
+    "product_recipe",
+    "product"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "receta",
+    "ingredientes",
+    "insumos del plato"
+   ],
+   "fuente": "esquema product_recipe",
+   "texto": "Receta: product_recipe.product_id es el plato e ingredient_id el insumo; unir product dos veces con alias distintos para los nombres; quantity_required por plato.",
+   "evidencia": "Recipe: product_recipe.product_id is the dish and ingredient_id the input; join product twice with different aliases for both names; quantity_required per dish.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "inv_transformaciones",
+   "tipo": "regla",
+   "modulos": [
+    "inventario"
+   ],
+   "tablas": [
+    "transformation",
+    "transformation_item"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "transformación",
+    "producción interna"
+   ],
+   "fuente": "notas de transformation y transformation_item",
+   "texto": "Transformaciones válidas: annulled = FALSE; transformation_item.item_type 'Consumo' son insumos y 'Producido' los productos obtenidos.",
+   "evidencia": "Valid transformations have annulled = FALSE; transformation_item.item_type 'Consumo' = inputs, 'Producido' = outputs.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "caja_sesiones",
+   "tipo": "regla",
+   "modulos": [
+    "caja"
+   ],
+   "tablas": [
+    "cash_session",
+    "cash_register"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "arqueo",
+    "cierre de caja",
+    "faltante",
+    "sobrante",
+    "esperado"
+   ],
+   "fuente": "business_rules_v2: caja_movimientos",
+   "texto": "Sesión de caja: initial_amount, sales_cash, sales_other, total_sales, expected_amount, counted_amount y difference (contado − esperado; negativo = faltante); nombre de la caja por cash_register.name; período por opened_at.",
+   "evidencia": "cash_session: initial_amount, sales_cash, sales_other, total_sales, expected_amount, counted_amount, difference (counted - expected, negative = shortage); register via cash_register.name; date opened_at.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "caja_movimientos",
+   "tipo": "regla",
+   "modulos": [
+    "caja"
+   ],
+   "tablas": [
+    "cash_movement",
+    "cash_session"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "ingresos de caja",
+    "egresos de caja",
+    "retiros"
+   ],
+   "fuente": "business_rules_v2: caja_movimientos",
+   "texto": "Ingresos y egresos manuales de caja: SUM(cash_movement.amount) por type 'INCOME'/'EXPENSE'; sesión por session_id = cash_session.id; período por created_at.",
+   "evidencia": "Manual cash in/out: SUM(cash_movement.amount) by type 'INCOME' / 'EXPENSE'; cash_movement.session_id = cash_session.id; date created_at.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "caja_ultima_sesion",
+   "tipo": "regla",
+   "modulos": [
+    "caja"
+   ],
+   "tablas": [
+    "cash_session"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "último cierre",
+    "caja abierta"
+   ],
+   "fuente": "nota status de erp_modules_v1",
+   "texto": "Último cierre: sesión CLOSED con closed_at más reciente; la caja abierta tiene status OPEN.",
+   "evidencia": "The last closing is the CLOSED session with the latest closed_at; an open session has status 'OPEN'.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "conta_movimientos",
+   "tipo": "relacion",
+   "modulos": [
+    "contabilidad"
+   ],
+   "tablas": [
+    "journal_entry_detail",
+    "journal_entry",
+    "accounting_account"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "debe",
+    "haber",
+    "movimientos contables",
+    "saldo de cuenta"
+   ],
+   "fuente": "policies/registered_entries.py (P-4)",
+   "texto": "Importes contables: journal_entry_detail.debit/credit JOIN journal_entry ON journal_entry.id = journal_entry_detail.entry_id (status = TRUE) JOIN accounting_account ON accounting_account.id = journal_entry_detail.account_id; período por entry_date.",
+   "evidencia": "Accounting amounts: journal_entry_detail.debit/credit JOIN journal_entry ON journal_entry.id = journal_entry_detail.entry_id (status = TRUE) JOIN accounting_account ON accounting_account.id = journal_entry_detail.account_id; date entry_date.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "conta_jerarquia",
+   "tipo": "jerarquia",
+   "modulos": [
+    "contabilidad"
+   ],
+   "tablas": [
+    "accounting_account"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "cuenta y subcuentas",
+    "elemento",
+    "clase",
+    "PCGE"
+   ],
+   "fuente": "business_rules_v2: pcge_elemento_vs_cuenta",
+   "texto": "Cuenta N y sus subcuentas: accounting_account.code LIKE 'N%'; elemento = primer dígito; excluir la cabecera de un dígito con length(code) >= 2.",
+   "evidencia": "Account N with its subaccounts: accounting_account.code LIKE 'N%' (element = first digit); exclude the 1-digit header with length(code) >= 2.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "conta_naturaleza",
+   "tipo": "formula",
+   "modulos": [
+    "contabilidad"
+   ],
+   "tablas": [
+    "journal_entry_detail"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "saldo deudor",
+    "saldo acreedor",
+    "naturaleza"
+   ],
+   "fuente": "business_rules_v2: pcge_naturaleza",
+   "texto": "Saldo deudor (elementos 1, 2, 3, 6, 9 y 709, 74) = SUM(debit) − SUM(credit); acreedor (4, 5, 7) = SUM(credit) − SUM(debit).",
+   "evidencia": "Debit-nature balance (elements 1,2,3,6,9 and 709, 74) = SUM(debit) - SUM(credit); credit-nature (4,5,7) = SUM(credit) - SUM(debit).",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "conta_asientos",
+   "tipo": "regla",
+   "modulos": [
+    "contabilidad"
+   ],
+   "tablas": [
+    "journal_entry"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "asientos",
+    "libro",
+    "glosa"
+   ],
+   "fuente": "nota de journal_entry",
+   "texto": "Asientos = filas de journal_entry (status TRUE registrado); líneas = journal_entry_detail; book es el libro y code el número del asiento.",
+   "evidencia": "Entries are journal_entry rows (status TRUE = registered); lines are journal_entry_detail; book is the journal and code the entry number.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "conta_origen",
+   "tipo": "relacion",
+   "modulos": [
+    "contabilidad",
+    "ventas",
+    "compras"
+   ],
+   "tablas": [
+    "journal_entry",
+    "sales_invoice"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "asiento de la venta",
+    "origen del asiento"
+   ],
+   "fuente": "esquema (FK journal_entry.sales_invoice_id)",
+   "texto": "journal_entry.sales_invoice_id une el asiento con el comprobante de venta que lo originó.",
+   "evidencia": "journal_entry.sales_invoice_id = sales_invoice.id links an entry to the sales voucher that created it.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "conta_periodos",
+   "tipo": "estado",
+   "modulos": [
+    "contabilidad"
+   ],
+   "tablas": [
+    "accounting_period"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "periodo contable",
+    "cerrado",
+    "abierto"
+   ],
+   "fuente": "esquema accounting_period",
+   "texto": "Períodos contables: start_date, end_date y status OPEN o CLOSED (closed_at).",
+   "evidencia": "accounting_period: start_date, end_date, status 'OPEN' or 'CLOSED' (closed_at).",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "ej_unidades_producto",
+   "tipo": "ejemplo",
+   "modulos": [
+    "ventas",
+    "productos"
+   ],
+   "tablas": [
+    "order_item",
+    "product",
+    "sales_order"
+   ],
+   "operaciones": [
+    "ranking",
+    "aggregate"
+   ],
+   "conceptos": [
+    "unidades por producto"
+   ],
+   "fuente": "redactado desde ventas_importe_pedido y ventas_producto_vendido",
+   "texto": "Ejemplo: unidades vendidas por producto sin pedidos anulados.",
+   "evidencia": "Example: SELECT p.name, SUM(oi.quantity) AS units FROM order_item oi JOIN product p ON p.id = oi.product_id JOIN sales_order so ON so.id = oi.order_id WHERE so.status <> 'Cancelled' GROUP BY p.name",
+   "destinos": [
+    "interprete"
+   ]
+  },
+  {
+   "id": "ej_pendiente_cte",
+   "tipo": "ejemplo",
+   "modulos": [
+    "compras"
+   ],
+   "tablas": [
+    "purchase_invoice",
+    "purchase_payment"
+   ],
+   "operaciones": [
+    "list",
+    "aggregate"
+   ],
+   "conceptos": [
+    "saldo pendiente por factura"
+   ],
+   "fuente": "redactado desde compras_por_pagar",
+   "texto": "Ejemplo: saldo pendiente de cada factura de compra con los pagos agregados antes de unir.",
+   "evidencia": "Example: WITH p AS (SELECT purchase_invoice_id, SUM(amount) AS paid FROM purchase_payment GROUP BY purchase_invoice_id) SELECT pi.series, pi.number, pi.total_amount - COALESCE(p.paid, 0) AS pending FROM purchase_invoice pi LEFT JOIN p ON p.purchase_invoice_id = pi.id WHERE pi.active = TRUE",
+   "destinos": [
+    "interprete"
+   ]
+  },
+  {
+   "id": "ej_promedio_pedido",
+   "tipo": "ejemplo",
+   "modulos": [
+    "ventas"
+   ],
+   "tablas": [
+    "sales_order",
+    "order_item"
+   ],
+   "operaciones": [
+    "aggregate"
+   ],
+   "conceptos": [
+    "importe promedio por pedido"
+   ],
+   "fuente": "redactado desde sql_promedio_por_entidad",
+   "texto": "Ejemplo: importe promedio por pedido calculado con un CTE.",
+   "evidencia": "Example: WITH o AS (SELECT oi.order_id, SUM(oi.subtotal) AS amount FROM order_item oi JOIN sales_order so ON so.id = oi.order_id WHERE so.status <> 'Cancelled' GROUP BY oi.order_id) SELECT ROUND(AVG(amount), 2) AS average_amount FROM o",
+   "destinos": [
+    "interprete"
+   ]
+  },
+  {
+   "id": "ej_sin_ventas",
+   "tipo": "ejemplo",
+   "modulos": [
+    "productos",
+    "ventas"
+   ],
+   "tablas": [
+    "product",
+    "order_item"
+   ],
+   "operaciones": [
+    "list"
+   ],
+   "conceptos": [
+    "productos sin ventas"
+   ],
+   "fuente": "redactado desde sql_sin_movimientos",
+   "texto": "Ejemplo: productos de la carta que no tienen ventas.",
+   "evidencia": "Example: SELECT p.name FROM product p WHERE p.sellable = TRUE AND NOT EXISTS (SELECT 1 FROM order_item oi WHERE oi.product_id = p.id)",
+   "destinos": [
+    "interprete"
+   ]
+  },
+  {
+   "id": "ej_serie_mensual",
+   "tipo": "ejemplo",
+   "modulos": [
+    "compras"
+   ],
+   "tablas": [
+    "purchase_invoice"
+   ],
+   "operaciones": [
+    "timeseries"
+   ],
+   "conceptos": [
+    "compras por mes"
+   ],
+   "fuente": "redactado desde sql_serie_mensual",
+   "texto": "Ejemplo: total de compras facturadas por mes.",
+   "evidencia": "Example: SELECT DATE_TRUNC('month', pi.issued_at) AS month, SUM(pi.total_amount) AS total FROM purchase_invoice pi WHERE pi.active = TRUE GROUP BY 1 ORDER BY 1",
+   "destinos": [
+    "interprete"
+   ]
+  },
+  {
+   "id": "conta_origen_compra",
+   "tipo": "relacion",
+   "modulos": [
+    "contabilidad",
+    "compras"
+   ],
+   "tablas": [
+    "journal_entry",
+    "purchase_invoice"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "asiento de la compra",
+    "origen del asiento"
+   ],
+   "fuente": "esquema (FK journal_entry.purchase_invoice_id, verificada en pg_constraint)",
+   "texto": "journal_entry.purchase_invoice_id une el asiento con la factura de compra que lo originó.",
+   "evidencia": "journal_entry.purchase_invoice_id = purchase_invoice.id links an entry to the purchase invoice that created it.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "conta_transformacion",
+   "tipo": "relacion",
+   "modulos": [
+    "contabilidad",
+    "inventario"
+   ],
+   "tablas": [
+    "journal_entry",
+    "transformation"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "asiento de producción",
+    "transformación contable"
+   ],
+   "fuente": "esquema (FK journal_entry.transformation_id)",
+   "texto": "journal_entry.transformation_id une el asiento con la transformación (producción interna) que lo originó.",
+   "evidencia": "journal_entry.transformation_id = transformation.id links an entry to the internal production that created it.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "conta_periodo_asiento",
+   "tipo": "regla",
+   "modulos": [
+    "contabilidad"
+   ],
+   "tablas": [
+    "journal_entry",
+    "accounting_period"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "período del asiento",
+    "período cerrado"
+   ],
+   "fuente": "lib/services/accounting/accounting-posting.service.ts L160-L190 (ensureOpenPeriod) y L1364-L1369",
+   "texto": "journal_entry.period_id indica el período contable. Ningún asiento, manual ni automático, se registra en un período CLOSED; si no hay período para la fecha se usa el último abierto o se crea el del mes. Para filtrar por fechas usar entry_date.",
+   "evidencia": "journal_entry.period_id = accounting_period.id; to filter by dates use journal_entry.entry_date, not the period.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "conta_partida_doble",
+   "tipo": "regla",
+   "modulos": [
+    "contabilidad"
+   ],
+   "tablas": [
+    "journal_entry_detail"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "partida doble",
+    "cuadre del asiento"
+   ],
+   "fuente": "app/api/journal-entries/route.ts L425-L431 (v1: rule:partida-doble)",
+   "texto": "Partida doble: en cada asiento la suma del debe es igual a la suma del haber; el ERP rechaza los asientos manuales que no cuadran.",
+   "evidencia": "Double entry: per entry SUM(debit) = SUM(credit), so the total debit of all registered entries equals the total credit.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "conta_tipo_vs_codigo",
+   "tipo": "regla",
+   "modulos": [
+    "contabilidad"
+   ],
+   "tablas": [
+    "accounting_account"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "tipo de cuenta",
+    "dashboard contable",
+    "estado de resultados"
+   ],
+   "fuente": "business_rules_v2: dash_definicion_distinta (sustituye v1 rule:naturaleza-saldo, que clasificaba por type)",
+   "texto": "accounting_account.type (Activo, Pasivo, Patrimonio, Ingreso, Gasto, Costo) agrupa por tipo; el Estado de Resultados clasifica por el prefijo del código PCGE. Agrupar 'por tipo de cuenta' usa type; ingresos y costos del estado de resultados usan el código.",
+   "evidencia": "Group 'by account type' with accounting_account.type; income-statement lines use the account code prefix (LIKE), not type.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "inv_origen_movimiento",
+   "tipo": "relacion",
+   "modulos": [
+    "inventario",
+    "ventas",
+    "compras"
+   ],
+   "tablas": [
+    "inventory_movement"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "origen del movimiento",
+    "kardex por documento"
+   ],
+   "fuente": "esquema (FK de inventory_movement, verificadas en pg_constraint)",
+   "texto": "inventory_movement enlaza su origen: order_item_id (venta), purchase_order_item_id (compra), informal_purchase_id (compra menor) y transformation_item_id (producción).",
+   "evidencia": "inventory_movement origin links: order_item_id (sale), purchase_order_item_id (purchase), informal_purchase_id, transformation_item_id.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "inv_ajuste",
+   "tipo": "regla",
+   "modulos": [
+    "inventario"
+   ],
+   "tablas": [
+    "inventory_movement"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "ajuste de inventario",
+    "conteo físico",
+    "devolución de stock"
+   ],
+   "fuente": "lib/services/purchases/product.ts L135-L165; lib/services/inventory/inventory.service.ts (restoreProductStock)",
+   "texto": "Adjustment guarda la diferencia del conteo físico (cantidad real − stock, con signo) o la devolución de stock de un pedido cancelado (positiva); unit_cost puede ser NULL.",
+   "evidencia": "movement_type 'Adjustment' stores a signed physical-count difference or a positive stock return; unit_cost may be NULL.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "compras_informal_inventario",
+   "tipo": "regla",
+   "modulos": [
+    "compras",
+    "inventario"
+   ],
+   "tablas": [
+    "informal_purchase"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "compra menor de insumos"
+   ],
+   "fuente": "lib/services/purchases/purchase-without-voucher.ts L110-L125",
+   "texto": "Las compras sin comprobante de tipo InventoryItem tienen product_id y quantity y generan un movimiento InformalPurchase; las OperatingExpense son gastos.",
+   "evidencia": "informal_purchase rows with purchase_type 'InventoryItem' have product_id and quantity (stock purchase); 'OperatingExpense' rows are expenses.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "dist_ingreso_factura_cobro",
+   "tipo": "distincion",
+   "modulos": [
+    "ventas",
+    "contabilidad"
+   ],
+   "tablas": [],
+   "operaciones": [
+    "aggregate",
+    "comparison",
+    "list"
+   ],
+   "conceptos": [
+    "ingresos",
+    "facturación",
+    "cobros",
+    "ventas"
+   ],
+   "fuente": "business_rules_v2: er_ingresos_operativos, ventas_facturacion, ventas_cobros",
+   "texto": "Ingresos operativos (contables, cuenta 70 − 709 − 74) no son facturación (sales_invoice.total_amount, con IGV) ni cobros (sales_payment.amount, dinero recibido).",
+   "evidencia": "Invoiced sales = sales_invoice.total_amount (with IGV); collections = sales_payment.amount (money received); accounting operating income is a different concept.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "dist_cantidad_importe",
+   "tipo": "distincion",
+   "modulos": [
+    "ventas",
+    "inventario",
+    "compras"
+   ],
+   "tablas": [],
+   "operaciones": [
+    "aggregate",
+    "ranking",
+    "list"
+   ],
+   "conceptos": [
+    "unidades",
+    "cantidad",
+    "importe",
+    "monto"
+   ],
+   "fuente": "esquema (order_item.quantity/subtotal; purchase_order_item.quantity_ordered/final_amount_line)",
+   "texto": "Unidades (quantity, current_stock) y montos en soles (subtotal, total_amount, amount) no se mezclan: 'más vendido' en unidades suma quantity; en dinero suma subtotal.",
+   "evidencia": "Units (quantity) and money (subtotal, total_amount, amount) are different measures: sum the one the question asks for.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "dist_precio_costo",
+   "tipo": "distincion",
+   "modulos": [
+    "productos",
+    "inventario"
+   ],
+   "tablas": [
+    "product"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "precio",
+    "costo",
+    "costo promedio",
+    "último costo"
+   ],
+   "fuente": "esquema product; nota price de erp_modules_v1",
+   "texto": "product.price es el precio de venta; average_cost (promedio ponderado) y last_cost (última compra) son costos.",
+   "evidencia": "product.price is the sale price; product.average_cost and product.last_cost are costs.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "dist_stock_valor",
+   "tipo": "distincion",
+   "modulos": [
+    "inventario"
+   ],
+   "tablas": [
+    "product"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "stock",
+    "existencias",
+    "valor del inventario"
+   ],
+   "fuente": "business_rules_v2: inventario_valorizacion",
+   "texto": "Stock son unidades (current_stock); el valor del inventario son soles (current_stock * average_cost).",
+   "evidencia": "Stock is units (current_stock); inventory value is money (current_stock * average_cost).",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "dist_saldo_movimiento",
+   "tipo": "distincion",
+   "modulos": [
+    "contabilidad"
+   ],
+   "tablas": [
+    "journal_entry_detail"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "saldo",
+    "movimientos",
+    "debe",
+    "haber"
+   ],
+   "fuente": "business_rules_v2: pcge_naturaleza; v1 rule:saldo-libro-mayor",
+   "texto": "Los movimientos del período son el debe y el haber de ese período; el saldo neto es debe − haber (deudoras) o haber − debe (acreedoras).",
+   "evidencia": "Period movements are SUM(debit) and SUM(credit) of that period; a net balance is their difference by account nature.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "dist_promedio_total",
+   "tipo": "distincion",
+   "modulos": [],
+   "tablas": [],
+   "operaciones": [
+    "aggregate"
+   ],
+   "conceptos": [
+    "promedio",
+    "total",
+    "ticket promedio"
+   ],
+   "fuente": "reglas de agregación SQL",
+   "texto": "Un total suma (SUM); un promedio divide entre la cantidad (AVG); no se responde un total con un promedio ni al revés.",
+   "evidencia": "A total is SUM, an average is AVG: use exactly the aggregate the question asks for.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "dist_venta_pedido_factura_cobro",
+   "tipo": "distincion",
+   "modulos": [
+    "ventas",
+    "contabilidad"
+   ],
+   "tablas": [
+    "sales_order",
+    "order_item",
+    "sales_invoice",
+    "sales_payment"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "ventas realizadas",
+    "pedidos registrados",
+    "pedidos pendientes",
+    "facturación",
+    "cobros",
+    "ingresos contables"
+   ],
+   "fuente": "app/api/sales/route.ts; app/api/orders/route.ts; business_rules_v2: ventas_realizadas, pedidos_importes, pedidos_pendientes",
+   "texto": "Seis magnitudes distintas: ventas realizadas = order_item de pedidos Closed (por ordered_at); pedidos registrados = pedidos sin Cancelled; pedidos pendientes = ni Closed ni Cancelled; facturación = sales_invoice 'Issued' (por issued_at, con IGV); cobros = sales_payment.amount (por paid_at); ingresos contables = cuenta 70 − 709 − 74 de asientos registrados.",
+   "evidencia": "Realized sales: order_item of orders with status 'Closed'. Registered orders: status <> 'Cancelled'. Pending orders: status NOT IN ('Closed','Cancelled'). Invoicing: sales_invoice status 'Issued' by issued_at. Collections: sales_payment.amount by paid_at. Accounting income: accounts 70 − 709 − 74.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "dist_kardex_vendido",
+   "tipo": "distincion",
+   "modulos": [
+    "inventario",
+    "ventas"
+   ],
+   "tablas": [
+    "inventory_movement",
+    "order_item"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "salidas de inventario",
+    "salidas por venta",
+    "kardex",
+    "unidades vendidas",
+    "platos vendidos"
+   ],
+   "fuente": "lib/services/purchases/inventory-movement.ts; inv_origen_movimiento",
+   "texto": "Salidas de inventario (lo que salió, entró o se movió en el kardex) = inventory_movement por movement_type (Sale, Shrinkage, TransformationOut, Adjustment, Purchase) y moved_at. Unidades o platos vendidos = order_item de pedidos Closed. No se sustituyen entre sí.",
+   "evidencia": "Stock exits are inventory_movement rows by movement_type and moved_at (e.g. 'Sale'); units or dishes sold are order_item rows of closed orders. Do not answer one with the other.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "conta_jerarquia_cuentas",
+   "tipo": "regla",
+   "modulos": [
+    "contabilidad"
+   ],
+   "tablas": [
+    "accounting_account",
+    "journal_entry_detail"
+   ],
+   "operaciones": [],
+   "conceptos": [
+    "saldo consolidado",
+    "divisionarias",
+    "subcuentas",
+    "movimientos directos",
+    "libro mayor"
+   ],
+   "fuente": "app/api/general-ledger/route.ts (una cuenta padre incluye a todas sus descendientes por parent_id)",
+   "texto": "El saldo de una cuenta incluye a sus divisionarias (descendientes por parent_id), como el Libro Mayor: «saldo de la cuenta 101» suma 101 y 1011. «Solo la cuenta 101» o «sin divisionarias» son sus movimientos directos. Cada movimiento está en una sola cuenta: no hay duplicados. Naturaleza: deudoras debe − haber; acreedoras haber − debe.",
+   "evidencia": "An account balance includes its descendant accounts (parent_id tree), like the ERP general ledger; 'only account X' means rows posted to X itself.",
+   "destinos": [
+    "interprete",
+    "xiyan"
+   ]
+  },
+  {
+   "id": "alcance_pronosticos",
+   "tipo": "restriccion",
+   "modulos": [
+    "ventas",
+    "contabilidad"
+   ],
+   "tablas": [],
+   "operaciones": [],
+   "conceptos": [
+    "pronóstico",
+    "predicción",
+    "proyección",
+    "estimación futura"
+   ],
+   "fuente": "decisión de negocio 2026-11-30",
+   "texto": "Modelo R no tiene una metodología predictiva verificada: no estima ventas, ingresos ni gastos futuros. Solo responde con datos históricos registrados.",
+   "evidencia": "No forecasts: only recorded historical data.",
+   "destinos": [
+    "interprete"
+   ]
+  }
+ ]
+}

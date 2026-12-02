@@ -1,0 +1,12 @@
+# Restricciones del entorno del servidor MCP (ai-service/.venv-mcp), independiente del .venv de Modelo R.
+#
+# Fija las mismas versiones que el .venv de Modelo R: pydantic-core 2.50.1 es el binario nativo que
+# Smart App Control ya evaluó. Verificado el 2026-11-01 (dry-run e instalación de mcp 2.3.0, pip check OK).
+#
+#   .venv-mcp\Scripts\python.exe -m pip install -r requirements\mcp-lock.txt -c requirements\mcp-constraints.txt
+pydantic==2.14.1
+pydantic-core==2.50.1
+starlette==1.7.0
+anyio==4.15.1
+uvicorn==0.54.0
+httpx==0.28.1

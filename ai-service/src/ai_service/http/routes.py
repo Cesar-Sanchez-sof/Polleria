@@ -35,7 +35,8 @@ from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 from starlette.concurrency import run_in_threadpool
 
-from ai_service.auth.identity import IDENTITY_HEADER, IdentityError, verify_identity_assertion
+from ai_service.audit.trace_file import TraceFileWriter
+from ai_service.auth.identity import IDENTITY_HEADER, ISSUER, MCP_ISSUER, IdentityError, verify_identity_assertion
 from ai_service.config.settings import ServiceSettings
 from ai_service.http.schemas import QueryRequest
 from ai_service.orchestrator.pipeline import ERROR_INVALID_REQUEST, ErrorBody, Orchestrator, PipelineOutcome
@@ -88,13 +89,18 @@ def _identity_subject(text: str) -> tuple[str, int, str] | None:
 
 
 async def _guarded_request(
-    request: Request, settings: ServiceSettings
-) -> tuple[str, AuthorizationContext | None] | JSONResponse:
+    request: Request, settings: ServiceSettings, *, allow_mcp: bool = False
+) -> tuple[str, AuthorizationContext | None, str] | JSONResponse:
     """Controles previos comunes (token, tipo, tamaño, UTF-8, identidad P-9, cuentas evaluadoras).
 
-    Devuelve el cuerpo de texto y la autorización (``None`` sin P-9), o la respuesta de error.
+    El token interno determina el canal: ``proxy`` (ERP Next.js) o ``mcp`` (servidor MCP, solo si la ruta
+    lo admite con ``allow_mcp``). Cada canal verifica P-9 con **su** clave y **su** emisor; el canal MCP
+    exige siempre P-9 y un usuario de ``AI_MCP_ALLOWED_USER_IDS``.
+
+    Devuelve el cuerpo de texto, la autorización (``None`` sin P-9) y el canal, o la respuesta de error.
     """
-    if not settings.token_matches(request.headers.get(TOKEN_HEADER)):
+    channel = settings.channel_for(request.headers.get(TOKEN_HEADER))
+    if channel is None or (channel == "mcp" and not allow_mcp):
         return error_response(401, ERROR_UNAUTHORIZED)
 
     content_type = request.headers.get("content-type", "").split(";")[0].strip().lower()
@@ -110,7 +116,11 @@ async def _guarded_request(
         return error_response(400, ERROR_INVALID_REQUEST)
 
     authorization = None
-    if settings.identity_key is not None:  # P-9: aserción obligatoria, sin excepciones
+    if channel == "mcp" or settings.identity_key is not None:  # P-9: obligatoria (siempre en el canal MCP)
+        if channel == "mcp":
+            key, issuer = settings.mcp_identity_key, MCP_ISSUER
+        else:
+            key, issuer = settings.identity_key, ISSUER
         subject = _identity_subject(text)
         if subject is None:
             return error_response(400, ERROR_INVALID_REQUEST)
@@ -118,25 +128,30 @@ async def _guarded_request(
         try:
             identity = verify_identity_assertion(
                 request.headers.get(IDENTITY_HEADER),
-                key=settings.identity_key,
+                key=key,
                 trace_id=trace_id,
                 user_id=user_id,
                 rol=rol,
                 now=time.time(),
+                issuer=issuer,
             )
         except IdentityError:
             return error_response(401, ERROR_UNAUTHORIZED)  # sin detallar el motivo
+        # Canal MCP: solo los usuarios que el operador autorizó para el servidor MCP.
+        if channel == "mcp" and identity.user_id not in (settings.mcp_allowed_user_ids or frozenset()):
+            return error_response(403, ERROR_FORBIDDEN)
         # Evaluación académica: solo las cuentas evaluadoras configuradas (identidad ya verificada).
         if settings.eval_allowed_user_ids is not None and identity.user_id not in settings.eval_allowed_user_ids:
             return error_response(403, ERROR_FORBIDDEN)
         authorization = AuthorizationContext(
             rol=identity.rol, origen="erp-session", autenticado=True, modulos=identity.modulos
-        )
-    return text, authorization
+        )  # ambos canales verifican una identidad del ERP (P-9); el canal queda en la traza (log_outcome)
+    return text, authorization, channel
 
 
 def build_router(settings: ServiceSettings, orchestrator: Orchestrator) -> APIRouter:
     router = APIRouter(prefix="/v1")
+    trace_writer = TraceFileWriter(settings.trace_file) if settings.trace_file else None
 
     @router.get("/health")
     async def health() -> JSONResponse:
@@ -144,16 +159,18 @@ def build_router(settings: ServiceSettings, orchestrator: Orchestrator) -> APIRo
 
     @router.post("/queries")
     async def queries(request: Request) -> JSONResponse:
-        guarded = await _guarded_request(request, settings)
+        guarded = await _guarded_request(request, settings, allow_mcp=True)
         if isinstance(guarded, JSONResponse):
             return guarded
-        text, authorization = guarded
+        text, authorization, channel = guarded
 
         # Traza en la respuesta: configuración + identidad P-9 verificada (ya filtrada por la lista de
-        # evaluadores) + petición explícita del proxy. Cualquier otro caso: solo el log del servicio.
+        # evaluadores) + petición explícita del proxy. Cualquier otro caso (incluido el canal MCP): solo
+        # el log del servicio.
         diagnostics = (
             settings.diagnostics
             and authorization is not None
+            and channel == "proxy"
             and request.headers.get(DIAGNOSTICS_HEADER) == "1"
         )
         extra = {"diagnostics": True} if diagnostics else {}
@@ -161,9 +178,11 @@ def build_router(settings: ServiceSettings, orchestrator: Orchestrator) -> APIRo
             outcome = await run_in_threadpool(orchestrator.handle, text)
         else:
             outcome = await run_in_threadpool(lambda: orchestrator.handle(text, authorization=authorization, **extra))
-        log_outcome(outcome)
+        log_outcome(outcome, canal=channel)
+        if trace_writer is not None:
+            trace_writer.write(outcome, text, canal=channel)
         if settings.perf_console:
-            print_outcome(outcome)
+            print_outcome(outcome, canal=channel)
         body = outcome.body.model_dump(mode="json")
         if body.get("diagnostico", ...) is None:
             body.pop("diagnostico")  # campo opcional: ausente salvo en modo diagnóstico (proxies anteriores)
@@ -172,9 +191,10 @@ def build_router(settings: ServiceSettings, orchestrator: Orchestrator) -> APIRo
     return router
 
 
-def log_outcome(outcome: PipelineOutcome) -> None:
+def log_outcome(outcome: PipelineOutcome, canal: str | None = None) -> None:
     """Una línea JSON por consulta: etapas, códigos, modelo de SQL y plantilla SQL **parametrizada**.
 
+    ``canal``: ``proxy`` (ERP Next.js) o ``mcp`` (servidor MCP), según el token interno verificado.
     Nunca la pregunta, prompts, SQL con literales, filas, cifras, credenciales ni el usuario en claro
     (la auditoría solo guarda su seudónimo HMAC).
     """
@@ -184,6 +204,7 @@ def log_outcome(outcome: PipelineOutcome) -> None:
     entry: dict[str, object] = {
         "evento": "consulta_asistente",
         "id_traza": audit.id_traza,
+        **({"canal": canal} if canal else {}),
         "http": outcome.status_code,
         "estado": audit.estado,
         "intencion": audit.intencion,

@@ -6,7 +6,7 @@
  *
  * Variables privadas (sin prefijo `NEXT_PUBLIC_`, nunca llegan al navegador):
  * - `GROQ_API_KEY`: clave de la API de Groq (la misma del agente Groq de `agents-service`).
- * - `GROQ_WHISPER_MODEL` (opcional): `whisper-large-v3-turbo` (por defecto) o `whisper-large-v3`.
+ * Whisper usa el modelo fijo `whisper-large-v3-turbo`; no requiere una variable de entorno.
  *
  * Controles (los mismos del chat, vía `authorizeAssistant`): sesión del ERP, rol permitido, asistente habilitado
  * y, en evaluación, solo las cuentas de `AI_ASSISTANT_EVAL_USER_IDS`. Además: tipo y tamaño del audio, y un
@@ -24,7 +24,6 @@ import { authorizeAssistant, type ProxyResult } from "@/lib/ai-assistant/proxy";
 import { MESSAGES } from "@/lib/ai-assistant/presentation";
 
 export const DEFAULT_WHISPER_MODEL = "whisper-large-v3-turbo";
-export const WHISPER_MODELS = ["whisper-large-v3-turbo", "whisper-large-v3"] as const;
 const ENDPOINT = "https://api.groq.com/openai/v1/audio/transcriptions";
 /** Vercel admite ~4,5 MB por petición: el audio queda por debajo, con margen para el resto del formulario. */
 export const MAX_AUDIO_BYTES = 3 * 1024 * 1024;
@@ -38,7 +37,7 @@ const VOCABULARY =
   "Pollería. Saldo de caja, bancos, proveedores, ventas, compras, cobros, Yape, Plin, boletas, facturas, IGV, " +
   "plan de cuentas, libro diario, libro mayor, asientos contables, cuenta 101.";
 
-export type VoiceConfig = { enabled: true; apiKey: string; model: string } | { enabled: false };
+export type VoiceConfig = { enabled: true; apiKey: string } | { enabled: false };
 
 const KEY_RE = /^[A-Za-z0-9_-]{20,200}$/;
 
@@ -48,9 +47,7 @@ export function readVoiceConfig(
   if (!flags["assistant.voice"]) return { enabled: false };
   const apiKey = env.GROQ_API_KEY?.trim() ?? "";
   if (!KEY_RE.test(apiKey)) return { enabled: false };
-  const model = env.GROQ_WHISPER_MODEL?.trim() || DEFAULT_WHISPER_MODEL;
-  if (!(WHISPER_MODELS as readonly string[]).includes(model)) return { enabled: false };
-  return { enabled: true, apiKey, model };
+  return { enabled: true, apiKey };
 }
 
 /** Tipo base (sin parámetros como `;codecs=opus`) → extensión que Whisper reconoce. */
@@ -119,7 +116,7 @@ export async function handleTranscribe(form: FormData | null, deps: TranscribeDe
 
   const body = new FormData();
   body.set("file", new File([audio], `audio.${extension}`, { type: audio.type }));
-  body.set("model", voice.model);
+  body.set("model", DEFAULT_WHISPER_MODEL);
   body.set("language", "es");
   body.set("temperature", "0");
   body.set("response_format", "json");

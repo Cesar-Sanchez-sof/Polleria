@@ -22,6 +22,8 @@ export default defineConfig({
     include: ["**/*.test.ts", "**/*.test.tsx"],
     exclude: ["node_modules/**", ".next/**", "out/**", "build/**", "test/functional/**"],
     reporters: ["default", "json"],
-    outputFile: { json: ".reports-vitest.json" },
+    outputFile: {
+      json: process.env.VITEST_JSON_OUTPUT_FILE || ".reports-vitest.json",
+    },
   },
 });

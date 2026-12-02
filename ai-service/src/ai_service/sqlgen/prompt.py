@@ -11,7 +11,7 @@ El mensaje de usuario original **nunca** forma parte del prompt: la pregunta es 
 
 from __future__ import annotations
 
-from ai_service.sqlgen.profile import DIALECT
+from ai_service.sqlgen.profile import DIALECT, MAX_TOTAL_TOKENS
 
 INSTRUCTION = (
     "你是一名{dialect}专家，现在需要阅读并理解下面的〖数据库schema〗描述，以及可能用到的〖参考信息〗，"
@@ -34,7 +34,7 @@ SPECIAL_MARKERS: tuple[str, ...] = (IM_START, IM_END, ENDOFTEXT, "<|fim_", "<too
 
 # Calibrado con el dataset v1.7: el prompt más largo (con SQL) tenía 3056 caracteres y el p95, 2562.
 # El límite exacto en tokens lo aplica el servicio de inferencia con el tokenizer real.
-MAX_USER_CONTENT_CHARS = 3000
+MAX_USER_CONTENT_CHARS = 3000 * MAX_TOTAL_TOKENS // 1024  # 3000 en el perfil estable (escala solo en experimentos)
 
 
 class PromptError(ValueError):

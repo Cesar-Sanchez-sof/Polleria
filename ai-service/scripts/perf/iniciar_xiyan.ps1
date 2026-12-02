@@ -7,9 +7,12 @@
 #
 # Genera un token nuevo de 32 bytes (no se muestra), lo pasa a WSL por WSLENV y lo deja en %TEMP% para ai-service.
 param(
+    [ValidateSet('v17', 'v21')][string]$Adaptador = 'v17',   # v21: QLoRA v2.1 (enlaces en ~/modelos/modelo_r_adapters)
     [ValidateRange(0, 20)][int]$PromptLookup = 0,
     [switch]$Warmup,
-    [ValidateRange(0, 30)][int]$QueueWait = 0
+    [ValidateRange(0, 30)][int]$QueueWait = 0,
+    # Solo experimentos medidos (rag_actualizacion): longitud total prompt + salida. 0 = perfil estable (1024).
+    [ValidateSet(0, 1280, 1792, 2304)][int]$MaxTotalTokens = 0  # entrada 1024 / 1536 / 2048 + 256 de salida
 )
 $ErrorActionPreference = 'Stop'
 $b = New-Object byte[] 32
@@ -18,14 +21,23 @@ $env:XIYAN_SERVER_TOKEN = ($b | ForEach-Object { $_.ToString('x2') }) -join ''
 $env:XIYAN_PROMPT_LOOKUP = "$PromptLookup"
 $env:XIYAN_WARMUP = if ($Warmup) { '1' } else { '0' }
 $env:XIYAN_QUEUE_WAIT_S = "$QueueWait"
-$env:WSLENV = 'XIYAN_SERVER_TOKEN:XIYAN_PROMPT_LOOKUP:XIYAN_WARMUP:XIYAN_QUEUE_WAIT_S'
+$adaptadores = @{
+    'v17' = @('xiyansql_v17_json_v10_balanced_full', '/home/ronaldo/proyectos/modeloQLoRA/outputs/adapters')
+    'v21' = @('xiyansql_v21_struct_qv_constant_s42_exploratorio', '/home/ronaldo/modelos/modelo_r_adapters')
+}
+$env:XIYAN_ADAPTER_ID = $adaptadores[$Adaptador][0]
+$env:XIYAN_ADAPTER_DIR = "$($adaptadores[$Adaptador][1])/$($env:XIYAN_ADAPTER_ID)"
+$env:WSLENV = 'XIYAN_SERVER_TOKEN:XIYAN_PROMPT_LOOKUP:XIYAN_WARMUP:XIYAN_QUEUE_WAIT_S:XIYAN_ADAPTER_ID:XIYAN_ADAPTER_DIR'
+if ($MaxTotalTokens -gt 0) {
+    $env:XIYAN_EXPERIMENTAL_MAX_TOTAL_TOKENS = "$MaxTotalTokens"
+    $env:WSLENV += ':XIYAN_EXPERIMENTAL_MAX_TOTAL_TOKENS'
+    Write-Host "[MODEL] EXPERIMENTO: longitud total $MaxTotalTokens tokens (perfil estable: 1024)"
+}
 Set-Content -Path (Join-Path $env:TEMP 'erp_sqlgen_token.txt') -Value $env:XIYAN_SERVER_TOKEN -NoNewline
-Write-Host "[MODEL] XiYanSQL: prompt_lookup=$PromptLookup warmup=$($env:XIYAN_WARMUP) espera_cola=$QueueWait s (token nuevo, no mostrado)"
+Write-Host "[MODEL] XiYanSQL: adaptador=$($env:XIYAN_ADAPTER_ID) prompt_lookup=$PromptLookup warmup=$($env:XIYAN_WARMUP) espera_cola=$QueueWait s (token nuevo, no mostrado)"
 
 wsl --cd "/mnt/d/Study/Taller Integrador I/ERP_with_LoRA/ai-service" -e bash -c '
   export XIYAN_SERVER_ENV=development
-  export XIYAN_ADAPTER_ID=xiyansql_v17_json_v10_balanced_full
-  export XIYAN_ADAPTER_DIR=/home/ronaldo/proyectos/modeloQLoRA/outputs/adapters/xiyansql_v17_json_v10_balanced_full
   export HF_HUB_CACHE=/home/ronaldo/modelos/huggingface-hub
   export PYTHONPATH=src:.
   exec /home/ronaldo/proyectos/modeloQLoRA/venvQLoRA/bin/python -m inference_server.main'

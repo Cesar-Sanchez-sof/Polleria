@@ -52,6 +52,8 @@ def build_retriever(
         semantic = _LazySemantic(lambda: VectorRetriever.from_fragments(corpus, embedder))
         return FallbackRetriever(HybridRetriever(lexical, semantic), lexical), "hibrido-rrf-e5-small+lexico"
 
+    if not rag.collection:
+        raise CorpusNotApproved("Milvus requiere una colección explícita (AI_RAG_MILVUS_COLLECTION).")
     fingerprint = corpus_fingerprint(list(corpus))
     if fingerprint != rag.approved_corpus_sha256:
         raise CorpusNotApproved("La huella del corpus no coincide con la aprobada para Milvus.")

@@ -148,6 +148,7 @@ const NAV_SECTIONS: NavSection[] = [
       { label: "Changelog", href: "/docs/changelog", path: "changelog" },
       { label: "Arquitectura", href: "/docs/architecture", path: "architecture" },
       { label: "Diagrama BD", href: "/docs/db-diagram", path: "db-diagram" },
+      { label: "Casos de uso", href: "/docs/use-cases", path: "use-cases" },
       { label: "Endpoints", href: "/docs/swagger", path: "endpoints" },
       { label: "Guía de Estilos", href: "/docs/style-guide", path: "style-guide" },
       { label: "Manual de Usuario", href: "/docs/user-manual", path: "user-manual" },
@@ -160,11 +161,44 @@ const NAV_SECTIONS: NavSection[] = [
 function groupItems(items: NavItem[]): Array<{ group?: string; items: NavItem[] }> {
   const out: Array<{ group?: string; items: NavItem[] }> = [];
   for (const item of items) {
-    const last = out[out.length - 1];
+    const last = out.at(-1);
     if (last && last.group === item.group) last.items.push(item);
     else out.push({ group: item.group, items: [item] });
   }
   return out;
+}
+
+type SearchParamsReader = Pick<URLSearchParams, "get">;
+
+function hasMatchingQuery(hrefQuery: string, hrefPath: string, searchParams: SearchParamsReader): boolean {
+  const wanted = new URLSearchParams(hrefQuery);
+  for (const [key, value] of wanted.entries()) {
+    const current = searchParams.get(key);
+    if (key === "tab" && value === "tables" && hrefPath === "/sales") {
+      if (current && current !== "tables") return false;
+    } else if (current !== value) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function isNavItemActive(href: string, pathname: string | null, searchParams: SearchParamsReader): boolean {
+  if (!pathname || href === "#") return false;
+  const [hrefPath, hrefQuery = ""] = href.split("?");
+  const cleanHref = hrefPath || "/";
+  if (cleanHref === "/") return pathname === "/";
+
+  const exactOnly = Boolean(hrefQuery) || cleanHref === "/sales" || cleanHref === "/dashboards";
+  const pathMatches = pathname === cleanHref || (!exactOnly && pathname.startsWith(`${cleanHref}/`));
+  if (!pathMatches) return false;
+  if (hrefQuery) return hasMatchingQuery(hrefQuery, cleanHref, searchParams);
+  if (cleanHref === "/sales") {
+    const tab = searchParams.get("tab");
+    return !tab || tab === "tables";
+  }
+  if (cleanHref === "/accounting/entries") return !searchParams.get("journal");
+  return true;
 }
 
 interface SidebarProps {
@@ -278,50 +312,8 @@ export default function Sidebar({ mobileOpen: controlledOpen, onCloseMobile }: S
   const isControlled = typeof onCloseMobile === "function";
   const mobileOpen = isControlled ? !!controlledOpen : internalOpen;
 
-  const isLinkActive = (href: string) => {
-    if (!pathname || href === "#") return false;
-
-    const [hrefPath, hrefQuery = ""] = href.split("?");
-    const cleanHref = hrefPath || "/";
-
-    if (cleanHref === "/") return pathname === "/";
-    // Los enlaces con query (/sales?tab=...) y /sales son pantallas de una sola ruta: sus subrutas
-    // (/sales/kitchen/products, /sales/kitchen/kds...) tienen su propio enlace en el menú.
-    const exactOnly = Boolean(hrefQuery) || cleanHref === "/sales" || cleanHref === "/dashboards";
-    if (!(pathname === cleanHref || (!exactOnly && pathname.startsWith(cleanHref + "/")))) return false;
-
-    // Si el enlace trae query (p.ej. ?tab=tables), solo activo si coincide exactamente
-    if (hrefQuery) {
-      const wanted = new URLSearchParams(hrefQuery);
-      for (const [key, value] of wanted.entries()) {
-        const current = searchParams.get(key);
-        // /sales sin ?tab se trata como pestaña "tables" por defecto
-        if (key === "tab" && value === "tables" && cleanHref === "/sales") {
-          if (current && current !== "tables") return false;
-          continue;
-        }
-        if (current !== value) return false;
-      }
-      return true;
-    }
-
-    // Enlace sin query a /sales: activo solo si no hay tab o es el default "tables"
-    if (cleanHref === "/sales") {
-      const tab = searchParams.get("tab");
-      return !tab || tab === "tables";
-    }
-
-    // Enlace sin query a /accounting/entries: activo solo si no hay journal especificado
-    if (cleanHref === "/accounting/entries" && !hrefQuery) {
-      const journal = searchParams.get("journal");
-      return !journal;
-    }
-
-    return true;
-  };
-
   const getLinkClass = (href: string) => {
-    const active = isLinkActive(href);
+    const active = isNavItemActive(href, pathname, searchParams);
     if (active) {
       return "flex items-center px-space-md py-1 rounded-lg text-[12px] font-bold transition-all bg-primary/10 text-primary shadow-xs";
     }
@@ -344,7 +336,7 @@ export default function Sidebar({ mobileOpen: controlledOpen, onCloseMobile }: S
   // Abre el grupo que contiene la página actual para que siempre se vea dónde estás.
   useEffect(() => {
     for (const sec of NAV_SECTIONS) {
-      const item = sec.items.find((it) => isLinkActive(it.href));
+      const item = sec.items.find((it) => isNavItemActive(it.href, pathname, searchParams));
       if (!item) continue;
       const keys = [sec.key, ...(item.group ? [`${sec.key}:${item.group}`] : [])];
       setOpenSections((prev) => (keys.every((k) => prev[k]) ? prev : { ...prev, ...Object.fromEntries(keys.map((k) => [k, true])) }));
@@ -435,7 +427,7 @@ export default function Sidebar({ mobileOpen: controlledOpen, onCloseMobile }: S
               if (section.permissions && !canAny(SECTIONS[section.permissions])) return null;
               const Icon = section.icon;
               const open = isSectionOpen(section.key);
-              const hasActive = section.items.some((item) => isLinkActive(item.href));
+              const hasActive = section.items.some((item) => isNavItemActive(item.href, pathname, searchParams));
               return (
                 <div key={section.key} className="flex flex-col gap-0.5">
                   <button
@@ -483,7 +475,7 @@ export default function Sidebar({ mobileOpen: controlledOpen, onCloseMobile }: S
                         const subKey = `${section.key}:${group}`;
                         const SubIcon = SUBGROUP_ICONS[group];
                         const subOpen = isSectionOpen(subKey);
-                        const subActive = visible.some((item) => isLinkActive(item.href));
+                        const subActive = visible.some((item) => isNavItemActive(item.href, pathname, searchParams));
                         return (
                           <div key={subKey} className="flex flex-col gap-0.5">
                             <button

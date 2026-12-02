@@ -66,6 +66,14 @@ Optimizaciones de rendimiento (reversibles; desactivadas por defecto = comportam
 - ``AI_PERF_CONSOLE=1``: bloque ``[PERF]``/``[OPT]`` por consulta en la terminal (tiempos, códigos e id de
   traza; nunca la pregunta ni el SQL). Independiente de ``AI_PERF_OPT`` para medir también la línea base.
 
+Canal MCP (opcional; sin sus tres variables queda desactivado y el servicio se comporta como antes):
+
+- ``AI_MCP_INTERNAL_TOKEN`` y ``AI_MCP_IDENTITY_KEY``: credenciales **propias** del servidor MCP
+  (hexadecimal, al menos 32 bytes), distintas entre sí y de todas las demás. El token identifica el canal
+  ``mcp``; la clave solo verifica aserciones P-9 con ``iss=polleria-mcp``. Nunca se cruzan con las del proxy.
+- ``AI_MCP_ALLOWED_USER_IDS``: ids del ERP que el canal MCP puede representar (lista como la de evaluación).
+- Las tres van juntas, exigen ``AI_ASSISTANT_IDENTITY_KEY`` (P-9 activo) y pueden leerse de ``ai-service/.env``.
+
 Ningún mensaje de error ni ``repr`` incluye valores de estas variables.
 
 El token interno **no es autenticación real del ERP**: identifica al proxy, no a los usuarios. Los
@@ -80,6 +88,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
+from typing import Literal
 
 from ai_service.audit.masking import HMAC_KEY_ENV_VAR, AuditConfigError, load_hmac_key
 from ai_service.sqlgen.profile import DEFAULT_ADAPTER, DEFAULT_MAX_NEW_TOKENS, KNOWN_ADAPTERS
@@ -117,8 +126,46 @@ EVAL_USERS_VAR = "AI_SERVICE_EVAL_ALLOWED_USER_IDS"
 DIAGNOSTICS_VAR = "AI_SERVICE_DIAGNOSTICS"
 LLM_EXPLAIN_REASONING_VAR = "AI_LLM_EXPLAIN_REASONING_EFFORT"
 PERF_OPT_VAR = "AI_PERF_OPT"
+# Mejora 2026-11 (reversibles, desactivadas por defecto): catalogo de metricas y bitacora local de trazas.
+METRICS_CATALOG_VAR = "AI_METRICS_CATALOG"
+TRACE_FILE_VAR = "AI_TRACE_FILE"
+SEMANTIC_REPAIR_VAR = "AI_SEMANTIC_REPAIR"
+EXPLAIN_CONTEXT_VAR = "AI_EXPLAIN_CONTEXT"
+PERIOD_YEAR_VAR = "AI_PERIOD_YEAR"
+# Optimización RAG v2 (reversible, desactivada por defecto): contexto de conocimiento para el prompt de la ruta
+# libre de XiYanSQL (``v1`` = comportamiento anterior) y cuántos documentos candidatos se recuperan.
+RAG_CORPUS_VAR = "AI_RAG_CORPUS"
+# Optimización integral sin entrenamiento (reversible, vacía por defecto): lista separada por comas de
+# ``cuentas`` (referencias PCGE ampliadas) y ``proyeccion`` (forma pedida en la ruta de familia).
+INTEGRAL_VAR = "AI_INTEGRAL"
+INTEGRAL_OPTIONS = frozenset({"cuentas", "proyeccion"})
+# Consultas compuestas (reversible, desactivada por defecto): plan tipado de pasos y operaciones.
+COMPOSITE_VAR = "AI_COMPOSITE"  # 1 = implementación v1; 2 = v2 (identidad contable, filtros, agrupadas, presupuesto global)
+# Intervalos continuos de período ("de agosto a noviembre", "trimestre anterior"…), reversible y desactivado por defecto.
+PERIOD_RANGES_VAR = "AI_PERIOD_RANGES"
+# Robustez semántica (reversible, vacía por defecto): claves de entidad, estados del ERP, entidades sin movimientos
+# y forma de la ruta de métricas.
+ROBUST_VAR = "AI_ROBUST"
+# 2026-11-30: pedidos (ventas realizadas / pedidos registrados / pendientes), inventario (salidas de inventario frente a
+# platos vendidos), jerarquia (cuentas con sus divisionarias, como el Libro Mayor), periodos (fechas del SQL dentro del
+# período) y pronosticos (sin predicciones sin metodología verificable).
+ROBUST_OPTIONS = frozenset({"claves", "estados", "sin_movimientos", "metricas", "empates",
+                            "pedidos", "inventario", "jerarquia", "periodos", "pronosticos"})
+RAG_SQL_K_VAR = "AI_RAG_SQL_K"
+RAG_CORPORA = frozenset({"v1", "v2", "v2_naive", "v2_prio", "v21"})  # v2_naive / v2_prio: variantes solo para la ablación
+# Conocimiento RAG (corpus v2.1) para el intérprete OpenAI, en la misma llamada (vacío = desactivado).
+RAG_INTERPRETER_VAR = "AI_RAG_INTERPRETER"
+RAG_INTERPRETER_MODES = frozenset({"", "v21", "v21_familias", "v21_selectivo"})
+# Solo evaluación: interpretaciones y explicaciones grabadas para aislar componentes posteriores al intérprete.
+EVAL_LLM_REPLAY_VAR = "AI_EVAL_LLM_REPLAY"
+# Solo evaluación, con AI_EVAL_LLM_REPLAY: archivo aparte para grabaciones nuevas y cachés en reproducción estricta.
+EVAL_LLM_REPLAY_WRITE_VAR = "AI_EVAL_LLM_REPLAY_WRITE"
+EVAL_LLM_REPLAY_STRICT_VAR = "AI_EVAL_LLM_REPLAY_STRICT"
 PERF_CACHE_VAR = "AI_PERF_CACHE"
 PERF_CONSOLE_VAR = "AI_PERF_CONSOLE"
+MCP_TOKEN_VAR = "AI_MCP_INTERNAL_TOKEN"
+MCP_IDENTITY_KEY_VAR = "AI_MCP_IDENTITY_KEY"
+MCP_USERS_VAR = "AI_MCP_ALLOWED_USER_IDS"
 EVAL_MAX_WAIT_S = 50
 EVAL_DB_TIMEOUT_S = 5  # statement_timeout del PostgresReadOnlyExecutor
 _EVAL_USERS_RE = re.compile(r"^[1-9][0-9]{0,9}(,[1-9][0-9]{0,9}){0,9}$")
@@ -128,6 +175,7 @@ DOTENV_KEYS = frozenset(
     {
         OPENAI_KEY_VAR, OPENAI_MODEL_VAR, READONLY_DSN_VAR, IDENTITY_KEY_VAR, ZILLIZ_URI_VAR, ZILLIZ_TOKEN_VAR,
         RAG_MODE_VAR, RAG_COLLECTION_VAR, RAG_APPROVED_CORPUS_VAR, RAG_MODEL_EVIDENCE_VAR,
+        MCP_TOKEN_VAR, MCP_IDENTITY_KEY_VAR, MCP_USERS_VAR,  # canal MCP (opcional)
     }
 )
 RAG_MODES = frozenset({"lexico", "semantico", "milvus"})
@@ -145,7 +193,7 @@ class RagSettings:
     mode: str = "lexico"
     milvus_uri: str | None = field(default=None, repr=False)
     milvus_token: str | None = field(default=None, repr=False)
-    collection: str = "erp_ai_rag_v1"
+    collection: str = ""  # sin valor por defecto: con Milvus se exige explícita (erp_ai_rag_v1 está obsoleta)
     approved_corpus_sha256: str | None = None
     model_evidence: str = "relaciones"
 
@@ -265,6 +313,25 @@ class ServiceSettings:
     perf_opt: bool = False
     perf_cache: bool = False
     perf_console: bool = False
+    metrics_catalog: bool = False
+    trace_file: str | None = None
+    semantic_repair: bool = False
+    explain_context: bool = False
+    period_year: bool = False
+    rag_corpus: str = "v1"
+    rag_sql_k: int = 4
+    rag_interpreter: str = ""
+    eval_llm_replay: str | None = None
+    eval_llm_replay_write: str | None = None
+    eval_llm_replay_strict: frozenset[str] = frozenset()
+    integral: frozenset[str] = frozenset()
+    composite: int = 0
+    period_ranges: bool = False
+    robust: frozenset[str] = frozenset()
+    # Canal MCP (opcional; desactivado sin sus tres variables): credenciales propias, nunca las del proxy.
+    mcp_token: str | None = field(default=None, repr=False)
+    mcp_identity_key: bytes | None = field(default=None, repr=False)
+    mcp_allowed_user_ids: frozenset[int] | None = None
 
     def __repr__(self) -> str:
         return (
@@ -276,7 +343,7 @@ class ServiceSettings:
             f"identity_key={'***' if self.identity_key else None}, rag={self.rag!r}, eval_mode={self.eval_mode}, "
             f"eval_real_data={self.eval_real_data}, eval_allowed_user_ids={sorted(self.eval_allowed_user_ids or ())}, "
             f"diagnostics={self.diagnostics}, perf_opt={self.perf_opt}, perf_cache={self.perf_cache}, "
-            f"perf_console={self.perf_console})"
+            f"perf_console={self.perf_console}, mcp={'activo' if self.mcp_token else 'inactivo'})"
         )
 
     def token_matches(self, provided: str | None) -> bool:
@@ -284,6 +351,17 @@ class ServiceSettings:
         if not provided:
             return False
         return hmac.compare_digest(provided.encode("utf-8"), self.internal_token.encode("utf-8"))
+
+    def channel_for(self, provided: str | None) -> Literal["proxy", "mcp"] | None:
+        """Canal del token recibido (comparaciones en tiempo constante); ``None`` si no coincide con ninguno."""
+        if not provided:
+            return None
+        value = provided.encode("utf-8")
+        if hmac.compare_digest(value, self.internal_token.encode("utf-8")):
+            return "proxy"
+        if self.mcp_token is not None and hmac.compare_digest(value, self.mcp_token.encode("utf-8")):
+            return "mcp"
+        return None
 
 
 def _read(env: Mapping[str, str], name: str, default: str = "") -> str:
@@ -416,6 +494,49 @@ def load_service_settings(env: Mapping[str, str], *, dotenv_path: Path | None = 
     if diagnostics and eval_mode and eval_users is None:
         raise ServiceConfigError(f"{DIAGNOSTICS_VAR}=1 en evaluación exige {EVAL_USERS_VAR} (cuentas evaluadoras).")
     perf_opt, perf_cache, perf_console = (_flag(env, v) for v in (PERF_OPT_VAR, PERF_CACHE_VAR, PERF_CONSOLE_VAR))
+    metrics_catalog = _flag(env, METRICS_CATALOG_VAR)
+    trace_file = _read(env, TRACE_FILE_VAR) or None
+    semantic_repair = _flag(env, SEMANTIC_REPAIR_VAR)
+    explain_context = _flag(env, EXPLAIN_CONTEXT_VAR)
+    period_year = _flag(env, PERIOD_YEAR_VAR)
+    integral = frozenset(p.strip() for p in (_read(env, INTEGRAL_VAR) or "").split(",") if p.strip())
+    if not integral <= INTEGRAL_OPTIONS:
+        raise ServiceConfigError(f"{INTEGRAL_VAR} admite solo: {', '.join(sorted(INTEGRAL_OPTIONS))}.")
+    composite_text = _read(env, COMPOSITE_VAR)
+    if composite_text not in ("", "0", "1", "2"):
+        raise ServiceConfigError(f"{COMPOSITE_VAR} debe ser '0', '1' o '2'.")
+    composite = int(composite_text or "0")
+    period_ranges = _flag(env, PERIOD_RANGES_VAR)
+    robust = frozenset(p.strip() for p in (_read(env, ROBUST_VAR) or "").split(",") if p.strip())
+    if not robust <= ROBUST_OPTIONS:
+        raise ServiceConfigError(f"{ROBUST_VAR} admite solo: {', '.join(sorted(ROBUST_OPTIONS))}.")
+    rag_corpus = _read(env, RAG_CORPUS_VAR) or "v1"
+    if rag_corpus not in RAG_CORPORA:
+        raise ServiceConfigError(f"{RAG_CORPUS_VAR} debe ser 'v1', 'v2', 'v2_naive', 'v2_prio' o 'v21'.")
+    k_text = _read(env, RAG_SQL_K_VAR) or "4"
+    if not k_text.isdigit() or not 1 <= int(k_text) <= 12:
+        raise ServiceConfigError(f"{RAG_SQL_K_VAR} debe ser un entero entre 1 y 12.")
+    rag_interpreter = _read(env, RAG_INTERPRETER_VAR)
+    if rag_interpreter not in RAG_INTERPRETER_MODES:
+        raise ServiceConfigError(f"{RAG_INTERPRETER_VAR} debe ser 'v21', 'v21_familias', 'v21_selectivo' o no definirse.")
+    eval_llm_replay = _read(env, EVAL_LLM_REPLAY_VAR) or None
+    if eval_llm_replay and not eval_mode:
+        raise ServiceConfigError(f"{EVAL_LLM_REPLAY_VAR} solo se admite con {EVAL_MODE_VAR}=1.")
+    eval_llm_replay_write = _read(env, EVAL_LLM_REPLAY_WRITE_VAR) or None
+    eval_llm_replay_strict = frozenset(p.strip() for p in (_read(env, EVAL_LLM_REPLAY_STRICT_VAR) or "").split(",") if p.strip())
+    if (eval_llm_replay_write or eval_llm_replay_strict) and not eval_llm_replay:
+        raise ServiceConfigError(f"{EVAL_LLM_REPLAY_WRITE_VAR}/{EVAL_LLM_REPLAY_STRICT_VAR} exigen {EVAL_LLM_REPLAY_VAR}.")
+    if not eval_llm_replay_strict <= {"interpretacion", "explicacion"}:
+        raise ServiceConfigError(f"{EVAL_LLM_REPLAY_STRICT_VAR} admite interpretacion y/o explicacion.")
+    mcp_token, mcp_identity_key, mcp_users = _load_mcp_channel(
+        env,
+        from_file,
+        identity_key=identity_key,
+        other_secrets=(
+            token_bytes, audit_key, *((identity_key,) if identity_key else ()),
+            *((bytes.fromhex(sqlgen.token),) if sqlgen else ()),
+        ),
+    )
 
     return ServiceSettings(
         environment=environment,
@@ -438,7 +559,58 @@ def load_service_settings(env: Mapping[str, str], *, dotenv_path: Path | None = 
         perf_opt=perf_opt,
         perf_cache=perf_cache,
         perf_console=perf_console,
+        metrics_catalog=metrics_catalog,
+        trace_file=trace_file,
+        semantic_repair=semantic_repair,
+        explain_context=explain_context,
+        period_year=period_year,
+        rag_corpus=rag_corpus,
+        rag_sql_k=int(k_text),
+        rag_interpreter=rag_interpreter,
+        eval_llm_replay=eval_llm_replay,
+        eval_llm_replay_write=eval_llm_replay_write,
+        eval_llm_replay_strict=eval_llm_replay_strict,
+        integral=integral,
+        composite=composite,
+        period_ranges=period_ranges,
+        robust=robust,
+        mcp_token=mcp_token,
+        mcp_identity_key=mcp_identity_key,
+        mcp_allowed_user_ids=mcp_users,
     )
+
+
+def _load_mcp_channel(
+    env: Mapping[str, str],
+    from_file: Mapping[str, str],
+    *,
+    identity_key: bytes | None,
+    other_secrets: tuple[bytes, ...],
+) -> tuple[str | None, bytes | None, frozenset[int] | None]:
+    """Canal MCP: las tres variables juntas o ninguna (desactivado). Fallo seguro sin mostrar valores."""
+    names = (MCP_TOKEN_VAR, MCP_IDENTITY_KEY_VAR, MCP_USERS_VAR)
+    raw = {name: _read(env, name) or from_file.get(name, "").strip() for name in names}
+    if not any(raw.values()):
+        return None, None, None
+    if not all(raw.values()):
+        raise ServiceConfigError(f"{MCP_TOKEN_VAR}, {MCP_IDENTITY_KEY_VAR} y {MCP_USERS_VAR} deben definirse juntas.")
+    if identity_key is None:
+        raise ServiceConfigError(f"El canal MCP exige {IDENTITY_KEY_VAR} (P-9 activo).")
+    secrets: list[bytes] = []
+    for name in (MCP_TOKEN_VAR, MCP_IDENTITY_KEY_VAR):
+        try:
+            value = bytes.fromhex(raw[name])
+        except ValueError:
+            raise ServiceConfigError(f"{name} debe ser hexadecimal.") from None
+        if len(value) < MIN_TOKEN_BYTES:
+            raise ServiceConfigError(f"{name} debe tener al menos {MIN_TOKEN_BYTES} bytes.")
+        if any(hmac.compare_digest(value, other) for other in (*other_secrets, *secrets)):
+            raise ServiceConfigError(f"{name} debe ser independiente de las demás credenciales.")
+        secrets.append(value)
+    users_text = raw[MCP_USERS_VAR].replace(" ", "")
+    if not _EVAL_USERS_RE.match(users_text):
+        raise ServiceConfigError(f"{MCP_USERS_VAR} debe ser una lista de ids enteros separados por comas.")
+    return raw[MCP_TOKEN_VAR], secrets[1], frozenset(int(v) for v in users_text.split(","))
 
 
 def _flag(env: Mapping[str, str], name: str) -> bool:
@@ -515,7 +687,11 @@ def _load_rag_settings(env: Mapping[str, str], from_file: Mapping[str, str]) -> 
     token = read(ZILLIZ_TOKEN_VAR)
     if not _ZILLIZ_URI_RE.match(uri) or not token:
         raise ServiceConfigError(f"{RAG_MODE_VAR}=milvus requiere {ZILLIZ_URI_VAR} (https) y {ZILLIZ_TOKEN_VAR}.")
-    collection = read(RAG_COLLECTION_VAR, "erp_ai_rag_v1")
+    # Sin valor por defecto (2026-11-30): antes, una configuración incompleta usaba en silencio erp_ai_rag_v1, cuyos
+    # vectores están desfasados. La colección va siempre junto con su huella aprobada (AI_RAG_REMOTE_CORPUS_SHA256).
+    collection = read(RAG_COLLECTION_VAR)
+    if not collection:
+        raise ServiceConfigError(f"{RAG_MODE_VAR}=milvus requiere {RAG_COLLECTION_VAR} explícita (sin valor por defecto).")
     if not _COLLECTION_RE.match(collection):
         raise ServiceConfigError(f"{RAG_COLLECTION_VAR} no es un nombre de colección válido.")
     approved = read(RAG_APPROVED_CORPUS_VAR).lower()

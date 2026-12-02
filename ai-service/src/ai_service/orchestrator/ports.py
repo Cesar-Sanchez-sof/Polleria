@@ -77,6 +77,8 @@ class Interpretation:
     restringido: bool = False
     # Sin fechas y referida a todo el historial: el período por defecto es el historial completo, no el mes.
     historico: bool = False
+    # ``AI_COMPOSITE``: plan tipado de una consulta compuesta (``composite.plan.CompositeSpec``), aún sin validar.
+    compuesta: object | None = None
 
 
 @dataclass(frozen=True)
@@ -142,6 +144,28 @@ class QueryPlan:
     foco: str | None = None
     # Familias con varias métricas: la que pide la pregunta (p. ej. unidades frente a importe).
     metrica: str | None = None
+    # La pregunta pide la participación porcentual del grupo foco sobre el total (``AI_METRICS_CATALOG``).
+    participacion: bool = False
+    # ``AI_RAG_CORPUS=v2``: conocimiento recuperado para el prompt de la ruta libre, ya ordenado por relevancia.
+    # El generador solo usa los documentos cuyas tablas siguen en el prompt y que caben en el presupuesto.
+    contexto: tuple["ContextDoc", ...] = ()
+    # ``AI_INTEGRAL=proyeccion`` (familias): forma pedida por la pregunta (``sqlgen.projection.Projection``).
+    proyeccion: object | None = None
+    # ``AI_ROBUST=empates``: la pregunta pide todos los empatados (no un LIMIT 1 arbitrario).
+    empates: bool = False
+    # ``AI_ROBUST=pedidos``: estado del pedido que pide la pregunta (``realizadas``, ``pendientes`` o ``registrados``;
+    # ver ``sqlgen.robust.order_state_intent``). ``None`` = regla genérica de ``estados``.
+    estado_pedidos: str | None = None
+
+
+@dataclass(frozen=True)
+class ContextDoc:
+    """Documento de conocimiento (corpus RAG v2) para el prompt de XiYanSQL: id estable, tablas que nombra
+    (vacío = conocimiento general de SQL) y la evidencia breve en inglés que se inserta."""
+
+    id: str
+    tablas: tuple[str, ...]
+    evidencia: str
 
 
 @dataclass(frozen=True)

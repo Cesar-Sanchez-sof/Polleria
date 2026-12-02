@@ -88,6 +88,7 @@ const LINK_PERMISSION: Record<string, string> = {
   "/docs/deployment": "despliegue.ver",
   "/docs/swagger": "endpoints.ver",
   "/docs/db-diagram": "diagrama.ver",
+  "/docs/use-cases": "diagrama.ver",
   "/docs/architecture": "diagrama.ver",
   "/docs/style-guide": "estilos.ver",
 };
@@ -149,6 +150,7 @@ const ROUTE_RULES: Array<{ prefix: string; permissions: string[] }> = [
   { prefix: "/docs/deployment", permissions: ["despliegue.ver"] },
   { prefix: "/docs/swagger", permissions: ["endpoints.ver"] },
   { prefix: "/docs/db-diagram", permissions: ["diagrama.ver"] },
+  { prefix: "/docs/use-cases", permissions: ["diagrama.ver"] },
   { prefix: "/docs/architecture", permissions: ["diagrama.ver"] },
   { prefix: "/docs/style-guide", permissions: ["estilos.ver"] },
 ].sort((a, b) => b.prefix.length - a.prefix.length);

@@ -6,7 +6,7 @@
  *
  * Solo habla con `/api/assistant` (proxy del servidor); nunca recibe claves, tokens ni roles.
  */
-import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import { useCallback, useEffect, useReducer, useRef, useState, type Ref } from "react";
 import { usePathname } from "next/navigation";
 import {
   AlertCircle,
@@ -59,7 +59,303 @@ type Status = {
 };
 
 function newId(): string {
-  return typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now() + Math.random());
+  return crypto.randomUUID();
+}
+
+function diagnosticStageKey(
+  stage: Diagnostic["etapas"][number],
+  occurrence: number,
+): string {
+  return [stage.etapa, stage.estado, stage.codigo ?? "", stage.ms, occurrence].join(":");
+}
+
+function reportNameForPath(pathname: string | null): string {
+  if (pathname?.includes("trial-balance")) return "el Balance de Comprobación";
+  if (pathname?.includes("balance")) return "el Balance General";
+  if (pathname?.includes("income-statement")) return "el Estado de Resultados";
+  if (pathname?.includes("executive-summary")) return "el Resumen Ejecutivo";
+  if (pathname?.includes("cash-flow")) return "el Flujo de Efectivo";
+  if (pathname?.includes("dashboard")) return "el Dashboard Contable";
+  return "este reporte contable";
+}
+
+function dictationWithSeparator(previous: string, text: string): string {
+  const prefix = previous.trim().length > 0 ? previous.trimEnd() + " " : "";
+  return (prefix + text).slice(0, MAX_MESSAGE_CHARS);
+}
+
+function executionAccuracyLabel(info: ModelInfo): string {
+  const accuracy = info.executionAccuracy;
+  if (!accuracy) return "sin evaluación registrada";
+  const rate = `${(accuracy.rate * 100).toFixed(2)}% (${accuracy.correct}/${accuracy.total})`;
+  if (!accuracy.generatedAt) return rate;
+  const generatedDate = new Date(accuracy.generatedAt).toLocaleDateString("es-PE");
+  return `${rate} · ${generatedDate}`;
+}
+
+function diagnosticRouteLabel(route: NonNullable<Diagnostic["ruta"]>): string {
+  if (route === "metrica") return "métrica contable (plantilla verificada, cálculo determinista)";
+  if (route === "ampliada") return "ampliada (fuera del catálogo entrenado)";
+  if (route === "entrenada") return "familia entrenada";
+  return "saldo de cuenta";
+}
+
+function diagnosticQueryLabel(trace: Diagnostic): string {
+  if (trace.consulta) return trace.consulta;
+  if (trace.cuenta) return `saldo de la cuenta ${trace.cuenta}`;
+  return "—";
+}
+
+function AssistantModeBadge({
+  noModels,
+  isAgent,
+  fakeData,
+  agentName,
+}: Readonly<{ noModels: boolean; isAgent: boolean; fakeData?: boolean; agentName: string }>) {
+  if (noModels) return null;
+  if (isAgent) {
+    return (
+      <Badge variant="outline" className="mt-1 border-sky-500/50 text-xs text-sky-700 dark:text-sky-400" title={`${agentName} solo ve la estructura de las tablas; la base se consulta con un rol de solo lectura`}>
+        Datos del ERP · solo lectura
+      </Badge>
+    );
+  }
+  if (fakeData) {
+    return <Badge variant="outline" className="mt-1 border-amber-500/50 text-xs text-amber-700 dark:text-amber-400">Datos ficticios</Badge>;
+  }
+  return (
+    <Badge variant="outline" className="mt-1 border-sky-500/50 text-xs text-sky-700 dark:text-sky-400" title="Prueba local controlada con datos reales del ERP">
+      Datos reales (prueba)
+    </Badge>
+  );
+}
+
+function AssistantGreeting({
+  noModels,
+  isAgent,
+  fakeData,
+  agentName,
+}: Readonly<{ noModels: boolean; isAgent: boolean; fakeData?: boolean; agentName: string }>) {
+  let greeting = "Hola. Pregúntame por ventas, cobros, platos, compras, pagos a proveedores o cuentas contables. Algunos ejemplos:";
+  if (noModels) greeting = NO_MODELS_MESSAGE;
+  else if (isAgent) {
+    greeting = `Hola. Soy ${agentName}. Puedo consultar los datos contables del ERP en modo solo lectura (nunca modifico nada) y te muestro el resultado en una tabla. Escribe tu pregunta, por ejemplo: «ventas por cuenta de septiembre».`;
+  } else if (fakeData) {
+    greeting = "Hola. Puedo decirte cómo se movieron tus cuentas en un mes. Escribe tu pregunta o elige una de estas:";
+  }
+  return <p className="rounded-lg bg-muted/60 p-3 text-sm leading-relaxed">{greeting}</p>;
+}
+
+function ModelChoiceIndicator({
+  available,
+  selected,
+  shortcut,
+}: Readonly<{ available: boolean; selected: boolean; shortcut: number }>) {
+  if (!available) {
+    return (
+      <span className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-1.5 py-0.5 text-[10px] text-muted-foreground">
+        <Info className="size-3" aria-hidden /> No configurado
+      </span>
+    );
+  }
+  if (selected) return <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-label="Modelo actual" />;
+  return <DropdownMenuShortcut>{shortcut}</DropdownMenuShortcut>;
+}
+
+function ChatMessageRow({ message }: Readonly<{ message: ChatMessage }>) {
+  if (message.rol !== "usuario") return <AssistantBubble message={message} />;
+  return (
+    <div className="flex justify-end">
+      <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-primary px-3 py-2 text-sm text-primary-foreground">
+        {message.texto}
+      </div>
+    </div>
+  );
+}
+
+function AssistantPanelHeader({
+  expanded,
+  noModels,
+  isAgent,
+  fakeData,
+  agentName,
+  onToggleExpanded,
+  onMinimize,
+  onClose,
+}: Readonly<{
+  expanded: boolean;
+  noModels: boolean;
+  isAgent: boolean;
+  fakeData?: boolean;
+  agentName: string;
+  onToggleExpanded: () => void;
+  onMinimize: () => void;
+  onClose: () => void;
+}>) {
+  return (
+    <header className={cn("flex items-center gap-2 border-b bg-muted/40 py-2.5", expanded ? "px-4 sm:px-6" : "px-3")}>
+      <span className="flex size-8 items-center justify-center rounded-full bg-primary/10 text-primary"><Sparkles className="size-4" aria-hidden /></span>
+      <div className="min-w-0 flex-1">
+        <h2 className="truncate text-sm font-semibold leading-tight">Asistente financiero</h2>
+        <AssistantModeBadge noModels={noModels} isAgent={isAgent} fakeData={fakeData} agentName={agentName} />
+      </div>
+      <Button variant="ghost" size="icon-sm" aria-label={expanded ? "Salir de pantalla completa" : "Ver en grande"} title={expanded ? "Salir de pantalla completa (Esc)" : "Ver en grande"} onClick={onToggleExpanded}>
+        {expanded ? <Minimize2 /> : <Maximize2 />}
+      </Button>
+      <Button variant="ghost" size="icon-sm" aria-label="Minimizar asistente" title="Minimizar" onClick={onMinimize}><Minus /></Button>
+      <Button variant="ghost" size="icon-sm" aria-label="Cerrar asistente y borrar la conversación" title="Cerrar y borrar la conversación" onClick={onClose}><X /></Button>
+    </header>
+  );
+}
+
+function AssistantMessages({
+  messages,
+  pending,
+  slow,
+  suggestions,
+  noModels,
+  isAgent,
+  fakeData,
+  agentName,
+  expanded,
+  onAsk,
+}: Readonly<{
+  messages: readonly ChatMessage[];
+  pending: boolean;
+  slow: boolean;
+  suggestions: readonly string[];
+  noModels: boolean;
+  isAgent: boolean;
+  fakeData?: boolean;
+  agentName: string;
+  expanded: boolean;
+  onAsk: (text: string) => void;
+}>) {
+  return (
+    <>
+      {messages.length === 0 && (
+        <div className="space-y-3 py-2">
+          <AssistantGreeting noModels={noModels} isAgent={isAgent} fakeData={fakeData} agentName={agentName} />
+          <div className="flex flex-col gap-2">
+            {suggestions.map((suggestion) => (
+              <Button key={suggestion} variant="outline" size="sm" className="h-auto justify-start whitespace-normal py-2 text-left text-[13px]" onClick={() => onAsk(suggestion)}>
+                {suggestion}
+              </Button>
+            ))}
+          </div>
+        </div>
+      )}
+      {messages.map((message) => <ChatMessageRow key={message.id} message={message} />)}
+      {pending && (
+        <output className="flex items-center gap-2 text-sm text-muted-foreground" aria-live="polite">
+          <Spinner className="size-4" />
+          <span>{slow ? "Esto está tardando un poco más de lo habitual. Sigo consultando…" : "Consultando…"}</span>
+        </output>
+      )}
+      <span className="sr-only">{expanded ? "Asistente expandido" : "Asistente en ventana"}</span>
+    </>
+  );
+}
+
+function AssistantModelSelector({
+  models,
+  model,
+  pending,
+  onChange,
+}: Readonly<{
+  models: readonly ModelInfo[];
+  model: AssistantModelId;
+  pending: boolean;
+  onChange: (model: AssistantModelId) => void;
+}>) {
+  const current = MODEL_INFO[model];
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger disabled={pending} aria-label="Cambiar modelo de IA" className="flex h-7 items-center gap-1.5 rounded-md bg-muted px-2 text-xs font-medium hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50">
+        {current.nombre}<span className="text-muted-foreground">{current.version}</span><ChevronDown className="size-3.5 text-muted-foreground" aria-hidden />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        side="top"
+        align="start"
+        className="w-[min(20rem,calc(100vw-2rem))]"
+        onKeyDown={(event) => {
+          const picked = ASSISTANT_MODELS[Number(event.key) - 1];
+          if (picked && models.some((item) => item.id === picked)) {
+            onChange(picked);
+            event.preventDefault();
+          }
+        }}
+      >
+        {ASSISTANT_MODELS.map((id, index) => {
+          const info = MODEL_INFO[id];
+          const available = models.some((item) => item.id === id);
+          return (
+            <DropdownMenuItem key={id} disabled={!available} onClick={() => onChange(id)} className="items-start">
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="flex items-baseline gap-1.5 whitespace-nowrap">{info.nombre}<span className="text-muted-foreground">{info.version}</span></span>
+                <span className="text-[11px] leading-snug text-muted-foreground">{info.descripcion}</span>
+                <span className="mt-1 text-[11px] leading-snug text-foreground/75">EX más reciente: {executionAccuracyLabel(info)}</span>
+              </span>
+              <ModelChoiceIndicator available={available} selected={id === model} shortcut={index + 1} />
+            </DropdownMenuItem>
+          );
+        })}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function AssistantComposer({
+  inputRef,
+  draft,
+  pending,
+  noModels,
+  dictationEnabled,
+  expanded,
+  voiceError,
+  onDraftChange,
+  onText,
+  onVoiceError,
+  onAsk,
+}: Readonly<{
+  inputRef: Ref<HTMLTextAreaElement>;
+  draft: string;
+  pending: boolean;
+  noModels: boolean;
+  dictationEnabled?: boolean;
+  expanded: boolean;
+  voiceError: string | null;
+  onDraftChange: (value: string) => void;
+  onText: (text: string) => void;
+  onVoiceError: (error: string | null) => void;
+  onAsk: () => void;
+}>) {
+  return (
+    <>
+      {voiceError && <p role="alert" className="text-xs text-destructive">{voiceError}</p>}
+      <div className="flex items-end gap-2">
+        <Textarea
+          ref={inputRef}
+          value={draft}
+          maxLength={MAX_MESSAGE_CHARS}
+          rows={1}
+          placeholder="Escribe tu pregunta…"
+          aria-label="Pregunta para el asistente"
+          className={cn("min-h-9 resize-none text-sm", expanded ? "max-h-48" : "max-h-28")}
+          disabled={pending || noModels}
+          onChange={(event) => onDraftChange(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !event.shiftKey) {
+              event.preventDefault();
+              onAsk();
+            }
+          }}
+        />
+        {dictationEnabled && !noModels && <VoiceButton disabled={pending} onText={onText} onError={onVoiceError} />}
+        <Button type="submit" size="icon" aria-label="Enviar pregunta" disabled={pending || noModels || !draft.trim()}><SendHorizontal /></Button>
+      </div>
+    </>
+  );
 }
 
 function CalculationDetail({ detalle }: Readonly<{ detalle: ReplyDetail }>) {
@@ -111,6 +407,7 @@ function ragLabel(trace: Diagnostic): string {
 
 function TechnicalTrace({ trace }: Readonly<{ trace: Diagnostic }>) {
   const model = trace.modelo_sql;
+  const stageKeyCounts = new Map<string, number>();
   return (
     <Collapsible className="mt-2">
       <CollapsibleTrigger className="group/trace flex items-center gap-1 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded">
@@ -120,21 +417,26 @@ function TechnicalTrace({ trace }: Readonly<{ trace: Diagnostic }>) {
       <CollapsibleContent>
         <div className="mt-2 space-y-2 rounded-md border bg-background/60 p-2.5 text-[11px] leading-snug">
           <ol className="space-y-0.5">
-            {trace.etapas.map((stage, index) => (
-              <li key={`${stage.etapa}-${index}`} className="flex justify-between gap-2">
+            {trace.etapas.map((stage) => {
+              const signature = [stage.etapa, stage.estado, stage.codigo ?? "", stage.ms].join(":");
+              const occurrence = stageKeyCounts.get(signature) ?? 0;
+              stageKeyCounts.set(signature, occurrence + 1);
+              return (
+              <li key={diagnosticStageKey(stage, occurrence)} className="flex justify-between gap-2">
                 <span className={stage.estado === "fallo" ? "text-destructive" : undefined}>
                   {stage.estado === "ok" ? "✓" : "✗"} {STAGE_LABELS[stage.etapa]}
                   {stage.codigo ? ` · ${stage.codigo}` : ""}
                 </span>
                 <span className="tabular-nums text-muted-foreground">{stage.ms} ms</span>
               </li>
-            ))}
+              );
+            })}
           </ol>
           {trace.ruta && (
             <p>
               <span className="text-muted-foreground">Ruta: </span>
               <span className="font-medium">
-                {trace.ruta === "ampliada" ? "ampliada (fuera del catálogo entrenado)" : trace.ruta === "entrenada" ? "familia entrenada" : "saldo de cuenta"}
+                {diagnosticRouteLabel(trace.ruta)}
               </span>
               {trace.tablas_rag.length > 0 && <span className="text-muted-foreground"> · RAG: {trace.tablas_rag.join(", ")}</span>}
               {trace.tablas_prompt.length > 0 && <span className="text-muted-foreground"> · Esquema enviado: {trace.tablas_prompt.join(", ")}</span>}
@@ -142,7 +444,7 @@ function TechnicalTrace({ trace }: Readonly<{ trace: Diagnostic }>) {
           )}
           <p>
             <span className="text-muted-foreground">Tipo de consulta: </span>
-            <span className="font-mono">{trace.consulta ?? (trace.cuenta ? `saldo de la cuenta ${trace.cuenta}` : "—")}</span>
+            <span className="font-mono">{diagnosticQueryLabel(trace)}</span>
             {trace.periodo && <span className="text-muted-foreground"> · {trace.periodo.desde} a {trace.periodo.hasta}</span>}
           </p>
           {trace.concepto && (
@@ -192,6 +494,7 @@ function TechnicalTrace({ trace }: Readonly<{ trace: Diagnostic }>) {
 }
 
 function ResultTable({ tabla }: Readonly<{ tabla: AgentTable }>) {
+  const rowKeyCounts = new Map<string, number>();
   return (
     <div className="mt-2 max-h-64 overflow-auto rounded-md border bg-background/60">
       <table className="w-full border-collapse text-xs">
@@ -205,15 +508,23 @@ function ResultTable({ tabla }: Readonly<{ tabla: AgentTable }>) {
           </tr>
         </thead>
         <tbody>
-          {tabla.filas.map((fila, index) => (
-            <tr key={index} className="border-t">
-              {fila.map((celda, i) => (
-                <td key={i} className="whitespace-nowrap px-2 py-1 tabular-nums">
-                  {celda ?? <span className="text-muted-foreground">—</span>}
-                </td>
-              ))}
+          {tabla.filas.map((fila) => {
+            const signature = JSON.stringify(fila);
+            const occurrence = rowKeyCounts.get(signature) ?? 0;
+            rowKeyCounts.set(signature, occurrence + 1);
+            return (
+            <tr key={`${signature}:${occurrence}`} className="border-t">
+              {tabla.columnas.map((columna, cellIndex) => {
+                const celda = fila[cellIndex];
+                return (
+                  <td key={columna} className="whitespace-nowrap px-2 py-1 tabular-nums">
+                    {celda ?? <span className="text-muted-foreground">—</span>}
+                  </td>
+                );
+              })}
             </tr>
-          ))}
+            );
+          })}
         </tbody>
       </table>
     </div>
@@ -235,18 +546,18 @@ function ExecutedQuery({ sql }: Readonly<{ sql: string }>) {
 }
 
 function AssistantBubble({ message }: Readonly<{ message: Extract<ChatMessage, { rol: "asistente" }> }>) {
-  const tone =
-    message.estado === "error"
-      ? "border-destructive/30 bg-destructive/10 text-destructive"
-      : message.estado === "respondida"
-        ? "bg-muted"
-        : "border-amber-500/30 bg-amber-500/10";
-  const Icon = message.estado === "error" ? AlertCircle : message.estado === "requiere_aclaracion" ? CircleHelp : message.estado === "respondida" ? null : Info;
+  let tone = "border-amber-500/30 bg-amber-500/10";
+  if (message.estado === "error") tone = "border-destructive/30 bg-destructive/10 text-destructive";
+  else if (message.estado === "respondida") tone = "bg-muted";
+  let Icon = Info;
+  if (message.estado === "error") Icon = AlertCircle;
+  if (message.estado === "requiere_aclaracion") Icon = CircleHelp;
+  const showIcon = message.estado !== "respondida";
   return (
     <div className="flex justify-start">
       <div className={cn("max-w-[88%] rounded-2xl rounded-bl-sm border border-transparent px-3 py-2 text-sm leading-relaxed", tone)}>
         <p className="flex gap-1.5">
-          {Icon && <Icon className="mt-0.5 size-4 shrink-0" aria-hidden />}
+          {showIcon && <Icon className="mt-0.5 size-4 shrink-0" aria-hidden />}
           <span>{message.texto}</span>
         </p>
         {message.codigo && (
@@ -390,21 +701,19 @@ export default function AssistantWidget() {
     [state, pathname, model, status],
   );
 
+  const minimize = () => {
+    setOpen(false);
+    setExpanded(false);
+  };
+  const closeAndReset = () => {
+    setOpen(false);
+    setExpanded(false);
+    dispatch({ type: "reset", userKey: state.userKey });
+  };
+
   if (onLogin || !status?.enabled) return null;
   const isAccountingReport = Boolean(pathname?.startsWith("/accounting/reports/"));
-  const reportName = pathname?.includes("balance")
-    ? "el Balance General"
-    : pathname?.includes("income-statement")
-    ? "el Estado de Resultados"
-    : pathname?.includes("executive-summary")
-    ? "el Resumen Ejecutivo"
-    : pathname?.includes("cash-flow")
-    ? "el Flujo de Efectivo"
-    : pathname?.includes("trial-balance")
-    ? "el Balance de Comprobación"
-    : pathname?.includes("dashboard")
-    ? "el Dashboard Contable"
-    : "este reporte contable";
+  const reportName = reportNameForPath(pathname);
 
   const reportSuggestions = isAccountingReport
     ? [
@@ -417,7 +726,7 @@ export default function AssistantWidget() {
   // El dictado solo rellena la caja: el usuario revisa el texto y lo envía él mismo.
   const appendDictation = (text: string) => {
     setVoiceError(null);
-    setDraft((previous) => `${previous.trim() ? `${previous.trimEnd()} ` : ""}${text}`.slice(0, MAX_MESSAGE_CHARS));
+    setDraft((previous) => dictationWithSeparator(previous, text));
     inputRef.current?.focus();
   };
   const models = status.modelos ?? [];
@@ -430,8 +739,6 @@ export default function AssistantWidget() {
     <div className={cn("pointer-events-none fixed inset-0 z-50 flex items-end justify-end", expanded ? "p-0" : "p-3 sm:p-5")}>
       {open && (
         <section
-          role="dialog"
-          aria-modal="false"
           aria-label="Asistente financiero"
           className={cn(
             "pointer-events-auto absolute flex flex-col overflow-hidden bg-card text-card-foreground animate-in fade-in",
@@ -440,107 +747,32 @@ export default function AssistantWidget() {
               : "bottom-20 right-3 h-[min(620px,calc(100dvh-7rem))] w-[min(400px,calc(100vw-1.5rem))] rounded-xl border shadow-2xl slide-in-from-bottom-2 sm:right-5",
           )}
         >
-          <header className={cn("flex items-center gap-2 border-b bg-muted/40 py-2.5", expanded ? "px-4 sm:px-6" : "px-3")}>
-            <span className="flex size-8 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <Sparkles className="size-4" aria-hidden />
-            </span>
-            <div className="min-w-0 flex-1">
-              <h2 className="truncate text-sm font-semibold leading-tight">Asistente financiero</h2>
-              {noModels ? null : isAgent ? (
-                <Badge variant="outline" className="text-xs mt-1 border-sky-500/50 text-sky-700 dark:text-sky-400" title={`${agentName} solo ve la estructura de las tablas; la base se consulta con un rol de solo lectura`}>
-                  Datos del ERP · solo lectura
-                </Badge>
-              ) : status.fakeData ? (
-                <Badge variant="outline" className="text-xs mt-1 border-amber-500/50 text-amber-700 dark:text-amber-400">
-                  Datos ficticios
-                </Badge>
-              ) : (
-                <Badge variant="outline" className="text-xs mt-1 border-sky-500/50 text-sky-700 dark:text-sky-400" title="Prueba local controlada con datos reales del ERP">
-                  Datos reales (prueba)
-                </Badge>
-              )}            </div>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={expanded ? "Salir de pantalla completa" : "Ver en grande"}
-              title={expanded ? "Salir de pantalla completa (Esc)" : "Ver en grande"}
-              onClick={() => setExpanded((value) => !value)}
-            >
-              {expanded ? <Minimize2 /> : <Maximize2 />}
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label="Minimizar asistente"
-              title="Minimizar"
-              onClick={() => {
-                setOpen(false);
-                setExpanded(false);
-              }}
-            >
-              <Minus />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label="Cerrar asistente y borrar la conversación"
-              title="Cerrar y borrar la conversación"
-              onClick={() => {
-                setOpen(false);
-                setExpanded(false);
-                dispatch({ type: "reset", userKey: state.userKey });
-              }}
-            >
-              <X />
-            </Button>
-          </header>
+          <AssistantPanelHeader
+            expanded={expanded}
+            noModels={noModels}
+            isAgent={isAgent}
+            fakeData={status.fakeData}
+            agentName={agentName}
+            onToggleExpanded={() => setExpanded((value) => !value)}
+            onMinimize={minimize}
+            onClose={closeAndReset}
+          />
 
           <div ref={scrollRef} className={cn("flex-1 overflow-y-auto py-3", expanded ? "px-4 sm:px-6" : "px-3")} aria-live="polite">
-           <div className={cn("space-y-3", expanded && "mx-auto w-full max-w-3xl")}>
-            {state.messages.length === 0 && (
-              <div className="space-y-3 py-2">
-                <div className="rounded-lg bg-muted/60 p-3 text-sm leading-relaxed">
-                  {noModels
-                    ? NO_MODELS_MESSAGE
-                    : isAgent
-                    ? `Hola. Soy ${agentName}. Puedo consultar los datos contables del ERP en modo solo lectura (nunca modifico nada) y te muestro el resultado en una tabla. Escribe tu pregunta, por ejemplo: «ventas por cuenta de septiembre».`
-                    : status.fakeData
-                    ? "Hola. Puedo decirte cómo se movieron tus cuentas en un mes. Escribe tu pregunta o elige una de estas:"
-                    : "Hola. Pregúntame por ventas, cobros, platos, compras, pagos a proveedores o cuentas contables. Algunos ejemplos:"}
-                </div>
-                <div className="flex flex-col gap-2">
-                  {suggestions.map((suggestion) => (
-                    <Button
-                      key={suggestion}
-                      variant="outline"
-                      size="sm"
-                      className="h-auto justify-start whitespace-normal py-2 text-left text-[13px]"
-                      onClick={() => ask(suggestion)}
-                    >
-                      {suggestion}
-                    </Button>
-                  ))}
-                </div>
-              </div>
-            )}
-            {state.messages.map((message) =>
-              message.rol === "usuario" ? (
-                <div key={message.id} className="flex justify-end">
-                  <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-primary px-3 py-2 text-sm text-primary-foreground">
-                    {message.texto}
-                  </div>
-                </div>
-              ) : (
-                <AssistantBubble key={message.id} message={message} />
-              ),
-            )}
-            {state.pending && (
-              <div className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
-                <Spinner className="size-4" />
-                <span>{slow ? "Esto está tardando un poco más de lo habitual. Sigo consultando…" : "Consultando…"}</span>
-              </div>
-            )}
-           </div>
+            <div className={cn("space-y-3", expanded && "mx-auto w-full max-w-3xl")}>
+              <AssistantMessages
+                messages={state.messages}
+                pending={state.pending}
+                slow={slow}
+                suggestions={suggestions}
+                noModels={noModels}
+                isAgent={isAgent}
+                fakeData={status.fakeData}
+                agentName={agentName}
+                expanded={expanded}
+                onAsk={(suggestion) => void ask(suggestion)}
+              />
+            </div>
           </div>
 
           <form
@@ -550,94 +782,22 @@ export default function AssistantWidget() {
               void ask(draft);
             }}
           >
-           <div className={cn("space-y-2", expanded && "mx-auto w-full max-w-3xl")}>
-            {!noModels && (
-            <div className="flex items-center gap-2">
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  disabled={state.pending}
-                  aria-label="Cambiar modelo de IA"
-                  className="flex h-7 items-center gap-1.5 rounded-md bg-muted px-2 text-xs font-medium hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
-                >
-                  {current.nombre}
-                  <span className="text-muted-foreground">{current.version}</span>
-                  <ChevronDown className="size-3.5 text-muted-foreground" aria-hidden />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  side="top"
-                  align="start"
-                  className="w-[min(20rem,calc(100vw-2rem))]"
-                  onKeyDown={(event) => {
-                    const picked = ASSISTANT_MODELS[Number(event.key) - 1];
-                    if (picked && models.some((m) => m.id === picked)) {
-                      setModel(picked);
-                      event.preventDefault();
-                    }
-                  }}
-                >
-                  {ASSISTANT_MODELS.map((id, index) => {
-                    const info = MODEL_INFO[id]; // mismo texto que el botón; el servidor solo indica la disponibilidad
-                    const available = models.some((m) => m.id === id);
-                    return (
-                      <DropdownMenuItem key={id} disabled={!available} onClick={() => setModel(id)} className="items-start">
-                        <span className="flex min-w-0 flex-1 flex-col">
-                          <span className="flex items-baseline gap-1.5 whitespace-nowrap">
-                            {info.nombre} <span className="text-muted-foreground">{info.version}</span>
-                          </span>
-                          <span className="text-[11px] leading-snug text-muted-foreground">{info.descripcion}</span>
-                          <span className="mt-1 text-[11px] leading-snug text-foreground/75">
-                            EX más reciente: {info.executionAccuracy
-                              ? `${(info.executionAccuracy.rate * 100).toFixed(2)}% (${info.executionAccuracy.correct}/${info.executionAccuracy.total})${info.executionAccuracy.generatedAt ? ` · ${new Date(info.executionAccuracy.generatedAt).toLocaleDateString("es-PE")}` : ""}`
-                              : "sin evaluación registrada"}
-                          </span>
-                        </span>
-                        {!available ? (
-                          <span className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-1.5 py-0.5 text-[10px] text-muted-foreground">
-                            <Info className="size-3" aria-hidden /> No configurado
-                          </span>
-                        ) : id === model ? (
-                          <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-label="Modelo actual" />
-                        ) : (
-                          <DropdownMenuShortcut>{index + 1}</DropdownMenuShortcut>
-                        )}
-                      </DropdownMenuItem>
-                    );
-                  })}
-                </DropdownMenuContent>
-              </DropdownMenu>
+            <div className={cn("space-y-2", expanded && "mx-auto w-full max-w-3xl")}>
+              {!noModels && <AssistantModelSelector models={models} model={model} pending={state.pending} onChange={setModel} />}
+              <AssistantComposer
+                inputRef={inputRef}
+                draft={draft}
+                pending={state.pending}
+                noModels={noModels}
+                dictationEnabled={status.dictado}
+                expanded={expanded}
+                voiceError={voiceError}
+                onDraftChange={setDraft}
+                onText={appendDictation}
+                onVoiceError={setVoiceError}
+                onAsk={() => void ask(draft)}
+              />
             </div>
-            )}
-            {voiceError && (
-              <p role="alert" className="text-xs text-destructive">
-                {voiceError}
-              </p>
-            )}
-            <div className="flex items-end gap-2">
-            <Textarea
-              ref={inputRef}
-              value={draft}
-              maxLength={MAX_MESSAGE_CHARS}
-              rows={1}
-              placeholder="Escribe tu pregunta…"
-              aria-label="Pregunta para el asistente"
-              className={cn("min-h-9 resize-none text-sm", expanded ? "max-h-48" : "max-h-28")}
-              disabled={state.pending || noModels}
-              onChange={(event) => setDraft(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" && !event.shiftKey) {
-                  event.preventDefault();
-                  void ask(draft);
-                }
-              }}
-            />
-            {status.dictado && !noModels && (
-              <VoiceButton disabled={state.pending} onText={appendDictation} onError={setVoiceError} />
-            )}
-            <Button type="submit" size="icon" aria-label="Enviar pregunta" disabled={state.pending || noModels || !draft.trim()}>
-              <SendHorizontal />
-            </Button>
-            </div>
-           </div>
           </form>
         </section>
       )}
