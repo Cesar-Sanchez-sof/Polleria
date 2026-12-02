@@ -1,0 +1,15 @@
+{
+  "nombre": "smoke-dashboard",
+  "categoria": "smoke",
+  "titulo": "Smoke de dashboards",
+  "fechaEjecucion": "2026-12-02T11:55:56-05:00",
+  "zonaHoraria": "America/Lima",
+  "alcance": "Comprobaciones del motor analítico de dashboards contra la base de datos configurada.",
+  "codigo": [
+    "dashboard-smoke.ts"
+  ],
+  "comando": "npm run test:smoke",
+  "resultado": "95/95 consultas exitosas (100%).",
+  "pdf": "smoke-dashboard-latest.pdf",
+  "pdfActualizado": "2026-12-02T11:55:56-05:00"
+}

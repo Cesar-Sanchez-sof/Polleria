@@ -1,0 +1,15 @@
+{
+  "nombre": "smoke-hr",
+  "categoria": "smoke",
+  "titulo": "Smoke de RRHH y seguridad",
+  "fechaEjecucion": "2026-12-02T11:55:56-05:00",
+  "zonaHoraria": "America/Lima",
+  "alcance": "Comprobaciones smoke de los flujos de RRHH y seguridad definidos por hr-security-smoke.mjs.",
+  "codigo": [
+    "hr-security-smoke.mjs"
+  ],
+  "comando": "npm run test:smoke:hr",
+  "resultado": "No ejecutado: conexión rechazada a localhost:3000 (ECONNREFUSED).",
+  "pdf": "smoke-hr-latest.pdf",
+  "pdfActualizado": "2026-12-02T11:55:56-05:00"
+}

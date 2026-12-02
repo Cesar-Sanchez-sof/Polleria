@@ -1,0 +1,16 @@
+{
+  "nombre": "white-box",
+  "categoria": "white-box",
+  "titulo": "Pruebas de caja blanca",
+  "fechaEjecucion": "2026-12-02T11:55:56-05:00",
+  "zonaHoraria": "America/Lima",
+  "alcance": "Pruebas Vitest de arquitectura y concurrencia: test/white-box/architecture y test/white-box/concurrency.",
+  "codigo": [
+    "architecture/*.test.ts",
+    "concurrency/*.test.ts"
+  ],
+  "comando": "npm run test:white-box",
+  "resultado": "49/51 pruebas correctas; 2 fallaron por timeout de 5 segundos.",
+  "pdf": "white-box-latest.pdf",
+  "pdfActualizado": "2026-12-02T11:55:56-05:00"
+}
