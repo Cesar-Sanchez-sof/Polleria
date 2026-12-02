@@ -8,10 +8,10 @@ if (!name || !command.length) {
   process.exit(2);
 }
 
-const reportPath = path.resolve(process.cwd(), `.${name}-test-output.txt`);
-const reportPdfPath = path.resolve(process.cwd(), "reports", "tests", `${name}-latest.pdf`);
-const vitestJsonPath = path.resolve(process.cwd(), "reports", "tests", `.${name}-${process.pid}-vitest.json`);
-const playwrightJsonPath = path.resolve(process.cwd(), "reports", "tests", `.${name}-${process.pid}-playwright.json`);
+const reportPath = path.resolve(process.cwd(), "test", "reports", `.${name}-test-output.txt`);
+const reportPdfPath = path.resolve(process.cwd(), "test", "reports", "tests", `${name}-latest.pdf`);
+const vitestJsonPath = path.resolve(process.cwd(), "test", "reports", "tests", `.${name}-${process.pid}-vitest.json`);
+const playwrightJsonPath = path.resolve(process.cwd(), "test", "reports", "tests", `.${name}-${process.pid}-playwright.json`);
 const runStartedAt = Date.now();
 fs.mkdirSync(path.dirname(reportPdfPath), { recursive: true });
 try { fs.rmSync(reportPath, { force: true }); } catch {}
@@ -90,10 +90,10 @@ if (name === "e2e") {
     (!checks.length && /ECONNREFUSED|fetch failed|ECONNRESET/i.test(consoleOutput) ? "\nNo se pudieron ejecutar comprobaciones porque no respondió el servidor configurado. Inicia la app y vuelve a ejecutar el smoke." : "");
 }
 
-const reportTextPath = path.resolve(process.cwd(), `.${name}-report.txt`);
+const reportTextPath = path.resolve(process.cwd(), "test", "reports", `.${name}-report.txt`);
 let reportBody = fs.readFileSync(reportPath, "utf8");
 if (name === "load" || name === "load-stress") {
-  const loadReportPath = path.resolve(process.cwd(), "reports", "load-evaluation-latest.md");
+  const loadReportPath = path.resolve(process.cwd(), "test", "load", "reports", "load-evaluation-latest.md");
   if (fs.existsSync(loadReportPath) && fs.statSync(loadReportPath).mtimeMs >= runStartedAt) {
     reportBody += `\n\n${fs.readFileSync(loadReportPath, "utf8")}`;
   } else if (/--dry-run/.test(command.join(" "))) {

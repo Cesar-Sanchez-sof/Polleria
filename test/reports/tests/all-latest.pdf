@@ -1,0 +1,3239 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 5 0 R 7 0 R 9 0 R 11 0 R 13 0 R 15 0 R 17 0 R 19 0 R 21 0 R 23 0 R 25 0 R 27 0 R 29 0 R 31 0 R 33 0 R 35 0 R 37 0 R 39 0 R 41 0 R 43 0 R 45 0 R 47 0 R 49 0 R 51 0 R 53 0 R 55 0 R 57 0 R 59 0 R 61 0 R] /Count 30 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 3492 >>
+stream
+BT
+/F1 10 Tf
+48 790 Td
+14 TL
+(Informe all) Tj
+T*
+(Fecha: 29/11/2026, 3:01:46 p. m.) Tj
+T*
+() Tj
+T*
+([1m [30m [46m RUN [49m [39m [22m [36mv4.1.12 [39m [90mD:/Polleria [39m) Tj
+T*
+(Warning: A vi.mock\("@/lib/auth/current-session"\) call in) Tj
+T*
+("D:/Polleria/test/unit/dashboards/share-links.test.ts" is not at the top level of the) Tj
+T*
+(module. Although it appears nested, it will be hoisted and executed before any tests run.) Tj
+T*
+(Move it to the top level to reflect its actual execution order. This will become an error in) Tj
+T*
+(a future version.) Tj
+T*
+(See: https://vitest.dev/guide/mocking/modules#how-it-works) Tj
+T*
+([32m? [39m test/unit/ai-assistant/proxy.test.ts [2m\( [22m [2m24 tests [22m [2m\) [22m [32m) Tj
+T*
+(159 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/ai-assistant/selector.test.ts [2m\( [22m [2m18 tests [22m [2m\) [22m [32m) Tj
+T*
+(127 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/black-box/api/openapi-use-cases.test.ts [2m\( [22m [2m5 tests [22m [2m\) [22m) Tj
+T*
+([32m 266 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/dashboards/share-links.test.ts [2m\( [22m [2m20 tests [22m [2m\) [22m) Tj
+T*
+([33m 360 [2mms [22m [39m) Tj
+T*
+([33m [2m? [22m [39m retorna error si sin sesion [33m 344 [2mms [22m [39m) Tj
+T*
+([90mstderr [2m | test/unit/services/integrations/mercadopago.test.ts [2m > [22m [2mModulo de) Tj
+T*
+(Mercado Pago - Pruebas Unitarias y de Integracion [2m > [22m [2mCobros con Yape Dinamico y) Tj
+T*
+(Mercado Pago \(createMercadoPagoYapePayment\) [2m > [22m [2mdebe usar fallback seguro con) Tj
+T*
+(monto exacto si la API de Mercado Pago falla o responde 401) Tj
+T*
+([22m [39m[MercadoPago Service] API Payments retorno estado no-OK para Yape: [33m401 [39m) Tj
+T*
+({"message":"Unauthorized use of live credentials"}) Tj
+T*
+([32m? [39m test/unit/auth/security-permissions.test.ts [2m\( [22m [2m118 tests [22m [2m\) [22m) Tj
+T*
+([32m 283 [2mms [22m [39m) Tj
+T*
+([90mstderr [2m | test/unit/services/integrations/mercadopago.test.ts [2m > [22m [2mModulo de) Tj
+T*
+(Mercado Pago - Pruebas Unitarias y de Integracion [2m > [22m [2mProcesamiento Atomico e) Tj
+T*
+(Idempotente de Cobro \(processMercadoPagoPaymentApproval\) [2m > [22m [2mdebe procesar) Tj
+T*
+(exitosamente un pedido pendiente, emitir comprobante B001 y emitir eventos en tiempo real) Tj
+T*
+([22m [39m[MercadoPago Service] Advertencia en asiento contable: TypeError: Cannot read) Tj
+T*
+(properties of undefined \(reading 'findMany'\)) Tj
+T*
+(at loadSaleCostItems) Tj
+T*
+(\(D:/Polleria/lib/services/accounting/accounting-posting.service.ts:519:35\)) Tj
+T*
+(at postSaleJournalEntries) Tj
+T*
+(\(D:/Polleria/lib/services/accounting/accounting-posting.service.ts:444:62\)) Tj
+T*
+([90m at process.processTicksAndRejections \(node:internal/process/task_queues:104:5\) [39m) Tj
+T*
+(at D:/Polleria/lib/services/integrations/mercadopago.service.ts:810:7) Tj
+T*
+([90mstderr [2m | test/unit/sunat/sunat-fe-compras.test.ts [2m > [22m [2mFacturacion) Tj
+T*
+(Electronica en Compras SUNAT \(UBL 2.1\) [2m > [22m [2m2. Debe firmar la Liquidacion de Compra) Tj
+T*
+(con XMLDSIG en memoria) Tj
+T*
+([22m [39mXML signing failed, using dummy signature: Error: error:1E08010C:DECODER) Tj
+T*
+(routines::unsupported) Tj
+T*
+([90m at Object.signOneShot [as sign] \(node:internal/crypto/sig:184:15\) [39m) Tj
+T*
+(at signXmlUbl21 \(D:/Polleria/lib/sunat/crypto/signer.ts:99:24\)) Tj
+T*
+(at D:/Polleria/test/unit/sunat/sunat-fe-compras.test.ts:71:23) Tj
+T*
+(at [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 2974 >>
+stream
+BT
+/F1 10 Tf
+48 790 Td
+14 TL
+([24m/dist/chunk-artifact.js:302:11) Tj
+T*
+(at [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:1903:26) Tj
+T*
+(at [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:2326:20) Tj
+T*
+(at new Promise \(<anonymous>\)) Tj
+T*
+(at runWithCancel [90m\(file:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:2323:10 [90m\) [39m) Tj
+T*
+(at [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:2305:20) Tj
+T*
+(at new Promise \(<anonymous>\) {) Tj
+T*
+(opensslErrorStack: [ [32m'error:1E08010C:DECODER routines::unsupported' [39m ],) Tj
+T*
+(library: [32m'DECODER routines' [39m,) Tj
+T*
+(reason: [32m'unsupported' [39m,) Tj
+T*
+(code: [32m'ERR_OSSL_UNSUPPORTED' [39m) Tj
+T*
+(}) Tj
+T*
+([90mstderr [2m | test/unit/sunat/sunat-fe.test.ts [2m > [22m [2mMicroservicio de Facturacion) Tj
+T*
+(Electronica SUNAT \(UBL 2.1\) [2m > [22m [2m2. Debe firmar el XML con XMLDSIG en memoria e) Tj
+T*
+(inyectar el nodo <ds:Signature>) Tj
+T*
+([22m [39mXML signing failed, using dummy signature: Error: error:1E08010C:DECODER) Tj
+T*
+(routines::unsupported) Tj
+T*
+([90m at Object.signOneShot [as sign] \(node:internal/crypto/sig:184:15\) [39m) Tj
+T*
+(at signXmlUbl21 \(D:/Polleria/lib/sunat/crypto/signer.ts:99:24\)) Tj
+T*
+(at D:/Polleria/test/unit/sunat/sunat-fe.test.ts:72:23) Tj
+T*
+(at [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:302:11) Tj
+T*
+(at [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:1903:26) Tj
+T*
+(at [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:2326:20) Tj
+T*
+(at new Promise \(<anonymous>\)) Tj
+T*
+(at runWithCancel [90m\(file:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:2323:10 [90m\) [39m) Tj
+T*
+(at [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:2305:20) Tj
+T*
+(at new Promise \(<anonymous>\) {) Tj
+T*
+(opensslErrorStack: [ [32m'error:1E08010C:DECODER routines::unsupported' [39m ],) Tj
+T*
+(library: [32m'DECODER routines' [39m,) Tj
+T*
+(reason: [32m'unsupported' [39m,) Tj
+T*
+(code: [32m'ERR_OSSL_UNSUPPORTED' [39m) Tj
+T*
+(}) Tj
+T*
+([90mstderr [2m | test/unit/sire/purchases.test.ts [2m > [22m [2mconsulta a SUNAT [2m > [22m) Tj
+T*
+([2mcredenciales rechazadas \(400/401/403\): error de credenciales y ninguna llamada mas) Tj
+T*
+([22m [39m[sire] token rechazado: http=400 error=invalid_grant) Tj
+T*
+([90mstderr [2m | test/unit/sunat/sunat-fe-compras.test.ts [2m > [22m [2mFacturacion) Tj
+T*
+(Electronica en Compras SUNAT \(UBL 2.1\) [2m > [22m [2m3. Debe ejecutar el ciclo serverless) Tj
+T*
+(completo de Liquidacion de Compra a SUNAT y S3) Tj
+T*
+([22m [39mXML signing failed, using dummy signature: Error: error:1E08010C:DECODER) Tj
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 3437 >>
+stream
+BT
+/F1 10 Tf
+48 790 Td
+14 TL
+(routines::unsupported) Tj
+T*
+([90m at Object.signOneShot [as sign] \(node:internal/crypto/sig:184:15\) [39m) Tj
+T*
+(at signXmlUbl21 \(D:/Polleria/lib/sunat/crypto/signer.ts:99:24\)) Tj
+T*
+(at emitirLiquidacionCompraSunat \(D:/Polleria/lib/sunat/index.ts:83:21\)) Tj
+T*
+(at D:/Polleria/test/unit/sunat/sunat-fe-compras.test.ts:81:26) Tj
+T*
+(at [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:302:11) Tj
+T*
+(at [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:1903:26) Tj
+T*
+(at [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:2326:20) Tj
+T*
+(at new Promise \(<anonymous>\)) Tj
+T*
+(at runWithCancel [90m\(file:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:2323:10 [90m\) [39m) Tj
+T*
+(at [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:2305:20 {) Tj
+T*
+(opensslErrorStack: [ [32m'error:1E08010C:DECODER routines::unsupported' [39m ],) Tj
+T*
+(library: [32m'DECODER routines' [39m,) Tj
+T*
+(reason: [32m'unsupported' [39m,) Tj
+T*
+(code: [32m'ERR_OSSL_UNSUPPORTED' [39m) Tj
+T*
+(}) Tj
+T*
+([90mstderr [2m | test/unit/sire/purchases.test.ts [2m > [22m [2mconsulta a SUNAT [2m > [22m) Tj
+T*
+([2mcredenciales rechazadas \(400/401/403\): error de credenciales y ninguna llamada mas) Tj
+T*
+([22m [39m[sire] token rechazado: http=401 error=invalid_grant) Tj
+T*
+([90mstderr [2m | test/unit/sire/purchases.test.ts [2m > [22m [2mconsulta a SUNAT [2m > [22m) Tj
+T*
+([2mcredenciales rechazadas \(400/401/403\): error de credenciales y ninguna llamada mas) Tj
+T*
+([22m [39m[sire] token rechazado: http=403 error=invalid_grant) Tj
+T*
+([90mstderr [2m | test/unit/sire/purchases.test.ts [2m > [22m [2mconsulta a SUNAT [2m > [22m) Tj
+T*
+([2m401/403 despues de aceptar el token: no es error de credenciales y no activa la pausa) Tj
+T*
+([22m [39m[sire] SUNAT respondio http=401 en ?) Tj
+T*
+([90mstderr [2m | test/unit/sire/purchases.test.ts [2m > [22m [2mconsulta a SUNAT [2m > [22m) Tj
+T*
+([2m401/403 despues de aceptar el token: no es error de credenciales y no activa la pausa) Tj
+T*
+([22m [39m[sire] detalle: cod= msg=) Tj
+T*
+([90mstderr [2m | test/unit/sire/purchases.test.ts [2m > [22m [2mconsulta a SUNAT [2m > [22m) Tj
+T*
+([2m401/403 despues de aceptar el token: no es error de credenciales y no activa la pausa) Tj
+T*
+([22m [39m[sire] SUNAT respondio http=403 en ?) Tj
+T*
+([90mstderr [2m | test/unit/sire/purchases.test.ts [2m > [22m [2mconsulta a SUNAT [2m > [22m) Tj
+T*
+([2m401/403 despues de aceptar el token: no es error de credenciales y no activa la pausa) Tj
+T*
+([22m [39m[sire] detalle: cod= msg=) Tj
+T*
+([90mstderr [2m | test/unit/sire/purchases.test.ts [2m > [22m [2mconsulta a SUNAT [2m > [22m) Tj
+T*
+([2merrores de SUNAT: 5xx, red, sin respuesta util y proceso con error) Tj
+T*
+([22m [39m[sire] SUNAT respondio http=404 en ?) Tj
+T*
+([90mstderr [2m | test/unit/sire/purchases.test.ts [2m > [22m [2mconsulta a SUNAT [2m > [22m) Tj
+T*
+([2merrores de SUNAT: 5xx, red, sin respuesta util y proceso con error) Tj
+T*
+([22m [39m[sire] detalle: cod= msg=) Tj
+T*
+([32m? [39m test/unit/sire/purchases.test.ts [2m\( [22m [2m15 tests [22m [2m\) [22m [32m 89) Tj
+T*
+([2mms [22m [39m) Tj
+T*
+([90mstderr [2m | test/unit/sunat/sunat-fe.test.ts [2m > [22m [2mMicroservicio de Facturacion) Tj
+ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 10 0 R >>
+endobj
+10 0 obj
+<< /Length 3093 >>
+stream
+BT
+/F1 10 Tf
+48 790 Td
+14 TL
+(Electronica SUNAT \(UBL 2.1\) [2m > [22m [2m3. Debe empaquetar el XML firmado en un ZIP en) Tj
+T*
+(memoria sin tocar disco) Tj
+T*
+([22m [39mXML signing failed, using dummy signature: Error: error:1E08010C:DECODER) Tj
+T*
+(routines::unsupported) Tj
+T*
+([90m at Object.signOneShot [as sign] \(node:internal/crypto/sig:184:15\) [39m) Tj
+T*
+(at signXmlUbl21 \(D:/Polleria/lib/sunat/crypto/signer.ts:99:24\)) Tj
+T*
+(at D:/Polleria/test/unit/sunat/sunat-fe.test.ts:114:23) Tj
+T*
+(at [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:302:11) Tj
+T*
+(at [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:1903:26) Tj
+T*
+(at [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:2326:20) Tj
+T*
+(at new Promise \(<anonymous>\)) Tj
+T*
+(at runWithCancel [90m\(file:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:2323:10 [90m\) [39m) Tj
+T*
+(at [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:2305:20) Tj
+T*
+(at new Promise \(<anonymous>\) {) Tj
+T*
+(opensslErrorStack: [ [32m'error:1E08010C:DECODER routines::unsupported' [39m ],) Tj
+T*
+(library: [32m'DECODER routines' [39m,) Tj
+T*
+(reason: [32m'unsupported' [39m,) Tj
+T*
+(code: [32m'ERR_OSSL_UNSUPPORTED' [39m) Tj
+T*
+(}) Tj
+T*
+([90mstderr [2m | test/unit/sunat/sunat-fe-compras.test.ts [2m > [22m [2mFacturacion) Tj
+T*
+(Electronica en Compras SUNAT \(UBL 2.1\) [2m > [22m [2m3. Debe ejecutar el ciclo serverless) Tj
+T*
+(completo de Liquidacion de Compra a SUNAT y S3) Tj
+T*
+([22m [39m[SUNAT SOAP Client] Aviso en llamada a SUNAT Beta: SUNAT SOAP Fault: El nombre del) Tj
+T*
+(archivo ZIP es incorrecto - Detalle: xxx.xxx.xxx value='ticket: 1795982508677 error:) Tj
+T*
+(Validation ZIP Filename error: 20000000001-04-E001-00000042.zip'. Utilizando generacion de) Tj
+T*
+(CDR controlado.) Tj
+T*
+([90mstderr [2m | test/unit/sunat/sunat-fe.test.ts [2m > [22m [2mMicroservicio de Facturacion) Tj
+T*
+(Electronica SUNAT \(UBL 2.1\) [2m > [22m [2m6. Debe ejecutar el ciclo de vida completo de) Tj
+T*
+(emision serverless) Tj
+T*
+([22m [39mXML signing failed, using dummy signature: Error: error:1E08010C:DECODER) Tj
+T*
+(routines::unsupported) Tj
+T*
+([90m at Object.signOneShot [as sign] \(node:internal/crypto/sig:184:15\) [39m) Tj
+T*
+(at signXmlUbl21 \(D:/Polleria/lib/sunat/crypto/signer.ts:99:24\)) Tj
+T*
+(at emitirBoletaSunat \(D:/Polleria/lib/sunat/index.ts:41:21\)) Tj
+T*
+(at D:/Polleria/test/unit/sunat/sunat-fe.test.ts:152:26) Tj
+T*
+(at [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:302:11) Tj
+T*
+(at [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:1903:26) Tj
+T*
+(at [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:2326:20) Tj
+T*
+(at new Promise \(<anonymous>\)) Tj
+T*
+(at runWithCancel [90m\(file:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+ET
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 12 0 R >>
+endobj
+12 0 obj
+<< /Length 3400 >>
+stream
+BT
+/F1 10 Tf
+48 790 Td
+14 TL
+([24m/dist/chunk-artifact.js:2323:10 [90m\) [39m) Tj
+T*
+(at [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:2305:20 {) Tj
+T*
+(opensslErrorStack: [ [32m'error:1E08010C:DECODER routines::unsupported' [39m ],) Tj
+T*
+(library: [32m'DECODER routines' [39m,) Tj
+T*
+(reason: [32m'unsupported' [39m,) Tj
+T*
+(code: [32m'ERR_OSSL_UNSUPPORTED' [39m) Tj
+T*
+(}) Tj
+T*
+([90mstderr [2m | test/unit/sunat/sunat-fe.test.ts [2m > [22m [2mMicroservicio de Facturacion) Tj
+T*
+(Electronica SUNAT \(UBL 2.1\) [2m > [22m [2m6. Debe ejecutar el ciclo de vida completo de) Tj
+T*
+(emision serverless) Tj
+T*
+([22m [39m[SUNAT SOAP Client] Aviso en llamada a SUNAT Beta: Request failed with status code) Tj
+T*
+(500. Utilizando generacion de CDR controlado.) Tj
+T*
+([31m? [39m test/black-box/api/assistant.test.ts [2m\( [22m [2m16 tests [22m [2m | [22m [31m14) Tj
+T*
+(failed [39m [2m\) [22m [32m 24 [2mms [22m [39m) Tj
+T*
+([31m [31m× [31m GET habilitado en demostracion local con ADMIN, sin exponer el token [39m) Tj
+T*
+([32m 5 [2mms [22m [39m) Tj
+T*
+([31m [31m× [31m deshabilitado en produccion aunque exista el modo demostracion [39m [32m 1) Tj
+T*
+([2mms [22m [39m) Tj
+T*
+([31m [31m× [31m GET y POST exigen sesion y rol ADMIN [39m [32m 1 [2mms [22m [39m) Tj
+T*
+([31m [31m× [31m POST reenvia al servicio local con el token en la cabecera [39m [32m 5 [2mms) Tj
+T*
+([22m [39m) Tj
+T*
+([32m? [39m rechaza formatos no JSON y cuerpos demasiado grandes [32m 3 [2mms [22m [39m) Tj
+T*
+([31m [31m× [31m habilitado en Preview solo para ADMIN y siempre con datos ficticios [39m) Tj
+T*
+([32m 1 [2mms [22m [39m) Tj
+T*
+([31m [31m× [31m bloqueado sin la bandera, en Production, fuera de Vercel o si se piden datos) Tj
+T*
+(reales [39m [32m 1 [2mms [22m [39m) Tj
+T*
+([31m [31m× [31m POST llega a FastAPI por el tunel con token interno e identidad firmada) Tj
+T*
+(\(P-9\) [39m [32m 1 [2mms [22m [39m) Tj
+T*
+([31m [31m× [31m POST llega a FastAPI por el dominio estatico de ngrok con token interno e) Tj
+T*
+(identidad firmada \(P-9\) [39m [32m 1 [2mms [22m [39m) Tj
+T*
+([32m? [39m el proxy corta antes que el limite de la funcion en Vercel [32m 0 [2mms [22m [39m) Tj
+T*
+([31m [31m× [31m deshabilitado por defecto y con una sola bandera [39m [32m 1 [2mms [22m [39m) Tj
+T*
+([31m [31m× [31m con ambas banderas: ADMIN autorizado y otros roles o sin sesion rechazados) Tj
+T*
+([39m [32m 1 [2mms [22m [39m) Tj
+T*
+([31m [31m× [31m con ambas banderas: un ADMIN que no es la cuenta evaluadora recibe 403 [39m) Tj
+T*
+([32m 1 [2mms [22m [39m) Tj
+T*
+([31m [31m× [31m datos reales: solo con autorizacion explicita y cuentas evaluadoras; el) Tj
+T*
+(estado lo indica [39m [32m 1 [2mms [22m [39m) Tj
+T*
+([31m [31m× [31m con ambas banderas sigue bloqueado sin cuentas evaluadoras, sin P-9 o fuera) Tj
+T*
+(del tunel [39m [32m 1 [2mms [22m [39m) Tj
+T*
+([31m [31m× [31m mantiene token interno y P-9 con su propia clave; SESSION_SECRET del ERP no) Tj
+T*
+(interviene [39m [32m 1 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/services/integrations/cash-drawer.service.test.ts [2m\( [22m [2m9 tests) Tj
+T*
+([22m [2m\) [22m [32m 69 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/white-box/concurrency/http-apis-concurrency.test.ts [2m\( [22m [2m5 tests) Tj
+T*
+([22m [2m\) [22m [32m 111 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/dashboards/editor-toolbar-and-history.test.ts [2m\( [22m [2m16 tests) Tj
+ET
+endstream
+endobj
+13 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 14 0 R >>
+endobj
+14 0 obj
+<< /Length 3760 >>
+stream
+BT
+/F1 10 Tf
+48 790 Td
+14 TL
+([22m [2m\) [22m [32m 84 [2mms [22m [39m) Tj
+T*
+([90mstderr [2m | test/unit/services/purchases/purchases.service.test.ts [2m > [22m [2mModulo) Tj
+T*
+(Compras Services [2m > [22m [2mModulo 1: Proveedores [2m > [22m [2mdebe crear un proveedor) Tj
+T*
+(si el RUC es valido y no duplicado) Tj
+T*
+([22m [39m[auditoria] no se pudo registrar: TypeError: Cannot read properties of undefined) Tj
+T*
+(\(reading 'create'\)) Tj
+T*
+(at logAudit \(D:/Polleria/lib/services/security/audit.service.ts:99:23\)) Tj
+T*
+(at auditPurchase \(D:/Polleria/lib/services/purchases/purchase-audit.ts:44:9\)) Tj
+T*
+([90m at process.processTicksAndRejections \(node:internal/process/task_queues:104:5\) [39m) Tj
+T*
+(at Module.createSupplier \(D:/Polleria/lib/services/purchases/supplier.ts:58:3\)) Tj
+T*
+(at D:/Polleria/test/unit/services/purchases/purchases.service.test.ts:132:19) Tj
+T*
+(at async [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:1903:20) Tj
+T*
+([90mstderr [2m | test/unit/services/purchases/purchases.service.test.ts [2m > [22m [2mModulo) Tj
+T*
+(Compras Services [2m > [22m [2mModulo 2: Ordenes de Compra [2m > [22m [2mdebe crear una) Tj
+T*
+(orden de compra en estado Pending) Tj
+T*
+([22m [39m[auditoria] no se pudo registrar: TypeError: Cannot read properties of undefined) Tj
+T*
+(\(reading 'create'\)) Tj
+T*
+(at logAudit \(D:/Polleria/lib/services/security/audit.service.ts:99:23\)) Tj
+T*
+(at auditPurchase \(D:/Polleria/lib/services/purchases/purchase-audit.ts:44:9\)) Tj
+T*
+([90m at process.processTicksAndRejections \(node:internal/process/task_queues:104:5\) [39m) Tj
+T*
+(at Module.createPurchaseOrder \(D:/Polleria/lib/services/purchases/purchase-order.ts:124:3\)) Tj
+T*
+(at D:/Polleria/test/unit/services/purchases/purchases.service.test.ts:412:19) Tj
+T*
+(at async [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:1903:20) Tj
+T*
+([90mstderr [2m | test/unit/services/purchases/purchases.service.test.ts [2m > [22m [2mModulo) Tj
+T*
+(Compras Services [2m > [22m [2mModulo 4: Comprobantes y Facturas [2m > [22m [2mdebe crear) Tj
+T*
+(comprobante al contado y generar su pago automatico) Tj
+T*
+([22m [39m[auditoria] no se pudo registrar: TypeError: Cannot read properties of undefined) Tj
+T*
+(\(reading 'create'\)) Tj
+T*
+(at logAudit \(D:/Polleria/lib/services/security/audit.service.ts:99:23\)) Tj
+T*
+(at auditPurchase \(D:/Polleria/lib/services/purchases/purchase-audit.ts:44:9\)) Tj
+T*
+([90m at process.processTicksAndRejections \(node:internal/process/task_queues:104:5\) [39m) Tj
+T*
+(at Module.createPurchaseVoucher \(D:/Polleria/lib/services/purchases/invoices.ts:152:3\)) Tj
+T*
+(at D:/Polleria/test/unit/services/purchases/purchases.service.test.ts:433:7) Tj
+T*
+(at async [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:1903:20) Tj
+T*
+([90mstderr [2m | test/unit/services/purchases/purchases.service.test.ts [2m > [22m [2mModulo) Tj
+T*
+(Compras Services [2m > [22m [2mModulo 7: Compra sin comprobante [2m > [22m [2mdebe registrar) Tj
+T*
+(compra de insumo \(InventoryItem\), linkear InventoryMovement y actualizar currentStock,) Tj
+T*
+(lastCost y averageCost) Tj
+T*
+([22m [39m[auditoria] no se pudo registrar: TypeError: Cannot read properties of undefined) Tj
+T*
+(\(reading 'create'\)) Tj
+T*
+(at logAudit \(D:/Polleria/lib/services/security/audit.service.ts:99:23\)) Tj
+T*
+(at auditPurchase \(D:/Polleria/lib/services/purchases/purchase-audit.ts:44:9\)) Tj
+T*
+([90m at process.processTicksAndRejections \(node:internal/process/task_queues:104:5\) [39m) Tj
+T*
+(at Module.registerPurchaseWithoutVoucher) Tj
+T*
+(\(D:/Polleria/lib/services/purchases/purchase-without-voucher.ts:158:3\)) Tj
+ET
+endstream
+endobj
+15 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 16 0 R >>
+endobj
+16 0 obj
+<< /Length 3686 >>
+stream
+BT
+/F1 10 Tf
+48 790 Td
+14 TL
+(at D:/Polleria/test/unit/services/purchases/purchases.service.test.ts:824:19) Tj
+T*
+(at async [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:1903:20) Tj
+T*
+([32m? [39m test/white-box/concurrency/auth-cache.test.ts [2m\( [22m [2m3 tests [22m [2m\) [22m) Tj
+T*
+([32m 75 [2mms [22m [39m) Tj
+T*
+([90mstderr [2m | test/unit/services/purchases/purchases.service.test.ts [2m > [22m [2mModulo) Tj
+T*
+(Compras Services [2m > [22m [2mModulo 7: Compra sin comprobante [2m > [22m [2mdebe registrar) Tj
+T*
+(un gasto operativo \(OperatingExpense\) sin modificar inventario) Tj
+T*
+([22m [39m[auditoria] no se pudo registrar: TypeError: Cannot read properties of undefined) Tj
+T*
+(\(reading 'create'\)) Tj
+T*
+(at logAudit \(D:/Polleria/lib/services/security/audit.service.ts:99:23\)) Tj
+T*
+(at auditPurchase \(D:/Polleria/lib/services/purchases/purchase-audit.ts:44:9\)) Tj
+T*
+([90m at process.processTicksAndRejections \(node:internal/process/task_queues:104:5\) [39m) Tj
+T*
+(at Module.registerPurchaseWithoutVoucher) Tj
+T*
+(\(D:/Polleria/lib/services/purchases/purchase-without-voucher.ts:158:3\)) Tj
+T*
+(at D:/Polleria/test/unit/services/purchases/purchases.service.test.ts:868:19) Tj
+T*
+(at async [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:1903:20) Tj
+T*
+([90mstderr [2m | test/unit/services/purchases/purchases.service.test.ts [2m > [22m [2mModulo) Tj
+T*
+(Compras Services [2m > [22m [2mModulo 7: Compra sin comprobante [2m > [22m [2mdebe anular) Tj
+T*
+(una compra de insumo con stock suficiente revirtiendo el stock) Tj
+T*
+([22m [39m[auditoria] no se pudo registrar: TypeError: Cannot read properties of undefined) Tj
+T*
+(\(reading 'create'\)) Tj
+T*
+(at logAudit \(D:/Polleria/lib/services/security/audit.service.ts:99:23\)) Tj
+T*
+(at auditPurchase \(D:/Polleria/lib/services/purchases/purchase-audit.ts:44:9\)) Tj
+T*
+([90m at process.processTicksAndRejections \(node:internal/process/task_queues:104:5\) [39m) Tj
+T*
+(at Module.annulInformalPurchase) Tj
+T*
+(\(D:/Polleria/lib/services/purchases/purchase-without-voucher.ts:272:3\)) Tj
+T*
+(at D:/Polleria/test/unit/services/purchases/purchases.service.test.ts:965:19) Tj
+T*
+(at async [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:1903:20) Tj
+T*
+([90mstderr [2m | test/unit/services/purchases/purchases.service.test.ts [2m > [22m [2mModulo) Tj
+T*
+(Compras Services [2m > [22m [2mModulo 7: Compra sin comprobante [2m > [22m [2mdebe anular un) Tj
+T*
+(gasto operativo sin modificar stock ni inventario) Tj
+T*
+([22m [39m[auditoria] no se pudo registrar: TypeError: Cannot read properties of undefined) Tj
+T*
+(\(reading 'create'\)) Tj
+T*
+(at logAudit \(D:/Polleria/lib/services/security/audit.service.ts:99:23\)) Tj
+T*
+(at auditPurchase \(D:/Polleria/lib/services/purchases/purchase-audit.ts:44:9\)) Tj
+T*
+([90m at process.processTicksAndRejections \(node:internal/process/task_queues:104:5\) [39m) Tj
+T*
+(at Module.annulInformalPurchase) Tj
+T*
+(\(D:/Polleria/lib/services/purchases/purchase-without-voucher.ts:272:3\)) Tj
+T*
+(at D:/Polleria/test/unit/services/purchases/purchases.service.test.ts:1025:19) Tj
+T*
+(at async [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:1903:20) Tj
+T*
+([90mstderr [2m | test/unit/services/purchases/purchases.service.test.ts [2m > [22m [2mModulo) Tj
+T*
+(Compras Services [2m > [22m [2mModulo 2b: Anadir Compra Unificada [2m > [22m [2mcompra al) Tj
+T*
+(contado con 1 insumo Included) Tj
+T*
+([22m [39m[auditoria] no se pudo registrar: TypeError: Cannot read properties of undefined) Tj
+ET
+endstream
+endobj
+17 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 18 0 R >>
+endobj
+18 0 obj
+<< /Length 3529 >>
+stream
+BT
+/F1 10 Tf
+48 790 Td
+14 TL
+(\(reading 'create'\)) Tj
+T*
+(at logAudit \(D:/Polleria/lib/services/security/audit.service.ts:99:23\)) Tj
+T*
+(at auditPurchase \(D:/Polleria/lib/services/purchases/purchase-audit.ts:44:9\)) Tj
+T*
+([90m at process.processTicksAndRejections \(node:internal/process/task_queues:104:5\) [39m) Tj
+T*
+(at Module.registerUnifiedPurchase) Tj
+T*
+(\(D:/Polleria/lib/services/purchases/purchase-order.ts:374:3\)) Tj
+T*
+(at D:/Polleria/test/unit/services/purchases/purchases.service.test.ts:1069:7) Tj
+T*
+(at async [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:1903:20) Tj
+T*
+([90mstderr [2m | test/unit/services/purchases/purchases.service.test.ts [2m > [22m [2mModulo) Tj
+T*
+(Compras Services [2m > [22m [2mModulo 2b: Anadir Compra Unificada [2m > [22m [2mcompra al) Tj
+T*
+(credito) Tj
+T*
+([22m [39m[auditoria] no se pudo registrar: TypeError: Cannot read properties of undefined) Tj
+T*
+(\(reading 'create'\)) Tj
+T*
+(at logAudit \(D:/Polleria/lib/services/security/audit.service.ts:99:23\)) Tj
+T*
+(at auditPurchase \(D:/Polleria/lib/services/purchases/purchase-audit.ts:44:9\)) Tj
+T*
+([90m at process.processTicksAndRejections \(node:internal/process/task_queues:104:5\) [39m) Tj
+T*
+(at Module.registerUnifiedPurchase) Tj
+T*
+(\(D:/Polleria/lib/services/purchases/purchase-order.ts:374:3\)) Tj
+T*
+(at D:/Polleria/test/unit/services/purchases/purchases.service.test.ts:1120:7) Tj
+T*
+(at async [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:1903:20) Tj
+T*
+([90mstderr [2m | test/unit/services/purchases/purchases.service.test.ts [2m > [22m [2mModulo) Tj
+T*
+(Compras Services [2m > [22m [2mModulo 2b: Anadir Compra Unificada [2m > [22m [2mcompra con) Tj
+T*
+(IGV mixto \(1 Included + 1 Excluded\)) Tj
+T*
+([22m [39m[auditoria] no se pudo registrar: TypeError: Cannot read properties of undefined) Tj
+T*
+(\(reading 'create'\)) Tj
+T*
+(at logAudit \(D:/Polleria/lib/services/security/audit.service.ts:99:23\)) Tj
+T*
+(at auditPurchase \(D:/Polleria/lib/services/purchases/purchase-audit.ts:44:9\)) Tj
+T*
+([90m at process.processTicksAndRejections \(node:internal/process/task_queues:104:5\) [39m) Tj
+T*
+(at Module.registerUnifiedPurchase) Tj
+T*
+(\(D:/Polleria/lib/services/purchases/purchase-order.ts:374:3\)) Tj
+T*
+(at D:/Polleria/test/unit/services/purchases/purchases.service.test.ts:1149:7) Tj
+T*
+(at async [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:1903:20) Tj
+T*
+([90mstderr [2m | test/unit/services/purchases/purchases.service.test.ts [2m > [22m [2mModulo) Tj
+T*
+(Compras Services [2m > [22m [2mModulo 2b: Anadir Compra Unificada [2m > [22m [2mdebe pasar) Tj
+T*
+(items diferenciados con productType y cuadre a postPurchaseJournalEntries) Tj
+T*
+([22m [39m[auditoria] no se pudo registrar: TypeError: Cannot read properties of undefined) Tj
+T*
+(\(reading 'create'\)) Tj
+T*
+(at logAudit \(D:/Polleria/lib/services/security/audit.service.ts:99:23\)) Tj
+T*
+(at auditPurchase \(D:/Polleria/lib/services/purchases/purchase-audit.ts:44:9\)) Tj
+T*
+([90m at process.processTicksAndRejections \(node:internal/process/task_queues:104:5\) [39m) Tj
+T*
+(at Module.registerUnifiedPurchase) Tj
+T*
+(\(D:/Polleria/lib/services/purchases/purchase-order.ts:374:3\)) Tj
+T*
+(at D:/Polleria/test/unit/services/purchases/purchases.service.test.ts:1219:7) Tj
+T*
+(at async [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:1903:20) Tj
+ET
+endstream
+endobj
+19 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 20 0 R >>
+endobj
+20 0 obj
+<< /Length 3052 >>
+stream
+BT
+/F1 10 Tf
+48 790 Td
+14 TL
+([32m? [39m test/unit/services/purchases/purchases.service.test.ts [2m\( [22m [2m45 tests [22m) Tj
+T*
+([2m\) [22m [32m 61 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/sunat/sunat-fe.test.ts [2m\( [22m [2m7 tests [22m [2m\) [22m [33m 841) Tj
+T*
+([2mms [22m [39m) Tj
+T*
+([33m [2m? [22m [39m 6. Debe ejecutar el ciclo de vida completo de emision serverless [33m) Tj
+T*
+(651 [2mms [22m [39m) Tj
+T*
+([90mstderr [2m | test/unit/sunat/sunat-fe-compras.test.ts [2m > [22m [2mFacturacion) Tj
+T*
+(Electronica en Compras SUNAT \(UBL 2.1\) [2m > [22m [2m4. Debe parsear y validar una Factura) Tj
+T*
+(Electronica de Proveedor UBL 2.1 extrayendo datos e items) Tj
+T*
+([22m [39mXML signing failed, using dummy signature: Error: error:1E08010C:DECODER) Tj
+T*
+(routines::unsupported) Tj
+T*
+([90m at Object.signOneShot [as sign] \(node:internal/crypto/sig:184:15\) [39m) Tj
+T*
+(at signXmlUbl21 \(D:/Polleria/lib/sunat/crypto/signer.ts:99:24\)) Tj
+T*
+(at D:/Polleria/test/unit/sunat/sunat-fe-compras.test.ts:144:23) Tj
+T*
+(at [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:302:11) Tj
+T*
+(at [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:1903:26) Tj
+T*
+(at [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:2326:20) Tj
+T*
+(at new Promise \(<anonymous>\)) Tj
+T*
+(at runWithCancel [90m\(file:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:2323:10 [90m\) [39m) Tj
+T*
+(at [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:2305:20) Tj
+T*
+(at new Promise \(<anonymous>\) {) Tj
+T*
+(opensslErrorStack: [ [32m'error:1E08010C:DECODER routines::unsupported' [39m ],) Tj
+T*
+(library: [32m'DECODER routines' [39m,) Tj
+T*
+(reason: [32m'unsupported' [39m,) Tj
+T*
+(code: [32m'ERR_OSSL_UNSUPPORTED' [39m) Tj
+T*
+(}) Tj
+T*
+([90mstderr [2m | test/unit/sunat/sunat-fe-compras.test.ts [2m > [22m [2mFacturacion) Tj
+T*
+(Electronica en Compras SUNAT \(UBL 2.1\) [2m > [22m [2m5. Debe procesar la Factura de) Tj
+T*
+(Proveedor con resguardo en S3) Tj
+T*
+([22m [39mXML signing failed, using dummy signature: Error: error:1E08010C:DECODER) Tj
+T*
+(routines::unsupported) Tj
+T*
+([90m at Object.signOneShot [as sign] \(node:internal/crypto/sig:184:15\) [39m) Tj
+T*
+(at signXmlUbl21 \(D:/Polleria/lib/sunat/crypto/signer.ts:99:24\)) Tj
+T*
+(at D:/Polleria/test/unit/sunat/sunat-fe-compras.test.ts:200:23) Tj
+T*
+(at [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:302:11) Tj
+T*
+(at [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:1903:26) Tj
+T*
+(at [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:2326:20) Tj
+T*
+(at new Promise \(<anonymous>\)) Tj
+T*
+(at runWithCancel [90m\(file:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:2323:10 [90m\) [39m) Tj
+ET
+endstream
+endobj
+21 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 22 0 R >>
+endobj
+22 0 obj
+<< /Length 3240 >>
+stream
+BT
+/F1 10 Tf
+48 790 Td
+14 TL
+(at [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:2305:20) Tj
+T*
+(at new Promise \(<anonymous>\) {) Tj
+T*
+(opensslErrorStack: [ [32m'error:1E08010C:DECODER routines::unsupported' [39m ],) Tj
+T*
+(library: [32m'DECODER routines' [39m,) Tj
+T*
+(reason: [32m'unsupported' [39m,) Tj
+T*
+(code: [32m'ERR_OSSL_UNSUPPORTED' [39m) Tj
+T*
+(}) Tj
+T*
+([32m? [39m test/unit/services/accounting/income-statement-api.service.test.ts [2m\( [22m [2m7) Tj
+T*
+(tests [22m [2m\) [22m [32m 60 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/dashboards/ui-part-c2.test.ts [2m\( [22m [2m22 tests [22m [2m\) [22m [32m) Tj
+T*
+(47 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/dashboards/ui-part-b1.test.ts [2m\( [22m [2m21 tests [22m [2m\) [22m [32m) Tj
+T*
+(50 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/services/security/users.service.test.ts [2m\( [22m [2m13 tests [22m [2m\)) Tj
+T*
+([22m [33m 1915 [2mms [22m [39m) Tj
+T*
+([33m [2m? [22m [39m guarda la contrasena como hash bcrypt y normaliza usuario y correo [33m) Tj
+T*
+(766 [2mms [22m [39m) Tj
+T*
+([33m [2m? [22m [39m rechaza un documento repetido con 409 [33m 306 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/sunat/sunat-fe-compras.test.ts [2m\( [22m [2m5 tests [22m [2m\) [22m [33m) Tj
+T*
+(1302 [2mms [22m [39m) Tj
+T*
+([33m [2m? [22m [39m 3. Debe ejecutar el ciclo serverless completo de Liquidacion de Compra a) Tj
+T*
+(SUNAT y S3 [33m 801 [2mms [22m [39m) Tj
+T*
+([33m [2m? [22m [39m 5. Debe procesar la Factura de Proveedor con resguardo en S3 [33m 445) Tj
+T*
+([2mms [22m [39m) Tj
+T*
+([32m? [39m test/white-box/architecture/layer-enforcement.test.ts [2m\( [22m [2m5 tests [22m) Tj
+T*
+([2m\) [22m [32m 72 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/accounting/income-statement.test.ts [2m\( [22m [2m30 tests [22m [2m\)) Tj
+T*
+([22m [32m 55 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/white-box/concurrency/typescript-async-concurrency.test.ts [2m\( [22m [2m4) Tj
+T*
+(tests [22m [2m\) [22m [33m 2304 [2mms [22m [39m) Tj
+T*
+([33m [2m? [22m [39m mide Event Loop Lag y aislamiento bajo verificaciones bcrypt paralelas) Tj
+T*
+(\(simulacion de rafaga de login\) [33m 1638 [2mms [22m [39m) Tj
+T*
+([33m [2m? [22m [39m evita Race Conditions en descuento simultaneo de stock y doble cobro) Tj
+T*
+(mediante serializacion por llave [33m 390 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/dashboards/ui-part-a.test.ts [2m\( [22m [2m11 tests [22m [2m\) [22m [32m) Tj
+T*
+(75 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/services/security/auth.service.test.ts [2m\( [22m [2m6 tests [22m [2m\)) Tj
+T*
+([22m [33m 2078 [2mms [22m [39m) Tj
+T*
+([33m [2m? [22m [39m autentica con exito, firma sesion y registra auditoria LOGIN [33m 2066) Tj
+T*
+([2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/accounting/dashboard.test.ts [2m\( [22m [2m31 tests [22m [2m\) [22m [32m) Tj
+T*
+(55 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/utils/series-comprobantes.test.ts [2m\( [22m [2m13 tests [22m [2m\) [22m) Tj
+T*
+([32m 69 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/dashboards/ui-part-c1.test.ts [2m\( [22m [2m21 tests [22m [2m\) [22m [32m) Tj
+T*
+(52 [2mms [22m [39m) Tj
+T*
+([90mstderr [2m | test/black-box/characterization/cash-sessions.characterization.test.ts [2m) Tj
+ET
+endstream
+endobj
+23 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 24 0 R >>
+endobj
+24 0 obj
+<< /Length 4050 >>
+stream
+BT
+/F1 10 Tf
+48 790 Td
+14 TL
+(> [22m [2mCharacterization: Cash Sessions Domain Handlers [2m > [22m [2mPOST) Tj
+T*
+(/api/cash-sessions \(Apertura\) [2m > [22m [2mdebe abrir sesion exitosamente y registrar) Tj
+T*
+(asiento contable) Tj
+T*
+([22m [39m[restaurant-config] Error al leer configuracion de impresoras en Prisma: TypeError:) Tj
+T*
+(Cannot read properties of undefined \(reading 'findUnique'\)) Tj
+T*
+(at getPrinterConfig \(D:/Polleria/lib/services/settings/restaurant-config.service.ts:662:47\)) Tj
+T*
+(at resolveDrawerTarget \(D:/Polleria/lib/services/integrations/cash-drawer.service.ts:157:25\)) Tj
+T*
+(at notifyCashDrawer \(D:/Polleria/lib/services/integrations/cash-drawer.service.ts:199:20\)) Tj
+T*
+(at openCashSession \(D:/Polleria/lib/services/sales/cash-sessions.service.ts:310:24\)) Tj
+T*
+([90m at process.processTicksAndRejections \(node:internal/process/task_queues:104:5\) [39m) Tj
+T*
+(at Object.handler \(D:/Polleria/app/api/cash-sessions/route.ts:36:20\)) Tj
+T*
+(at Module.handlerFn \(D:/Polleria/lib/http/route-handler.ts:124:22\)) Tj
+T*
+(at D:/Polleria/test/black-box/characterization/cash-sessions.characterization.test.ts:180:19) Tj
+T*
+(at async [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:1903:20) Tj
+T*
+([90mstdout [2m |) Tj
+T*
+(test/black-box/characterization/sales-customers-payments.characterization.test.ts [2m > [22m) Tj
+T*
+([2mCharacterization: Sales, Customers, Payments & Realtime Domain Handlers [2m > [22m) Tj
+T*
+([2mMercado Pago & Realtime Handlers [2m > [22m [2mPOST /api/webhooks/mercadopago debe) Tj
+T*
+(verificar firma y procesar notificacion) Tj
+T*
+([22m [39m[Webhook MercadoPago] Evento recibido: undefined, Payment ID: pay_999) Tj
+T*
+([32m? [39m test/black-box/characterization/sales-customers-payments.characterization.test.ts) Tj
+T*
+([2m\( [22m [2m9 tests [22m [2m\) [22m [32m 64 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/black-box/api/dashboard-query.test.ts [2m\( [22m [2m22 tests [22m [2m\) [22m) Tj
+T*
+([32m 96 [2mms [22m [39m) Tj
+T*
+([90mstderr [2m | test/black-box/characterization/cash-sessions.characterization.test.ts [2m) Tj
+T*
+(> [22m [2mCharacterization: Cash Sessions Domain Handlers [2m > [22m [2mPOST) Tj
+T*
+(/api/cash-sessions/[id]/close \(Cierre y Arqueo\) [2m > [22m [2mdebe cerrar la sesion,) Tj
+T*
+(calcular sobrante/faltante y registrar asientos de cierre) Tj
+T*
+([22m [39m[restaurant-config] Error al leer configuracion de impresoras en Prisma: TypeError:) Tj
+T*
+(Cannot read properties of undefined \(reading 'findUnique'\)) Tj
+T*
+(at getPrinterConfig \(D:/Polleria/lib/services/settings/restaurant-config.service.ts:662:47\)) Tj
+T*
+(at resolveDrawerTarget \(D:/Polleria/lib/services/integrations/cash-drawer.service.ts:157:25\)) Tj
+T*
+(at notifyCashDrawer \(D:/Polleria/lib/services/integrations/cash-drawer.service.ts:199:20\)) Tj
+T*
+(at closeCashSession \(D:/Polleria/lib/services/sales/cash-sessions.service.ts:554:24\)) Tj
+T*
+([90m at process.processTicksAndRejections \(node:internal/process/task_queues:104:5\) [39m) Tj
+T*
+(at Object.handler \(D:/Polleria/app/api/cash-sessions/[id]/close/route.ts:24:20\)) Tj
+T*
+(at Module.handlerFn \(D:/Polleria/lib/http/route-handler.ts:124:22\)) Tj
+T*
+(at D:/Polleria/test/black-box/characterization/cash-sessions.characterization.test.ts:286:19) Tj
+T*
+(at async [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:1903:20) Tj
+T*
+([32m? [39m test/black-box/characterization/cash-sessions.characterization.test.ts [2m\( [22m) Tj
+T*
+([2m6 tests [22m [2m\) [22m [32m 71 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/services/accounting/journal-entries.service.test.ts [2m\( [22m [2m14) Tj
+T*
+(tests [22m [2m\) [22m [32m 51 [2mms [22m [39m) Tj
+T*
+([90mstderr [2m | test/unit/services/integrations/mercadopago.test.ts [2m > [22m [2mModulo de) Tj
+T*
+(Mercado Pago - Pruebas Unitarias y de Integracion [2m > [22m [2mEndpoints API de Mercado) Tj
+T*
+(Pago [2m > [22m [2mPOST /api/webhooks/mercadopago [2m > [22m [2mdebe rechazar con 401 si la) Tj
+ET
+endstream
+endobj
+25 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 26 0 R >>
+endobj
+26 0 obj
+<< /Length 3315 >>
+stream
+BT
+/F1 10 Tf
+48 790 Td
+14 TL
+(firma HMAC es invalida) Tj
+T*
+([22m [39m[Webhook MercadoPago] Firma rechazada: Firma criptografica HMAC no coincide) Tj
+T*
+([32m? [39m test/unit/services/integrations/mercadopago.test.ts [2m\( [22m [2m28 tests [22m) Tj
+T*
+([2m\) [22m [33m 2403 [2mms [22m [39m) Tj
+T*
+([33m [2m? [22m [39m debe generar el QR de Yape con el monto total exacto de la comanda [33m) Tj
+T*
+(2303 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/accounting/fiscal-years.test.ts [2m\( [22m [2m15 tests [22m [2m\) [22m) Tj
+T*
+([32m 38 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/integration/full-flow.test.ts [2m\( [22m [2m11 tests [22m [2m\) [22m [32m 42) Tj
+T*
+([2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/services/accounting/daily-book.service.test.ts [2m\( [22m [2m6 tests) Tj
+T*
+([22m [2m\) [22m [32m 42 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/black-box/api/journal-entries-post.test.ts [2m\( [22m [2m29 tests [22m [2m\)) Tj
+T*
+([22m [32m 44 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/services/accounting/general-ledger.service.test.ts [2m\( [22m [2m6 tests) Tj
+T*
+([22m [2m\) [22m [32m 39 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/black-box/api/accounting-dashboard.test.ts [2m\( [22m [2m10 tests [22m [2m\)) Tj
+T*
+([22m [32m 58 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/services/security/audit.service.test.ts [2m\( [22m [2m8 tests [22m [2m\)) Tj
+T*
+([22m [32m 43 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/black-box/api/ple.test.ts [2m\( [22m [2m8 tests [22m [2m\) [22m [32m 49 [2mms) Tj
+T*
+([22m [39m) Tj
+T*
+([32m? [39m test/unit/dashboards/resolve-previous-range.test.ts [2m\( [22m [2m9 tests [22m) Tj
+T*
+([2m\) [22m [32m 41 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/ai-assistant/transcribe.test.ts [2m\( [22m [2m16 tests [22m [2m\) [22m) Tj
+T*
+([32m 56 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/dashboards/cross-filter-correction.test.tsx [2m\( [22m [2m23 tests [22m) Tj
+T*
+([2m\) [22m [32m 273 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/services/accounting/accounting-posting.cost.test.ts [2m\( [22m [2m6) Tj
+T*
+(tests [22m [2m\) [22m [32m 37 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/accounting/peru-payment-dates.test.ts [2m\( [22m [2m6 tests [22m [2m\)) Tj
+T*
+([22m [32m 39 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/services/integrations/document-lookup-s3.test.ts [2m\( [22m [2m9 tests) Tj
+T*
+([22m [2m\) [22m [33m 3813 [2mms [22m [39m) Tj
+T*
+([33m [2m? [22m [39m debe consultar DNI en modo preparado retornando estructura con nombre y) Tj
+T*
+(apellidos [33m 468 [2mms [22m [39m) Tj
+T*
+([33m [2m? [22m [39m debe consultar RUC en modo preparado retornando razon social y estado) Tj
+T*
+([33m 303 [2mms [22m [39m) Tj
+T*
+([33m [2m? [22m [39m debe operar en modo seguro cuando no hay credenciales S3 en .env [33m) Tj
+T*
+(1518 [2mms [22m [39m) Tj
+T*
+([33m [2m? [22m [39m debe procesar y soportar 20 comprobantes almacenados simultaneamente a) Tj
+T*
+(la vez sin fallar [33m 985 [2mms [22m [39m) Tj
+T*
+([33m [2m? [22m [39m debe subir y archivar la foto de comprobante de Yape en S3 con ruta) Tj
+T*
+(organizada [33m 532 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/black-box/api/accounts-id.test.ts [2m\( [22m [2m24 tests [22m [2m\) [22m [32m) Tj
+T*
+(43 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/black-box/api/accounts.test.ts [2m\( [22m [2m22 tests [22m [2m\) [22m [32m 43) Tj
+T*
+([2mms [22m [39m) Tj
+ET
+endstream
+endobj
+27 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 28 0 R >>
+endobj
+28 0 obj
+<< /Length 3256 >>
+stream
+BT
+/F1 10 Tf
+48 790 Td
+14 TL
+([32m? [39m test/black-box/characterization/orders-and-drinks.characterization.test.ts [2m\() Tj
+T*
+([22m [2m10 tests [22m [2m\) [22m [32m 39 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/accounting/trial-balance.test.ts [2m\( [22m [2m10 tests [22m [2m\) [22m) Tj
+T*
+([32m 28 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/black-box/api/general-ledger.test.ts [2m\( [22m [2m18 tests [22m [2m\) [22m) Tj
+T*
+([32m 31 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/http/route-handler.test.ts [2m\( [22m [2m12 tests [22m [2m\) [22m [32m 29) Tj
+T*
+([2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/dashboards/visual-render.test.tsx [2m\( [22m [2m27 tests [22m [2m\) [22m) Tj
+T*
+([33m 502 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/services/settings/developer-settings.service.test.ts [2m\( [22m [2m11) Tj
+T*
+(tests [22m [2m\) [22m [32m 22 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/black-box/api/accounting-periods.test.ts [2m\( [22m [2m9 tests [22m [2m\) [22m) Tj
+T*
+([32m 32 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/auth/security-access-control.test.ts [2m\( [22m [2m7 tests [22m [2m\)) Tj
+T*
+([22m [32m 36 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/accounting/balance-sheet.test.ts [2m\( [22m [2m8 tests [22m [2m\) [22m) Tj
+T*
+([32m 27 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/services/hr/employees.service.test.ts [2m\( [22m [2m19 tests [22m [2m\)) Tj
+T*
+([22m [32m 26 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/black-box/api/daily-book.test.ts [2m\( [22m [2m18 tests [22m [2m\) [22m [32m) Tj
+T*
+(31 [2mms [22m [39m) Tj
+T*
+([90mstderr [2m | test/unit/hr/attendance-login.test.ts [2m > [22m [2mcheckInOnLogin) Tj
+T*
+(\(asistencia al iniciar sesion\) [2m > [22m [2mnunca hace fallar el inicio de sesion) Tj
+T*
+([22m [39m[asistencia] no se pudo marcar al iniciar sesion: Error: BD caida) Tj
+T*
+(at D:/Polleria/test/unit/hr/attendance-login.test.ts:88:40) Tj
+T*
+(at [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:302:11) Tj
+T*
+(at [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:1903:26) Tj
+T*
+(at [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:2326:20) Tj
+T*
+(at new Promise \(<anonymous>\)) Tj
+T*
+(at runWithCancel [90m\(file:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:2323:10 [90m\) [39m) Tj
+T*
+(at [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:2305:20) Tj
+T*
+(at new Promise \(<anonymous>\)) Tj
+T*
+(at runWithTimeout [90m\(file:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:2272:10 [90m\) [39m) Tj
+T*
+(at [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:2956:64) Tj
+T*
+([32m? [39m test/unit/hr/attendance-login.test.ts [2m\( [22m [2m9 tests [22m [2m\) [22m [32m 22) Tj
+T*
+([2mms [22m [39m) Tj
+T*
+([90mstderr [2m | test/unit/services/settings/dashboard.service.test.ts [2m > [22m) Tj
+T*
+([2mDashboard Service \(Modulo de Tableros\) [2m > [22m [2mgetSections [2m > [22m [2mmaneja y) Tj
+T*
+(propaga errores con try/catch) Tj
+T*
+([22m [39mError al obtener las secciones de tableros: Error: DB error) Tj
+ET
+endstream
+endobj
+29 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 30 0 R >>
+endobj
+30 0 obj
+<< /Length 3248 >>
+stream
+BT
+/F1 10 Tf
+48 790 Td
+14 TL
+(at D:/Polleria/test/unit/services/settings/dashboard.service.test.ts:112:56) Tj
+T*
+(at [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:302:11) Tj
+T*
+(at [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:1903:26) Tj
+T*
+(at [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:2326:20) Tj
+T*
+(at new Promise \(<anonymous>\)) Tj
+T*
+(at runWithCancel [90m\(file:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:2323:10 [90m\) [39m) Tj
+T*
+(at [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:2305:20) Tj
+T*
+(at new Promise \(<anonymous>\)) Tj
+T*
+(at runWithTimeout [90m\(file:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:2272:10 [90m\) [39m) Tj
+T*
+(at [90mfile:///D:/Polleria/ [39mnode_modules/ [4m@vitest/runner) Tj
+T*
+([24m/dist/chunk-artifact.js:2956:64) Tj
+T*
+([32m? [39m test/unit/services/settings/dashboard.service.test.ts [2m\( [22m [2m14 tests [22m) Tj
+T*
+([2m\) [22m [32m 22 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/ai-assistant/presentation.test.ts [2m\( [22m [2m25 tests [22m [2m\) [22m) Tj
+T*
+([32m 23 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/dashboards/format-advanced-e2.test.ts [2m\( [22m [2m18 tests [22m [2m\)) Tj
+T*
+([22m [32m 29 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/services/hr/schedules.service.test.ts [2m\( [22m [2m22 tests [22m [2m\)) Tj
+T*
+([22m [32m 27 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/services/settings/restaurant-config-persistence.test.ts [2m\( [22m [2m6) Tj
+T*
+(tests [22m [2m\) [22m [32m 27 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/black-box/api/security-handlers.test.ts [2m\( [22m [2m11 tests [22m [2m\) [22m) Tj
+T*
+([32m 35 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/dashboards/heatmap-matrix-order.test.ts [2m\( [22m [2m4 tests [22m [2m\)) Tj
+T*
+([22m [32m 22 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/realtime/realtime.test.ts [2m\( [22m [2m6 tests [22m [2m\) [22m [32m 29) Tj
+T*
+([2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/hr/leaves-benefits.service.test.ts [2m\( [22m [2m12 tests [22m [2m\) [22m) Tj
+T*
+([32m 24 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/services/settings/module-settings.test.ts [2m\( [22m [2m12 tests [22m) Tj
+T*
+([2m\) [22m [32m 19 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/services/inventory/products.service.test.ts [2m\( [22m [2m13 tests [22m) Tj
+T*
+([2m\) [22m [32m 16 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/services/security/roles.service.test.ts [2m\( [22m [2m18 tests [22m [2m\)) Tj
+T*
+([22m [32m 24 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/ple/ple.test.ts [2m\( [22m [2m29 tests [22m [2m\) [22m [32m 21 [2mms [22m) Tj
+T*
+([39m) Tj
+T*
+([32m? [39m test/white-box/concurrency/external-resources-concurrency.test.ts [2m\( [22m [2m4) Tj
+T*
+(tests [22m [2m\) [22m [33m 5041 [2mms [22m [39m) Tj
+T*
+([33m [2m? [22m [39m procesa 50 comprobantes concurrentes con maxConcurrency=20 sin colision) Tj
+T*
+(de rutas S3 [33m 4976 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/accounting/cash-flow-statement.test.ts [2m\( [22m [2m17 tests [22m [2m\)) Tj
+ET
+endstream
+endobj
+31 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 32 0 R >>
+endobj
+32 0 obj
+<< /Length 3325 >>
+stream
+BT
+/F1 10 Tf
+48 790 Td
+14 TL
+([22m [32m 21 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/services/accounting/income-statement.service.test.ts [2m\( [22m [2m11) Tj
+T*
+(tests [22m [2m\) [22m [32m 16 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/auth/permissions.test.ts [2m\( [22m [2m11 tests [22m [2m\) [22m [32m 18) Tj
+T*
+([2mms [22m [39m) Tj
+T*
+([32m? [39m test/black-box/api/cash-flow-statement.test.ts [2m\( [22m [2m10 tests [22m [2m\)) Tj
+T*
+([22m [32m 28 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/hr/labor-rules.test.ts [2m\( [22m [2m19 tests [22m [2m\) [22m [32m 15) Tj
+T*
+([2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/hr/social-benefits-rules.test.ts [2m\( [22m [2m21 tests [22m [2m\) [22m) Tj
+T*
+([32m 16 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/services/sales/cash-sessions-drawer.test.ts [2m\( [22m [2m5 tests [22m) Tj
+T*
+([2m\) [22m [32m 19 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/white-box/architecture/manuals-doc.test.ts [2m\( [22m [2m7 tests [22m [2m\)) Tj
+T*
+([22m [32m 14 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/black-box/api/drinks-dispatch.test.ts [2m\( [22m [2m9 tests [22m [2m\) [22m) Tj
+T*
+([32m 25 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/dashboards/ui-part-fields-dnd.test.ts [2m\( [22m [2m14 tests [22m [2m\)) Tj
+T*
+([22m [32m 18 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/white-box/architecture/architecture-doc.test.ts [2m\( [22m [2m7 tests [22m) Tj
+T*
+([2m\) [22m [32m 14 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/services/security/users.role-change.test.ts [2m\( [22m [2m7 tests [22m) Tj
+T*
+([2m\) [22m [32m 16 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/services/settings/dashboard-semantic-and-store.test.ts [2m\( [22m [2m11) Tj
+T*
+(tests [22m [2m\) [22m [32m 18 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/services/sales/dining-tables.service.test.ts [2m\( [22m [2m14 tests [22m) Tj
+T*
+([2m\) [22m [32m 20 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/services/sales/table-management.test.ts [2m\( [22m [2m25 tests [22m [2m\)) Tj
+T*
+([22m [32m 13 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/black-box/api/journal-entries.test.ts [2m\( [22m [2m8 tests [22m [2m\) [22m) Tj
+T*
+([32m 25 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/sire/local-simulator.test.ts [2m\( [22m [2m2 tests [22m [2m\) [22m [32m 9) Tj
+T*
+([2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/services/inventory/inventory.service.test.ts [2m\( [22m [2m9 tests [22m) Tj
+T*
+([2m\) [22m [32m 13 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/white-box/architecture/db-diagram-hr.test.ts [2m\( [22m [2m16 tests [22m [2m\)) Tj
+T*
+([22m [32m 15 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/hr/access.service.test.ts [2m\( [22m [2m9 tests [22m [2m\) [22m [32m 13) Tj
+T*
+([2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/services/inventory/product-stock.service.test.ts [2m\( [22m [2m5 tests) Tj
+T*
+([22m [2m\) [22m [32m 12 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/branding/defaults.test.ts [2m\( [22m [2m10 tests [22m [2m\) [22m [32m 13) Tj
+T*
+([2mms [22m [39m) Tj
+T*
+([32m? [39m test/black-box/api/products-handlers.test.ts [2m\( [22m [2m7 tests [22m [2m\) [22m) Tj
+T*
+([32m 23 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/ai-assistant/conversation-state.test.ts [2m\( [22m [2m7 tests [22m [2m\)) Tj
+T*
+([22m [32m 10 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/accounting/executive-summary.test.ts [2m\( [22m [2m9 tests [22m [2m\)) Tj
+ET
+endstream
+endobj
+33 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 34 0 R >>
+endobj
+34 0 obj
+<< /Length 2976 >>
+stream
+BT
+/F1 10 Tf
+48 790 Td
+14 TL
+([22m [32m 10 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/accounting/closing.test.ts [2m\( [22m [2m8 tests [22m [2m\) [22m [32m 10) Tj
+T*
+([2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/services/hr/contracts.salary-history.test.ts [2m\( [22m [2m1 test [22m) Tj
+T*
+([2m\) [22m [32m 11 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/dashboards/cross-filter-e4.test.ts [2m\( [22m [2m9 tests [22m [2m\) [22m) Tj
+T*
+([32m 9 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/black-box/api/document-lookup-handler.test.ts [2m\( [22m [2m5 tests [22m [2m\)) Tj
+T*
+([22m [32m 22 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/utils/yape-qr.test.ts [2m\( [22m [2m6 tests [22m [2m\) [22m [32m 9 [2mms) Tj
+T*
+([22m [39m) Tj
+T*
+([32m? [39m test/unit/hr/payroll-rules.test.ts [2m\( [22m [2m11 tests [22m [2m\) [22m [32m 11) Tj
+T*
+([2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/ai-assistant/modules.test.ts [2m\( [22m [2m2 tests [22m [2m\) [22m [32m 4) Tj
+T*
+([2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/services/sales/payment-methods.service.test.ts [2m\( [22m [2m1 test [22m) Tj
+T*
+([2m\) [22m [32m 8 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/hr/settlement-posting.test.ts [2m\( [22m [2m2 tests [22m [2m\) [22m [32m) Tj
+T*
+(3 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/black-box/api/dashboard-catalog.test.ts [2m\( [22m [2m7 tests [22m [2m\) [22m) Tj
+T*
+([32m 13 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/dashboards/cross-filter-e3.test.ts [2m\( [22m [2m9 tests [22m [2m\) [22m) Tj
+T*
+([32m 5 [2mms [22m [39m) Tj
+T*
+([32m? [39m test/unit/services/integrations/receipt-dni-lookup.test.ts [2m\( [22m [2m11 tests) Tj
+T*
+([22m [2m\) [22m [33m 687 [2mms [22m [39m) Tj
+T*
+([33m [2m? [22m [39m debe retornar los datos del ciudadano cuando se consulta un DNI valido) Tj
+T*
+([33m 387 [2mms [22m [39m) Tj
+T*
+([31m?????? [39m [1m [41m Failed Tests 14 [49m [22m [31m??????? [39m) Tj
+T*
+([41m [1m FAIL [22m [49m test/black-box/api/assistant.test.ts [2m > [22m/api/assistant [2m >) Tj
+T*
+([22mGET habilitado en demostracion local con ADMIN, sin exponer el token) Tj
+T*
+([31m [1mError [22m: [vitest] No "getAssistantModelSettings" export is defined on the) Tj
+T*
+("@/lib/services/settings/developer-settings.service" mock. Did you forget to return it from) Tj
+T*
+("vi.mock"?) Tj
+T*
+(If you need to partially mock a module, you can use "importOriginal" helper inside:) Tj
+T*
+([39m) Tj
+T*
+(vi.mock\(import\("@/lib/services/settings/developer-settings.service"\), async \(importOriginal\)) Tj
+T*
+(=> {) Tj
+T*
+(const actual = await importOriginal\(\)) Tj
+T*
+(return {) Tj
+T*
+(...actual,) Tj
+T*
+(// your mocked methods) Tj
+T*
+(}) Tj
+T*
+(}\)) Tj
+T*
+([36m [2m? [22m deps app/api/assistant/route.ts: [2m16:31 [22m [39m) Tj
+T*
+([90m 14| [39m [35masync [39m [35mfunction [39m [34mdeps [39m\(\) [33m: [39m [33mPromise [39m) Tj
+T*
+([33m< [39m [33mProxyDeps [39m [33m> [39m {) Tj
+T*
+([90m 15| [39m [35mconst [39m flags [33m= [39m [35mawait [39m [34mgetDeveloperFlags [39m\(\)) Tj
+T*
+([33m; [39m) Tj
+ET
+endstream
+endobj
+35 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 36 0 R >>
+endobj
+36 0 obj
+<< /Length 2953 >>
+stream
+BT
+/F1 10 Tf
+48 790 Td
+14 TL
+([90m 16| [39m const modelSettings = await getAssistantModelSettings\(\).catch\(\(\) => ?) Tj
+T*
+([90m | [39m [31m^ [39m) Tj
+T*
+([90m 17| [39m [35mconst [39m geminiErp [33m= [39m flags[ [32m"assistant.gemini_sql" [39m]) Tj
+T*
+([33m; [39m) Tj
+T*
+([90m 18| [39m [35mconst [39m groqErp [33m= [39m flags[ [32m"assistant.groq_sql" [39m] [33m;) Tj
+T*
+([39m) Tj
+T*
+([90m [2m? [22m Module.GET app/api/assistant/route.ts: [2m47:40 [22m [39m) Tj
+T*
+([90m [2m? [22m test/black-box/api/assistant.test.ts: [2m64:22 [22m [39m) Tj
+T*
+([31m [2m???????????????????????[1/14]? [22m [39m) Tj
+T*
+([41m [1m FAIL [22m [49m test/black-box/api/assistant.test.ts [2m > [22m/api/assistant [2m >) Tj
+T*
+([22mdeshabilitado en produccion aunque exista el modo demostracion) Tj
+T*
+([31m [1mError [22m: [vitest] No "getAssistantModelSettings" export is defined on the) Tj
+T*
+("@/lib/services/settings/developer-settings.service" mock. Did you forget to return it from) Tj
+T*
+("vi.mock"?) Tj
+T*
+(If you need to partially mock a module, you can use "importOriginal" helper inside:) Tj
+T*
+([39m) Tj
+T*
+(vi.mock\(import\("@/lib/services/settings/developer-settings.service"\), async \(importOriginal\)) Tj
+T*
+(=> {) Tj
+T*
+(const actual = await importOriginal\(\)) Tj
+T*
+(return {) Tj
+T*
+(...actual,) Tj
+T*
+(// your mocked methods) Tj
+T*
+(}) Tj
+T*
+(}\)) Tj
+T*
+([36m [2m? [22m deps app/api/assistant/route.ts: [2m16:31 [22m [39m) Tj
+T*
+([90m 14| [39m [35masync [39m [35mfunction [39m [34mdeps [39m\(\) [33m: [39m [33mPromise [39m) Tj
+T*
+([33m< [39m [33mProxyDeps [39m [33m> [39m {) Tj
+T*
+([90m 15| [39m [35mconst [39m flags [33m= [39m [35mawait [39m [34mgetDeveloperFlags [39m\(\)) Tj
+T*
+([33m; [39m) Tj
+T*
+([90m 16| [39m const modelSettings = await getAssistantModelSettings\(\).catch\(\(\) => ?) Tj
+T*
+([90m | [39m [31m^ [39m) Tj
+T*
+([90m 17| [39m [35mconst [39m geminiErp [33m= [39m flags[ [32m"assistant.gemini_sql" [39m]) Tj
+T*
+([33m; [39m) Tj
+T*
+([90m 18| [39m [35mconst [39m groqErp [33m= [39m flags[ [32m"assistant.groq_sql" [39m] [33m;) Tj
+T*
+([39m) Tj
+T*
+([90m [2m? [22m Module.GET app/api/assistant/route.ts: [2m47:40 [22m [39m) Tj
+T*
+([90m [2m? [22m expectNoModels test/black-box/api/assistant.test.ts: [2m38:20 [22m [39m) Tj
+T*
+([90m [2m? [22m test/black-box/api/assistant.test.ts: [2m74:5 [22m [39m) Tj
+T*
+([31m [2m???????????????????????[2/14]? [22m [39m) Tj
+T*
+([41m [1m FAIL [22m [49m test/black-box/api/assistant.test.ts [2m > [22m/api/assistant [2m >) Tj
+T*
+([22mGET y POST exigen sesion y rol ADMIN) Tj
+T*
+([31m [1mError [22m: [vitest] No "getAssistantModelSettings" export is defined on the) Tj
+T*
+("@/lib/services/settings/developer-settings.service" mock. Did you forget to return it from) Tj
+T*
+("vi.mock"?) Tj
+T*
+(If you need to partially mock a module, you can use "importOriginal" helper inside:) Tj
+T*
+([39m) Tj
+T*
+(vi.mock\(import\("@/lib/services/settings/developer-settings.service"\), async \(importOriginal\)) Tj
+T*
+(=> {) Tj
+ET
+endstream
+endobj
+37 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 38 0 R >>
+endobj
+38 0 obj
+<< /Length 2698 >>
+stream
+BT
+/F1 10 Tf
+48 790 Td
+14 TL
+(const actual = await importOriginal\(\)) Tj
+T*
+(return {) Tj
+T*
+(...actual,) Tj
+T*
+(// your mocked methods) Tj
+T*
+(}) Tj
+T*
+(}\)) Tj
+T*
+([36m [2m? [22m deps app/api/assistant/route.ts: [2m16:31 [22m [39m) Tj
+T*
+([90m 14| [39m [35masync [39m [35mfunction [39m [34mdeps [39m\(\) [33m: [39m [33mPromise [39m) Tj
+T*
+([33m< [39m [33mProxyDeps [39m [33m> [39m {) Tj
+T*
+([90m 15| [39m [35mconst [39m flags [33m= [39m [35mawait [39m [34mgetDeveloperFlags [39m\(\)) Tj
+T*
+([33m; [39m) Tj
+T*
+([90m 16| [39m const modelSettings = await getAssistantModelSettings\(\).catch\(\(\) => ?) Tj
+T*
+([90m | [39m [31m^ [39m) Tj
+T*
+([90m 17| [39m [35mconst [39m geminiErp [33m= [39m flags[ [32m"assistant.gemini_sql" [39m]) Tj
+T*
+([33m; [39m) Tj
+T*
+([90m 18| [39m [35mconst [39m groqErp [33m= [39m flags[ [32m"assistant.groq_sql" [39m] [33m;) Tj
+T*
+([39m) Tj
+T*
+([90m [2m? [22m Module.GET app/api/assistant/route.ts: [2m47:40 [22m [39m) Tj
+T*
+([90m [2m? [22m test/black-box/api/assistant.test.ts: [2m81:13 [22m [39m) Tj
+T*
+([31m [2m???????????????????????[3/14]? [22m [39m) Tj
+T*
+([41m [1m FAIL [22m [49m test/black-box/api/assistant.test.ts [2m > [22m/api/assistant [2m >) Tj
+T*
+([22mPOST reenvia al servicio local con el token en la cabecera) Tj
+T*
+([31m [1mError [22m: [vitest] No "getAssistantModelSettings" export is defined on the) Tj
+T*
+("@/lib/services/settings/developer-settings.service" mock. Did you forget to return it from) Tj
+T*
+("vi.mock"?) Tj
+T*
+(If you need to partially mock a module, you can use "importOriginal" helper inside:) Tj
+T*
+([39m) Tj
+T*
+(vi.mock\(import\("@/lib/services/settings/developer-settings.service"\), async \(importOriginal\)) Tj
+T*
+(=> {) Tj
+T*
+(const actual = await importOriginal\(\)) Tj
+T*
+(return {) Tj
+T*
+(...actual,) Tj
+T*
+(// your mocked methods) Tj
+T*
+(}) Tj
+T*
+(}\)) Tj
+T*
+([36m [2m? [22m deps app/api/assistant/route.ts: [2m16:31 [22m [39m) Tj
+T*
+([90m 14| [39m [35masync [39m [35mfunction [39m [34mdeps [39m\(\) [33m: [39m [33mPromise [39m) Tj
+T*
+([33m< [39m [33mProxyDeps [39m [33m> [39m {) Tj
+T*
+([90m 15| [39m [35mconst [39m flags [33m= [39m [35mawait [39m [34mgetDeveloperFlags [39m\(\)) Tj
+T*
+([33m; [39m) Tj
+T*
+([90m 16| [39m const modelSettings = await getAssistantModelSettings\(\).catch\(\(\) => ?) Tj
+T*
+([90m | [39m [31m^ [39m) Tj
+T*
+([90m 17| [39m [35mconst [39m geminiErp [33m= [39m flags[ [32m"assistant.gemini_sql" [39m]) Tj
+T*
+([33m; [39m) Tj
+T*
+([90m 18| [39m [35mconst [39m groqErp [33m= [39m flags[ [32m"assistant.groq_sql" [39m] [33m;) Tj
+T*
+([39m) Tj
+T*
+([90m [2m? [22m Module.POST app/api/assistant/route.ts: [2m62:44 [22m [39m) Tj
+T*
+([90m [2m? [22m test/black-box/api/assistant.test.ts: [2m102:22 [22m [39m) Tj
+ET
+endstream
+endobj
+39 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 40 0 R >>
+endobj
+40 0 obj
+<< /Length 2737 >>
+stream
+BT
+/F1 10 Tf
+48 790 Td
+14 TL
+([31m [2m???????????????????????[4/14]? [22m [39m) Tj
+T*
+([41m [1m FAIL [22m [49m test/black-box/api/assistant.test.ts [2m > [22m/api/assistant en) Tj
+T*
+(evaluacion academica \(Vercel Preview -> tunel HTTPS\) [2m > [22mhabilitado en Preview solo) Tj
+T*
+(para ADMIN y siempre con datos ficticios) Tj
+T*
+([31m [1mError [22m: [vitest] No "getAssistantModelSettings" export is defined on the) Tj
+T*
+("@/lib/services/settings/developer-settings.service" mock. Did you forget to return it from) Tj
+T*
+("vi.mock"?) Tj
+T*
+(If you need to partially mock a module, you can use "importOriginal" helper inside:) Tj
+T*
+([39m) Tj
+T*
+(vi.mock\(import\("@/lib/services/settings/developer-settings.service"\), async \(importOriginal\)) Tj
+T*
+(=> {) Tj
+T*
+(const actual = await importOriginal\(\)) Tj
+T*
+(return {) Tj
+T*
+(...actual,) Tj
+T*
+(// your mocked methods) Tj
+T*
+(}) Tj
+T*
+(}\)) Tj
+T*
+([36m [2m? [22m deps app/api/assistant/route.ts: [2m16:31 [22m [39m) Tj
+T*
+([90m 14| [39m [35masync [39m [35mfunction [39m [34mdeps [39m\(\) [33m: [39m [33mPromise [39m) Tj
+T*
+([33m< [39m [33mProxyDeps [39m [33m> [39m {) Tj
+T*
+([90m 15| [39m [35mconst [39m flags [33m= [39m [35mawait [39m [34mgetDeveloperFlags [39m\(\)) Tj
+T*
+([33m; [39m) Tj
+T*
+([90m 16| [39m const modelSettings = await getAssistantModelSettings\(\).catch\(\(\) => ?) Tj
+T*
+([90m | [39m [31m^ [39m) Tj
+T*
+([90m 17| [39m [35mconst [39m geminiErp [33m= [39m flags[ [32m"assistant.gemini_sql" [39m]) Tj
+T*
+([33m; [39m) Tj
+T*
+([90m 18| [39m [35mconst [39m groqErp [33m= [39m flags[ [32m"assistant.groq_sql" [39m] [33m;) Tj
+T*
+([39m) Tj
+T*
+([90m [2m? [22m Module.GET app/api/assistant/route.ts: [2m47:40 [22m [39m) Tj
+T*
+([90m [2m? [22m test/black-box/api/assistant.test.ts: [2m147:22 [22m [39m) Tj
+T*
+([31m [2m???????????????????????[5/14]? [22m [39m) Tj
+T*
+([41m [1m FAIL [22m [49m test/black-box/api/assistant.test.ts [2m > [22m/api/assistant en) Tj
+T*
+(evaluacion academica \(Vercel Preview -> tunel HTTPS\) [2m > [22mbloqueado sin la bandera, en) Tj
+T*
+(Production, fuera de Vercel o si se piden datos reales) Tj
+T*
+([31m [1mError [22m: [vitest] No "getAssistantModelSettings" export is defined on the) Tj
+T*
+("@/lib/services/settings/developer-settings.service" mock. Did you forget to return it from) Tj
+T*
+("vi.mock"?) Tj
+T*
+(If you need to partially mock a module, you can use "importOriginal" helper inside:) Tj
+T*
+([39m) Tj
+T*
+(vi.mock\(import\("@/lib/services/settings/developer-settings.service"\), async \(importOriginal\)) Tj
+T*
+(=> {) Tj
+T*
+(const actual = await importOriginal\(\)) Tj
+T*
+(return {) Tj
+T*
+(...actual,) Tj
+T*
+(// your mocked methods) Tj
+T*
+(}) Tj
+T*
+(}\)) Tj
+T*
+([36m [2m? [22m deps app/api/assistant/route.ts: [2m16:31 [22m [39m) Tj
+ET
+endstream
+endobj
+41 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 42 0 R >>
+endobj
+42 0 obj
+<< /Length 3096 >>
+stream
+BT
+/F1 10 Tf
+48 790 Td
+14 TL
+([90m 14| [39m [35masync [39m [35mfunction [39m [34mdeps [39m\(\) [33m: [39m [33mPromise [39m) Tj
+T*
+([33m< [39m [33mProxyDeps [39m [33m> [39m {) Tj
+T*
+([90m 15| [39m [35mconst [39m flags [33m= [39m [35mawait [39m [34mgetDeveloperFlags [39m\(\)) Tj
+T*
+([33m; [39m) Tj
+T*
+([90m 16| [39m const modelSettings = await getAssistantModelSettings\(\).catch\(\(\) => ?) Tj
+T*
+([90m | [39m [31m^ [39m) Tj
+T*
+([90m 17| [39m [35mconst [39m geminiErp [33m= [39m flags[ [32m"assistant.gemini_sql" [39m]) Tj
+T*
+([33m; [39m) Tj
+T*
+([90m 18| [39m [35mconst [39m groqErp [33m= [39m flags[ [32m"assistant.groq_sql" [39m] [33m;) Tj
+T*
+([39m) Tj
+T*
+([90m [2m? [22m Module.GET app/api/assistant/route.ts: [2m47:40 [22m [39m) Tj
+T*
+([90m [2m? [22m expectNoModels test/black-box/api/assistant.test.ts: [2m38:20 [22m [39m) Tj
+T*
+([90m [2m? [22m test/black-box/api/assistant.test.ts: [2m175:7 [22m [39m) Tj
+T*
+([31m [2m???????????????????????[6/14]? [22m [39m) Tj
+T*
+([41m [1m FAIL [22m [49m test/black-box/api/assistant.test.ts [2m > [22m/api/assistant en) Tj
+T*
+(evaluacion academica \(Vercel Preview -> tunel HTTPS\) [2m > [22mPOST llega a FastAPI por el) Tj
+T*
+(tunel con token interno e identidad firmada \(P-9\)) Tj
+T*
+([31m [1mError [22m: [vitest] No "getAssistantModelSettings" export is defined on the) Tj
+T*
+("@/lib/services/settings/developer-settings.service" mock. Did you forget to return it from) Tj
+T*
+("vi.mock"?) Tj
+T*
+(If you need to partially mock a module, you can use "importOriginal" helper inside:) Tj
+T*
+([39m) Tj
+T*
+(vi.mock\(import\("@/lib/services/settings/developer-settings.service"\), async \(importOriginal\)) Tj
+T*
+(=> {) Tj
+T*
+(const actual = await importOriginal\(\)) Tj
+T*
+(return {) Tj
+T*
+(...actual,) Tj
+T*
+(// your mocked methods) Tj
+T*
+(}) Tj
+T*
+(}\)) Tj
+T*
+([36m [2m? [22m deps app/api/assistant/route.ts: [2m16:31 [22m [39m) Tj
+T*
+([90m 14| [39m [35masync [39m [35mfunction [39m [34mdeps [39m\(\) [33m: [39m [33mPromise [39m) Tj
+T*
+([33m< [39m [33mProxyDeps [39m [33m> [39m {) Tj
+T*
+([90m 15| [39m [35mconst [39m flags [33m= [39m [35mawait [39m [34mgetDeveloperFlags [39m\(\)) Tj
+T*
+([33m; [39m) Tj
+T*
+([90m 16| [39m const modelSettings = await getAssistantModelSettings\(\).catch\(\(\) => ?) Tj
+T*
+([90m | [39m [31m^ [39m) Tj
+T*
+([90m 17| [39m [35mconst [39m geminiErp [33m= [39m flags[ [32m"assistant.gemini_sql" [39m]) Tj
+T*
+([33m; [39m) Tj
+T*
+([90m 18| [39m [35mconst [39m groqErp [33m= [39m flags[ [32m"assistant.groq_sql" [39m] [33m;) Tj
+T*
+([39m) Tj
+T*
+([90m [2m? [22m Module.POST app/api/assistant/route.ts: [2m62:44 [22m [39m) Tj
+T*
+([90m [2m? [22m test/black-box/api/assistant.test.ts: [2m195:22 [22m [39m) Tj
+T*
+([31m [2m???????????????????????[7/14]? [22m [39m) Tj
+T*
+([41m [1m FAIL [22m [49m test/black-box/api/assistant.test.ts [2m > [22m/api/assistant en) Tj
+T*
+(evaluacion academica \(Vercel Preview -> tunel HTTPS\) [2m > [22mPOST llega a FastAPI por el) Tj
+T*
+(dominio estatico de ngrok con token interno e identidad firmada \(P-9\)) Tj
+T*
+([31m [1mError [22m: [vitest] No "getAssistantModelSettings" export is defined on the) Tj
+ET
+endstream
+endobj
+43 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 44 0 R >>
+endobj
+44 0 obj
+<< /Length 2672 >>
+stream
+BT
+/F1 10 Tf
+48 790 Td
+14 TL
+("@/lib/services/settings/developer-settings.service" mock. Did you forget to return it from) Tj
+T*
+("vi.mock"?) Tj
+T*
+(If you need to partially mock a module, you can use "importOriginal" helper inside:) Tj
+T*
+([39m) Tj
+T*
+(vi.mock\(import\("@/lib/services/settings/developer-settings.service"\), async \(importOriginal\)) Tj
+T*
+(=> {) Tj
+T*
+(const actual = await importOriginal\(\)) Tj
+T*
+(return {) Tj
+T*
+(...actual,) Tj
+T*
+(// your mocked methods) Tj
+T*
+(}) Tj
+T*
+(}\)) Tj
+T*
+([36m [2m? [22m deps app/api/assistant/route.ts: [2m16:31 [22m [39m) Tj
+T*
+([90m 14| [39m [35masync [39m [35mfunction [39m [34mdeps [39m\(\) [33m: [39m [33mPromise [39m) Tj
+T*
+([33m< [39m [33mProxyDeps [39m [33m> [39m {) Tj
+T*
+([90m 15| [39m [35mconst [39m flags [33m= [39m [35mawait [39m [34mgetDeveloperFlags [39m\(\)) Tj
+T*
+([33m; [39m) Tj
+T*
+([90m 16| [39m const modelSettings = await getAssistantModelSettings\(\).catch\(\(\) => ?) Tj
+T*
+([90m | [39m [31m^ [39m) Tj
+T*
+([90m 17| [39m [35mconst [39m geminiErp [33m= [39m flags[ [32m"assistant.gemini_sql" [39m]) Tj
+T*
+([33m; [39m) Tj
+T*
+([90m 18| [39m [35mconst [39m groqErp [33m= [39m flags[ [32m"assistant.groq_sql" [39m] [33m;) Tj
+T*
+([39m) Tj
+T*
+([90m [2m? [22m Module.POST app/api/assistant/route.ts: [2m62:44 [22m [39m) Tj
+T*
+([90m [2m? [22m test/black-box/api/assistant.test.ts: [2m214:13 [22m [39m) Tj
+T*
+([31m [2m???????????????????????[8/14]? [22m [39m) Tj
+T*
+([41m [1m FAIL [22m [49m test/black-box/api/assistant.test.ts [2m > [22m/api/assistant en) Tj
+T*
+(Vercel Production \(evaluacion academica temporal\) [2m > [22mdeshabilitado por defecto y con) Tj
+T*
+(una sola bandera) Tj
+T*
+([31m [1mError [22m: [vitest] No "getAssistantModelSettings" export is defined on the) Tj
+T*
+("@/lib/services/settings/developer-settings.service" mock. Did you forget to return it from) Tj
+T*
+("vi.mock"?) Tj
+T*
+(If you need to partially mock a module, you can use "importOriginal" helper inside:) Tj
+T*
+([39m) Tj
+T*
+(vi.mock\(import\("@/lib/services/settings/developer-settings.service"\), async \(importOriginal\)) Tj
+T*
+(=> {) Tj
+T*
+(const actual = await importOriginal\(\)) Tj
+T*
+(return {) Tj
+T*
+(...actual,) Tj
+T*
+(// your mocked methods) Tj
+T*
+(}) Tj
+T*
+(}\)) Tj
+T*
+([36m [2m? [22m deps app/api/assistant/route.ts: [2m16:31 [22m [39m) Tj
+T*
+([90m 14| [39m [35masync [39m [35mfunction [39m [34mdeps [39m\(\) [33m: [39m [33mPromise [39m) Tj
+T*
+([33m< [39m [33mProxyDeps [39m [33m> [39m {) Tj
+T*
+([90m 15| [39m [35mconst [39m flags [33m= [39m [35mawait [39m [34mgetDeveloperFlags [39m\(\)) Tj
+T*
+([33m; [39m) Tj
+T*
+([90m 16| [39m const modelSettings = await getAssistantModelSettings\(\).catch\(\(\) => ?) Tj
+ET
+endstream
+endobj
+45 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 46 0 R >>
+endobj
+46 0 obj
+<< /Length 3017 >>
+stream
+BT
+/F1 10 Tf
+48 790 Td
+14 TL
+([90m | [39m [31m^ [39m) Tj
+T*
+([90m 17| [39m [35mconst [39m geminiErp [33m= [39m flags[ [32m"assistant.gemini_sql" [39m]) Tj
+T*
+([33m; [39m) Tj
+T*
+([90m 18| [39m [35mconst [39m groqErp [33m= [39m flags[ [32m"assistant.groq_sql" [39m] [33m;) Tj
+T*
+([39m) Tj
+T*
+([90m [2m? [22m Module.GET app/api/assistant/route.ts: [2m47:40 [22m [39m) Tj
+T*
+([90m [2m? [22m expectNoModels test/black-box/api/assistant.test.ts: [2m38:20 [22m [39m) Tj
+T*
+([90m [2m? [22m test/black-box/api/assistant.test.ts: [2m274:7 [22m [39m) Tj
+T*
+([31m [2m???????????????????????[9/14]? [22m [39m) Tj
+T*
+([41m [1m FAIL [22m [49m test/black-box/api/assistant.test.ts [2m > [22m/api/assistant en) Tj
+T*
+(Vercel Production \(evaluacion academica temporal\) [2m > [22mcon ambas banderas: ADMIN) Tj
+T*
+(autorizado y otros roles o sin sesion rechazados) Tj
+T*
+([31m [1mError [22m: [vitest] No "getAssistantModelSettings" export is defined on the) Tj
+T*
+("@/lib/services/settings/developer-settings.service" mock. Did you forget to return it from) Tj
+T*
+("vi.mock"?) Tj
+T*
+(If you need to partially mock a module, you can use "importOriginal" helper inside:) Tj
+T*
+([39m) Tj
+T*
+(vi.mock\(import\("@/lib/services/settings/developer-settings.service"\), async \(importOriginal\)) Tj
+T*
+(=> {) Tj
+T*
+(const actual = await importOriginal\(\)) Tj
+T*
+(return {) Tj
+T*
+(...actual,) Tj
+T*
+(// your mocked methods) Tj
+T*
+(}) Tj
+T*
+(}\)) Tj
+T*
+([36m [2m? [22m deps app/api/assistant/route.ts: [2m16:31 [22m [39m) Tj
+T*
+([90m 14| [39m [35masync [39m [35mfunction [39m [34mdeps [39m\(\) [33m: [39m [33mPromise [39m) Tj
+T*
+([33m< [39m [33mProxyDeps [39m [33m> [39m {) Tj
+T*
+([90m 15| [39m [35mconst [39m flags [33m= [39m [35mawait [39m [34mgetDeveloperFlags [39m\(\)) Tj
+T*
+([33m; [39m) Tj
+T*
+([90m 16| [39m const modelSettings = await getAssistantModelSettings\(\).catch\(\(\) => ?) Tj
+T*
+([90m | [39m [31m^ [39m) Tj
+T*
+([90m 17| [39m [35mconst [39m geminiErp [33m= [39m flags[ [32m"assistant.gemini_sql" [39m]) Tj
+T*
+([33m; [39m) Tj
+T*
+([90m 18| [39m [35mconst [39m groqErp [33m= [39m flags[ [32m"assistant.groq_sql" [39m] [33m;) Tj
+T*
+([39m) Tj
+T*
+([90m [2m? [22m Module.GET app/api/assistant/route.ts: [2m47:40 [22m [39m) Tj
+T*
+([90m [2m? [22m test/black-box/api/assistant.test.ts: [2m285:22 [22m [39m) Tj
+T*
+([31m [2m??????????????????????[10/14]? [22m [39m) Tj
+T*
+([41m [1m FAIL [22m [49m test/black-box/api/assistant.test.ts [2m > [22m/api/assistant en) Tj
+T*
+(Vercel Production \(evaluacion academica temporal\) [2m > [22mcon ambas banderas: un ADMIN que) Tj
+T*
+(no es la cuenta evaluadora recibe 403) Tj
+T*
+([31m [1mError [22m: [vitest] No "getAssistantModelSettings" export is defined on the) Tj
+T*
+("@/lib/services/settings/developer-settings.service" mock. Did you forget to return it from) Tj
+T*
+("vi.mock"?) Tj
+T*
+(If you need to partially mock a module, you can use "importOriginal" helper inside:) Tj
+T*
+([39m) Tj
+T*
+(vi.mock\(import\("@/lib/services/settings/developer-settings.service"\), async \(importOriginal\)) Tj
+ET
+endstream
+endobj
+47 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 48 0 R >>
+endobj
+48 0 obj
+<< /Length 2642 >>
+stream
+BT
+/F1 10 Tf
+48 790 Td
+14 TL
+(=> {) Tj
+T*
+(const actual = await importOriginal\(\)) Tj
+T*
+(return {) Tj
+T*
+(...actual,) Tj
+T*
+(// your mocked methods) Tj
+T*
+(}) Tj
+T*
+(}\)) Tj
+T*
+([36m [2m? [22m deps app/api/assistant/route.ts: [2m16:31 [22m [39m) Tj
+T*
+([90m 14| [39m [35masync [39m [35mfunction [39m [34mdeps [39m\(\) [33m: [39m [33mPromise [39m) Tj
+T*
+([33m< [39m [33mProxyDeps [39m [33m> [39m {) Tj
+T*
+([90m 15| [39m [35mconst [39m flags [33m= [39m [35mawait [39m [34mgetDeveloperFlags [39m\(\)) Tj
+T*
+([33m; [39m) Tj
+T*
+([90m 16| [39m const modelSettings = await getAssistantModelSettings\(\).catch\(\(\) => ?) Tj
+T*
+([90m | [39m [31m^ [39m) Tj
+T*
+([90m 17| [39m [35mconst [39m geminiErp [33m= [39m flags[ [32m"assistant.gemini_sql" [39m]) Tj
+T*
+([33m; [39m) Tj
+T*
+([90m 18| [39m [35mconst [39m groqErp [33m= [39m flags[ [32m"assistant.groq_sql" [39m] [33m;) Tj
+T*
+([39m) Tj
+T*
+([90m [2m? [22m Module.GET app/api/assistant/route.ts: [2m47:40 [22m [39m) Tj
+T*
+([90m [2m? [22m test/black-box/api/assistant.test.ts: [2m299:13 [22m [39m) Tj
+T*
+([31m [2m??????????????????????[11/14]? [22m [39m) Tj
+T*
+([41m [1m FAIL [22m [49m test/black-box/api/assistant.test.ts [2m > [22m/api/assistant en) Tj
+T*
+(Vercel Production \(evaluacion academica temporal\) [2m > [22mdatos reales: solo con) Tj
+T*
+(autorizacion explicita y cuentas evaluadoras; el estado lo indica) Tj
+T*
+([31m [1mError [22m: [vitest] No "getAssistantModelSettings" export is defined on the) Tj
+T*
+("@/lib/services/settings/developer-settings.service" mock. Did you forget to return it from) Tj
+T*
+("vi.mock"?) Tj
+T*
+(If you need to partially mock a module, you can use "importOriginal" helper inside:) Tj
+T*
+([39m) Tj
+T*
+(vi.mock\(import\("@/lib/services/settings/developer-settings.service"\), async \(importOriginal\)) Tj
+T*
+(=> {) Tj
+T*
+(const actual = await importOriginal\(\)) Tj
+T*
+(return {) Tj
+T*
+(...actual,) Tj
+T*
+(// your mocked methods) Tj
+T*
+(}) Tj
+T*
+(}\)) Tj
+T*
+([36m [2m? [22m deps app/api/assistant/route.ts: [2m16:31 [22m [39m) Tj
+T*
+([90m 14| [39m [35masync [39m [35mfunction [39m [34mdeps [39m\(\) [33m: [39m [33mPromise [39m) Tj
+T*
+([33m< [39m [33mProxyDeps [39m [33m> [39m {) Tj
+T*
+([90m 15| [39m [35mconst [39m flags [33m= [39m [35mawait [39m [34mgetDeveloperFlags [39m\(\)) Tj
+T*
+([33m; [39m) Tj
+T*
+([90m 16| [39m const modelSettings = await getAssistantModelSettings\(\).catch\(\(\) => ?) Tj
+T*
+([90m | [39m [31m^ [39m) Tj
+T*
+([90m 17| [39m [35mconst [39m geminiErp [33m= [39m flags[ [32m"assistant.gemini_sql" [39m]) Tj
+T*
+([33m; [39m) Tj
+T*
+([90m 18| [39m [35mconst [39m groqErp [33m= [39m flags[ [32m"assistant.groq_sql" [39m] [33m;) Tj
+T*
+([39m) Tj
+ET
+endstream
+endobj
+49 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 50 0 R >>
+endobj
+50 0 obj
+<< /Length 2911 >>
+stream
+BT
+/F1 10 Tf
+48 790 Td
+14 TL
+([90m [2m? [22m Module.GET app/api/assistant/route.ts: [2m47:40 [22m [39m) Tj
+T*
+([90m [2m? [22m test/black-box/api/assistant.test.ts: [2m308:22 [22m [39m) Tj
+T*
+([31m [2m??????????????????????[12/14]? [22m [39m) Tj
+T*
+([41m [1m FAIL [22m [49m test/black-box/api/assistant.test.ts [2m > [22m/api/assistant en) Tj
+T*
+(Vercel Production \(evaluacion academica temporal\) [2m > [22mcon ambas banderas sigue) Tj
+T*
+(bloqueado sin cuentas evaluadoras, sin P-9 o fuera del tunel) Tj
+T*
+([31m [1mError [22m: [vitest] No "getAssistantModelSettings" export is defined on the) Tj
+T*
+("@/lib/services/settings/developer-settings.service" mock. Did you forget to return it from) Tj
+T*
+("vi.mock"?) Tj
+T*
+(If you need to partially mock a module, you can use "importOriginal" helper inside:) Tj
+T*
+([39m) Tj
+T*
+(vi.mock\(import\("@/lib/services/settings/developer-settings.service"\), async \(importOriginal\)) Tj
+T*
+(=> {) Tj
+T*
+(const actual = await importOriginal\(\)) Tj
+T*
+(return {) Tj
+T*
+(...actual,) Tj
+T*
+(// your mocked methods) Tj
+T*
+(}) Tj
+T*
+(}\)) Tj
+T*
+([36m [2m? [22m deps app/api/assistant/route.ts: [2m16:31 [22m [39m) Tj
+T*
+([90m 14| [39m [35masync [39m [35mfunction [39m [34mdeps [39m\(\) [33m: [39m [33mPromise [39m) Tj
+T*
+([33m< [39m [33mProxyDeps [39m [33m> [39m {) Tj
+T*
+([90m 15| [39m [35mconst [39m flags [33m= [39m [35mawait [39m [34mgetDeveloperFlags [39m\(\)) Tj
+T*
+([33m; [39m) Tj
+T*
+([90m 16| [39m const modelSettings = await getAssistantModelSettings\(\).catch\(\(\) => ?) Tj
+T*
+([90m | [39m [31m^ [39m) Tj
+T*
+([90m 17| [39m [35mconst [39m geminiErp [33m= [39m flags[ [32m"assistant.gemini_sql" [39m]) Tj
+T*
+([33m; [39m) Tj
+T*
+([90m 18| [39m [35mconst [39m groqErp [33m= [39m flags[ [32m"assistant.groq_sql" [39m] [33m;) Tj
+T*
+([39m) Tj
+T*
+([90m [2m? [22m Module.GET app/api/assistant/route.ts: [2m47:40 [22m [39m) Tj
+T*
+([90m [2m? [22m expectNoModels test/black-box/api/assistant.test.ts: [2m38:20 [22m [39m) Tj
+T*
+([90m [2m? [22m test/black-box/api/assistant.test.ts: [2m328:7 [22m [39m) Tj
+T*
+([31m [2m??????????????????????[13/14]? [22m [39m) Tj
+T*
+([41m [1m FAIL [22m [49m test/black-box/api/assistant.test.ts [2m > [22m/api/assistant en) Tj
+T*
+(Vercel Production \(evaluacion academica temporal\) [2m > [22mmantiene token interno y P-9 con) Tj
+T*
+(su propia clave; SESSION_SECRET del ERP no interviene) Tj
+T*
+([31m [1mError [22m: [vitest] No "getAssistantModelSettings" export is defined on the) Tj
+T*
+("@/lib/services/settings/developer-settings.service" mock. Did you forget to return it from) Tj
+T*
+("vi.mock"?) Tj
+T*
+(If you need to partially mock a module, you can use "importOriginal" helper inside:) Tj
+T*
+([39m) Tj
+T*
+(vi.mock\(import\("@/lib/services/settings/developer-settings.service"\), async \(importOriginal\)) Tj
+T*
+(=> {) Tj
+T*
+(const actual = await importOriginal\(\)) Tj
+T*
+(return {) Tj
+T*
+(...actual,) Tj
+T*
+(// your mocked methods) Tj
+ET
+endstream
+endobj
+51 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 52 0 R >>
+endobj
+52 0 obj
+<< /Length 3205 >>
+stream
+BT
+/F1 10 Tf
+48 790 Td
+14 TL
+(}) Tj
+T*
+(}\)) Tj
+T*
+([36m [2m? [22m deps app/api/assistant/route.ts: [2m16:31 [22m [39m) Tj
+T*
+([90m 14| [39m [35masync [39m [35mfunction [39m [34mdeps [39m\(\) [33m: [39m [33mPromise [39m) Tj
+T*
+([33m< [39m [33mProxyDeps [39m [33m> [39m {) Tj
+T*
+([90m 15| [39m [35mconst [39m flags [33m= [39m [35mawait [39m [34mgetDeveloperFlags [39m\(\)) Tj
+T*
+([33m; [39m) Tj
+T*
+([90m 16| [39m const modelSettings = await getAssistantModelSettings\(\).catch\(\(\) => ?) Tj
+T*
+([90m | [39m [31m^ [39m) Tj
+T*
+([90m 17| [39m [35mconst [39m geminiErp [33m= [39m flags[ [32m"assistant.gemini_sql" [39m]) Tj
+T*
+([33m; [39m) Tj
+T*
+([90m 18| [39m [35mconst [39m groqErp [33m= [39m flags[ [32m"assistant.groq_sql" [39m] [33m;) Tj
+T*
+([39m) Tj
+T*
+([90m [2m? [22m Module.POST app/api/assistant/route.ts: [2m62:44 [22m [39m) Tj
+T*
+([90m [2m? [22m test/black-box/api/assistant.test.ts: [2m341:13 [22m [39m) Tj
+T*
+([31m [2m??????????????????????[14/14]? [22m [39m) Tj
+T*
+([2m Test Files [22m [1m [31m1 failed [39m [22m [2m | [22m [1m [32m109 passed [39m [22m [90m) Tj
+T*
+(\(110\) [39m) Tj
+T*
+([2m Tests [22m [1m [31m14 failed [39m [22m [2m | [22m [1m [32m1457 passed [39m [22m [90m) Tj
+T*
+(\(1471\) [39m) Tj
+T*
+([2m Start at [22m 15:01:38) Tj
+T*
+([2m Duration [22m 7.76s [2m \(transform 8.69s, setup 2.45s, import 35.21s, tests 25.46s,) Tj
+T*
+(environment 2.78s\) [22m) Tj
+T*
+(JSON report written to D:/Polleria/.reports-vitest.json) Tj
+T*
+(Resultados Vitest: 1457 correctas, 14 fallidas, 0 omitidas.) Tj
+T*
+(- FALLO: D:/Polleria/test/black-box/api/assistant.test.ts: /api/assistant GET habilitado en) Tj
+T*
+(demostracion local con ADMIN, sin exponer el token) Tj
+T*
+(Error: [vitest] No "getAssistantModelSettings" export is defined on the) Tj
+T*
+("@/lib/services/settings/developer-settings.service" mock. Did you forget to return it from) Tj
+T*
+("vi.mock"?) Tj
+T*
+(If you need to partially mock a module, you can use "importOriginal" helper inside:) Tj
+T*
+(at VitestMocker.createError) Tj
+T*
+(\(file:///D:/Polleria/node_modules/vitest/dist/chunks/startVitestModuleRunner.DB-7oCpn.js:62:17\)) Tj
+T*
+(at Object.get) Tj
+T*
+(\(file:///D:/Polleria/node_modules/vitest/dist/chunks/startVitestModuleRunner.DB-7oCpn.js:327:16\)) Tj
+T*
+(at deps \(D:/Polleria/app/api/assistant/route.ts:16:31\)) Tj
+T*
+(at process.processTicksAndRejections \(node:internal/process/task_queues:104:5\)) Tj
+T*
+(at Module.GET \(D:/Polleria/app/api/assistant/route.ts:47:40\)) Tj
+T*
+(at D:/Polleria/test/black-box/api/assistant.test.ts:64:22) Tj
+T*
+(at async file:///D:/Polleria/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20) Tj
+T*
+(- FALLO: D:/Polleria/test/black-box/api/assistant.test.ts: /api/assistant deshabilitado en) Tj
+T*
+(produccion aunque exista el modo demostracion) Tj
+T*
+(Error: [vitest] No "getAssistantModelSettings" export is defined on the) Tj
+T*
+("@/lib/services/settings/developer-settings.service" mock. Did you forget to return it from) Tj
+T*
+("vi.mock"?) Tj
+T*
+(If you need to partially mock a module, you can use "importOriginal" helper inside:) Tj
+T*
+(at VitestMocker.createError) Tj
+T*
+(\(file:///D:/Polleria/node_modules/vitest/dist/chunks/startVitestModuleRunner.DB-7oCpn.js:62:17\)) Tj
+ET
+endstream
+endobj
+53 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 54 0 R >>
+endobj
+54 0 obj
+<< /Length 3483 >>
+stream
+BT
+/F1 10 Tf
+48 790 Td
+14 TL
+(at Object.get) Tj
+T*
+(\(file:///D:/Polleria/node_modules/vitest/dist/chunks/startVitestModuleRunner.DB-7oCpn.js:327:16\)) Tj
+T*
+(at deps \(D:/Polleria/app/api/assistant/route.ts:16:31\)) Tj
+T*
+(at process.processTicksAndRejections \(node:internal/process/task_queues:104:5\)) Tj
+T*
+(at Module.GET \(D:/Polleria/app/api/assistant/route.ts:47:40\)) Tj
+T*
+(at expectNoModels \(D:/Polleria/test/black-box/api/assistant.test.ts:38:20\)) Tj
+T*
+(at D:/Polleria/test/black-box/api/assistant.test.ts:74:5) Tj
+T*
+(at async file:///D:/Polleria/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20) Tj
+T*
+(- FALLO: D:/Polleria/test/black-box/api/assistant.test.ts: /api/assistant GET y POST exigen) Tj
+T*
+(sesion y rol ADMIN) Tj
+T*
+(Error: [vitest] No "getAssistantModelSettings" export is defined on the) Tj
+T*
+("@/lib/services/settings/developer-settings.service" mock. Did you forget to return it from) Tj
+T*
+("vi.mock"?) Tj
+T*
+(If you need to partially mock a module, you can use "importOriginal" helper inside:) Tj
+T*
+(at VitestMocker.createError) Tj
+T*
+(\(file:///D:/Polleria/node_modules/vitest/dist/chunks/startVitestModuleRunner.DB-7oCpn.js:62:17\)) Tj
+T*
+(at Object.get) Tj
+T*
+(\(file:///D:/Polleria/node_modules/vitest/dist/chunks/startVitestModuleRunner.DB-7oCpn.js:327:16\)) Tj
+T*
+(at deps \(D:/Polleria/app/api/assistant/route.ts:16:31\)) Tj
+T*
+(at process.processTicksAndRejections \(node:internal/process/task_queues:104:5\)) Tj
+T*
+(at Module.GET \(D:/Polleria/app/api/assistant/route.ts:47:40\)) Tj
+T*
+(at D:/Polleria/test/black-box/api/assistant.test.ts:81:13) Tj
+T*
+(at async file:///D:/Polleria/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20) Tj
+T*
+(- FALLO: D:/Polleria/test/black-box/api/assistant.test.ts: /api/assistant POST reenvia al) Tj
+T*
+(servicio local con el token en la cabecera) Tj
+T*
+(Error: [vitest] No "getAssistantModelSettings" export is defined on the) Tj
+T*
+("@/lib/services/settings/developer-settings.service" mock. Did you forget to return it from) Tj
+T*
+("vi.mock"?) Tj
+T*
+(If you need to partially mock a module, you can use "importOriginal" helper inside:) Tj
+T*
+(at VitestMocker.createError) Tj
+T*
+(\(file:///D:/Polleria/node_modules/vitest/dist/chunks/startVitestModuleRunner.DB-7oCpn.js:62:17\)) Tj
+T*
+(at Object.get) Tj
+T*
+(\(file:///D:/Polleria/node_modules/vitest/dist/chunks/startVitestModuleRunner.DB-7oCpn.js:327:16\)) Tj
+T*
+(at deps \(D:/Polleria/app/api/assistant/route.ts:16:31\)) Tj
+T*
+(at process.processTicksAndRejections \(node:internal/process/task_queues:104:5\)) Tj
+T*
+(at Module.POST \(D:/Polleria/app/api/assistant/route.ts:62:44\)) Tj
+T*
+(at D:/Polleria/test/black-box/api/assistant.test.ts:102:22) Tj
+T*
+(at async file:///D:/Polleria/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20) Tj
+T*
+(- FALLO: D:/Polleria/test/black-box/api/assistant.test.ts: /api/assistant en evaluacion) Tj
+T*
+(academica \(Vercel Preview -> tunel HTTPS\) habilitado en Preview solo para ADMIN y siempre con) Tj
+T*
+(datos ficticios) Tj
+T*
+(Error: [vitest] No "getAssistantModelSettings" export is defined on the) Tj
+T*
+("@/lib/services/settings/developer-settings.service" mock. Did you forget to return it from) Tj
+T*
+("vi.mock"?) Tj
+T*
+(If you need to partially mock a module, you can use "importOriginal" helper inside:) Tj
+T*
+(at VitestMocker.createError) Tj
+T*
+(\(file:///D:/Polleria/node_modules/vitest/dist/chunks/startVitestModuleRunner.DB-7oCpn.js:62:17\)) Tj
+T*
+(at Object.get) Tj
+ET
+endstream
+endobj
+55 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 56 0 R >>
+endobj
+56 0 obj
+<< /Length 3673 >>
+stream
+BT
+/F1 10 Tf
+48 790 Td
+14 TL
+(\(file:///D:/Polleria/node_modules/vitest/dist/chunks/startVitestModuleRunner.DB-7oCpn.js:327:16\)) Tj
+T*
+(at deps \(D:/Polleria/app/api/assistant/route.ts:16:31\)) Tj
+T*
+(at process.processTicksAndRejections \(node:internal/process/task_queues:104:5\)) Tj
+T*
+(at Module.GET \(D:/Polleria/app/api/assistant/route.ts:47:40\)) Tj
+T*
+(at D:/Polleria/test/black-box/api/assistant.test.ts:147:22) Tj
+T*
+(at async file:///D:/Polleria/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20) Tj
+T*
+(- FALLO: D:/Polleria/test/black-box/api/assistant.test.ts: /api/assistant en evaluacion) Tj
+T*
+(academica \(Vercel Preview -> tunel HTTPS\) bloqueado sin la bandera, en Production, fuera de) Tj
+T*
+(Vercel o si se piden datos reales) Tj
+T*
+(Error: [vitest] No "getAssistantModelSettings" export is defined on the) Tj
+T*
+("@/lib/services/settings/developer-settings.service" mock. Did you forget to return it from) Tj
+T*
+("vi.mock"?) Tj
+T*
+(If you need to partially mock a module, you can use "importOriginal" helper inside:) Tj
+T*
+(at VitestMocker.createError) Tj
+T*
+(\(file:///D:/Polleria/node_modules/vitest/dist/chunks/startVitestModuleRunner.DB-7oCpn.js:62:17\)) Tj
+T*
+(at Object.get) Tj
+T*
+(\(file:///D:/Polleria/node_modules/vitest/dist/chunks/startVitestModuleRunner.DB-7oCpn.js:327:16\)) Tj
+T*
+(at deps \(D:/Polleria/app/api/assistant/route.ts:16:31\)) Tj
+T*
+(at process.processTicksAndRejections \(node:internal/process/task_queues:104:5\)) Tj
+T*
+(at Module.GET \(D:/Polleria/app/api/assistant/route.ts:47:40\)) Tj
+T*
+(at expectNoModels \(D:/Polleria/test/black-box/api/assistant.test.ts:38:20\)) Tj
+T*
+(at D:/Polleria/test/black-box/api/assistant.test.ts:175:7) Tj
+T*
+(at async file:///D:/Polleria/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20) Tj
+T*
+(- FALLO: D:/Polleria/test/black-box/api/assistant.test.ts: /api/assistant en evaluacion) Tj
+T*
+(academica \(Vercel Preview -> tunel HTTPS\) POST llega a FastAPI por el tunel con token interno) Tj
+T*
+(e identidad firmada \(P-9\)) Tj
+T*
+(Error: [vitest] No "getAssistantModelSettings" export is defined on the) Tj
+T*
+("@/lib/services/settings/developer-settings.service" mock. Did you forget to return it from) Tj
+T*
+("vi.mock"?) Tj
+T*
+(If you need to partially mock a module, you can use "importOriginal" helper inside:) Tj
+T*
+(at VitestMocker.createError) Tj
+T*
+(\(file:///D:/Polleria/node_modules/vitest/dist/chunks/startVitestModuleRunner.DB-7oCpn.js:62:17\)) Tj
+T*
+(at Object.get) Tj
+T*
+(\(file:///D:/Polleria/node_modules/vitest/dist/chunks/startVitestModuleRunner.DB-7oCpn.js:327:16\)) Tj
+T*
+(at deps \(D:/Polleria/app/api/assistant/route.ts:16:31\)) Tj
+T*
+(at process.processTicksAndRejections \(node:internal/process/task_queues:104:5\)) Tj
+T*
+(at Module.POST \(D:/Polleria/app/api/assistant/route.ts:62:44\)) Tj
+T*
+(at D:/Polleria/test/black-box/api/assistant.test.ts:195:22) Tj
+T*
+(at async file:///D:/Polleria/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20) Tj
+T*
+(- FALLO: D:/Polleria/test/black-box/api/assistant.test.ts: /api/assistant en evaluacion) Tj
+T*
+(academica \(Vercel Preview -> tunel HTTPS\) POST llega a FastAPI por el dominio estatico de) Tj
+T*
+(ngrok con token interno e identidad firmada \(P-9\)) Tj
+T*
+(Error: [vitest] No "getAssistantModelSettings" export is defined on the) Tj
+T*
+("@/lib/services/settings/developer-settings.service" mock. Did you forget to return it from) Tj
+T*
+("vi.mock"?) Tj
+T*
+(If you need to partially mock a module, you can use "importOriginal" helper inside:) Tj
+T*
+(at VitestMocker.createError) Tj
+T*
+(\(file:///D:/Polleria/node_modules/vitest/dist/chunks/startVitestModuleRunner.DB-7oCpn.js:62:17\)) Tj
+ET
+endstream
+endobj
+57 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 58 0 R >>
+endobj
+58 0 obj
+<< /Length 3609 >>
+stream
+BT
+/F1 10 Tf
+48 790 Td
+14 TL
+(at Object.get) Tj
+T*
+(\(file:///D:/Polleria/node_modules/vitest/dist/chunks/startVitestModuleRunner.DB-7oCpn.js:327:16\)) Tj
+T*
+(at deps \(D:/Polleria/app/api/assistant/route.ts:16:31\)) Tj
+T*
+(at process.processTicksAndRejections \(node:internal/process/task_queues:104:5\)) Tj
+T*
+(at Module.POST \(D:/Polleria/app/api/assistant/route.ts:62:44\)) Tj
+T*
+(at D:/Polleria/test/black-box/api/assistant.test.ts:214:13) Tj
+T*
+(at async file:///D:/Polleria/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20) Tj
+T*
+(- FALLO: D:/Polleria/test/black-box/api/assistant.test.ts: /api/assistant en Vercel) Tj
+T*
+(Production \(evaluacion academica temporal\) deshabilitado por defecto y con una sola bandera) Tj
+T*
+(Error: [vitest] No "getAssistantModelSettings" export is defined on the) Tj
+T*
+("@/lib/services/settings/developer-settings.service" mock. Did you forget to return it from) Tj
+T*
+("vi.mock"?) Tj
+T*
+(If you need to partially mock a module, you can use "importOriginal" helper inside:) Tj
+T*
+(at VitestMocker.createError) Tj
+T*
+(\(file:///D:/Polleria/node_modules/vitest/dist/chunks/startVitestModuleRunner.DB-7oCpn.js:62:17\)) Tj
+T*
+(at Object.get) Tj
+T*
+(\(file:///D:/Polleria/node_modules/vitest/dist/chunks/startVitestModuleRunner.DB-7oCpn.js:327:16\)) Tj
+T*
+(at deps \(D:/Polleria/app/api/assistant/route.ts:16:31\)) Tj
+T*
+(at process.processTicksAndRejections \(node:internal/process/task_queues:104:5\)) Tj
+T*
+(at Module.GET \(D:/Polleria/app/api/assistant/route.ts:47:40\)) Tj
+T*
+(at expectNoModels \(D:/Polleria/test/black-box/api/assistant.test.ts:38:20\)) Tj
+T*
+(at D:/Polleria/test/black-box/api/assistant.test.ts:274:7) Tj
+T*
+(at async file:///D:/Polleria/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20) Tj
+T*
+(- FALLO: D:/Polleria/test/black-box/api/assistant.test.ts: /api/assistant en Vercel) Tj
+T*
+(Production \(evaluacion academica temporal\) con ambas banderas: ADMIN autorizado y otros) Tj
+T*
+(roles o sin sesion rechazados) Tj
+T*
+(Error: [vitest] No "getAssistantModelSettings" export is defined on the) Tj
+T*
+("@/lib/services/settings/developer-settings.service" mock. Did you forget to return it from) Tj
+T*
+("vi.mock"?) Tj
+T*
+(If you need to partially mock a module, you can use "importOriginal" helper inside:) Tj
+T*
+(at VitestMocker.createError) Tj
+T*
+(\(file:///D:/Polleria/node_modules/vitest/dist/chunks/startVitestModuleRunner.DB-7oCpn.js:62:17\)) Tj
+T*
+(at Object.get) Tj
+T*
+(\(file:///D:/Polleria/node_modules/vitest/dist/chunks/startVitestModuleRunner.DB-7oCpn.js:327:16\)) Tj
+T*
+(at deps \(D:/Polleria/app/api/assistant/route.ts:16:31\)) Tj
+T*
+(at process.processTicksAndRejections \(node:internal/process/task_queues:104:5\)) Tj
+T*
+(at Module.GET \(D:/Polleria/app/api/assistant/route.ts:47:40\)) Tj
+T*
+(at D:/Polleria/test/black-box/api/assistant.test.ts:285:22) Tj
+T*
+(at async file:///D:/Polleria/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20) Tj
+T*
+(- FALLO: D:/Polleria/test/black-box/api/assistant.test.ts: /api/assistant en Vercel) Tj
+T*
+(Production \(evaluacion academica temporal\) con ambas banderas: un ADMIN que no es la cuenta) Tj
+T*
+(evaluadora recibe 403) Tj
+T*
+(Error: [vitest] No "getAssistantModelSettings" export is defined on the) Tj
+T*
+("@/lib/services/settings/developer-settings.service" mock. Did you forget to return it from) Tj
+T*
+("vi.mock"?) Tj
+T*
+(If you need to partially mock a module, you can use "importOriginal" helper inside:) Tj
+T*
+(at VitestMocker.createError) Tj
+T*
+(\(file:///D:/Polleria/node_modules/vitest/dist/chunks/startVitestModuleRunner.DB-7oCpn.js:62:17\)) Tj
+ET
+endstream
+endobj
+59 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 60 0 R >>
+endobj
+60 0 obj
+<< /Length 3577 >>
+stream
+BT
+/F1 10 Tf
+48 790 Td
+14 TL
+(at Object.get) Tj
+T*
+(\(file:///D:/Polleria/node_modules/vitest/dist/chunks/startVitestModuleRunner.DB-7oCpn.js:327:16\)) Tj
+T*
+(at deps \(D:/Polleria/app/api/assistant/route.ts:16:31\)) Tj
+T*
+(at process.processTicksAndRejections \(node:internal/process/task_queues:104:5\)) Tj
+T*
+(at Module.GET \(D:/Polleria/app/api/assistant/route.ts:47:40\)) Tj
+T*
+(at D:/Polleria/test/black-box/api/assistant.test.ts:299:13) Tj
+T*
+(at async file:///D:/Polleria/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20) Tj
+T*
+(- FALLO: D:/Polleria/test/black-box/api/assistant.test.ts: /api/assistant en Vercel) Tj
+T*
+(Production \(evaluacion academica temporal\) datos reales: solo con autorizacion explicita y) Tj
+T*
+(cuentas evaluadoras; el estado lo indica) Tj
+T*
+(Error: [vitest] No "getAssistantModelSettings" export is defined on the) Tj
+T*
+("@/lib/services/settings/developer-settings.service" mock. Did you forget to return it from) Tj
+T*
+("vi.mock"?) Tj
+T*
+(If you need to partially mock a module, you can use "importOriginal" helper inside:) Tj
+T*
+(at VitestMocker.createError) Tj
+T*
+(\(file:///D:/Polleria/node_modules/vitest/dist/chunks/startVitestModuleRunner.DB-7oCpn.js:62:17\)) Tj
+T*
+(at Object.get) Tj
+T*
+(\(file:///D:/Polleria/node_modules/vitest/dist/chunks/startVitestModuleRunner.DB-7oCpn.js:327:16\)) Tj
+T*
+(at deps \(D:/Polleria/app/api/assistant/route.ts:16:31\)) Tj
+T*
+(at process.processTicksAndRejections \(node:internal/process/task_queues:104:5\)) Tj
+T*
+(at Module.GET \(D:/Polleria/app/api/assistant/route.ts:47:40\)) Tj
+T*
+(at D:/Polleria/test/black-box/api/assistant.test.ts:308:22) Tj
+T*
+(at async file:///D:/Polleria/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20) Tj
+T*
+(- FALLO: D:/Polleria/test/black-box/api/assistant.test.ts: /api/assistant en Vercel) Tj
+T*
+(Production \(evaluacion academica temporal\) con ambas banderas sigue bloqueado sin cuentas) Tj
+T*
+(evaluadoras, sin P-9 o fuera del tunel) Tj
+T*
+(Error: [vitest] No "getAssistantModelSettings" export is defined on the) Tj
+T*
+("@/lib/services/settings/developer-settings.service" mock. Did you forget to return it from) Tj
+T*
+("vi.mock"?) Tj
+T*
+(If you need to partially mock a module, you can use "importOriginal" helper inside:) Tj
+T*
+(at VitestMocker.createError) Tj
+T*
+(\(file:///D:/Polleria/node_modules/vitest/dist/chunks/startVitestModuleRunner.DB-7oCpn.js:62:17\)) Tj
+T*
+(at Object.get) Tj
+T*
+(\(file:///D:/Polleria/node_modules/vitest/dist/chunks/startVitestModuleRunner.DB-7oCpn.js:327:16\)) Tj
+T*
+(at deps \(D:/Polleria/app/api/assistant/route.ts:16:31\)) Tj
+T*
+(at process.processTicksAndRejections \(node:internal/process/task_queues:104:5\)) Tj
+T*
+(at Module.GET \(D:/Polleria/app/api/assistant/route.ts:47:40\)) Tj
+T*
+(at expectNoModels \(D:/Polleria/test/black-box/api/assistant.test.ts:38:20\)) Tj
+T*
+(at D:/Polleria/test/black-box/api/assistant.test.ts:328:7) Tj
+T*
+(at async file:///D:/Polleria/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20) Tj
+T*
+(- FALLO: D:/Polleria/test/black-box/api/assistant.test.ts: /api/assistant en Vercel) Tj
+T*
+(Production \(evaluacion academica temporal\) mantiene token interno y P-9 con su propia clave;) Tj
+T*
+(SESSION_SECRET del ERP no interviene) Tj
+T*
+(Error: [vitest] No "getAssistantModelSettings" export is defined on the) Tj
+T*
+("@/lib/services/settings/developer-settings.service" mock. Did you forget to return it from) Tj
+T*
+("vi.mock"?) Tj
+T*
+(If you need to partially mock a module, you can use "importOriginal" helper inside:) Tj
+T*
+(at VitestMocker.createError) Tj
+ET
+endstream
+endobj
+61 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 62 0 R >>
+endobj
+62 0 obj
+<< /Length 692 >>
+stream
+BT
+/F1 10 Tf
+48 790 Td
+14 TL
+(\(file:///D:/Polleria/node_modules/vitest/dist/chunks/startVitestModuleRunner.DB-7oCpn.js:62:17\)) Tj
+T*
+(at Object.get) Tj
+T*
+(\(file:///D:/Polleria/node_modules/vitest/dist/chunks/startVitestModuleRunner.DB-7oCpn.js:327:16\)) Tj
+T*
+(at deps \(D:/Polleria/app/api/assistant/route.ts:16:31\)) Tj
+T*
+(at process.processTicksAndRejections \(node:internal/process/task_queues:104:5\)) Tj
+T*
+(at Module.POST \(D:/Polleria/app/api/assistant/route.ts:62:44\)) Tj
+T*
+(at D:/Polleria/test/black-box/api/assistant.test.ts:341:13) Tj
+T*
+(at async file:///D:/Polleria/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20) Tj
+T*
+(Codigo de salida del comando: 1) Tj
+ET
+endstream
+endobj
+xref
+0 63
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000316 00000 n 
+0000000491 00000 n 
+0000004035 00000 n 
+0000004210 00000 n 
+0000007236 00000 n 
+0000007411 00000 n 
+0000010900 00000 n 
+0000011076 00000 n 
+0000014222 00000 n 
+0000014399 00000 n 
+0000017852 00000 n 
+0000018029 00000 n 
+0000021842 00000 n 
+0000022019 00000 n 
+0000025758 00000 n 
+0000025935 00000 n 
+0000029517 00000 n 
+0000029694 00000 n 
+0000032799 00000 n 
+0000032976 00000 n 
+0000036269 00000 n 
+0000036446 00000 n 
+0000040549 00000 n 
+0000040726 00000 n 
+0000044094 00000 n 
+0000044271 00000 n 
+0000047580 00000 n 
+0000047757 00000 n 
+0000051058 00000 n 
+0000051235 00000 n 
+0000054613 00000 n 
+0000054790 00000 n 
+0000057819 00000 n 
+0000057996 00000 n 
+0000061002 00000 n 
+0000061179 00000 n 
+0000063930 00000 n 
+0000064107 00000 n 
+0000066897 00000 n 
+0000067074 00000 n 
+0000070223 00000 n 
+0000070400 00000 n 
+0000073125 00000 n 
+0000073302 00000 n 
+0000076372 00000 n 
+0000076549 00000 n 
+0000079244 00000 n 
+0000079421 00000 n 
+0000082385 00000 n 
+0000082562 00000 n 
+0000085820 00000 n 
+0000085997 00000 n 
+0000089533 00000 n 
+0000089710 00000 n 
+0000093436 00000 n 
+0000093613 00000 n 
+0000097275 00000 n 
+0000097452 00000 n 
+0000101082 00000 n 
+0000101259 00000 n 
+trailer
+<< /Size 63 /Root 1 0 R >>
+startxref
+102003
+%%EOF

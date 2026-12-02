@@ -1,5 +1,6 @@
 "use client";
 
+import { AdaptiveSelect } from "@/components/ui/searchable-select";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -290,7 +291,7 @@ export default function UserManualPage() {
                     >
                       Previsualizar manual como rol:
                     </label>
-                    <select
+                    <AdaptiveSelect
                       id="manual-role-preview"
                       value={previewRoleId}
                       onChange={(e) => setPreviewRoleId(e.target.value)}
@@ -301,7 +302,7 @@ export default function UserManualPage() {
                           {preset.label}
                         </option>
                       ))}
-                    </select>
+                    </AdaptiveSelect>
                   </div>
                 ) : null}
               </CardContent>

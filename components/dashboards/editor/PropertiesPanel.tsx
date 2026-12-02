@@ -1,5 +1,6 @@
 "use client";
 
+import { AdaptiveSelect } from "@/components/ui/searchable-select";
 import React, { useState, useRef } from "react";
 import {
   Sliders,
@@ -120,7 +121,7 @@ export function PropertiesPanel() {
                 </Badge>
               )}
             </Label>
-            <select
+            <AdaptiveSelect
               value={currentDatasetId || ""}
               onChange={(e) => handleDatasetChange(e.target.value)}
               disabled={isCatalogLoading}
@@ -134,7 +135,7 @@ export function PropertiesPanel() {
                   {ds.label}
                 </option>
               ))}
-            </select>
+            </AdaptiveSelect>
           </div>
         )}
       </div>
@@ -426,7 +427,7 @@ function StaticWidgetEditor({
           <Label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
             Fuente
           </Label>
-          <select
+          <AdaptiveSelect
             value={fontFamily}
             onChange={(e) => updateWidgetConfig(widgetId, { fontFamily: e.target.value } as never)}
             className="w-full h-8 text-xs rounded-md border border-input bg-background px-2.5 py-1 text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
@@ -437,7 +438,7 @@ function StaticWidgetEditor({
             <option value="Serif">Serif Clásica (Elegante)</option>
             <option value="Playfair">Playfair Display (Titular Premium)</option>
             <option value="Montserrat">Montserrat (Geométrica)</option>
-          </select>
+          </AdaptiveSelect>
         </div>
 
         {/* Tamaño y Color */}

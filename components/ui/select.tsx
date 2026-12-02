@@ -1,11 +1,32 @@
 "use client"
 
+import { SearchableSelect, optionText } from "@/components/ui/searchable-select"
 import * as React from "react"
 import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { cn } from "cn"
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react"
 
-const Select = SelectPrimitive.Root
+function Select<Value, Multiple extends boolean | undefined = false>(props: SelectPrimitive.Root.Props<Value, Multiple>) {
+  const [localValue, setLocalValue] = React.useState<SelectPrimitive.Root.Props<Value, Multiple>["value"]>(props.defaultValue);
+  const activeValue = props.value !== undefined ? props.value : localValue;
+  const handleChange: NonNullable<SelectPrimitive.Root.Props<Value, Multiple>["onValueChange"]> = (value, details) => {
+    setLocalValue(value);
+    props.onValueChange?.(value, details);
+  };
+  const options: {value: string; label: string; disabled?: boolean; original: Value}[] = [];
+  let trigger: React.ComponentProps<typeof SelectTrigger> = {};
+  let placeholder: string | undefined;
+  function visit(nodes: React.ReactNode) { React.Children.forEach(nodes, node => {
+    if (!React.isValidElement<{children?: React.ReactNode;value?: Value;disabled?:boolean;placeholder?:string}>(node)) return;
+    if (node.type === SelectItem) options.push({value:String(node.props.value),original:node.props.value as Value,label:optionText(node.props.children),disabled:node.props.disabled});
+    if (node.type === SelectTrigger) trigger = node.props as React.ComponentProps<typeof SelectTrigger>;
+    if (node.type === SelectValue) placeholder = node.props.placeholder;
+    visit(node.props.children);
+  }); }
+  visit(props.children);
+  if (options.filter(o=>o.value!=='').length <= 5 || props.multiple) return <SelectPrimitive.Root {...props} value={activeValue} onValueChange={handleChange}/>;
+  return <SearchableSelect options={options} value={activeValue === undefined ? undefined : activeValue === null ? null : String(activeValue)} defaultValue={props.defaultValue==null?undefined:String(props.defaultValue)} name={props.name} id={trigger.id??props.id} disabled={props.disabled || trigger.disabled} required={props.required} className={typeof trigger.className==='string'?trigger.className:undefined} placeholder={placeholder} ariaLabel={trigger['aria-label']} ariaLabelledby={trigger['aria-labelledby']} onValueChange={(v,details)=>handleChange(options.find(o=>o.value===v)!.original as never, details as unknown as SelectPrimitive.Root.ChangeEventDetails)}/>;
+}
 
 function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {
   return (

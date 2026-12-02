@@ -1,0 +1,899 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R 9 0 R 11 0 R 13 0 R] /Count 5 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 5820 >>
+stream
+1.000 1.000 1.000 rg
+0 0.0 612 792 re f
+0.060 0.110 0.200 rg
+0 594.0 612 198 re f
+0.670 0.040 0.070 rg
+0 594.0 8 198 re f
+0.850 0.890 0.960 rg
+BT /F2 9 Tf 1 0 0 1 42.0 752.0 Tm (POLLERIA  /  CALIDAD DE SOFTWARE) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 25 Tf 1 0 0 1 42.0 706.0 Tm (Informe Smoke) Tj ET
+0.800 0.840 0.900 rg
+BT /F1 11 Tf 1 0 0 1 42.0 683.0 Tm (Informe automatizado de ejecucion) Tj ET
+0.800 0.840 0.900 rg
+BT /F1 9 Tf 1 0 0 1 42.0 647.0 Tm (Generado: 2/12/2026, 12:19:17 p. m.) Tj ET
+0.020 0.480 0.330 rg
+488 707.0 82 28 re f
+1.000 1.000 1.000 rg
+BT /F2 10 Tf 1 0 0 1 502.0 717.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 523.0 169.33333333333334 58 re B
+0.020 0.480 0.330 rg
+42 523.0 3 58 re f
+0.380 0.430 0.520 rg
+BT /F2 7.5 Tf 1 0 0 1 54.0 561.0 Tm (CORRECTAS) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 16 Tf 1 0 0 1 54.0 539.0 Tm (95) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+221.33333333333334 523.0 169.33333333333334 58 re B
+0.020 0.480 0.330 rg
+221.33333333333334 523.0 3 58 re f
+0.380 0.430 0.520 rg
+BT /F2 7.5 Tf 1 0 0 1 233.3 561.0 Tm (FALLIDAS) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 16 Tf 1 0 0 1 233.3 539.0 Tm (0) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+400.6666666666667 523.0 169.33333333333334 58 re B
+0.380 0.430 0.520 rg
+400.6666666666667 523.0 3 58 re f
+0.380 0.430 0.520 rg
+BT /F2 7.5 Tf 1 0 0 1 412.7 561.0 Tm (OMITIDAS) Tj ET
+0.380 0.430 0.520 rg
+BT /F2 16 Tf 1 0 0 1 412.7 539.0 Tm (0) Tj ET
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 511.0 Tm (RESUMEN DE EJECUCION) Tj ET
+0.670 0.040 0.070 rg
+42 497.0 32 3 re f
+0.380 0.430 0.520 rg
+BT /F1 9 Tf 1 0 0 1 42.0 486.0 Tm (Indicadores consolidados y resultado del comando.) Tj ET
+0.080 0.120 0.200 rg
+BT /F2 11 Tf 1 0 0 1 42.0 468.0 Tm (95 pruebas correctas, 0 fallidas y 0 omitidas.) Tj ET
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 452.0 Tm (RESUMEN DE EJECUCION) Tj ET
+0.670 0.040 0.070 rg
+42 438.0 32 3 re f
+0.080 0.120 0.200 rg
+BT /F2 11 Tf 1 0 0 1 42.0 427.0 Tm (Resumen smoke: 95/95 correctas, 0 fallidas.) Tj ET
+0.060 0.110 0.200 rg
+42 383.0 528 28 re f
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 50.0 399.0 Tm (COMPROBACION) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 500.0 399.0 Tm (ESTADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 356.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 366.0 Tm (Dimension: fecha \(Fecha de emision \(comprobante\)\) -> 12 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 366.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 329.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 339.0 Tm (Dimension: fechaCreacion \(Fecha y hora de la venta\) -> 3 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 339.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 302.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 312.0 Tm (Dimension: tipoComprobante \(Tipo de Comprobante\) -> 2 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 312.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 275.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 285.0 Tm (Dimension: serie \(Serie\) -> 4 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 285.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 248.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 258.0 Tm (Dimension: estado \(Estado\) -> 1 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 258.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 221.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 231.0 Tm (Dimension: cliente \(Cliente\) -> 6 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 231.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 194.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 204.0 Tm (Dimension: tipoPersona \(Tipo de Persona\) -> 2 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 204.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 167.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 177.0 Tm (Dimension: sesionCaja \(Sesion de Caja\) -> 20 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 177.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 140.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 150.0 Tm (Medida: id [count] \(ID Comprobante\) -> 1 fila\(s\) \(prisma_aggregate\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 150.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 113.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 123.0 Tm (Medida: subtotal [sum] \(Subtotal \(S/\)\) -> 1 fila\(s\) \(prisma_aggregate\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 123.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 86.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 96.0 Tm (Medida: igv [sum] \(IGV \(S/\)\) -> 1 fila\(s\) \(prisma_aggregate\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 96.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 59.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 69.0 Tm (Medida: total [sum] \(Total Ventas \(S/\)\) -> 1 fila\(s\) \(prisma_aggregate\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 69.0 Tm (APROBADO) Tj ET
+0.870 0.890 0.930 RG
+1 w 42 42.0 m 570 42.0 l S
+0.380 0.430 0.520 rg
+BT /F1 8 Tf 1 0 0 1 42.0 25.0 Tm (Informe generado automaticamente por el conjunto de pruebas.) Tj ET
+0.380 0.430 0.520 rg
+BT /F2 8 Tf 1 0 0 1 520.0 25.0 Tm (Pagina 1) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 7246 >>
+stream
+1.000 1.000 1.000 rg
+0 0.0 612 792 re f
+0.670 0.040 0.070 rg
+0 784.0 612 8 re f
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 753.0 Tm (Informe Smoke) Tj ET
+0.380 0.430 0.520 rg
+BT /F2 8 Tf 1 0 0 1 409.0 753.0 Tm (DETALLE DE EJECUCION  /  APROBADO) Tj ET
+0.870 0.890 0.930 RG
+1 w 42 740.0 m 570 740.0 l S
+0.060 0.110 0.200 rg
+42 688.0 528 28 re f
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 50.0 704.0 Tm (COMPROBACION) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 500.0 704.0 Tm (ESTADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 661.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 671.0 Tm (Medida: numComprobantes [count] \(N? Comprobantes\) -> 1 fila\(s\) \(prisma_aggregate\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 671.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 634.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 644.0 Tm (Dimension: fecha \(Fecha de Emision\) -> 12 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 644.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 607.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 617.0 Tm (Dimension: fechaCreacion \(Fecha y Hora Registro\) -> 3 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 617.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 580.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 590.0 Tm (Dimension: tipoComprobante \(Tipo de Comprobante\) -> 2 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 590.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 553.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 563.0 Tm (Dimension: serie \(Serie\) -> 7 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 563.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 526.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 536.0 Tm (Dimension: proveedor \(Proveedor\) -> 6 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 536.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 499.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 509.0 Tm (Dimension: rucProveedor \(RUC Proveedor\) -> 6 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 509.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 472.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 482.0 Tm (Medida: id [count] \(ID Compra\) -> 1 fila\(s\) \(prisma_aggregate\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 482.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 445.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 455.0 Tm (Medida: subtotal [sum] \(Subtotal Compra \(S/\)\) -> 1 fila\(s\) \(prisma_aggregate\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 455.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 418.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 428.0 Tm (Medida: igv [sum] \(IGV Compra \(S/\)\) -> 1 fila\(s\) \(prisma_aggregate\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 428.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 391.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 401.0 Tm (Medida: total [sum] \(Total Compras \(S/\)\) -> 1 fila\(s\) \(prisma_aggregate\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 401.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 364.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 374.0 Tm (Dimension: nombre \(Nombre de Insumo / Plato\) -> 20 fila\(s\) \(prisma_groupby\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 374.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 337.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 347.0 Tm (Dimension: tipo \(Tipo de Producto\) -> 2 fila\(s\) \(prisma_groupby\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 347.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 310.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 320.0 Tm (Dimension: unidad \(Unidad de Medida\) -> 6 fila\(s\) \(prisma_groupby\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 320.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 283.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 293.0 Tm (Medida: id [count] \(ID Producto\) -> 1 fila\(s\) \(prisma_aggregate\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 293.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 256.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 266.0 Tm (Medida: stockActual [sum] \(Stock Actual\) -> 1 fila\(s\) \(prisma_aggregate\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 266.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 229.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 239.0 Tm (Medida: stockMinimo [sum] \(Stock Minimo\) -> 1 fila\(s\) \(prisma_aggregate\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 239.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 202.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 212.0 Tm (Medida: costoUltimo [avg] \(Ultimo Costo \(S/\)\) -> 1 fila\(s\) \(prisma_aggregate\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 212.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 175.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 185.0 Tm (Medida: costoPromedio [avg] \(Costo Promedio \(S/\)\) -> 1 fila\(s\) \(prisma_aggregate\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 185.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 148.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 158.0 Tm (Medida: valorInventario [sum] \(Valor del Inventario \(S/\)\) -> 1 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 158.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 121.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 131.0 Tm (Medida: productosBajoMinimo [count] \(Productos Bajo Minimo\) -> 1 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 131.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 94.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 104.0 Tm (Dimension: cuenta \(Cuenta Contable\) -> 20 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 104.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 67.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 77.0 Tm (Dimension: tipoCuenta \(Tipo de Cuenta\) -> 5 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 77.0 Tm (APROBADO) Tj ET
+0.870 0.890 0.930 RG
+1 w 42 42.0 m 570 42.0 l S
+0.380 0.430 0.520 rg
+BT /F1 8 Tf 1 0 0 1 42.0 25.0 Tm (Informe generado automaticamente por el conjunto de pruebas.) Tj ET
+0.380 0.430 0.520 rg
+BT /F2 8 Tf 1 0 0 1 520.0 25.0 Tm (Pagina 2) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 10 0 R >>
+endobj
+10 0 obj
+<< /Length 7252 >>
+stream
+1.000 1.000 1.000 rg
+0 0.0 612 792 re f
+0.670 0.040 0.070 rg
+0 784.0 612 8 re f
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 753.0 Tm (Informe Smoke) Tj ET
+0.380 0.430 0.520 rg
+BT /F2 8 Tf 1 0 0 1 409.0 753.0 Tm (DETALLE DE EJECUCION  /  APROBADO) Tj ET
+0.870 0.890 0.930 RG
+1 w 42 740.0 m 570 740.0 l S
+0.060 0.110 0.200 rg
+42 688.0 528 28 re f
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 50.0 704.0 Tm (COMPROBACION) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 500.0 704.0 Tm (ESTADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 661.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 671.0 Tm (Dimension: claseContable \(Clase Contable \(Elemento\)\) -> 17 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 671.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 634.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 644.0 Tm (Dimension: libro \(Libro Contable\) -> 5 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 644.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 607.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 617.0 Tm (Dimension: fecha \(Fecha del Asiento\) -> 4 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 617.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 580.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 590.0 Tm (Dimension: fechaRegistro \(Fecha y hora de registro\) -> 3 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 590.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 553.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 563.0 Tm (Dimension: periodo \(Periodo Contable\) -> 2 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 563.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 526.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 536.0 Tm (Dimension: responsable \(Responsable\) -> 8 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 536.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 499.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 509.0 Tm (Dimension: codigoAsiento \(Codigo de Asiento\) -> 20 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 509.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 472.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 482.0 Tm (Dimension: origen \(Origen del Asiento\) -> 5 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 482.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 445.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 455.0 Tm (Medida: debe [sum] \(Debe \(S/\)\) -> 1 fila\(s\) \(prisma_aggregate\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 455.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 418.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 428.0 Tm (Medida: haber [sum] \(Haber \(S/\)\) -> 1 fila\(s\) \(prisma_aggregate\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 428.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 391.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 401.0 Tm (Medida: saldoDeudor [sum] \(Saldo Deudor \(S/\)\) -> 1 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 401.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 364.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 374.0 Tm (Medida: saldoAcreedor [sum] \(Saldo Acreedor \(S/\)\) -> 1 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 374.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 337.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 347.0 Tm (Medida: numAsientos [countDistinct] \(N? Asientos\) -> 1 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 347.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 310.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 320.0 Tm (Medida: numLineas [count] \(N? Lineas\) -> 1 fila\(s\) \(prisma_aggregate\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 320.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 283.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 293.0 Tm (Dimension: codigo \(Codigo de Pedido\) -> 20 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 293.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 256.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 266.0 Tm (Dimension: fechaHora \(Fecha y Hora del Pedido\) -> 12 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 266.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 229.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 239.0 Tm (Dimension: tipoPedido \(Tipo de Pedido\) -> 2 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 239.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 202.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 212.0 Tm (Dimension: estado \(Estado\) -> 2 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 212.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 175.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 185.0 Tm (Medida: numPedidos [count] \(N? Pedidos\) -> 1 fila\(s\) \(prisma_aggregate\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 185.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 148.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 158.0 Tm (Medida: importeTotal [sum] \(Importe Total \(S/\)\) -> 1 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 158.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 121.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 131.0 Tm (Medida: ticketPromedio [avg] \(Ticket Promedio \(S/\)\) -> 1 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 131.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 94.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 104.0 Tm (Dimension: producto \(Plato / Bebida\) -> 15 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 104.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 67.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 77.0 Tm (Dimension: tipoProducto \(Tipo de Producto\) -> 1 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 77.0 Tm (APROBADO) Tj ET
+0.870 0.890 0.930 RG
+1 w 42 42.0 m 570 42.0 l S
+0.380 0.430 0.520 rg
+BT /F1 8 Tf 1 0 0 1 42.0 25.0 Tm (Informe generado automaticamente por el conjunto de pruebas.) Tj ET
+0.380 0.430 0.520 rg
+BT /F2 8 Tf 1 0 0 1 520.0 25.0 Tm (Pagina 3) Tj ET
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 12 0 R >>
+endobj
+12 0 obj
+<< /Length 7332 >>
+stream
+1.000 1.000 1.000 rg
+0 0.0 612 792 re f
+0.670 0.040 0.070 rg
+0 784.0 612 8 re f
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 753.0 Tm (Informe Smoke) Tj ET
+0.380 0.430 0.520 rg
+BT /F2 8 Tf 1 0 0 1 409.0 753.0 Tm (DETALLE DE EJECUCION  /  APROBADO) Tj ET
+0.870 0.890 0.930 RG
+1 w 42 740.0 m 570 740.0 l S
+0.060 0.110 0.200 rg
+42 688.0 528 28 re f
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 50.0 704.0 Tm (COMPROBACION) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 500.0 704.0 Tm (ESTADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 661.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 671.0 Tm (Dimension: estadoPlato \(Estado del Plato en Cocina\) -> 4 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 671.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 634.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 644.0 Tm (Dimension: tipoPedido \(Tipo de Pedido\) -> 2 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 644.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 607.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 617.0 Tm (Dimension: estadoPedido \(Estado del Pedido\) -> 2 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 617.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 580.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 590.0 Tm (Dimension: fechaHora \(Fecha y Hora del Pedido\) -> 12 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 590.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 553.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 563.0 Tm (Medida: cantidad [sum] \(Cantidad Vendida\) -> 1 fila\(s\) \(prisma_aggregate\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 563.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 526.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 536.0 Tm (Medida: importe [sum] \(Importe Subtotal \(S/\)\) -> 1 fila\(s\) \(prisma_aggregate\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 536.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 499.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 509.0 Tm (Medida: precioPromedioUnidad [avg] \(Precio promedio por unidad \(S/\)\) -> 1 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 509.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 472.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 482.0 Tm (Medida: numPedidos [countDistinct] \(N? Pedidos\) -> 1 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 482.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 445.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 455.0 Tm (Dimension: metodoPago \(Metodo de Pago\) -> 4 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 455.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 418.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 428.0 Tm (Dimension: fecha \(Fecha y Hora de Pago\) -> 12 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 428.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 391.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 401.0 Tm (Medida: montoTotal [sum] \(Monto Total Pagado \(S/\)\) -> 1 fila\(s\) \(prisma_aggregate\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 401.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 364.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 374.0 Tm (Medida: numPagos [count] \(N? Transacciones\) -> 1 fila\(s\) \(prisma_aggregate\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 374.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 337.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 347.0 Tm (Dimension: insumo \(Insumo / Producto\) -> 6 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 347.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 310.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 320.0 Tm (Dimension: proveedor \(Proveedor\) -> 6 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 320.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 283.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 293.0 Tm (Dimension: estado \(Estado Orden de Compra\) -> 2 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 293.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 256.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 266.0 Tm (Dimension: fecha \(Fecha de Orden\) -> 12 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 266.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 229.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 239.0 Tm (Medida: cantidad [sum] \(Cantidad Comprada\) -> 1 fila\(s\) \(prisma_aggregate\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 239.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 202.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 212.0 Tm (Medida: subtotal [sum] \(Subtotal Linea \(S/\)\) -> 1 fila\(s\) \(prisma_aggregate\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 212.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 175.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 185.0 Tm (Medida: igv [sum] \(IGV Linea \(S/\)\) -> 1 fila\(s\) \(prisma_aggregate\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 185.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 148.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 158.0 Tm (Medida: precioUnitarioPromedio [avg] \(Precio Unitario Promedio \(S/\)\) -> 1 fila\(s\) \(prisma_aggregate\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 158.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 121.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 131.0 Tm (Dimension: tipoMovimiento \(Tipo de Movimiento\) -> 7 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 131.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 94.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 104.0 Tm (Dimension: producto \(Producto / Insumo\) -> 20 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 104.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 67.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 77.0 Tm (Dimension: fecha \(Fecha y Hora del Movimiento\) -> 12 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 77.0 Tm (APROBADO) Tj ET
+0.870 0.890 0.930 RG
+1 w 42 42.0 m 570 42.0 l S
+0.380 0.430 0.520 rg
+BT /F1 8 Tf 1 0 0 1 42.0 25.0 Tm (Informe generado automaticamente por el conjunto de pruebas.) Tj ET
+0.380 0.430 0.520 rg
+BT /F2 8 Tf 1 0 0 1 520.0 25.0 Tm (Pagina 4) Tj ET
+endstream
+endobj
+13 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 14 0 R >>
+endobj
+14 0 obj
+<< /Length 4835 >>
+stream
+1.000 1.000 1.000 rg
+0 0.0 612 792 re f
+0.670 0.040 0.070 rg
+0 784.0 612 8 re f
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 753.0 Tm (Informe Smoke) Tj ET
+0.380 0.430 0.520 rg
+BT /F2 8 Tf 1 0 0 1 409.0 753.0 Tm (DETALLE DE EJECUCION  /  APROBADO) Tj ET
+0.870 0.890 0.930 RG
+1 w 42 740.0 m 570 740.0 l S
+0.060 0.110 0.200 rg
+42 688.0 528 28 re f
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 50.0 704.0 Tm (COMPROBACION) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 500.0 704.0 Tm (ESTADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 661.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 671.0 Tm (Medida: cantidad [sum] \(Cantidad Movida\) -> 1 fila\(s\) \(prisma_aggregate\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 671.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 634.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 644.0 Tm (Medida: numMovimientos [count] \(N? Movimientos\) -> 1 fila\(s\) \(prisma_aggregate\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 644.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 607.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 617.0 Tm (Dimension: categoria \(Categoria de Gasto\) -> 3 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 617.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 580.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 590.0 Tm (Dimension: lugar \(Lugar / Proveedor Informal\) -> 3 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 590.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 553.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 563.0 Tm (Dimension: empleado \(Empleado Responsable\) -> 1 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 563.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 526.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 536.0 Tm (Dimension: fecha \(Fecha del Gasto\) -> 12 fila\(s\) \(in_memory_hybrid\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 536.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 499.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 509.0 Tm (Medida: monto [sum] \(Monto Pagado \(S/\)\) -> 1 fila\(s\) \(prisma_aggregate\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 509.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 472.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 482.0 Tm (Medida: numGastos [count] \(N? Gastos Menores\) -> 1 fila\(s\) \(prisma_aggregate\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 482.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 445.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 455.0 Tm (Ventas Combinada: Total S/ 8184.90 coincide exactamente con prisma.aggregate directo.) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 455.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 418.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 428.0 Tm (Pedidos Combinada: Total 164 pedidos coincide exactamente con prisma.salesOrder.count directo.) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 428.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 391.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 401.0 Tm (Contabilidad Combinada: Total Debe S/ 102203.93 coincide exactamente con prisma.aggregate directo.) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 401.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 364.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 374.0 Tm (Pedidos \(sales_order\) por dia: 1 dias verificados al 100% contra SQL GROUP BY \(1 pedidos totales\).) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 374.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 337.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 347.0 Tm (Pagos de Venta \(sales_payment\) por dia: 1 dias verificados al 100% contra SQL GROUP BY \(2 pagos totales\).) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 347.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 310.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 320.0 Tm (Celdas 2 dias pedidos \(hourOfDay ? weekday\): 1 celdas validadas al 100% contra SQL directo \(1 pedidos entre) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 320.0 Tm (APROBADO) Tj ET
+0.870 0.890 0.930 RG
+1 w 42 42.0 m 570 42.0 l S
+0.380 0.430 0.520 rg
+BT /F1 8 Tf 1 0 0 1 42.0 25.0 Tm (Informe generado automaticamente por el conjunto de pruebas.) Tj ET
+0.380 0.430 0.520 rg
+BT /F2 8 Tf 1 0 0 1 520.0 25.0 Tm (Pagina 5) Tj ET
+endstream
+endobj
+xref
+0 15
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000141 00000 n 
+0000000211 00000 n 
+0000000286 00000 n 
+0000000422 00000 n 
+0000006294 00000 n 
+0000006430 00000 n 
+0000013728 00000 n 
+0000013865 00000 n 
+0000021170 00000 n 
+0000021308 00000 n 
+0000028693 00000 n 
+0000028831 00000 n 
+trailer
+<< /Size 15 /Root 1 0 R >>
+startxref
+33719
+%%EOF

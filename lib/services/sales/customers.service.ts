@@ -1,10 +1,11 @@
 import { prisma } from "@/lib/prisma";
+import { isValidOptionalPhone } from "@/lib/utils/input-constraints";
 import { validateCustomerDocument } from "@/lib/utils/sales-helpers";
 import {
   ValidationError,
   ConflictError,
   NotFoundError,
-} from "@/lib/http/route-handler";
+} from "@/lib/http/errors";
 
 export type PersonTypeValue = "Natural" | "Legal";
 
@@ -120,6 +121,9 @@ export async function createCustomer(data: CreateCustomerInput | null): Promise<
   const firstName = (data.firstName ?? data.name ?? "").trim();
   const lastName = data.lastName ?? data.last_name;
   const phone = data.phone;
+  if (!isValidOptionalPhone(phone)) {
+    throw new ValidationError("El teléfono solo admite dígitos y un + opcional al inicio.");
+  }
   const personType = normalizePersonType(data.personType ?? data.person_type);
 
   if (!firstName) {
@@ -193,6 +197,11 @@ export async function findOrCreateCustomerForSale(customerInput?: {
   const customerDoc = (customerInput?.documentNumber ?? customerInput?.document_number)?.trim() || "00000000";
   const customerName = (customerInput?.firstName ?? customerInput?.name)?.trim() || "CLIENTES VARIOS";
   const personType = normalizePersonType(customerInput?.personType ?? customerInput?.person_type);
+  if (!isValidOptionalPhone(customerInput?.phone)) {
+    throw new ValidationError("El teléfono solo admite dígitos y un + opcional al inicio.");
+  }
+  const validation = validateCustomerDocument(personType, customerDoc);
+  if (!validation.isValid) throw new ValidationError(validation.error || "Documento inválido.");
 
   const existingCustomer = await prisma.customer.findFirst({
     where: { documentNumber: customerDoc },

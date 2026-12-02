@@ -1,5 +1,6 @@
 "use client";
 
+import { AdaptiveSelect } from "@/components/ui/searchable-select";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Armchair,
@@ -286,7 +287,7 @@ export default function TablesManagementPage() {
             itemLabel="mesas"
           >
             {areas.length > 0 && (
-              <select
+              <AdaptiveSelect
                 value={selectedAreaId}
                 onChange={(e) => setSelectedAreaId(e.target.value)}
                 aria-label="Filtrar por salón"
@@ -298,7 +299,7 @@ export default function TablesManagementPage() {
                     {a.name}
                   </option>
                 ))}
-              </select>
+              </AdaptiveSelect>
             )}
             <SegmentedTabs
               ariaLabel="Filtrar mesas por estado"
@@ -496,7 +497,7 @@ export default function TablesManagementPage() {
               <label className="block text-xs font-bold text-foreground mb-1">
                 Salón / Ambiente Físico
               </label>
-              <select
+              <AdaptiveSelect
                 value={formAreaId}
                 onChange={(e) => setFormAreaId(e.target.value)}
                 className="w-full text-xs h-9 rounded-xl border border-input bg-background text-foreground px-2.5 font-medium focus:outline-none"
@@ -507,7 +508,7 @@ export default function TablesManagementPage() {
                     {a.name}
                   </option>
                 ))}
-              </select>
+              </AdaptiveSelect>
               <span className="text-[11px] text-muted-foreground mt-1 block">
                 Permite organizar la mesa dentro de un área específica del local.
               </span>

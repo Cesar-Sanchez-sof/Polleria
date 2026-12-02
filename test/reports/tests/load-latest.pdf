@@ -1,0 +1,510 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R 9 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 7616 >>
+stream
+1.000 1.000 1.000 rg
+0 0.0 612 792 re f
+0.060 0.110 0.200 rg
+0 594.0 612 198 re f
+0.670 0.040 0.070 rg
+0 594.0 8 198 re f
+0.850 0.890 0.960 rg
+BT /F2 9 Tf 1 0 0 1 42.0 752.0 Tm (POLLERIA  /  CALIDAD DE SOFTWARE) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 25 Tf 1 0 0 1 42.0 706.0 Tm (Informe de pruebas de carga) Tj ET
+0.800 0.840 0.900 rg
+BT /F1 11 Tf 1 0 0 1 42.0 683.0 Tm (Informe automatizado de ejecucion) Tj ET
+0.800 0.840 0.900 rg
+BT /F1 9 Tf 1 0 0 1 42.0 647.0 Tm (Generado: 29/11/2026, 6:00:05 p. m.) Tj ET
+0.020 0.480 0.330 rg
+488 707.0 82 28 re f
+1.000 1.000 1.000 rg
+BT /F2 10 Tf 1 0 0 1 502.0 717.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 523.0 124.5 58 re B
+0.020 0.480 0.330 rg
+42 523.0 3 58 re f
+0.380 0.430 0.520 rg
+BT /F2 7.5 Tf 1 0 0 1 54.0 561.0 Tm (FALLIDAS) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 16 Tf 1 0 0 1 54.0 539.0 Tm (0) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+176.5 523.0 124.5 58 re B
+0.380 0.430 0.520 rg
+176.5 523.0 3 58 re f
+0.380 0.430 0.520 rg
+BT /F2 7.5 Tf 1 0 0 1 188.5 561.0 Tm (OMITIDAS) Tj ET
+0.380 0.430 0.520 rg
+BT /F2 16 Tf 1 0 0 1 188.5 539.0 Tm (0) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+311 523.0 124.5 58 re B
+0.060 0.110 0.200 rg
+311 523.0 3 58 re f
+0.380 0.430 0.520 rg
+BT /F2 7.5 Tf 1 0 0 1 323.0 561.0 Tm (CAPACIDAD SALUDABLE) Tj ET
+0.060 0.110 0.200 rg
+BT /F2 16 Tf 1 0 0 1 323.0 539.0 Tm (25 usuarios) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+445.5 523.0 124.5 58 re B
+0.060 0.110 0.200 rg
+445.5 523.0 3 58 re f
+0.380 0.430 0.520 rg
+BT /F2 7.5 Tf 1 0 0 1 457.5 561.0 Tm (MODO) Tj ET
+0.060 0.110 0.200 rg
+BT /F2 16 Tf 1 0 0 1 457.5 539.0 Tm (SAFE) Tj ET
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 511.0 Tm (RESUMEN DE EJECUCION) Tj ET
+0.670 0.040 0.070 rg
+42 497.0 32 3 re f
+0.380 0.430 0.520 rg
+BT /F1 9 Tf 1 0 0 1 42.0 486.0 Tm (Indicadores consolidados y resultado del comando.) Tj ET
+0.080 0.120 0.200 rg
+BT /F2 11 Tf 1 0 0 1 42.0 468.0 Tm (Estado: APROBADO. El comando se ejecuto y sus resultados se recopilaron para este informe.) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 452.0 Tm (- Fecha de ejecucion: 2026-11-29T23:00:05.031Z) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 436.0 Tm (- Objetivo \(URL\): http://localhost:3000) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 420.0 Tm (- Modo: safe) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 404.0 Tm (- Hardware local: 16 nucleos CPU | 31.9 GB RAM | Node v24.16.0 \(win32\)) Tj ET
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 388.0 Tm (1. VEREDICTO DE CAPACIDAD \(CUANTOS USUARIOS SIMULTANEOS SOPORTA?\)) Tj ET
+0.670 0.040 0.070 rg
+42 374.0 32 3 re f
+0.020 0.480 0.330 rg
+BT /F2 9.3 Tf 1 0 0 1 48.0 363.0 Tm (Capacidad maxima saludable \(SLA p95 <= 3,000 ms y error < 5%\): 25 usuarios concurrentes activos \(VUs\)) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 9.3 Tf 1 0 0 1 48.0 347.0 Tm (Punto de quiebre / degradacion detectado: 50 VUs \(p95=3338.1ms, error=0%\)) Tj ET
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 331.0 Tm (2. ESCALADO HTTP DE TODAS LAS APIS \(CA-01\)) Tj ET
+0.670 0.040 0.070 rg
+42 317.0 32 3 re f
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 306.0 Tm (- Rutas de lectura cubiertas en barrido inicial: 63/63 respondieron OK \(<400\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 290.0 Tm (- Muestras de archivo ausentes \(404 esperado\): 1.) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 274.0 Tm (- Endpoints mas lentos en barrido: /api/attendance \(4373.1 ms\), /api/payroll/social-benefits \(4152.8 ms\),) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 261.0 Tm (/api/ple/[book] \(3164.3 ms\), /api/sales \(2425.2 ms\), /api/me \(2254.2 ms\)) Tj ET
+0.060 0.110 0.200 rg
+42 217.0 528 28 re f
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 50.0 233.0 Tm (VUS) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 108.7 233.0 Tm (REQUESTS) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 167.3 233.0 Tm (RPS) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 226.0 233.0 Tm (P50 \(MS\)) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 284.7 233.0 Tm (P95 \(MS\)) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 343.3 233.0 Tm (P99 \(MS\)) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 402.0 233.0 Tm (MAX \(MS\)) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 460.7 233.0 Tm (ERROR %) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 519.3 233.0 Tm (SLA) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 190.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 200.0 Tm (10) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 108.7 200.0 Tm (90) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 167.3 200.0 Tm (10.3) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 226.0 200.0 Tm (521.9) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 284.7 200.0 Tm (1980.6) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 343.3 200.0 Tm (2908.4) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 402.0 200.0 Tm (2908.4) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 460.7 200.0 Tm (0%) Tj ET
+0.080 0.120 0.200 rg
+BT /F2 8.2 Tf 1 0 0 1 519.3 200.0 Tm (PASA) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 163.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 173.0 Tm (25) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 108.7 173.0 Tm (209) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 167.3 173.0 Tm (23.5) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 226.0 173.0 Tm (680.7) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 284.7 173.0 Tm (2442.4) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 343.3 173.0 Tm (2669.7) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 402.0 173.0 Tm (2981.7) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 460.7 173.0 Tm (0%) Tj ET
+0.080 0.120 0.200 rg
+BT /F2 8.2 Tf 1 0 0 1 519.3 173.0 Tm (PASA) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 136.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 146.0 Tm (50) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 108.7 146.0 Tm (280) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 167.3 146.0 Tm (26.6) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 226.0 146.0 Tm (1127.9) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 284.7 146.0 Tm (3338.1) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 343.3 146.0 Tm (5340.4) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 402.0 146.0 Tm (5778.1) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 460.7 146.0 Tm (0%) Tj ET
+0.080 0.120 0.200 rg
+BT /F2 8.2 Tf 1 0 0 1 519.3 146.0 Tm (QUIEBRE) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 109.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 119.0 Tm (100) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 108.7 119.0 Tm (334) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 167.3 119.0 Tm (30.4) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 226.0 119.0 Tm (2076) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 284.7 119.0 Tm (4132) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 343.3 119.0 Tm (6281.9) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 402.0 119.0 Tm (7252.1) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 460.7 119.0 Tm (0%) Tj ET
+0.080 0.120 0.200 rg
+BT /F2 8.2 Tf 1 0 0 1 519.3 119.0 Tm (QUIEBRE) Tj ET
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 94.0 Tm (CPU Y RAM DURANTE CADA ESCALON \(HOST DEL GENERADOR DE CARGA\)) Tj ET
+0.670 0.040 0.070 rg
+42 80.0 32 3 re f
+0.870 0.890 0.930 RG
+1 w 42 42.0 m 570 42.0 l S
+0.380 0.430 0.520 rg
+BT /F1 8 Tf 1 0 0 1 42.0 25.0 Tm (Informe generado automaticamente por el conjunto de pruebas.) Tj ET
+0.380 0.430 0.520 rg
+BT /F2 8 Tf 1 0 0 1 520.0 25.0 Tm (Pagina 1) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 8371 >>
+stream
+1.000 1.000 1.000 rg
+0 0.0 612 792 re f
+0.670 0.040 0.070 rg
+0 784.0 612 8 re f
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 753.0 Tm (Informe de pruebas de carga) Tj ET
+0.380 0.430 0.520 rg
+BT /F2 8 Tf 1 0 0 1 409.0 753.0 Tm (DETALLE DE EJECUCION  /  APROBADO) Tj ET
+0.870 0.890 0.930 RG
+1 w 42 740.0 m 570 740.0 l S
+0.080 0.120 0.200 rg
+BT /F1 9.3 Tf 1 0 0 1 42.0 716.0 Tm (CPU/RAM de este equipo y del proceso Node del generador; no son metricas internas del servidor remoto ni de Neon.) Tj ET
+0.060 0.110 0.200 rg
+42 672.0 528 28 re f
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 50.0 688.0 Tm (VUS) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 155.6 688.0 Tm (CPU PROMEDIO / PICO) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 261.2 688.0 Tm (RAM NODE RSS PROMEDIO) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 366.8 688.0 Tm (HEAP NODE PICO) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 472.4 688.0 Tm (RAM LIBRE MINIMA HOST) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 645.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 655.0 Tm (10) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 155.6 655.0 Tm (13.4% / 28.1%) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 261.2 655.0 Tm (82 / 83.7 MB) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 366.8 655.0 Tm (21.2 MB) Tj ET
+0.080 0.120 0.200 rg
+BT /F2 8.2 Tf 1 0 0 1 472.4 655.0 Tm (9.13 GB) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 618.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 628.0 Tm (25) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 155.6 628.0 Tm (31.3% / 54.6%) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 261.2 628.0 Tm (90.1 / 97.4 MB) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 366.8 628.0 Tm (23.9 MB) Tj ET
+0.080 0.120 0.200 rg
+BT /F2 8.2 Tf 1 0 0 1 472.4 628.0 Tm (8.78 GB) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 591.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 601.0 Tm (50) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 155.6 601.0 Tm (29.1% / 52.3%) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 261.2 601.0 Tm (96.1 / 105.9 MB) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 366.8 601.0 Tm (24.6 MB) Tj ET
+0.080 0.120 0.200 rg
+BT /F2 8.2 Tf 1 0 0 1 472.4 601.0 Tm (8.46 GB) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 564.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 574.0 Tm (100) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 155.6 574.0 Tm (36.2% / 63.9%) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 261.2 574.0 Tm (98.8 / 104.5 MB) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 366.8 574.0 Tm (23.6 MB) Tj ET
+0.080 0.120 0.200 rg
+BT /F2 8.2 Tf 1 0 0 1 472.4 574.0 Tm (8.66 GB) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 549.0 Tm (- Concurrencia SSE \(/api/realtime\): 40/40 clientes simultaneos conectados, 5/5 broadcasts entregados \(652.9 ms\).) Tj ET
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 533.0 Tm (3. CONCURRENCIA ASINCRONA TYPESCRIPT / CPU \(CA-02\)) Tj ET
+0.670 0.040 0.070 rg
+42 519.0 32 3 re f
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 508.0 Tm (- Rafaga paralela de Login \(POST /api/auth/login con bcryptjs 12 rounds\):) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 492.0 Tm (- Logins simultaneos: 6) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 476.0 Tm (- Exitosos / Fallidos: 6 / 0) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 460.0 Tm (- Throughput CPU auth: 3.05 logins/seg | p50: 1854.3 ms | p95: 1966.1 ms) Tj ET
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 444.0 Tm (4. CONCURRENCIA A BASE DE DATOS Y RECURSOS EXTERNOS \(CA-03\)) Tj ET
+0.670 0.040 0.070 rg
+42 430.0 32 3 re f
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 419.0 Tm (4.1. NEON POSTGRESQL \(PRISMA POOL\)) Tj ET
+0.670 0.040 0.070 rg
+42 405.0 32 3 re f
+0.060 0.110 0.200 rg
+42 366.0 528 28 re f
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 50.0 382.0 Tm (CONCURRENCIA) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 125.4 382.0 Tm (OK) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 200.9 382.0 Tm (ERROR P2024) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 276.3 382.0 Tm (OTROS) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 351.7 382.0 Tm (WALL \(MS\)) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 427.1 382.0 Tm (P50 \(MS\)) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 502.6 382.0 Tm (P95 \(MS\)) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 339.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 349.0 Tm (5) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 125.4 349.0 Tm (5) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 200.9 349.0 Tm (0) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 276.3 349.0 Tm (0) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 351.7 349.0 Tm (1015.2) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 427.1 349.0 Tm (1006.3) Tj ET
+0.080 0.120 0.200 rg
+BT /F2 8.2 Tf 1 0 0 1 502.6 349.0 Tm (1014.7) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 312.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 322.0 Tm (15) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 125.4 322.0 Tm (15) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 200.9 322.0 Tm (0) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 276.3 322.0 Tm (0) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 351.7 322.0 Tm (1069) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 427.1 322.0 Tm (994) Tj ET
+0.080 0.120 0.200 rg
+BT /F2 8.2 Tf 1 0 0 1 502.6 322.0 Tm (1068.8) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 285.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 295.0 Tm (30) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 125.4 295.0 Tm (30) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 200.9 295.0 Tm (0) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 276.3 295.0 Tm (0) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 351.7 295.0 Tm (1038) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 427.1 295.0 Tm (123.3) Tj ET
+0.080 0.120 0.200 rg
+BT /F2 8.2 Tf 1 0 0 1 502.6 295.0 Tm (998.3) Tj ET
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 270.0 Tm (4.2. UPSTASH REDIS) Tj ET
+0.670 0.040 0.070 rg
+42 256.0 32 3 re f
+0.060 0.110 0.200 rg
+42 217.0 528 28 re f
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 50.0 233.0 Tm (CONCURRENCIA) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 138.0 233.0 Tm (OK) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 226.0 233.0 Tm (ERRORES) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 314.0 233.0 Tm (WALL \(MS\)) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 402.0 233.0 Tm (P50 \(MS\)) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 490.0 233.0 Tm (P95 \(MS\)) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 190.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 200.0 Tm (10) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 138.0 200.0 Tm (10) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 226.0 200.0 Tm (0) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 314.0 200.0 Tm (1491.6) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 402.0 200.0 Tm (1491.2) Tj ET
+0.080 0.120 0.200 rg
+BT /F2 8.2 Tf 1 0 0 1 490.0 200.0 Tm (1491.5) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 163.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 173.0 Tm (30) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 138.0 173.0 Tm (30) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 226.0 173.0 Tm (0) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 314.0 173.0 Tm (415) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 402.0 173.0 Tm (414.9) Tj ET
+0.080 0.120 0.200 rg
+BT /F2 8.2 Tf 1 0 0 1 490.0 173.0 Tm (414.9) Tj ET
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 148.0 Tm (4.3. AWS S3 / NEON OBJECT STORAGE) Tj ET
+0.670 0.040 0.070 rg
+42 134.0 32 3 re f
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 123.0 Tm (- Bucket: comprobantes) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 107.0 Tm (- 15 HeadBucket paralelos: 15/15 OK | p50: 369.2 ms | p95: 392.4 ms) Tj ET
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 91.0 Tm (4.4. RENIEC / SUNAT \(`JSON.PE`\)) Tj ET
+0.670 0.040 0.070 rg
+42 77.0 32 3 re f
+0.870 0.890 0.930 RG
+1 w 42 42.0 m 570 42.0 l S
+0.380 0.430 0.520 rg
+BT /F1 8 Tf 1 0 0 1 42.0 25.0 Tm (Informe generado automaticamente por el conjunto de pruebas.) Tj ET
+0.380 0.430 0.520 rg
+BT /F2 8 Tf 1 0 0 1 520.0 25.0 Tm (Pagina 2) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 10 0 R >>
+endobj
+10 0 obj
+<< /Length 814 >>
+stream
+1.000 1.000 1.000 rg
+0 0.0 612 792 re f
+0.670 0.040 0.070 rg
+0 784.0 612 8 re f
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 753.0 Tm (Informe de pruebas de carga) Tj ET
+0.380 0.430 0.520 rg
+BT /F2 8 Tf 1 0 0 1 409.0 753.0 Tm (DETALLE DE EJECUCION  /  APROBADO) Tj ET
+0.870 0.890 0.930 RG
+1 w 42 740.0 m 570 740.0 l S
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 716.0 Tm (- Omitido por defecto para proteger tu cuota de json.pe \(ejecuta con --with-reniec para incluir 3 consultas) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 703.0 Tm (paralelas\).) Tj ET
+0.870 0.890 0.930 RG
+1 w 42 42.0 m 570 42.0 l S
+0.380 0.430 0.520 rg
+BT /F1 8 Tf 1 0 0 1 42.0 25.0 Tm (Informe generado automaticamente por el conjunto de pruebas.) Tj ET
+0.380 0.430 0.520 rg
+BT /F2 8 Tf 1 0 0 1 520.0 25.0 Tm (Pagina 3) Tj ET
+endstream
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000127 00000 n 
+0000000197 00000 n 
+0000000272 00000 n 
+0000000408 00000 n 
+0000008076 00000 n 
+0000008212 00000 n 
+0000016635 00000 n 
+0000016772 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R >>
+startxref
+17638
+%%EOF

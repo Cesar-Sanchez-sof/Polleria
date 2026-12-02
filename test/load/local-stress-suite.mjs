@@ -996,7 +996,7 @@ async function main() {
     },
   };
 
-  const reportsDir = path.resolve(process.cwd(), "reports");
+  const reportsDir = path.resolve(process.cwd(), "test", "load", "reports");
   fs.mkdirSync(reportsDir, { recursive: true });
   const mdPath = path.join(reportsDir, "load-evaluation-latest.md");
   const jsonPath = path.join(reportsDir, "load-evaluation-latest.json");

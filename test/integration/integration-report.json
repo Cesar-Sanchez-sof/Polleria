@@ -1,0 +1,317 @@
+{
+  "suite": "integration",
+  "fechaEjecucion": "2026-12-02T12:50:28.557000-05:00",
+  "zonaHoraria": "America/Lima",
+  "resumen": {
+    "passed": 23
+  },
+  "total": 23,
+  "alcance": "Persistencia simulada en integración HTTP/dominio; no acredita rollback real de PostgreSQL. Algunas pruebas heredadas usan servicios externos.",
+  "archivos": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "E2E Test Suite: Flujo Completo de Salón, Unión de Mesas, Cobro Mozo y Asientos Contables",
+            "Escenario 1: Control de Disponibilidad Inicial de Mesas"
+          ],
+          "fullName": "E2E Test Suite: Flujo Completo de Salón, Unión de Mesas, Cobro Mozo y Asientos Contables Escenario 1: Control de Disponibilidad Inicial de Mesas debe calcular el aforo y disponibilidad correctamente con todas las mesas libres",
+          "status": "passed",
+          "title": "debe calcular el aforo y disponibilidad correctamente con todas las mesas libres",
+          "duration": 2.2001999999999953,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "E2E Test Suite: Flujo Completo de Salón, Unión de Mesas, Cobro Mozo y Asientos Contables",
+            "Escenario 2: Unión de Mesas (Mesa 2 anexa a Mesa 3 con 0 Disponibilidad)"
+          ],
+          "fullName": "E2E Test Suite: Flujo Completo de Salón, Unión de Mesas, Cobro Mozo y Asientos Contables Escenario 2: Unión de Mesas (Mesa 2 anexa a Mesa 3 con 0 Disponibilidad) al juntar Mesa 2 con Mesa 3, ambas mesas pasan a ocupadas con 0 disponibilidad",
+          "status": "passed",
+          "title": "al juntar Mesa 2 con Mesa 3, ambas mesas pasan a ocupadas con 0 disponibilidad",
+          "duration": 0.9763999999999555,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "E2E Test Suite: Flujo Completo de Salón, Unión de Mesas, Cobro Mozo y Asientos Contables",
+            "Escenario 3: Cobro Mozo con Yape y Emisión de Boleta (Mesa Única en Comprobante)"
+          ],
+          "fullName": "E2E Test Suite: Flujo Completo de Salón, Unión de Mesas, Cobro Mozo y Asientos Contables Escenario 3: Cobro Mozo con Yape y Emisión de Boleta (Mesa Única en Comprobante) debe emitir la Boleta consignando solo una mesa principal y generar asiento en Cuenta 102 (Billetera Digital)",
+          "status": "passed",
+          "title": "debe emitir la Boleta consignando solo una mesa principal y generar asiento en Cuenta 102 (Billetera Digital)",
+          "duration": 32.47109999999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "E2E Test Suite: Flujo Completo de Salón, Unión de Mesas, Cobro Mozo y Asientos Contables",
+            "Escenario 4: Cobro Mozo con Tarjeta / POS y Emisión de Factura"
+          ],
+          "fullName": "E2E Test Suite: Flujo Completo de Salón, Unión de Mesas, Cobro Mozo y Asientos Contables Escenario 4: Cobro Mozo con Tarjeta / POS y Emisión de Factura debe validar RUC, emitir Factura con mesa única y generar asiento en Cuenta 104 (Bancos)",
+          "status": "passed",
+          "title": "debe validar RUC, emitir Factura con mesa única y generar asiento en Cuenta 104 (Bancos)",
+          "duration": 2.0482000000000085,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "E2E Test Suite: Flujo Completo de Salón, Unión de Mesas, Cobro Mozo y Asientos Contables",
+            "Escenario 5: Cobro Mozo en Efectivo con Vuelto"
+          ],
+          "fullName": "E2E Test Suite: Flujo Completo de Salón, Unión de Mesas, Cobro Mozo y Asientos Contables Escenario 5: Cobro Mozo en Efectivo con Vuelto debe calcular el vuelto correcto y generar asiento en Cuenta 101 (Caja)",
+          "status": "passed",
+          "title": "debe calcular el vuelto correcto y generar asiento en Cuenta 101 (Caja)",
+          "duration": 0.7993999999999915,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "E2E Test Suite: Flujo Completo de Salón, Unión de Mesas, Cobro Mozo y Asientos Contables",
+            "Escenario 6: Transformación de insumos (pollo + papas → 1/4 de pollo) en el diario general"
+          ],
+          "fullName": "E2E Test Suite: Flujo Completo de Salón, Unión de Mesas, Cobro Mozo y Asientos Contables Escenario 6: Transformación de insumos (pollo + papas → 1/4 de pollo) en el diario general debe clasificar la cuenta de inventario: materia prima 241, producto transformado 211 y mercadería 201",
+          "status": "passed",
+          "title": "debe clasificar la cuenta de inventario: materia prima 241, producto transformado 211 y mercadería 201",
+          "duration": 0.3687999999999647,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "E2E Test Suite: Flujo Completo de Salón, Unión de Mesas, Cobro Mozo y Asientos Contables",
+            "Escenario 6: Transformación de insumos (pollo + papas → 1/4 de pollo) en el diario general"
+          ],
+          "fullName": "E2E Test Suite: Flujo Completo de Salón, Unión de Mesas, Cobro Mozo y Asientos Contables Escenario 6: Transformación de insumos (pollo + papas → 1/4 de pollo) en el diario general debe registrar un solo asiento en 'Operaciones varias': Debe 211 / Haber 241 por el valor consumido",
+          "status": "passed",
+          "title": "debe registrar un solo asiento en 'Operaciones varias': Debe 211 / Haber 241 por el valor consumido",
+          "duration": 4.549599999999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "E2E Test Suite: Flujo Completo de Salón, Unión de Mesas, Cobro Mozo y Asientos Contables",
+            "Escenario 6: Transformación de insumos (pollo + papas → 1/4 de pollo) en el diario general"
+          ],
+          "fullName": "E2E Test Suite: Flujo Completo de Salón, Unión de Mesas, Cobro Mozo y Asientos Contables Escenario 6: Transformación de insumos (pollo + papas → 1/4 de pollo) en el diario general debe repartir el Haber entre 241 y 201 cuando un insumo es mercadería, manteniendo el asiento cuadrado",
+          "status": "passed",
+          "title": "debe repartir el Haber entre 241 y 201 cuando un insumo es mercadería, manteniendo el asiento cuadrado",
+          "duration": 1.7871999999999844,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "E2E Test Suite: Flujo Completo de Salón, Unión de Mesas, Cobro Mozo y Asientos Contables",
+            "Escenario 6: Transformación de insumos (pollo + papas → 1/4 de pollo) en el diario general"
+          ],
+          "fullName": "E2E Test Suite: Flujo Completo de Salón, Unión de Mesas, Cobro Mozo y Asientos Contables Escenario 6: Transformación de insumos (pollo + papas → 1/4 de pollo) en el diario general no debe asentar nada cuando los insumos no tienen costo",
+          "status": "passed",
+          "title": "no debe asentar nada cuando los insumos no tienen costo",
+          "duration": 1.1579999999999586,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "E2E Test Suite: Flujo Completo de Salón, Unión de Mesas, Cobro Mozo y Asientos Contables",
+            "Escenario 6: Transformación de insumos (pollo + papas → 1/4 de pollo) en el diario general"
+          ],
+          "fullName": "E2E Test Suite: Flujo Completo de Salón, Unión de Mesas, Cobro Mozo y Asientos Contables Escenario 6: Transformación de insumos (pollo + papas → 1/4 de pollo) en el diario general al anular el lote debe generar el asiento inverso: Debe 241 / Haber 211",
+          "status": "passed",
+          "title": "al anular el lote debe generar el asiento inverso: Debe 241 / Haber 211",
+          "duration": 2.4886000000000195,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "E2E Test Suite: Flujo Completo de Salón, Unión de Mesas, Cobro Mozo y Asientos Contables",
+            "Escenario 6: Transformación de insumos (pollo + papas → 1/4 de pollo) en el diario general"
+          ],
+          "fullName": "E2E Test Suite: Flujo Completo de Salón, Unión de Mesas, Cobro Mozo y Asientos Contables Escenario 6: Transformación de insumos (pollo + papas → 1/4 de pollo) en el diario general al anular un lote anterior a los asientos (sin asiento original) no debe crear nada",
+          "status": "passed",
+          "title": "al anular un lote anterior a los asientos (sin asiento original) no debe crear nada",
+          "duration": 0.7328999999999724,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1796233831479,
+      "endTime": 1796233831529.733,
+      "status": "passed",
+      "message": "",
+      "name": "D:/Polleria/test/integration/full-flow.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "Productos: contrato HTTP integrado con servicio de dominio"
+          ],
+          "fullName": "Productos: contrato HTTP integrado con servicio de dominio rechaza precio inválido 0 sin iniciar escritura",
+          "status": "passed",
+          "title": "rechaza precio inválido 0 sin iniciar escritura",
+          "duration": 13.731200000000058,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "Productos: contrato HTTP integrado con servicio de dominio"
+          ],
+          "fullName": "Productos: contrato HTTP integrado con servicio de dominio rechaza precio inválido -1 sin iniciar escritura",
+          "status": "passed",
+          "title": "rechaza precio inválido -1 sin iniciar escritura",
+          "duration": 2.049099999999953,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "Productos: contrato HTTP integrado con servicio de dominio"
+          ],
+          "fullName": "Productos: contrato HTTP integrado con servicio de dominio rechaza precio inválido null sin iniciar escritura",
+          "status": "passed",
+          "title": "rechaza precio inválido null sin iniciar escritura",
+          "duration": 1.9774999999999636,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "Productos: contrato HTTP integrado con servicio de dominio"
+          ],
+          "fullName": "Productos: contrato HTTP integrado con servicio de dominio rechaza precio inválido abc sin iniciar escritura",
+          "status": "passed",
+          "title": "rechaza precio inválido abc sin iniciar escritura",
+          "duration": 1.6376999999999953,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "Productos: contrato HTTP integrado con servicio de dominio"
+          ],
+          "fullName": "Productos: contrato HTTP integrado con servicio de dominio rechaza nombre vacío aunque haya precio",
+          "status": "passed",
+          "title": "rechaza nombre vacío aunque haya precio",
+          "duration": 1.5374000000000478,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "Productos: contrato HTTP integrado con servicio de dominio"
+          ],
+          "fullName": "Productos: contrato HTTP integrado con servicio de dominio crea producto con receta y devuelve identificador persistido",
+          "status": "passed",
+          "title": "crea producto con receta y devuelve identificador persistido",
+          "duration": 5.164099999999962,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "Productos: contrato HTTP integrado con servicio de dominio"
+          ],
+          "fullName": "Productos: contrato HTTP integrado con servicio de dominio permite registrar un insumo no vendible sin precio",
+          "status": "passed",
+          "title": "permite registrar un insumo no vendible sin precio",
+          "duration": 1.8894999999999982,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "Productos: contrato HTTP integrado con servicio de dominio"
+          ],
+          "fullName": "Productos: contrato HTTP integrado con servicio de dominio convierte duplicado de persistencia en conflicto HTTP",
+          "status": "passed",
+          "title": "convierte duplicado de persistencia en conflicto HTTP",
+          "duration": 1.5857999999999493,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "Productos: contrato HTTP integrado con servicio de dominio"
+          ],
+          "fullName": "Productos: contrato HTTP integrado con servicio de dominio combina búsqueda y filtro de carta excluyendo inactivos",
+          "status": "passed",
+          "title": "combina búsqueda y filtro de carta excluyendo inactivos",
+          "duration": 2.6503999999999905,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "Productos: contrato HTTP integrado con servicio de dominio"
+          ],
+          "fullName": "Productos: contrato HTTP integrado con servicio de dominio incluye inactivos solo con solicitud explícita",
+          "status": "passed",
+          "title": "incluye inactivos solo con solicitud explícita",
+          "duration": 2.586500000000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "Productos: contrato HTTP integrado con servicio de dominio"
+          ],
+          "fullName": "Productos: contrato HTTP integrado con servicio de dominio stock 0 determina disponibilidad false en la respuesta",
+          "status": "passed",
+          "title": "stock 0 determina disponibilidad false en la respuesta",
+          "duration": 1.7087999999999965,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "Productos: contrato HTTP integrado con servicio de dominio"
+          ],
+          "fullName": "Productos: contrato HTTP integrado con servicio de dominio stock 2 determina disponibilidad true en la respuesta",
+          "status": "passed",
+          "title": "stock 2 determina disponibilidad true en la respuesta",
+          "duration": 4.303899999999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1796233831732,
+      "endTime": 1796233831773.304,
+      "status": "passed",
+      "message": "",
+      "name": "D:/Polleria/test/integration/products-http-domain.test.ts"
+    }
+  ]
+}

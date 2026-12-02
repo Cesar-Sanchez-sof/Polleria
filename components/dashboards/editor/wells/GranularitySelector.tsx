@@ -1,5 +1,6 @@
 "use client";
 
+import { AdaptiveSelect } from "@/components/ui/searchable-select";
 import React from "react";
 import type { DateGranularity } from "@/lib/dashboards/widget-schema";
 import type { CatalogField } from "@/lib/hooks/use-visual-data";
@@ -33,7 +34,7 @@ export function GranularitySelector({
   return (
     <div className="flex items-center justify-between gap-2 pt-1">
       <span className="text-[10px] text-muted-foreground font-medium">Granularidad:</span>
-      <select
+      <AdaptiveSelect
         value={currentGranularity || "month"}
         onChange={(e) => onSelectGranularity(e.target.value as DateGranularity)}
         className="h-6 text-[11px] border border-input rounded bg-background px-1.5 text-foreground"
@@ -55,7 +56,7 @@ export function GranularitySelector({
               : g}
           </option>
         ))}
-      </select>
+      </AdaptiveSelect>
     </div>
   );
 }

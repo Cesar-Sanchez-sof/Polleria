@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const outputDir = path.resolve(process.cwd(), "reports", "tests");
+const outputDir = path.resolve(process.cwd(), "test", "reports", "tests");
 const outputFile =
   process.env.TEST_REPORT_FILE ||
   path.join(outputDir, `${process.env.TEST_REPORT_NAME || "test"}-latest.pdf`);

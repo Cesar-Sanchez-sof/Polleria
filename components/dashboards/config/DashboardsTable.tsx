@@ -1,5 +1,6 @@
 "use client";
 
+import { AdaptiveSelect } from "@/components/ui/searchable-select";
 import React, { useState, useMemo, useTransition } from "react";
 import Link from "next/link";
 import {
@@ -523,7 +524,7 @@ export function DashboardsTable({
                 <label className="text-xs font-semibold text-foreground">
                   Sección del tablero *
                 </label>
-                <select
+                <AdaptiveSelect
                   required
                   value={formSectionId}
                   onChange={(e) => setFormSectionId(e.target.value)}
@@ -534,7 +535,7 @@ export function DashboardsTable({
                       {s.name}
                     </option>
                   ))}
-                </select>
+                </AdaptiveSelect>
               </div>
 
               {/* 3. Grupos de acceso (Roles) con PermissionSelector */}

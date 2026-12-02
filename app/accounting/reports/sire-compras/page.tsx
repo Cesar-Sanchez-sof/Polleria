@@ -1,5 +1,6 @@
 "use client"
 
+import { AdaptiveSelect } from "@/components/ui/searchable-select";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { AlertTriangle, FileSearch, Info, Loader2, ShieldCheck } from "lucide-react";
@@ -215,14 +216,14 @@ export default function SirePurchasesPage() {
             <div className="space-y-1.5">
               <Label htmlFor="sire-year">Periodo</Label>
               <div className="flex gap-2">
-                <select id="sire-month" aria-label="Mes" value={month} className={fieldClass}
+                <AdaptiveSelect id="sire-month" aria-label="Mes" value={month} className={fieldClass}
                   onChange={(e) => { setMonth(Number(e.target.value)); clearResult(); }}>
                   {MONTHS.map((name, index) => <option key={name} value={index + 1}>{name}</option>)}
-                </select>
-                <select id="sire-year" aria-label="Año" value={year} className={fieldClass}
+                </AdaptiveSelect>
+                <AdaptiveSelect id="sire-year" aria-label="Año" value={year} className={fieldClass}
                   onChange={(e) => { setYear(Number(e.target.value)); clearResult(); }}>
                   {years.map((value) => <option key={value} value={value}>{value}</option>)}
-                </select>
+                </AdaptiveSelect>
               </div>
             </div>
 
@@ -265,11 +266,11 @@ export default function SirePurchasesPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <select aria-label="Tipo de comprobante" value={kind} onChange={(e) => setKind(e.target.value as Kind)}
+              <AdaptiveSelect aria-label="Tipo de comprobante" value={kind} onChange={(e) => setKind(e.target.value as Kind)}
                 className={`${fieldClass} w-auto`}>
                 <option value="facturas-boletas">Facturas y boletas</option>
                 <option value="todos">Todos los comprobantes</option>
-              </select>
+              </AdaptiveSelect>
               <Input aria-label="Buscar" placeholder="Buscar proveedor, RUC, serie o número" value={search}
                 onChange={(e) => setSearch(e.target.value)} className="max-w-xs" />
               <span className="text-xs text-slate-500">

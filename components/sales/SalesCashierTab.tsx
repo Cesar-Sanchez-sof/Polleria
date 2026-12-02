@@ -1,5 +1,6 @@
 "use client";
 
+import { AdaptiveSelect } from "@/components/ui/searchable-select";
 import { Card } from "@/components/ui/card";
 
 import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
@@ -1148,7 +1149,7 @@ export function SalesCashierTab({
 
                                   {/* Selector de método de pago */}
                                   <div className="flex-1 min-w-[130px]">
-                                    <select
+                                    <AdaptiveSelect
                                       value={part.paymentTypeId}
                                       onChange={(e) =>
                                         updatePaymentPart(
@@ -1165,7 +1166,7 @@ export function SalesCashierTab({
                                           {tp.name}
                                         </option>
                                       ))}
-                                    </select>
+                                    </AdaptiveSelect>
                                   </div>
 
                                   {/* Input del monto de la parte */}

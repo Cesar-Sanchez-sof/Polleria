@@ -1,5 +1,6 @@
 "use client";
 
+import { AdaptiveSelect } from "@/components/ui/searchable-select";
 import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -956,7 +957,7 @@ export default function ProductsCatalogPage() {
                 <label htmlFor="product-type" className="block text-xs font-bold text-foreground mb-1">
                   Tipo de producto
                 </label>
-                <select
+                <AdaptiveSelect
                   id="product-type"
                   value={formType}
                   onChange={(e) =>
@@ -968,7 +969,7 @@ export default function ProductsCatalogPage() {
                 >
                   <option value="FinishedProduct">Producto terminado</option>
                   <option value="RawMaterial">Materia prima</option>
-                </select>
+                </AdaptiveSelect>
               </div>
 
               <div>
@@ -1079,7 +1080,7 @@ export default function ProductsCatalogPage() {
                           <label htmlFor={`recipe-ingredient-${item.key}`} className="text-[10px] font-bold text-muted-foreground block mb-0.5">
                             Ingrediente #{idx + 1}
                           </label>
-                          <select
+                          <AdaptiveSelect
                             id={`recipe-ingredient-${item.key}`}
                             value={item.ingredientId}
                             onChange={(e) =>
@@ -1097,7 +1098,7 @@ export default function ProductsCatalogPage() {
                                 {s.currentStock}
                               </option>
                             ))}
-                          </select>
+                          </AdaptiveSelect>
                         </div>
 
                         {/* Cantidad requerida */}
