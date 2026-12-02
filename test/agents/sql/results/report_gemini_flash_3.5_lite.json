@@ -9,7 +9,7 @@
   "execution_incorrect_count": 9,
   "execution_accuracy_denominator": 350,
   "execution_accuracy_rate": 0.9685714285714285,
-  "ves": 0.954958,
+  "ves": 0.9549644885714286,
   "test_suite_accuracy": null,
   "interrupted": true,
   "cases": [
@@ -4639,7 +4639,7 @@
       "id": "TEST-141",
       "question": "¿Cuál fue el importe total de los comprobantes emitidos en mayo de 2026?",
       "expected_sql": "SELECT COALESCE(SUM(si.total_amount), 0) AS total FROM sales_invoice si WHERE si.status = 'Issued' AND si.issued_at >= DATE '2026-05-01' AND si.issued_at < DATE '2026-06-01' LIMIT 50",
-      "generated_sql": "SELECT COALESCE(SUM(si.total_amount), 0) AS total_importe FROM public.sales_invoice AS si WHERE si.issued_at >= CAST('2026-05-01' AS DATE) AND si.issued_at < CAST('2026-06-01' AS DATE) LIMIT 50",
+      "generated_sql": "SELECT SUM(si.total_amount) AS importe_total FROM public.sales_invoice AS si WHERE si.issued_at >= CAST('2026-05-01' AS DATE) AND si.issued_at < CAST('2026-06-01' AS DATE) LIMIT 50",
       "gold_rows": [
         {
           "total": "165.00"
@@ -4647,20 +4647,20 @@
       ],
       "generated_rows": [
         {
-          "total_importe": "165.00"
+          "importe_total": "165.00"
         }
       ],
       "exact_match": false,
       "execution_succeeded": true,
       "execution_accuracy": true,
-      "ves": 0.978042,
-      "elapsed_seconds": 12.276,
-      "sql_execution_seconds": 1.558822,
-      "gold_execution_seconds": 1.491116,
+      "ves": 0.964886,
+      "elapsed_seconds": 3.606,
+      "sql_execution_seconds": 1.901238,
+      "gold_execution_seconds": 1.770062,
       "token_usage": {
         "prompt_tokens": 3517,
-        "completion_tokens": 70,
-        "total_tokens": 3587
+        "completion_tokens": 67,
+        "total_tokens": 3584
       }
     },
     {
@@ -4691,21 +4691,21 @@
       "exact_match": false,
       "execution_succeeded": true,
       "execution_accuracy": true,
-      "ves": 1.0,
-      "elapsed_seconds": 3.571,
-      "sql_execution_seconds": 2.364221,
-      "gold_execution_seconds": 2.401579,
+      "ves": 0.997733,
+      "elapsed_seconds": 3.187,
+      "sql_execution_seconds": 1.792468,
+      "gold_execution_seconds": 1.78435,
       "token_usage": {
-        "prompt_tokens": 3129,
-        "completion_tokens": 92,
-        "total_tokens": 3221
+        "prompt_tokens": 3517,
+        "completion_tokens": 87,
+        "total_tokens": 3604
       }
     },
     {
       "id": "TEST-143",
       "question": "¿Cuánto se cobró por cada medio de pago en mayo de 2026?",
       "expected_sql": "SELECT pt.name AS medio, SUM(sp.amount) AS total FROM sales_payment sp JOIN payment_type pt ON pt.id = sp.payment_type_id WHERE sp.paid_at >= DATE '2026-05-01' AND sp.paid_at < DATE '2026-06-01' GROUP BY pt.id, pt.name ORDER BY total DESC LIMIT 50",
-      "generated_sql": "SELECT pt.name AS payment_type, SUM(sp.amount) AS total_collected FROM public.sales_payment AS sp JOIN public.payment_type AS pt ON sp.payment_type_id = pt.id WHERE sp.paid_at >= CAST('2026-05-01 00:00:00' AS TIMESTAMP) AND sp.paid_at < CAST('2026-06-01 00:00:00' AS TIMESTAMP) GROUP BY pt.name LIMIT 50",
+      "generated_sql": "SELECT pt.name AS medio_pago, SUM(sp.amount) AS total_cobrado FROM public.sales_payment AS sp JOIN public.payment_type AS pt ON sp.payment_type_id = pt.id WHERE sp.paid_at >= '2026-05-01' AND sp.paid_at < '2026-06-01' GROUP BY pt.name LIMIT 50",
       "gold_rows": [
         {
           "medio": "Tarjeta",
@@ -4718,32 +4718,32 @@
       ],
       "generated_rows": [
         {
-          "payment_type": "Efectivo",
-          "total_collected": "70.00"
+          "medio_pago": "Efectivo",
+          "total_cobrado": "70.00"
         },
         {
-          "payment_type": "Tarjeta",
-          "total_collected": "95.00"
+          "medio_pago": "Tarjeta",
+          "total_cobrado": "95.00"
         }
       ],
       "exact_match": false,
       "execution_succeeded": true,
       "execution_accuracy": true,
-      "ves": 0.990333,
-      "elapsed_seconds": 3.538,
-      "sql_execution_seconds": 2.442264,
-      "gold_execution_seconds": 2.395275,
+      "ves": 0.992717,
+      "elapsed_seconds": 2.794,
+      "sql_execution_seconds": 1.789988,
+      "gold_execution_seconds": 1.764011,
       "token_usage": {
-        "prompt_tokens": 3127,
-        "completion_tokens": 118,
-        "total_tokens": 3245
+        "prompt_tokens": 3515,
+        "completion_tokens": 100,
+        "total_tokens": 3615
       }
     },
     {
       "id": "TEST-144",
       "question": "¿Cuántos pedidos cerrados para llevar hubo en mayo de 2026?",
       "expected_sql": "SELECT COUNT(*) AS total FROM sales_order so WHERE so.order_type = 'Llevar' AND so.status = 'Closed' AND so.ordered_at >= DATE '2026-05-01' AND so.ordered_at < DATE '2026-06-01' LIMIT 50",
-      "generated_sql": "SELECT COUNT(*) AS total_pedidos FROM public.sales_order AS a WHERE a.order_type = 'Llevar' AND a.status = 'Closed' AND a.ordered_at >= CAST('2026-05-01 00:00:00' AS TIMESTAMP) AND a.ordered_at < CAST('2026-06-01 00:00:00' AS TIMESTAMP) LIMIT 50",
+      "generated_sql": "SELECT COUNT(*) AS total_pedidos FROM public.sales_order AS a WHERE a.status = 'Closed' AND a.order_type = 'Llevar' AND a.ordered_at >= CAST('2026-05-01 00:00:00' AS TIMESTAMP) AND a.ordered_at < CAST('2026-06-01 00:00:00' AS TIMESTAMP) LIMIT 50",
       "gold_rows": [
         {
           "total": 1
@@ -4757,14 +4757,14 @@
       "exact_match": false,
       "execution_succeeded": true,
       "execution_accuracy": true,
-      "ves": 1.0,
-      "elapsed_seconds": 6.268,
-      "sql_execution_seconds": 2.360494,
-      "gold_execution_seconds": 2.516001,
+      "ves": 0.979493,
+      "elapsed_seconds": 2.814,
+      "sql_execution_seconds": 1.818828,
+      "gold_execution_seconds": 1.744994,
       "token_usage": {
-        "prompt_tokens": 3126,
-        "completion_tokens": 106,
-        "total_tokens": 3232
+        "prompt_tokens": 3514,
+        "completion_tokens": 97,
+        "total_tokens": 3611
       }
     },
     {
@@ -4787,21 +4787,21 @@
       "exact_match": false,
       "execution_succeeded": true,
       "execution_accuracy": true,
-      "ves": 0.98162,
-      "elapsed_seconds": 11.269,
-      "sql_execution_seconds": 2.495438,
-      "gold_execution_seconds": 2.40455,
+      "ves": 1.0,
+      "elapsed_seconds": 2.889,
+      "sql_execution_seconds": 1.802395,
+      "gold_execution_seconds": 1.837817,
       "token_usage": {
-        "prompt_tokens": 3128,
+        "prompt_tokens": 3516,
         "completion_tokens": 143,
-        "total_tokens": 3271
+        "total_tokens": 3659
       }
     },
     {
       "id": "TEST-146",
       "question": "¿Cuál fue el total vendido por canal de pedido en mayo de 2026?",
       "expected_sql": "SELECT so.order_type, SUM(oi.subtotal) AS total FROM sales_order so JOIN order_item oi ON oi.order_id = so.id WHERE so.status = 'Closed' AND so.ordered_at >= DATE '2026-05-01' AND so.ordered_at < DATE '2026-06-01' GROUP BY so.order_type ORDER BY total DESC LIMIT 50",
-      "generated_sql": "SELECT so.order_type AS canal, SUM(si.total_amount) AS total_vendido FROM public.sales_invoice AS si JOIN public.sales_order AS so ON si.order_id = so.id WHERE si.issued_at >= CAST('2026-05-01' AS DATE) AND si.issued_at < CAST('2026-06-01' AS DATE) GROUP BY so.order_type LIMIT 50",
+      "generated_sql": "SELECT so.order_type AS canal, SUM(si.total_amount) AS total_vendido FROM public.sales_order AS so JOIN public.sales_invoice AS si ON si.order_id = so.id WHERE si.issued_at >= CAST('2026-05-01' AS DATE) AND si.issued_at < CAST('2026-06-01' AS DATE) GROUP BY so.order_type LIMIT 50",
       "gold_rows": [
         {
           "order_type": "Mesa",
@@ -4825,21 +4825,21 @@
       "exact_match": false,
       "execution_succeeded": true,
       "execution_accuracy": true,
-      "ves": 0.990691,
-      "elapsed_seconds": 9.492,
-      "sql_execution_seconds": 2.419171,
-      "gold_execution_seconds": 2.374341,
+      "ves": 1.0,
+      "elapsed_seconds": 2.699,
+      "sql_execution_seconds": 1.760056,
+      "gold_execution_seconds": 1.801919,
       "token_usage": {
-        "prompt_tokens": 3127,
-        "completion_tokens": 103,
-        "total_tokens": 3230
+        "prompt_tokens": 3515,
+        "completion_tokens": 98,
+        "total_tokens": 3613
       }
     },
     {
       "id": "TEST-147",
       "question": "¿Cuántos pedidos cerrados se atendieron en cada mesa durante mayo de 2026?",
       "expected_sql": "SELECT dt.number AS mesa, COUNT(DISTINCT so.id) AS pedidos FROM sales_order so JOIN order_table ot ON ot.order_id = so.id JOIN dining_table dt ON dt.id = ot.table_id WHERE so.status = 'Closed' AND so.order_type = 'Mesa' AND so.ordered_at >= DATE '2026-05-01' AND so.ordered_at < DATE '2026-06-01' GROUP BY dt.id, dt.number ORDER BY dt.number LIMIT 50",
-      "generated_sql": "SELECT dt.number AS mesa, COUNT(DISTINCT so.id) AS total_pedidos FROM public.sales_order AS so JOIN public.order_table AS ot ON ot.order_id = so.id JOIN public.dining_table AS dt ON ot.table_id = dt.id WHERE so.status = 'Closed' AND so.ordered_at >= CAST('2026-05-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-06-01 00:00:00' AS TIMESTAMP) GROUP BY dt.number ORDER BY total_pedidos DESC LIMIT 50",
+      "generated_sql": "SELECT dt.number AS mesa, COUNT(DISTINCT so.id) AS total_pedidos FROM public.sales_order AS so JOIN public.order_table AS ot ON so.id = ot.order_id JOIN public.dining_table AS dt ON ot.table_id = dt.id WHERE so.status = 'Closed' AND so.ordered_at >= CAST('2026-05-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-06-01 00:00:00' AS TIMESTAMP) GROUP BY dt.number LIMIT 50",
       "gold_rows": [
         {
           "mesa": 99,
@@ -4855,21 +4855,21 @@
       "exact_match": false,
       "execution_succeeded": true,
       "execution_accuracy": true,
-      "ves": 0.998864,
-      "elapsed_seconds": 8.051,
-      "sql_execution_seconds": 2.401649,
-      "gold_execution_seconds": 2.396197,
+      "ves": 1.0,
+      "elapsed_seconds": 2.896,
+      "sql_execution_seconds": 1.782489,
+      "gold_execution_seconds": 1.830587,
       "token_usage": {
-        "prompt_tokens": 6299,
-        "completion_tokens": 279,
-        "total_tokens": 6578
+        "prompt_tokens": 3517,
+        "completion_tokens": 140,
+        "total_tokens": 3657
       }
     },
     {
       "id": "TEST-148",
       "question": "¿Cuál fue el total de facturas de compra activas en mayo de 2026?",
       "expected_sql": "SELECT COALESCE(SUM(pi.total_amount), 0) AS total FROM purchase_invoice pi WHERE pi.active = TRUE AND pi.issued_at >= DATE '2026-05-01' AND pi.issued_at < DATE '2026-06-01' LIMIT 50",
-      "generated_sql": "SELECT SUM(pi.total_amount) AS total_facturas_compra FROM public.purchase_invoice AS pi WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-05-01' AS DATE) AND pi.issued_at < CAST('2026-06-01' AS DATE) LIMIT 50",
+      "generated_sql": "SELECT COALESCE(SUM(pi.total_amount), 0) AS total_facturas_compra FROM public.purchase_invoice AS pi WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-05-01' AS DATE) AND pi.issued_at < CAST('2026-06-01' AS DATE) LIMIT 50",
       "gold_rows": [
         {
           "total": "236.00"
@@ -4883,21 +4883,21 @@
       "exact_match": false,
       "execution_succeeded": true,
       "execution_accuracy": true,
-      "ves": 0.9943,
-      "elapsed_seconds": 3.924,
-      "sql_execution_seconds": 2.389681,
-      "gold_execution_seconds": 2.362514,
+      "ves": 1.0,
+      "elapsed_seconds": 2.732,
+      "sql_execution_seconds": 1.767285,
+      "gold_execution_seconds": 1.785192,
       "token_usage": {
-        "prompt_tokens": 3129,
-        "completion_tokens": 77,
-        "total_tokens": 3206
+        "prompt_tokens": 3517,
+        "completion_tokens": 84,
+        "total_tokens": 3601
       }
     },
     {
       "id": "TEST-149",
       "question": "¿Cuánto se compró a cada proveedor en mayo de 2026?",
       "expected_sql": "SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total FROM purchase_invoice pi JOIN supplier s ON s.id = pi.supplier_id WHERE pi.active = TRUE AND pi.issued_at >= DATE '2026-05-01' AND pi.issued_at < DATE '2026-06-01' GROUP BY s.id, s.business_name ORDER BY total DESC LIMIT 50",
-      "generated_sql": "SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total_comprado FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id WHERE pi.issued_at >= CAST('2026-05-01' AS DATE) AND pi.issued_at < CAST('2026-06-01' AS DATE) GROUP BY s.business_name LIMIT 50",
+      "generated_sql": "SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total_compras FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id WHERE pi.issued_at >= CAST('2026-05-01' AS DATE) AND pi.issued_at < CAST('2026-06-01' AS DATE) GROUP BY s.business_name ORDER BY total_compras DESC LIMIT 50",
       "gold_rows": [
         {
           "proveedor": "Avícola Buen Sabor de Prueba",
@@ -4907,27 +4907,27 @@
       "generated_rows": [
         {
           "proveedor": "Avícola Buen Sabor de Prueba",
-          "total_comprado": "236.00"
+          "total_compras": "236.00"
         }
       ],
       "exact_match": false,
       "execution_succeeded": true,
       "execution_accuracy": true,
-      "ves": 0.998065,
-      "elapsed_seconds": 6.22,
-      "sql_execution_seconds": 2.410331,
-      "gold_execution_seconds": 2.401013,
+      "ves": 0.999456,
+      "elapsed_seconds": 2.908,
+      "sql_execution_seconds": 1.795885,
+      "gold_execution_seconds": 1.793933,
       "token_usage": {
-        "prompt_tokens": 3125,
-        "completion_tokens": 102,
-        "total_tokens": 3227
+        "prompt_tokens": 3513,
+        "completion_tokens": 108,
+        "total_tokens": 3621
       }
     },
     {
       "id": "TEST-150",
       "question": "¿Cuánto se pagó por cada medio de pago a proveedores en mayo de 2026?",
       "expected_sql": "SELECT pt.name AS medio, SUM(pp.amount) AS total FROM purchase_payment pp JOIN payment_type pt ON pt.id = pp.payment_type_id WHERE pp.paid_at >= DATE '2026-05-01' AND pp.paid_at < DATE '2026-06-01' GROUP BY pt.id, pt.name ORDER BY total DESC LIMIT 50",
-      "generated_sql": "SELECT pt.name AS payment_type, SUM(pp.amount) AS total_paid FROM public.purchase_payment AS pp JOIN public.payment_type AS pt ON pp.payment_type_id = pt.id WHERE pp.paid_at >= CAST('2026-05-01 00:00:00' AS TIMESTAMP) AND pp.paid_at < CAST('2026-06-01 00:00:00' AS TIMESTAMP) GROUP BY pt.name LIMIT 50",
+      "generated_sql": "SELECT pt.name AS medio_de_pago, SUM(pp.amount) AS total_pagado FROM public.purchase_payment AS pp JOIN public.payment_type AS pt ON pp.payment_type_id = pt.id WHERE pp.paid_at >= CAST('2026-05-01 00:00:00' AS TIMESTAMP) AND pp.paid_at < CAST('2026-06-01 00:00:00' AS TIMESTAMP) GROUP BY pt.name LIMIT 50",
       "gold_rows": [
         {
           "medio": "Efectivo",
@@ -4936,21 +4936,21 @@
       ],
       "generated_rows": [
         {
-          "payment_type": "Efectivo",
-          "total_paid": "100.00"
+          "medio_de_pago": "Efectivo",
+          "total_pagado": "100.00"
         }
       ],
       "exact_match": false,
       "execution_succeeded": true,
       "execution_accuracy": true,
-      "ves": 0.996913,
-      "elapsed_seconds": 7.665,
-      "sql_execution_seconds": 2.520976,
-      "gold_execution_seconds": 2.505436,
+      "ves": 0.996814,
+      "elapsed_seconds": 2.85,
+      "sql_execution_seconds": 1.76798,
+      "gold_execution_seconds": 1.756731,
       "token_usage": {
-        "prompt_tokens": 3129,
-        "completion_tokens": 118,
-        "total_tokens": 3247
+        "prompt_tokens": 3517,
+        "completion_tokens": 117,
+        "total_tokens": 3634
       }
     },
     {

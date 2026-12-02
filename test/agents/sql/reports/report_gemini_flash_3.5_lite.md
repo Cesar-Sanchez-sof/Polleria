@@ -5761,7 +5761,7 @@ SELECT COUNT(*) AS total_periodos FROM public.accounting_period AS ap WHERE ap.s
 
 </details>
 
-<details><summary>TEST-141 — EX=True, VES=0.978042</summary>
+<details><summary>TEST-141 — EX=True, VES=0.964886</summary>
 
 **SQL gold**
 
@@ -5782,7 +5782,7 @@ SELECT COALESCE(SUM(si.total_amount), 0) AS total FROM sales_invoice si WHERE si
 **SQL generada**
 
 ```sql
-SELECT COALESCE(SUM(si.total_amount), 0) AS total_importe FROM public.sales_invoice AS si WHERE si.issued_at >= CAST('2026-05-01' AS DATE) AND si.issued_at < CAST('2026-06-01' AS DATE) LIMIT 50
+SELECT SUM(si.total_amount) AS importe_total FROM public.sales_invoice AS si WHERE si.issued_at >= CAST('2026-05-01' AS DATE) AND si.issued_at < CAST('2026-06-01' AS DATE) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -5790,14 +5790,14 @@ SELECT COALESCE(SUM(si.total_amount), 0) AS total_importe FROM public.sales_invo
 ```json
 [
   {
-    "total_importe": "165.00"
+    "importe_total": "165.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-142 — EX=True, VES=1.0</summary>
+<details><summary>TEST-142 — EX=True, VES=0.997733</summary>
 
 **SQL gold**
 
@@ -5843,7 +5843,7 @@ SELECT si.voucher_type AS tipo_comprobante, SUM(si.total_amount) AS total_factur
 
 </details>
 
-<details><summary>TEST-143 — EX=True, VES=0.990333</summary>
+<details><summary>TEST-143 — EX=True, VES=0.992717</summary>
 
 **SQL gold**
 
@@ -5869,7 +5869,7 @@ SELECT pt.name AS medio, SUM(sp.amount) AS total FROM sales_payment sp JOIN paym
 **SQL generada**
 
 ```sql
-SELECT pt.name AS payment_type, SUM(sp.amount) AS total_collected FROM public.sales_payment AS sp JOIN public.payment_type AS pt ON sp.payment_type_id = pt.id WHERE sp.paid_at >= CAST('2026-05-01 00:00:00' AS TIMESTAMP) AND sp.paid_at < CAST('2026-06-01 00:00:00' AS TIMESTAMP) GROUP BY pt.name LIMIT 50
+SELECT pt.name AS medio_pago, SUM(sp.amount) AS total_cobrado FROM public.sales_payment AS sp JOIN public.payment_type AS pt ON sp.payment_type_id = pt.id WHERE sp.paid_at >= '2026-05-01' AND sp.paid_at < '2026-06-01' GROUP BY pt.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -5877,19 +5877,19 @@ SELECT pt.name AS payment_type, SUM(sp.amount) AS total_collected FROM public.sa
 ```json
 [
   {
-    "payment_type": "Efectivo",
-    "total_collected": "70.00"
+    "medio_pago": "Efectivo",
+    "total_cobrado": "70.00"
   },
   {
-    "payment_type": "Tarjeta",
-    "total_collected": "95.00"
+    "medio_pago": "Tarjeta",
+    "total_cobrado": "95.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-144 — EX=True, VES=1.0</summary>
+<details><summary>TEST-144 — EX=True, VES=0.979493</summary>
 
 **SQL gold**
 
@@ -5910,7 +5910,7 @@ SELECT COUNT(*) AS total FROM sales_order so WHERE so.order_type = 'Llevar' AND 
 **SQL generada**
 
 ```sql
-SELECT COUNT(*) AS total_pedidos FROM public.sales_order AS a WHERE a.order_type = 'Llevar' AND a.status = 'Closed' AND a.ordered_at >= CAST('2026-05-01 00:00:00' AS TIMESTAMP) AND a.ordered_at < CAST('2026-06-01 00:00:00' AS TIMESTAMP) LIMIT 50
+SELECT COUNT(*) AS total_pedidos FROM public.sales_order AS a WHERE a.status = 'Closed' AND a.order_type = 'Llevar' AND a.ordered_at >= CAST('2026-05-01 00:00:00' AS TIMESTAMP) AND a.ordered_at < CAST('2026-06-01 00:00:00' AS TIMESTAMP) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -5925,7 +5925,7 @@ SELECT COUNT(*) AS total_pedidos FROM public.sales_order AS a WHERE a.order_type
 
 </details>
 
-<details><summary>TEST-145 — EX=True, VES=0.98162</summary>
+<details><summary>TEST-145 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -5963,7 +5963,7 @@ SELECT p.name AS producto, SUM(oi.quantity) AS total_unidades FROM public.order_
 
 </details>
 
-<details><summary>TEST-146 — EX=True, VES=0.990691</summary>
+<details><summary>TEST-146 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -5989,7 +5989,7 @@ SELECT so.order_type, SUM(oi.subtotal) AS total FROM sales_order so JOIN order_i
 **SQL generada**
 
 ```sql
-SELECT so.order_type AS canal, SUM(si.total_amount) AS total_vendido FROM public.sales_invoice AS si JOIN public.sales_order AS so ON si.order_id = so.id WHERE si.issued_at >= CAST('2026-05-01' AS DATE) AND si.issued_at < CAST('2026-06-01' AS DATE) GROUP BY so.order_type LIMIT 50
+SELECT so.order_type AS canal, SUM(si.total_amount) AS total_vendido FROM public.sales_order AS so JOIN public.sales_invoice AS si ON si.order_id = so.id WHERE si.issued_at >= CAST('2026-05-01' AS DATE) AND si.issued_at < CAST('2026-06-01' AS DATE) GROUP BY so.order_type LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -6009,7 +6009,7 @@ SELECT so.order_type AS canal, SUM(si.total_amount) AS total_vendido FROM public
 
 </details>
 
-<details><summary>TEST-147 — EX=True, VES=0.998864</summary>
+<details><summary>TEST-147 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -6031,7 +6031,7 @@ SELECT dt.number AS mesa, COUNT(DISTINCT so.id) AS pedidos FROM sales_order so J
 **SQL generada**
 
 ```sql
-SELECT dt.number AS mesa, COUNT(DISTINCT so.id) AS total_pedidos FROM public.sales_order AS so JOIN public.order_table AS ot ON ot.order_id = so.id JOIN public.dining_table AS dt ON ot.table_id = dt.id WHERE so.status = 'Closed' AND so.ordered_at >= CAST('2026-05-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-06-01 00:00:00' AS TIMESTAMP) GROUP BY dt.number ORDER BY total_pedidos DESC LIMIT 50
+SELECT dt.number AS mesa, COUNT(DISTINCT so.id) AS total_pedidos FROM public.sales_order AS so JOIN public.order_table AS ot ON so.id = ot.order_id JOIN public.dining_table AS dt ON ot.table_id = dt.id WHERE so.status = 'Closed' AND so.ordered_at >= CAST('2026-05-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-06-01 00:00:00' AS TIMESTAMP) GROUP BY dt.number LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -6047,7 +6047,7 @@ SELECT dt.number AS mesa, COUNT(DISTINCT so.id) AS total_pedidos FROM public.sal
 
 </details>
 
-<details><summary>TEST-148 — EX=True, VES=0.9943</summary>
+<details><summary>TEST-148 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -6068,7 +6068,7 @@ SELECT COALESCE(SUM(pi.total_amount), 0) AS total FROM purchase_invoice pi WHERE
 **SQL generada**
 
 ```sql
-SELECT SUM(pi.total_amount) AS total_facturas_compra FROM public.purchase_invoice AS pi WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-05-01' AS DATE) AND pi.issued_at < CAST('2026-06-01' AS DATE) LIMIT 50
+SELECT COALESCE(SUM(pi.total_amount), 0) AS total_facturas_compra FROM public.purchase_invoice AS pi WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-05-01' AS DATE) AND pi.issued_at < CAST('2026-06-01' AS DATE) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -6083,7 +6083,7 @@ SELECT SUM(pi.total_amount) AS total_facturas_compra FROM public.purchase_invoic
 
 </details>
 
-<details><summary>TEST-149 — EX=True, VES=0.998065</summary>
+<details><summary>TEST-149 — EX=True, VES=0.999456</summary>
 
 **SQL gold**
 
@@ -6105,7 +6105,7 @@ SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total FROM purchase
 **SQL generada**
 
 ```sql
-SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total_comprado FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id WHERE pi.issued_at >= CAST('2026-05-01' AS DATE) AND pi.issued_at < CAST('2026-06-01' AS DATE) GROUP BY s.business_name LIMIT 50
+SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total_compras FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id WHERE pi.issued_at >= CAST('2026-05-01' AS DATE) AND pi.issued_at < CAST('2026-06-01' AS DATE) GROUP BY s.business_name ORDER BY total_compras DESC LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -6114,14 +6114,14 @@ SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total_comprado FROM
 [
   {
     "proveedor": "Avícola Buen Sabor de Prueba",
-    "total_comprado": "236.00"
+    "total_compras": "236.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-150 — EX=True, VES=0.996913</summary>
+<details><summary>TEST-150 — EX=True, VES=0.996814</summary>
 
 **SQL gold**
 
@@ -6143,7 +6143,7 @@ SELECT pt.name AS medio, SUM(pp.amount) AS total FROM purchase_payment pp JOIN p
 **SQL generada**
 
 ```sql
-SELECT pt.name AS payment_type, SUM(pp.amount) AS total_paid FROM public.purchase_payment AS pp JOIN public.payment_type AS pt ON pp.payment_type_id = pt.id WHERE pp.paid_at >= CAST('2026-05-01 00:00:00' AS TIMESTAMP) AND pp.paid_at < CAST('2026-06-01 00:00:00' AS TIMESTAMP) GROUP BY pt.name LIMIT 50
+SELECT pt.name AS medio_de_pago, SUM(pp.amount) AS total_pagado FROM public.purchase_payment AS pp JOIN public.payment_type AS pt ON pp.payment_type_id = pt.id WHERE pp.paid_at >= CAST('2026-05-01 00:00:00' AS TIMESTAMP) AND pp.paid_at < CAST('2026-06-01 00:00:00' AS TIMESTAMP) GROUP BY pt.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -6151,8 +6151,8 @@ SELECT pt.name AS payment_type, SUM(pp.amount) AS total_paid FROM public.purchas
 ```json
 [
   {
-    "payment_type": "Efectivo",
-    "total_paid": "100.00"
+    "medio_de_pago": "Efectivo",
+    "total_pagado": "100.00"
   }
 ]
 ```

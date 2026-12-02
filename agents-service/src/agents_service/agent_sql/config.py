@@ -30,7 +30,7 @@ DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b"
 DEFAULT_TIMEOUT_S = 20
 MAX_TIMEOUT_S = 40
-_KEY_RE = re.compile(r"^[A-Za-z0-9_-]{20,200}$")
+_KEY_RE = re.compile(r"^[A-Za-z0-9_.-]{20,200}$")
 _DSN_SCHEMES = ("postgresql://", "postgres://")
 
 
