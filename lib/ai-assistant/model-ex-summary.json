@@ -1,7 +1,16 @@
 {
   "generatedAt": null,
   "models": {
-    "gemini-erp": { "correct": 341, "total": 350, "rate": 0.9743 },
-    "groq-erp": { "correct": 330, "total": 350, "rate": 0.9429 }
+    "gemini-erp": {
+      "correct": 10,
+      "total": 10,
+      "rate": 1.0,
+      "generatedAt": "2026-12-02T01:12:27.433802-05:00"
+    },
+    "groq-erp": {
+      "correct": 330,
+      "total": 350,
+      "rate": 0.9429
+    }
   }
 }

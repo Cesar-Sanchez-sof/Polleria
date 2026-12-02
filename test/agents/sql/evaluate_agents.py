@@ -48,6 +48,8 @@ GROQ_TOKENS_PER_MINUTE = 8_000
 GROQ_RATE_WINDOW_SECONDS = 60.0
 GROQ_INITIAL_TOKENS_PER_BYTE = 0.30
 GROQ_INITIAL_COMPLETION_RESERVE = 256
+GEMINI_BATCH_SIZE = 10
+GEMINI_BATCH_PAUSE_SECONDS = 90
 ANSI_GREEN = "\033[32m"
 ANSI_RED = "\033[31m"
 ANSI_YELLOW = "\033[33m"
@@ -302,7 +304,14 @@ def evaluate_agent(name: str, builder: Any, agent_settings: Any, cases: list[dic
     interrupted = False
 
     try:
-        for case in cases:
+        for index, case in enumerate(cases):
+            if name == "gemini" and index > 0 and index % GEMINI_BATCH_SIZE == 0:
+                print(
+                    f"[gemini] {index} casos completados; esperando "
+                    f"{GEMINI_BATCH_PAUSE_SECONDS} segundos antes de continuar.",
+                    flush=True,
+                )
+                time.sleep(GEMINI_BATCH_PAUSE_SECONDS)
             quota_event = None
             prompt_bytes = 0
             if quota_limiter is not None:
