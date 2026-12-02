@@ -2,15 +2,317 @@
   "nombre": "white-box",
   "categoria": "white-box",
   "titulo": "Pruebas de caja blanca",
-  "fechaEjecucion": "2026-12-02T11:55:56-05:00",
+  "fechaEjecucion": "2026-12-02T12:04:54-05:00",
   "zonaHoraria": "America/Lima",
-  "alcance": "Pruebas Vitest de arquitectura y concurrencia: test/white-box/architecture y test/white-box/concurrency.",
-  "codigo": [
-    "architecture/*.test.ts",
-    "concurrency/*.test.ts"
+  "comando": "npx vitest run test/white-box",
+  "resultado": "51/51 pruebas aprobadas; 0 fallidas; 0 omitidas.",
+  "duracionMs": 5479.0,
+  "archivos": [
+    {
+      "archivo": "test/white-box/architecture/architecture-doc.test.ts",
+      "estado": "passed",
+      "duracionMs": 10.0,
+      "pruebas": 7
+    },
+    {
+      "archivo": "test/white-box/architecture/db-diagram-hr.test.ts",
+      "estado": "passed",
+      "duracionMs": 7.0,
+      "pruebas": 16
+    },
+    {
+      "archivo": "test/white-box/architecture/layer-enforcement.test.ts",
+      "estado": "passed",
+      "duracionMs": 55.0,
+      "pruebas": 5
+    },
+    {
+      "archivo": "test/white-box/architecture/manuals-doc.test.ts",
+      "estado": "passed",
+      "duracionMs": 11.0,
+      "pruebas": 7
+    },
+    {
+      "archivo": "test/white-box/concurrency/auth-cache.test.ts",
+      "estado": "passed",
+      "duracionMs": 69.0,
+      "pruebas": 3
+    },
+    {
+      "archivo": "test/white-box/concurrency/external-resources-concurrency.test.ts",
+      "estado": "passed",
+      "duracionMs": 3297.0,
+      "pruebas": 4
+    },
+    {
+      "archivo": "test/white-box/concurrency/http-apis-concurrency.test.ts",
+      "estado": "passed",
+      "duracionMs": 83.0,
+      "pruebas": 5
+    },
+    {
+      "archivo": "test/white-box/concurrency/typescript-async-concurrency.test.ts",
+      "estado": "passed",
+      "duracionMs": 1948.0,
+      "pruebas": 4
+    }
   ],
-  "comando": "npm run test:white-box",
-  "resultado": "49/51 pruebas correctas; 2 fallaron por timeout de 5 segundos.",
-  "pdf": "white-box-latest.pdf",
-  "pdfActualizado": "2026-12-02T11:55:56-05:00"
+  "casos": [
+    {
+      "nombre": "Documentación Integral de Arquitectura (Todos los Módulos) define las 6 capas arquitectónicas del sistema",
+      "estado": "passed",
+      "duracionMs": 2.474199999999996
+    },
+    {
+      "nombre": "Documentación Integral de Arquitectura (Todos los Módulos) cubre todos los módulos funcionales del ERP: Compras, Ventas, Inventario, Contabilidad, RRHH, Seguridad",
+      "estado": "passed",
+      "duracionMs": 0.7497000000000185
+    },
+    {
+      "nombre": "Documentación Integral de Arquitectura (Todos los Módulos) incluye los 8 Bounded Contexts de servicios de dominio DDD",
+      "estado": "passed",
+      "duracionMs": 1.045599999999979
+    },
+    {
+      "nombre": "Documentación Integral de Arquitectura (Todos los Módulos) todas las conexiones (edges) apuntan a nodos válidos y existentes",
+      "estado": "passed",
+      "duracionMs": 2.078399999999988
+    },
+    {
+      "nombre": "Documentación Integral de Arquitectura (Todos los Módulos) define los 7 ciclos de vida operativos (Ventas, Compras, Inventario, Contabilidad, RRHH, Seguridad, IA)",
+      "estado": "passed",
+      "duracionMs": 2.935299999999984
+    },
+    {
+      "nombre": "Documentación Integral de Arquitectura (Todos los Módulos) define las 6 cajas contenedoras (subgraphs) de la arquitectura",
+      "estado": "passed",
+      "duracionMs": 0.42349999999999
+    },
+    {
+      "nombre": "Documentación Integral de Arquitectura (Todos los Módulos) la ruta /docs/architecture está registrada con permisos de acceso",
+      "estado": "passed",
+      "duracionMs": 0.21940000000000737
+    },
+    {
+      "nombre": "diagrama de BD: tablas de Recursos Humanos Employee tiene los mismos campos que el schema de Prisma",
+      "estado": "passed",
+      "duracionMs": 2.1537999999999897
+    },
+    {
+      "nombre": "diagrama de BD: tablas de Recursos Humanos Shift tiene los mismos campos que el schema de Prisma",
+      "estado": "passed",
+      "duracionMs": 0.28489999999999327
+    },
+    {
+      "nombre": "diagrama de BD: tablas de Recursos Humanos EmployeeShift tiene los mismos campos que el schema de Prisma",
+      "estado": "passed",
+      "duracionMs": 0.2441000000000031
+    },
+    {
+      "nombre": "diagrama de BD: tablas de Recursos Humanos ShiftTemplate tiene los mismos campos que el schema de Prisma",
+      "estado": "passed",
+      "duracionMs": 0.2500999999999749
+    },
+    {
+      "nombre": "diagrama de BD: tablas de Recursos Humanos EmploymentContract tiene los mismos campos que el schema de Prisma",
+      "estado": "passed",
+      "duracionMs": 0.28940000000000055
+    },
+    {
+      "nombre": "diagrama de BD: tablas de Recursos Humanos ContractScheduleDay tiene los mismos campos que el schema de Prisma",
+      "estado": "passed",
+      "duracionMs": 0.21239999999994552
+    },
+    {
+      "nombre": "diagrama de BD: tablas de Recursos Humanos Attendance tiene los mismos campos que el schema de Prisma",
+      "estado": "passed",
+      "duracionMs": 0.23449999999996862
+    },
+    {
+      "nombre": "diagrama de BD: tablas de Recursos Humanos AttendanceMark tiene los mismos campos que el schema de Prisma",
+      "estado": "passed",
+      "duracionMs": 0.22829999999999018
+    },
+    {
+      "nombre": "diagrama de BD: tablas de Recursos Humanos LeaveRequest tiene los mismos campos que el schema de Prisma",
+      "estado": "passed",
+      "duracionMs": 0.47069999999996526
+    },
+    {
+      "nombre": "diagrama de BD: tablas de Recursos Humanos EmployeeInsurance tiene los mismos campos que el schema de Prisma",
+      "estado": "passed",
+      "duracionMs": 0.3580000000000041
+    },
+    {
+      "nombre": "diagrama de BD: tablas de Recursos Humanos SalaryAdvance tiene los mismos campos que el schema de Prisma",
+      "estado": "passed",
+      "duracionMs": 0.237700000000018
+    },
+    {
+      "nombre": "diagrama de BD: tablas de Recursos Humanos PayrollPeriod tiene los mismos campos que el schema de Prisma",
+      "estado": "passed",
+      "duracionMs": 0.21849999999994907
+    },
+    {
+      "nombre": "diagrama de BD: tablas de Recursos Humanos Payroll tiene los mismos campos que el schema de Prisma",
+      "estado": "passed",
+      "duracionMs": 0.22690000000000055
+    },
+    {
+      "nombre": "diagrama de BD: tablas de Recursos Humanos cada llave foránea de RR. HH. tiene su relación dibujada",
+      "estado": "passed",
+      "duracionMs": 0.6433999999999855
+    },
+    {
+      "nombre": "diagrama de BD: tablas de Recursos Humanos los asientos de planilla (JournalEntry.payrollPeriodId) y adelantos están conectados",
+      "estado": "passed",
+      "duracionMs": 0.1897000000000162
+    },
+    {
+      "nombre": "diagrama de BD: tablas de Recursos Humanos ninguna entidad aparece dos veces en el diseño de columnas",
+      "estado": "passed",
+      "duracionMs": 0.23460000000000036
+    },
+    {
+      "nombre": "Arquitectura por Dominio - Cierre y Reforzamiento (6/6) eslint.config.mjs debe tener la regla 'no-restricted-imports' configurada en nivel 'error'",
+      "estado": "passed",
+      "duracionMs": 1.8988999999999692
+    },
+    {
+      "nombre": "Arquitectura por Dominio - Cierre y Reforzamiento (6/6) AGENTS.md debe documentar las reglas de capas e impedir importaciones de Prisma en app/",
+      "estado": "passed",
+      "duracionMs": 0.492999999999995
+    },
+    {
+      "nombre": "Arquitectura por Dominio - Cierre y Reforzamiento (6/6) README.md debe documentar la arquitectura por dominio y la regla de capas en nivel error",
+      "estado": "passed",
+      "duracionMs": 0.3926000000000158
+    },
+    {
+      "nombre": "Arquitectura por Dominio - Cierre y Reforzamiento (6/6) Erradicación total del monolito legacy: Cero importaciones directas de @/lib/prisma en todo el directorio app/",
+      "estado": "passed",
+      "duracionMs": 49.60500000000002
+    },
+    {
+      "nombre": "Arquitectura por Dominio - Cierre y Reforzamiento (6/6) Organización modular de lib/services: debe estructurarse en subdirectorios temáticos por dominio (DDD)",
+      "estado": "passed",
+      "duracionMs": 1.7298999999999864
+    },
+    {
+      "nombre": "Manual de Usuario y Manual de Despliegue (/docs) registra permisos y rutas RBAC válidas para ambos manuales",
+      "estado": "passed",
+      "duracionMs": 3.845100000000002
+    },
+    {
+      "nombre": "Manual de Usuario y Manual de Despliegue (/docs) incluye ambos enlaces dentro de la sección DOCUMENTACIÓN del Sidebar",
+      "estado": "passed",
+      "duracionMs": 0.5841000000000349
+    },
+    {
+      "nombre": "Manual de Usuario y Manual de Despliegue (/docs) todos los códigos de permiso usados en el Manual de Usuario existen en VALID_CODES",
+      "estado": "passed",
+      "duracionMs": 2.877800000000036
+    },
+    {
+      "nombre": "Manual de Usuario y Manual de Despliegue (/docs) incluye al menos una sección general accesible sin permisos de módulo y filtra según permisos del rol",
+      "estado": "passed",
+      "duracionMs": 0.9428000000000338
+    },
+    {
+      "nombre": "Manual de Usuario y Manual de Despliegue (/docs) otorga manual.ver a todos los roles base en seed-roles.ts",
+      "estado": "passed",
+      "duracionMs": 0.41320000000001755
+    },
+    {
+      "nombre": "Manual de Usuario y Manual de Despliegue (/docs) el Manual de Despliegue contiene secciones, variables de entorno obligatorias y troubleshooting",
+      "estado": "passed",
+      "duracionMs": 0.8543999999999983
+    },
+    {
+      "nombre": "Manual de Usuario y Manual de Despliegue (/docs) restringe Imprimir/PDF solo al Administrador (superuser) y configura reglas A4 sin romper tickets 80mm",
+      "estado": "passed",
+      "duracionMs": 0.8465999999999667
+    },
+    {
+      "nombre": "Auth Cache y Singleflight para alta concurrencia HTTP deduplica 50 llamadas concurrentes para el mismo userId (singleflight) y luego responde desde caché",
+      "estado": "passed",
+      "duracionMs": 25.293900000000008
+    },
+    {
+      "nombre": "Auth Cache y Singleflight para alta concurrencia HTTP invalida de inmediato por userId o globalmente cuando cambia un usuario o rol",
+      "estado": "passed",
+      "duracionMs": 0.9995999999999867
+    },
+    {
+      "nombre": "Auth Cache y Singleflight para alta concurrencia HTTP vuelve a consultar al expirar el TTL corto",
+      "estado": "passed",
+      "duracionMs": 42.63839999999999
+    },
+    {
+      "nombre": "Evaluación CA-03: Concurrencia de Accesos a Base de Datos y Recursos Externos 1. Neon PostgreSQL / Prisma Connection Pool bajo contención simula agotamiento de pool (P2024) con 20 transacciones paralelas sobre límite de 5 conexiones y recupera al liberar",
+      "estado": "passed",
+      "duracionMs": 25.504200000000026
+    },
+    {
+      "nombre": "Evaluación CA-03: Concurrencia de Accesos a Base de Datos y Recursos Externos 2. AWS S3 / Neon Object Storage: carga concurrente en lotes procesa 50 comprobantes concurrentes con maxConcurrency=20 sin colisión de rutas S3",
+      "estado": "passed",
+      "duracionMs": 3243.8215999999998
+    },
+    {
+      "nombre": "Evaluación CA-03: Concurrencia de Accesos a Base de Datos y Recursos Externos 3. RENIEC / SUNAT (json.pe) bajo ráfaga concurrente con degradación 429/503 resuelve 40 consultas paralelas de DNI/RUC sin rechazos no manejados ni mezcla de respuestas",
+      "estado": "passed",
+      "duracionMs": 23.855199999999968
+    },
+    {
+      "nombre": "Evaluación CA-03: Concurrencia de Accesos a Base de Datos y Recursos Externos 4. Upstash Redis: locks distribuidos (SET NX) y contadores atómicos bajo 100 ops paralelas garantiza exclusión mutua y conteo atómico exacto usando @upstash/redis sobre transporte HTTP paralelo",
+      "estado": "passed",
+      "duracionMs": 3.7179000000000997
+    },
+    {
+      "nombre": "Evaluación CA-01: Concurrencia de Peticiones HTTP a Todas las APIs 1. Cobertura integral del inventario de rutas app/api/** el catálogo de pruebas de carga cubre el 100% de los Route Handlers existentes en app/api/",
+      "estado": "passed",
+      "duracionMs": 20.359899999999925
+    },
+    {
+      "nombre": "Evaluación CA-01: Concurrencia de Peticiones HTTP a Todas las APIs 1. Cobertura integral del inventario de rutas app/api/** todos los endpoints seguros de lectura resuelven URLs concretas con query params válidos",
+      "estado": "passed",
+      "duracionMs": 4.0301999999999225
+    },
+    {
+      "nombre": "Evaluación CA-01: Concurrencia de Peticiones HTTP a Todas las APIs 2. Aislamiento de contexto y manejo de errores bajo ráfagas HTTP concurrentes soporta 90 invocaciones HTTP paralelas multi-usuario en createApiHandler sin mezcla de sesiones ni payloads",
+      "estado": "passed",
+      "duracionMs": 33.15859999999998
+    },
+    {
+      "nombre": "Evaluación CA-01: Concurrencia de Peticiones HTTP a Todas las APIs 2. Aislamiento de contexto y manejo de errores bajo ráfagas HTTP concurrentes mapea determinísticamente errores concurrentes (400, 403, 404, 409, 200) sin fugas de estado",
+      "estado": "passed",
+      "duracionMs": 10.40020000000004
+    },
+    {
+      "nombre": "Evaluación CA-01: Concurrencia de Peticiones HTTP a Todas las APIs 3. Concurrencia de conexiones SSE y broadcasts en /api/realtime soporta 200 clientes SSE concurrentes recibiendo 50 broadcasts paralelos y limpia al desconectar",
+      "estado": "passed",
+      "duracionMs": 14.85609999999997
+    },
+    {
+      "nombre": "Evaluación CA-02: Concurrencia de Operaciones Asíncronas en TypeScript mide Event Loop Lag y aislamiento bajo verificaciones bcrypt paralelas (simulación de ráfaga de login)",
+      "estado": "passed",
+      "duracionMs": 1264.0387
+    },
+    {
+      "nombre": "Evaluación CA-02: Concurrencia de Operaciones Asíncronas en TypeScript construye y firma 30 comprobantes XML UBL 2.1 + XMLDSIG en paralelo con Promise.all sin colisiones",
+      "estado": "passed",
+      "duracionMs": 159.63360000000011
+    },
+    {
+      "nombre": "Evaluación CA-02: Concurrencia de Operaciones Asíncronas en TypeScript aplica backpressure acotando promesas concurrentes (maxConcurrency=5) sobre 45 tareas con fallos parciales",
+      "estado": "passed",
+      "duracionMs": 140.91750000000002
+    },
+    {
+      "nombre": "Evaluación CA-02: Concurrencia de Operaciones Asíncronas en TypeScript evita Race Conditions en descuento simultáneo de stock y doble cobro mediante serialización por llave",
+      "estado": "passed",
+      "duracionMs": 382.79280000000017
+    }
+  ],
+  "pdf": "white-box-latest.pdf"
 }

@@ -3,7 +3,7 @@
 << /Type /Catalog /Pages 2 0 R >>
 endobj
 2 0 obj
-<< /Type /Pages /Kids [5 0 R 7 0 R] /Count 2 >>
+<< /Type /Pages /Kids [5 0 R 7 0 R 9 0 R 11 0 R] /Count 4 >>
 endobj
 3 0 obj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
@@ -15,7 +15,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
 endobj
 6 0 obj
-<< /Length 5996 >>
+<< /Length 6545 >>
 stream
 1.000 1.000 1.000 rg
 0 0.0 612 792 re f
@@ -30,156 +30,164 @@ BT /F2 25 Tf 1 0 0 1 42.0 706.0 Tm (Informe de pruebas white-box) Tj ET
 0.800 0.840 0.900 rg
 BT /F1 11 Tf 1 0 0 1 42.0 683.0 Tm (Informe automatizado de ejecucion) Tj ET
 0.800 0.840 0.900 rg
-BT /F1 9 Tf 1 0 0 1 42.0 647.0 Tm (Generado: 2/12/2026, 11:54:43 a. m.) Tj ET
-0.670 0.040 0.070 rg
+BT /F1 9 Tf 1 0 0 1 42.0 647.0 Tm (Generado: 2/12/2026, 12:04:55 p. m.) Tj ET
+0.020 0.480 0.330 rg
 488 707.0 82 28 re f
 1.000 1.000 1.000 rg
-BT /F2 10 Tf 1 0 0 1 502.0 717.0 Tm (FALLIDO) Tj ET
+BT /F2 10 Tf 1 0 0 1 502.0 717.0 Tm (APROBADO) Tj ET
 0.960 0.970 0.990 rg
 0.870 0.890 0.930 RG
-42 523.0 124.5 58 re B
+42 523.0 169.33333333333334 58 re B
 0.020 0.480 0.330 rg
 42 523.0 3 58 re f
 0.380 0.430 0.520 rg
 BT /F2 7.5 Tf 1 0 0 1 54.0 561.0 Tm (CORRECTAS) Tj ET
 0.020 0.480 0.330 rg
-BT /F2 16 Tf 1 0 0 1 54.0 539.0 Tm (49) Tj ET
+BT /F2 16 Tf 1 0 0 1 54.0 539.0 Tm (51) Tj ET
 0.960 0.970 0.990 rg
 0.870 0.890 0.930 RG
-176.5 523.0 124.5 58 re B
-0.670 0.040 0.070 rg
-176.5 523.0 3 58 re f
-0.380 0.430 0.520 rg
-BT /F2 7.5 Tf 1 0 0 1 188.5 561.0 Tm (FALLIDAS) Tj ET
-0.670 0.040 0.070 rg
-BT /F2 16 Tf 1 0 0 1 188.5 539.0 Tm (2) Tj ET
-0.960 0.970 0.990 rg
-0.870 0.890 0.930 RG
-311 523.0 124.5 58 re B
-0.380 0.430 0.520 rg
-311 523.0 3 58 re f
-0.380 0.430 0.520 rg
-BT /F2 7.5 Tf 1 0 0 1 323.0 561.0 Tm (OMITIDAS) Tj ET
-0.380 0.430 0.520 rg
-BT /F2 16 Tf 1 0 0 1 323.0 539.0 Tm (0) Tj ET
-0.960 0.970 0.990 rg
-0.870 0.890 0.930 RG
-445.5 523.0 124.5 58 re B
-0.060 0.110 0.200 rg
-445.5 523.0 3 58 re f
-0.380 0.430 0.520 rg
-BT /F2 7.5 Tf 1 0 0 1 457.5 561.0 Tm (ARCHIVOS) Tj ET
-0.060 0.110 0.200 rg
-BT /F2 16 Tf 1 0 0 1 457.5 539.0 Tm (6) Tj ET
-0.960 0.970 0.990 rg
-0.870 0.890 0.930 RG
-42 453.0 124.5 58 re B
-0.060 0.110 0.200 rg
-42 453.0 3 58 re f
-0.380 0.430 0.520 rg
-BT /F2 7.5 Tf 1 0 0 1 54.0 491.0 Tm (DURACION) Tj ET
-0.060 0.110 0.200 rg
-BT /F2 16 Tf 1 0 0 1 54.0 469.0 Tm (15.13s) Tj ET
-0.060 0.110 0.200 rg
-BT /F2 10 Tf 1 0 0 1 42.0 441.0 Tm (RESUMEN DE EJECUCION) Tj ET
-0.670 0.040 0.070 rg
-42 427.0 32 3 re f
-0.380 0.430 0.520 rg
-BT /F1 9 Tf 1 0 0 1 42.0 416.0 Tm (Indicadores consolidados y resultado del comando.) Tj ET
-0.080 0.120 0.200 rg
-BT /F2 11 Tf 1 0 0 1 42.0 398.0 Tm (49 pruebas correctas, 2 fallidas y 0 omitidas.) Tj ET
-0.060 0.110 0.200 rg
-BT /F2 10 Tf 1 0 0 1 42.0 382.0 Tm (RESULTADOS POR ARCHIVO) Tj ET
-0.670 0.040 0.070 rg
-42 368.0 32 3 re f
-0.380 0.430 0.520 rg
-BT /F1 9 Tf 1 0 0 1 42.0 357.0 Tm (Estado, cantidad de casos y duracion reportados por Vitest.) Tj ET
-0.060 0.110 0.200 rg
-42 311.0 528 28 re f
-1.000 1.000 1.000 rg
-BT /F2 7.2 Tf 1 0 0 1 50.0 327.0 Tm (ARCHIVO DE PRUEBA) Tj ET
-1.000 1.000 1.000 rg
-BT /F2 7.2 Tf 1 0 0 1 376.0 327.0 Tm (CASOS) Tj ET
-1.000 1.000 1.000 rg
-BT /F2 7.2 Tf 1 0 0 1 430.0 327.0 Tm (TIEMPO) Tj ET
-1.000 1.000 1.000 rg
-BT /F2 7.2 Tf 1 0 0 1 502.0 327.0 Tm (ESTADO) Tj ET
-0.960 0.970 0.990 rg
-0.870 0.890 0.930 RG
-42 284.0 528 27 re B
-0.080 0.120 0.200 rg
-BT /F1 8.2 Tf 1 0 0 1 50.0 294.0 Tm (test/white-box/architecture/db-diagram-hr.test.ts) Tj ET
-0.080 0.120 0.200 rg
-BT /F1 8.2 Tf 1 0 0 1 376.0 294.0 Tm (16) Tj ET
-0.080 0.120 0.200 rg
-BT /F1 8.2 Tf 1 0 0 1 430.0 294.0 Tm (7ms) Tj ET
+221.33333333333334 523.0 169.33333333333334 58 re B
 0.020 0.480 0.330 rg
-BT /F2 8.2 Tf 1 0 0 1 502.0 294.0 Tm (APROBADO) Tj ET
-1.000 1.000 1.000 rg
-0.870 0.890 0.930 RG
-42 257.0 528 27 re B
-0.080 0.120 0.200 rg
-BT /F1 8.2 Tf 1 0 0 1 50.0 267.0 Tm (test/white-box/concurrency/auth-cache.test.ts) Tj ET
-0.080 0.120 0.200 rg
-BT /F1 8.2 Tf 1 0 0 1 376.0 267.0 Tm (3) Tj ET
-0.080 0.120 0.200 rg
-BT /F1 8.2 Tf 1 0 0 1 430.0 267.0 Tm (71ms) Tj ET
+221.33333333333334 523.0 3 58 re f
+0.380 0.430 0.520 rg
+BT /F2 7.5 Tf 1 0 0 1 233.3 561.0 Tm (FALLIDAS) Tj ET
 0.020 0.480 0.330 rg
-BT /F2 8.2 Tf 1 0 0 1 502.0 267.0 Tm (APROBADO) Tj ET
+BT /F2 16 Tf 1 0 0 1 233.3 539.0 Tm (0) Tj ET
 0.960 0.970 0.990 rg
 0.870 0.890 0.930 RG
-42 230.0 528 27 re B
-0.080 0.120 0.200 rg
-BT /F1 8.2 Tf 1 0 0 1 50.0 240.0 Tm (test/white-box/architecture/architecture-doc.test.ts) Tj ET
-0.080 0.120 0.200 rg
-BT /F1 8.2 Tf 1 0 0 1 376.0 240.0 Tm (7) Tj ET
-0.080 0.120 0.200 rg
-BT /F1 8.2 Tf 1 0 0 1 430.0 240.0 Tm (8ms) Tj ET
-0.020 0.480 0.330 rg
-BT /F2 8.2 Tf 1 0 0 1 502.0 240.0 Tm (APROBADO) Tj ET
-1.000 1.000 1.000 rg
-0.870 0.890 0.930 RG
-42 203.0 528 27 re B
-0.080 0.120 0.200 rg
-BT /F1 8.2 Tf 1 0 0 1 50.0 213.0 Tm (test/white-box/architecture/manuals-doc.test.ts) Tj ET
-0.080 0.120 0.200 rg
-BT /F1 8.2 Tf 1 0 0 1 376.0 213.0 Tm (7) Tj ET
-0.080 0.120 0.200 rg
-BT /F1 8.2 Tf 1 0 0 1 430.0 213.0 Tm (623ms) Tj ET
-0.020 0.480 0.330 rg
-BT /F2 8.2 Tf 1 0 0 1 502.0 213.0 Tm (APROBADO) Tj ET
-0.960 0.970 0.990 rg
-0.870 0.890 0.930 RG
-42 176.0 528 27 re B
-0.080 0.120 0.200 rg
-BT /F1 8.2 Tf 1 0 0 1 50.0 186.0 Tm (test/white-box/concurrency/http-apis-concurrency.test.ts) Tj ET
-0.080 0.120 0.200 rg
-BT /F1 8.2 Tf 1 0 0 1 376.0 186.0 Tm (5) Tj ET
-0.080 0.120 0.200 rg
-BT /F1 8.2 Tf 1 0 0 1 430.0 186.0 Tm (152ms) Tj ET
-0.020 0.480 0.330 rg
-BT /F2 8.2 Tf 1 0 0 1 502.0 186.0 Tm (APROBADO) Tj ET
-1.000 1.000 1.000 rg
-0.870 0.890 0.930 RG
-42 149.0 528 27 re B
-0.080 0.120 0.200 rg
-BT /F1 8.2 Tf 1 0 0 1 50.0 159.0 Tm (test/white-box/concurrency/typescript-async-concurrency.test.ts) Tj ET
-0.080 0.120 0.200 rg
-BT /F1 8.2 Tf 1 0 0 1 376.0 159.0 Tm (4) Tj ET
-0.080 0.120 0.200 rg
-BT /F1 8.2 Tf 1 0 0 1 430.0 159.0 Tm (1955ms) Tj ET
-0.020 0.480 0.330 rg
-BT /F2 8.2 Tf 1 0 0 1 502.0 159.0 Tm (APROBADO) Tj ET
+400.6666666666667 523.0 169.33333333333334 58 re B
+0.380 0.430 0.520 rg
+400.6666666666667 523.0 3 58 re f
+0.380 0.430 0.520 rg
+BT /F2 7.5 Tf 1 0 0 1 412.7 561.0 Tm (OMITIDAS) Tj ET
+0.380 0.430 0.520 rg
+BT /F2 16 Tf 1 0 0 1 412.7 539.0 Tm (0) Tj ET
 0.060 0.110 0.200 rg
-BT /F2 10 Tf 1 0 0 1 42.0 134.0 Tm (ERRORES QUE REQUIEREN ATENCION) Tj ET
+BT /F2 10 Tf 1 0 0 1 42.0 511.0 Tm (RESUMEN DE EJECUCION) Tj ET
 0.670 0.040 0.070 rg
-42 120.0 32 3 re f
+42 497.0 32 3 re f
+0.380 0.430 0.520 rg
+BT /F1 9 Tf 1 0 0 1 42.0 486.0 Tm (Indicadores consolidados y resultado del comando.) Tj ET
+0.080 0.120 0.200 rg
+BT /F2 11 Tf 1 0 0 1 42.0 468.0 Tm (51 pruebas correctas, 0 fallidas y 0 omitidas.) Tj ET
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 452.0 Tm (RESULTADO POR ARCHIVO) Tj ET
 0.670 0.040 0.070 rg
-BT /F1 9.3 Tf 1 0 0 1 50.0 109.0 Tm (D:/Polleria/test/white-box/architecture/layer-enforcement.test.ts: Arquitectura por Dominio - Cierre y) Tj ET
+42 438.0 32 3 re f
+0.060 0.110 0.200 rg
+42 399.0 528 28 re f
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 50.0 415.0 Tm (ARCHIVO) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 182.0 415.0 Tm (ESTADO) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 314.0 415.0 Tm (PRUEBAS) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 446.0 415.0 Tm (DURACION \(MS\)) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 372.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 382.0 Tm (test/white-box/architecture/architecture-doc.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 182.0 382.0 Tm (passed) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 314.0 382.0 Tm (7) Tj ET
+0.080 0.120 0.200 rg
+BT /F2 8.2 Tf 1 0 0 1 446.0 382.0 Tm (10) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 345.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 355.0 Tm (test/white-box/architecture/db-diagram-hr.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 182.0 355.0 Tm (passed) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 314.0 355.0 Tm (16) Tj ET
+0.080 0.120 0.200 rg
+BT /F2 8.2 Tf 1 0 0 1 446.0 355.0 Tm (7) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 318.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 328.0 Tm (test/white-box/architecture/layer-enforcement.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 182.0 328.0 Tm (passed) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 314.0 328.0 Tm (5) Tj ET
+0.080 0.120 0.200 rg
+BT /F2 8.2 Tf 1 0 0 1 446.0 328.0 Tm (55) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 291.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 301.0 Tm (test/white-box/architecture/manuals-doc.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 182.0 301.0 Tm (passed) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 314.0 301.0 Tm (7) Tj ET
+0.080 0.120 0.200 rg
+BT /F2 8.2 Tf 1 0 0 1 446.0 301.0 Tm (11) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 264.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 274.0 Tm (test/white-box/concurrency/auth-cache.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 182.0 274.0 Tm (passed) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 314.0 274.0 Tm (3) Tj ET
+0.080 0.120 0.200 rg
+BT /F2 8.2 Tf 1 0 0 1 446.0 274.0 Tm (69) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 237.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 247.0 Tm (test/white-box/concurrency/external-resources-concurrency.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 182.0 247.0 Tm (passed) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 314.0 247.0 Tm (4) Tj ET
+0.080 0.120 0.200 rg
+BT /F2 8.2 Tf 1 0 0 1 446.0 247.0 Tm (3297) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 210.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 220.0 Tm (test/white-box/concurrency/http-apis-concurrency.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 182.0 220.0 Tm (passed) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 314.0 220.0 Tm (5) Tj ET
+0.080 0.120 0.200 rg
+BT /F2 8.2 Tf 1 0 0 1 446.0 220.0 Tm (83) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 183.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 193.0 Tm (test/white-box/concurrency/typescript-async-concurrency.test.ts) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 182.0 193.0 Tm (passed) Tj ET
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 314.0 193.0 Tm (4) Tj ET
+0.080 0.120 0.200 rg
+BT /F2 8.2 Tf 1 0 0 1 446.0 193.0 Tm (1948) Tj ET
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 168.0 Tm (CASOS INDIVIDUALES) Tj ET
 0.670 0.040 0.070 rg
-BT /F1 9.3 Tf 1 0 0 1 50.0 96.0 Tm (Reforzamiento \(6/6\) Erradicacion total del monolito legacy: Cero importaciones directas de @/lib/prisma en todo el) Tj ET
+42 154.0 32 3 re f
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 143.0 Tm (TEST/WHITE-BOX/ARCHITECTURE/ARCHITECTURE-DOC.TEST.TS) Tj ET
 0.670 0.040 0.070 rg
-BT /F1 9.3 Tf 1 0 0 1 50.0 83.0 Tm (directorio app/) Tj ET
+42 129.0 32 3 re f
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 118.0 Tm (- APROBADO Documentacion Integral de Arquitectura \(Todos los Modulos\) define las 6 capas arquitectonicas del) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 105.0 Tm (sistema \(2.4742 ms\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 89.0 Tm (- APROBADO Documentacion Integral de Arquitectura \(Todos los Modulos\) cubre todos los modulos funcionales del ERP:) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 76.0 Tm (Compras, Ventas, Inventario, Contabilidad, RRHH, Seguridad \(0.749700000000018 ms\)) Tj ET
 0.870 0.890 0.930 RG
 1 w 42 42.0 m 570 42.0 l S
 0.380 0.430 0.520 rg
@@ -192,7 +200,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 8 0 R >>
 endobj
 8 0 obj
-<< /Length 1058 >>
+<< /Length 6544 >>
 stream
 1.000 1.000 1.000 rg
 0 0.0 612 792 re f
@@ -201,15 +209,97 @@ stream
 0.060 0.110 0.200 rg
 BT /F2 10 Tf 1 0 0 1 42.0 753.0 Tm (Informe de pruebas white-box) Tj ET
 0.380 0.430 0.520 rg
-BT /F2 8 Tf 1 0 0 1 409.0 753.0 Tm (DETALLE DE EJECUCION  /  FALLIDO) Tj ET
+BT /F2 8 Tf 1 0 0 1 409.0 753.0 Tm (DETALLE DE EJECUCION  /  APROBADO) Tj ET
 0.870 0.890 0.930 RG
 1 w 42 740.0 m 570 740.0 l S
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 716.0 Tm (- APROBADO Documentacion Integral de Arquitectura \(Todos los Modulos\) incluye los 8 Bounded Contexts de servicios) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 703.0 Tm (de dominio DDD \(1.04559999999998 ms\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 687.0 Tm (- APROBADO Documentacion Integral de Arquitectura \(Todos los Modulos\) todas las conexiones \(edges\) apuntan a nodos) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 674.0 Tm (validos y existentes \(2.07839999999999 ms\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 658.0 Tm (- APROBADO Documentacion Integral de Arquitectura \(Todos los Modulos\) define los 7 ciclos de vida operativos) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 645.0 Tm (\(Ventas, Compras, Inventario, Contabilidad, RRHH, Seguridad, IA\) \(2.93529999999998 ms\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 629.0 Tm (- APROBADO Documentacion Integral de Arquitectura \(Todos los Modulos\) define las 6 cajas contenedoras \(subgraphs\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 616.0 Tm (de la arquitectura \(0.42349999999999 ms\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 600.0 Tm (- APROBADO Documentacion Integral de Arquitectura \(Todos los Modulos\) la ruta /docs/architecture esta registrada) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 587.0 Tm (con permisos de acceso \(0.219400000000007 ms\)) Tj ET
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 571.0 Tm (TEST/WHITE-BOX/ARCHITECTURE/DB-DIAGRAM-HR.TEST.TS) Tj ET
 0.670 0.040 0.070 rg
-BT /F1 9.3 Tf 1 0 0 1 50.0 716.0 Tm (D:/Polleria/test/white-box/concurrency/external-resources-concurrency.test.ts: Evaluacion CA-03: Concurrencia de) Tj ET
-0.670 0.040 0.070 rg
-BT /F1 9.3 Tf 1 0 0 1 50.0 703.0 Tm (Accesos a Base de Datos y Recursos Externos 2. AWS S3 / Neon Object Storage: carga concurrente en lotes procesa 50) Tj ET
-0.670 0.040 0.070 rg
-BT /F1 9.3 Tf 1 0 0 1 50.0 690.0 Tm (comprobantes concurrentes con maxConcurrency=20 sin colision de rutas S3) Tj ET
+42 557.0 32 3 re f
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 546.0 Tm (- APROBADO diagrama de BD: tablas de Recursos Humanos Employee tiene los mismos campos que el schema de Prisma) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 533.0 Tm (\(2.15379999999999 ms\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 517.0 Tm (- APROBADO diagrama de BD: tablas de Recursos Humanos Shift tiene los mismos campos que el schema de Prisma) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 504.0 Tm (\(0.284899999999993 ms\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 488.0 Tm (- APROBADO diagrama de BD: tablas de Recursos Humanos EmployeeShift tiene los mismos campos que el schema de) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 475.0 Tm (Prisma \(0.244100000000003 ms\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 459.0 Tm (- APROBADO diagrama de BD: tablas de Recursos Humanos ShiftTemplate tiene los mismos campos que el schema de) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 446.0 Tm (Prisma \(0.250099999999975 ms\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 430.0 Tm (- APROBADO diagrama de BD: tablas de Recursos Humanos EmploymentContract tiene los mismos campos que el schema de) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 417.0 Tm (Prisma \(0.289400000000001 ms\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 401.0 Tm (- APROBADO diagrama de BD: tablas de Recursos Humanos ContractScheduleDay tiene los mismos campos que el schema de) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 388.0 Tm (Prisma \(0.212399999999946 ms\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 372.0 Tm (- APROBADO diagrama de BD: tablas de Recursos Humanos Attendance tiene los mismos campos que el schema de Prisma) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 359.0 Tm (\(0.234499999999969 ms\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 343.0 Tm (- APROBADO diagrama de BD: tablas de Recursos Humanos AttendanceMark tiene los mismos campos que el schema de) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 330.0 Tm (Prisma \(0.22829999999999 ms\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 314.0 Tm (- APROBADO diagrama de BD: tablas de Recursos Humanos LeaveRequest tiene los mismos campos que el schema de Prisma) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 301.0 Tm (\(0.470699999999965 ms\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 285.0 Tm (- APROBADO diagrama de BD: tablas de Recursos Humanos EmployeeInsurance tiene los mismos campos que el schema de) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 272.0 Tm (Prisma \(0.358000000000004 ms\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 256.0 Tm (- APROBADO diagrama de BD: tablas de Recursos Humanos SalaryAdvance tiene los mismos campos que el schema de) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 243.0 Tm (Prisma \(0.237700000000018 ms\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 227.0 Tm (- APROBADO diagrama de BD: tablas de Recursos Humanos PayrollPeriod tiene los mismos campos que el schema de) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 214.0 Tm (Prisma \(0.218499999999949 ms\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 198.0 Tm (- APROBADO diagrama de BD: tablas de Recursos Humanos Payroll tiene los mismos campos que el schema de Prisma) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 185.0 Tm (\(0.226900000000001 ms\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 169.0 Tm (- APROBADO diagrama de BD: tablas de Recursos Humanos cada llave foranea de RR. HH. tiene su relacion dibujada) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 156.0 Tm (\(0.643399999999986 ms\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 140.0 Tm (- APROBADO diagrama de BD: tablas de Recursos Humanos los asientos de planilla \(JournalEntry.payrollPeriodId\) y) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 127.0 Tm (adelantos estan conectados \(0.189700000000016 ms\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 111.0 Tm (- APROBADO diagrama de BD: tablas de Recursos Humanos ninguna entidad aparece dos veces en el diseno de columnas) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 98.0 Tm (\(0.2346 ms\)) Tj ET
 0.870 0.890 0.930 RG
 1 w 42 42.0 m 570 42.0 l S
 0.380 0.430 0.520 rg
@@ -218,19 +308,225 @@ BT /F1 8 Tf 1 0 0 1 42.0 25.0 Tm (Informe generado automaticamente por el conjun
 BT /F2 8 Tf 1 0 0 1 520.0 25.0 Tm (Pagina 2) Tj ET
 endstream
 endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 10 0 R >>
+endobj
+10 0 obj
+<< /Length 6649 >>
+stream
+1.000 1.000 1.000 rg
+0 0.0 612 792 re f
+0.670 0.040 0.070 rg
+0 784.0 612 8 re f
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 753.0 Tm (Informe de pruebas white-box) Tj ET
+0.380 0.430 0.520 rg
+BT /F2 8 Tf 1 0 0 1 409.0 753.0 Tm (DETALLE DE EJECUCION  /  APROBADO) Tj ET
+0.870 0.890 0.930 RG
+1 w 42 740.0 m 570 740.0 l S
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 716.0 Tm (TEST/WHITE-BOX/ARCHITECTURE/LAYER-ENFORCEMENT.TEST.TS) Tj ET
+0.670 0.040 0.070 rg
+42 702.0 32 3 re f
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 691.0 Tm (- APROBADO Arquitectura por Dominio - Cierre y Reforzamiento \(6/6\) eslint.config.mjs debe tener la regla) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 678.0 Tm ('no-restricted-imports' configurada en nivel 'error' \(1.89889999999997 ms\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 662.0 Tm (- APROBADO Arquitectura por Dominio - Cierre y Reforzamiento \(6/6\) AGENTS.md debe documentar las reglas de capas e) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 649.0 Tm (impedir importaciones de Prisma en app/ \(0.492999999999995 ms\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 633.0 Tm (- APROBADO Arquitectura por Dominio - Cierre y Reforzamiento \(6/6\) README.md debe documentar la arquitectura por) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 620.0 Tm (dominio y la regla de capas en nivel error \(0.392600000000016 ms\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 604.0 Tm (- APROBADO Arquitectura por Dominio - Cierre y Reforzamiento \(6/6\) Erradicacion total del monolito legacy: Cero) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 591.0 Tm (importaciones directas de @/lib/prisma en todo el directorio app/ \(49.605 ms\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 575.0 Tm (- APROBADO Arquitectura por Dominio - Cierre y Reforzamiento \(6/6\) Organizacion modular de lib/services: debe) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 562.0 Tm (estructurarse en subdirectorios tematicos por dominio \(DDD\) \(1.72989999999999 ms\)) Tj ET
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 546.0 Tm (TEST/WHITE-BOX/ARCHITECTURE/MANUALS-DOC.TEST.TS) Tj ET
+0.670 0.040 0.070 rg
+42 532.0 32 3 re f
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 521.0 Tm (- APROBADO Manual de Usuario y Manual de Despliegue \(/docs\) registra permisos y rutas RBAC validas para ambos) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 508.0 Tm (manuales \(3.8451 ms\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 492.0 Tm (- APROBADO Manual de Usuario y Manual de Despliegue \(/docs\) incluye ambos enlaces dentro de la seccion) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 479.0 Tm (DOCUMENTACION del Sidebar \(0.584100000000035 ms\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 463.0 Tm (- APROBADO Manual de Usuario y Manual de Despliegue \(/docs\) todos los codigos de permiso usados en el Manual de) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 450.0 Tm (Usuario existen en VALID_CODES \(2.87780000000004 ms\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 434.0 Tm (- APROBADO Manual de Usuario y Manual de Despliegue \(/docs\) incluye al menos una seccion general accesible sin) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 421.0 Tm (permisos de modulo y filtra segun permisos del rol \(0.942800000000034 ms\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 405.0 Tm (- APROBADO Manual de Usuario y Manual de Despliegue \(/docs\) otorga manual.ver a todos los roles base en) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 392.0 Tm (seed-roles.ts \(0.413200000000018 ms\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 376.0 Tm (- APROBADO Manual de Usuario y Manual de Despliegue \(/docs\) el Manual de Despliegue contiene secciones, variables) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 363.0 Tm (de entorno obligatorias y troubleshooting \(0.854399999999998 ms\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 347.0 Tm (- APROBADO Manual de Usuario y Manual de Despliegue \(/docs\) restringe Imprimir/PDF solo al Administrador) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 334.0 Tm (\(superuser\) y configura reglas A4 sin romper tickets 80mm \(0.846599999999967 ms\)) Tj ET
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 318.0 Tm (TEST/WHITE-BOX/CONCURRENCY/AUTH-CACHE.TEST.TS) Tj ET
+0.670 0.040 0.070 rg
+42 304.0 32 3 re f
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 293.0 Tm (- APROBADO Auth Cache y Singleflight para alta concurrencia HTTP deduplica 50 llamadas concurrentes para el mismo) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 280.0 Tm (userId \(singleflight\) y luego responde desde cache \(25.2939 ms\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 264.0 Tm (- APROBADO Auth Cache y Singleflight para alta concurrencia HTTP invalida de inmediato por userId o globalmente) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 251.0 Tm (cuando cambia un usuario o rol \(0.999599999999987 ms\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 235.0 Tm (- APROBADO Auth Cache y Singleflight para alta concurrencia HTTP vuelve a consultar al expirar el TTL corto) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 222.0 Tm (\(42.6384 ms\)) Tj ET
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 206.0 Tm (TEST/WHITE-BOX/CONCURRENCY/EXTERNAL-RESOURCES-CONCURRENCY.TEST.TS) Tj ET
+0.670 0.040 0.070 rg
+42 192.0 32 3 re f
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 181.0 Tm (- APROBADO Evaluacion CA-03: Concurrencia de Accesos a Base de Datos y Recursos Externos 1. Neon PostgreSQL /) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 168.0 Tm (Prisma Connection Pool bajo contencion simula agotamiento de pool \(P2024\) con 20 transacciones paralelas sobre) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 155.0 Tm (limite de 5 conexiones y recupera al liberar \(25.5042 ms\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 139.0 Tm (- APROBADO Evaluacion CA-03: Concurrencia de Accesos a Base de Datos y Recursos Externos 2. AWS S3 / Neon Object) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 126.0 Tm (Storage: carga concurrente en lotes procesa 50 comprobantes concurrentes con maxConcurrency=20 sin colision de) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 113.0 Tm (rutas S3 \(3243.8216 ms\)) Tj ET
+0.870 0.890 0.930 RG
+1 w 42 42.0 m 570 42.0 l S
+0.380 0.430 0.520 rg
+BT /F1 8 Tf 1 0 0 1 42.0 25.0 Tm (Informe generado automaticamente por el conjunto de pruebas.) Tj ET
+0.380 0.430 0.520 rg
+BT /F2 8 Tf 1 0 0 1 520.0 25.0 Tm (Pagina 3) Tj ET
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 12 0 R >>
+endobj
+12 0 obj
+<< /Length 5461 >>
+stream
+1.000 1.000 1.000 rg
+0 0.0 612 792 re f
+0.670 0.040 0.070 rg
+0 784.0 612 8 re f
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 753.0 Tm (Informe de pruebas white-box) Tj ET
+0.380 0.430 0.520 rg
+BT /F2 8 Tf 1 0 0 1 409.0 753.0 Tm (DETALLE DE EJECUCION  /  APROBADO) Tj ET
+0.870 0.890 0.930 RG
+1 w 42 740.0 m 570 740.0 l S
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 716.0 Tm (- APROBADO Evaluacion CA-03: Concurrencia de Accesos a Base de Datos y Recursos Externos 3. RENIEC / SUNAT) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 703.0 Tm (\(json.pe\) bajo rafaga concurrente con degradacion 429/503 resuelve 40 consultas paralelas de DNI/RUC sin rechazos) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 690.0 Tm (no manejados ni mezcla de respuestas \(23.8552 ms\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 674.0 Tm (- APROBADO Evaluacion CA-03: Concurrencia de Accesos a Base de Datos y Recursos Externos 4. Upstash Redis: locks) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 661.0 Tm (distribuidos \(SET NX\) y contadores atomicos bajo 100 ops paralelas garantiza exclusion mutua y conteo atomico) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 648.0 Tm (exacto usando @upstash/redis sobre transporte HTTP paralelo \(3.7179000000001 ms\)) Tj ET
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 632.0 Tm (TEST/WHITE-BOX/CONCURRENCY/HTTP-APIS-CONCURRENCY.TEST.TS) Tj ET
+0.670 0.040 0.070 rg
+42 618.0 32 3 re f
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 607.0 Tm (- APROBADO Evaluacion CA-01: Concurrencia de Peticiones HTTP a Todas las APIs 1. Cobertura integral del inventario) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 594.0 Tm (de rutas app/api/ el catalogo de pruebas de carga cubre el 100% de los Route Handlers existentes en app/api/) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 581.0 Tm (\(20.3598999999999 ms\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 565.0 Tm (- APROBADO Evaluacion CA-01: Concurrencia de Peticiones HTTP a Todas las APIs 1. Cobertura integral del inventario) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 552.0 Tm (de rutas app/api/ todos los endpoints seguros de lectura resuelven URLs concretas con query params validos) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 539.0 Tm (\(4.03019999999992 ms\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 523.0 Tm (- APROBADO Evaluacion CA-01: Concurrencia de Peticiones HTTP a Todas las APIs 2. Aislamiento de contexto y manejo) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 510.0 Tm (de errores bajo rafagas HTTP concurrentes soporta 90 invocaciones HTTP paralelas multi-usuario en createApiHandler) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 497.0 Tm (sin mezcla de sesiones ni payloads \(33.1586 ms\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 481.0 Tm (- APROBADO Evaluacion CA-01: Concurrencia de Peticiones HTTP a Todas las APIs 2. Aislamiento de contexto y manejo) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 468.0 Tm (de errores bajo rafagas HTTP concurrentes mapea deterministicamente errores concurrentes \(400, 403, 404, 409, 200\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 455.0 Tm (sin fugas de estado \(10.4002 ms\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 439.0 Tm (- APROBADO Evaluacion CA-01: Concurrencia de Peticiones HTTP a Todas las APIs 3. Concurrencia de conexiones SSE y) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 426.0 Tm (broadcasts en /api/realtime soporta 200 clientes SSE concurrentes recibiendo 50 broadcasts paralelos y limpia al) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 413.0 Tm (desconectar \(14.8561 ms\)) Tj ET
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 397.0 Tm (TEST/WHITE-BOX/CONCURRENCY/TYPESCRIPT-ASYNC-CONCURRENCY.TEST.TS) Tj ET
+0.670 0.040 0.070 rg
+42 383.0 32 3 re f
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 372.0 Tm (- APROBADO Evaluacion CA-02: Concurrencia de Operaciones Asincronas en TypeScript mide Event Loop Lag y) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 359.0 Tm (aislamiento bajo verificaciones bcrypt paralelas \(simulacion de rafaga de login\) \(1264.0387 ms\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 343.0 Tm (- APROBADO Evaluacion CA-02: Concurrencia de Operaciones Asincronas en TypeScript construye y firma 30) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 330.0 Tm (comprobantes XML UBL 2.1 + XMLDSIG en paralelo con Promise.all sin colisiones \(159.6336 ms\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 314.0 Tm (- APROBADO Evaluacion CA-02: Concurrencia de Operaciones Asincronas en TypeScript aplica backpressure acotando) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 301.0 Tm (promesas concurrentes \(maxConcurrency=5\) sobre 45 tareas con fallos parciales \(140.9175 ms\)) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 285.0 Tm (- APROBADO Evaluacion CA-02: Concurrencia de Operaciones Asincronas en TypeScript evita Race Conditions en) Tj ET
+0.380 0.430 0.520 rg
+BT /F1 9.3 Tf 1 0 0 1 50.0 272.0 Tm (descuento simultaneo de stock y doble cobro mediante serializacion por llave \(382.7928 ms\)) Tj ET
+0.870 0.890 0.930 RG
+1 w 42 42.0 m 570 42.0 l S
+0.380 0.430 0.520 rg
+BT /F1 8 Tf 1 0 0 1 42.0 25.0 Tm (Informe generado automaticamente por el conjunto de pruebas.) Tj ET
+0.380 0.430 0.520 rg
+BT /F2 8 Tf 1 0 0 1 520.0 25.0 Tm (Pagina 4) Tj ET
+endstream
+endobj
 xref
-0 9
+0 13
 0000000000 65535 f 
 0000000009 00000 n 
 0000000058 00000 n 
-0000000121 00000 n 
-0000000191 00000 n 
-0000000266 00000 n 
-0000000402 00000 n 
-0000006450 00000 n 
-0000006586 00000 n 
+0000000134 00000 n 
+0000000204 00000 n 
+0000000279 00000 n 
+0000000415 00000 n 
+0000007012 00000 n 
+0000007148 00000 n 
+0000013744 00000 n 
+0000013881 00000 n 
+0000020583 00000 n 
+0000020721 00000 n 
 trailer
-<< /Size 9 /Root 1 0 R >>
+<< /Size 13 /Root 1 0 R >>
 startxref
-7696
+26235
 %%EOF
