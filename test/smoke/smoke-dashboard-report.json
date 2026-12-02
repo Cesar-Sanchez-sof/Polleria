@@ -1,15 +1,394 @@
 {
   "nombre": "smoke-dashboard",
-  "categoria": "smoke",
   "titulo": "Smoke de dashboards",
-  "fechaEjecucion": "2026-12-02T11:55:56-05:00",
+  "categoria": "smoke",
+  "fechaEjecucion": "2026-12-02T12:03:26-05:00",
   "zonaHoraria": "America/Lima",
-  "alcance": "Comprobaciones del motor analítico de dashboards contra la base de datos configurada.",
-  "codigo": [
-    "dashboard-smoke.ts"
-  ],
   "comando": "npm run test:smoke",
-  "resultado": "95/95 consultas exitosas (100%).",
-  "pdf": "smoke-dashboard-latest.pdf",
-  "pdfActualizado": "2026-12-02T11:55:56-05:00"
+  "codigo": "dashboard-smoke.ts",
+  "estado": "aprobado",
+  "resumen": "95/95 checks; 0 fallidos.",
+  "checks": [
+    {
+      "detalle": "Dimensión: fecha (Fecha de emisión (comprobante)) -> 12 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: fechaCreacion (Fecha y hora de la venta) -> 3 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: tipoComprobante (Tipo de Comprobante) -> 2 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: serie (Serie) -> 4 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: estado (Estado) -> 1 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: cliente (Cliente) -> 6 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: tipoPersona (Tipo de Persona) -> 2 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: sesionCaja (Sesión de Caja) -> 20 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Medida: id [count] (ID Comprobante) -> 1 fila(s) (prisma_aggregate)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Medida: subtotal [sum] (Subtotal (S/)) -> 1 fila(s) (prisma_aggregate)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Medida: igv [sum] (IGV (S/)) -> 1 fila(s) (prisma_aggregate)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Medida: total [sum] (Total Ventas (S/)) -> 1 fila(s) (prisma_aggregate)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Medida: numComprobantes [count] (Nº Comprobantes) -> 1 fila(s) (prisma_aggregate)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: fecha (Fecha de Emisión) -> 12 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: fechaCreacion (Fecha y Hora Registro) -> 3 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: tipoComprobante (Tipo de Comprobante) -> 2 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: serie (Serie) -> 7 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: proveedor (Proveedor) -> 6 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: rucProveedor (RUC Proveedor) -> 6 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Medida: id [count] (ID Compra) -> 1 fila(s) (prisma_aggregate)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Medida: subtotal [sum] (Subtotal Compra (S/)) -> 1 fila(s) (prisma_aggregate)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Medida: igv [sum] (IGV Compra (S/)) -> 1 fila(s) (prisma_aggregate)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Medida: total [sum] (Total Compras (S/)) -> 1 fila(s) (prisma_aggregate)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: nombre (Nombre de Insumo / Plato) -> 20 fila(s) (prisma_groupby)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: tipo (Tipo de Producto) -> 2 fila(s) (prisma_groupby)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: unidad (Unidad de Medida) -> 6 fila(s) (prisma_groupby)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Medida: id [count] (ID Producto) -> 1 fila(s) (prisma_aggregate)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Medida: stockActual [sum] (Stock Actual) -> 1 fila(s) (prisma_aggregate)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Medida: stockMinimo [sum] (Stock Mínimo) -> 1 fila(s) (prisma_aggregate)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Medida: costoUltimo [avg] (Último Costo (S/)) -> 1 fila(s) (prisma_aggregate)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Medida: costoPromedio [avg] (Costo Promedio (S/)) -> 1 fila(s) (prisma_aggregate)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Medida: valorInventario [sum] (Valor del Inventario (S/)) -> 1 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Medida: productosBajoMinimo [count] (Productos Bajo Mínimo) -> 1 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: cuenta (Cuenta Contable) -> 20 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: tipoCuenta (Tipo de Cuenta) -> 5 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: claseContable (Clase Contable (Elemento)) -> 17 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: libro (Libro Contable) -> 5 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: fecha (Fecha del Asiento) -> 4 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: fechaRegistro (Fecha y hora de registro) -> 3 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: periodo (Periodo Contable) -> 2 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: responsable (Responsable) -> 8 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: codigoAsiento (Código de Asiento) -> 20 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: origen (Origen del Asiento) -> 5 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Medida: debe [sum] (Debe (S/)) -> 1 fila(s) (prisma_aggregate)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Medida: haber [sum] (Haber (S/)) -> 1 fila(s) (prisma_aggregate)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Medida: saldoDeudor [sum] (Saldo Deudor (S/)) -> 1 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Medida: saldoAcreedor [sum] (Saldo Acreedor (S/)) -> 1 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Medida: numAsientos [countDistinct] (Nº Asientos) -> 1 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Medida: numLineas [count] (Nº Líneas) -> 1 fila(s) (prisma_aggregate)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: codigo (Código de Pedido) -> 20 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: fechaHora (Fecha y Hora del Pedido) -> 12 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: tipoPedido (Tipo de Pedido) -> 2 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: estado (Estado) -> 2 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Medida: numPedidos [count] (Nº Pedidos) -> 1 fila(s) (prisma_aggregate)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Medida: importeTotal [sum] (Importe Total (S/)) -> 1 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Medida: ticketPromedio [avg] (Ticket Promedio (S/)) -> 1 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: producto (Plato / Bebida) -> 15 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: tipoProducto (Tipo de Producto) -> 1 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: estadoPlato (Estado del Plato en Cocina) -> 4 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: tipoPedido (Tipo de Pedido) -> 2 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: estadoPedido (Estado del Pedido) -> 2 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: fechaHora (Fecha y Hora del Pedido) -> 12 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Medida: cantidad [sum] (Cantidad Vendida) -> 1 fila(s) (prisma_aggregate)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Medida: importe [sum] (Importe Subtotal (S/)) -> 1 fila(s) (prisma_aggregate)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Medida: precioPromedioUnidad [avg] (Precio promedio por unidad (S/)) -> 1 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Medida: numPedidos [countDistinct] (Nº Pedidos) -> 1 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: metodoPago (Método de Pago) -> 4 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: fecha (Fecha y Hora de Pago) -> 12 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Medida: montoTotal [sum] (Monto Total Pagado (S/)) -> 1 fila(s) (prisma_aggregate)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Medida: numPagos [count] (Nº Transacciones) -> 1 fila(s) (prisma_aggregate)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: insumo (Insumo / Producto) -> 6 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: proveedor (Proveedor) -> 6 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: estado (Estado Orden de Compra) -> 2 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: fecha (Fecha de Orden) -> 12 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Medida: cantidad [sum] (Cantidad Comprada) -> 1 fila(s) (prisma_aggregate)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Medida: subtotal [sum] (Subtotal Línea (S/)) -> 1 fila(s) (prisma_aggregate)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Medida: igv [sum] (IGV Línea (S/)) -> 1 fila(s) (prisma_aggregate)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Medida: precioUnitarioPromedio [avg] (Precio Unitario Promedio (S/)) -> 1 fila(s) (prisma_aggregate)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: tipoMovimiento (Tipo de Movimiento) -> 7 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: producto (Producto / Insumo) -> 20 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: fecha (Fecha y Hora del Movimiento) -> 12 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Medida: cantidad [sum] (Cantidad Movida) -> 1 fila(s) (prisma_aggregate)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Medida: numMovimientos [count] (Nº Movimientos) -> 1 fila(s) (prisma_aggregate)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: categoria (Categoría de Gasto) -> 3 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: lugar (Lugar / Proveedor Informal) -> 3 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: empleado (Empleado Responsable) -> 1 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Dimensión: fecha (Fecha del Gasto) -> 12 fila(s) (in_memory_hybrid)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Medida: monto [sum] (Monto Pagado (S/)) -> 1 fila(s) (prisma_aggregate)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Medida: numGastos [count] (Nº Gastos Menores) -> 1 fila(s) (prisma_aggregate)",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Ventas Combinada: Total S/ 8184.90 coincide exactamente con prisma.aggregate directo.",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Pedidos Combinada: Total 164 pedidos coincide exactamente con prisma.salesOrder.count directo.",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Contabilidad Combinada: Total Debe S/ 101347.13 coincide exactamente con prisma.aggregate directo.",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Pedidos (sales_order) por día: 1 días verificados al 100% contra SQL GROUP BY (1 pedidos totales).",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Pagos de Venta (sales_payment) por día: 1 días verificados al 100% contra SQL GROUP BY (2 pagos totales).",
+      "estado": "aprobado"
+    },
+    {
+      "detalle": "Celdas 2 días pedidos (hourOfDay × weekday): 1 celdas validadas al 100% contra SQL directo (1 pedidos entre 2026-12-02 y 2026-12-02).",
+      "estado": "aprobado"
+    }
+  ],
+  "pdf": "smoke-dashboard-latest.pdf"
 }

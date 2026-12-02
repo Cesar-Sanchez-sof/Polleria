@@ -1,12 +1,106 @@
 # Smoke de dashboards
 
-- **Fecha de ejecución y actualización:** 2026-12-02 11:55:56 (America/Lima)
-- **Categoría:** smoke
-- **Alcance:** Comprobaciones del motor analítico de dashboards contra la base de datos configurada.
-- **Código:** dashboard-smoke.ts
+- **Fecha de ejecución:** 2026-12-02 12:03:26 (America/Lima)
 - **Comando:** `npm run test:smoke`
-- **Resultado:** 95/95 consultas exitosas (100%).
-- **Manifiesto JSON:** `smoke-dashboard-report.json`
+- **Código:** `dashboard-smoke.ts`
+- **Resultado:** 95/95 checks; 0 fallidos.
+- **Checks detallados:** 95
 - **PDF:** `smoke-dashboard-latest.pdf`
 
-El PDF fue generado por el comando reportado durante esta ejecución.
+## Detalle de comprobaciones
+
+- ✅ Dimensión: fecha (Fecha de emisión (comprobante)) -> 12 fila(s) (in_memory_hybrid)
+- ✅ Dimensión: fechaCreacion (Fecha y hora de la venta) -> 3 fila(s) (in_memory_hybrid)
+- ✅ Dimensión: tipoComprobante (Tipo de Comprobante) -> 2 fila(s) (in_memory_hybrid)
+- ✅ Dimensión: serie (Serie) -> 4 fila(s) (in_memory_hybrid)
+- ✅ Dimensión: estado (Estado) -> 1 fila(s) (in_memory_hybrid)
+- ✅ Dimensión: cliente (Cliente) -> 6 fila(s) (in_memory_hybrid)
+- ✅ Dimensión: tipoPersona (Tipo de Persona) -> 2 fila(s) (in_memory_hybrid)
+- ✅ Dimensión: sesionCaja (Sesión de Caja) -> 20 fila(s) (in_memory_hybrid)
+- ✅ Medida: id [count] (ID Comprobante) -> 1 fila(s) (prisma_aggregate)
+- ✅ Medida: subtotal [sum] (Subtotal (S/)) -> 1 fila(s) (prisma_aggregate)
+- ✅ Medida: igv [sum] (IGV (S/)) -> 1 fila(s) (prisma_aggregate)
+- ✅ Medida: total [sum] (Total Ventas (S/)) -> 1 fila(s) (prisma_aggregate)
+- ✅ Medida: numComprobantes [count] (Nº Comprobantes) -> 1 fila(s) (prisma_aggregate)
+- ✅ Dimensión: fecha (Fecha de Emisión) -> 12 fila(s) (in_memory_hybrid)
+- ✅ Dimensión: fechaCreacion (Fecha y Hora Registro) -> 3 fila(s) (in_memory_hybrid)
+- ✅ Dimensión: tipoComprobante (Tipo de Comprobante) -> 2 fila(s) (in_memory_hybrid)
+- ✅ Dimensión: serie (Serie) -> 7 fila(s) (in_memory_hybrid)
+- ✅ Dimensión: proveedor (Proveedor) -> 6 fila(s) (in_memory_hybrid)
+- ✅ Dimensión: rucProveedor (RUC Proveedor) -> 6 fila(s) (in_memory_hybrid)
+- ✅ Medida: id [count] (ID Compra) -> 1 fila(s) (prisma_aggregate)
+- ✅ Medida: subtotal [sum] (Subtotal Compra (S/)) -> 1 fila(s) (prisma_aggregate)
+- ✅ Medida: igv [sum] (IGV Compra (S/)) -> 1 fila(s) (prisma_aggregate)
+- ✅ Medida: total [sum] (Total Compras (S/)) -> 1 fila(s) (prisma_aggregate)
+- ✅ Dimensión: nombre (Nombre de Insumo / Plato) -> 20 fila(s) (prisma_groupby)
+- ✅ Dimensión: tipo (Tipo de Producto) -> 2 fila(s) (prisma_groupby)
+- ✅ Dimensión: unidad (Unidad de Medida) -> 6 fila(s) (prisma_groupby)
+- ✅ Medida: id [count] (ID Producto) -> 1 fila(s) (prisma_aggregate)
+- ✅ Medida: stockActual [sum] (Stock Actual) -> 1 fila(s) (prisma_aggregate)
+- ✅ Medida: stockMinimo [sum] (Stock Mínimo) -> 1 fila(s) (prisma_aggregate)
+- ✅ Medida: costoUltimo [avg] (Último Costo (S/)) -> 1 fila(s) (prisma_aggregate)
+- ✅ Medida: costoPromedio [avg] (Costo Promedio (S/)) -> 1 fila(s) (prisma_aggregate)
+- ✅ Medida: valorInventario [sum] (Valor del Inventario (S/)) -> 1 fila(s) (in_memory_hybrid)
+- ✅ Medida: productosBajoMinimo [count] (Productos Bajo Mínimo) -> 1 fila(s) (in_memory_hybrid)
+- ✅ Dimensión: cuenta (Cuenta Contable) -> 20 fila(s) (in_memory_hybrid)
+- ✅ Dimensión: tipoCuenta (Tipo de Cuenta) -> 5 fila(s) (in_memory_hybrid)
+- ✅ Dimensión: claseContable (Clase Contable (Elemento)) -> 17 fila(s) (in_memory_hybrid)
+- ✅ Dimensión: libro (Libro Contable) -> 5 fila(s) (in_memory_hybrid)
+- ✅ Dimensión: fecha (Fecha del Asiento) -> 4 fila(s) (in_memory_hybrid)
+- ✅ Dimensión: fechaRegistro (Fecha y hora de registro) -> 3 fila(s) (in_memory_hybrid)
+- ✅ Dimensión: periodo (Periodo Contable) -> 2 fila(s) (in_memory_hybrid)
+- ✅ Dimensión: responsable (Responsable) -> 8 fila(s) (in_memory_hybrid)
+- ✅ Dimensión: codigoAsiento (Código de Asiento) -> 20 fila(s) (in_memory_hybrid)
+- ✅ Dimensión: origen (Origen del Asiento) -> 5 fila(s) (in_memory_hybrid)
+- ✅ Medida: debe [sum] (Debe (S/)) -> 1 fila(s) (prisma_aggregate)
+- ✅ Medida: haber [sum] (Haber (S/)) -> 1 fila(s) (prisma_aggregate)
+- ✅ Medida: saldoDeudor [sum] (Saldo Deudor (S/)) -> 1 fila(s) (in_memory_hybrid)
+- ✅ Medida: saldoAcreedor [sum] (Saldo Acreedor (S/)) -> 1 fila(s) (in_memory_hybrid)
+- ✅ Medida: numAsientos [countDistinct] (Nº Asientos) -> 1 fila(s) (in_memory_hybrid)
+- ✅ Medida: numLineas [count] (Nº Líneas) -> 1 fila(s) (prisma_aggregate)
+- ✅ Dimensión: codigo (Código de Pedido) -> 20 fila(s) (in_memory_hybrid)
+- ✅ Dimensión: fechaHora (Fecha y Hora del Pedido) -> 12 fila(s) (in_memory_hybrid)
+- ✅ Dimensión: tipoPedido (Tipo de Pedido) -> 2 fila(s) (in_memory_hybrid)
+- ✅ Dimensión: estado (Estado) -> 2 fila(s) (in_memory_hybrid)
+- ✅ Medida: numPedidos [count] (Nº Pedidos) -> 1 fila(s) (prisma_aggregate)
+- ✅ Medida: importeTotal [sum] (Importe Total (S/)) -> 1 fila(s) (in_memory_hybrid)
+- ✅ Medida: ticketPromedio [avg] (Ticket Promedio (S/)) -> 1 fila(s) (in_memory_hybrid)
+- ✅ Dimensión: producto (Plato / Bebida) -> 15 fila(s) (in_memory_hybrid)
+- ✅ Dimensión: tipoProducto (Tipo de Producto) -> 1 fila(s) (in_memory_hybrid)
+- ✅ Dimensión: estadoPlato (Estado del Plato en Cocina) -> 4 fila(s) (in_memory_hybrid)
+- ✅ Dimensión: tipoPedido (Tipo de Pedido) -> 2 fila(s) (in_memory_hybrid)
+- ✅ Dimensión: estadoPedido (Estado del Pedido) -> 2 fila(s) (in_memory_hybrid)
+- ✅ Dimensión: fechaHora (Fecha y Hora del Pedido) -> 12 fila(s) (in_memory_hybrid)
+- ✅ Medida: cantidad [sum] (Cantidad Vendida) -> 1 fila(s) (prisma_aggregate)
+- ✅ Medida: importe [sum] (Importe Subtotal (S/)) -> 1 fila(s) (prisma_aggregate)
+- ✅ Medida: precioPromedioUnidad [avg] (Precio promedio por unidad (S/)) -> 1 fila(s) (in_memory_hybrid)
+- ✅ Medida: numPedidos [countDistinct] (Nº Pedidos) -> 1 fila(s) (in_memory_hybrid)
+- ✅ Dimensión: metodoPago (Método de Pago) -> 4 fila(s) (in_memory_hybrid)
+- ✅ Dimensión: fecha (Fecha y Hora de Pago) -> 12 fila(s) (in_memory_hybrid)
+- ✅ Medida: montoTotal [sum] (Monto Total Pagado (S/)) -> 1 fila(s) (prisma_aggregate)
+- ✅ Medida: numPagos [count] (Nº Transacciones) -> 1 fila(s) (prisma_aggregate)
+- ✅ Dimensión: insumo (Insumo / Producto) -> 6 fila(s) (in_memory_hybrid)
+- ✅ Dimensión: proveedor (Proveedor) -> 6 fila(s) (in_memory_hybrid)
+- ✅ Dimensión: estado (Estado Orden de Compra) -> 2 fila(s) (in_memory_hybrid)
+- ✅ Dimensión: fecha (Fecha de Orden) -> 12 fila(s) (in_memory_hybrid)
+- ✅ Medida: cantidad [sum] (Cantidad Comprada) -> 1 fila(s) (prisma_aggregate)
+- ✅ Medida: subtotal [sum] (Subtotal Línea (S/)) -> 1 fila(s) (prisma_aggregate)
+- ✅ Medida: igv [sum] (IGV Línea (S/)) -> 1 fila(s) (prisma_aggregate)
+- ✅ Medida: precioUnitarioPromedio [avg] (Precio Unitario Promedio (S/)) -> 1 fila(s) (prisma_aggregate)
+- ✅ Dimensión: tipoMovimiento (Tipo de Movimiento) -> 7 fila(s) (in_memory_hybrid)
+- ✅ Dimensión: producto (Producto / Insumo) -> 20 fila(s) (in_memory_hybrid)
+- ✅ Dimensión: fecha (Fecha y Hora del Movimiento) -> 12 fila(s) (in_memory_hybrid)
+- ✅ Medida: cantidad [sum] (Cantidad Movida) -> 1 fila(s) (prisma_aggregate)
+- ✅ Medida: numMovimientos [count] (Nº Movimientos) -> 1 fila(s) (prisma_aggregate)
+- ✅ Dimensión: categoria (Categoría de Gasto) -> 3 fila(s) (in_memory_hybrid)
+- ✅ Dimensión: lugar (Lugar / Proveedor Informal) -> 3 fila(s) (in_memory_hybrid)
+- ✅ Dimensión: empleado (Empleado Responsable) -> 1 fila(s) (in_memory_hybrid)
+- ✅ Dimensión: fecha (Fecha del Gasto) -> 12 fila(s) (in_memory_hybrid)
+- ✅ Medida: monto [sum] (Monto Pagado (S/)) -> 1 fila(s) (prisma_aggregate)
+- ✅ Medida: numGastos [count] (Nº Gastos Menores) -> 1 fila(s) (prisma_aggregate)
+- ✅ Ventas Combinada: Total S/ 8184.90 coincide exactamente con prisma.aggregate directo.
+- ✅ Pedidos Combinada: Total 164 pedidos coincide exactamente con prisma.salesOrder.count directo.
+- ✅ Contabilidad Combinada: Total Debe S/ 101347.13 coincide exactamente con prisma.aggregate directo.
+- ✅ Pedidos (sales_order) por día: 1 días verificados al 100% contra SQL GROUP BY (1 pedidos totales).
+- ✅ Pagos de Venta (sales_payment) por día: 1 días verificados al 100% contra SQL GROUP BY (2 pagos totales).
+- ✅ Celdas 2 días pedidos (hourOfDay × weekday): 1 celdas validadas al 100% contra SQL directo (1 pedidos entre 2026-12-02 y 2026-12-02).
