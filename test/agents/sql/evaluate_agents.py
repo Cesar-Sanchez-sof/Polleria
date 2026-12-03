@@ -6,10 +6,12 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import random
 import re
 import sys
 import time
 from collections import Counter, deque
+from dataclasses import replace
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from math import ceil
@@ -49,7 +51,7 @@ GROQ_RATE_WINDOW_SECONDS = 60.0
 GROQ_INITIAL_TOKENS_PER_BYTE = 0.30
 GROQ_INITIAL_COMPLETION_RESERVE = 256
 GEMINI_BATCH_SIZE = 10
-GEMINI_BATCH_PAUSE_SECONDS = 90
+GEMINI_TEST_API_KEY_VARS = tuple(f"GEMINI_API_KEY_TEST_{index}" for index in range(1, 6))
 ANSI_GREEN = "\033[32m"
 ANSI_RED = "\033[31m"
 ANSI_YELLOW = "\033[33m"
@@ -86,6 +88,25 @@ def format_result_rows(rows: list[dict[str, Any]] | None) -> str:
     if rows is None:
         return "[NO EJECUTADA]"
     return json.dumps(rows, ensure_ascii=False, indent=2, default=str)
+
+
+def configured_gemini_test_api_keys(
+    env: dict[str, str], from_file: dict[str, str]
+) -> tuple[tuple[str, str], ...]:
+    """Return configured test keys in rotation order, without exposing their values."""
+    return tuple(
+        (name, value)
+        for name in GEMINI_TEST_API_KEY_VARS
+        if (value := env.get(name, "").strip() or from_file.get(name, "").strip())
+    )
+
+
+def randomized_gemini_test_api_keys(
+    api_keys: tuple[tuple[str, str], ...],
+) -> tuple[tuple[str, str], ...]:
+    shuffled = list(api_keys)
+    random.shuffle(shuffled)
+    return tuple(shuffled)
 
 
 class GroqQuotaLimiter:
@@ -191,6 +212,36 @@ def load_cases(path: Path = CASES_FILE) -> list[dict[str, Any]]:
     return normalized
 
 
+def select_cases(
+    cases: list[dict[str, Any]],
+    *,
+    start_at: int,
+    limit: int | None,
+    case_numbers: list[int] | None,
+) -> tuple[list[dict[str, Any]], str]:
+    """Select cases by 1-based suite position or by a contiguous range."""
+    if case_numbers is not None:
+        if limit is not None:
+            raise ValueError("--cases no se puede combinar con --limit.")
+        if any(number < 1 for number in case_numbers):
+            raise ValueError("Los números de --cases deben ser positivos.")
+        if len(set(case_numbers)) != len(case_numbers):
+            raise ValueError("--cases no admite números repetidos.")
+        out_of_range = [number for number in case_numbers if number > len(cases)]
+        if out_of_range:
+            raise ValueError(
+                f"Los números de --cases superan el total de casos ({len(cases)}): "
+                + ", ".join(map(str, out_of_range))
+                + "."
+            )
+        return [cases[number - 1] for number in case_numbers], ", ".join(map(str, case_numbers))
+
+    if start_at > len(cases):
+        raise ValueError(f"--start-at no puede superar el total de casos ({len(cases)}).")
+    end_at = min(len(cases), start_at - 1 + limit) if limit else len(cases)
+    return cases[start_at - 1 : end_at], f"{start_at}-{end_at}"
+
+
 def normalize_sql(sql: str) -> str:
     """Normalize whitespace and optional trailing semicolons for exact-match scoring."""
     return re.sub(r"\s+", " ", sql).strip().rstrip(";").strip()
@@ -290,8 +341,24 @@ def _build_gold_executor(agent_settings: Any) -> tuple[SqlValidator, PostgresRea
     return validator, executor
 
 
-def evaluate_agent(name: str, builder: Any, agent_settings: Any, cases: list[dict[str, Any]]) -> dict[str, Any]:
-    agent = builder(settings=agent_settings)
+def evaluate_agent(
+    name: str,
+    builder: Any,
+    agent_settings: Any,
+    cases: list[dict[str, Any]],
+    *,
+    gemini_api_keys: tuple[str, ...] = (),
+) -> dict[str, Any]:
+    active_settings = agent_settings
+    if name == "gemini" and gemini_api_keys:
+        active_settings = replace(agent_settings, api_key=gemini_api_keys[0][1])
+    agent = builder(settings=active_settings)
+    if name == "gemini" and gemini_api_keys:
+        print(
+            f"[gemini] Casos 1-{min(len(cases), GEMINI_BATCH_SIZE)}: "
+            f"usando {gemini_api_keys[0][0]}.",
+            flush=True,
+        )
     gold_validator, gold_executor = _build_gold_executor(agent_settings)
     quota_limiter = GroqQuotaLimiter() if name == "groq" else None
     auth = AuthorizationContext(
@@ -305,13 +372,18 @@ def evaluate_agent(name: str, builder: Any, agent_settings: Any, cases: list[dic
 
     try:
         for index, case in enumerate(cases):
-            if name == "gemini" and index > 0 and index % GEMINI_BATCH_SIZE == 0:
-                print(
-                    f"[gemini] {index} casos completados; esperando "
-                    f"{GEMINI_BATCH_PAUSE_SECONDS} segundos antes de continuar.",
-                    flush=True,
-                )
-                time.sleep(GEMINI_BATCH_PAUSE_SECONDS)
+            if name == "gemini" and gemini_api_keys and index > 0 and index % GEMINI_BATCH_SIZE == 0:
+                next_key_name, next_api_key = gemini_api_keys[
+                    (index // GEMINI_BATCH_SIZE) % len(gemini_api_keys)
+                ]
+                if next_api_key != active_settings.api_key:
+                    active_settings = replace(agent_settings, api_key=next_api_key)
+                    agent = builder(settings=active_settings)
+                    print(
+                        f"[gemini] Casos {index + 1}-{index + GEMINI_BATCH_SIZE}: "
+                        f"usando {next_key_name}.",
+                        flush=True,
+                    )
             quota_event = None
             prompt_bytes = 0
             if quota_limiter is not None:
@@ -341,7 +413,7 @@ def evaluate_agent(name: str, builder: Any, agent_settings: Any, cases: list[dic
                     for row in answer.filas
                 ]
             except Exception as exc:
-                answer_error = str(exc).replace(agent_settings.api_key, "[REDACTED]")
+                answer_error = str(exc).replace(active_settings.api_key, "[REDACTED]")
                 answer_error = answer_error.replace(agent_settings.readonly_dsn, "[REDACTED]")
                 print(f"[{name}] Falló el caso {case['id']}: {answer_error}", file=sys.stderr)
 
@@ -431,6 +503,7 @@ def evaluate_agent(name: str, builder: Any, agent_settings: Any, cases: list[dic
                 f"{ves_metric} tokens={tokens_text} {timing}",
                 flush=True,
             )
+            print(f"  Pregunta: {case['question']}", flush=True)
             print(colorize(f"  SQL gold:\n{case['expected_sql']}", ANSI_PURPLE), flush=True)
             print(colorize(f"  Respuesta SQL gold:\n{format_result_rows(gold_rows)}", ANSI_PURPLE), flush=True)
             print(colorize(f"  SQL generada:\n{generated_sql or '[SIN SQL]'}", ANSI_CYAN), flush=True)
@@ -483,38 +556,6 @@ def evaluate_agent(name: str, builder: Any, agent_settings: Any, cases: list[dic
         "interrupted": interrupted,
         "cases": case_results,
     }
-
-
-def _parse_report_cases(markdown: str) -> list[dict[str, Any]]:
-    case_pattern = re.compile(
-        r"<details><summary>(?P<id>.*?)(?: — EM=(?P<em>OK|X))? — "
-        r"EX=(?P<ex>True|False|OK|X|N/D), VES=(?P<ves>[^<]+)</summary>\s*"
-        r".*?\*\*SQL gold\*\*\s*```sql\n(?P<expected>.*?)\n```\s*"
-        r".*?\*\*SQL generada\*\*\s*```sql\n(?P<generated>.*?)\n```",
-        re.DOTALL,
-    )
-    cases = []
-    for match in case_pattern.finditer(markdown):
-        ves = match.group("ves")
-        generated_sql = match.group("generated")
-        em_val = match.group("em")
-        cases.append(
-            {
-                "id": match.group("id"),
-                "expected_sql": match.group("expected"),
-                "generated_sql": None if generated_sql == "[SIN SQL]" else generated_sql,
-                "exact_match": em_val == "OK" if em_val is not None else False,
-                "execution_accuracy": {
-                    "True": True,
-                    "OK": True,
-                    "False": False,
-                    "X": False,
-                    "N/D": None,
-                }[match.group("ex")],
-                "ves": float(ves) if ves != "N/D" else None,
-            }
-        )
-    return cases
 
 
 def _aggregate_agent_result(agent: str, cases: list[dict[str, Any]]) -> dict[str, Any]:
@@ -572,59 +613,34 @@ def _load_existing_agent_result(
     agent: str,
     reports_dir: Path,
     results_dir: Path,
+    report_number: int,
 ) -> dict[str, Any] | None:
     slug = agent_slug(agent)
-    candidate_slugs = [slug, slug.replace("_b", "b"), agent]
-    cumulative_path = None
-    for candidate in candidate_slugs:
-        p = results_dir / f"report_{candidate}.json"
-        if p.exists():
-            cumulative_path = p
-            break
+    report_path = results_dir / f"{report_number}_report_{slug}.json"
+    markdown_path = reports_dir / f"{report_number}_report_{slug}.md"
+    if not report_path.exists():
+        if markdown_path.exists():
+            raise ValueError(
+                f"Ya existe {markdown_path.name}, pero falta su JSON acumulado. "
+                "No se sobrescribió; elige otro número o elimina ambos archivos para reiniciar."
+            )
+        return None
 
-    if cumulative_path and cumulative_path.exists():
-        data = json.loads(cumulative_path.read_text(encoding="utf-8"))
-        return data
-
-    markdown_path = None
-    for candidate in candidate_slugs:
-        p = reports_dir / f"report_{candidate}.md"
-        if p.exists():
-            markdown_path = p
-            break
-
-    if markdown_path is None:
-        legacy_path = reports_dir / "report.md"
-        if legacy_path.exists():
-            legacy_markdown = legacy_path.read_text(encoding="utf-8")
-            display_name = AGENT_DISPLAY_NAMES.get(agent, agent)
-            if (
-                f"| {agent} |" in legacy_markdown
-                or f"| {display_name} |" in legacy_markdown
-                or f"| {slug} |" in legacy_markdown
-            ):
-                markdown_path = legacy_path
-
-    if markdown_path and markdown_path.exists():
-        cases = _parse_report_cases(markdown_path.read_text(encoding="utf-8"))
-        return _aggregate_agent_result(agent, cases) if cases else None
-
-    run_paths = sorted(results_dir.glob("report_*.json"), reverse=True)
-    for run_path in run_paths:
-        if run_path == cumulative_path:
-            continue
-        data = json.loads(run_path.read_text(encoding="utf-8"))
-        for result in data.get("agents", []):
-            if result.get("agent") in (agent, slug, AGENT_DISPLAY_NAMES.get(agent)):
-                return result
-    return None
+    data = json.loads(report_path.read_text(encoding="utf-8"))
+    if data.get("agent") != agent or data.get("report_number") != report_number:
+        raise ValueError(f"El archivo de reporte {report_path.name} no coincide con su número o agente.")
+    return data
 
 
 def write_reports(
     results: list[dict[str, Any]],
     reports_dir: Path | None = None,
     results_dir: Path | None = None,
+    *,
+    report_number: int,
 ) -> tuple[list[Path], Path]:
+    if report_number < 1:
+        raise ValueError("El número de reporte debe ser un entero positivo.")
     update_ui_summary = reports_dir is None and results_dir is None
     reports_dir = reports_dir or Path(__file__).parent / "reports"
     results_dir = results_dir or Path(__file__).parent / "results"
@@ -632,18 +648,24 @@ def write_reports(
     results_dir.mkdir(parents=True, exist_ok=True)
 
     timestamp = datetime.now().astimezone().strftime("%Y%m%d_%H%M%S_%f")
-    json_path = results_dir / f"report_{timestamp}.json"
+    json_path = results_dir / f"{report_number}_report_{timestamp}.json"
     markdown_paths = []
     for result in results:
         slug = agent_slug(result["agent"])
-        existing = _load_existing_agent_result(result["agent"], reports_dir, results_dir)
+        existing = _load_existing_agent_result(
+            result["agent"],
+            reports_dir,
+            results_dir,
+            report_number,
+        )
         cumulative = _merge_agent_results(existing, result)
-        (results_dir / f"report_{slug}.json").write_text(
+        cumulative["report_number"] = report_number
+        (results_dir / f"{report_number}_report_{slug}.json").write_text(
             json.dumps(cumulative, indent=2, ensure_ascii=False, default=str),
             encoding="utf-8",
         )
 
-        markdown_path = reports_dir / f"report_{slug}.md"
+        markdown_path = reports_dir / f"{report_number}_report_{slug}.md"
         markdown_paths.append(markdown_path)
         _write_agent_markdown(markdown_path, cumulative)
 
@@ -671,7 +693,11 @@ def write_reports(
 
     json_path.write_text(
         json.dumps(
-            {"generated_at": datetime.now().astimezone().isoformat(), "agents": results},
+            {
+                "report_number": report_number,
+                "generated_at": datetime.now().astimezone().isoformat(),
+                "agents": results,
+            },
             indent=2,
             ensure_ascii=False,
             default=str,
@@ -683,7 +709,7 @@ def write_reports(
 
 def _write_agent_markdown(markdown_path: Path, result: dict[str, Any]) -> None:
     lines = [
-        "# Reporte de evaluación Text-to-SQL",
+        f"# Reporte de evaluación Text-to-SQL — {result['report_number']}",
         "",
         "| Agente | Casos | EX | VES | Correctas | Incorrectas | Errores | Ejecutadas |",
         "|---|---:|---:|---:|---:|---:|---:|---:|",
@@ -790,16 +816,30 @@ def _write_agent_markdown(markdown_path: Path, result: dict[str, Any]) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Evalúa casos SQL con los agentes configurados.")
     parser.add_argument(
+        "--report-number",
+        type=int,
+        required=True,
+        help="Número del reporte acumulado; repítelo para continuar ese reporte.",
+    )
+    parser.add_argument(
         "--provider",
         choices=("all", "gemini", "groq"),
         default="all",
         help="Proveedor a evaluar (por defecto, todos los configurados).",
     )
-    parser.add_argument(
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument(
         "--start-at",
         type=int,
         default=1,
         help="Número de caso desde el que empezar (base 1; sirve para dividir la suite en tandas).",
+    )
+    selection.add_argument(
+        "--cases",
+        nargs="+",
+        type=int,
+        metavar="N",
+        help="Números de caso específicos (base 1), por ejemplo: --cases 1 5 9 11.",
     )
     parser.add_argument(
         "--limit",
@@ -807,18 +847,35 @@ def main() -> int:
         help="Máximo de casos de esta tanda.",
     )
     args = parser.parse_args()
+    if args.report_number < 1:
+        parser.error("--report-number debe ser un entero positivo.")
     if args.start_at < 1:
         parser.error("--start-at debe ser un entero positivo.")
     if args.limit is not None and args.limit < 1:
         parser.error("--limit debe ser un entero positivo.")
+    if args.cases is not None and args.limit is not None:
+        parser.error("--cases no se puede combinar con --limit.")
 
     try:
-        cases = load_cases()
-        if args.start_at > len(cases):
-            parser.error(f"--start-at no puede superar el total de casos ({len(cases)}).")
-        end_at = min(len(cases), args.start_at - 1 + args.limit) if args.limit else len(cases)
-        cases = cases[args.start_at - 1 : end_at]
+        all_cases = load_cases()
+        cases, selection_label = select_cases(
+            all_cases,
+            start_at=args.start_at,
+            limit=args.limit,
+            case_numbers=args.cases,
+        )
         dotenv_values = read_dotenv_keys(SERVICE_DOTENV_PATH)
+        test_key_file_values = read_dotenv_keys(
+            SERVICE_DOTENV_PATH,
+            frozenset(GEMINI_TEST_API_KEY_VARS),
+        )
+        gemini_test_api_keys = (
+            randomized_gemini_test_api_keys(
+                configured_gemini_test_api_keys(dict(os.environ), test_key_file_values)
+            )
+            if args.provider in ("all", "gemini")
+            else ()
+        )
         validation_env = dict(os.environ)
         # The evaluator runs with the agents-service's read-only database settings, not the ERP
         # application's write connection inherited from the project environment.
@@ -833,6 +890,9 @@ def main() -> int:
             validation_env.pop("GROQ_MODEL", None)
             dotenv_values.pop("GROQ_API_KEY", None)
             dotenv_values.pop("GROQ_MODEL", None)
+        if args.provider in ("all", "gemini") and gemini_test_api_keys:
+            validation_env["GEMINI_API_KEY"] = gemini_test_api_keys[0][1]
+            dotenv_values.pop("GEMINI_API_KEY", None)
         for key, value in dotenv_values.items():
             validation_env.setdefault(key, value)
         settings = load_service_settings(
@@ -854,15 +914,29 @@ def main() -> int:
     if not selected:
         parser.error(f"No hay credenciales configuradas para el proveedor '{args.provider}'.")
 
+    reports_dir = Path(__file__).parent / "reports"
+    results_dir = Path(__file__).parent / "results"
+    try:
+        for name, _, _ in selected:
+            _load_existing_agent_result(name, reports_dir, results_dir, args.report_number)
+    except (OSError, json.JSONDecodeError, ValueError) as exc:
+        parser.exit(2, f"Error del reporte: {exc}\n")
+
     print(
-        f"Se evaluarán los casos {args.start_at}-{end_at} ({len(cases)} en esta tanda) "
+        f"Se evaluarán los casos {selection_label} ({len(cases)} en esta tanda) "
         f"con: {', '.join(name for name, _, _ in selected)}."
     )
     results = []
     interrupted = False
     for name, builder, agent_settings in selected:
         try:
-            result = evaluate_agent(name, builder, agent_settings, cases)
+            result = evaluate_agent(
+                name,
+                builder,
+                agent_settings,
+                cases,
+                gemini_api_keys=gemini_test_api_keys if name == "gemini" else (),
+            )
         except KeyboardInterrupt:
             interrupted = True
             print(f"\n[{name}] Interrumpido antes de completar el caso actual.", flush=True)
@@ -871,9 +945,9 @@ def main() -> int:
         if result["interrupted"]:
             interrupted = True
             break
-    markdown_paths, json_path = write_reports(results)
+    markdown_paths, json_path = write_reports(results, report_number=args.report_number)
     for markdown_path in markdown_paths:
-        print(f"Reporte Markdown: {markdown_path}")
+        print(f"Reporte Markdown #{args.report_number}: {markdown_path}")
     print(f"Resultados JSON: {json_path}")
     return 130 if interrupted else 0
 

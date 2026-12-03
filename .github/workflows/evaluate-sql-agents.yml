@@ -12,6 +12,11 @@ on:
           - gemini
           - all
         default: groq
+      report_number:
+        description: Número del reporte que se actualizará o iniciará
+        required: true
+        type: number
+        default: 4
       start_at:
         description: Número del primer caso (base 1)
         required: true
@@ -28,7 +33,7 @@ permissions:
 
 jobs:
   evaluate:
-    name: Evaluar ${{ inputs.provider }} (casos ${{ inputs.start_at }} + ${{ inputs.limit }})
+    name: Evaluar ${{ inputs.provider }} reporte ${{ inputs.report_number }} (casos ${{ inputs.start_at }} + ${{ inputs.limit }})
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -48,6 +53,7 @@ jobs:
       - name: Validar selección y rango
         env:
           PROVIDER: ${{ inputs.provider }}
+          REPORT_NUMBER: ${{ inputs.report_number }}
           START_AT: ${{ inputs.start_at }}
           LIMIT: ${{ inputs.limit }}
         run: |
@@ -58,15 +64,16 @@ jobs:
 
           provider = os.environ["PROVIDER"]
           try:
+              report_number = int(os.environ["REPORT_NUMBER"])
               start_at = int(os.environ["START_AT"])
               limit = int(os.environ["LIMIT"])
           except ValueError:
-              sys.exit("start_at y limit deben ser números enteros.")
+              sys.exit("report_number, start_at y limit deben ser números enteros.")
 
           if provider not in {"groq", "gemini", "all"}:
               sys.exit("El proveedor debe ser groq, gemini o all.")
-          if start_at < 1 or limit < 1:
-              sys.exit("start_at y limit deben ser mayores que cero.")
+          if report_number < 1 or start_at < 1 or limit < 1:
+              sys.exit("report_number, start_at y limit deben ser mayores que cero.")
 
           with open("test/agents/sql/benchmark_cases_350.json", encoding="utf-8") as file:
               cases = json.load(file)["casos"]
@@ -74,12 +81,13 @@ jobs:
           if start_at > len(cases) or end_at > len(cases):
               sys.exit(f"El rango solicitado supera los {len(cases)} casos disponibles.")
 
-          print(f"Se ejecutarán {provider}: casos {start_at}-{end_at} de {len(cases)}.")
+          print(f"Se ejecutará {provider}, reporte {report_number}: casos {start_at}-{end_at} de {len(cases)}.")
           PY
 
       - name: Ejecutar evaluación
         env:
           PROVIDER: ${{ inputs.provider }}
+          REPORT_NUMBER: ${{ inputs.report_number }}
           START_AT: ${{ inputs.start_at }}
           LIMIT: ${{ inputs.limit }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
@@ -111,6 +119,7 @@ jobs:
           fi
 
           python test/agents/sql/evaluate_agents.py \
+            --report-number "$REPORT_NUMBER" \
             --provider "$PROVIDER" \
             --start-at "$START_AT" \
             --limit "$LIMIT"
@@ -119,9 +128,9 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: sql-agent-evaluation-${{ inputs.provider }}-${{ inputs.start_at }}-${{ inputs.limit }}
+          name: sql-agent-evaluation-${{ inputs.report_number }}-${{ inputs.provider }}-${{ inputs.start_at }}-${{ inputs.limit }}
           path: |
-            test/agents/sql/results/*.json
-            test/agents/sql/reports/*.md
+            test/agents/sql/results/${{ inputs.report_number }}_report_*.json
+            test/agents/sql/reports/${{ inputs.report_number }}_report_*.md
           if-no-files-found: warn
           retention-days: 30

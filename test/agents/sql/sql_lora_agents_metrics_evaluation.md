@@ -219,7 +219,7 @@ La implementación mantenida está en `test/agents/sql/`; el ejecutor heredado y
 2. Evalúa los proveedores configurados Gemini y/o Groq, uno por uno.
 3. Usa el agente y su conexión PostgreSQL de solo lectura para generar y ejecutar el SQL. Después valida y ejecuta el SQL gold con el mismo `SqlValidator` y el mismo ejecutor read-only.
 4. Calcula EM por comparación textual normalizada; EX por igualdad de resultados; y VES con la fórmula descrita en `test/agents/sql/execution.md`. TS se reporta `N/D`: no se configura una suite de bases mutadas.
-5. Escribe `test/agents/sql/reports/report.md` y un resultado JSON nuevo bajo `test/agents/sql/results/` en cada corrida. Muestra SQL gold y generada en la terminal y los informes.
+5. Escribe un informe acumulado identificado por `--report-number` y un JSON por corrida. Reutiliza el mismo número para continuar el reporte; los demás números permanecen aislados. Muestra SQL gold y generada en la terminal y los informes.
 
 El diseño metodológico de EM por AST, VES basado en `EXPLAIN ANALYZE` y TS sobre bases mutadas que se describe más abajo es una propuesta de evaluación más amplia, no el comportamiento actual del script.
 
@@ -336,11 +336,11 @@ print(f"✅ {len(cases)} casos generados → {output_path}")
    ```
    Se actualizará `test/agents/sql/benchmark_cases_350.json`. Para validar la suite sin regenerarla ni llamar a proveedores:
    ```bash
-   python -m unittest eval.sql.test_generate_benchmark_suite
+   python -m unittest test.agents.sql.test_generate_benchmark_suite
    ```
 3. **Ejecutar la evaluación**.
    ```bash
-   python -m eval.sql.evaluate_agents --provider groq
+   python -m test.agents.sql.evaluate_agents --report-number 4 --provider groq
    ```
    Para Gemini, use `--provider gemini`; sin `--provider` se evalúan los proveedores configurados. Consulte `test/agents/sql/execution.md` para configuración, tandas, métricas e informes.
 

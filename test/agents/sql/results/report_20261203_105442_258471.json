@@ -1,0 +1,953 @@
+{
+  "generated_at": "2026-12-03T10:54:42.288143-05:00",
+  "agents": [
+    {
+      "agent": "gemini",
+      "total_cases": 27,
+      "exact_match_count": 0,
+      "exact_match_rate": 0.0,
+      "execution_success_count": 25,
+      "execution_error_count": 2,
+      "execution_accuracy_count": 25,
+      "execution_incorrect_count": 0,
+      "execution_accuracy_denominator": 27,
+      "execution_accuracy_rate": 0.9259,
+      "ves": 0.920632,
+      "test_suite_accuracy": null,
+      "interrupted": false,
+      "cases": [
+        {
+          "id": "TEST-014",
+          "question": "¿Qué facturas de compra activas tienen saldo pendiente en enero de 2026? Indica el proveedor, la serie, el número y el saldo pendiente de cada factura.",
+          "expected_sql": "SELECT s.business_name AS proveedor, pi.series, pi.number, pi.total_amount - COALESCE(SUM(pp.amount), 0) AS saldo_pendiente FROM purchase_invoice pi JOIN supplier s ON s.id = pi.supplier_id LEFT JOIN purchase_payment pp ON pp.purchase_invoice_id = pi.id WHERE pi.active = TRUE AND pi.issued_at >= DATE '2026-01-01' AND pi.issued_at < DATE '2026-02-01' GROUP BY s.id, s.business_name, pi.id, pi.series, pi.number, pi.total_amount HAVING pi.total_amount - COALESCE(SUM(pp.amount), 0) > 0 ORDER BY saldo_pendiente DESC LIMIT 50",
+          "generated_sql": null,
+          "gold_rows": [
+            {
+              "proveedor": "Avícola Buen Sabor de Prueba",
+              "series": "F026",
+              "number": 990001,
+              "saldo_pendiente": "136.00"
+            }
+          ],
+          "generated_rows": null,
+          "exact_match": false,
+          "execution_succeeded": false,
+          "execution_accuracy": false,
+          "ves": 0.0,
+          "elapsed_seconds": 5.224,
+          "sql_execution_seconds": 0.0,
+          "gold_execution_seconds": 2.315336,
+          "token_usage": {
+            "prompt_tokens": 7107,
+            "completion_tokens": 372,
+            "total_tokens": 7479
+          },
+          "error": "VALIDATOR:UNRESOLVED_REFERENCE"
+        },
+        {
+          "id": "TEST-057",
+          "question": "¿Cuántos movimientos y qué cantidad hubo por tipo de movimiento de inventario en febrero de 2026?",
+          "expected_sql": "SELECT im.movement_type, COUNT(*) AS movimientos, SUM(im.quantity) AS cantidad FROM inventory_movement im WHERE im.moved_at >= DATE '2026-02-01' AND im.moved_at < DATE '2026-03-01' GROUP BY im.movement_type ORDER BY movimientos DESC LIMIT 50",
+          "generated_sql": "SELECT im.movement_type AS tipo_movimiento, COUNT(*) AS total_movimientos, SUM(im.quantity) AS cantidad_total FROM public.inventory_movement AS im WHERE im.moved_at >= CAST('2026-02-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-03-01 00:00:00' AS TIMESTAMP) GROUP BY im.movement_type LIMIT 50",
+          "gold_rows": [
+            {
+              "movement_type": "Purchase",
+              "movimientos": 1,
+              "cantidad": "20.00"
+            },
+            {
+              "movement_type": "Sale",
+              "movimientos": 1,
+              "cantidad": "2.00"
+            },
+            {
+              "movement_type": "Shrinkage",
+              "movimientos": 1,
+              "cantidad": "1.00"
+            },
+            {
+              "movement_type": "Adjustment",
+              "movimientos": 1,
+              "cantidad": "3.00"
+            }
+          ],
+          "generated_rows": [
+            {
+              "tipo_movimiento": "Purchase",
+              "total_movimientos": "1",
+              "cantidad_total": "20.00"
+            },
+            {
+              "tipo_movimiento": "Sale",
+              "total_movimientos": "1",
+              "cantidad_total": "2.00"
+            },
+            {
+              "tipo_movimiento": "Shrinkage",
+              "total_movimientos": "1",
+              "cantidad_total": "1.00"
+            },
+            {
+              "tipo_movimiento": "Adjustment",
+              "total_movimientos": "1",
+              "cantidad_total": "3.00"
+            }
+          ],
+          "exact_match": false,
+          "execution_succeeded": true,
+          "execution_accuracy": true,
+          "ves": 0.985603,
+          "elapsed_seconds": 2.766,
+          "sql_execution_seconds": 1.565255,
+          "gold_execution_seconds": 1.520508,
+          "token_usage": {
+            "prompt_tokens": 3520,
+            "completion_tokens": 109,
+            "total_tokens": 3629
+          }
+        },
+        {
+          "id": "TEST-084",
+          "question": "¿Qué facturas de compra activas tienen saldo pendiente en marzo de 2026? Indica el proveedor, la serie, el número y el saldo pendiente de cada factura.",
+          "expected_sql": "SELECT s.business_name AS proveedor, pi.series, pi.number, pi.total_amount - COALESCE(SUM(pp.amount), 0) AS saldo_pendiente FROM purchase_invoice pi JOIN supplier s ON s.id = pi.supplier_id LEFT JOIN purchase_payment pp ON pp.purchase_invoice_id = pi.id WHERE pi.active = TRUE AND pi.issued_at >= DATE '2026-03-01' AND pi.issued_at < DATE '2026-04-01' GROUP BY s.id, s.business_name, pi.id, pi.series, pi.number, pi.total_amount HAVING pi.total_amount - COALESCE(SUM(pp.amount), 0) > 0 ORDER BY saldo_pendiente DESC LIMIT 50",
+          "generated_sql": "SELECT s.business_name AS proveedor, pi.series AS serie, pi.number AS numero, (pi.total_amount - COALESCE(SUM(pp.amount), 0)) AS saldo_pendiente FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id LEFT JOIN public.purchase_payment AS pp ON pi.id = pp.purchase_invoice_id WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-03-01' AS DATE) AND pi.issued_at < CAST('2026-04-01' AS DATE) GROUP BY s.business_name, pi.id, pi.series, pi.number, pi.total_amount HAVING (pi.total_amount - COALESCE(SUM(pp.amount), 0)) > 0 LIMIT 50",
+          "gold_rows": [
+            {
+              "proveedor": "Avícola Buen Sabor de Prueba",
+              "series": "F026",
+              "number": 990003,
+              "saldo_pendiente": "136.00"
+            }
+          ],
+          "generated_rows": [
+            {
+              "proveedor": "Avícola Buen Sabor de Prueba",
+              "serie": "F026",
+              "numero": "990003",
+              "saldo_pendiente": "136.00"
+            }
+          ],
+          "exact_match": false,
+          "execution_succeeded": true,
+          "execution_accuracy": true,
+          "ves": 0.983613,
+          "elapsed_seconds": 14.793,
+          "sql_execution_seconds": 1.591932,
+          "gold_execution_seconds": 1.540187,
+          "token_usage": {
+            "prompt_tokens": 3533,
+            "completion_tokens": 190,
+            "total_tokens": 3723
+          }
+        },
+        {
+          "id": "TEST-095",
+          "question": "¿Qué insumos ingresaron por compras y en qué cantidad durante marzo de 2026?",
+          "expected_sql": "SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN product p ON p.id = im.product_id WHERE im.movement_type = 'Purchase' AND im.moved_at >= DATE '2026-03-01' AND im.moved_at < DATE '2026-04-01' GROUP BY p.id, p.name ORDER BY cantidad DESC LIMIT 50",
+          "generated_sql": "SELECT p.name AS insumo, SUM(im.quantity) AS cantidad FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Purchase' AND im.moved_at >= CAST('2026-03-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-04-01 00:00:00' AS TIMESTAMP) GROUP BY p.name LIMIT 50",
+          "gold_rows": [
+            {
+              "name": "Pollo entero de prueba",
+              "cantidad": "20.00"
+            }
+          ],
+          "generated_rows": [
+            {
+              "insumo": "Pollo entero de prueba",
+              "cantidad": "20.00"
+            }
+          ],
+          "exact_match": false,
+          "execution_succeeded": true,
+          "execution_accuracy": true,
+          "ves": 0.994309,
+          "elapsed_seconds": 2.709,
+          "sql_execution_seconds": 1.598022,
+          "gold_execution_seconds": 1.579885,
+          "token_usage": {
+            "prompt_tokens": 3517,
+            "completion_tokens": 116,
+            "total_tokens": 3633
+          }
+        },
+        {
+          "id": "TEST-101",
+          "question": "¿Cuántos asientos registrados hubo por diario en marzo de 2026?",
+          "expected_sql": "SELECT je.book, COUNT(*) AS total FROM journal_entry je WHERE je.status = TRUE AND je.entry_date >= DATE '2026-03-01' AND je.entry_date < DATE '2026-04-01' GROUP BY je.book ORDER BY total DESC LIMIT 50",
+          "generated_sql": "SELECT je.book AS diario, COUNT(DISTINCT je.id) AS total_asientos FROM public.journal_entry AS je WHERE (je.entry_date >= CAST('2026-03-01' AS DATE) AND je.entry_date < CAST('2026-04-01' AS DATE)) AND je.status = TRUE GROUP BY je.book LIMIT 50",
+          "gold_rows": [],
+          "generated_rows": [],
+          "exact_match": false,
+          "execution_succeeded": true,
+          "execution_accuracy": true,
+          "ves": 0.994081,
+          "elapsed_seconds": 2.664,
+          "sql_execution_seconds": 1.537482,
+          "gold_execution_seconds": 1.519335,
+          "token_usage": {
+            "prompt_tokens": 3513,
+            "completion_tokens": 79,
+            "total_tokens": 3592
+          }
+        },
+        {
+          "id": "TEST-114",
+          "question": "¿Cuánto se compró a cada proveedor en abril de 2026?",
+          "expected_sql": "SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total FROM purchase_invoice pi JOIN supplier s ON s.id = pi.supplier_id WHERE pi.active = TRUE AND pi.issued_at >= DATE '2026-04-01' AND pi.issued_at < DATE '2026-05-01' GROUP BY s.id, s.business_name ORDER BY total DESC LIMIT 50",
+          "generated_sql": "SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total_comprado FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-04-01' AS DATE) AND pi.issued_at < CAST('2026-05-01' AS DATE) GROUP BY s.business_name LIMIT 50",
+          "gold_rows": [
+            {
+              "proveedor": "Avícola Buen Sabor de Prueba",
+              "total": "236.00"
+            }
+          ],
+          "generated_rows": [
+            {
+              "proveedor": "Avícola Buen Sabor de Prueba",
+              "total_comprado": "236.00"
+            }
+          ],
+          "exact_match": false,
+          "execution_succeeded": true,
+          "execution_accuracy": true,
+          "ves": 0.951938,
+          "elapsed_seconds": 3.039,
+          "sql_execution_seconds": 1.654171,
+          "gold_execution_seconds": 1.498986,
+          "token_usage": {
+            "prompt_tokens": 3513,
+            "completion_tokens": 103,
+            "total_tokens": 3616
+          }
+        },
+        {
+          "id": "TEST-131",
+          "question": "¿Cuántas transformaciones no anuladas hubo en abril de 2026?",
+          "expected_sql": "SELECT COUNT(*) AS total FROM transformation t WHERE t.annulled = FALSE AND t.date >= DATE '2026-04-01' AND t.date < DATE '2026-05-01' LIMIT 50",
+          "generated_sql": null,
+          "gold_rows": [
+            {
+              "total": 1
+            }
+          ],
+          "generated_rows": null,
+          "exact_match": false,
+          "execution_succeeded": false,
+          "execution_accuracy": false,
+          "ves": 0.0,
+          "elapsed_seconds": 11.406,
+          "sql_execution_seconds": 0.0,
+          "gold_execution_seconds": 1.584636,
+          "token_usage": null,
+          "error": "GEMINI_UNAVAILABLE:HTTP_503"
+        },
+        {
+          "id": "TEST-148",
+          "question": "¿Cuál fue el total de facturas de compra activas en mayo de 2026?",
+          "expected_sql": "SELECT COALESCE(SUM(pi.total_amount), 0) AS total FROM purchase_invoice pi WHERE pi.active = TRUE AND pi.issued_at >= DATE '2026-05-01' AND pi.issued_at < DATE '2026-06-01' LIMIT 50",
+          "generated_sql": "SELECT SUM(pi.total_amount) AS total_facturas_compra FROM public.purchase_invoice AS pi WHERE pi.active = TRUE AND pi.issued_at >= '2026-05-01' AND pi.issued_at < '2026-06-01' LIMIT 50",
+          "gold_rows": [
+            {
+              "total": "236.00"
+            }
+          ],
+          "generated_rows": [
+            {
+              "total_facturas_compra": "236.00"
+            }
+          ],
+          "exact_match": false,
+          "execution_succeeded": true,
+          "execution_accuracy": true,
+          "ves": 1.0,
+          "elapsed_seconds": 11.442,
+          "sql_execution_seconds": 1.526124,
+          "gold_execution_seconds": 1.610881,
+          "token_usage": {
+            "prompt_tokens": 3517,
+            "completion_tokens": 75,
+            "total_tokens": 3592
+          }
+        },
+        {
+          "id": "TEST-159",
+          "question": "¿Cuál fue la suma de las diferencias de cierre de las sesiones cerradas en mayo de 2026?",
+          "expected_sql": "SELECT COALESCE(SUM(cs.difference), 0) AS diferencia FROM cash_session cs WHERE cs.status = 'CLOSED' AND cs.closed_at >= DATE '2026-05-01' AND cs.closed_at < DATE '2026-06-01' LIMIT 50",
+          "generated_sql": "SELECT COALESCE(SUM(cs.difference), 0) AS suma_diferencias FROM public.cash_session AS cs WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-05-01' AS DATE) AND cs.closed_at < CAST('2026-06-01' AS DATE) LIMIT 50",
+          "gold_rows": [
+            {
+              "diferencia": "-5.00"
+            }
+          ],
+          "generated_rows": [
+            {
+              "suma_diferencias": "-5.00"
+            }
+          ],
+          "exact_match": false,
+          "execution_succeeded": true,
+          "execution_accuracy": true,
+          "ves": 1.0,
+          "elapsed_seconds": 3.111,
+          "sql_execution_seconds": 1.532882,
+          "gold_execution_seconds": 1.538185,
+          "token_usage": {
+            "prompt_tokens": 3520,
+            "completion_tokens": 78,
+            "total_tokens": 3598
+          }
+        },
+        {
+          "id": "TEST-161",
+          "question": "¿Cuál fue el importe de los egresos manuales de caja, desglosado por caja registradora, en mayo de 2026?",
+          "expected_sql": "SELECT cr.name AS caja, SUM(cm.amount) AS egresos FROM cash_movement cm JOIN cash_session cs ON cs.id = cm.session_id JOIN cash_register cr ON cr.id = cs.cash_register_id WHERE cm.type = 'EXPENSE' AND cm.created_at >= DATE '2026-05-01' AND cm.created_at < DATE '2026-06-01' GROUP BY cr.id, cr.name ORDER BY egresos DESC LIMIT 50",
+          "generated_sql": "SELECT cr.name AS caja_registradora, SUM(cm.amount) AS total_egresos FROM public.cash_movement AS cm JOIN public.cash_session AS cs ON cm.session_id = cs.id JOIN public.cash_register AS cr ON cs.cash_register_id = cr.id WHERE cm.type = 'EXPENSE' AND cs.closed_at >= CAST('2026-05-01' AS DATE) AND cs.closed_at < CAST('2026-06-01' AS DATE) GROUP BY cr.name LIMIT 50",
+          "gold_rows": [
+            {
+              "caja": "Caja de Prueba",
+              "egresos": "45.00"
+            }
+          ],
+          "generated_rows": [
+            {
+              "caja_registradora": "Caja de Prueba",
+              "total_egresos": "45.00"
+            }
+          ],
+          "exact_match": false,
+          "execution_succeeded": true,
+          "execution_accuracy": true,
+          "ves": 1.0,
+          "elapsed_seconds": 2.773,
+          "sql_execution_seconds": 1.602951,
+          "gold_execution_seconds": 1.660169,
+          "token_usage": {
+            "prompt_tokens": 3529,
+            "completion_tokens": 127,
+            "total_tokens": 3656
+          }
+        },
+        {
+          "id": "TEST-165",
+          "question": "¿Qué insumos ingresaron por compras y en qué cantidad durante mayo de 2026?",
+          "expected_sql": "SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN product p ON p.id = im.product_id WHERE im.movement_type = 'Purchase' AND im.moved_at >= DATE '2026-05-01' AND im.moved_at < DATE '2026-06-01' GROUP BY p.id, p.name ORDER BY cantidad DESC LIMIT 50",
+          "generated_sql": "SELECT p.name AS insumo, SUM(im.quantity) AS cantidad FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Purchase' AND im.moved_at >= CAST('2026-05-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-06-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY cantidad DESC LIMIT 50",
+          "gold_rows": [
+            {
+              "name": "Pollo entero de prueba",
+              "cantidad": "20.00"
+            }
+          ],
+          "generated_rows": [
+            {
+              "insumo": "Pollo entero de prueba",
+              "cantidad": "20.00"
+            }
+          ],
+          "exact_match": false,
+          "execution_succeeded": true,
+          "execution_accuracy": true,
+          "ves": 0.981642,
+          "elapsed_seconds": 4.75,
+          "sql_execution_seconds": 1.584938,
+          "gold_execution_seconds": 1.52728,
+          "token_usage": {
+            "prompt_tokens": 3517,
+            "completion_tokens": 120,
+            "total_tokens": 3637
+          }
+        },
+        {
+          "id": "TEST-173",
+          "question": "¿Cuál fue el saldo neto del elemento contable 5 en mayo de 2026?",
+          "expected_sql": "SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM journal_entry je JOIN journal_entry_detail jed ON jed.entry_id = je.id JOIN accounting_account aa ON aa.id = jed.account_id WHERE je.status = TRUE AND aa.code LIKE '5%' AND je.entry_date >= DATE '2026-05-01' AND je.entry_date < DATE '2026-06-01' LIMIT 50",
+          "generated_sql": "SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id JOIN public.accounting_account AS aa ON jed.account_id = aa.id WHERE (aa.code LIKE '5%' AND je.entry_date >= CAST('2026-05-01' AS DATE) AND je.entry_date < CAST('2026-06-01' AS DATE)) AND je.status = TRUE LIMIT 50",
+          "gold_rows": [
+            {
+              "saldo": "0"
+            }
+          ],
+          "generated_rows": [
+            {
+              "saldo_neto": "0"
+            }
+          ],
+          "exact_match": false,
+          "execution_succeeded": true,
+          "execution_accuracy": true,
+          "ves": 0.998605,
+          "elapsed_seconds": 5.19,
+          "sql_execution_seconds": 1.534266,
+          "gold_execution_seconds": 1.529989,
+          "token_usage": {
+            "prompt_tokens": 3517,
+            "completion_tokens": 124,
+            "total_tokens": 3641
+          }
+        },
+        {
+          "id": "TEST-185",
+          "question": "¿Cuánto se pagó por cada medio de pago a proveedores en junio de 2026?",
+          "expected_sql": "SELECT pt.name AS medio, SUM(pp.amount) AS total FROM purchase_payment pp JOIN payment_type pt ON pt.id = pp.payment_type_id WHERE pp.paid_at >= DATE '2026-06-01' AND pp.paid_at < DATE '2026-07-01' GROUP BY pt.id, pt.name ORDER BY total DESC LIMIT 50",
+          "generated_sql": "SELECT pt.name AS medio_pago, SUM(pp.amount) AS total_pagado FROM public.purchase_payment AS pp JOIN public.payment_type AS pt ON pp.payment_type_id = pt.id WHERE pp.paid_at >= CAST('2026-06-01 00:00:00' AS TIMESTAMP) AND pp.paid_at < CAST('2026-07-01 00:00:00' AS TIMESTAMP) GROUP BY pt.name LIMIT 50",
+          "gold_rows": [
+            {
+              "medio": "Efectivo",
+              "total": "100.00"
+            }
+          ],
+          "generated_rows": [
+            {
+              "medio_pago": "Efectivo",
+              "total_pagado": "100.00"
+            }
+          ],
+          "exact_match": false,
+          "execution_succeeded": true,
+          "execution_accuracy": true,
+          "ves": 0.998843,
+          "elapsed_seconds": 21.595,
+          "sql_execution_seconds": 1.586672,
+          "gold_execution_seconds": 1.583003,
+          "token_usage": {
+            "prompt_tokens": 3517,
+            "completion_tokens": 115,
+            "total_tokens": 3632
+          }
+        },
+        {
+          "id": "TEST-201",
+          "question": "¿Cuántas transformaciones no anuladas hubo en junio de 2026?",
+          "expected_sql": "SELECT COUNT(*) AS total FROM transformation t WHERE t.annulled = FALSE AND t.date >= DATE '2026-06-01' AND t.date < DATE '2026-07-01' LIMIT 50",
+          "generated_sql": "SELECT COUNT(DISTINCT t.id) AS total_transformaciones FROM public.transformation AS t WHERE t.annulled = FALSE AND t.date >= CAST('2026-06-01 00:00:00' AS TIMESTAMP) AND t.date < CAST('2026-07-01 00:00:00' AS TIMESTAMP) LIMIT 50",
+          "gold_rows": [
+            {
+              "total": 1
+            }
+          ],
+          "generated_rows": [
+            {
+              "total_transformaciones": "1"
+            }
+          ],
+          "exact_match": false,
+          "execution_succeeded": true,
+          "execution_accuracy": true,
+          "ves": 1.0,
+          "elapsed_seconds": 4.262,
+          "sql_execution_seconds": 1.520094,
+          "gold_execution_seconds": 1.583351,
+          "token_usage": {
+            "prompt_tokens": 3514,
+            "completion_tokens": 88,
+            "total_tokens": 3602
+          }
+        },
+        {
+          "id": "TEST-216",
+          "question": "¿Cuál fue el total vendido por canal de pedido en julio de 2026?",
+          "expected_sql": "SELECT so.order_type, SUM(oi.subtotal) AS total FROM sales_order so JOIN order_item oi ON oi.order_id = so.id WHERE so.status = 'Closed' AND so.ordered_at >= DATE '2026-07-01' AND so.ordered_at < DATE '2026-08-01' GROUP BY so.order_type ORDER BY total DESC LIMIT 50",
+          "generated_sql": "SELECT so.order_type AS canal, SUM(si.total_amount) AS total_vendido FROM public.sales_invoice AS si JOIN public.sales_order AS so ON si.order_id = so.id WHERE si.issued_at >= CAST('2026-07-01' AS DATE) AND si.issued_at < CAST('2026-08-01' AS DATE) GROUP BY so.order_type LIMIT 50",
+          "gold_rows": [
+            {
+              "order_type": "Mesa",
+              "total": "110.00"
+            },
+            {
+              "order_type": "Llevar",
+              "total": "55.00"
+            }
+          ],
+          "generated_rows": [
+            {
+              "canal": "Llevar",
+              "total_vendido": "55.00"
+            },
+            {
+              "canal": "Mesa",
+              "total_vendido": "110.00"
+            }
+          ],
+          "exact_match": false,
+          "execution_succeeded": true,
+          "execution_accuracy": true,
+          "ves": 1.0,
+          "elapsed_seconds": 3.01,
+          "sql_execution_seconds": 1.580303,
+          "gold_execution_seconds": 1.603247,
+          "token_usage": {
+            "prompt_tokens": 3515,
+            "completion_tokens": 103,
+            "total_tokens": 3618
+          }
+        },
+        {
+          "id": "TEST-234",
+          "question": "¿Qué productos tuvieron mermas y qué cantidad en julio de 2026?",
+          "expected_sql": "SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN product p ON p.id = im.product_id WHERE im.movement_type = 'Shrinkage' AND im.moved_at >= DATE '2026-07-01' AND im.moved_at < DATE '2026-08-01' GROUP BY p.id, p.name ORDER BY cantidad DESC LIMIT 50",
+          "generated_sql": "SELECT p.name AS product_name, SUM(im.quantity) AS total_quantity FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Shrinkage' AND im.moved_at >= CAST('2026-07-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-08-01 00:00:00' AS TIMESTAMP) GROUP BY p.name LIMIT 50",
+          "gold_rows": [
+            {
+              "name": "Pollo entero de prueba",
+              "cantidad": "1.00"
+            }
+          ],
+          "generated_rows": [
+            {
+              "product_name": "Pollo entero de prueba",
+              "total_quantity": "1.00"
+            }
+          ],
+          "exact_match": false,
+          "execution_succeeded": true,
+          "execution_accuracy": true,
+          "ves": 1.0,
+          "elapsed_seconds": 15.017,
+          "sql_execution_seconds": 1.583542,
+          "gold_execution_seconds": 1.591483,
+          "token_usage": {
+            "prompt_tokens": 3515,
+            "completion_tokens": 121,
+            "total_tokens": 3636
+          }
+        },
+        {
+          "id": "TEST-265",
+          "question": "¿Cuánto dinero se movió por tipo de movimiento de caja en agosto de 2026?",
+          "expected_sql": "SELECT cm.type, SUM(cm.amount) AS total FROM cash_movement cm WHERE cm.created_at >= DATE '2026-08-01' AND cm.created_at < DATE '2026-09-01' GROUP BY cm.type ORDER BY total DESC LIMIT 50",
+          "generated_sql": "SELECT cm.type AS tipo_movimiento, SUM(cm.amount) AS total_monto FROM public.cash_movement AS cm WHERE cm.created_at >= CAST('2026-08-01 00:00:00' AS TIMESTAMP) AND cm.created_at < CAST('2026-09-01 00:00:00' AS TIMESTAMP) GROUP BY cm.type LIMIT 50",
+          "gold_rows": [
+            {
+              "type": "INCOME",
+              "total": "120.00"
+            },
+            {
+              "type": "EXPENSE",
+              "total": "45.00"
+            }
+          ],
+          "generated_rows": [
+            {
+              "tipo_movimiento": "INCOME",
+              "total_monto": "120.00"
+            },
+            {
+              "tipo_movimiento": "EXPENSE",
+              "total_monto": "45.00"
+            }
+          ],
+          "exact_match": false,
+          "execution_succeeded": true,
+          "execution_accuracy": true,
+          "ves": 1.0,
+          "elapsed_seconds": 5.095,
+          "sql_execution_seconds": 1.521404,
+          "gold_execution_seconds": 1.536083,
+          "token_usage": {
+            "prompt_tokens": 3517,
+            "completion_tokens": 98,
+            "total_tokens": 3615
+          }
+        },
+        {
+          "id": "TEST-270",
+          "question": "¿Qué insumos ingresaron por compras y en qué cantidad durante agosto de 2026?",
+          "expected_sql": "SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN product p ON p.id = im.product_id WHERE im.movement_type = 'Purchase' AND im.moved_at >= DATE '2026-08-01' AND im.moved_at < DATE '2026-09-01' GROUP BY p.id, p.name ORDER BY cantidad DESC LIMIT 50",
+          "generated_sql": "SELECT p.name AS insumo, SUM(poi.quantity_received) AS cantidad_recibida FROM public.purchase_order_item AS poi JOIN public.purchase_order AS po ON poi.purchase_order_id = po.id JOIN public.product AS p ON poi.product_id = p.id WHERE po.received_at >= CAST('2026-08-01 00:00:00' AS TIMESTAMP) AND po.received_at < CAST('2026-09-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY cantidad_recibida DESC LIMIT 50",
+          "gold_rows": [
+            {
+              "name": "Pollo entero de prueba",
+              "cantidad": "20.00"
+            }
+          ],
+          "generated_rows": [
+            {
+              "insumo": "Pollo entero de prueba",
+              "cantidad_recibida": "20.00"
+            }
+          ],
+          "exact_match": false,
+          "execution_succeeded": true,
+          "execution_accuracy": true,
+          "ves": 0.995228,
+          "elapsed_seconds": 3.613,
+          "sql_execution_seconds": 1.596944,
+          "gold_execution_seconds": 1.581739,
+          "token_usage": {
+            "prompt_tokens": 3517,
+            "completion_tokens": 144,
+            "total_tokens": 3661
+          }
+        },
+        {
+          "id": "TEST-274",
+          "question": "¿Cuánto sumaron el debe y el haber de los asientos registrados en agosto de 2026?",
+          "expected_sql": "SELECT COALESCE(SUM(jed.debit), 0) AS total_debe, COALESCE(SUM(jed.credit), 0) AS total_haber FROM journal_entry je JOIN journal_entry_detail jed ON jed.entry_id = je.id WHERE je.status = TRUE AND je.entry_date >= DATE '2026-08-01' AND je.entry_date < DATE '2026-09-01' LIMIT 50",
+          "generated_sql": "SELECT COALESCE(SUM(jed.debit), 0) AS total_debe, COALESCE(SUM(jed.credit), 0) AS total_haber FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-08-01' AS DATE) AND je.entry_date < CAST('2026-09-01' AS DATE)) AND je.status = TRUE LIMIT 50",
+          "gold_rows": [
+            {
+              "total_debe": "0",
+              "total_haber": "0"
+            }
+          ],
+          "generated_rows": [
+            {
+              "total_debe": "0",
+              "total_haber": "0"
+            }
+          ],
+          "exact_match": false,
+          "execution_succeeded": true,
+          "execution_accuracy": true,
+          "ves": 1.0,
+          "elapsed_seconds": 5.769,
+          "sql_execution_seconds": 1.49595,
+          "gold_execution_seconds": 1.633559,
+          "token_usage": {
+            "prompt_tokens": 3518,
+            "completion_tokens": 109,
+            "total_tokens": 3627
+          }
+        },
+        {
+          "id": "TEST-293",
+          "question": "¿Cuántas unidades recibidas hubo por producto en órdenes de compra de septiembre de 2026?",
+          "expected_sql": "SELECT p.name, SUM(poi.quantity_received) AS unidades FROM purchase_order po JOIN purchase_order_item poi ON poi.purchase_order_id = po.id JOIN product p ON p.id = poi.product_id WHERE po.issued_at >= DATE '2026-09-01' AND po.issued_at < DATE '2026-10-01' GROUP BY p.id, p.name ORDER BY unidades DESC LIMIT 50",
+          "generated_sql": "SELECT p.name AS producto, SUM(poi.quantity_received) AS unidades_recibidas FROM public.purchase_order_item AS poi JOIN public.purchase_order AS po ON poi.purchase_order_id = po.id JOIN public.product AS p ON poi.product_id = p.id WHERE po.issued_at >= CAST('2026-09-01' AS DATE) AND po.issued_at < CAST('2026-10-01' AS DATE) GROUP BY p.name ORDER BY unidades_recibidas DESC LIMIT 50",
+          "gold_rows": [
+            {
+              "name": "Pollo entero de prueba",
+              "unidades": "20.00"
+            }
+          ],
+          "generated_rows": [
+            {
+              "producto": "Pollo entero de prueba",
+              "unidades_recibidas": "20.00"
+            }
+          ],
+          "exact_match": false,
+          "execution_succeeded": true,
+          "execution_accuracy": true,
+          "ves": 0.986265,
+          "elapsed_seconds": 3.539,
+          "sql_execution_seconds": 1.601305,
+          "gold_execution_seconds": 1.557621,
+          "token_usage": {
+            "prompt_tokens": 3518,
+            "completion_tokens": 125,
+            "total_tokens": 3643
+          }
+        },
+        {
+          "id": "TEST-311",
+          "question": "¿Cuántos asientos registrados hubo por diario en septiembre de 2026?",
+          "expected_sql": "SELECT je.book, COUNT(*) AS total FROM journal_entry je WHERE je.status = TRUE AND je.entry_date >= DATE '2026-09-01' AND je.entry_date < DATE '2026-10-01' GROUP BY je.book ORDER BY total DESC LIMIT 50",
+          "generated_sql": "SELECT je.book AS diario, COUNT(DISTINCT je.id) AS total_asientos FROM public.journal_entry AS je WHERE (je.entry_date >= CAST('2026-09-01' AS DATE) AND je.entry_date < CAST('2026-10-01' AS DATE)) AND je.status = TRUE GROUP BY je.book LIMIT 50",
+          "gold_rows": [
+            {
+              "book": "Planillas",
+              "total": 1
+            }
+          ],
+          "generated_rows": [
+            {
+              "diario": "Planillas",
+              "total_asientos": "1"
+            }
+          ],
+          "exact_match": false,
+          "execution_succeeded": true,
+          "execution_accuracy": true,
+          "ves": 0.998063,
+          "elapsed_seconds": 5.98,
+          "sql_execution_seconds": 1.529171,
+          "gold_execution_seconds": 1.523251,
+          "token_usage": {
+            "prompt_tokens": 3513,
+            "completion_tokens": 79,
+            "total_tokens": 3592
+          }
+        },
+        {
+          "id": "TEST-316",
+          "question": "¿Cuál fue el importe total de los comprobantes emitidos en octubre de 2026?",
+          "expected_sql": "SELECT COALESCE(SUM(si.total_amount), 0) AS total FROM sales_invoice si WHERE si.status = 'Issued' AND si.issued_at >= DATE '2026-10-01' AND si.issued_at < DATE '2026-11-01' LIMIT 50",
+          "generated_sql": "SELECT COALESCE(SUM(si.total_amount), 0) AS total_importe FROM public.sales_invoice AS si WHERE si.issued_at >= CAST('2026-10-01' AS DATE) AND si.issued_at < CAST('2026-11-01' AS DATE) LIMIT 50",
+          "gold_rows": [
+            {
+              "total": "571.20"
+            }
+          ],
+          "generated_rows": [
+            {
+              "total_importe": "571.20"
+            }
+          ],
+          "exact_match": false,
+          "execution_succeeded": true,
+          "execution_accuracy": true,
+          "ves": 1.0,
+          "elapsed_seconds": 12.861,
+          "sql_execution_seconds": 1.520942,
+          "gold_execution_seconds": 1.529127,
+          "token_usage": {
+            "prompt_tokens": 3517,
+            "completion_tokens": 70,
+            "total_tokens": 3587
+          }
+        },
+        {
+          "id": "TEST-326",
+          "question": "¿Cuánto se gastó por categoría en compras informales durante octubre de 2026?",
+          "expected_sql": "SELECT ip.expense_category, SUM(ip.amount_paid) AS total FROM informal_purchase ip WHERE ip.annulled = FALSE AND ip.date >= DATE '2026-10-01' AND ip.date < DATE '2026-11-01' GROUP BY ip.expense_category ORDER BY total DESC LIMIT 50",
+          "generated_sql": "SELECT ip.expense_category AS categoria, SUM(ip.amount_paid) AS total_gastado FROM public.informal_purchase AS ip WHERE ip.date >= CAST('2026-10-01' AS DATE) AND ip.date < CAST('2026-11-01' AS DATE) AND ip.annulled = FALSE GROUP BY ip.expense_category LIMIT 50",
+          "gold_rows": [
+            {
+              "expense_category": "EventServices",
+              "total": "300.00"
+            },
+            {
+              "expense_category": "CleaningSupplies",
+              "total": "38.00"
+            },
+            {
+              "expense_category": null,
+              "total": "5.00"
+            }
+          ],
+          "generated_rows": [
+            {
+              "categoria": "EventServices",
+              "total_gastado": "300.00"
+            },
+            {
+              "categoria": "CleaningSupplies",
+              "total_gastado": "38.00"
+            },
+            {
+              "categoria": null,
+              "total_gastado": "5.00"
+            }
+          ],
+          "exact_match": false,
+          "execution_succeeded": true,
+          "execution_accuracy": true,
+          "ves": 1.0,
+          "elapsed_seconds": 2.714,
+          "sql_execution_seconds": 1.558087,
+          "gold_execution_seconds": 1.58669,
+          "token_usage": {
+            "prompt_tokens": 3516,
+            "completion_tokens": 92,
+            "total_tokens": 3608
+          }
+        },
+        {
+          "id": "TEST-329",
+          "question": "¿Qué facturas de compra activas tienen saldo pendiente en octubre de 2026? Indica el proveedor, la serie, el número y el saldo pendiente de cada factura.",
+          "expected_sql": "SELECT s.business_name AS proveedor, pi.series, pi.number, pi.total_amount - COALESCE(SUM(pp.amount), 0) AS saldo_pendiente FROM purchase_invoice pi JOIN supplier s ON s.id = pi.supplier_id LEFT JOIN purchase_payment pp ON pp.purchase_invoice_id = pi.id WHERE pi.active = TRUE AND pi.issued_at >= DATE '2026-10-01' AND pi.issued_at < DATE '2026-11-01' GROUP BY s.id, s.business_name, pi.id, pi.series, pi.number, pi.total_amount HAVING pi.total_amount - COALESCE(SUM(pp.amount), 0) > 0 ORDER BY saldo_pendiente DESC LIMIT 50",
+          "generated_sql": "SELECT s.business_name AS business_name, pi.series AS series, pi.number AS number, (pi.total_amount - COALESCE(SUM(pp.amount), 0)) AS saldo_pendiente FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id LEFT JOIN public.purchase_payment AS pp ON pi.id = pp.purchase_invoice_id WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-10-01' AS DATE) AND pi.issued_at < CAST('2026-11-01' AS DATE) GROUP BY s.business_name, pi.id, pi.series, pi.number, pi.total_amount HAVING (pi.total_amount - COALESCE(SUM(pp.amount), 0)) > 0 LIMIT 50",
+          "gold_rows": [
+            {
+              "proveedor": "Avícola Buen Sabor de Prueba",
+              "series": "F026",
+              "number": 990010,
+              "saldo_pendiente": "136.00"
+            },
+            {
+              "proveedor": "COMPAÑIA FOOD RETAIL S.A.C.",
+              "series": "F002",
+              "number": 34123423,
+              "saldo_pendiente": "11.10"
+            },
+            {
+              "proveedor": "PONCE EVANGELISTA, RENZO DANIEL",
+              "series": "F003",
+              "number": 42345234,
+              "saldo_pendiente": "3.00"
+            }
+          ],
+          "generated_rows": [
+            {
+              "business_name": "Avícola Buen Sabor de Prueba",
+              "series": "F026",
+              "number": "990010",
+              "saldo_pendiente": "136.00"
+            },
+            {
+              "business_name": "PONCE EVANGELISTA, RENZO DANIEL",
+              "series": "F003",
+              "number": "42345234",
+              "saldo_pendiente": "3.00"
+            },
+            {
+              "business_name": "COMPAÑIA FOOD RETAIL S.A.C.",
+              "series": "F002",
+              "number": "34123423",
+              "saldo_pendiente": "11.10"
+            }
+          ],
+          "exact_match": false,
+          "execution_succeeded": true,
+          "execution_accuracy": true,
+          "ves": 0.988872,
+          "elapsed_seconds": 3.254,
+          "sql_execution_seconds": 1.532724,
+          "gold_execution_seconds": 1.498801,
+          "token_usage": {
+            "prompt_tokens": 3533,
+            "completion_tokens": 184,
+            "total_tokens": 3717
+          }
+        },
+        {
+          "id": "TEST-342",
+          "question": "¿Qué cantidades de tipo Consumo y Producido hubo en transformaciones no anuladas durante octubre de 2026?",
+          "expected_sql": "SELECT ti.item_type, SUM(ti.quantity) AS cantidad FROM transformation t JOIN transformation_item ti ON ti.transformation_id = t.id WHERE t.annulled = FALSE AND t.date >= DATE '2026-10-01' AND t.date < DATE '2026-11-01' GROUP BY ti.item_type ORDER BY ti.item_type LIMIT 50",
+          "generated_sql": "SELECT ti.item_type AS tipo, SUM(ti.quantity) AS cantidad FROM public.transformation_item AS ti JOIN public.transformation AS t ON ti.transformation_id = t.id WHERE t.annulled = FALSE AND t.date >= CAST('2026-10-01 00:00:00' AS TIMESTAMP) AND t.date < CAST('2026-11-01 00:00:00' AS TIMESTAMP) GROUP BY ti.item_type LIMIT 50",
+          "gold_rows": [
+            {
+              "item_type": "Consumo",
+              "cantidad": "12.00"
+            },
+            {
+              "item_type": "Producido",
+              "cantidad": "58.00"
+            }
+          ],
+          "generated_rows": [
+            {
+              "tipo": "Consumo",
+              "cantidad": "12.00"
+            },
+            {
+              "tipo": "Producido",
+              "cantidad": "58.00"
+            }
+          ],
+          "exact_match": false,
+          "execution_succeeded": true,
+          "execution_accuracy": true,
+          "ves": 1.0,
+          "elapsed_seconds": 3.148,
+          "sql_execution_seconds": 1.559858,
+          "gold_execution_seconds": 1.577776,
+          "token_usage": {
+            "prompt_tokens": 3523,
+            "completion_tokens": 118,
+            "total_tokens": 3641
+          }
+        },
+        {
+          "id": "TEST-343",
+          "question": "¿Qué productos tuvieron ajustes de inventario y en qué cantidad en octubre de 2026?",
+          "expected_sql": "SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN product p ON p.id = im.product_id WHERE im.movement_type = 'Adjustment' AND im.moved_at >= DATE '2026-10-01' AND im.moved_at < DATE '2026-11-01' GROUP BY p.id, p.name ORDER BY cantidad DESC LIMIT 50",
+          "generated_sql": "SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Adjustment' AND im.moved_at >= CAST('2026-10-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-11-01 00:00:00' AS TIMESTAMP) GROUP BY p.name LIMIT 50",
+          "gold_rows": [
+            {
+              "name": "Agua Mineral 600ml",
+              "cantidad": "5.00"
+            },
+            {
+              "name": "Pollo entero de prueba",
+              "cantidad": "3.00"
+            },
+            {
+              "name": "Presas de pollo",
+              "cantidad": "-50.00"
+            }
+          ],
+          "generated_rows": [
+            {
+              "producto": "Agua Mineral 600ml",
+              "cantidad": "5.00"
+            },
+            {
+              "producto": "Pollo entero de prueba",
+              "cantidad": "3.00"
+            },
+            {
+              "producto": "Presas de pollo",
+              "cantidad": "-50.00"
+            }
+          ],
+          "exact_match": false,
+          "execution_succeeded": true,
+          "execution_accuracy": true,
+          "ves": 1.0,
+          "elapsed_seconds": 2.941,
+          "sql_execution_seconds": 1.481676,
+          "gold_execution_seconds": 1.539551,
+          "token_usage": {
+            "prompt_tokens": 3517,
+            "completion_tokens": 120,
+            "total_tokens": 3637
+          }
+        },
+        {
+          "id": "TEST-346",
+          "question": "¿Cuántos asientos registrados hubo por diario en octubre de 2026?",
+          "expected_sql": "SELECT je.book, COUNT(*) AS total FROM journal_entry je WHERE je.status = TRUE AND je.entry_date >= DATE '2026-10-01' AND je.entry_date < DATE '2026-11-01' GROUP BY je.book ORDER BY total DESC LIMIT 50",
+          "generated_sql": "SELECT je.book AS diario, COUNT(DISTINCT je.id) AS total_asientos FROM public.journal_entry AS je WHERE (je.entry_date >= CAST('2026-10-01' AS DATE) AND je.entry_date < CAST('2026-11-01' AS DATE)) AND je.status = TRUE GROUP BY je.book LIMIT 50",
+          "gold_rows": [
+            {
+              "book": "Caja y bancos",
+              "total": 32
+            },
+            {
+              "book": "Ventas",
+              "total": 27
+            },
+            {
+              "book": "Compras",
+              "total": 19
+            },
+            {
+              "book": "Planillas",
+              "total": 1
+            },
+            {
+              "book": "Operaciones varias",
+              "total": 1
+            }
+          ],
+          "generated_rows": [
+            {
+              "diario": "Caja y bancos",
+              "total_asientos": "32"
+            },
+            {
+              "diario": "Compras",
+              "total_asientos": "19"
+            },
+            {
+              "diario": "Operaciones varias",
+              "total_asientos": "1"
+            },
+            {
+              "diario": "Planillas",
+              "total_asientos": "1"
+            },
+            {
+              "diario": "Ventas",
+              "total_asientos": "27"
+            }
+          ],
+          "exact_match": false,
+          "execution_succeeded": true,
+          "execution_accuracy": true,
+          "ves": 1.0,
+          "elapsed_seconds": 2.419,
+          "sql_execution_seconds": 1.529435,
+          "gold_execution_seconds": 1.530108,
+          "token_usage": {
+            "prompt_tokens": 3513,
+            "completion_tokens": 79,
+            "total_tokens": 3592
+          }
+        }
+      ]
+    }
+  ]
+}

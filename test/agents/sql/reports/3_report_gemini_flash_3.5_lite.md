@@ -2,18 +2,18 @@
 
 | Agente | Casos | EX | VES | Correctas | Incorrectas | Errores | Ejecutadas |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| gemini flash 3.5 lite | 350 | 96.86% | 0.9550 | 339 | 9 | 2 | 348 |
+| gemini flash 3.5 lite | 350 | 98.00% | 0.9698 | 343 | 6 | 1 | 349 |
 
 **gemini flash 3.5 lite**:
-- **EX (Execution Accuracy)**: compara el resultado devuelto en base de datos ignorando el orden de filas y los alias de columnas. Fórmula: `Correctas / Casos = 339 / 350 = 96.86%`.
+- **EX (Execution Accuracy)**: compara el resultado devuelto en base de datos ignorando el orden de filas y los alias de columnas. Fórmula: `Correctas / Casos = 343 / 350 = 98.00%`.
 - **Desglose de ejecución**:
-  - **Correctas (EX OK)**: 339 (96.86%) — consultas ejecutadas cuyos datos coincidieron exactamente con el SQL gold.
-  - **Incorrectas**: 9 (2.57%) — consultas que se ejecutaron en PostgreSQL sin error pero cuyos datos devueltos difieren del gold.
-  - **Errores**: 2 (0.57%) — consultas con error de ejecución en base de datos (sintaxis, timeout o permisos).
-  - **Ejecutadas en total**: 348 (99.43%) — total de consultas que completaron su ejecución en PostgreSQL (Correctas + Incorrectas).
+  - **Correctas (EX OK)**: 343 (98.00%) — consultas ejecutadas cuyos datos coincidieron exactamente con el SQL gold.
+  - **Incorrectas**: 6 (1.71%) — consultas que se ejecutaron en PostgreSQL sin error pero cuyos datos devueltos difieren del gold.
+  - **Errores**: 1 (0.29%) — consultas con error de ejecución en base de datos (sintaxis, timeout o permisos).
+  - **Ejecutadas en total**: 349 (99.71%) — total de consultas que completaron su ejecución en PostgreSQL (Correctas + Incorrectas).
 - **VES (Valid Efficiency Score)**: media de `sqrt(tiempo_gold / tiempo_generado)`, limitada a 1; las respuestas incorrectas o con error valen 0.
 
-<details><summary>TEST-001 — EX=False, VES=0.0</summary>
+<details><summary>TEST-001 — EX=True, VES=0.944273</summary>
 
 **SQL gold**
 
@@ -34,18 +34,22 @@ SELECT COALESCE(SUM(si.total_amount), 0) AS total FROM sales_invoice si WHERE si
 **SQL generada**
 
 ```sql
-[SIN SQL]
+SELECT COALESCE(SUM(si.total_amount), 0) AS total_importe FROM public.sales_invoice AS si WHERE si.issued_at >= CAST('2026-01-01' AS DATE) AND si.issued_at < CAST('2026-02-01' AS DATE) LIMIT 50
 ```
 
 **Respuesta SQL generada**
 
 ```json
-[NO EJECUTADA]
+[
+  {
+    "total_importe": "165.00"
+  }
+]
 ```
 
 </details>
 
-<details><summary>TEST-002 — EX=False, VES=0.0</summary>
+<details><summary>TEST-002 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -71,18 +75,27 @@ SELECT si.voucher_type, SUM(si.total_amount) AS total FROM sales_invoice si WHER
 **SQL generada**
 
 ```sql
-[SIN SQL]
+SELECT si.voucher_type AS tipo_comprobante, SUM(si.total_amount) AS total_facturado FROM public.sales_invoice AS si WHERE si.issued_at >= CAST('2026-01-01' AS DATE) AND si.issued_at < CAST('2026-02-01' AS DATE) GROUP BY si.voucher_type LIMIT 50
 ```
 
 **Respuesta SQL generada**
 
 ```json
-[NO EJECUTADA]
+[
+  {
+    "tipo_comprobante": "Boleta",
+    "total_facturado": "110.00"
+  },
+  {
+    "tipo_comprobante": "Factura",
+    "total_facturado": "55.00"
+  }
+]
 ```
 
 </details>
 
-<details><summary>TEST-003 — EX=True, VES=1.0</summary>
+<details><summary>TEST-003 — EX=True, VES=0.970555</summary>
 
 **SQL gold**
 
@@ -108,7 +121,7 @@ SELECT pt.name AS medio, SUM(sp.amount) AS total FROM sales_payment sp JOIN paym
 **SQL generada**
 
 ```sql
-SELECT pt.name AS payment_type, SUM(sp.amount) AS total_collected FROM public.sales_payment AS sp JOIN public.payment_type AS pt ON sp.payment_type_id = pt.id WHERE sp.paid_at >= CAST('2026-01-01 00:00:00' AS TIMESTAMP) AND sp.paid_at < CAST('2026-02-01 00:00:00' AS TIMESTAMP) GROUP BY pt.name LIMIT 50
+SELECT pt.name AS medio_pago, SUM(sp.amount) AS total_cobrado FROM public.sales_payment AS sp JOIN public.payment_type AS pt ON sp.payment_type_id = pt.id WHERE sp.paid_at >= CAST('2026-01-01 00:00:00' AS TIMESTAMP) AND sp.paid_at < CAST('2026-02-01 00:00:00' AS TIMESTAMP) GROUP BY pt.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -116,19 +129,19 @@ SELECT pt.name AS payment_type, SUM(sp.amount) AS total_collected FROM public.sa
 ```json
 [
   {
-    "payment_type": "Efectivo",
-    "total_collected": "70.00"
+    "medio_pago": "Efectivo",
+    "total_cobrado": "70.00"
   },
   {
-    "payment_type": "Tarjeta",
-    "total_collected": "95.00"
+    "medio_pago": "Tarjeta",
+    "total_cobrado": "95.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-004 — EX=True, VES=0.991726</summary>
+<details><summary>TEST-004 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -149,7 +162,7 @@ SELECT COUNT(*) AS total FROM sales_order so WHERE so.order_type = 'Llevar' AND 
 **SQL generada**
 
 ```sql
-SELECT COUNT(*) AS total_pedidos FROM public.sales_order AS so WHERE so.order_type = 'Llevar' AND so.status = 'Closed' AND so.ordered_at >= CAST('2026-01-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-02-01 00:00:00' AS TIMESTAMP) LIMIT 50
+SELECT COUNT(*) AS total_pedidos FROM public.sales_order AS so WHERE so.status = 'Closed' AND so.order_type = 'Llevar' AND so.ordered_at >= CAST('2026-01-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-02-01 00:00:00' AS TIMESTAMP) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -164,7 +177,7 @@ SELECT COUNT(*) AS total_pedidos FROM public.sales_order AS so WHERE so.order_ty
 
 </details>
 
-<details><summary>TEST-005 — EX=True, VES=0.848817</summary>
+<details><summary>TEST-005 — EX=True, VES=0.983156</summary>
 
 **SQL gold**
 
@@ -248,7 +261,7 @@ SELECT so.order_type AS canal, SUM(si.total_amount) AS total_vendido FROM public
 
 </details>
 
-<details><summary>TEST-007 — EX=True, VES=0.978151</summary>
+<details><summary>TEST-007 — EX=True, VES=0.987885</summary>
 
 **SQL gold**
 
@@ -270,7 +283,7 @@ SELECT dt.number AS mesa, COUNT(DISTINCT so.id) AS pedidos FROM sales_order so J
 **SQL generada**
 
 ```sql
-SELECT dt.number AS mesa, COUNT(so.id) AS total_pedidos FROM public.dining_table AS dt JOIN public.order_table AS ot ON dt.id = ot.table_id JOIN public.sales_order AS so ON ot.order_id = so.id WHERE so.status = 'Closed' AND so.ordered_at >= CAST('2026-01-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-02-01 00:00:00' AS TIMESTAMP) GROUP BY dt.number ORDER BY mesa LIMIT 50
+SELECT dt.number AS mesa, COUNT(DISTINCT so.id) AS total_pedidos FROM public.sales_order AS so JOIN public.order_table AS ot ON so.id = ot.order_id JOIN public.dining_table AS dt ON ot.table_id = dt.id WHERE so.status = 'Closed' AND so.ordered_at >= CAST('2026-01-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-02-01 00:00:00' AS TIMESTAMP) GROUP BY dt.number LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -286,7 +299,7 @@ SELECT dt.number AS mesa, COUNT(so.id) AS total_pedidos FROM public.dining_table
 
 </details>
 
-<details><summary>TEST-008 — EX=True, VES=0.994788</summary>
+<details><summary>TEST-008 — EX=True, VES=0.995634</summary>
 
 **SQL gold**
 
@@ -307,7 +320,7 @@ SELECT COALESCE(SUM(pi.total_amount), 0) AS total FROM purchase_invoice pi WHERE
 **SQL generada**
 
 ```sql
-SELECT SUM(pi.total_amount) AS total_facturas_compra FROM public.purchase_invoice AS pi WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-01-01' AS DATE) AND pi.issued_at < CAST('2026-02-01' AS DATE) LIMIT 50
+SELECT COALESCE(SUM(pi.total_amount), 0) AS total_facturas_compra FROM public.purchase_invoice AS pi WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-01-01' AS DATE) AND pi.issued_at < CAST('2026-02-01' AS DATE) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -322,7 +335,7 @@ SELECT SUM(pi.total_amount) AS total_facturas_compra FROM public.purchase_invoic
 
 </details>
 
-<details><summary>TEST-009 — EX=True, VES=0.995938</summary>
+<details><summary>TEST-009 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -344,7 +357,7 @@ SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total FROM purchase
 **SQL generada**
 
 ```sql
-SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total_comprado FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id WHERE pi.issued_at >= CAST('2026-01-01' AS DATE) AND pi.issued_at < CAST('2026-02-01' AS DATE) GROUP BY s.business_name LIMIT 50
+SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total_compras FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id WHERE pi.issued_at >= CAST('2026-01-01' AS DATE) AND pi.issued_at < CAST('2026-02-01' AS DATE) AND pi.active = TRUE GROUP BY s.business_name ORDER BY total_compras DESC LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -353,14 +366,14 @@ SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total_comprado FROM
 [
   {
     "proveedor": "Avícola Buen Sabor de Prueba",
-    "total_comprado": "236.00"
+    "total_compras": "236.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-010 — EX=True, VES=1.0</summary>
+<details><summary>TEST-010 — EX=True, VES=0.981384</summary>
 
 **SQL gold**
 
@@ -382,7 +395,7 @@ SELECT pt.name AS medio, SUM(pp.amount) AS total FROM purchase_payment pp JOIN p
 **SQL generada**
 
 ```sql
-SELECT pt.name AS payment_type, SUM(pp.amount) AS total_paid FROM public.purchase_payment AS pp JOIN public.payment_type AS pt ON pp.payment_type_id = pt.id WHERE pp.paid_at >= '2026-01-01' AND pp.paid_at < '2026-02-01' GROUP BY pt.name LIMIT 50
+SELECT pt.name AS medio_de_pago, SUM(pp.amount) AS total_pagado FROM public.purchase_payment AS pp JOIN public.payment_type AS pt ON pp.payment_type_id = pt.id WHERE pp.paid_at >= CAST('2026-01-01 00:00:00' AS TIMESTAMP) AND pp.paid_at < CAST('2026-02-01 00:00:00' AS TIMESTAMP) GROUP BY pt.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -390,15 +403,15 @@ SELECT pt.name AS payment_type, SUM(pp.amount) AS total_paid FROM public.purchas
 ```json
 [
   {
-    "payment_type": "Efectivo",
-    "total_paid": "100.00"
+    "medio_de_pago": "Efectivo",
+    "total_pagado": "100.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-011 — EX=True, VES=0.975421</summary>
+<details><summary>TEST-011 — EX=True, VES=0.985026</summary>
 
 **SQL gold**
 
@@ -420,7 +433,7 @@ SELECT ip.expense_category, SUM(ip.amount_paid) AS total FROM informal_purchase 
 **SQL generada**
 
 ```sql
-SELECT ip.expense_category AS categoria, SUM(ip.amount_paid) AS total_gastado FROM public.informal_purchase AS ip WHERE ip.date >= CAST('2026-01-01' AS DATE) AND ip.date < CAST('2026-02-01' AS DATE) AND ip.annulled = FALSE GROUP BY ip.expense_category LIMIT 50
+SELECT ip.expense_category AS categoria, SUM(ip.amount_paid) AS total_gastado FROM public.informal_purchase AS ip WHERE ip.date >= '2026-01-01' AND ip.date < '2026-02-01' AND ip.annulled = FALSE GROUP BY ip.expense_category LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -436,7 +449,7 @@ SELECT ip.expense_category AS categoria, SUM(ip.amount_paid) AS total_gastado FR
 
 </details>
 
-<details><summary>TEST-012 — EX=True, VES=0.995737</summary>
+<details><summary>TEST-012 — EX=True, VES=0.990191</summary>
 
 **SQL gold**
 
@@ -482,7 +495,7 @@ SELECT po.status AS estado, COUNT(*) AS total_ordenes FROM public.purchase_order
 
 </details>
 
-<details><summary>TEST-013 — EX=True, VES=0.992835</summary>
+<details><summary>TEST-013 — EX=True, VES=0.987109</summary>
 
 **SQL gold**
 
@@ -520,7 +533,7 @@ SELECT p.name AS producto, SUM(poi.quantity_received) AS unidades_recibidas FROM
 
 </details>
 
-<details><summary>TEST-014 — EX=True, VES=0.960958</summary>
+<details><summary>TEST-014 — EX=False, VES=0.0</summary>
 
 **SQL gold**
 
@@ -544,25 +557,18 @@ SELECT s.business_name AS proveedor, pi.series, pi.number, pi.total_amount - COA
 **SQL generada**
 
 ```sql
-SELECT s.business_name AS proveedor, pi.series AS serie, pi.number AS numero, (pi.total_amount - COALESCE(SUM(pp.amount), 0)) AS saldo_pendiente FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id LEFT JOIN public.purchase_payment AS pp ON pi.id = pp.purchase_invoice_id WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-01-01' AS DATE) AND pi.issued_at < CAST('2026-02-01' AS DATE) GROUP BY s.business_name, pi.series, pi.number, pi.total_amount HAVING (pi.total_amount - COALESCE(SUM(pp.amount), 0)) > 0 LIMIT 50
+[SIN SQL]
 ```
 
 **Respuesta SQL generada**
 
 ```json
-[
-  {
-    "proveedor": "Avícola Buen Sabor de Prueba",
-    "serie": "F026",
-    "numero": "990001",
-    "saldo_pendiente": "136.00"
-  }
-]
+[NO EJECUTADA]
 ```
 
 </details>
 
-<details><summary>TEST-015 — EX=True, VES=0.996358</summary>
+<details><summary>TEST-015 — EX=True, VES=0.984183</summary>
 
 **SQL gold**
 
@@ -583,7 +589,7 @@ SELECT COALESCE(SUM(cm.amount), 0) AS total FROM cash_movement cm WHERE cm.type 
 **SQL generada**
 
 ```sql
-SELECT COALESCE(SUM(cm.amount), 0) AS total_egresos FROM public.cash_movement AS cm WHERE cm.type = 'EXPENSE' AND cm.created_at >= CAST('2026-01-01 00:00:00' AS TIMESTAMP) AND cm.created_at < CAST('2026-02-01 00:00:00' AS TIMESTAMP) LIMIT 50
+SELECT SUM(cm.amount) AS total_egresos FROM public.cash_movement AS cm WHERE cm.type = 'EXPENSE' AND cm.created_at >= CAST('2026-01-01 00:00:00' AS TIMESTAMP) AND cm.created_at < CAST('2026-02-01 00:00:00' AS TIMESTAMP) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -598,7 +604,7 @@ SELECT COALESCE(SUM(cm.amount), 0) AS total_egresos FROM public.cash_movement AS
 
 </details>
 
-<details><summary>TEST-016 — EX=True, VES=0.981017</summary>
+<details><summary>TEST-016 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -634,7 +640,7 @@ SELECT COALESCE(SUM(cm.amount), 0) AS total_ingresos FROM public.cash_movement A
 
 </details>
 
-<details><summary>TEST-017 — EX=True, VES=0.947009</summary>
+<details><summary>TEST-017 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -672,7 +678,7 @@ SELECT cr.name AS caja, COUNT(cs.id) AS sesiones_cerradas FROM public.cash_sessi
 
 </details>
 
-<details><summary>TEST-018 — EX=True, VES=0.997711</summary>
+<details><summary>TEST-018 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -712,7 +718,7 @@ SELECT cr.name AS caja, SUM(cs.sales_cash) AS ventas_efectivo, SUM(cs.sales_othe
 
 </details>
 
-<details><summary>TEST-019 — EX=True, VES=0.978319</summary>
+<details><summary>TEST-019 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -733,7 +739,7 @@ SELECT COALESCE(SUM(cs.difference), 0) AS diferencia FROM cash_session cs WHERE 
 **SQL generada**
 
 ```sql
-SELECT SUM(cs.difference) AS suma_diferencias FROM public.cash_session AS cs WHERE cs.status = 'CLOSED' AND cs.closed_at >= '2026-01-01' AND cs.closed_at < '2026-02-01' LIMIT 50
+SELECT COALESCE(SUM(cs.difference), 0) AS suma_diferencias FROM public.cash_session AS cs WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-01-01' AS DATE) AND cs.closed_at < CAST('2026-02-01' AS DATE) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -748,7 +754,7 @@ SELECT SUM(cs.difference) AS suma_diferencias FROM public.cash_session AS cs WHE
 
 </details>
 
-<details><summary>TEST-020 — EX=True, VES=0.996545</summary>
+<details><summary>TEST-020 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -774,7 +780,7 @@ SELECT cm.type, SUM(cm.amount) AS total FROM cash_movement cm WHERE cm.created_a
 **SQL generada**
 
 ```sql
-SELECT cm.type AS tipo_movimiento, SUM(cm.amount) AS total_monto FROM public.cash_movement AS cm WHERE cm.created_at >= CAST('2026-01-01 00:00:00' AS TIMESTAMP) AND cm.created_at < CAST('2026-02-01 00:00:00' AS TIMESTAMP) GROUP BY cm.type LIMIT 50
+SELECT cm.type AS tipo_movimiento, SUM(cm.amount) AS total_movido FROM public.cash_movement AS cm WHERE cm.created_at >= CAST('2026-01-01 00:00:00' AS TIMESTAMP) AND cm.created_at < CAST('2026-02-01 00:00:00' AS TIMESTAMP) GROUP BY cm.type LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -783,11 +789,11 @@ SELECT cm.type AS tipo_movimiento, SUM(cm.amount) AS total_monto FROM public.cas
 [
   {
     "tipo_movimiento": "INCOME",
-    "total_monto": "120.00"
+    "total_movido": "120.00"
   },
   {
     "tipo_movimiento": "EXPENSE",
-    "total_monto": "45.00"
+    "total_movido": "45.00"
   }
 ]
 ```
@@ -816,7 +822,7 @@ SELECT cr.name AS caja, SUM(cm.amount) AS egresos FROM cash_movement cm JOIN cas
 **SQL generada**
 
 ```sql
-SELECT cr.name AS caja_registradora, SUM(cm.amount) AS total_egresos FROM public.cash_movement AS cm JOIN public.cash_session AS cs ON cm.session_id = cs.id JOIN public.cash_register AS cr ON cs.cash_register_id = cr.id WHERE cm.type = 'EXPENSE' AND cs.closed_at >= CAST('2026-01-01' AS DATE) AND cs.closed_at < CAST('2026-02-01' AS DATE) GROUP BY cr.name LIMIT 50
+SELECT cr.name AS caja_registradora, SUM(cm.amount) AS total_egresos FROM public.cash_movement AS cm JOIN public.cash_session AS cs ON cm.session_id = cs.id JOIN public.cash_register AS cr ON cs.cash_register_id = cr.id WHERE cm.type = 'EXPENSE' AND cm.created_at >= CAST('2026-01-01 00:00:00' AS TIMESTAMP) AND cm.created_at < CAST('2026-02-01 00:00:00' AS TIMESTAMP) GROUP BY cr.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -902,7 +908,7 @@ SELECT im.movement_type AS tipo_movimiento, COUNT(*) AS total_movimientos, SUM(i
 
 </details>
 
-<details><summary>TEST-023 — EX=True, VES=1.0</summary>
+<details><summary>TEST-023 — EX=True, VES=0.984188</summary>
 
 **SQL gold**
 
@@ -924,7 +930,7 @@ SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN prod
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, SUM(im.quantity) AS unidades_vendidas FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Sale' AND im.moved_at >= CAST('2026-01-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-02-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY unidades_vendidas DESC LIMIT 50
+SELECT p.name AS producto, SUM(im.quantity) AS unidades FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Sale' AND im.moved_at >= CAST('2026-01-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-02-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY unidades DESC LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -933,14 +939,14 @@ SELECT p.name AS producto, SUM(im.quantity) AS unidades_vendidas FROM public.inv
 [
   {
     "producto": "Pollo a la brasa de prueba",
-    "unidades_vendidas": "2.00"
+    "unidades": "2.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-024 — EX=True, VES=0.998894</summary>
+<details><summary>TEST-024 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -962,7 +968,7 @@ SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN prod
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, im.quantity AS cantidad FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Shrinkage' AND im.moved_at >= CAST('2026-01-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-02-01 00:00:00' AS TIMESTAMP) LIMIT 50
+SELECT p.name AS product_name, SUM(im.quantity) AS total_quantity FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Shrinkage' AND im.moved_at >= CAST('2026-01-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-02-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY total_quantity DESC LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -970,15 +976,15 @@ SELECT p.name AS producto, im.quantity AS cantidad FROM public.inventory_movemen
 ```json
 [
   {
-    "producto": "Pollo entero de prueba",
-    "cantidad": "1.00"
+    "product_name": "Pollo entero de prueba",
+    "total_quantity": "1.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-025 — EX=True, VES=1.0</summary>
+<details><summary>TEST-025 — EX=True, VES=0.987834</summary>
 
 **SQL gold**
 
@@ -1000,7 +1006,7 @@ SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN prod
 **SQL generada**
 
 ```sql
-SELECT p.name AS insumo, SUM(im.quantity) AS cantidad FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Purchase' AND im.moved_at >= CAST('2026-01-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-02-01 00:00:00' AS TIMESTAMP) GROUP BY p.name LIMIT 50
+SELECT p.name AS insumo, SUM(im.quantity) AS cantidad FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Purchase' AND im.moved_at >= '2026-01-01' AND im.moved_at < '2026-02-01' GROUP BY p.name ORDER BY cantidad DESC LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -1037,7 +1043,7 @@ SELECT COUNT(*) AS total FROM transformation t WHERE t.annulled = FALSE AND t.da
 **SQL generada**
 
 ```sql
-SELECT COUNT(*) AS total_transformaciones FROM public.transformation AS t WHERE t.annulled = FALSE AND t.date >= CAST('2026-01-01 00:00:00' AS TIMESTAMP) AND t.date < CAST('2026-02-01 00:00:00' AS TIMESTAMP) LIMIT 50
+SELECT COUNT(*) AS total_transformaciones FROM public.transformation AS t WHERE t.annulled = FALSE AND t.date >= CAST('2026-01-01' AS DATE) AND t.date < CAST('2026-02-01' AS DATE) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -1052,7 +1058,7 @@ SELECT COUNT(*) AS total_transformaciones FROM public.transformation AS t WHERE 
 
 </details>
 
-<details><summary>TEST-027 — EX=True, VES=0.994137</summary>
+<details><summary>TEST-027 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -1078,7 +1084,7 @@ SELECT ti.item_type, SUM(ti.quantity) AS cantidad FROM transformation t JOIN tra
 **SQL generada**
 
 ```sql
-SELECT ti.item_type AS tipo, SUM(ti.quantity) AS cantidad FROM public.transformation_item AS ti JOIN public.transformation AS t ON ti.transformation_id = t.id WHERE t.annulled = FALSE AND t.date >= CAST('2026-01-01' AS DATE) AND t.date < CAST('2026-02-01' AS DATE) GROUP BY ti.item_type LIMIT 50
+SELECT ti.item_type AS item_type, SUM(ti.quantity) AS total_quantity FROM public.transformation_item AS ti JOIN public.transformation AS t ON ti.transformation_id = t.id WHERE t.annulled = FALSE AND t.date >= '2026-01-01' AND t.date < '2026-02-01' GROUP BY ti.item_type LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -1086,19 +1092,19 @@ SELECT ti.item_type AS tipo, SUM(ti.quantity) AS cantidad FROM public.transforma
 ```json
 [
   {
-    "tipo": "Consumo",
-    "cantidad": "5.00"
+    "item_type": "Consumo",
+    "total_quantity": "5.00"
   },
   {
-    "tipo": "Producido",
-    "cantidad": "2.00"
+    "item_type": "Producido",
+    "total_quantity": "2.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-028 — EX=True, VES=0.994079</summary>
+<details><summary>TEST-028 — EX=True, VES=0.960157</summary>
 
 **SQL gold**
 
@@ -1149,8 +1155,8 @@ SELECT COALESCE(SUM(jed.debit), 0) AS total_debe, COALESCE(SUM(jed.credit), 0) A
 ```json
 [
   {
-    "total_debe": "200.00",
-    "total_haber": "180.00"
+    "total_debe": "0",
+    "total_haber": "0"
   }
 ]
 ```
@@ -1166,15 +1172,15 @@ SELECT COALESCE(SUM(jed.debit), 0) AS total_debe, COALESCE(SUM(jed.credit), 0) A
 ```json
 [
   {
-    "total_debe": "200.00",
-    "total_haber": "180.00"
+    "total_debe": "0",
+    "total_haber": "0"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-030 — EX=True, VES=0.987385</summary>
+<details><summary>TEST-030 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -1185,51 +1191,19 @@ SELECT aa.code, aa.name, SUM(jed.debit) - SUM(jed.credit) AS saldo FROM journal_
 **Respuesta SQL gold**
 
 ```json
-[
-  {
-    "code": "109001",
-    "name": "Cuenta de activo de prueba del mes 1",
-    "saldo": "200.00"
-  },
-  {
-    "code": "201001",
-    "name": "Obligaciones de prueba",
-    "saldo": "-80.00"
-  },
-  {
-    "code": "401001",
-    "name": "Ventas de prueba",
-    "saldo": "-100.00"
-  }
-]
+[]
 ```
 
 **SQL generada**
 
 ```sql
-SELECT aa.code AS codigo_cuenta, aa.name AS nombre_cuenta, (COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0)) AS saldo_neto FROM public.accounting_account AS aa JOIN public.journal_entry_detail AS jed ON aa.id = jed.account_id JOIN public.journal_entry AS je ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-01-01' AS DATE) AND je.entry_date < CAST('2026-02-01' AS DATE)) AND je.status = TRUE GROUP BY aa.code, aa.name ORDER BY codigo_cuenta LIMIT 50
+SELECT aa.code AS codigo_cuenta, aa.name AS nombre_cuenta, COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto FROM public.accounting_account AS aa JOIN public.journal_entry_detail AS jed ON aa.id = jed.account_id JOIN public.journal_entry AS je ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-01-01' AS DATE) AND je.entry_date < CAST('2026-02-01' AS DATE)) AND je.status = TRUE GROUP BY aa.code, aa.name ORDER BY codigo_cuenta LIMIT 50
 ```
 
 **Respuesta SQL generada**
 
 ```json
-[
-  {
-    "codigo_cuenta": "109001",
-    "nombre_cuenta": "Cuenta de activo de prueba del mes 1",
-    "saldo_neto": "200.00"
-  },
-  {
-    "codigo_cuenta": "201001",
-    "nombre_cuenta": "Obligaciones de prueba",
-    "saldo_neto": "-80.00"
-  },
-  {
-    "codigo_cuenta": "401001",
-    "nombre_cuenta": "Ventas de prueba",
-    "saldo_neto": "-100.00"
-  }
-]
+[]
 ```
 
 </details>
@@ -1245,12 +1219,7 @@ SELECT je.book, COUNT(*) AS total FROM journal_entry je WHERE je.status = TRUE A
 **Respuesta SQL gold**
 
 ```json
-[
-  {
-    "book": "Diario de prueba",
-    "total": 2
-  }
-]
+[]
 ```
 
 **SQL generada**
@@ -1262,17 +1231,12 @@ SELECT je.book AS diario, COUNT(DISTINCT je.id) AS total_asientos FROM public.jo
 **Respuesta SQL generada**
 
 ```json
-[
-  {
-    "diario": "Diario de prueba",
-    "total_asientos": "2"
-  }
-]
+[]
 ```
 
 </details>
 
-<details><summary>TEST-032 — EX=True, VES=1.0</summary>
+<details><summary>TEST-032 — EX=True, VES=0.998814</summary>
 
 **SQL gold**
 
@@ -1283,38 +1247,24 @@ SELECT je.code, je.entry_date, SUM(jed.debit) AS total_debe, SUM(jed.credit) AS 
 **Respuesta SQL gold**
 
 ```json
-[
-  {
-    "code": "BENCH26-01-02",
-    "entry_date": "2026-01-23",
-    "total_debe": "100.00",
-    "total_haber": "80.00"
-  }
-]
+[]
 ```
 
 **SQL generada**
 
 ```sql
-SELECT je.code AS code, je.entry_date AS entry_date, SUM(jed.debit) AS debit, SUM(jed.credit) AS credit FROM public.journal_entry AS je JOIN public.journal_entry_detail AS jed ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-01-01' AS DATE) AND je.entry_date < CAST('2026-02-01' AS DATE)) AND je.status = TRUE GROUP BY je.id, je.code, je.entry_date HAVING ABS(SUM(jed.debit) - SUM(jed.credit)) > 0.01 LIMIT 50
+SELECT je.code AS code, je.entry_date AS entry_date, SUM(jed.debit) AS total_debit, SUM(jed.credit) AS total_credit FROM public.journal_entry AS je JOIN public.journal_entry_detail AS jed ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-01-01' AS DATE) AND je.entry_date < CAST('2026-02-01' AS DATE)) AND je.status = TRUE GROUP BY je.id, je.code, je.entry_date HAVING ABS(SUM(jed.debit) - SUM(jed.credit)) > 0.01 LIMIT 50
 ```
 
 **Respuesta SQL generada**
 
 ```json
-[
-  {
-    "code": "BENCH26-01-02",
-    "entry_date": "2026-01-23",
-    "debit": "100.00",
-    "credit": "80.00"
-  }
-]
+[]
 ```
 
 </details>
 
-<details><summary>TEST-033 — EX=True, VES=0.992693</summary>
+<details><summary>TEST-033 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -1327,7 +1277,7 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM 
 ```json
 [
   {
-    "saldo": "200.00"
+    "saldo": "0"
   }
 ]
 ```
@@ -1335,7 +1285,7 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM 
 **SQL generada**
 
 ```sql
-SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id JOIN public.accounting_account AS aa ON jed.account_id = aa.id WHERE (aa.code LIKE '1%' AND je.entry_date >= CAST('2026-01-01' AS DATE) AND je.entry_date < CAST('2026-02-01' AS DATE)) AND je.status = TRUE LIMIT 50
+SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id JOIN public.accounting_account AS aa ON jed.account_id = aa.id WHERE (aa.code LIKE '1%' AND je.entry_date >= CAST('2026-01-01' AS DATE) AND je.entry_date < CAST('2026-02-01' AS DATE)) AND je.status = TRUE LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -1343,14 +1293,14 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto 
 ```json
 [
   {
-    "saldo_neto": "200.00"
+    "saldo": "0"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-034 — EX=True, VES=0.996978</summary>
+<details><summary>TEST-034 — EX=True, VES=0.98897</summary>
 
 **SQL gold**
 
@@ -1361,23 +1311,7 @@ SELECT aa.type, SUM(jed.debit) AS total_debe, SUM(jed.credit) AS total_haber FRO
 **Respuesta SQL gold**
 
 ```json
-[
-  {
-    "type": "Activo",
-    "total_debe": "200.00",
-    "total_haber": "0.00"
-  },
-  {
-    "type": "Ingreso",
-    "total_debe": "0.00",
-    "total_haber": "100.00"
-  },
-  {
-    "type": "Pasivo",
-    "total_debe": "0.00",
-    "total_haber": "80.00"
-  }
-]
+[]
 ```
 
 **SQL generada**
@@ -1389,28 +1323,12 @@ SELECT aa.type AS tipo_cuenta, SUM(jed.debit) AS total_debe, SUM(jed.credit) AS 
 **Respuesta SQL generada**
 
 ```json
-[
-  {
-    "tipo_cuenta": "Activo",
-    "total_debe": "200.00",
-    "total_haber": "0.00"
-  },
-  {
-    "tipo_cuenta": "Ingreso",
-    "total_debe": "0.00",
-    "total_haber": "100.00"
-  },
-  {
-    "tipo_cuenta": "Pasivo",
-    "total_debe": "0.00",
-    "total_haber": "80.00"
-  }
-]
+[]
 ```
 
 </details>
 
-<details><summary>TEST-035 — EX=True, VES=0.981071</summary>
+<details><summary>TEST-035 — EX=True, VES=0.965355</summary>
 
 **SQL gold**
 
@@ -1467,7 +1385,7 @@ SELECT COALESCE(SUM(si.total_amount), 0) AS total FROM sales_invoice si WHERE si
 **SQL generada**
 
 ```sql
-SELECT SUM(si.total_amount) AS total_importe FROM public.sales_invoice AS si WHERE si.issued_at >= CAST('2026-02-01' AS DATE) AND si.issued_at < CAST('2026-03-01' AS DATE) LIMIT 50
+SELECT COALESCE(SUM(si.total_amount), 0) AS total_importe FROM public.sales_invoice AS si WHERE si.issued_at >= CAST('2026-02-01' AS DATE) AND si.issued_at < CAST('2026-03-01' AS DATE) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -1482,7 +1400,7 @@ SELECT SUM(si.total_amount) AS total_importe FROM public.sales_invoice AS si WHE
 
 </details>
 
-<details><summary>TEST-037 — EX=True, VES=0.950866</summary>
+<details><summary>TEST-037 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -1595,7 +1513,7 @@ SELECT COUNT(*) AS total FROM sales_order so WHERE so.order_type = 'Llevar' AND 
 **SQL generada**
 
 ```sql
-SELECT COUNT(DISTINCT so.id) AS total_pedidos FROM public.sales_order AS so WHERE so.status = 'Closed' AND so.order_type = 'Llevar' AND so.ordered_at >= CAST('2026-02-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-03-01 00:00:00' AS TIMESTAMP) LIMIT 50
+SELECT COUNT(*) AS total_pedidos FROM public.sales_order AS so WHERE so.status = 'Closed' AND so.order_type = 'Llevar' AND so.ordered_at >= CAST('2026-02-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-03-01 00:00:00' AS TIMESTAMP) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -1632,7 +1550,7 @@ SELECT p.name, SUM(oi.quantity) AS unidades FROM sales_order so JOIN order_item 
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, SUM(oi.quantity) AS total_unidades FROM public.order_item AS oi JOIN public.sales_order AS so ON oi.order_id = so.id JOIN public.product AS p ON oi.product_id = p.id WHERE so.status = 'Closed' AND so.ordered_at >= CAST('2026-02-01' AS DATE) AND so.ordered_at < CAST('2026-03-01' AS DATE) GROUP BY p.name ORDER BY total_unidades DESC LIMIT 50
+SELECT p.name AS producto, SUM(oi.quantity) AS total_unidades FROM public.sales_order AS so JOIN public.order_item AS oi ON so.id = oi.order_id JOIN public.product AS p ON oi.product_id = p.id WHERE so.status = 'Closed' AND so.ordered_at >= CAST('2026-02-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-03-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY total_unidades DESC LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -1648,7 +1566,7 @@ SELECT p.name AS producto, SUM(oi.quantity) AS total_unidades FROM public.order_
 
 </details>
 
-<details><summary>TEST-041 — EX=True, VES=0.955246</summary>
+<details><summary>TEST-041 — EX=True, VES=0.987354</summary>
 
 **SQL gold**
 
@@ -1674,7 +1592,7 @@ SELECT so.order_type, SUM(oi.subtotal) AS total FROM sales_order so JOIN order_i
 **SQL generada**
 
 ```sql
-SELECT so.order_type AS canal, SUM(si.total_amount) AS total_vendido FROM public.sales_invoice AS si JOIN public.sales_order AS so ON si.order_id = so.id WHERE si.issued_at >= CAST('2026-02-01' AS DATE) AND si.issued_at < CAST('2026-03-01' AS DATE) GROUP BY so.order_type LIMIT 50
+SELECT so.order_type AS canal_de_pedido, SUM(si.total_amount) AS total_vendido FROM public.sales_invoice AS si JOIN public.sales_order AS so ON si.order_id = so.id WHERE si.issued_at >= CAST('2026-02-01' AS DATE) AND si.issued_at < CAST('2026-03-01' AS DATE) GROUP BY so.order_type LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -1682,11 +1600,11 @@ SELECT so.order_type AS canal, SUM(si.total_amount) AS total_vendido FROM public
 ```json
 [
   {
-    "canal": "Llevar",
+    "canal_de_pedido": "Llevar",
     "total_vendido": "55.00"
   },
   {
-    "canal": "Mesa",
+    "canal_de_pedido": "Mesa",
     "total_vendido": "110.00"
   }
 ]
@@ -1694,7 +1612,7 @@ SELECT so.order_type AS canal, SUM(si.total_amount) AS total_vendido FROM public
 
 </details>
 
-<details><summary>TEST-042 — EX=True, VES=1.0</summary>
+<details><summary>TEST-042 — EX=True, VES=0.98044</summary>
 
 **SQL gold**
 
@@ -1716,7 +1634,7 @@ SELECT dt.number AS mesa, COUNT(DISTINCT so.id) AS pedidos FROM sales_order so J
 **SQL generada**
 
 ```sql
-SELECT dt.number AS mesa, COUNT(DISTINCT so.id) AS total_pedidos FROM public.sales_order AS so JOIN public.order_table AS ot ON so.id = ot.order_id JOIN public.dining_table AS dt ON ot.table_id = dt.id WHERE so.status = 'Closed' AND so.ordered_at >= CAST('2026-02-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-03-01 00:00:00' AS TIMESTAMP) GROUP BY dt.number LIMIT 50
+SELECT dt.number AS mesa, COUNT(so.id) AS total_pedidos FROM public.dining_table AS dt JOIN public.order_table AS ot ON dt.id = ot.table_id JOIN public.sales_order AS so ON ot.order_id = so.id WHERE so.status = 'Closed' AND so.ordered_at >= CAST('2026-02-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-03-01 00:00:00' AS TIMESTAMP) GROUP BY dt.number LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -1732,7 +1650,7 @@ SELECT dt.number AS mesa, COUNT(DISTINCT so.id) AS total_pedidos FROM public.sal
 
 </details>
 
-<details><summary>TEST-043 — EX=False, VES=0.0</summary>
+<details><summary>TEST-043 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -1753,7 +1671,7 @@ SELECT COALESCE(SUM(pi.total_amount), 0) AS total FROM purchase_invoice pi WHERE
 **SQL generada**
 
 ```sql
-SELECT COUNT(*) AS total_facturas_compra FROM public.purchase_invoice AS pi WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-02-01' AS DATE) AND pi.issued_at < CAST('2026-03-01' AS DATE) LIMIT 50
+SELECT COALESCE(SUM(pi.total_amount), 0) AS total_facturas_compra FROM public.purchase_invoice AS pi WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-02-01' AS DATE) AND pi.issued_at < CAST('2026-03-01' AS DATE) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -1761,14 +1679,14 @@ SELECT COUNT(*) AS total_facturas_compra FROM public.purchase_invoice AS pi WHER
 ```json
 [
   {
-    "total_facturas_compra": "1"
+    "total_facturas_compra": "236.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-044 — EX=True, VES=0.9545</summary>
+<details><summary>TEST-044 — EX=True, VES=0.976574</summary>
 
 **SQL gold**
 
@@ -1806,7 +1724,7 @@ SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total_compras FROM 
 
 </details>
 
-<details><summary>TEST-045 — EX=True, VES=1.0</summary>
+<details><summary>TEST-045 — EX=True, VES=0.980585</summary>
 
 **SQL gold**
 
@@ -1828,7 +1746,7 @@ SELECT pt.name AS medio, SUM(pp.amount) AS total FROM purchase_payment pp JOIN p
 **SQL generada**
 
 ```sql
-SELECT pt.name AS payment_type, SUM(pp.amount) AS total_paid FROM public.purchase_payment AS pp JOIN public.payment_type AS pt ON pp.payment_type_id = pt.id WHERE pp.paid_at >= '2026-02-01' AND pp.paid_at < '2026-03-01' GROUP BY pt.name LIMIT 50
+SELECT pt.name AS medio_de_pago, SUM(pp.amount) AS total_pagado FROM public.purchase_payment AS pp JOIN public.payment_type AS pt ON pp.payment_type_id = pt.id WHERE pp.paid_at >= CAST('2026-02-01 00:00:00' AS TIMESTAMP) AND pp.paid_at < CAST('2026-03-01 00:00:00' AS TIMESTAMP) GROUP BY pt.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -1836,15 +1754,15 @@ SELECT pt.name AS payment_type, SUM(pp.amount) AS total_paid FROM public.purchas
 ```json
 [
   {
-    "payment_type": "Efectivo",
-    "total_paid": "100.00"
+    "medio_de_pago": "Efectivo",
+    "total_pagado": "100.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-046 — EX=True, VES=1.0</summary>
+<details><summary>TEST-046 — EX=True, VES=0.999302</summary>
 
 **SQL gold**
 
@@ -1866,7 +1784,7 @@ SELECT ip.expense_category, SUM(ip.amount_paid) AS total FROM informal_purchase 
 **SQL generada**
 
 ```sql
-SELECT ip.expense_category AS categoria, SUM(ip.amount_paid) AS total_gastado FROM public.informal_purchase AS ip WHERE ip.date >= CAST('2026-02-01' AS DATE) AND ip.date < CAST('2026-03-01' AS DATE) GROUP BY ip.expense_category LIMIT 50
+SELECT i.expense_category AS categoria, SUM(i.amount_paid) AS total_gastado FROM public.informal_purchase AS i WHERE i.date >= CAST('2026-02-01' AS DATE) AND i.date < CAST('2026-03-01' AS DATE) AND i.annulled = FALSE GROUP BY i.expense_category LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -1882,7 +1800,7 @@ SELECT ip.expense_category AS categoria, SUM(ip.amount_paid) AS total_gastado FR
 
 </details>
 
-<details><summary>TEST-047 — EX=True, VES=0.999939</summary>
+<details><summary>TEST-047 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -1908,7 +1826,7 @@ SELECT po.status, COUNT(*) AS total FROM purchase_order po WHERE po.issued_at >=
 **SQL generada**
 
 ```sql
-SELECT a.status AS status, COUNT(*) AS total_orders FROM public.purchase_order AS a WHERE a.issued_at >= CAST('2026-02-01' AS DATE) AND a.issued_at < CAST('2026-03-01' AS DATE) GROUP BY a.status LIMIT 50
+SELECT po.status AS estado, COUNT(*) AS total_ordenes FROM public.purchase_order AS po WHERE po.issued_at >= CAST('2026-02-01' AS DATE) AND po.issued_at < CAST('2026-03-01' AS DATE) GROUP BY po.status LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -1916,19 +1834,19 @@ SELECT a.status AS status, COUNT(*) AS total_orders FROM public.purchase_order A
 ```json
 [
   {
-    "status": "Pending",
-    "total_orders": "1"
+    "estado": "Pending",
+    "total_ordenes": "1"
   },
   {
-    "status": "FullyReceived",
-    "total_orders": "1"
+    "estado": "FullyReceived",
+    "total_ordenes": "1"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-048 — EX=True, VES=0.94546</summary>
+<details><summary>TEST-048 — EX=True, VES=0.998092</summary>
 
 **SQL gold**
 
@@ -1950,7 +1868,7 @@ SELECT p.name, SUM(poi.quantity_received) AS unidades FROM purchase_order po JOI
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, SUM(poi.quantity_received) AS unidades_recibidas FROM public.purchase_order_item AS poi JOIN public.purchase_order AS po ON poi.purchase_order_id = po.id JOIN public.product AS p ON poi.product_id = p.id WHERE po.issued_at >= CAST('2026-02-01' AS DATE) AND po.issued_at < CAST('2026-03-01' AS DATE) GROUP BY p.name LIMIT 50
+SELECT p.name AS producto, SUM(poi.quantity_received) AS total_unidades_recibidas FROM public.purchase_order_item AS poi JOIN public.purchase_order AS po ON poi.purchase_order_id = po.id JOIN public.product AS p ON poi.product_id = p.id WHERE po.issued_at >= CAST('2026-02-01' AS DATE) AND po.issued_at < CAST('2026-03-01' AS DATE) GROUP BY p.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -1959,14 +1877,14 @@ SELECT p.name AS producto, SUM(poi.quantity_received) AS unidades_recibidas FROM
 [
   {
     "producto": "Pollo entero de prueba",
-    "unidades_recibidas": "20.00"
+    "total_unidades_recibidas": "20.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-049 — EX=True, VES=1.0</summary>
+<details><summary>TEST-049 — EX=True, VES=0.976242</summary>
 
 **SQL gold**
 
@@ -1990,7 +1908,7 @@ SELECT s.business_name AS proveedor, pi.series, pi.number, pi.total_amount - COA
 **SQL generada**
 
 ```sql
-SELECT s.business_name AS proveedor, pi.series AS serie, pi.number AS número, pi.total_amount - COALESCE(SUM(pp.amount), 0) AS saldo_pendiente FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id LEFT JOIN public.purchase_payment AS pp ON pi.id = pp.purchase_invoice_id WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-02-01' AS DATE) AND pi.issued_at < CAST('2026-03-01' AS DATE) GROUP BY pi.id, s.business_name, pi.series, pi.number, pi.total_amount HAVING pi.total_amount - COALESCE(SUM(pp.amount), 0) > 0 LIMIT 50
+SELECT s.business_name AS proveedor, pi.series AS serie, pi.number AS numero, (pi.total_amount - COALESCE(SUM(pp.amount), 0)) AS saldo_pendiente FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id LEFT JOIN public.purchase_payment AS pp ON pi.id = pp.purchase_invoice_id WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-02-01' AS DATE) AND pi.issued_at < CAST('2026-03-01' AS DATE) GROUP BY s.business_name, pi.id, pi.series, pi.number, pi.total_amount HAVING (pi.total_amount - COALESCE(SUM(pp.amount), 0)) > 0 LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -2000,7 +1918,7 @@ SELECT s.business_name AS proveedor, pi.series AS serie, pi.number AS número, p
   {
     "proveedor": "Avícola Buen Sabor de Prueba",
     "serie": "F026",
-    "número": "990002",
+    "numero": "990002",
     "saldo_pendiente": "136.00"
   }
 ]
@@ -2008,7 +1926,7 @@ SELECT s.business_name AS proveedor, pi.series AS serie, pi.number AS número, p
 
 </details>
 
-<details><summary>TEST-050 — EX=True, VES=1.0</summary>
+<details><summary>TEST-050 — EX=True, VES=0.984965</summary>
 
 **SQL gold**
 
@@ -2044,7 +1962,7 @@ SELECT COALESCE(SUM(cm.amount), 0) AS total_egresos FROM public.cash_movement AS
 
 </details>
 
-<details><summary>TEST-051 — EX=True, VES=1.0</summary>
+<details><summary>TEST-051 — EX=True, VES=0.98901</summary>
 
 **SQL gold**
 
@@ -2080,7 +1998,7 @@ SELECT COALESCE(SUM(cm.amount), 0) AS total_ingresos FROM public.cash_movement A
 
 </details>
 
-<details><summary>TEST-052 — EX=True, VES=1.0</summary>
+<details><summary>TEST-052 — EX=True, VES=0.999153</summary>
 
 **SQL gold**
 
@@ -2097,7 +2015,7 @@ SELECT cr.name AS caja, COUNT(*) AS sesiones FROM cash_session cs JOIN cash_regi
 **SQL generada**
 
 ```sql
-SELECT cr.name AS caja, COUNT(cs.id) AS sesiones_cerradas FROM public.cash_session AS cs JOIN public.cash_register AS cr ON cs.cash_register_id = cr.id WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-02-01' AS DATE) AND cs.closed_at < CAST('2026-03-01' AS DATE) GROUP BY cr.name LIMIT 50
+SELECT cr.name AS caja, COUNT(cs.id) AS sesiones_cerradas FROM public.cash_session AS cs JOIN public.cash_register AS cr ON cs.cash_register_id = cr.id WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-02-01 00:00:00' AS TIMESTAMP) AND cs.closed_at < CAST('2026-03-01 00:00:00' AS TIMESTAMP) GROUP BY cr.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -2125,7 +2043,7 @@ SELECT cr.name AS caja, SUM(cs.sales_cash) AS ventas_efectivo, SUM(cs.sales_othe
 **SQL generada**
 
 ```sql
-SELECT cr.name AS caja, SUM(cs.sales_cash) AS ventas_efectivo, SUM(cs.sales_other) AS ventas_otros_medios FROM public.cash_session AS cs JOIN public.cash_register AS cr ON cs.cash_register_id = cr.id WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-02-01' AS DATE) AND cs.closed_at < CAST('2026-03-01' AS DATE) GROUP BY cr.name LIMIT 50
+SELECT cr.name AS caja, SUM(cs.sales_cash) AS ventas_efectivo, SUM(cs.sales_other) AS ventas_otros_medios FROM public.cash_session AS cs JOIN public.cash_register AS cr ON cs.cash_register_id = cr.id WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-02-01 00:00:00' AS TIMESTAMP) AND cs.closed_at < CAST('2026-03-01 00:00:00' AS TIMESTAMP) GROUP BY cr.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -2157,7 +2075,7 @@ SELECT COALESCE(SUM(cs.difference), 0) AS diferencia FROM cash_session cs WHERE 
 **SQL generada**
 
 ```sql
-SELECT COALESCE(SUM(cs.difference), 0) AS total_diferencias FROM public.cash_session AS cs WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-02-01' AS DATE) AND cs.closed_at < CAST('2026-03-01' AS DATE) LIMIT 50
+SELECT COALESCE(SUM(cs.difference), 0) AS total_diferencia FROM public.cash_session AS cs WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-02-01 00:00:00' AS TIMESTAMP) AND cs.closed_at < CAST('2026-03-01 00:00:00' AS TIMESTAMP) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -2165,14 +2083,14 @@ SELECT COALESCE(SUM(cs.difference), 0) AS total_diferencias FROM public.cash_ses
 ```json
 [
   {
-    "total_diferencias": "0"
+    "total_diferencia": "0"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-055 — EX=True, VES=0.988889</summary>
+<details><summary>TEST-055 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -2251,7 +2169,7 @@ SELECT cr.name AS caja_registradora, SUM(cm.amount) AS total_egresos FROM public
 
 </details>
 
-<details><summary>TEST-057 — EX=True, VES=1.0</summary>
+<details><summary>TEST-057 — EX=True, VES=0.985603</summary>
 
 **SQL gold**
 
@@ -2263,6 +2181,11 @@ SELECT im.movement_type, COUNT(*) AS movimientos, SUM(im.quantity) AS cantidad F
 
 ```json
 [
+  {
+    "movement_type": "Purchase",
+    "movimientos": 1,
+    "cantidad": "20.00"
+  },
   {
     "movement_type": "Sale",
     "movimientos": 1,
@@ -2277,11 +2200,6 @@ SELECT im.movement_type, COUNT(*) AS movimientos, SUM(im.quantity) AS cantidad F
     "movement_type": "Adjustment",
     "movimientos": 1,
     "cantidad": "3.00"
-  },
-  {
-    "movement_type": "Purchase",
-    "movimientos": 1,
-    "cantidad": "20.00"
   }
 ]
 ```
@@ -2297,6 +2215,11 @@ SELECT im.movement_type AS tipo_movimiento, COUNT(*) AS total_movimientos, SUM(i
 ```json
 [
   {
+    "tipo_movimiento": "Purchase",
+    "total_movimientos": "1",
+    "cantidad_total": "20.00"
+  },
+  {
     "tipo_movimiento": "Sale",
     "total_movimientos": "1",
     "cantidad_total": "2.00"
@@ -2310,18 +2233,13 @@ SELECT im.movement_type AS tipo_movimiento, COUNT(*) AS total_movimientos, SUM(i
     "tipo_movimiento": "Adjustment",
     "total_movimientos": "1",
     "cantidad_total": "3.00"
-  },
-  {
-    "tipo_movimiento": "Purchase",
-    "total_movimientos": "1",
-    "cantidad_total": "20.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-058 — EX=True, VES=0.988734</summary>
+<details><summary>TEST-058 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -2343,7 +2261,7 @@ SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN prod
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, SUM(im.quantity) AS total_unidades FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Sale' AND im.moved_at >= CAST('2026-02-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-03-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY total_unidades DESC LIMIT 50
+SELECT p.name AS product_name, SUM(im.quantity) AS total_quantity FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Sale' AND im.moved_at >= CAST('2026-02-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-03-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY total_quantity DESC LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -2351,15 +2269,15 @@ SELECT p.name AS producto, SUM(im.quantity) AS total_unidades FROM public.invent
 ```json
 [
   {
-    "producto": "Pollo a la brasa de prueba",
-    "total_unidades": "2.00"
+    "product_name": "Pollo a la brasa de prueba",
+    "total_quantity": "2.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-059 — EX=True, VES=0.992375</summary>
+<details><summary>TEST-059 — EX=True, VES=0.991722</summary>
 
 **SQL gold**
 
@@ -2397,7 +2315,7 @@ SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_mo
 
 </details>
 
-<details><summary>TEST-060 — EX=True, VES=1.0</summary>
+<details><summary>TEST-060 — EX=True, VES=0.998962</summary>
 
 **SQL gold**
 
@@ -2419,7 +2337,7 @@ SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN prod
 **SQL generada**
 
 ```sql
-SELECT p.name AS insumo, SUM(poi.quantity_received) AS cantidad FROM public.purchase_order_item AS poi JOIN public.purchase_order AS po ON poi.purchase_order_id = po.id JOIN public.product AS p ON poi.product_id = p.id WHERE po.received_at >= CAST('2026-02-01' AS DATE) AND po.received_at < CAST('2026-03-01' AS DATE) GROUP BY p.name LIMIT 50
+SELECT p.name AS insumo, SUM(im.quantity) AS cantidad FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Purchase' AND im.moved_at >= '2026-02-01' AND im.moved_at < '2026-03-01' GROUP BY p.name ORDER BY cantidad DESC LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -2435,7 +2353,7 @@ SELECT p.name AS insumo, SUM(poi.quantity_received) AS cantidad FROM public.purc
 
 </details>
 
-<details><summary>TEST-061 — EX=True, VES=1.0</summary>
+<details><summary>TEST-061 — EX=True, VES=0.998759</summary>
 
 **SQL gold**
 
@@ -2471,7 +2389,7 @@ SELECT COUNT(*) AS total_transformaciones FROM public.transformation AS t WHERE 
 
 </details>
 
-<details><summary>TEST-062 — EX=True, VES=0.995233</summary>
+<details><summary>TEST-062 — EX=True, VES=0.986449</summary>
 
 **SQL gold**
 
@@ -2497,7 +2415,7 @@ SELECT ti.item_type, SUM(ti.quantity) AS cantidad FROM transformation t JOIN tra
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, ti.item_type AS tipo, SUM(ti.quantity) AS cantidad FROM public.transformation_item AS ti JOIN public.transformation AS t ON ti.transformation_id = t.id JOIN public.product AS p ON ti.product_id = p.id WHERE t.date >= CAST('2026-02-01 00:00:00' AS TIMESTAMP) AND t.date < CAST('2026-03-01 00:00:00' AS TIMESTAMP) GROUP BY p.name, ti.item_type LIMIT 50
+SELECT ti.item_type AS tipo, SUM(ti.quantity) AS total_cantidad FROM public.transformation_item AS ti JOIN public.transformation AS t ON ti.transformation_id = t.id WHERE t.annulled = FALSE AND t.date >= CAST('2026-02-01 00:00:00' AS TIMESTAMP) AND t.date < CAST('2026-03-01 00:00:00' AS TIMESTAMP) GROUP BY ti.item_type LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -2505,21 +2423,19 @@ SELECT p.name AS producto, ti.item_type AS tipo, SUM(ti.quantity) AS cantidad FR
 ```json
 [
   {
-    "producto": "Pollo a la brasa de prueba",
-    "tipo": "Producido",
-    "cantidad": "2.00"
+    "tipo": "Consumo",
+    "total_cantidad": "5.00"
   },
   {
-    "producto": "Pollo entero de prueba",
-    "tipo": "Consumo",
-    "cantidad": "5.00"
+    "tipo": "Producido",
+    "total_cantidad": "2.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-063 — EX=True, VES=0.99664</summary>
+<details><summary>TEST-063 — EX=True, VES=0.983813</summary>
 
 **SQL gold**
 
@@ -2557,7 +2473,7 @@ SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_mo
 
 </details>
 
-<details><summary>TEST-064 — EX=True, VES=1.0</summary>
+<details><summary>TEST-064 — EX=True, VES=0.982379</summary>
 
 **SQL gold**
 
@@ -2570,8 +2486,8 @@ SELECT COALESCE(SUM(jed.debit), 0) AS total_debe, COALESCE(SUM(jed.credit), 0) A
 ```json
 [
   {
-    "total_debe": "200.00",
-    "total_haber": "180.00"
+    "total_debe": "0",
+    "total_haber": "0"
   }
 ]
 ```
@@ -2579,7 +2495,7 @@ SELECT COALESCE(SUM(jed.debit), 0) AS total_debe, COALESCE(SUM(jed.credit), 0) A
 **SQL generada**
 
 ```sql
-SELECT SUM(jed.debit) AS total_debe, SUM(jed.credit) AS total_haber FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-02-01' AS DATE) AND je.entry_date < CAST('2026-03-01' AS DATE)) AND je.status = TRUE LIMIT 50
+SELECT COALESCE(SUM(jed.debit), 0) AS total_debe, COALESCE(SUM(jed.credit), 0) AS total_haber FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-02-01' AS DATE) AND je.entry_date < CAST('2026-03-01' AS DATE)) AND je.status = TRUE LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -2587,15 +2503,15 @@ SELECT SUM(jed.debit) AS total_debe, SUM(jed.credit) AS total_haber FROM public.
 ```json
 [
   {
-    "total_debe": "200.00",
-    "total_haber": "180.00"
+    "total_debe": "0",
+    "total_haber": "0"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-065 — EX=True, VES=0.996617</summary>
+<details><summary>TEST-065 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -2606,56 +2522,24 @@ SELECT aa.code, aa.name, SUM(jed.debit) - SUM(jed.credit) AS saldo FROM journal_
 **Respuesta SQL gold**
 
 ```json
-[
-  {
-    "code": "201001",
-    "name": "Obligaciones de prueba",
-    "saldo": "-80.00"
-  },
-  {
-    "code": "209001",
-    "name": "Cuenta de activo de prueba del mes 2",
-    "saldo": "200.00"
-  },
-  {
-    "code": "401001",
-    "name": "Ventas de prueba",
-    "saldo": "-100.00"
-  }
-]
+[]
 ```
 
 **SQL generada**
 
 ```sql
-SELECT aa.code AS codigo_cuenta, aa.name AS nombre_cuenta, COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto FROM public.accounting_account AS aa JOIN public.journal_entry_detail AS jed ON aa.id = jed.account_id JOIN public.journal_entry AS je ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-02-01' AS DATE) AND je.entry_date < CAST('2026-03-01' AS DATE)) AND je.status = TRUE GROUP BY aa.code, aa.name ORDER BY codigo_cuenta LIMIT 50
+SELECT aa.code AS codigo_cuenta, aa.name AS nombre_cuenta, COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto FROM public.accounting_account AS aa JOIN public.journal_entry_detail AS jed ON jed.account_id = aa.id JOIN public.journal_entry AS je ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-02-01' AS DATE) AND je.entry_date < CAST('2026-03-01' AS DATE)) AND je.status = TRUE GROUP BY aa.code, aa.name ORDER BY codigo_cuenta LIMIT 50
 ```
 
 **Respuesta SQL generada**
 
 ```json
-[
-  {
-    "codigo_cuenta": "201001",
-    "nombre_cuenta": "Obligaciones de prueba",
-    "saldo_neto": "-80.00"
-  },
-  {
-    "codigo_cuenta": "209001",
-    "nombre_cuenta": "Cuenta de activo de prueba del mes 2",
-    "saldo_neto": "200.00"
-  },
-  {
-    "codigo_cuenta": "401001",
-    "nombre_cuenta": "Ventas de prueba",
-    "saldo_neto": "-100.00"
-  }
-]
+[]
 ```
 
 </details>
 
-<details><summary>TEST-066 — EX=True, VES=0.973999</summary>
+<details><summary>TEST-066 — EX=True, VES=0.984643</summary>
 
 **SQL gold**
 
@@ -2666,29 +2550,19 @@ SELECT je.book, COUNT(*) AS total FROM journal_entry je WHERE je.status = TRUE A
 **Respuesta SQL gold**
 
 ```json
-[
-  {
-    "book": "Diario de prueba",
-    "total": 2
-  }
-]
+[]
 ```
 
 **SQL generada**
 
 ```sql
-SELECT je.book AS diario, COUNT(je.id) AS total_asientos FROM public.journal_entry AS je WHERE (je.entry_date >= CAST('2026-02-01' AS DATE) AND je.entry_date < CAST('2026-03-01' AS DATE)) AND je.status = TRUE GROUP BY je.book LIMIT 50
+SELECT je.book AS diario, COUNT(DISTINCT je.id) AS total_asientos FROM public.journal_entry AS je WHERE (je.entry_date >= CAST('2026-02-01' AS DATE) AND je.entry_date < CAST('2026-03-01' AS DATE)) AND je.status = TRUE GROUP BY je.book LIMIT 50
 ```
 
 **Respuesta SQL generada**
 
 ```json
-[
-  {
-    "diario": "Diario de prueba",
-    "total_asientos": "2"
-  }
-]
+[]
 ```
 
 </details>
@@ -2704,38 +2578,24 @@ SELECT je.code, je.entry_date, SUM(jed.debit) AS total_debe, SUM(jed.credit) AS 
 **Respuesta SQL gold**
 
 ```json
-[
-  {
-    "code": "BENCH26-02-02",
-    "entry_date": "2026-02-23",
-    "total_debe": "100.00",
-    "total_haber": "80.00"
-  }
-]
+[]
 ```
 
 **SQL generada**
 
 ```sql
-SELECT je.code AS code, je.entry_date AS entry_date, SUM(jed.debit) AS total_debit, SUM(jed.credit) AS total_credit FROM public.journal_entry AS je JOIN public.journal_entry_detail AS jed ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-02-01' AS DATE) AND je.entry_date < CAST('2026-03-01' AS DATE)) AND je.status = TRUE GROUP BY je.id, je.code, je.entry_date HAVING ABS(SUM(jed.debit) - SUM(jed.credit)) > 0.01 LIMIT 50
+SELECT je.code AS code, je.entry_date AS entry_date, SUM(jed.debit) AS debit, SUM(jed.credit) AS credit FROM public.journal_entry AS je JOIN public.journal_entry_detail AS jed ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-02-01' AS DATE) AND je.entry_date < CAST('2026-03-01' AS DATE)) AND je.status = TRUE GROUP BY je.id, je.code, je.entry_date HAVING ABS(SUM(jed.debit) - SUM(jed.credit)) > 0.01 LIMIT 50
 ```
 
 **Respuesta SQL generada**
 
 ```json
-[
-  {
-    "code": "BENCH26-02-02",
-    "entry_date": "2026-02-23",
-    "total_debit": "100.00",
-    "total_credit": "80.00"
-  }
-]
+[]
 ```
 
 </details>
 
-<details><summary>TEST-068 — EX=True, VES=0.969175</summary>
+<details><summary>TEST-068 — EX=True, VES=0.956362</summary>
 
 **SQL gold**
 
@@ -2748,7 +2608,7 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM 
 ```json
 [
   {
-    "saldo": "120.00"
+    "saldo": "0"
   }
 ]
 ```
@@ -2756,7 +2616,7 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM 
 **SQL generada**
 
 ```sql
-SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id JOIN public.accounting_account AS aa ON jed.account_id = aa.id WHERE (aa.code LIKE '2%' AND je.entry_date >= CAST('2026-02-01' AS DATE) AND je.entry_date < CAST('2026-03-01' AS DATE)) AND je.status = TRUE LIMIT 50
+SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id JOIN public.accounting_account AS aa ON jed.account_id = aa.id WHERE (aa.code LIKE '2%' AND je.entry_date >= CAST('2026-02-01' AS DATE) AND je.entry_date < CAST('2026-03-01' AS DATE)) AND je.status = TRUE LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -2764,7 +2624,7 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM 
 ```json
 [
   {
-    "saldo": "120.00"
+    "saldo_neto": "0"
   }
 ]
 ```
@@ -2782,23 +2642,7 @@ SELECT aa.type, SUM(jed.debit) AS total_debe, SUM(jed.credit) AS total_haber FRO
 **Respuesta SQL gold**
 
 ```json
-[
-  {
-    "type": "Activo",
-    "total_debe": "200.00",
-    "total_haber": "0.00"
-  },
-  {
-    "type": "Ingreso",
-    "total_debe": "0.00",
-    "total_haber": "100.00"
-  },
-  {
-    "type": "Pasivo",
-    "total_debe": "0.00",
-    "total_haber": "80.00"
-  }
-]
+[]
 ```
 
 **SQL generada**
@@ -2810,28 +2654,12 @@ SELECT aa.type AS tipo_cuenta, SUM(jed.debit) AS total_debe, SUM(jed.credit) AS 
 **Respuesta SQL generada**
 
 ```json
-[
-  {
-    "tipo_cuenta": "Activo",
-    "total_debe": "200.00",
-    "total_haber": "0.00"
-  },
-  {
-    "tipo_cuenta": "Ingreso",
-    "total_debe": "0.00",
-    "total_haber": "100.00"
-  },
-  {
-    "tipo_cuenta": "Pasivo",
-    "total_debe": "0.00",
-    "total_haber": "80.00"
-  }
-]
+[]
 ```
 
 </details>
 
-<details><summary>TEST-070 — EX=True, VES=0.935278</summary>
+<details><summary>TEST-070 — EX=True, VES=0.977034</summary>
 
 **SQL gold**
 
@@ -2867,7 +2695,7 @@ SELECT COUNT(*) AS total_periodos FROM public.accounting_period AS ap WHERE ap.s
 
 </details>
 
-<details><summary>TEST-071 — EX=True, VES=0.989261</summary>
+<details><summary>TEST-071 — EX=True, VES=0.999697</summary>
 
 **SQL gold**
 
@@ -2903,7 +2731,7 @@ SELECT COALESCE(SUM(si.total_amount), 0) AS importe_total FROM public.sales_invo
 
 </details>
 
-<details><summary>TEST-072 — EX=True, VES=0.985968</summary>
+<details><summary>TEST-072 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -2949,7 +2777,7 @@ SELECT si.voucher_type AS tipo_comprobante, SUM(si.total_amount) AS total_factur
 
 </details>
 
-<details><summary>TEST-073 — EX=True, VES=0.977008</summary>
+<details><summary>TEST-073 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -2975,7 +2803,7 @@ SELECT pt.name AS medio, SUM(sp.amount) AS total FROM sales_payment sp JOIN paym
 **SQL generada**
 
 ```sql
-SELECT pt.name AS payment_type, SUM(sp.amount) AS total_collected FROM public.sales_payment AS sp JOIN public.payment_type AS pt ON sp.payment_type_id = pt.id WHERE sp.paid_at >= CAST('2026-03-01 00:00:00' AS TIMESTAMP) AND sp.paid_at < CAST('2026-04-01 00:00:00' AS TIMESTAMP) GROUP BY pt.name LIMIT 50
+SELECT pt.name AS medio_de_pago, SUM(sp.amount) AS total_cobrado FROM public.sales_payment AS sp JOIN public.payment_type AS pt ON sp.payment_type_id = pt.id WHERE sp.paid_at >= CAST('2026-03-01' AS DATE) AND sp.paid_at < CAST('2026-04-01' AS DATE) GROUP BY pt.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -2983,19 +2811,19 @@ SELECT pt.name AS payment_type, SUM(sp.amount) AS total_collected FROM public.sa
 ```json
 [
   {
-    "payment_type": "Efectivo",
-    "total_collected": "70.00"
+    "medio_de_pago": "Efectivo",
+    "total_cobrado": "70.00"
   },
   {
-    "payment_type": "Tarjeta",
-    "total_collected": "95.00"
+    "medio_de_pago": "Tarjeta",
+    "total_cobrado": "95.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-074 — EX=True, VES=0.998695</summary>
+<details><summary>TEST-074 — EX=True, VES=0.994414</summary>
 
 **SQL gold**
 
@@ -3016,7 +2844,7 @@ SELECT COUNT(*) AS total FROM sales_order so WHERE so.order_type = 'Llevar' AND 
 **SQL generada**
 
 ```sql
-SELECT COUNT(*) AS total_pedidos FROM public.sales_order AS so WHERE so.order_type = 'Llevar' AND so.status = 'Closed' AND so.ordered_at >= CAST('2026-03-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-04-01 00:00:00' AS TIMESTAMP) LIMIT 50
+SELECT COUNT(*) AS total_pedidos FROM public.sales_order AS so WHERE so.status = 'Closed' AND so.order_type = 'Llevar' AND so.ordered_at >= CAST('2026-03-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-04-01 00:00:00' AS TIMESTAMP) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -3031,7 +2859,7 @@ SELECT COUNT(*) AS total_pedidos FROM public.sales_order AS so WHERE so.order_ty
 
 </details>
 
-<details><summary>TEST-075 — EX=True, VES=1.0</summary>
+<details><summary>TEST-075 — EX=True, VES=0.980974</summary>
 
 **SQL gold**
 
@@ -3069,7 +2897,7 @@ SELECT p.name AS producto, SUM(oi.quantity) AS unidades_vendidas FROM public.ord
 
 </details>
 
-<details><summary>TEST-076 — EX=True, VES=0.976091</summary>
+<details><summary>TEST-076 — EX=True, VES=0.989148</summary>
 
 **SQL gold**
 
@@ -3115,7 +2943,7 @@ SELECT so.order_type AS canal, SUM(si.total_amount) AS total_vendido FROM public
 
 </details>
 
-<details><summary>TEST-077 — EX=True, VES=0.956066</summary>
+<details><summary>TEST-077 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -3137,7 +2965,7 @@ SELECT dt.number AS mesa, COUNT(DISTINCT so.id) AS pedidos FROM sales_order so J
 **SQL generada**
 
 ```sql
-SELECT dt.number AS mesa, COUNT(DISTINCT so.id) AS total_pedidos FROM public.sales_order AS so JOIN public.order_table AS ot ON so.id = ot.order_id JOIN public.dining_table AS dt ON ot.table_id = dt.id WHERE so.status = 'Closed' AND so.ordered_at >= CAST('2026-03-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-04-01 00:00:00' AS TIMESTAMP) GROUP BY dt.number LIMIT 50
+SELECT dt.number AS mesa, COUNT(DISTINCT so.id) AS total_pedidos FROM public.sales_order AS so JOIN public.order_table AS ot ON so.id = ot.order_id JOIN public.dining_table AS dt ON ot.table_id = dt.id WHERE so.status = 'Closed' AND so.ordered_at >= CAST('2026-03-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-04-01 00:00:00' AS TIMESTAMP) GROUP BY dt.number ORDER BY mesa LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -3153,7 +2981,7 @@ SELECT dt.number AS mesa, COUNT(DISTINCT so.id) AS total_pedidos FROM public.sal
 
 </details>
 
-<details><summary>TEST-078 — EX=True, VES=0.966697</summary>
+<details><summary>TEST-078 — EX=False, VES=0.0</summary>
 
 **SQL gold**
 
@@ -3174,7 +3002,7 @@ SELECT COALESCE(SUM(pi.total_amount), 0) AS total FROM purchase_invoice pi WHERE
 **SQL generada**
 
 ```sql
-SELECT COALESCE(SUM(pi.total_amount), 0) AS total_facturas_compra FROM public.purchase_invoice AS pi WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-03-01' AS DATE) AND pi.issued_at < CAST('2026-04-01' AS DATE) LIMIT 50
+SELECT COUNT(*) AS total_facturas_compra FROM public.purchase_invoice AS pi WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-03-01' AS DATE) AND pi.issued_at < CAST('2026-04-01' AS DATE) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -3182,14 +3010,14 @@ SELECT COALESCE(SUM(pi.total_amount), 0) AS total_facturas_compra FROM public.pu
 ```json
 [
   {
-    "total_facturas_compra": "236.00"
+    "total_facturas_compra": "1"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-079 — EX=True, VES=0.950845</summary>
+<details><summary>TEST-079 — EX=True, VES=0.969472</summary>
 
 **SQL gold**
 
@@ -3211,7 +3039,7 @@ SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total FROM purchase
 **SQL generada**
 
 ```sql
-SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total_comprado FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id WHERE pi.issued_at >= CAST('2026-03-01' AS DATE) AND pi.issued_at < CAST('2026-04-01' AS DATE) GROUP BY s.business_name LIMIT 50
+SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total_comprado FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-03-01' AS DATE) AND pi.issued_at < CAST('2026-04-01' AS DATE) GROUP BY s.business_name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -3227,7 +3055,7 @@ SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total_comprado FROM
 
 </details>
 
-<details><summary>TEST-080 — EX=True, VES=0.998828</summary>
+<details><summary>TEST-080 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -3249,7 +3077,7 @@ SELECT pt.name AS medio, SUM(pp.amount) AS total FROM purchase_payment pp JOIN p
 **SQL generada**
 
 ```sql
-SELECT pt.name AS payment_type, COALESCE(SUM(pp.amount), 0) AS total_paid FROM public.purchase_payment AS pp JOIN public.payment_type AS pt ON pp.payment_type_id = pt.id WHERE pp.paid_at >= CAST('2026-03-01 00:00:00' AS TIMESTAMP) AND pp.paid_at < CAST('2026-04-01 00:00:00' AS TIMESTAMP) GROUP BY pt.name LIMIT 50
+SELECT pt.name AS medio_de_pago, SUM(pp.amount) AS total_pagado FROM public.purchase_payment AS pp JOIN public.payment_type AS pt ON pp.payment_type_id = pt.id WHERE pp.paid_at >= CAST('2026-03-01 00:00:00' AS TIMESTAMP) AND pp.paid_at < CAST('2026-04-01 00:00:00' AS TIMESTAMP) GROUP BY pt.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -3257,8 +3085,8 @@ SELECT pt.name AS payment_type, COALESCE(SUM(pp.amount), 0) AS total_paid FROM p
 ```json
 [
   {
-    "payment_type": "Efectivo",
-    "total_paid": "100.00"
+    "medio_de_pago": "Efectivo",
+    "total_pagado": "100.00"
   }
 ]
 ```
@@ -3287,7 +3115,7 @@ SELECT ip.expense_category, SUM(ip.amount_paid) AS total FROM informal_purchase 
 **SQL generada**
 
 ```sql
-SELECT ia.expense_category AS categoria, SUM(ia.amount_paid) AS total_gastado FROM public.informal_purchase AS ia WHERE ia.date >= CAST('2026-03-01' AS DATE) AND ia.date < CAST('2026-04-01' AS DATE) GROUP BY ia.expense_category LIMIT 50
+SELECT i.expense_category AS categoria, SUM(i.amount_paid) AS total_gastado FROM public.informal_purchase AS i WHERE i.date >= CAST('2026-03-01' AS DATE) AND i.date < CAST('2026-04-01' AS DATE) AND i.annulled = FALSE GROUP BY i.expense_category LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -3303,7 +3131,7 @@ SELECT ia.expense_category AS categoria, SUM(ia.amount_paid) AS total_gastado FR
 
 </details>
 
-<details><summary>TEST-082 — EX=True, VES=1.0</summary>
+<details><summary>TEST-082 — EX=True, VES=0.937954</summary>
 
 **SQL gold**
 
@@ -3349,7 +3177,7 @@ SELECT po.status AS estado, COUNT(*) AS total_ordenes FROM public.purchase_order
 
 </details>
 
-<details><summary>TEST-083 — EX=True, VES=0.982338</summary>
+<details><summary>TEST-083 — EX=True, VES=0.996776</summary>
 
 **SQL gold**
 
@@ -3371,7 +3199,7 @@ SELECT p.name, SUM(poi.quantity_received) AS unidades FROM purchase_order po JOI
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, SUM(poi.quantity_received) AS total_unidades_recibidas FROM public.purchase_order_item AS poi JOIN public.purchase_order AS po ON poi.purchase_order_id = po.id JOIN public.product AS p ON poi.product_id = p.id WHERE po.issued_at >= CAST('2026-03-01' AS DATE) AND po.issued_at < CAST('2026-04-01' AS DATE) GROUP BY p.name LIMIT 50
+SELECT p.name AS producto, SUM(poi.quantity_received) AS total_recibido FROM public.purchase_order_item AS poi JOIN public.purchase_order AS po ON poi.purchase_order_id = po.id JOIN public.product AS p ON poi.product_id = p.id WHERE po.issued_at >= CAST('2026-03-01' AS DATE) AND po.issued_at < CAST('2026-04-01' AS DATE) GROUP BY p.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -3380,14 +3208,14 @@ SELECT p.name AS producto, SUM(poi.quantity_received) AS total_unidades_recibida
 [
   {
     "producto": "Pollo entero de prueba",
-    "total_unidades_recibidas": "20.00"
+    "total_recibido": "20.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-084 — EX=True, VES=1.0</summary>
+<details><summary>TEST-084 — EX=True, VES=0.983613</summary>
 
 **SQL gold**
 
@@ -3411,7 +3239,7 @@ SELECT s.business_name AS proveedor, pi.series, pi.number, pi.total_amount - COA
 **SQL generada**
 
 ```sql
-SELECT s.business_name AS proveedor, pi.series AS series, pi.number AS number, pi.total_amount - COALESCE(SUM(pp.amount), 0) AS saldo_pendiente FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id LEFT JOIN public.purchase_payment AS pp ON pi.id = pp.purchase_invoice_id WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-03-01' AS DATE) AND pi.issued_at < CAST('2026-04-01' AS DATE) GROUP BY s.business_name, pi.id, pi.series, pi.number, pi.total_amount HAVING pi.total_amount - COALESCE(SUM(pp.amount), 0) > 0 LIMIT 50
+SELECT s.business_name AS proveedor, pi.series AS serie, pi.number AS numero, (pi.total_amount - COALESCE(SUM(pp.amount), 0)) AS saldo_pendiente FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id LEFT JOIN public.purchase_payment AS pp ON pi.id = pp.purchase_invoice_id WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-03-01' AS DATE) AND pi.issued_at < CAST('2026-04-01' AS DATE) GROUP BY s.business_name, pi.id, pi.series, pi.number, pi.total_amount HAVING (pi.total_amount - COALESCE(SUM(pp.amount), 0)) > 0 LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -3420,8 +3248,8 @@ SELECT s.business_name AS proveedor, pi.series AS series, pi.number AS number, p
 [
   {
     "proveedor": "Avícola Buen Sabor de Prueba",
-    "series": "F026",
-    "number": "990003",
+    "serie": "F026",
+    "numero": "990003",
     "saldo_pendiente": "136.00"
   }
 ]
@@ -3465,7 +3293,7 @@ SELECT COALESCE(SUM(cm.amount), 0) AS total_egresos FROM public.cash_movement AS
 
 </details>
 
-<details><summary>TEST-086 — EX=True, VES=0.979668</summary>
+<details><summary>TEST-086 — EX=True, VES=0.997398</summary>
 
 **SQL gold**
 
@@ -3486,7 +3314,7 @@ SELECT COALESCE(SUM(cm.amount), 0) AS total FROM cash_movement cm WHERE cm.type 
 **SQL generada**
 
 ```sql
-SELECT SUM(cm.amount) AS total_ingresos FROM public.cash_movement AS cm WHERE cm.type = 'INCOME' AND cm.created_at >= CAST('2026-03-01 00:00:00' AS TIMESTAMP) AND cm.created_at < CAST('2026-04-01 00:00:00' AS TIMESTAMP) LIMIT 50
+SELECT COALESCE(SUM(cm.amount), 0) AS total_ingresos FROM public.cash_movement AS cm WHERE cm.type = 'INCOME' AND cm.created_at >= CAST('2026-03-01 00:00:00' AS TIMESTAMP) AND cm.created_at < CAST('2026-04-01 00:00:00' AS TIMESTAMP) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -3501,7 +3329,7 @@ SELECT SUM(cm.amount) AS total_ingresos FROM public.cash_movement AS cm WHERE cm
 
 </details>
 
-<details><summary>TEST-087 — EX=True, VES=0.947736</summary>
+<details><summary>TEST-087 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -3523,7 +3351,7 @@ SELECT cr.name AS caja, COUNT(*) AS sesiones FROM cash_session cs JOIN cash_regi
 **SQL generada**
 
 ```sql
-SELECT cr.name AS caja, COUNT(cs.id) AS sesiones_cerradas FROM public.cash_session AS cs JOIN public.cash_register AS cr ON cs.cash_register_id = cr.id WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-03-01' AS DATE) AND cs.closed_at < CAST('2026-04-01' AS DATE) GROUP BY cr.name LIMIT 50
+SELECT cr.name AS caja, COUNT(cs.id) AS sesiones_cerradas FROM public.cash_session AS cs JOIN public.cash_register AS cr ON cs.cash_register_id = cr.id WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-03-01 00:00:00' AS TIMESTAMP) AND cs.closed_at < CAST('2026-04-01 00:00:00' AS TIMESTAMP) GROUP BY cr.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -3539,7 +3367,7 @@ SELECT cr.name AS caja, COUNT(cs.id) AS sesiones_cerradas FROM public.cash_sessi
 
 </details>
 
-<details><summary>TEST-088 — EX=True, VES=1.0</summary>
+<details><summary>TEST-088 — EX=True, VES=0.988816</summary>
 
 **SQL gold**
 
@@ -3562,7 +3390,7 @@ SELECT cr.name AS caja, SUM(cs.sales_cash) AS ventas_efectivo, SUM(cs.sales_othe
 **SQL generada**
 
 ```sql
-SELECT cr.name AS caja, SUM(cs.sales_cash) AS ventas_efectivo, SUM(cs.sales_other) AS ventas_otros FROM public.cash_session AS cs JOIN public.cash_register AS cr ON cs.cash_register_id = cr.id WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-03-01 00:00:00' AS TIMESTAMP) AND cs.closed_at < CAST('2026-04-01 00:00:00' AS TIMESTAMP) GROUP BY cr.name LIMIT 50
+SELECT cr.name AS caja, SUM(cs.sales_cash) AS ventas_efectivo, SUM(cs.sales_other) AS ventas_otros FROM public.cash_session AS cs JOIN public.cash_register AS cr ON cs.cash_register_id = cr.id WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-03-01' AS DATE) AND cs.closed_at < CAST('2026-04-01' AS DATE) GROUP BY cr.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -3579,7 +3407,7 @@ SELECT cr.name AS caja, SUM(cs.sales_cash) AS ventas_efectivo, SUM(cs.sales_othe
 
 </details>
 
-<details><summary>TEST-089 — EX=True, VES=1.0</summary>
+<details><summary>TEST-089 — EX=True, VES=0.970432</summary>
 
 **SQL gold**
 
@@ -3600,7 +3428,7 @@ SELECT COALESCE(SUM(cs.difference), 0) AS diferencia FROM cash_session cs WHERE 
 **SQL generada**
 
 ```sql
-SELECT COALESCE(SUM(cs.difference), 0) AS total_diferencia FROM public.cash_session AS cs WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-03-01 00:00:00' AS TIMESTAMP) AND cs.closed_at < CAST('2026-04-01 00:00:00' AS TIMESTAMP) LIMIT 50
+SELECT COALESCE(SUM(cs.difference), 0) AS total_diferencia FROM public.cash_session AS cs WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-03-01' AS DATE) AND cs.closed_at < CAST('2026-04-01' AS DATE) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -3615,7 +3443,7 @@ SELECT COALESCE(SUM(cs.difference), 0) AS total_diferencia FROM public.cash_sess
 
 </details>
 
-<details><summary>TEST-090 — EX=True, VES=1.0</summary>
+<details><summary>TEST-090 — EX=True, VES=0.98074</summary>
 
 **SQL gold**
 
@@ -3641,7 +3469,7 @@ SELECT cm.type, SUM(cm.amount) AS total FROM cash_movement cm WHERE cm.created_a
 **SQL generada**
 
 ```sql
-SELECT cm.type AS tipo_movimiento, SUM(cm.amount) AS total_movido FROM public.cash_movement AS cm WHERE cm.created_at >= CAST('2026-03-01 00:00:00' AS TIMESTAMP) AND cm.created_at < CAST('2026-04-01 00:00:00' AS TIMESTAMP) GROUP BY cm.type LIMIT 50
+SELECT cm.type AS tipo_movimiento, SUM(cm.amount) AS total_monto FROM public.cash_movement AS cm WHERE cm.created_at >= CAST('2026-03-01 00:00:00' AS TIMESTAMP) AND cm.created_at < CAST('2026-04-01 00:00:00' AS TIMESTAMP) GROUP BY cm.type LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -3650,11 +3478,11 @@ SELECT cm.type AS tipo_movimiento, SUM(cm.amount) AS total_movido FROM public.ca
 [
   {
     "tipo_movimiento": "INCOME",
-    "total_movido": "120.00"
+    "total_monto": "120.00"
   },
   {
     "tipo_movimiento": "EXPENSE",
-    "total_movido": "45.00"
+    "total_monto": "45.00"
   }
 ]
 ```
@@ -3699,7 +3527,7 @@ SELECT cr.name AS caja_registradora, SUM(cm.amount) AS total_egresos FROM public
 
 </details>
 
-<details><summary>TEST-092 — EX=True, VES=1.0</summary>
+<details><summary>TEST-092 — EX=True, VES=0.984893</summary>
 
 **SQL gold**
 
@@ -3711,6 +3539,11 @@ SELECT im.movement_type, COUNT(*) AS movimientos, SUM(im.quantity) AS cantidad F
 
 ```json
 [
+  {
+    "movement_type": "Purchase",
+    "movimientos": 1,
+    "cantidad": "20.00"
+  },
   {
     "movement_type": "Sale",
     "movimientos": 1,
@@ -3725,11 +3558,6 @@ SELECT im.movement_type, COUNT(*) AS movimientos, SUM(im.quantity) AS cantidad F
     "movement_type": "Adjustment",
     "movimientos": 1,
     "cantidad": "3.00"
-  },
-  {
-    "movement_type": "Purchase",
-    "movimientos": 1,
-    "cantidad": "20.00"
   }
 ]
 ```
@@ -3737,13 +3565,18 @@ SELECT im.movement_type, COUNT(*) AS movimientos, SUM(im.quantity) AS cantidad F
 **SQL generada**
 
 ```sql
-SELECT im.movement_type AS tipo_movimiento, COUNT(*) AS total_movimientos, SUM(im.quantity) AS cantidad_total FROM public.inventory_movement AS im WHERE im.moved_at >= CAST('2026-03-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-04-01 00:00:00' AS TIMESTAMP) GROUP BY im.movement_type LIMIT 50
+SELECT im.movement_type AS tipo_movimiento, COUNT(im.id) AS total_movimientos, SUM(im.quantity) AS cantidad_total FROM public.inventory_movement AS im WHERE im.moved_at >= CAST('2026-03-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-04-01 00:00:00' AS TIMESTAMP) GROUP BY im.movement_type LIMIT 50
 ```
 
 **Respuesta SQL generada**
 
 ```json
 [
+  {
+    "tipo_movimiento": "Purchase",
+    "total_movimientos": "1",
+    "cantidad_total": "20.00"
+  },
   {
     "tipo_movimiento": "Sale",
     "total_movimientos": "1",
@@ -3758,11 +3591,6 @@ SELECT im.movement_type AS tipo_movimiento, COUNT(*) AS total_movimientos, SUM(i
     "tipo_movimiento": "Adjustment",
     "total_movimientos": "1",
     "cantidad_total": "3.00"
-  },
-  {
-    "tipo_movimiento": "Purchase",
-    "total_movimientos": "1",
-    "cantidad_total": "20.00"
   }
 ]
 ```
@@ -3791,7 +3619,7 @@ SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN prod
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, SUM(im.quantity) AS unidades FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Sale' AND im.moved_at >= CAST('2026-03-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-04-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY unidades DESC LIMIT 50
+SELECT p.name AS producto, SUM(im.quantity) AS total_unidades FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Sale' AND im.moved_at >= CAST('2026-03-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-04-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY total_unidades DESC LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -3800,14 +3628,14 @@ SELECT p.name AS producto, SUM(im.quantity) AS unidades FROM public.inventory_mo
 [
   {
     "producto": "Pollo a la brasa de prueba",
-    "unidades": "2.00"
+    "total_unidades": "2.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-094 — EX=True, VES=1.0</summary>
+<details><summary>TEST-094 — EX=True, VES=0.988573</summary>
 
 **SQL gold**
 
@@ -3845,7 +3673,7 @@ SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_mo
 
 </details>
 
-<details><summary>TEST-095 — EX=True, VES=1.0</summary>
+<details><summary>TEST-095 — EX=True, VES=0.994309</summary>
 
 **SQL gold**
 
@@ -3867,7 +3695,7 @@ SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN prod
 **SQL generada**
 
 ```sql
-SELECT p.name AS insumo, SUM(poi.quantity_received) AS cantidad FROM public.purchase_order_item AS poi JOIN public.product AS p ON poi.product_id = p.id JOIN public.purchase_order AS po ON poi.purchase_order_id = po.id WHERE po.received_at >= '2026-03-01' AND po.received_at < '2026-04-01' GROUP BY p.name ORDER BY cantidad DESC LIMIT 50
+SELECT p.name AS insumo, SUM(im.quantity) AS cantidad FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Purchase' AND im.moved_at >= CAST('2026-03-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-04-01 00:00:00' AS TIMESTAMP) GROUP BY p.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -3883,7 +3711,7 @@ SELECT p.name AS insumo, SUM(poi.quantity_received) AS cantidad FROM public.purc
 
 </details>
 
-<details><summary>TEST-096 — EX=True, VES=0.983191</summary>
+<details><summary>TEST-096 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -3945,7 +3773,7 @@ SELECT ti.item_type, SUM(ti.quantity) AS cantidad FROM transformation t JOIN tra
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, ti.item_type AS tipo, SUM(ti.quantity) AS cantidad FROM public.transformation_item AS ti JOIN public.transformation AS t ON ti.transformation_id = t.id JOIN public.product AS p ON ti.product_id = p.id WHERE t.date >= CAST('2026-03-01 00:00:00' AS TIMESTAMP) AND t.date < CAST('2026-04-01 00:00:00' AS TIMESTAMP) GROUP BY p.name, ti.item_type LIMIT 50
+SELECT ti.item_type AS tipo, SUM(ti.quantity) AS cantidad FROM public.transformation_item AS ti JOIN public.transformation AS t ON ti.transformation_id = t.id WHERE t.annulled = FALSE AND t.date >= CAST('2026-03-01 00:00:00' AS TIMESTAMP) AND t.date < CAST('2026-04-01 00:00:00' AS TIMESTAMP) GROUP BY ti.item_type LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -3953,14 +3781,12 @@ SELECT p.name AS producto, ti.item_type AS tipo, SUM(ti.quantity) AS cantidad FR
 ```json
 [
   {
-    "producto": "Pollo a la brasa de prueba",
-    "tipo": "Producido",
-    "cantidad": "2.00"
-  },
-  {
-    "producto": "Pollo entero de prueba",
     "tipo": "Consumo",
     "cantidad": "5.00"
+  },
+  {
+    "tipo": "Producido",
+    "cantidad": "2.00"
   }
 ]
 ```
@@ -3989,7 +3815,7 @@ SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN prod
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Adjustment' AND im.moved_at >= CAST('2026-03-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-04-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY cantidad DESC LIMIT 50
+SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Adjustment' AND im.moved_at >= CAST('2026-03-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-04-01 00:00:00' AS TIMESTAMP) GROUP BY p.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -4005,7 +3831,7 @@ SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_mo
 
 </details>
 
-<details><summary>TEST-099 — EX=True, VES=0.996738</summary>
+<details><summary>TEST-099 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -4018,8 +3844,8 @@ SELECT COALESCE(SUM(jed.debit), 0) AS total_debe, COALESCE(SUM(jed.credit), 0) A
 ```json
 [
   {
-    "total_debe": "200.00",
-    "total_haber": "180.00"
+    "total_debe": "0",
+    "total_haber": "0"
   }
 ]
 ```
@@ -4035,15 +3861,15 @@ SELECT COALESCE(SUM(jed.debit), 0) AS total_debe, COALESCE(SUM(jed.credit), 0) A
 ```json
 [
   {
-    "total_debe": "200.00",
-    "total_haber": "180.00"
+    "total_debe": "0",
+    "total_haber": "0"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-100 — EX=True, VES=0.998708</summary>
+<details><summary>TEST-100 — EX=True, VES=0.980159</summary>
 
 **SQL gold**
 
@@ -4054,56 +3880,24 @@ SELECT aa.code, aa.name, SUM(jed.debit) - SUM(jed.credit) AS saldo FROM journal_
 **Respuesta SQL gold**
 
 ```json
-[
-  {
-    "code": "201001",
-    "name": "Obligaciones de prueba",
-    "saldo": "-80.00"
-  },
-  {
-    "code": "309001",
-    "name": "Cuenta de activo de prueba del mes 3",
-    "saldo": "200.00"
-  },
-  {
-    "code": "401001",
-    "name": "Ventas de prueba",
-    "saldo": "-100.00"
-  }
-]
+[]
 ```
 
 **SQL generada**
 
 ```sql
-SELECT aa.code AS codigo_cuenta, aa.name AS nombre_cuenta, COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto FROM public.accounting_account AS aa JOIN public.journal_entry_detail AS jed ON jed.account_id = aa.id JOIN public.journal_entry AS je ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-03-01' AS DATE) AND je.entry_date < CAST('2026-04-01' AS DATE)) AND je.status = TRUE GROUP BY aa.code, aa.name ORDER BY codigo_cuenta LIMIT 50
+SELECT aa.code AS codigo_cuenta, aa.name AS nombre_cuenta, COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto FROM public.accounting_account AS aa JOIN public.journal_entry_detail AS jed ON jed.account_id = aa.id JOIN public.journal_entry AS je ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-03-01' AS DATE) AND je.entry_date < CAST('2026-04-01' AS DATE)) AND je.status = TRUE GROUP BY aa.code, aa.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
 
 ```json
-[
-  {
-    "codigo_cuenta": "201001",
-    "nombre_cuenta": "Obligaciones de prueba",
-    "saldo_neto": "-80.00"
-  },
-  {
-    "codigo_cuenta": "309001",
-    "nombre_cuenta": "Cuenta de activo de prueba del mes 3",
-    "saldo_neto": "200.00"
-  },
-  {
-    "codigo_cuenta": "401001",
-    "nombre_cuenta": "Ventas de prueba",
-    "saldo_neto": "-100.00"
-  }
-]
+[]
 ```
 
 </details>
 
-<details><summary>TEST-101 — EX=True, VES=1.0</summary>
+<details><summary>TEST-101 — EX=True, VES=0.994081</summary>
 
 **SQL gold**
 
@@ -4114,34 +3908,24 @@ SELECT je.book, COUNT(*) AS total FROM journal_entry je WHERE je.status = TRUE A
 **Respuesta SQL gold**
 
 ```json
-[
-  {
-    "book": "Diario de prueba",
-    "total": 2
-  }
-]
+[]
 ```
 
 **SQL generada**
 
 ```sql
-SELECT je.book AS diario, COUNT(je.id) AS total_asientos FROM public.journal_entry AS je WHERE (je.entry_date >= CAST('2026-03-01' AS DATE) AND je.entry_date < CAST('2026-04-01' AS DATE)) AND je.status = TRUE GROUP BY je.book LIMIT 50
+SELECT je.book AS diario, COUNT(DISTINCT je.id) AS total_asientos FROM public.journal_entry AS je WHERE (je.entry_date >= CAST('2026-03-01' AS DATE) AND je.entry_date < CAST('2026-04-01' AS DATE)) AND je.status = TRUE GROUP BY je.book LIMIT 50
 ```
 
 **Respuesta SQL generada**
 
 ```json
-[
-  {
-    "diario": "Diario de prueba",
-    "total_asientos": "2"
-  }
-]
+[]
 ```
 
 </details>
 
-<details><summary>TEST-102 — EX=True, VES=0.995707</summary>
+<details><summary>TEST-102 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -4152,38 +3936,24 @@ SELECT je.code, je.entry_date, SUM(jed.debit) AS total_debe, SUM(jed.credit) AS 
 **Respuesta SQL gold**
 
 ```json
-[
-  {
-    "code": "BENCH26-03-02",
-    "entry_date": "2026-03-23",
-    "total_debe": "100.00",
-    "total_haber": "80.00"
-  }
-]
+[]
 ```
 
 **SQL generada**
 
 ```sql
-SELECT je.code AS code, je.entry_date AS entry_date, SUM(jed.debit) AS total_debit, SUM(jed.credit) AS total_credit FROM public.journal_entry AS je JOIN public.journal_entry_detail AS jed ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-03-01' AS DATE) AND je.entry_date < CAST('2026-04-01' AS DATE)) AND je.status = TRUE GROUP BY je.id, je.code, je.entry_date HAVING ABS(SUM(jed.debit) - SUM(jed.credit)) > 0.01 LIMIT 50
+SELECT je.code AS code, je.entry_date AS entry_date, SUM(jed.debit) AS debit, SUM(jed.credit) AS credit FROM public.journal_entry AS je JOIN public.journal_entry_detail AS jed ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-03-01' AS DATE) AND je.entry_date < CAST('2026-04-01' AS DATE)) AND je.status = TRUE GROUP BY je.id, je.code, je.entry_date HAVING ABS(SUM(jed.debit) - SUM(jed.credit)) > 0.01 LIMIT 50
 ```
 
 **Respuesta SQL generada**
 
 ```json
-[
-  {
-    "code": "BENCH26-03-02",
-    "entry_date": "2026-03-23",
-    "total_debit": "100.00",
-    "total_credit": "80.00"
-  }
-]
+[]
 ```
 
 </details>
 
-<details><summary>TEST-103 — EX=True, VES=0.99708</summary>
+<details><summary>TEST-103 — EX=True, VES=0.985345</summary>
 
 **SQL gold**
 
@@ -4196,7 +3966,7 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM 
 ```json
 [
   {
-    "saldo": "200.00"
+    "saldo": "0"
   }
 ]
 ```
@@ -4204,7 +3974,7 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM 
 **SQL generada**
 
 ```sql
-SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id JOIN public.accounting_account AS aa ON jed.account_id = aa.id WHERE (aa.code LIKE '3%' AND je.entry_date >= CAST('2026-03-01' AS DATE) AND je.entry_date < CAST('2026-04-01' AS DATE)) AND je.status = TRUE LIMIT 50
+SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id JOIN public.accounting_account AS aa ON jed.account_id = aa.id WHERE (aa.code LIKE '3%' AND je.entry_date >= CAST('2026-03-01' AS DATE) AND je.entry_date < CAST('2026-04-01' AS DATE)) AND je.status = TRUE LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -4212,14 +3982,14 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM 
 ```json
 [
   {
-    "saldo": "200.00"
+    "saldo_neto": "0"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-104 — EX=True, VES=1.0</summary>
+<details><summary>TEST-104 — EX=True, VES=0.981503</summary>
 
 **SQL gold**
 
@@ -4230,23 +4000,7 @@ SELECT aa.type, SUM(jed.debit) AS total_debe, SUM(jed.credit) AS total_haber FRO
 **Respuesta SQL gold**
 
 ```json
-[
-  {
-    "type": "Activo",
-    "total_debe": "200.00",
-    "total_haber": "0.00"
-  },
-  {
-    "type": "Ingreso",
-    "total_debe": "0.00",
-    "total_haber": "100.00"
-  },
-  {
-    "type": "Pasivo",
-    "total_debe": "0.00",
-    "total_haber": "80.00"
-  }
-]
+[]
 ```
 
 **SQL generada**
@@ -4258,28 +4012,12 @@ SELECT aa.type AS tipo_cuenta, COALESCE(SUM(jed.debit), 0) AS total_debe, COALES
 **Respuesta SQL generada**
 
 ```json
-[
-  {
-    "tipo_cuenta": "Activo",
-    "total_debe": "200.00",
-    "total_haber": "0.00"
-  },
-  {
-    "tipo_cuenta": "Ingreso",
-    "total_debe": "0.00",
-    "total_haber": "100.00"
-  },
-  {
-    "tipo_cuenta": "Pasivo",
-    "total_debe": "0.00",
-    "total_haber": "80.00"
-  }
-]
+[]
 ```
 
 </details>
 
-<details><summary>TEST-105 — EX=True, VES=0.98711</summary>
+<details><summary>TEST-105 — EX=True, VES=0.996903</summary>
 
 **SQL gold**
 
@@ -4336,7 +4074,7 @@ SELECT COALESCE(SUM(si.total_amount), 0) AS total FROM sales_invoice si WHERE si
 **SQL generada**
 
 ```sql
-SELECT COALESCE(SUM(si.total_amount), 0) AS importe_total FROM public.sales_invoice AS si WHERE si.issued_at >= '2026-04-01' AND si.issued_at < '2026-05-01' LIMIT 50
+SELECT COALESCE(SUM(si.total_amount), 0) AS total_importe FROM public.sales_invoice AS si WHERE si.issued_at >= CAST('2026-04-01' AS DATE) AND si.issued_at < CAST('2026-05-01' AS DATE) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -4344,14 +4082,14 @@ SELECT COALESCE(SUM(si.total_amount), 0) AS importe_total FROM public.sales_invo
 ```json
 [
   {
-    "importe_total": "165.00"
+    "total_importe": "165.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-107 — EX=True, VES=0.995948</summary>
+<details><summary>TEST-107 — EX=True, VES=0.997256</summary>
 
 **SQL gold**
 
@@ -4397,7 +4135,7 @@ SELECT si.voucher_type AS tipo_comprobante, SUM(si.total_amount) AS total_factur
 
 </details>
 
-<details><summary>TEST-108 — EX=True, VES=1.0</summary>
+<details><summary>TEST-108 — EX=True, VES=0.966767</summary>
 
 **SQL gold**
 
@@ -4443,7 +4181,7 @@ SELECT pt.name AS medio_de_pago, SUM(sp.amount) AS total_cobrado FROM public.sal
 
 </details>
 
-<details><summary>TEST-109 — EX=True, VES=0.981595</summary>
+<details><summary>TEST-109 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -4464,7 +4202,7 @@ SELECT COUNT(*) AS total FROM sales_order so WHERE so.order_type = 'Llevar' AND 
 **SQL generada**
 
 ```sql
-SELECT COUNT(*) AS total_pedidos FROM public.sales_order AS so WHERE so.status = 'Closed' AND so.order_type = 'Llevar' AND so.ordered_at >= CAST('2026-04-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-05-01 00:00:00' AS TIMESTAMP) LIMIT 50
+SELECT COUNT(*) AS total_pedidos FROM public.sales_order AS a WHERE a.order_type = 'Llevar' AND a.status = 'Closed' AND a.ordered_at >= CAST('2026-04-01' AS DATE) AND a.ordered_at < CAST('2026-05-01' AS DATE) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -4479,7 +4217,7 @@ SELECT COUNT(*) AS total_pedidos FROM public.sales_order AS so WHERE so.status =
 
 </details>
 
-<details><summary>TEST-110 — EX=True, VES=0.958147</summary>
+<details><summary>TEST-110 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -4501,7 +4239,7 @@ SELECT p.name, SUM(oi.quantity) AS unidades FROM sales_order so JOIN order_item 
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, SUM(oi.quantity) AS unidades_vendidas FROM public.order_item AS oi JOIN public.sales_order AS so ON oi.order_id = so.id JOIN public.product AS p ON oi.product_id = p.id WHERE so.status = 'Closed' AND so.ordered_at >= CAST('2026-04-01' AS DATE) AND so.ordered_at < CAST('2026-05-01' AS DATE) GROUP BY p.name ORDER BY unidades_vendidas DESC LIMIT 50
+SELECT p.name AS producto, SUM(oi.quantity) AS total_unidades FROM public.order_item AS oi JOIN public.sales_order AS so ON oi.order_id = so.id JOIN public.product AS p ON oi.product_id = p.id WHERE so.status = 'Closed' AND so.ordered_at >= CAST('2026-04-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-05-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY total_unidades DESC LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -4510,14 +4248,14 @@ SELECT p.name AS producto, SUM(oi.quantity) AS unidades_vendidas FROM public.ord
 [
   {
     "producto": "Pollo a la brasa de prueba",
-    "unidades_vendidas": "3"
+    "total_unidades": "3"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-111 — EX=True, VES=1.0</summary>
+<details><summary>TEST-111 — EX=True, VES=0.972895</summary>
 
 **SQL gold**
 
@@ -4543,7 +4281,7 @@ SELECT so.order_type, SUM(oi.subtotal) AS total FROM sales_order so JOIN order_i
 **SQL generada**
 
 ```sql
-SELECT so.order_type AS canal, SUM(si.total_amount) AS total_vendido FROM public.sales_invoice AS si JOIN public.sales_order AS so ON si.order_id = so.id WHERE si.issued_at >= CAST('2026-04-01' AS DATE) AND si.issued_at < CAST('2026-05-01' AS DATE) GROUP BY so.order_type LIMIT 50
+SELECT so.order_type AS canal, SUM(si.total_amount) AS total_vendido FROM public.sales_order AS so JOIN public.sales_invoice AS si ON si.order_id = so.id WHERE si.issued_at >= CAST('2026-04-01' AS DATE) AND si.issued_at < CAST('2026-05-01' AS DATE) GROUP BY so.order_type LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -4563,7 +4301,7 @@ SELECT so.order_type AS canal, SUM(si.total_amount) AS total_vendido FROM public
 
 </details>
 
-<details><summary>TEST-112 — EX=True, VES=0.949421</summary>
+<details><summary>TEST-112 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -4601,7 +4339,7 @@ SELECT dt.number AS mesa, COUNT(DISTINCT so.id) AS total_pedidos FROM public.sal
 
 </details>
 
-<details><summary>TEST-113 — EX=True, VES=1.0</summary>
+<details><summary>TEST-113 — EX=True, VES=0.99891</summary>
 
 **SQL gold**
 
@@ -4622,7 +4360,7 @@ SELECT COALESCE(SUM(pi.total_amount), 0) AS total FROM purchase_invoice pi WHERE
 **SQL generada**
 
 ```sql
-SELECT SUM(pi.total_amount) AS total_facturas_compra FROM public.purchase_invoice AS pi WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-04-01' AS DATE) AND pi.issued_at < CAST('2026-05-01' AS DATE) LIMIT 50
+SELECT COALESCE(SUM(pi.total_amount), 0) AS total_facturas_compra FROM public.purchase_invoice AS pi WHERE pi.active = TRUE AND pi.issued_at >= '2026-04-01' AND pi.issued_at < '2026-05-01' LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -4637,7 +4375,7 @@ SELECT SUM(pi.total_amount) AS total_facturas_compra FROM public.purchase_invoic
 
 </details>
 
-<details><summary>TEST-114 — EX=True, VES=0.756703</summary>
+<details><summary>TEST-114 — EX=True, VES=0.951938</summary>
 
 **SQL gold**
 
@@ -4659,7 +4397,7 @@ SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total FROM purchase
 **SQL generada**
 
 ```sql
-SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total_compras FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id WHERE pi.issued_at >= CAST('2026-04-01' AS DATE) AND pi.issued_at < CAST('2026-05-01' AS DATE) GROUP BY s.business_name ORDER BY total_compras DESC LIMIT 50
+SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total_comprado FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-04-01' AS DATE) AND pi.issued_at < CAST('2026-05-01' AS DATE) GROUP BY s.business_name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -4668,7 +4406,7 @@ SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total_compras FROM 
 [
   {
     "proveedor": "Avícola Buen Sabor de Prueba",
-    "total_compras": "236.00"
+    "total_comprado": "236.00"
   }
 ]
 ```
@@ -4697,7 +4435,7 @@ SELECT pt.name AS medio, SUM(pp.amount) AS total FROM purchase_payment pp JOIN p
 **SQL generada**
 
 ```sql
-SELECT pt.name AS medio_de_pago, SUM(pp.amount) AS total_pagado FROM public.purchase_payment AS pp JOIN public.payment_type AS pt ON pp.payment_type_id = pt.id WHERE pp.paid_at >= CAST('2026-04-01' AS DATE) AND pp.paid_at < CAST('2026-05-01' AS DATE) GROUP BY pt.name LIMIT 50
+SELECT pt.name AS medio_pago, SUM(pp.amount) AS total_pagado FROM public.purchase_payment AS pp JOIN public.payment_type AS pt ON pp.payment_type_id = pt.id WHERE pp.paid_at >= '2026-04-01' AND pp.paid_at < '2026-05-01' GROUP BY pt.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -4705,7 +4443,7 @@ SELECT pt.name AS medio_de_pago, SUM(pp.amount) AS total_pagado FROM public.purc
 ```json
 [
   {
-    "medio_de_pago": "Efectivo",
+    "medio_pago": "Efectivo",
     "total_pagado": "100.00"
   }
 ]
@@ -4713,7 +4451,7 @@ SELECT pt.name AS medio_de_pago, SUM(pp.amount) AS total_pagado FROM public.purc
 
 </details>
 
-<details><summary>TEST-116 — EX=True, VES=0.977518</summary>
+<details><summary>TEST-116 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -4735,7 +4473,7 @@ SELECT ip.expense_category, SUM(ip.amount_paid) AS total FROM informal_purchase 
 **SQL generada**
 
 ```sql
-SELECT ip.expense_category AS categoria, SUM(ip.amount_paid) AS total_gastado FROM public.informal_purchase AS ip WHERE ip.date >= CAST('2026-04-01' AS DATE) AND ip.date < CAST('2026-05-01' AS DATE) AND ip.annulled = FALSE GROUP BY ip.expense_category LIMIT 50
+SELECT i.expense_category AS categoria, SUM(i.amount_paid) AS total_gastado FROM public.informal_purchase AS i WHERE i.annulled = FALSE AND i.date >= CAST('2026-04-01' AS DATE) AND i.date < CAST('2026-05-01' AS DATE) GROUP BY i.expense_category LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -4764,11 +4502,11 @@ SELECT po.status, COUNT(*) AS total FROM purchase_order po WHERE po.issued_at >=
 ```json
 [
   {
-    "status": "FullyReceived",
+    "status": "Pending",
     "total": 1
   },
   {
-    "status": "Pending",
+    "status": "FullyReceived",
     "total": 1
   }
 ]
@@ -4785,11 +4523,11 @@ SELECT po.status AS estado, COUNT(*) AS total_ordenes FROM public.purchase_order
 ```json
 [
   {
-    "estado": "FullyReceived",
+    "estado": "Pending",
     "total_ordenes": "1"
   },
   {
-    "estado": "Pending",
+    "estado": "FullyReceived",
     "total_ordenes": "1"
   }
 ]
@@ -4797,7 +4535,7 @@ SELECT po.status AS estado, COUNT(*) AS total_ordenes FROM public.purchase_order
 
 </details>
 
-<details><summary>TEST-118 — EX=True, VES=1.0</summary>
+<details><summary>TEST-118 — EX=True, VES=0.962233</summary>
 
 **SQL gold**
 
@@ -4819,7 +4557,7 @@ SELECT p.name, SUM(poi.quantity_received) AS unidades FROM purchase_order po JOI
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, SUM(poi.quantity_received) AS unidades_recibidas FROM public.purchase_order_item AS poi JOIN public.purchase_order AS po ON poi.purchase_order_id = po.id JOIN public.product AS p ON poi.product_id = p.id WHERE po.issued_at >= CAST('2026-04-01' AS DATE) AND po.issued_at < CAST('2026-05-01' AS DATE) GROUP BY p.name LIMIT 50
+SELECT p.name AS producto, SUM(poi.quantity_received) AS total_unidades_recibidas FROM public.purchase_order_item AS poi JOIN public.purchase_order AS po ON poi.purchase_order_id = po.id JOIN public.product AS p ON poi.product_id = p.id WHERE po.issued_at >= CAST('2026-04-01' AS DATE) AND po.issued_at < CAST('2026-05-01' AS DATE) GROUP BY p.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -4828,7 +4566,7 @@ SELECT p.name AS producto, SUM(poi.quantity_received) AS unidades_recibidas FROM
 [
   {
     "producto": "Pollo entero de prueba",
-    "unidades_recibidas": "20.00"
+    "total_unidades_recibidas": "20.00"
   }
 ]
 ```
@@ -4859,7 +4597,7 @@ SELECT s.business_name AS proveedor, pi.series, pi.number, pi.total_amount - COA
 **SQL generada**
 
 ```sql
-SELECT s.business_name AS proveedor, pi.series AS serie, pi.number AS número, (pi.total_amount - COALESCE(pagos.total_pagado, 0)) AS saldo_pendiente FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id LEFT JOIN (SELECT purchase_payment.purchase_invoice_id AS purchase_invoice_id, SUM(purchase_payment.amount) AS total_pagado FROM public.purchase_payment AS purchase_payment GROUP BY purchase_payment.purchase_invoice_id) AS pagos ON pi.id = pagos.purchase_invoice_id WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-04-01' AS DATE) AND pi.issued_at < CAST('2026-05-01' AS DATE) AND (pi.total_amount - COALESCE(pagos.total_pagado, 0)) > 0 LIMIT 50
+SELECT s.business_name AS proveedor, pi.series AS serie, pi.number AS number, (pi.total_amount - COALESCE(pagos.total_pagado, 0)) AS saldo_pendiente FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id LEFT JOIN (SELECT pp.purchase_invoice_id AS purchase_invoice_id, SUM(pp.amount) AS total_pagado FROM public.purchase_payment AS pp GROUP BY pp.purchase_invoice_id) AS pagos ON pi.id = pagos.purchase_invoice_id WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-04-01' AS DATE) AND pi.issued_at < CAST('2026-05-01' AS DATE) AND pi.total_amount > COALESCE(pagos.total_pagado, 0) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -4869,7 +4607,7 @@ SELECT s.business_name AS proveedor, pi.series AS serie, pi.number AS número, (
   {
     "proveedor": "Avícola Buen Sabor de Prueba",
     "serie": "F026",
-    "número": "990004",
+    "number": "990004",
     "saldo_pendiente": "136.00"
   }
 ]
@@ -4877,7 +4615,7 @@ SELECT s.business_name AS proveedor, pi.series AS serie, pi.number AS número, (
 
 </details>
 
-<details><summary>TEST-120 — EX=True, VES=1.0</summary>
+<details><summary>TEST-120 — EX=True, VES=0.99896</summary>
 
 **SQL gold**
 
@@ -4898,7 +4636,7 @@ SELECT COALESCE(SUM(cm.amount), 0) AS total FROM cash_movement cm WHERE cm.type 
 **SQL generada**
 
 ```sql
-SELECT COALESCE(SUM(cm.amount), 0) AS total_egresos FROM public.cash_movement AS cm WHERE cm.type = 'EXPENSE' AND cm.created_at >= CAST('2026-04-01 00:00:00' AS TIMESTAMP) AND cm.created_at < CAST('2026-05-01 00:00:00' AS TIMESTAMP) LIMIT 50
+SELECT SUM(cm.amount) AS total_egresos FROM public.cash_movement AS cm JOIN public.cash_session AS cs ON cm.session_id = cs.id WHERE cm.type = 'EXPENSE' AND cs.closed_at >= CAST('2026-04-01 00:00:00' AS TIMESTAMP) AND cs.closed_at < CAST('2026-05-01 00:00:00' AS TIMESTAMP) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -4987,7 +4725,7 @@ SELECT cr.name AS caja, COUNT(cs.id) AS sesiones_cerradas FROM public.cash_sessi
 
 </details>
 
-<details><summary>TEST-123 — EX=True, VES=0.977682</summary>
+<details><summary>TEST-123 — EX=True, VES=0.980661</summary>
 
 **SQL gold**
 
@@ -5010,7 +4748,7 @@ SELECT cr.name AS caja, SUM(cs.sales_cash) AS ventas_efectivo, SUM(cs.sales_othe
 **SQL generada**
 
 ```sql
-SELECT cr.name AS caja, SUM(cs.sales_cash) AS ventas_efectivo, SUM(cs.sales_other) AS ventas_otros_medios FROM public.cash_session AS cs JOIN public.cash_register AS cr ON cs.cash_register_id = cr.id WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-04-01' AS DATE) AND cs.closed_at < CAST('2026-05-01' AS DATE) GROUP BY cr.name LIMIT 50
+SELECT cr.name AS caja, SUM(cs.sales_cash) AS ventas_efectivo, SUM(cs.sales_other) AS ventas_otros_medios FROM public.cash_session AS cs JOIN public.cash_register AS cr ON cs.cash_register_id = cr.id WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-04-01 00:00:00' AS TIMESTAMP) AND cs.closed_at < CAST('2026-05-01 00:00:00' AS TIMESTAMP) GROUP BY cr.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -5027,7 +4765,7 @@ SELECT cr.name AS caja, SUM(cs.sales_cash) AS ventas_efectivo, SUM(cs.sales_othe
 
 </details>
 
-<details><summary>TEST-124 — EX=True, VES=0.981045</summary>
+<details><summary>TEST-124 — EX=True, VES=0.980956</summary>
 
 **SQL gold**
 
@@ -5048,7 +4786,7 @@ SELECT COALESCE(SUM(cs.difference), 0) AS diferencia FROM cash_session cs WHERE 
 **SQL generada**
 
 ```sql
-SELECT COALESCE(SUM(cs.difference), 0) AS total_diferencias FROM public.cash_session AS cs WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-04-01' AS DATE) AND cs.closed_at < CAST('2026-05-01' AS DATE) LIMIT 50
+SELECT COALESCE(SUM(cs.difference), 0) AS suma_diferencias FROM public.cash_session AS cs WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-04-01 00:00:00' AS TIMESTAMP) AND cs.closed_at < CAST('2026-05-01 00:00:00' AS TIMESTAMP) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -5056,14 +4794,14 @@ SELECT COALESCE(SUM(cs.difference), 0) AS total_diferencias FROM public.cash_ses
 ```json
 [
   {
-    "total_diferencias": "-5.00"
+    "suma_diferencias": "-5.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-125 — EX=True, VES=1.0</summary>
+<details><summary>TEST-125 — EX=True, VES=0.993865</summary>
 
 **SQL gold**
 
@@ -5089,7 +4827,7 @@ SELECT cm.type, SUM(cm.amount) AS total FROM cash_movement cm WHERE cm.created_a
 **SQL generada**
 
 ```sql
-SELECT cm.type AS tipo_movimiento, SUM(cm.amount) AS total_monto FROM public.cash_movement AS cm WHERE cm.created_at >= CAST('2026-04-01 00:00:00' AS TIMESTAMP) AND cm.created_at < CAST('2026-05-01 00:00:00' AS TIMESTAMP) GROUP BY cm.type LIMIT 50
+SELECT cm.type AS tipo_movimiento, SUM(cm.amount) AS total_movido FROM public.cash_movement AS cm WHERE cm.created_at >= CAST('2026-04-01 00:00:00' AS TIMESTAMP) AND cm.created_at < CAST('2026-05-01 00:00:00' AS TIMESTAMP) GROUP BY cm.type LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -5098,18 +4836,18 @@ SELECT cm.type AS tipo_movimiento, SUM(cm.amount) AS total_monto FROM public.cas
 [
   {
     "tipo_movimiento": "INCOME",
-    "total_monto": "120.00"
+    "total_movido": "120.00"
   },
   {
     "tipo_movimiento": "EXPENSE",
-    "total_monto": "45.00"
+    "total_movido": "45.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-126 — EX=True, VES=0.981907</summary>
+<details><summary>TEST-126 — EX=True, VES=0.982439</summary>
 
 **SQL gold**
 
@@ -5147,7 +4885,7 @@ SELECT cr.name AS caja_registradora, SUM(cm.amount) AS total_egresos FROM public
 
 </details>
 
-<details><summary>TEST-127 — EX=True, VES=0.95988</summary>
+<details><summary>TEST-127 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -5217,7 +4955,7 @@ SELECT im.movement_type AS tipo_movimiento, COUNT(*) AS total_movimientos, SUM(i
 
 </details>
 
-<details><summary>TEST-128 — EX=True, VES=0.975812</summary>
+<details><summary>TEST-128 — EX=True, VES=0.975329</summary>
 
 **SQL gold**
 
@@ -5239,7 +4977,7 @@ SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN prod
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, SUM(im.quantity) AS unidades FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Sale' AND im.moved_at >= '2026-04-01' AND im.moved_at < '2026-05-01' GROUP BY p.name ORDER BY unidades DESC LIMIT 50
+SELECT p.name AS producto, SUM(im.quantity) AS total_unidades FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Sale' AND im.moved_at >= CAST('2026-04-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-05-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY total_unidades DESC LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -5248,14 +4986,14 @@ SELECT p.name AS producto, SUM(im.quantity) AS unidades FROM public.inventory_mo
 [
   {
     "producto": "Pollo a la brasa de prueba",
-    "unidades": "2.00"
+    "total_unidades": "2.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-129 — EX=True, VES=1.0</summary>
+<details><summary>TEST-129 — EX=True, VES=0.994597</summary>
 
 **SQL gold**
 
@@ -5277,7 +5015,7 @@ SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN prod
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Shrinkage' AND im.moved_at >= CAST('2026-04-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-05-01 00:00:00' AS TIMESTAMP) GROUP BY p.name LIMIT 50
+SELECT p.name AS product_name, SUM(im.quantity) AS total_quantity FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Shrinkage' AND im.moved_at >= CAST('2026-04-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-05-01 00:00:00' AS TIMESTAMP) GROUP BY p.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -5285,15 +5023,15 @@ SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_mo
 ```json
 [
   {
-    "producto": "Pollo entero de prueba",
-    "cantidad": "1.00"
+    "product_name": "Pollo entero de prueba",
+    "total_quantity": "1.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-130 — EX=True, VES=0.963882</summary>
+<details><summary>TEST-130 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -5315,7 +5053,7 @@ SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN prod
 **SQL generada**
 
 ```sql
-SELECT p.name AS insumo, SUM(im.quantity) AS cantidad FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Purchase' AND im.moved_at >= '2026-04-01' AND im.moved_at < '2026-05-01' GROUP BY p.name ORDER BY cantidad DESC LIMIT 50
+SELECT p.name AS insumo, SUM(poi.quantity_received) AS cantidad_total FROM public.purchase_order_item AS poi JOIN public.purchase_order AS po ON poi.purchase_order_id = po.id JOIN public.product AS p ON poi.product_id = p.id WHERE po.received_at >= '2026-04-01' AND po.received_at < '2026-05-01' GROUP BY p.name ORDER BY cantidad_total DESC LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -5324,14 +5062,14 @@ SELECT p.name AS insumo, SUM(im.quantity) AS cantidad FROM public.inventory_move
 [
   {
     "insumo": "Pollo entero de prueba",
-    "cantidad": "20.00"
+    "cantidad_total": "20.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-131 — EX=True, VES=1.0</summary>
+<details><summary>TEST-131 — EX=True, VES=0.982042</summary>
 
 **SQL gold**
 
@@ -5367,7 +5105,7 @@ SELECT COUNT(*) AS total_transformaciones FROM public.transformation AS t WHERE 
 
 </details>
 
-<details><summary>TEST-132 — EX=True, VES=0.994587</summary>
+<details><summary>TEST-132 — EX=True, VES=0.989539</summary>
 
 **SQL gold**
 
@@ -5413,7 +5151,7 @@ SELECT ti.item_type AS item_type, SUM(ti.quantity) AS total_quantity FROM public
 
 </details>
 
-<details><summary>TEST-133 — EX=True, VES=0.977305</summary>
+<details><summary>TEST-133 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -5435,7 +5173,7 @@ SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN prod
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, im.quantity AS cantidad FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Adjustment' AND im.moved_at >= CAST('2026-04-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-05-01 00:00:00' AS TIMESTAMP) LIMIT 50
+SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Adjustment' AND im.moved_at >= CAST('2026-04-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-05-01 00:00:00' AS TIMESTAMP) GROUP BY p.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -5451,7 +5189,7 @@ SELECT p.name AS producto, im.quantity AS cantidad FROM public.inventory_movemen
 
 </details>
 
-<details><summary>TEST-134 — EX=True, VES=0.998796</summary>
+<details><summary>TEST-134 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -5464,8 +5202,8 @@ SELECT COALESCE(SUM(jed.debit), 0) AS total_debe, COALESCE(SUM(jed.credit), 0) A
 ```json
 [
   {
-    "total_debe": "200.00",
-    "total_haber": "180.00"
+    "total_debe": "0",
+    "total_haber": "0"
   }
 ]
 ```
@@ -5481,15 +5219,15 @@ SELECT COALESCE(SUM(jed.debit), 0) AS total_debe, COALESCE(SUM(jed.credit), 0) A
 ```json
 [
   {
-    "total_debe": "200.00",
-    "total_haber": "180.00"
+    "total_debe": "0",
+    "total_haber": "0"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-135 — EX=True, VES=1.0</summary>
+<details><summary>TEST-135 — EX=True, VES=0.980565</summary>
 
 **SQL gold**
 
@@ -5500,56 +5238,24 @@ SELECT aa.code, aa.name, SUM(jed.debit) - SUM(jed.credit) AS saldo FROM journal_
 **Respuesta SQL gold**
 
 ```json
-[
-  {
-    "code": "201001",
-    "name": "Obligaciones de prueba",
-    "saldo": "-80.00"
-  },
-  {
-    "code": "401001",
-    "name": "Ventas de prueba",
-    "saldo": "-100.00"
-  },
-  {
-    "code": "409001",
-    "name": "Cuenta de activo de prueba del mes 4",
-    "saldo": "200.00"
-  }
-]
+[]
 ```
 
 **SQL generada**
 
 ```sql
-SELECT aa.code AS codigo_cuenta, aa.name AS nombre_cuenta, COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id JOIN public.accounting_account AS aa ON jed.account_id = aa.id WHERE (je.entry_date >= CAST('2026-04-01' AS DATE) AND je.entry_date < CAST('2026-05-01' AS DATE)) AND je.status = TRUE GROUP BY aa.code, aa.name LIMIT 50
+SELECT aa.code AS codigo_cuenta, aa.name AS nombre_cuenta, COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto FROM public.accounting_account AS aa JOIN public.journal_entry_detail AS jed ON aa.id = jed.account_id JOIN public.journal_entry AS je ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-04-01' AS DATE) AND je.entry_date < CAST('2026-05-01' AS DATE)) AND je.status = TRUE GROUP BY aa.code, aa.name ORDER BY codigo_cuenta LIMIT 50
 ```
 
 **Respuesta SQL generada**
 
 ```json
-[
-  {
-    "codigo_cuenta": "201001",
-    "nombre_cuenta": "Obligaciones de prueba",
-    "saldo_neto": "-80.00"
-  },
-  {
-    "codigo_cuenta": "401001",
-    "nombre_cuenta": "Ventas de prueba",
-    "saldo_neto": "-100.00"
-  },
-  {
-    "codigo_cuenta": "409001",
-    "nombre_cuenta": "Cuenta de activo de prueba del mes 4",
-    "saldo_neto": "200.00"
-  }
-]
+[]
 ```
 
 </details>
 
-<details><summary>TEST-136 — EX=True, VES=0.992103</summary>
+<details><summary>TEST-136 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -5560,34 +5266,24 @@ SELECT je.book, COUNT(*) AS total FROM journal_entry je WHERE je.status = TRUE A
 **Respuesta SQL gold**
 
 ```json
-[
-  {
-    "book": "Diario de prueba",
-    "total": 2
-  }
-]
+[]
 ```
 
 **SQL generada**
 
 ```sql
-SELECT je.book AS diario, COUNT(je.id) AS total_asientos FROM public.journal_entry AS je WHERE (je.entry_date >= CAST('2026-04-01' AS DATE) AND je.entry_date < CAST('2026-05-01' AS DATE)) AND je.status = TRUE GROUP BY je.book LIMIT 50
+SELECT je.book AS diario, COUNT(DISTINCT je.id) AS total_asientos FROM public.journal_entry AS je WHERE (je.entry_date >= CAST('2026-04-01' AS DATE) AND je.entry_date < CAST('2026-05-01' AS DATE)) AND je.status = TRUE GROUP BY je.book LIMIT 50
 ```
 
 **Respuesta SQL generada**
 
 ```json
-[
-  {
-    "diario": "Diario de prueba",
-    "total_asientos": "2"
-  }
-]
+[]
 ```
 
 </details>
 
-<details><summary>TEST-137 — EX=True, VES=1.0</summary>
+<details><summary>TEST-137 — EX=True, VES=0.965414</summary>
 
 **SQL gold**
 
@@ -5598,14 +5294,7 @@ SELECT je.code, je.entry_date, SUM(jed.debit) AS total_debe, SUM(jed.credit) AS 
 **Respuesta SQL gold**
 
 ```json
-[
-  {
-    "code": "BENCH26-04-02",
-    "entry_date": "2026-04-23",
-    "total_debe": "100.00",
-    "total_haber": "80.00"
-  }
-]
+[]
 ```
 
 **SQL generada**
@@ -5617,19 +5306,12 @@ SELECT je.code AS code, je.entry_date AS entry_date, SUM(jed.debit) AS debit, SU
 **Respuesta SQL generada**
 
 ```json
-[
-  {
-    "code": "BENCH26-04-02",
-    "entry_date": "2026-04-23",
-    "debit": "100.00",
-    "credit": "80.00"
-  }
-]
+[]
 ```
 
 </details>
 
-<details><summary>TEST-138 — EX=True, VES=1.0</summary>
+<details><summary>TEST-138 — EX=True, VES=0.996681</summary>
 
 **SQL gold**
 
@@ -5642,7 +5324,7 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM 
 ```json
 [
   {
-    "saldo": "100.00"
+    "saldo": "0"
   }
 ]
 ```
@@ -5650,7 +5332,7 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM 
 **SQL generada**
 
 ```sql
-SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id JOIN public.accounting_account AS aa ON jed.account_id = aa.id WHERE (aa.code LIKE '4%' AND je.entry_date >= CAST('2026-04-01' AS DATE) AND je.entry_date < CAST('2026-05-01' AS DATE)) AND je.status = TRUE LIMIT 50
+SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id JOIN public.accounting_account AS aa ON jed.account_id = aa.id WHERE (aa.code LIKE '4%' AND je.entry_date >= CAST('2026-04-01' AS DATE) AND je.entry_date < CAST('2026-05-01' AS DATE)) AND je.status = TRUE LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -5658,14 +5340,14 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM 
 ```json
 [
   {
-    "saldo": "100.00"
+    "saldo_neto": "0"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-139 — EX=True, VES=0.967144</summary>
+<details><summary>TEST-139 — EX=True, VES=0.916674</summary>
 
 **SQL gold**
 
@@ -5676,51 +5358,19 @@ SELECT aa.type, SUM(jed.debit) AS total_debe, SUM(jed.credit) AS total_haber FRO
 **Respuesta SQL gold**
 
 ```json
-[
-  {
-    "type": "Activo",
-    "total_debe": "200.00",
-    "total_haber": "0.00"
-  },
-  {
-    "type": "Ingreso",
-    "total_debe": "0.00",
-    "total_haber": "100.00"
-  },
-  {
-    "type": "Pasivo",
-    "total_debe": "0.00",
-    "total_haber": "80.00"
-  }
-]
+[]
 ```
 
 **SQL generada**
 
 ```sql
-SELECT aa.type AS tipo_cuenta, COALESCE(SUM(jed.debit), 0) AS total_debe, COALESCE(SUM(jed.credit), 0) AS total_haber FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id JOIN public.accounting_account AS aa ON jed.account_id = aa.id WHERE (je.entry_date >= CAST('2026-04-01' AS DATE) AND je.entry_date < CAST('2026-05-01' AS DATE)) AND je.status = TRUE GROUP BY aa.type LIMIT 50
+SELECT aa.type AS tipo_cuenta, SUM(jed.debit) AS total_debe, SUM(jed.credit) AS total_haber FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id JOIN public.accounting_account AS aa ON jed.account_id = aa.id WHERE (je.entry_date >= CAST('2026-04-01' AS DATE) AND je.entry_date < CAST('2026-05-01' AS DATE)) AND je.status = TRUE GROUP BY aa.type LIMIT 50
 ```
 
 **Respuesta SQL generada**
 
 ```json
-[
-  {
-    "tipo_cuenta": "Activo",
-    "total_debe": "200.00",
-    "total_haber": "0.00"
-  },
-  {
-    "tipo_cuenta": "Ingreso",
-    "total_debe": "0.00",
-    "total_haber": "100.00"
-  },
-  {
-    "tipo_cuenta": "Pasivo",
-    "total_debe": "0.00",
-    "total_haber": "80.00"
-  }
-]
+[]
 ```
 
 </details>
@@ -5761,7 +5411,7 @@ SELECT COUNT(*) AS total_periodos FROM public.accounting_period AS ap WHERE ap.s
 
 </details>
 
-<details><summary>TEST-141 — EX=True, VES=0.964886</summary>
+<details><summary>TEST-141 — EX=True, VES=0.998335</summary>
 
 **SQL gold**
 
@@ -5782,7 +5432,7 @@ SELECT COALESCE(SUM(si.total_amount), 0) AS total FROM sales_invoice si WHERE si
 **SQL generada**
 
 ```sql
-SELECT SUM(si.total_amount) AS importe_total FROM public.sales_invoice AS si WHERE si.issued_at >= CAST('2026-05-01' AS DATE) AND si.issued_at < CAST('2026-06-01' AS DATE) LIMIT 50
+SELECT COALESCE(SUM(si.total_amount), 0) AS total_importe FROM public.sales_invoice AS si WHERE si.issued_at >= CAST('2026-05-01' AS DATE) AND si.issued_at < CAST('2026-06-01' AS DATE) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -5790,14 +5440,14 @@ SELECT SUM(si.total_amount) AS importe_total FROM public.sales_invoice AS si WHE
 ```json
 [
   {
-    "importe_total": "165.00"
+    "total_importe": "165.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-142 — EX=True, VES=0.997733</summary>
+<details><summary>TEST-142 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -5843,7 +5493,7 @@ SELECT si.voucher_type AS tipo_comprobante, SUM(si.total_amount) AS total_factur
 
 </details>
 
-<details><summary>TEST-143 — EX=True, VES=0.992717</summary>
+<details><summary>TEST-143 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -5869,7 +5519,7 @@ SELECT pt.name AS medio, SUM(sp.amount) AS total FROM sales_payment sp JOIN paym
 **SQL generada**
 
 ```sql
-SELECT pt.name AS medio_pago, SUM(sp.amount) AS total_cobrado FROM public.sales_payment AS sp JOIN public.payment_type AS pt ON sp.payment_type_id = pt.id WHERE sp.paid_at >= '2026-05-01' AND sp.paid_at < '2026-06-01' GROUP BY pt.name LIMIT 50
+SELECT pt.name AS medio_de_pago, SUM(sp.amount) AS total_cobrado FROM public.sales_payment AS sp JOIN public.payment_type AS pt ON sp.payment_type_id = pt.id WHERE sp.paid_at >= CAST('2026-05-01 00:00:00' AS TIMESTAMP) AND sp.paid_at < CAST('2026-06-01 00:00:00' AS TIMESTAMP) GROUP BY pt.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -5877,11 +5527,11 @@ SELECT pt.name AS medio_pago, SUM(sp.amount) AS total_cobrado FROM public.sales_
 ```json
 [
   {
-    "medio_pago": "Efectivo",
+    "medio_de_pago": "Efectivo",
     "total_cobrado": "70.00"
   },
   {
-    "medio_pago": "Tarjeta",
+    "medio_de_pago": "Tarjeta",
     "total_cobrado": "95.00"
   }
 ]
@@ -5889,7 +5539,7 @@ SELECT pt.name AS medio_pago, SUM(sp.amount) AS total_cobrado FROM public.sales_
 
 </details>
 
-<details><summary>TEST-144 — EX=True, VES=0.979493</summary>
+<details><summary>TEST-144 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -5910,7 +5560,7 @@ SELECT COUNT(*) AS total FROM sales_order so WHERE so.order_type = 'Llevar' AND 
 **SQL generada**
 
 ```sql
-SELECT COUNT(*) AS total_pedidos FROM public.sales_order AS a WHERE a.status = 'Closed' AND a.order_type = 'Llevar' AND a.ordered_at >= CAST('2026-05-01 00:00:00' AS TIMESTAMP) AND a.ordered_at < CAST('2026-06-01 00:00:00' AS TIMESTAMP) LIMIT 50
+SELECT COUNT(*) AS total_pedidos FROM public.sales_order AS so WHERE so.order_type = 'Llevar' AND so.status = 'Closed' AND so.ordered_at >= '2026-05-01' AND so.ordered_at < '2026-06-01' LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -5925,7 +5575,7 @@ SELECT COUNT(*) AS total_pedidos FROM public.sales_order AS a WHERE a.status = '
 
 </details>
 
-<details><summary>TEST-145 — EX=True, VES=1.0</summary>
+<details><summary>TEST-145 — EX=True, VES=0.981872</summary>
 
 **SQL gold**
 
@@ -5947,7 +5597,7 @@ SELECT p.name, SUM(oi.quantity) AS unidades FROM sales_order so JOIN order_item 
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, SUM(oi.quantity) AS total_unidades FROM public.order_item AS oi JOIN public.sales_order AS so ON oi.order_id = so.id JOIN public.product AS p ON oi.product_id = p.id WHERE so.status = 'Closed' AND so.ordered_at >= CAST('2026-05-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-06-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY total_unidades DESC LIMIT 50
+SELECT p.name AS product_name, SUM(oi.quantity) AS total_units FROM public.sales_order AS so JOIN public.order_item AS oi ON so.id = oi.order_id JOIN public.product AS p ON oi.product_id = p.id WHERE so.status = 'Closed' AND so.ordered_at >= CAST('2026-05-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-06-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY total_units DESC LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -5955,8 +5605,8 @@ SELECT p.name AS producto, SUM(oi.quantity) AS total_unidades FROM public.order_
 ```json
 [
   {
-    "producto": "Pollo a la brasa de prueba",
-    "total_unidades": "3"
+    "product_name": "Pollo a la brasa de prueba",
+    "total_units": "3"
   }
 ]
 ```
@@ -5989,7 +5639,7 @@ SELECT so.order_type, SUM(oi.subtotal) AS total FROM sales_order so JOIN order_i
 **SQL generada**
 
 ```sql
-SELECT so.order_type AS canal, SUM(si.total_amount) AS total_vendido FROM public.sales_order AS so JOIN public.sales_invoice AS si ON si.order_id = so.id WHERE si.issued_at >= CAST('2026-05-01' AS DATE) AND si.issued_at < CAST('2026-06-01' AS DATE) GROUP BY so.order_type LIMIT 50
+SELECT so.order_type AS canal, SUM(si.total_amount) AS total_vendido FROM public.sales_invoice AS si JOIN public.sales_order AS so ON si.order_id = so.id WHERE si.issued_at >= CAST('2026-05-01' AS DATE) AND si.issued_at < CAST('2026-06-01' AS DATE) GROUP BY so.order_type LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -6009,7 +5659,7 @@ SELECT so.order_type AS canal, SUM(si.total_amount) AS total_vendido FROM public
 
 </details>
 
-<details><summary>TEST-147 — EX=True, VES=1.0</summary>
+<details><summary>TEST-147 — EX=True, VES=0.999919</summary>
 
 **SQL gold**
 
@@ -6068,7 +5718,7 @@ SELECT COALESCE(SUM(pi.total_amount), 0) AS total FROM purchase_invoice pi WHERE
 **SQL generada**
 
 ```sql
-SELECT COALESCE(SUM(pi.total_amount), 0) AS total_facturas_compra FROM public.purchase_invoice AS pi WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-05-01' AS DATE) AND pi.issued_at < CAST('2026-06-01' AS DATE) LIMIT 50
+SELECT SUM(pi.total_amount) AS total_facturas_compra FROM public.purchase_invoice AS pi WHERE pi.active = TRUE AND pi.issued_at >= '2026-05-01' AND pi.issued_at < '2026-06-01' LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -6083,7 +5733,7 @@ SELECT COALESCE(SUM(pi.total_amount), 0) AS total_facturas_compra FROM public.pu
 
 </details>
 
-<details><summary>TEST-149 — EX=True, VES=0.999456</summary>
+<details><summary>TEST-149 — EX=True, VES=0.985882</summary>
 
 **SQL gold**
 
@@ -6105,7 +5755,7 @@ SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total FROM purchase
 **SQL generada**
 
 ```sql
-SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total_compras FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id WHERE pi.issued_at >= CAST('2026-05-01' AS DATE) AND pi.issued_at < CAST('2026-06-01' AS DATE) GROUP BY s.business_name ORDER BY total_compras DESC LIMIT 50
+SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total_compras FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id WHERE pi.issued_at >= CAST('2026-05-01' AS DATE) AND pi.issued_at < CAST('2026-06-01' AS DATE) GROUP BY s.business_name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -6121,7 +5771,7 @@ SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total_compras FROM 
 
 </details>
 
-<details><summary>TEST-150 — EX=True, VES=0.996814</summary>
+<details><summary>TEST-150 — EX=True, VES=0.97569</summary>
 
 **SQL gold**
 
@@ -6143,7 +5793,7 @@ SELECT pt.name AS medio, SUM(pp.amount) AS total FROM purchase_payment pp JOIN p
 **SQL generada**
 
 ```sql
-SELECT pt.name AS medio_de_pago, SUM(pp.amount) AS total_pagado FROM public.purchase_payment AS pp JOIN public.payment_type AS pt ON pp.payment_type_id = pt.id WHERE pp.paid_at >= CAST('2026-05-01 00:00:00' AS TIMESTAMP) AND pp.paid_at < CAST('2026-06-01 00:00:00' AS TIMESTAMP) GROUP BY pt.name LIMIT 50
+SELECT pt.name AS medio_de_pago, SUM(pp.amount) AS total_pagado FROM public.purchase_payment AS pp JOIN public.payment_type AS pt ON pp.payment_type_id = pt.id JOIN public.purchase_invoice AS pi ON pp.purchase_invoice_id = pi.id WHERE pp.paid_at >= CAST('2026-05-01 00:00:00' AS TIMESTAMP) AND pp.paid_at < CAST('2026-06-01 00:00:00' AS TIMESTAMP) GROUP BY pt.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -6159,7 +5809,7 @@ SELECT pt.name AS medio_de_pago, SUM(pp.amount) AS total_pagado FROM public.purc
 
 </details>
 
-<details><summary>TEST-151 — EX=True, VES=1.0</summary>
+<details><summary>TEST-151 — EX=True, VES=0.978161</summary>
 
 **SQL gold**
 
@@ -6181,7 +5831,7 @@ SELECT ip.expense_category, SUM(ip.amount_paid) AS total FROM informal_purchase 
 **SQL generada**
 
 ```sql
-SELECT ip.expense_category AS categoria, SUM(ip.amount_paid) AS total_gastado FROM public.informal_purchase AS ip WHERE ip.date >= CAST('2026-05-01' AS DATE) AND ip.date < CAST('2026-06-01' AS DATE) GROUP BY ip.expense_category LIMIT 50
+SELECT ii.expense_category AS categoria, SUM(ii.amount_paid) AS total_gastado FROM public.informal_purchase AS ii WHERE ii.annulled = FALSE AND ii.date >= CAST('2026-05-01' AS DATE) AND ii.date < CAST('2026-06-01' AS DATE) GROUP BY ii.expense_category LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -6223,7 +5873,7 @@ SELECT po.status, COUNT(*) AS total FROM purchase_order po WHERE po.issued_at >=
 **SQL generada**
 
 ```sql
-SELECT a.status AS estado, COUNT(*) AS total_ordenes FROM public.purchase_order AS a WHERE a.issued_at >= CAST('2026-05-01' AS DATE) AND a.issued_at < CAST('2026-06-01' AS DATE) GROUP BY a.status LIMIT 50
+SELECT po.status AS estado, COUNT(po.id) AS total_ordenes FROM public.purchase_order AS po WHERE po.issued_at >= CAST('2026-05-01' AS DATE) AND po.issued_at < CAST('2026-06-01' AS DATE) GROUP BY po.status LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -6243,7 +5893,7 @@ SELECT a.status AS estado, COUNT(*) AS total_ordenes FROM public.purchase_order 
 
 </details>
 
-<details><summary>TEST-153 — EX=True, VES=0.996726</summary>
+<details><summary>TEST-153 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -6265,7 +5915,7 @@ SELECT p.name, SUM(poi.quantity_received) AS unidades FROM purchase_order po JOI
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, SUM(poi.quantity_received) AS total_unidades_recibidas FROM public.purchase_order_item AS poi JOIN public.purchase_order AS po ON poi.purchase_order_id = po.id JOIN public.product AS p ON poi.product_id = p.id WHERE po.issued_at >= CAST('2026-05-01' AS DATE) AND po.issued_at < CAST('2026-06-01' AS DATE) GROUP BY p.name LIMIT 50
+SELECT p.name AS producto, SUM(poi.quantity_received) AS unidades_recibidas FROM public.purchase_order_item AS poi JOIN public.purchase_order AS po ON poi.purchase_order_id = po.id JOIN public.product AS p ON poi.product_id = p.id WHERE po.issued_at >= CAST('2026-05-01' AS DATE) AND po.issued_at < CAST('2026-06-01' AS DATE) GROUP BY p.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -6274,14 +5924,14 @@ SELECT p.name AS producto, SUM(poi.quantity_received) AS total_unidades_recibida
 [
   {
     "producto": "Pollo entero de prueba",
-    "total_unidades_recibidas": "20.00"
+    "unidades_recibidas": "20.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-154 — EX=True, VES=0.948722</summary>
+<details><summary>TEST-154 — EX=True, VES=0.985268</summary>
 
 **SQL gold**
 
@@ -6305,7 +5955,7 @@ SELECT s.business_name AS proveedor, pi.series, pi.number, pi.total_amount - COA
 **SQL generada**
 
 ```sql
-SELECT s.business_name AS proveedor, pi.series AS series, pi.number AS number, (pi.total_amount - COALESCE(SUM(pp.amount), 0)) AS saldo_pendiente FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id LEFT JOIN public.purchase_payment AS pp ON pi.id = pp.purchase_invoice_id WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-05-01' AS DATE) AND pi.issued_at < CAST('2026-06-01' AS DATE) GROUP BY s.business_name, pi.series, pi.number, pi.total_amount HAVING (pi.total_amount - COALESCE(SUM(pp.amount), 0)) > 0 LIMIT 50
+SELECT s.business_name AS business_name, pi.series AS series, pi.number AS number, (pi.total_amount - COALESCE(SUM(pp.amount), 0)) AS saldo_pendiente FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id LEFT JOIN public.purchase_payment AS pp ON pi.id = pp.purchase_invoice_id WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-05-01' AS DATE) AND pi.issued_at < CAST('2026-06-01' AS DATE) GROUP BY s.business_name, pi.id, pi.series, pi.number, pi.total_amount HAVING (pi.total_amount - COALESCE(SUM(pp.amount), 0)) > 0 LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -6313,7 +5963,7 @@ SELECT s.business_name AS proveedor, pi.series AS series, pi.number AS number, (
 ```json
 [
   {
-    "proveedor": "Avícola Buen Sabor de Prueba",
+    "business_name": "Avícola Buen Sabor de Prueba",
     "series": "F026",
     "number": "990005",
     "saldo_pendiente": "136.00"
@@ -6417,7 +6067,7 @@ SELECT cr.name AS caja, COUNT(*) AS sesiones FROM cash_session cs JOIN cash_regi
 **SQL generada**
 
 ```sql
-SELECT cr.name AS caja, COUNT(cs.id) AS sesiones_cerradas FROM public.cash_session AS cs JOIN public.cash_register AS cr ON cs.cash_register_id = cr.id WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-05-01 00:00:00' AS TIMESTAMP) AND cs.closed_at < CAST('2026-06-01 00:00:00' AS TIMESTAMP) GROUP BY cr.name LIMIT 50
+SELECT cr.name AS caja, COUNT(cs.id) AS sesiones_cerradas FROM public.cash_session AS cs JOIN public.cash_register AS cr ON cs.cash_register_id = cr.id WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-05-01' AS DATE) AND cs.closed_at < CAST('2026-06-01' AS DATE) GROUP BY cr.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -6433,7 +6083,7 @@ SELECT cr.name AS caja, COUNT(cs.id) AS sesiones_cerradas FROM public.cash_sessi
 
 </details>
 
-<details><summary>TEST-158 — EX=True, VES=0.963657</summary>
+<details><summary>TEST-158 — EX=True, VES=0.968714</summary>
 
 **SQL gold**
 
@@ -6456,7 +6106,7 @@ SELECT cr.name AS caja, SUM(cs.sales_cash) AS ventas_efectivo, SUM(cs.sales_othe
 **SQL generada**
 
 ```sql
-SELECT cr.name AS caja, SUM(cs.sales_cash) AS ventas_efectivo, SUM(cs.sales_other) AS ventas_otros_medios FROM public.cash_session AS cs JOIN public.cash_register AS cr ON cs.cash_register_id = cr.id WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-05-01' AS DATE) AND cs.closed_at < CAST('2026-06-01' AS DATE) GROUP BY cr.name LIMIT 50
+SELECT cr.name AS caja, SUM(cs.sales_cash) AS ventas_efectivo, SUM(cs.sales_other) AS ventas_otros FROM public.cash_session AS cs JOIN public.cash_register AS cr ON cs.cash_register_id = cr.id WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-05-01' AS DATE) AND cs.closed_at < CAST('2026-06-01' AS DATE) GROUP BY cr.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -6466,14 +6116,14 @@ SELECT cr.name AS caja, SUM(cs.sales_cash) AS ventas_efectivo, SUM(cs.sales_othe
   {
     "caja": "Caja de Prueba",
     "ventas_efectivo": "850.00",
-    "ventas_otros_medios": "420.00"
+    "ventas_otros": "420.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-159 — EX=True, VES=0.96267</summary>
+<details><summary>TEST-159 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -6494,7 +6144,7 @@ SELECT COALESCE(SUM(cs.difference), 0) AS diferencia FROM cash_session cs WHERE 
 **SQL generada**
 
 ```sql
-SELECT COALESCE(SUM(cs.difference), 0) AS suma_diferencias FROM public.cash_session AS cs WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-05-01 00:00:00' AS TIMESTAMP) AND cs.closed_at < CAST('2026-06-01 00:00:00' AS TIMESTAMP) LIMIT 50
+SELECT COALESCE(SUM(cs.difference), 0) AS suma_diferencias FROM public.cash_session AS cs WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-05-01' AS DATE) AND cs.closed_at < CAST('2026-06-01' AS DATE) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -6555,7 +6205,7 @@ SELECT cm.type AS tipo_movimiento, SUM(cm.amount) AS total_movido FROM public.ca
 
 </details>
 
-<details><summary>TEST-161 — EX=True, VES=0.993195</summary>
+<details><summary>TEST-161 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -6631,7 +6281,7 @@ SELECT im.movement_type, COUNT(*) AS movimientos, SUM(im.quantity) AS cantidad F
 **SQL generada**
 
 ```sql
-SELECT im.movement_type AS tipo_movimiento, COUNT(*) AS total_movimientos, SUM(im.quantity) AS cantidad_total FROM public.inventory_movement AS im WHERE im.moved_at >= CAST('2026-05-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-06-01 00:00:00' AS TIMESTAMP) GROUP BY im.movement_type LIMIT 50
+SELECT im.movement_type AS tipo_movimiento, COUNT(*) AS cantidad_movimientos, SUM(im.quantity) AS cantidad_total FROM public.inventory_movement AS im WHERE im.moved_at >= CAST('2026-05-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-06-01 00:00:00' AS TIMESTAMP) GROUP BY im.movement_type LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -6640,22 +6290,22 @@ SELECT im.movement_type AS tipo_movimiento, COUNT(*) AS total_movimientos, SUM(i
 [
   {
     "tipo_movimiento": "Purchase",
-    "total_movimientos": "1",
+    "cantidad_movimientos": "1",
     "cantidad_total": "20.00"
   },
   {
     "tipo_movimiento": "Sale",
-    "total_movimientos": "1",
+    "cantidad_movimientos": "1",
     "cantidad_total": "2.00"
   },
   {
     "tipo_movimiento": "Shrinkage",
-    "total_movimientos": "1",
+    "cantidad_movimientos": "1",
     "cantidad_total": "1.00"
   },
   {
     "tipo_movimiento": "Adjustment",
-    "total_movimientos": "1",
+    "cantidad_movimientos": "1",
     "cantidad_total": "3.00"
   }
 ]
@@ -6685,7 +6335,7 @@ SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN prod
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, SUM(im.quantity) AS unidades FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Sale' AND im.moved_at >= CAST('2026-05-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-06-01 00:00:00' AS TIMESTAMP) GROUP BY p.name LIMIT 50
+SELECT p.name AS producto, SUM(im.quantity) AS unidades FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Sale' AND im.moved_at >= CAST('2026-05-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-06-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY unidades DESC LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -6701,7 +6351,7 @@ SELECT p.name AS producto, SUM(im.quantity) AS unidades FROM public.inventory_mo
 
 </details>
 
-<details><summary>TEST-164 — EX=True, VES=0.985603</summary>
+<details><summary>TEST-164 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -6739,7 +6389,7 @@ SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_mo
 
 </details>
 
-<details><summary>TEST-165 — EX=True, VES=1.0</summary>
+<details><summary>TEST-165 — EX=True, VES=0.981642</summary>
 
 **SQL gold**
 
@@ -6777,7 +6427,7 @@ SELECT p.name AS insumo, SUM(im.quantity) AS cantidad FROM public.inventory_move
 
 </details>
 
-<details><summary>TEST-166 — EX=True, VES=0.997829</summary>
+<details><summary>TEST-166 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -6813,7 +6463,7 @@ SELECT COUNT(*) AS total_transformaciones FROM public.transformation AS t WHERE 
 
 </details>
 
-<details><summary>TEST-167 — EX=True, VES=0.837843</summary>
+<details><summary>TEST-167 — EX=True, VES=0.941293</summary>
 
 **SQL gold**
 
@@ -6839,7 +6489,7 @@ SELECT ti.item_type, SUM(ti.quantity) AS cantidad FROM transformation t JOIN tra
 **SQL generada**
 
 ```sql
-SELECT ti.item_type AS item_type, SUM(ti.quantity) AS total_quantity FROM public.transformation_item AS ti JOIN public.transformation AS t ON ti.transformation_id = t.id WHERE t.annulled = FALSE AND t.date >= CAST('2026-05-01' AS DATE) AND t.date < CAST('2026-06-01' AS DATE) GROUP BY ti.item_type LIMIT 50
+SELECT ti.item_type AS tipo, SUM(ti.quantity) AS cantidad FROM public.transformation_item AS ti JOIN public.transformation AS t ON ti.transformation_id = t.id WHERE t.annulled = FALSE AND t.date >= CAST('2026-05-01' AS DATE) AND t.date < CAST('2026-06-01' AS DATE) GROUP BY ti.item_type LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -6847,12 +6497,12 @@ SELECT ti.item_type AS item_type, SUM(ti.quantity) AS total_quantity FROM public
 ```json
 [
   {
-    "item_type": "Consumo",
-    "total_quantity": "5.00"
+    "tipo": "Consumo",
+    "cantidad": "5.00"
   },
   {
-    "item_type": "Producido",
-    "total_quantity": "2.00"
+    "tipo": "Producido",
+    "cantidad": "2.00"
   }
 ]
 ```
@@ -6881,7 +6531,7 @@ SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN prod
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Adjustment' AND im.moved_at >= CAST('2026-05-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-06-01 00:00:00' AS TIMESTAMP) GROUP BY p.name LIMIT 50
+SELECT p.name AS product_name, SUM(im.quantity) AS total_quantity FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Adjustment' AND im.moved_at >= CAST('2026-05-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-06-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY total_quantity DESC LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -6889,15 +6539,15 @@ SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_mo
 ```json
 [
   {
-    "producto": "Pollo entero de prueba",
-    "cantidad": "3.00"
+    "product_name": "Pollo entero de prueba",
+    "total_quantity": "3.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-169 — EX=True, VES=0.996447</summary>
+<details><summary>TEST-169 — EX=False, VES=0.0</summary>
 
 **SQL gold**
 
@@ -6910,8 +6560,8 @@ SELECT COALESCE(SUM(jed.debit), 0) AS total_debe, COALESCE(SUM(jed.credit), 0) A
 ```json
 [
   {
-    "total_debe": "200.00",
-    "total_haber": "180.00"
+    "total_debe": "0",
+    "total_haber": "0"
   }
 ]
 ```
@@ -6919,7 +6569,7 @@ SELECT COALESCE(SUM(jed.debit), 0) AS total_debe, COALESCE(SUM(jed.credit), 0) A
 **SQL generada**
 
 ```sql
-SELECT COALESCE(SUM(jed.debit), 0) AS total_debe, COALESCE(SUM(jed.credit), 0) AS total_haber FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-05-01' AS DATE) AND je.entry_date < CAST('2026-06-01' AS DATE)) AND je.status = TRUE LIMIT 50
+SELECT SUM(jed.debit) AS total_debe, SUM(jed.credit) AS total_haber FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-05-01' AS DATE) AND je.entry_date < CAST('2026-06-01' AS DATE)) AND je.status = TRUE LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -6927,8 +6577,8 @@ SELECT COALESCE(SUM(jed.debit), 0) AS total_debe, COALESCE(SUM(jed.credit), 0) A
 ```json
 [
   {
-    "total_debe": "200.00",
-    "total_haber": "180.00"
+    "total_debe": null,
+    "total_haber": null
   }
 ]
 ```
@@ -6946,51 +6596,19 @@ SELECT aa.code, aa.name, SUM(jed.debit) - SUM(jed.credit) AS saldo FROM journal_
 **Respuesta SQL gold**
 
 ```json
-[
-  {
-    "code": "201001",
-    "name": "Obligaciones de prueba",
-    "saldo": "-80.00"
-  },
-  {
-    "code": "401001",
-    "name": "Ventas de prueba",
-    "saldo": "-100.00"
-  },
-  {
-    "code": "509001",
-    "name": "Cuenta de activo de prueba del mes 5",
-    "saldo": "200.00"
-  }
-]
+[]
 ```
 
 **SQL generada**
 
 ```sql
-SELECT aa.code AS codigo_cuenta, aa.name AS nombre_cuenta, COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto FROM public.accounting_account AS aa JOIN public.journal_entry_detail AS jed ON aa.id = jed.account_id JOIN public.journal_entry AS je ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-05-01' AS DATE) AND je.entry_date < CAST('2026-06-01' AS DATE)) AND je.status = TRUE GROUP BY aa.code, aa.name ORDER BY codigo_cuenta LIMIT 50
+SELECT aa.code AS codigo_cuenta, aa.name AS nombre_cuenta, COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id JOIN public.accounting_account AS aa ON jed.account_id = aa.id WHERE (je.entry_date >= CAST('2026-05-01' AS DATE) AND je.entry_date < CAST('2026-06-01' AS DATE)) AND je.status = TRUE GROUP BY aa.code, aa.name ORDER BY codigo_cuenta LIMIT 50
 ```
 
 **Respuesta SQL generada**
 
 ```json
-[
-  {
-    "codigo_cuenta": "201001",
-    "nombre_cuenta": "Obligaciones de prueba",
-    "saldo_neto": "-80.00"
-  },
-  {
-    "codigo_cuenta": "401001",
-    "nombre_cuenta": "Ventas de prueba",
-    "saldo_neto": "-100.00"
-  },
-  {
-    "codigo_cuenta": "509001",
-    "nombre_cuenta": "Cuenta de activo de prueba del mes 5",
-    "saldo_neto": "200.00"
-  }
-]
+[]
 ```
 
 </details>
@@ -7006,34 +6624,24 @@ SELECT je.book, COUNT(*) AS total FROM journal_entry je WHERE je.status = TRUE A
 **Respuesta SQL gold**
 
 ```json
-[
-  {
-    "book": "Diario de prueba",
-    "total": 2
-  }
-]
+[]
 ```
 
 **SQL generada**
 
 ```sql
-SELECT je.book AS diario, COUNT(*) AS total_asientos FROM public.journal_entry AS je WHERE (je.entry_date >= CAST('2026-05-01' AS DATE) AND je.entry_date < CAST('2026-06-01' AS DATE)) AND je.status = TRUE GROUP BY je.book LIMIT 50
+SELECT je.book AS diario, COUNT(DISTINCT je.id) AS total_asientos FROM public.journal_entry AS je WHERE (je.entry_date >= CAST('2026-05-01' AS DATE) AND je.entry_date < CAST('2026-06-01' AS DATE)) AND je.status = TRUE GROUP BY je.book LIMIT 50
 ```
 
 **Respuesta SQL generada**
 
 ```json
-[
-  {
-    "diario": "Diario de prueba",
-    "total_asientos": "2"
-  }
-]
+[]
 ```
 
 </details>
 
-<details><summary>TEST-172 — EX=True, VES=0.941671</summary>
+<details><summary>TEST-172 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -7044,14 +6652,7 @@ SELECT je.code, je.entry_date, SUM(jed.debit) AS total_debe, SUM(jed.credit) AS 
 **Respuesta SQL gold**
 
 ```json
-[
-  {
-    "code": "BENCH26-05-02",
-    "entry_date": "2026-05-23",
-    "total_debe": "100.00",
-    "total_haber": "80.00"
-  }
-]
+[]
 ```
 
 **SQL generada**
@@ -7063,19 +6664,12 @@ SELECT je.code AS code, je.entry_date AS entry_date, SUM(jed.debit) AS debit, SU
 **Respuesta SQL generada**
 
 ```json
-[
-  {
-    "code": "BENCH26-05-02",
-    "entry_date": "2026-05-23",
-    "debit": "100.00",
-    "credit": "80.00"
-  }
-]
+[]
 ```
 
 </details>
 
-<details><summary>TEST-173 — EX=True, VES=1.0</summary>
+<details><summary>TEST-173 — EX=True, VES=0.998605</summary>
 
 **SQL gold**
 
@@ -7088,7 +6682,7 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM 
 ```json
 [
   {
-    "saldo": "200.00"
+    "saldo": "0"
   }
 ]
 ```
@@ -7096,7 +6690,7 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM 
 **SQL generada**
 
 ```sql
-SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id JOIN public.accounting_account AS aa ON jed.account_id = aa.id WHERE (aa.code LIKE '5%' AND je.entry_date >= CAST('2026-05-01' AS DATE) AND je.entry_date < CAST('2026-06-01' AS DATE)) AND je.status = TRUE LIMIT 50
+SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id JOIN public.accounting_account AS aa ON jed.account_id = aa.id WHERE (aa.code LIKE '5%' AND je.entry_date >= CAST('2026-05-01' AS DATE) AND je.entry_date < CAST('2026-06-01' AS DATE)) AND je.status = TRUE LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -7104,7 +6698,7 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM 
 ```json
 [
   {
-    "saldo": "200.00"
+    "saldo_neto": "0"
   }
 ]
 ```
@@ -7122,23 +6716,7 @@ SELECT aa.type, SUM(jed.debit) AS total_debe, SUM(jed.credit) AS total_haber FRO
 **Respuesta SQL gold**
 
 ```json
-[
-  {
-    "type": "Activo",
-    "total_debe": "200.00",
-    "total_haber": "0.00"
-  },
-  {
-    "type": "Ingreso",
-    "total_debe": "0.00",
-    "total_haber": "100.00"
-  },
-  {
-    "type": "Pasivo",
-    "total_debe": "0.00",
-    "total_haber": "80.00"
-  }
-]
+[]
 ```
 
 **SQL generada**
@@ -7150,28 +6728,12 @@ SELECT aa.type AS tipo_cuenta, COALESCE(SUM(jed.debit), 0) AS total_debe, COALES
 **Respuesta SQL generada**
 
 ```json
-[
-  {
-    "tipo_cuenta": "Activo",
-    "total_debe": "200.00",
-    "total_haber": "0.00"
-  },
-  {
-    "tipo_cuenta": "Ingreso",
-    "total_debe": "0.00",
-    "total_haber": "100.00"
-  },
-  {
-    "tipo_cuenta": "Pasivo",
-    "total_debe": "0.00",
-    "total_haber": "80.00"
-  }
-]
+[]
 ```
 
 </details>
 
-<details><summary>TEST-175 — EX=True, VES=0.943476</summary>
+<details><summary>TEST-175 — EX=True, VES=0.998016</summary>
 
 **SQL gold**
 
@@ -7192,7 +6754,7 @@ SELECT COUNT(*) AS total FROM accounting_period ap WHERE ap.status = 'OPEN' AND 
 **SQL generada**
 
 ```sql
-SELECT COUNT(*) AS total_periodos FROM public.accounting_period AS ap WHERE ap.status = 'OPEN' AND ap.start_date < CAST('2026-06-01' AS DATE) AND ap.end_date >= CAST('2026-05-01' AS DATE) LIMIT 50
+SELECT COUNT(DISTINCT ap.id) AS total_periodos FROM public.accounting_period AS ap WHERE ap.status = 'OPEN' AND ap.start_date < CAST('2026-06-01' AS DATE) AND ap.end_date >= CAST('2026-05-01' AS DATE) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -7207,7 +6769,7 @@ SELECT COUNT(*) AS total_periodos FROM public.accounting_period AS ap WHERE ap.s
 
 </details>
 
-<details><summary>TEST-176 — EX=False, VES=0.0</summary>
+<details><summary>TEST-176 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -7228,7 +6790,7 @@ SELECT COALESCE(SUM(si.total_amount), 0) AS total FROM sales_invoice si WHERE si
 **SQL generada**
 
 ```sql
-SELECT COUNT(*) AS total_comprobantes FROM public.sales_invoice AS si WHERE si.issued_at >= CAST('2026-06-01' AS DATE) AND si.issued_at < CAST('2026-07-01' AS DATE) LIMIT 50
+SELECT COALESCE(SUM(si.total_amount), 0) AS importe_total FROM public.sales_invoice AS si WHERE si.issued_at >= CAST('2026-06-01' AS DATE) AND si.issued_at < CAST('2026-07-01' AS DATE) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -7236,14 +6798,14 @@ SELECT COUNT(*) AS total_comprobantes FROM public.sales_invoice AS si WHERE si.i
 ```json
 [
   {
-    "total_comprobantes": "2"
+    "importe_total": "165.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-177 — EX=True, VES=0.976661</summary>
+<details><summary>TEST-177 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -7315,7 +6877,7 @@ SELECT pt.name AS medio, SUM(sp.amount) AS total FROM sales_payment sp JOIN paym
 **SQL generada**
 
 ```sql
-SELECT pt.name AS payment_type, SUM(sp.amount) AS total_collected FROM public.sales_payment AS sp JOIN public.payment_type AS pt ON sp.payment_type_id = pt.id WHERE sp.paid_at >= CAST('2026-06-01 00:00:00' AS TIMESTAMP) AND sp.paid_at < CAST('2026-07-01 00:00:00' AS TIMESTAMP) GROUP BY pt.name LIMIT 50
+SELECT pt.name AS medio_de_pago, SUM(sp.amount) AS total_cobrado FROM public.sales_payment AS sp JOIN public.payment_type AS pt ON sp.payment_type_id = pt.id WHERE sp.paid_at >= CAST('2026-06-01 00:00:00' AS TIMESTAMP) AND sp.paid_at < CAST('2026-07-01 00:00:00' AS TIMESTAMP) GROUP BY pt.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -7323,19 +6885,19 @@ SELECT pt.name AS payment_type, SUM(sp.amount) AS total_collected FROM public.sa
 ```json
 [
   {
-    "payment_type": "Efectivo",
-    "total_collected": "70.00"
+    "medio_de_pago": "Efectivo",
+    "total_cobrado": "70.00"
   },
   {
-    "payment_type": "Tarjeta",
-    "total_collected": "95.00"
+    "medio_de_pago": "Tarjeta",
+    "total_cobrado": "95.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-179 — EX=True, VES=0.998869</summary>
+<details><summary>TEST-179 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -7356,7 +6918,7 @@ SELECT COUNT(*) AS total FROM sales_order so WHERE so.order_type = 'Llevar' AND 
 **SQL generada**
 
 ```sql
-SELECT COUNT(*) AS total_pedidos FROM public.sales_order AS so WHERE so.order_type = 'Llevar' AND so.status = 'Closed' AND so.ordered_at >= CAST('2026-06-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-07-01 00:00:00' AS TIMESTAMP) LIMIT 50
+SELECT COUNT(*) AS total_pedidos FROM public.sales_order AS a WHERE a.status = 'Closed' AND a.order_type = 'Llevar' AND a.ordered_at >= '2026-06-01' AND a.ordered_at < '2026-07-01' LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -7393,7 +6955,7 @@ SELECT p.name, SUM(oi.quantity) AS unidades FROM sales_order so JOIN order_item 
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, SUM(oi.quantity) AS total_unidades FROM public.order_item AS oi JOIN public.sales_order AS so ON oi.order_id = so.id JOIN public.product AS p ON oi.product_id = p.id WHERE so.status = 'Closed' AND so.ordered_at >= CAST('2026-06-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-07-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY total_unidades DESC LIMIT 50
+SELECT p.name AS producto, SUM(oi.quantity) AS total_unidades FROM public.order_item AS oi JOIN public.product AS p ON oi.product_id = p.id JOIN public.sales_order AS so ON oi.order_id = so.id WHERE so.status = 'Closed' AND so.ordered_at >= CAST('2026-06-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-07-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY total_unidades DESC LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -7409,7 +6971,7 @@ SELECT p.name AS producto, SUM(oi.quantity) AS total_unidades FROM public.order_
 
 </details>
 
-<details><summary>TEST-181 — EX=True, VES=0.998122</summary>
+<details><summary>TEST-181 — EX=True, VES=0.999242</summary>
 
 **SQL gold**
 
@@ -7435,7 +6997,7 @@ SELECT so.order_type, SUM(oi.subtotal) AS total FROM sales_order so JOIN order_i
 **SQL generada**
 
 ```sql
-SELECT so.order_type AS canal, SUM(si.total_amount) AS total_vendido FROM public.sales_invoice AS si JOIN public.sales_order AS so ON si.order_id = so.id WHERE si.issued_at >= CAST('2026-06-01' AS DATE) AND si.issued_at < CAST('2026-07-01' AS DATE) GROUP BY so.order_type LIMIT 50
+SELECT so.order_type AS canal_de_pedido, SUM(si.total_amount) AS total_vendido FROM public.sales_invoice AS si JOIN public.sales_order AS so ON si.order_id = so.id WHERE si.issued_at >= CAST('2026-06-01' AS DATE) AND si.issued_at < CAST('2026-07-01' AS DATE) GROUP BY so.order_type LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -7443,11 +7005,11 @@ SELECT so.order_type AS canal, SUM(si.total_amount) AS total_vendido FROM public
 ```json
 [
   {
-    "canal": "Llevar",
+    "canal_de_pedido": "Llevar",
     "total_vendido": "55.00"
   },
   {
-    "canal": "Mesa",
+    "canal_de_pedido": "Mesa",
     "total_vendido": "110.00"
   }
 ]
@@ -7455,7 +7017,7 @@ SELECT so.order_type AS canal, SUM(si.total_amount) AS total_vendido FROM public
 
 </details>
 
-<details><summary>TEST-182 — EX=True, VES=1.0</summary>
+<details><summary>TEST-182 — EX=True, VES=0.983359</summary>
 
 **SQL gold**
 
@@ -7477,7 +7039,7 @@ SELECT dt.number AS mesa, COUNT(DISTINCT so.id) AS pedidos FROM sales_order so J
 **SQL generada**
 
 ```sql
-SELECT dt.number AS mesa, COUNT(DISTINCT so.id) AS total_pedidos FROM public.sales_order AS so JOIN public.order_table AS ot ON ot.order_id = so.id JOIN public.dining_table AS dt ON ot.table_id = dt.id WHERE so.status = 'Closed' AND so.ordered_at >= CAST('2026-06-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-07-01 00:00:00' AS TIMESTAMP) GROUP BY dt.number LIMIT 50
+SELECT dt.number AS mesa, COUNT(DISTINCT so.id) AS total_pedidos FROM public.sales_order AS so JOIN public.order_table AS ot ON so.id = ot.order_id JOIN public.dining_table AS dt ON ot.table_id = dt.id WHERE so.status = 'Closed' AND so.ordered_at >= CAST('2026-06-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-07-01 00:00:00' AS TIMESTAMP) GROUP BY dt.number LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -7493,7 +7055,7 @@ SELECT dt.number AS mesa, COUNT(DISTINCT so.id) AS total_pedidos FROM public.sal
 
 </details>
 
-<details><summary>TEST-183 — EX=False, VES=0.0</summary>
+<details><summary>TEST-183 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -7514,7 +7076,7 @@ SELECT COALESCE(SUM(pi.total_amount), 0) AS total FROM purchase_invoice pi WHERE
 **SQL generada**
 
 ```sql
-SELECT COUNT(*) AS total_facturas_compra FROM public.purchase_invoice AS pi WHERE pi.active = TRUE AND pi.issued_at >= '2026-06-01' AND pi.issued_at < '2026-07-01' LIMIT 50
+SELECT COALESCE(SUM(pi.total_amount), 0) AS total_facturas_compra FROM public.purchase_invoice AS pi WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-06-01' AS DATE) AND pi.issued_at < CAST('2026-07-01' AS DATE) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -7522,14 +7084,14 @@ SELECT COUNT(*) AS total_facturas_compra FROM public.purchase_invoice AS pi WHER
 ```json
 [
   {
-    "total_facturas_compra": "1"
+    "total_facturas_compra": "236.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-184 — EX=True, VES=0.99326</summary>
+<details><summary>TEST-184 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -7551,7 +7113,7 @@ SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total FROM purchase
 **SQL generada**
 
 ```sql
-SELECT s.business_name AS business_name, SUM(pi.total_amount) AS total_compras FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id WHERE pi.issued_at >= CAST('2026-06-01' AS DATE) AND pi.issued_at < CAST('2026-07-01' AS DATE) AND pi.active = TRUE GROUP BY s.business_name LIMIT 50
+SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total_comprado FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-06-01' AS DATE) AND pi.issued_at < CAST('2026-07-01' AS DATE) GROUP BY s.business_name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -7559,15 +7121,15 @@ SELECT s.business_name AS business_name, SUM(pi.total_amount) AS total_compras F
 ```json
 [
   {
-    "business_name": "Avícola Buen Sabor de Prueba",
-    "total_compras": "236.00"
+    "proveedor": "Avícola Buen Sabor de Prueba",
+    "total_comprado": "236.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-185 — EX=True, VES=0.995557</summary>
+<details><summary>TEST-185 — EX=True, VES=0.998843</summary>
 
 **SQL gold**
 
@@ -7589,7 +7151,7 @@ SELECT pt.name AS medio, SUM(pp.amount) AS total FROM purchase_payment pp JOIN p
 **SQL generada**
 
 ```sql
-SELECT pt.name AS payment_type_name, SUM(pp.amount) AS total_paid FROM public.purchase_payment AS pp JOIN public.payment_type AS pt ON pp.payment_type_id = pt.id WHERE pp.paid_at >= CAST('2026-06-01 00:00:00' AS TIMESTAMP) AND pp.paid_at < CAST('2026-07-01 00:00:00' AS TIMESTAMP) GROUP BY pt.name LIMIT 50
+SELECT pt.name AS medio_pago, SUM(pp.amount) AS total_pagado FROM public.purchase_payment AS pp JOIN public.payment_type AS pt ON pp.payment_type_id = pt.id WHERE pp.paid_at >= CAST('2026-06-01 00:00:00' AS TIMESTAMP) AND pp.paid_at < CAST('2026-07-01 00:00:00' AS TIMESTAMP) GROUP BY pt.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -7597,15 +7159,15 @@ SELECT pt.name AS payment_type_name, SUM(pp.amount) AS total_paid FROM public.pu
 ```json
 [
   {
-    "payment_type_name": "Efectivo",
-    "total_paid": "100.00"
+    "medio_pago": "Efectivo",
+    "total_pagado": "100.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-186 — EX=True, VES=0.997891</summary>
+<details><summary>TEST-186 — EX=True, VES=0.985508</summary>
 
 **SQL gold**
 
@@ -7627,7 +7189,7 @@ SELECT ip.expense_category, SUM(ip.amount_paid) AS total FROM informal_purchase 
 **SQL generada**
 
 ```sql
-SELECT ip.expense_category AS categoria, SUM(ip.amount_paid) AS total_gastado FROM public.informal_purchase AS ip WHERE ip.annulled = FALSE AND ip.date >= CAST('2026-06-01' AS DATE) AND ip.date < CAST('2026-07-01' AS DATE) GROUP BY ip.expense_category LIMIT 50
+SELECT i.expense_category AS categoria, SUM(i.amount_paid) AS total_gastado FROM public.informal_purchase AS i WHERE i.annulled = FALSE AND i.date >= CAST('2026-06-01' AS DATE) AND i.date < CAST('2026-07-01' AS DATE) GROUP BY i.expense_category LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -7669,7 +7231,7 @@ SELECT po.status, COUNT(*) AS total FROM purchase_order po WHERE po.issued_at >=
 **SQL generada**
 
 ```sql
-SELECT poi_alias_status.status AS estado, COUNT(*) AS total FROM public.purchase_order AS poi_alias_status WHERE poi_alias_status.issued_at >= CAST('2026-06-01' AS DATE) AND poi_alias_status.issued_at < CAST('2026-07-01' AS DATE) GROUP BY poi_alias_status.status LIMIT 50
+SELECT po.status AS estado, COUNT(*) AS total_ordenes FROM public.purchase_order AS po WHERE po.issued_at >= CAST('2026-06-01' AS DATE) AND po.issued_at < CAST('2026-07-01' AS DATE) GROUP BY po.status LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -7678,18 +7240,18 @@ SELECT poi_alias_status.status AS estado, COUNT(*) AS total FROM public.purchase
 [
   {
     "estado": "Pending",
-    "total": "1"
+    "total_ordenes": "1"
   },
   {
     "estado": "FullyReceived",
-    "total": "1"
+    "total_ordenes": "1"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-188 — EX=True, VES=0.996189</summary>
+<details><summary>TEST-188 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -7711,7 +7273,7 @@ SELECT p.name, SUM(poi.quantity_received) AS unidades FROM purchase_order po JOI
 **SQL generada**
 
 ```sql
-SELECT p.name AS product_name, SUM(poi.quantity_received) AS total_quantity_received FROM public.purchase_order_item AS poi JOIN public.purchase_order AS po ON poi.purchase_order_id = po.id JOIN public.product AS p ON poi.product_id = p.id WHERE po.issued_at >= CAST('2026-06-01' AS DATE) AND po.issued_at < CAST('2026-07-01' AS DATE) GROUP BY p.name LIMIT 50
+SELECT p.name AS producto, SUM(poi.quantity_received) AS total_unidades_recibidas FROM public.purchase_order_item AS poi JOIN public.purchase_order AS po ON poi.purchase_order_id = po.id JOIN public.product AS p ON poi.product_id = p.id WHERE po.issued_at >= CAST('2026-06-01' AS DATE) AND po.issued_at < CAST('2026-07-01' AS DATE) GROUP BY p.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -7719,15 +7281,15 @@ SELECT p.name AS product_name, SUM(poi.quantity_received) AS total_quantity_rece
 ```json
 [
   {
-    "product_name": "Pollo entero de prueba",
-    "total_quantity_received": "20.00"
+    "producto": "Pollo entero de prueba",
+    "total_unidades_recibidas": "20.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-189 — EX=True, VES=0.979759</summary>
+<details><summary>TEST-189 — EX=True, VES=0.983268</summary>
 
 **SQL gold**
 
@@ -7751,7 +7313,7 @@ SELECT s.business_name AS proveedor, pi.series, pi.number, pi.total_amount - COA
 **SQL generada**
 
 ```sql
-SELECT s.business_name AS proveedor, pi.series AS serie, pi.number AS número, (pi.total_amount - COALESCE(pp.pagado, 0)) AS saldo_pendiente FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id LEFT JOIN (SELECT purchase_payment.purchase_invoice_id AS purchase_invoice_id, SUM(purchase_payment.amount) AS pagado FROM public.purchase_payment AS purchase_payment GROUP BY purchase_payment.purchase_invoice_id) AS pp ON pi.id = pp.purchase_invoice_id WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-06-01' AS DATE) AND pi.issued_at < CAST('2026-07-01' AS DATE) AND pi.total_amount > COALESCE(pp.pagado, 0) LIMIT 50
+SELECT s.business_name AS proveedor, pi.series AS series, pi.number AS number, (pi.total_amount - COALESCE(SUM(pp.amount), 0)) AS saldo_pendiente FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id LEFT JOIN public.purchase_payment AS pp ON pp.purchase_invoice_id = pi.id WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-06-01' AS DATE) AND pi.issued_at < CAST('2026-07-01' AS DATE) GROUP BY s.business_name, pi.series, pi.number, pi.total_amount HAVING (pi.total_amount - COALESCE(SUM(pp.amount), 0)) > 0 LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -7760,8 +7322,8 @@ SELECT s.business_name AS proveedor, pi.series AS serie, pi.number AS número, (
 [
   {
     "proveedor": "Avícola Buen Sabor de Prueba",
-    "serie": "F026",
-    "número": "990006",
+    "series": "F026",
+    "number": "990006",
     "saldo_pendiente": "136.00"
   }
 ]
@@ -7769,7 +7331,7 @@ SELECT s.business_name AS proveedor, pi.series AS serie, pi.number AS número, (
 
 </details>
 
-<details><summary>TEST-190 — EX=True, VES=0.977789</summary>
+<details><summary>TEST-190 — EX=True, VES=0.998812</summary>
 
 **SQL gold**
 
@@ -7805,7 +7367,7 @@ SELECT COALESCE(SUM(cm.amount), 0) AS total_egresos FROM public.cash_movement AS
 
 </details>
 
-<details><summary>TEST-191 — EX=True, VES=0.990912</summary>
+<details><summary>TEST-191 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -7841,7 +7403,7 @@ SELECT COALESCE(SUM(cm.amount), 0) AS total_ingresos FROM public.cash_movement A
 
 </details>
 
-<details><summary>TEST-192 — EX=True, VES=0.948344</summary>
+<details><summary>TEST-192 — EX=True, VES=0.960638</summary>
 
 **SQL gold**
 
@@ -7879,7 +7441,7 @@ SELECT cr.name AS caja, COUNT(cs.id) AS sesiones_cerradas FROM public.cash_sessi
 
 </details>
 
-<details><summary>TEST-193 — EX=True, VES=0.99139</summary>
+<details><summary>TEST-193 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -7919,7 +7481,7 @@ SELECT cr.name AS caja, SUM(cs.sales_cash) AS ventas_efectivo, SUM(cs.sales_othe
 
 </details>
 
-<details><summary>TEST-194 — EX=True, VES=0.979168</summary>
+<details><summary>TEST-194 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -7940,7 +7502,7 @@ SELECT COALESCE(SUM(cs.difference), 0) AS diferencia FROM cash_session cs WHERE 
 **SQL generada**
 
 ```sql
-SELECT COALESCE(SUM(cs.difference), 0) AS suma_diferencias FROM public.cash_session AS cs WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-06-01' AS DATE) AND cs.closed_at < CAST('2026-07-01' AS DATE) LIMIT 50
+SELECT COALESCE(SUM(cs.difference), 0) AS total_diferencias FROM public.cash_session AS cs WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-06-01 00:00:00' AS TIMESTAMP) AND cs.closed_at < CAST('2026-07-01 00:00:00' AS TIMESTAMP) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -7948,14 +7510,14 @@ SELECT COALESCE(SUM(cs.difference), 0) AS suma_diferencias FROM public.cash_sess
 ```json
 [
   {
-    "suma_diferencias": "-5.00"
+    "total_diferencias": "-5.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-195 — EX=True, VES=0.990758</summary>
+<details><summary>TEST-195 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -7981,7 +7543,7 @@ SELECT cm.type, SUM(cm.amount) AS total FROM cash_movement cm WHERE cm.created_a
 **SQL generada**
 
 ```sql
-SELECT cm.type AS tipo_movimiento, SUM(cm.amount) AS total_movido FROM public.cash_movement AS cm WHERE cm.created_at >= CAST('2026-06-01 00:00:00' AS TIMESTAMP) AND cm.created_at < CAST('2026-07-01 00:00:00' AS TIMESTAMP) GROUP BY cm.type LIMIT 50
+SELECT cm.type AS tipo_movimiento, SUM(cm.amount) AS total_movido FROM public.cash_movement AS cm JOIN public.cash_session AS cs ON cm.session_id = cs.id WHERE cs.closed_at >= CAST('2026-06-01' AS DATE) AND cs.closed_at < CAST('2026-07-01' AS DATE) GROUP BY cm.type LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -8001,7 +7563,7 @@ SELECT cm.type AS tipo_movimiento, SUM(cm.amount) AS total_movido FROM public.ca
 
 </details>
 
-<details><summary>TEST-196 — EX=True, VES=0.99421</summary>
+<details><summary>TEST-196 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -8039,7 +7601,7 @@ SELECT cr.name AS caja_registradora, SUM(cm.amount) AS total_egresos FROM public
 
 </details>
 
-<details><summary>TEST-197 — EX=True, VES=1.0</summary>
+<details><summary>TEST-197 — EX=True, VES=0.982462</summary>
 
 **SQL gold**
 
@@ -8051,6 +7613,11 @@ SELECT im.movement_type, COUNT(*) AS movimientos, SUM(im.quantity) AS cantidad F
 
 ```json
 [
+  {
+    "movement_type": "Purchase",
+    "movimientos": 1,
+    "cantidad": "20.00"
+  },
   {
     "movement_type": "Sale",
     "movimientos": 1,
@@ -8065,11 +7632,6 @@ SELECT im.movement_type, COUNT(*) AS movimientos, SUM(im.quantity) AS cantidad F
     "movement_type": "Adjustment",
     "movimientos": 1,
     "cantidad": "3.00"
-  },
-  {
-    "movement_type": "Purchase",
-    "movimientos": 1,
-    "cantidad": "20.00"
   }
 ]
 ```
@@ -8085,6 +7647,11 @@ SELECT im.movement_type AS tipo_movimiento, COUNT(*) AS total_movimientos, SUM(i
 ```json
 [
   {
+    "tipo_movimiento": "Purchase",
+    "total_movimientos": "1",
+    "cantidad_total": "20.00"
+  },
+  {
     "tipo_movimiento": "Sale",
     "total_movimientos": "1",
     "cantidad_total": "2.00"
@@ -8098,18 +7665,13 @@ SELECT im.movement_type AS tipo_movimiento, COUNT(*) AS total_movimientos, SUM(i
     "tipo_movimiento": "Adjustment",
     "total_movimientos": "1",
     "cantidad_total": "3.00"
-  },
-  {
-    "tipo_movimiento": "Purchase",
-    "total_movimientos": "1",
-    "cantidad_total": "20.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-198 — EX=True, VES=0.983733</summary>
+<details><summary>TEST-198 — EX=True, VES=0.996511</summary>
 
 **SQL gold**
 
@@ -8131,7 +7693,7 @@ SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN prod
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, SUM(im.quantity) AS unidades FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Sale' AND im.moved_at >= CAST('2026-06-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-07-01 00:00:00' AS TIMESTAMP) GROUP BY p.name LIMIT 50
+SELECT p.name AS producto, SUM(im.quantity) AS unidades FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Sale' AND im.moved_at >= CAST('2026-06-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-07-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY unidades DESC LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -8185,7 +7747,7 @@ SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_mo
 
 </details>
 
-<details><summary>TEST-200 — EX=True, VES=0.949394</summary>
+<details><summary>TEST-200 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -8207,7 +7769,7 @@ SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN prod
 **SQL generada**
 
 ```sql
-SELECT p.name AS insumo, SUM(poi.quantity_received) AS cantidad FROM public.purchase_order_item AS poi JOIN public.purchase_order AS po ON poi.purchase_order_id = po.id JOIN public.product AS p ON poi.product_id = p.id WHERE po.received_at >= CAST('2026-06-01 00:00:00' AS TIMESTAMP) AND po.received_at < CAST('2026-07-01 00:00:00' AS TIMESTAMP) GROUP BY p.name LIMIT 50
+SELECT p.name AS insumo, SUM(poi.quantity_received) AS cantidad_ingresada FROM public.purchase_order_item AS poi JOIN public.purchase_order AS po ON poi.purchase_order_id = po.id JOIN public.product AS p ON poi.product_id = p.id WHERE po.received_at >= '2026-06-01' AND po.received_at < '2026-07-01' GROUP BY p.name ORDER BY cantidad_ingresada DESC LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -8216,7 +7778,7 @@ SELECT p.name AS insumo, SUM(poi.quantity_received) AS cantidad FROM public.purc
 [
   {
     "insumo": "Pollo entero de prueba",
-    "cantidad": "20.00"
+    "cantidad_ingresada": "20.00"
   }
 ]
 ```
@@ -8244,7 +7806,7 @@ SELECT COUNT(*) AS total FROM transformation t WHERE t.annulled = FALSE AND t.da
 **SQL generada**
 
 ```sql
-SELECT COUNT(*) AS total_transformaciones FROM public.transformation AS t WHERE t.annulled = FALSE AND t.date >= CAST('2026-06-01 00:00:00' AS TIMESTAMP) AND t.date < CAST('2026-07-01 00:00:00' AS TIMESTAMP) LIMIT 50
+SELECT COUNT(DISTINCT t.id) AS total_transformaciones FROM public.transformation AS t WHERE t.annulled = FALSE AND t.date >= CAST('2026-06-01 00:00:00' AS TIMESTAMP) AND t.date < CAST('2026-07-01 00:00:00' AS TIMESTAMP) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -8259,7 +7821,7 @@ SELECT COUNT(*) AS total_transformaciones FROM public.transformation AS t WHERE 
 
 </details>
 
-<details><summary>TEST-202 — EX=True, VES=0.990345</summary>
+<details><summary>TEST-202 — EX=True, VES=0.918704</summary>
 
 **SQL gold**
 
@@ -8285,7 +7847,7 @@ SELECT ti.item_type, SUM(ti.quantity) AS cantidad FROM transformation t JOIN tra
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, ti.item_type AS tipo, SUM(ti.quantity) AS cantidad FROM public.transformation_item AS ti JOIN public.transformation AS t ON ti.transformation_id = t.id JOIN public.product AS p ON ti.product_id = p.id WHERE t.date >= CAST('2026-06-01 00:00:00' AS TIMESTAMP) AND t.date < CAST('2026-07-01 00:00:00' AS TIMESTAMP) GROUP BY p.name, ti.item_type LIMIT 50
+SELECT ti.item_type AS tipo, SUM(ti.quantity) AS cantidad FROM public.transformation_item AS ti JOIN public.transformation AS t ON ti.transformation_id = t.id WHERE t.annulled = FALSE AND t.date >= CAST('2026-06-01 00:00:00' AS TIMESTAMP) AND t.date < CAST('2026-07-01 00:00:00' AS TIMESTAMP) GROUP BY ti.item_type LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -8293,14 +7855,12 @@ SELECT p.name AS producto, ti.item_type AS tipo, SUM(ti.quantity) AS cantidad FR
 ```json
 [
   {
-    "producto": "Pollo a la brasa de prueba",
-    "tipo": "Producido",
-    "cantidad": "2.00"
-  },
-  {
-    "producto": "Pollo entero de prueba",
     "tipo": "Consumo",
     "cantidad": "5.00"
+  },
+  {
+    "tipo": "Producido",
+    "cantidad": "2.00"
   }
 ]
 ```
@@ -8329,7 +7889,7 @@ SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN prod
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Adjustment' AND im.moved_at >= CAST('2026-06-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-07-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY cantidad DESC LIMIT 50
+SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Adjustment' AND im.moved_at >= CAST('2026-06-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-07-01 00:00:00' AS TIMESTAMP) GROUP BY p.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -8345,7 +7905,7 @@ SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_mo
 
 </details>
 
-<details><summary>TEST-204 — EX=True, VES=0.996855</summary>
+<details><summary>TEST-204 — EX=False, VES=0.0</summary>
 
 **SQL gold**
 
@@ -8358,8 +7918,8 @@ SELECT COALESCE(SUM(jed.debit), 0) AS total_debe, COALESCE(SUM(jed.credit), 0) A
 ```json
 [
   {
-    "total_debe": "200.00",
-    "total_haber": "180.00"
+    "total_debe": "0",
+    "total_haber": "0"
   }
 ]
 ```
@@ -8367,7 +7927,7 @@ SELECT COALESCE(SUM(jed.debit), 0) AS total_debe, COALESCE(SUM(jed.credit), 0) A
 **SQL generada**
 
 ```sql
-SELECT COALESCE(SUM(jed.debit), 0) AS total_debe, COALESCE(SUM(jed.credit), 0) AS total_haber FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-06-01' AS DATE) AND je.entry_date < CAST('2026-07-01' AS DATE)) AND je.status = TRUE LIMIT 50
+SELECT SUM(jed.debit) AS total_debe, SUM(jed.credit) AS total_haber FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-06-01' AS DATE) AND je.entry_date < CAST('2026-07-01' AS DATE)) AND je.status = TRUE LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -8375,15 +7935,15 @@ SELECT COALESCE(SUM(jed.debit), 0) AS total_debe, COALESCE(SUM(jed.credit), 0) A
 ```json
 [
   {
-    "total_debe": "200.00",
-    "total_haber": "180.00"
+    "total_debe": null,
+    "total_haber": null
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-205 — EX=True, VES=0.966291</summary>
+<details><summary>TEST-205 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -8394,56 +7954,24 @@ SELECT aa.code, aa.name, SUM(jed.debit) - SUM(jed.credit) AS saldo FROM journal_
 **Respuesta SQL gold**
 
 ```json
-[
-  {
-    "code": "201001",
-    "name": "Obligaciones de prueba",
-    "saldo": "-80.00"
-  },
-  {
-    "code": "401001",
-    "name": "Ventas de prueba",
-    "saldo": "-100.00"
-  },
-  {
-    "code": "609001",
-    "name": "Cuenta de activo de prueba del mes 6",
-    "saldo": "200.00"
-  }
-]
+[]
 ```
 
 **SQL generada**
 
 ```sql
-SELECT aa.code AS codigo_cuenta, aa.name AS nombre_cuenta, COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto FROM public.accounting_account AS aa JOIN public.journal_entry_detail AS jed ON jed.account_id = aa.id JOIN public.journal_entry AS je ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-06-01' AS DATE) AND je.entry_date < CAST('2026-07-01' AS DATE)) AND je.status = TRUE GROUP BY aa.code, aa.name ORDER BY codigo_cuenta LIMIT 50
+SELECT aa.code AS codigo_cuenta, aa.name AS nombre_cuenta, COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto FROM public.accounting_account AS aa JOIN public.journal_entry_detail AS jed ON aa.id = jed.account_id JOIN public.journal_entry AS je ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-06-01' AS DATE) AND je.entry_date < CAST('2026-07-01' AS DATE)) AND je.status = TRUE GROUP BY aa.code, aa.name ORDER BY codigo_cuenta LIMIT 50
 ```
 
 **Respuesta SQL generada**
 
 ```json
-[
-  {
-    "codigo_cuenta": "201001",
-    "nombre_cuenta": "Obligaciones de prueba",
-    "saldo_neto": "-80.00"
-  },
-  {
-    "codigo_cuenta": "401001",
-    "nombre_cuenta": "Ventas de prueba",
-    "saldo_neto": "-100.00"
-  },
-  {
-    "codigo_cuenta": "609001",
-    "nombre_cuenta": "Cuenta de activo de prueba del mes 6",
-    "saldo_neto": "200.00"
-  }
-]
+[]
 ```
 
 </details>
 
-<details><summary>TEST-206 — EX=True, VES=0.977302</summary>
+<details><summary>TEST-206 — EX=True, VES=0.993852</summary>
 
 **SQL gold**
 
@@ -8454,34 +7982,24 @@ SELECT je.book, COUNT(*) AS total FROM journal_entry je WHERE je.status = TRUE A
 **Respuesta SQL gold**
 
 ```json
-[
-  {
-    "book": "Diario de prueba",
-    "total": 2
-  }
-]
+[]
 ```
 
 **SQL generada**
 
 ```sql
-SELECT je.book AS diario, COUNT(je.id) AS total_asientos FROM public.journal_entry AS je WHERE (je.entry_date >= CAST('2026-06-01' AS DATE) AND je.entry_date < CAST('2026-07-01' AS DATE)) AND je.status = TRUE GROUP BY je.book LIMIT 50
+SELECT je.book AS diario, COUNT(DISTINCT je.id) AS total_asientos FROM public.journal_entry AS je WHERE (je.entry_date >= CAST('2026-06-01' AS DATE) AND je.entry_date < CAST('2026-07-01' AS DATE)) AND je.status = TRUE GROUP BY je.book LIMIT 50
 ```
 
 **Respuesta SQL generada**
 
 ```json
-[
-  {
-    "diario": "Diario de prueba",
-    "total_asientos": "2"
-  }
-]
+[]
 ```
 
 </details>
 
-<details><summary>TEST-207 — EX=True, VES=0.999415</summary>
+<details><summary>TEST-207 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -8492,14 +8010,7 @@ SELECT je.code, je.entry_date, SUM(jed.debit) AS total_debe, SUM(jed.credit) AS 
 **Respuesta SQL gold**
 
 ```json
-[
-  {
-    "code": "BENCH26-06-02",
-    "entry_date": "2026-06-23",
-    "total_debe": "100.00",
-    "total_haber": "80.00"
-  }
-]
+[]
 ```
 
 **SQL generada**
@@ -8511,19 +8022,12 @@ SELECT je.code AS code, je.entry_date AS entry_date, SUM(jed.debit) AS debit, SU
 **Respuesta SQL generada**
 
 ```json
-[
-  {
-    "code": "BENCH26-06-02",
-    "entry_date": "2026-06-23",
-    "debit": "100.00",
-    "credit": "80.00"
-  }
-]
+[]
 ```
 
 </details>
 
-<details><summary>TEST-208 — EX=True, VES=0.988598</summary>
+<details><summary>TEST-208 — EX=True, VES=0.995951</summary>
 
 **SQL gold**
 
@@ -8536,7 +8040,7 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM 
 ```json
 [
   {
-    "saldo": "200.00"
+    "saldo": "0"
   }
 ]
 ```
@@ -8552,14 +8056,14 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto 
 ```json
 [
   {
-    "saldo_neto": "200.00"
+    "saldo_neto": "0"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-209 — EX=True, VES=0.999344</summary>
+<details><summary>TEST-209 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -8570,23 +8074,7 @@ SELECT aa.type, SUM(jed.debit) AS total_debe, SUM(jed.credit) AS total_haber FRO
 **Respuesta SQL gold**
 
 ```json
-[
-  {
-    "type": "Activo",
-    "total_debe": "200.00",
-    "total_haber": "0.00"
-  },
-  {
-    "type": "Ingreso",
-    "total_debe": "0.00",
-    "total_haber": "100.00"
-  },
-  {
-    "type": "Pasivo",
-    "total_debe": "0.00",
-    "total_haber": "80.00"
-  }
-]
+[]
 ```
 
 **SQL generada**
@@ -8598,28 +8086,12 @@ SELECT aa.type AS tipo_cuenta, COALESCE(SUM(jed.debit), 0) AS total_debe, COALES
 **Respuesta SQL generada**
 
 ```json
-[
-  {
-    "tipo_cuenta": "Activo",
-    "total_debe": "200.00",
-    "total_haber": "0.00"
-  },
-  {
-    "tipo_cuenta": "Ingreso",
-    "total_debe": "0.00",
-    "total_haber": "100.00"
-  },
-  {
-    "tipo_cuenta": "Pasivo",
-    "total_debe": "0.00",
-    "total_haber": "80.00"
-  }
-]
+[]
 ```
 
 </details>
 
-<details><summary>TEST-210 — EX=True, VES=0.922166</summary>
+<details><summary>TEST-210 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -8655,7 +8127,7 @@ SELECT COUNT(*) AS total_periodos FROM public.accounting_period AS ap WHERE ap.s
 
 </details>
 
-<details><summary>TEST-211 — EX=True, VES=0.98425</summary>
+<details><summary>TEST-211 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -8676,7 +8148,7 @@ SELECT COALESCE(SUM(si.total_amount), 0) AS total FROM sales_invoice si WHERE si
 **SQL generada**
 
 ```sql
-SELECT SUM(si.total_amount) AS importe_total FROM public.sales_invoice AS si WHERE si.issued_at >= CAST('2026-07-01' AS DATE) AND si.issued_at < CAST('2026-08-01' AS DATE) LIMIT 50
+SELECT SUM(si.total_amount) AS total_importe FROM public.sales_invoice AS si WHERE si.issued_at >= CAST('2026-07-01' AS DATE) AND si.issued_at < CAST('2026-08-01' AS DATE) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -8684,14 +8156,14 @@ SELECT SUM(si.total_amount) AS importe_total FROM public.sales_invoice AS si WHE
 ```json
 [
   {
-    "importe_total": "165.00"
+    "total_importe": "165.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-212 — EX=True, VES=0.997708</summary>
+<details><summary>TEST-212 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -8804,7 +8276,7 @@ SELECT COUNT(*) AS total FROM sales_order so WHERE so.order_type = 'Llevar' AND 
 **SQL generada**
 
 ```sql
-SELECT COUNT(*) AS total_pedidos FROM public.sales_order AS so WHERE so.order_type = 'Llevar' AND so.status = 'Closed' AND so.ordered_at >= CAST('2026-07-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-08-01 00:00:00' AS TIMESTAMP) LIMIT 50
+SELECT COUNT(DISTINCT so.id) AS total_pedidos FROM public.sales_order AS so WHERE so.status = 'Closed' AND so.order_type = 'Llevar' AND so.ordered_at >= CAST('2026-07-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-08-01 00:00:00' AS TIMESTAMP) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -8819,7 +8291,7 @@ SELECT COUNT(*) AS total_pedidos FROM public.sales_order AS so WHERE so.order_ty
 
 </details>
 
-<details><summary>TEST-215 — EX=True, VES=0.968912</summary>
+<details><summary>TEST-215 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -8841,7 +8313,7 @@ SELECT p.name, SUM(oi.quantity) AS unidades FROM sales_order so JOIN order_item 
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, SUM(oi.quantity) AS total_unidades FROM public.order_item AS oi JOIN public.product AS p ON oi.product_id = p.id JOIN public.sales_order AS so ON oi.order_id = so.id WHERE so.status = 'Closed' AND so.ordered_at >= CAST('2026-07-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-08-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY total_unidades DESC LIMIT 50
+SELECT p.name AS producto, SUM(oi.quantity) AS total_unidades FROM public.order_item AS oi JOIN public.sales_order AS so ON oi.order_id = so.id JOIN public.product AS p ON oi.product_id = p.id WHERE so.status = 'Closed' AND so.ordered_at >= CAST('2026-07-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-08-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY total_unidades DESC LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -8857,7 +8329,7 @@ SELECT p.name AS producto, SUM(oi.quantity) AS total_unidades FROM public.order_
 
 </details>
 
-<details><summary>TEST-216 — EX=True, VES=0.98999</summary>
+<details><summary>TEST-216 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -8883,7 +8355,7 @@ SELECT so.order_type, SUM(oi.subtotal) AS total FROM sales_order so JOIN order_i
 **SQL generada**
 
 ```sql
-SELECT a.order_type AS canal, SUM(b.total_amount) AS total_vendido FROM public.sales_order AS a JOIN public.sales_invoice AS b ON b.order_id = a.id WHERE b.issued_at >= CAST('2026-07-01' AS DATE) AND b.issued_at < CAST('2026-08-01' AS DATE) GROUP BY a.order_type LIMIT 50
+SELECT so.order_type AS canal, SUM(si.total_amount) AS total_vendido FROM public.sales_invoice AS si JOIN public.sales_order AS so ON si.order_id = so.id WHERE si.issued_at >= CAST('2026-07-01' AS DATE) AND si.issued_at < CAST('2026-08-01' AS DATE) GROUP BY so.order_type LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -8903,7 +8375,7 @@ SELECT a.order_type AS canal, SUM(b.total_amount) AS total_vendido FROM public.s
 
 </details>
 
-<details><summary>TEST-217 — EX=True, VES=0.984272</summary>
+<details><summary>TEST-217 — EX=True, VES=0.98847</summary>
 
 **SQL gold**
 
@@ -8925,7 +8397,7 @@ SELECT dt.number AS mesa, COUNT(DISTINCT so.id) AS pedidos FROM sales_order so J
 **SQL generada**
 
 ```sql
-SELECT dt.number AS mesa, COUNT(DISTINCT so.id) AS total_pedidos FROM public.sales_order AS so JOIN public.order_table AS ot ON ot.order_id = so.id JOIN public.dining_table AS dt ON dt.id = ot.table_id WHERE so.status = 'Closed' AND so.ordered_at >= CAST('2026-07-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-08-01 00:00:00' AS TIMESTAMP) GROUP BY dt.number LIMIT 50
+SELECT dt.number AS mesa, COUNT(so.id) AS total_pedidos FROM public.sales_order AS so JOIN public.order_table AS ot ON so.id = ot.order_id JOIN public.dining_table AS dt ON ot.table_id = dt.id WHERE so.status = 'Closed' AND so.ordered_at >= CAST('2026-07-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-08-01 00:00:00' AS TIMESTAMP) GROUP BY dt.number LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -8941,7 +8413,7 @@ SELECT dt.number AS mesa, COUNT(DISTINCT so.id) AS total_pedidos FROM public.sal
 
 </details>
 
-<details><summary>TEST-218 — EX=True, VES=0.993052</summary>
+<details><summary>TEST-218 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -8962,7 +8434,7 @@ SELECT COALESCE(SUM(pi.total_amount), 0) AS total FROM purchase_invoice pi WHERE
 **SQL generada**
 
 ```sql
-SELECT SUM(pi.total_amount) AS total_facturas_compra FROM public.purchase_invoice AS pi WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-07-01' AS DATE) AND pi.issued_at < CAST('2026-08-01' AS DATE) LIMIT 50
+SELECT COALESCE(SUM(pi.total_amount), 0) AS total_facturas_compra FROM public.purchase_invoice AS pi WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-07-01' AS DATE) AND pi.issued_at < CAST('2026-08-01' AS DATE) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -8999,7 +8471,7 @@ SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total FROM purchase
 **SQL generada**
 
 ```sql
-SELECT s.business_name AS business_name, SUM(pi.total_amount) AS total_compras FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id WHERE pi.issued_at >= CAST('2026-07-01' AS DATE) AND pi.issued_at < CAST('2026-08-01' AS DATE) AND pi.active = TRUE GROUP BY s.business_name LIMIT 50
+SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total_comprado FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-07-01' AS DATE) AND pi.issued_at < CAST('2026-08-01' AS DATE) GROUP BY s.business_name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -9007,15 +8479,15 @@ SELECT s.business_name AS business_name, SUM(pi.total_amount) AS total_compras F
 ```json
 [
   {
-    "business_name": "Avícola Buen Sabor de Prueba",
-    "total_compras": "236.00"
+    "proveedor": "Avícola Buen Sabor de Prueba",
+    "total_comprado": "236.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-220 — EX=True, VES=0.978565</summary>
+<details><summary>TEST-220 — EX=True, VES=0.971028</summary>
 
 **SQL gold**
 
@@ -9037,7 +8509,7 @@ SELECT pt.name AS medio, SUM(pp.amount) AS total FROM purchase_payment pp JOIN p
 **SQL generada**
 
 ```sql
-SELECT pt.name AS payment_type, SUM(pp.amount) AS total_paid FROM public.purchase_payment AS pp JOIN public.payment_type AS pt ON pp.payment_type_id = pt.id WHERE pp.paid_at >= CAST('2026-07-01 00:00:00' AS TIMESTAMP) AND pp.paid_at < CAST('2026-08-01 00:00:00' AS TIMESTAMP) GROUP BY pt.name LIMIT 50
+SELECT pt.name AS medio_pago, SUM(pp.amount) AS total_pagado FROM public.purchase_payment AS pp JOIN public.payment_type AS pt ON pp.payment_type_id = pt.id WHERE pp.paid_at >= CAST('2026-07-01 00:00:00' AS TIMESTAMP) AND pp.paid_at < CAST('2026-08-01 00:00:00' AS TIMESTAMP) GROUP BY pt.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -9045,15 +8517,15 @@ SELECT pt.name AS payment_type, SUM(pp.amount) AS total_paid FROM public.purchas
 ```json
 [
   {
-    "payment_type": "Efectivo",
-    "total_paid": "100.00"
+    "medio_pago": "Efectivo",
+    "total_pagado": "100.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-221 — EX=True, VES=0.840197</summary>
+<details><summary>TEST-221 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -9075,7 +8547,7 @@ SELECT ip.expense_category, SUM(ip.amount_paid) AS total FROM informal_purchase 
 **SQL generada**
 
 ```sql
-SELECT i.expense_category AS categoria, SUM(i.amount_paid) AS total_gastado FROM public.informal_purchase AS i WHERE i.date >= '2026-07-01' AND i.date < '2026-08-01' GROUP BY i.expense_category LIMIT 50
+SELECT ip.expense_category AS categoria, SUM(ip.amount_paid) AS total_gastado FROM public.informal_purchase AS ip WHERE ip.annulled = FALSE AND ip.date >= CAST('2026-07-01' AS DATE) AND ip.date < CAST('2026-08-01' AS DATE) GROUP BY ip.expense_category LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -9091,7 +8563,7 @@ SELECT i.expense_category AS categoria, SUM(i.amount_paid) AS total_gastado FROM
 
 </details>
 
-<details><summary>TEST-222 — EX=True, VES=1.0</summary>
+<details><summary>TEST-222 — EX=True, VES=0.997609</summary>
 
 **SQL gold**
 
@@ -9159,7 +8631,7 @@ SELECT p.name, SUM(poi.quantity_received) AS unidades FROM purchase_order po JOI
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, SUM(poi.quantity_received) AS total_unidades_recibidas FROM public.purchase_order_item AS poi JOIN public.purchase_order AS po ON poi.purchase_order_id = po.id JOIN public.product AS p ON poi.product_id = p.id WHERE po.issued_at >= CAST('2026-07-01' AS DATE) AND po.issued_at < CAST('2026-08-01' AS DATE) GROUP BY p.name LIMIT 50
+SELECT p.name AS producto, SUM(poi.quantity_received) AS unidades_recibidas FROM public.purchase_order_item AS poi JOIN public.purchase_order AS po ON poi.purchase_order_id = po.id JOIN public.product AS p ON poi.product_id = p.id WHERE po.issued_at >= CAST('2026-07-01' AS DATE) AND po.issued_at < CAST('2026-08-01' AS DATE) GROUP BY p.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -9168,14 +8640,14 @@ SELECT p.name AS producto, SUM(poi.quantity_received) AS total_unidades_recibida
 [
   {
     "producto": "Pollo entero de prueba",
-    "total_unidades_recibidas": "20.00"
+    "unidades_recibidas": "20.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-224 — EX=True, VES=0.974653</summary>
+<details><summary>TEST-224 — EX=True, VES=0.988408</summary>
 
 **SQL gold**
 
@@ -9199,7 +8671,7 @@ SELECT s.business_name AS proveedor, pi.series, pi.number, pi.total_amount - COA
 **SQL generada**
 
 ```sql
-SELECT pi.series AS series, pi.number AS number, pi.issued_at AS issued_at, s.business_name AS business_name, pi.total_amount - COALESCE(SUM(pp.amount), 0) AS saldo_pendiente FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id LEFT JOIN public.purchase_payment AS pp ON pp.purchase_invoice_id = pi.id WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-07-01' AS DATE) AND pi.issued_at < CAST('2026-08-01' AS DATE) GROUP BY pi.id, pi.series, pi.number, pi.issued_at, s.business_name, pi.total_amount HAVING pi.total_amount - COALESCE(SUM(pp.amount), 0) > 0 LIMIT 50
+SELECT s.business_name AS business_name, pi.series AS series, pi.number AS number, (pi.total_amount - COALESCE(pp.paid_total, 0)) AS saldo_pendiente FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id LEFT JOIN (SELECT purchase_payment.purchase_invoice_id AS purchase_invoice_id, SUM(purchase_payment.amount) AS paid_total FROM public.purchase_payment AS purchase_payment GROUP BY purchase_payment.purchase_invoice_id) AS pp ON pp.purchase_invoice_id = pi.id WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-07-01' AS DATE) AND pi.issued_at < CAST('2026-08-01' AS DATE) AND (pi.total_amount - COALESCE(pp.paid_total, 0)) > 0 LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -9207,10 +8679,9 @@ SELECT pi.series AS series, pi.number AS number, pi.issued_at AS issued_at, s.bu
 ```json
 [
   {
+    "business_name": "Avícola Buen Sabor de Prueba",
     "series": "F026",
     "number": "990007",
-    "issued_at": "2026-07-04",
-    "business_name": "Avícola Buen Sabor de Prueba",
     "saldo_pendiente": "136.00"
   }
 ]
@@ -9218,7 +8689,7 @@ SELECT pi.series AS series, pi.number AS number, pi.issued_at AS issued_at, s.bu
 
 </details>
 
-<details><summary>TEST-225 — EX=True, VES=1.0</summary>
+<details><summary>TEST-225 — EX=True, VES=0.98442</summary>
 
 **SQL gold**
 
@@ -9239,7 +8710,7 @@ SELECT COALESCE(SUM(cm.amount), 0) AS total FROM cash_movement cm WHERE cm.type 
 **SQL generada**
 
 ```sql
-SELECT COALESCE(SUM(cm.amount), 0) AS total_egresos FROM public.cash_movement AS cm WHERE cm.type = 'EXPENSE' AND cm.created_at >= CAST('2026-07-01 00:00:00' AS TIMESTAMP) AND cm.created_at < CAST('2026-08-01 00:00:00' AS TIMESTAMP) LIMIT 50
+SELECT SUM(cm.amount) AS total_egresos FROM public.cash_movement AS cm WHERE cm.type = 'EXPENSE' AND cm.created_at >= CAST('2026-07-01 00:00:00' AS TIMESTAMP) AND cm.created_at < CAST('2026-08-01 00:00:00' AS TIMESTAMP) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -9254,7 +8725,7 @@ SELECT COALESCE(SUM(cm.amount), 0) AS total_egresos FROM public.cash_movement AS
 
 </details>
 
-<details><summary>TEST-226 — EX=True, VES=1.0</summary>
+<details><summary>TEST-226 — EX=True, VES=0.983127</summary>
 
 **SQL gold**
 
@@ -9275,7 +8746,7 @@ SELECT COALESCE(SUM(cm.amount), 0) AS total FROM cash_movement cm WHERE cm.type 
 **SQL generada**
 
 ```sql
-SELECT COALESCE(SUM(cm.amount), 0) AS total_ingresos FROM public.cash_movement AS cm WHERE cm.type = 'INCOME' AND cm.created_at >= CAST('2026-07-01 00:00:00' AS TIMESTAMP) AND cm.created_at < CAST('2026-08-01 00:00:00' AS TIMESTAMP) LIMIT 50
+SELECT SUM(cm.amount) AS total_ingresos FROM public.cash_movement AS cm WHERE cm.type = 'INCOME' AND cm.created_at >= CAST('2026-07-01 00:00:00' AS TIMESTAMP) AND cm.created_at < CAST('2026-08-01 00:00:00' AS TIMESTAMP) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -9290,7 +8761,7 @@ SELECT COALESCE(SUM(cm.amount), 0) AS total_ingresos FROM public.cash_movement A
 
 </details>
 
-<details><summary>TEST-227 — EX=True, VES=0.972609</summary>
+<details><summary>TEST-227 — EX=True, VES=0.972857</summary>
 
 **SQL gold**
 
@@ -9312,7 +8783,7 @@ SELECT cr.name AS caja, COUNT(*) AS sesiones FROM cash_session cs JOIN cash_regi
 **SQL generada**
 
 ```sql
-SELECT cr.name AS caja, COUNT(cs.id) AS sesiones_cerradas FROM public.cash_register AS cr JOIN public.cash_session AS cs ON cr.id = cs.cash_register_id WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-07-01' AS DATE) AND cs.closed_at < CAST('2026-08-01' AS DATE) GROUP BY cr.name LIMIT 50
+SELECT cr.name AS caja, COUNT(cs.id) AS sesiones_cerradas FROM public.cash_session AS cs JOIN public.cash_register AS cr ON cs.cash_register_id = cr.id WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-07-01 00:00:00' AS TIMESTAMP) AND cs.closed_at < CAST('2026-08-01 00:00:00' AS TIMESTAMP) GROUP BY cr.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -9328,7 +8799,7 @@ SELECT cr.name AS caja, COUNT(cs.id) AS sesiones_cerradas FROM public.cash_regis
 
 </details>
 
-<details><summary>TEST-228 — EX=True, VES=1.0</summary>
+<details><summary>TEST-228 — EX=True, VES=0.980093</summary>
 
 **SQL gold**
 
@@ -9351,7 +8822,7 @@ SELECT cr.name AS caja, SUM(cs.sales_cash) AS ventas_efectivo, SUM(cs.sales_othe
 **SQL generada**
 
 ```sql
-SELECT cr.name AS caja, COALESCE(SUM(cs.sales_cash), 0) AS ventas_efectivo, COALESCE(SUM(cs.sales_other), 0) AS ventas_otros_medios FROM public.cash_session AS cs JOIN public.cash_register AS cr ON cs.cash_register_id = cr.id WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-07-01' AS DATE) AND cs.closed_at < CAST('2026-08-01' AS DATE) GROUP BY cr.name LIMIT 50
+SELECT cr.name AS caja, SUM(cs.sales_cash) AS ventas_efectivo, SUM(cs.sales_other) AS ventas_otros FROM public.cash_session AS cs JOIN public.cash_register AS cr ON cs.cash_register_id = cr.id WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-07-01 00:00:00' AS TIMESTAMP) AND cs.closed_at < CAST('2026-08-01 00:00:00' AS TIMESTAMP) GROUP BY cr.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -9361,14 +8832,14 @@ SELECT cr.name AS caja, COALESCE(SUM(cs.sales_cash), 0) AS ventas_efectivo, COAL
   {
     "caja": "Caja de Prueba",
     "ventas_efectivo": "850.00",
-    "ventas_otros_medios": "420.00"
+    "ventas_otros": "420.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-229 — EX=True, VES=0.990166</summary>
+<details><summary>TEST-229 — EX=True, VES=0.998261</summary>
 
 **SQL gold**
 
@@ -9404,7 +8875,7 @@ SELECT COALESCE(SUM(cs.difference), 0) AS suma_diferencias FROM public.cash_sess
 
 </details>
 
-<details><summary>TEST-230 — EX=True, VES=0.99562</summary>
+<details><summary>TEST-230 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -9430,7 +8901,7 @@ SELECT cm.type, SUM(cm.amount) AS total FROM cash_movement cm WHERE cm.created_a
 **SQL generada**
 
 ```sql
-SELECT cm.type AS tipo_movimiento, SUM(cm.amount) AS total_movido FROM public.cash_movement AS cm WHERE cm.created_at >= CAST('2026-07-01 00:00:00' AS TIMESTAMP) AND cm.created_at < CAST('2026-08-01 00:00:00' AS TIMESTAMP) GROUP BY cm.type LIMIT 50
+SELECT cm.type AS tipo_movimiento, SUM(cm.amount) AS total_movido FROM public.cash_movement AS cm WHERE cm.created_at >= CAST('2026-07-01' AS DATE) AND cm.created_at < CAST('2026-08-01' AS DATE) GROUP BY cm.type LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -9488,7 +8959,7 @@ SELECT cr.name AS caja_registradora, SUM(cm.amount) AS total_egresos FROM public
 
 </details>
 
-<details><summary>TEST-232 — EX=True, VES=0.998518</summary>
+<details><summary>TEST-232 — EX=True, VES=0.992763</summary>
 
 **SQL gold**
 
@@ -9558,7 +9029,7 @@ SELECT im.movement_type AS tipo_movimiento, COUNT(*) AS total_movimientos, SUM(i
 
 </details>
 
-<details><summary>TEST-233 — EX=True, VES=0.990379</summary>
+<details><summary>TEST-233 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -9580,7 +9051,7 @@ SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN prod
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, SUM(im.quantity) AS total_unidades FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Sale' AND im.moved_at >= CAST('2026-07-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-08-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY total_unidades DESC LIMIT 50
+SELECT p.name AS producto, SUM(im.quantity) AS unidades FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Sale' AND im.moved_at >= CAST('2026-07-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-08-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY unidades DESC LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -9589,7 +9060,7 @@ SELECT p.name AS producto, SUM(im.quantity) AS total_unidades FROM public.invent
 [
   {
     "producto": "Pollo a la brasa de prueba",
-    "total_unidades": "2.00"
+    "unidades": "2.00"
   }
 ]
 ```
@@ -9618,7 +9089,7 @@ SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN prod
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Shrinkage' AND im.moved_at >= CAST('2026-07-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-08-01 00:00:00' AS TIMESTAMP) GROUP BY p.name LIMIT 50
+SELECT p.name AS product_name, SUM(im.quantity) AS total_quantity FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Shrinkage' AND im.moved_at >= CAST('2026-07-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-08-01 00:00:00' AS TIMESTAMP) GROUP BY p.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -9626,15 +9097,15 @@ SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_mo
 ```json
 [
   {
-    "producto": "Pollo entero de prueba",
-    "cantidad": "1.00"
+    "product_name": "Pollo entero de prueba",
+    "total_quantity": "1.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-235 — EX=True, VES=0.738952</summary>
+<details><summary>TEST-235 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -9656,7 +9127,7 @@ SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN prod
 **SQL generada**
 
 ```sql
-SELECT p.name AS insumo, SUM(poi.quantity_received) AS cantidad FROM public.purchase_order_item AS poi JOIN public.purchase_order AS po ON poi.purchase_order_id = po.id JOIN public.product AS p ON poi.product_id = p.id WHERE po.received_at >= CAST('2026-07-01 00:00:00' AS TIMESTAMP) AND po.received_at < CAST('2026-08-01 00:00:00' AS TIMESTAMP) GROUP BY p.name LIMIT 50
+SELECT p.name AS insumo, SUM(poi.quantity_received) AS cantidad FROM public.purchase_order_item AS poi JOIN public.purchase_order AS po ON poi.purchase_order_id = po.id JOIN public.product AS p ON poi.product_id = p.id WHERE po.received_at >= '2026-07-01' AND po.received_at < '2026-08-01' GROUP BY p.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -9672,7 +9143,7 @@ SELECT p.name AS insumo, SUM(poi.quantity_received) AS cantidad FROM public.purc
 
 </details>
 
-<details><summary>TEST-236 — EX=True, VES=1.0</summary>
+<details><summary>TEST-236 — EX=True, VES=0.978057</summary>
 
 **SQL gold**
 
@@ -9693,7 +9164,7 @@ SELECT COUNT(*) AS total FROM transformation t WHERE t.annulled = FALSE AND t.da
 **SQL generada**
 
 ```sql
-SELECT COUNT(*) AS total_transformaciones FROM public.transformation AS t WHERE t.annulled = FALSE AND t.date >= CAST('2026-07-01 00:00:00' AS TIMESTAMP) AND t.date < CAST('2026-08-01 00:00:00' AS TIMESTAMP) LIMIT 50
+SELECT COUNT(t.id) AS total_transformaciones FROM public.transformation AS t WHERE t.annulled = FALSE AND t.date >= CAST('2026-07-01 00:00:00' AS TIMESTAMP) AND t.date < CAST('2026-08-01 00:00:00' AS TIMESTAMP) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -9734,7 +9205,7 @@ SELECT ti.item_type, SUM(ti.quantity) AS cantidad FROM transformation t JOIN tra
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, ti.item_type AS tipo, SUM(ti.quantity) AS cantidad FROM public.transformation_item AS ti JOIN public.transformation AS t ON ti.transformation_id = t.id JOIN public.product AS p ON ti.product_id = p.id WHERE t.date >= CAST('2026-07-01 00:00:00' AS TIMESTAMP) AND t.date < CAST('2026-08-01 00:00:00' AS TIMESTAMP) GROUP BY p.name, ti.item_type LIMIT 50
+SELECT ti.item_type AS tipo, SUM(ti.quantity) AS cantidad FROM public.transformation_item AS ti JOIN public.transformation AS t ON ti.transformation_id = t.id WHERE t.annulled = FALSE AND t.date >= CAST('2026-07-01 00:00:00' AS TIMESTAMP) AND t.date < CAST('2026-08-01 00:00:00' AS TIMESTAMP) GROUP BY ti.item_type LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -9742,21 +9213,19 @@ SELECT p.name AS producto, ti.item_type AS tipo, SUM(ti.quantity) AS cantidad FR
 ```json
 [
   {
-    "producto": "Pollo a la brasa de prueba",
-    "tipo": "Producido",
-    "cantidad": "2.00"
-  },
-  {
-    "producto": "Pollo entero de prueba",
     "tipo": "Consumo",
     "cantidad": "5.00"
+  },
+  {
+    "tipo": "Producido",
+    "cantidad": "2.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-238 — EX=True, VES=0.991302</summary>
+<details><summary>TEST-238 — EX=True, VES=0.998441</summary>
 
 **SQL gold**
 
@@ -9794,7 +9263,7 @@ SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_mo
 
 </details>
 
-<details><summary>TEST-239 — EX=True, VES=0.981332</summary>
+<details><summary>TEST-239 — EX=True, VES=0.984404</summary>
 
 **SQL gold**
 
@@ -9807,8 +9276,8 @@ SELECT COALESCE(SUM(jed.debit), 0) AS total_debe, COALESCE(SUM(jed.credit), 0) A
 ```json
 [
   {
-    "total_debe": "200.00",
-    "total_haber": "180.00"
+    "total_debe": "0",
+    "total_haber": "0"
   }
 ]
 ```
@@ -9824,15 +9293,15 @@ SELECT COALESCE(SUM(jed.debit), 0) AS total_debe, COALESCE(SUM(jed.credit), 0) A
 ```json
 [
   {
-    "total_debe": "200.00",
-    "total_haber": "180.00"
+    "total_debe": "0",
+    "total_haber": "0"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-240 — EX=True, VES=0.999061</summary>
+<details><summary>TEST-240 — EX=True, VES=0.987244</summary>
 
 **SQL gold**
 
@@ -9843,51 +9312,19 @@ SELECT aa.code, aa.name, SUM(jed.debit) - SUM(jed.credit) AS saldo FROM journal_
 **Respuesta SQL gold**
 
 ```json
-[
-  {
-    "code": "201001",
-    "name": "Obligaciones de prueba",
-    "saldo": "-80.00"
-  },
-  {
-    "code": "401001",
-    "name": "Ventas de prueba",
-    "saldo": "-100.00"
-  },
-  {
-    "code": "709001",
-    "name": "Cuenta de activo de prueba del mes 7",
-    "saldo": "200.00"
-  }
-]
+[]
 ```
 
 **SQL generada**
 
 ```sql
-SELECT aa.code AS codigo_cuenta, aa.name AS nombre_cuenta, COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id JOIN public.accounting_account AS aa ON jed.account_id = aa.id WHERE (je.entry_date >= CAST('2026-07-01' AS DATE) AND je.entry_date < CAST('2026-08-01' AS DATE)) AND je.status = TRUE GROUP BY aa.code, aa.name ORDER BY codigo_cuenta LIMIT 50
+SELECT aa.code AS codigo_cuenta, aa.name AS nombre_cuenta, COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto FROM public.accounting_account AS aa JOIN public.journal_entry_detail AS jed ON aa.id = jed.account_id JOIN public.journal_entry AS je ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-07-01' AS DATE) AND je.entry_date < CAST('2026-08-01' AS DATE)) AND je.status = TRUE GROUP BY aa.code, aa.name ORDER BY codigo_cuenta LIMIT 50
 ```
 
 **Respuesta SQL generada**
 
 ```json
-[
-  {
-    "codigo_cuenta": "201001",
-    "nombre_cuenta": "Obligaciones de prueba",
-    "saldo_neto": "-80.00"
-  },
-  {
-    "codigo_cuenta": "401001",
-    "nombre_cuenta": "Ventas de prueba",
-    "saldo_neto": "-100.00"
-  },
-  {
-    "codigo_cuenta": "709001",
-    "nombre_cuenta": "Cuenta de activo de prueba del mes 7",
-    "saldo_neto": "200.00"
-  }
-]
+[]
 ```
 
 </details>
@@ -9903,34 +9340,24 @@ SELECT je.book, COUNT(*) AS total FROM journal_entry je WHERE je.status = TRUE A
 **Respuesta SQL gold**
 
 ```json
-[
-  {
-    "book": "Diario de prueba",
-    "total": 2
-  }
-]
+[]
 ```
 
 **SQL generada**
 
 ```sql
-SELECT je.book AS diario, COUNT(je.id) AS total_asientos FROM public.journal_entry AS je WHERE (je.entry_date >= CAST('2026-07-01' AS DATE) AND je.entry_date < CAST('2026-08-01' AS DATE)) AND je.status = TRUE GROUP BY je.book LIMIT 50
+SELECT je.book AS diario, COUNT(DISTINCT je.id) AS total_asientos FROM public.journal_entry AS je WHERE (je.entry_date >= CAST('2026-07-01' AS DATE) AND je.entry_date < CAST('2026-08-01' AS DATE)) AND je.status = TRUE GROUP BY je.book LIMIT 50
 ```
 
 **Respuesta SQL generada**
 
 ```json
-[
-  {
-    "diario": "Diario de prueba",
-    "total_asientos": "2"
-  }
-]
+[]
 ```
 
 </details>
 
-<details><summary>TEST-242 — EX=True, VES=0.95402</summary>
+<details><summary>TEST-242 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -9941,38 +9368,24 @@ SELECT je.code, je.entry_date, SUM(jed.debit) AS total_debe, SUM(jed.credit) AS 
 **Respuesta SQL gold**
 
 ```json
-[
-  {
-    "code": "BENCH26-07-02",
-    "entry_date": "2026-07-23",
-    "total_debe": "100.00",
-    "total_haber": "80.00"
-  }
-]
+[]
 ```
 
 **SQL generada**
 
 ```sql
-SELECT je.code AS code, je.entry_date AS entry_date, SUM(jed.debit) AS total_debit, SUM(jed.credit) AS total_credit FROM public.journal_entry AS je JOIN public.journal_entry_detail AS jed ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-07-01' AS DATE) AND je.entry_date < CAST('2026-08-01' AS DATE)) AND je.status = TRUE GROUP BY je.id, je.code, je.entry_date HAVING ABS(SUM(jed.debit) - SUM(jed.credit)) > 0.01 LIMIT 50
+SELECT je.code AS code, je.entry_date AS entry_date, SUM(jed.debit) AS debit, SUM(jed.credit) AS credit FROM public.journal_entry AS je JOIN public.journal_entry_detail AS jed ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-07-01' AS DATE) AND je.entry_date < CAST('2026-08-01' AS DATE)) AND je.status = TRUE GROUP BY je.id, je.code, je.entry_date HAVING ABS(SUM(jed.debit) - SUM(jed.credit)) > 0.01 LIMIT 50
 ```
 
 **Respuesta SQL generada**
 
 ```json
-[
-  {
-    "code": "BENCH26-07-02",
-    "entry_date": "2026-07-23",
-    "total_debit": "100.00",
-    "total_credit": "80.00"
-  }
-]
+[]
 ```
 
 </details>
 
-<details><summary>TEST-243 — EX=True, VES=0.982552</summary>
+<details><summary>TEST-243 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -9985,7 +9398,7 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM 
 ```json
 [
   {
-    "saldo": "200.00"
+    "saldo": "0"
   }
 ]
 ```
@@ -10001,14 +9414,14 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM 
 ```json
 [
   {
-    "saldo": "200.00"
+    "saldo": "0"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-244 — EX=True, VES=0.999694</summary>
+<details><summary>TEST-244 — EX=True, VES=0.96747</summary>
 
 **SQL gold**
 
@@ -10019,56 +9432,24 @@ SELECT aa.type, SUM(jed.debit) AS total_debe, SUM(jed.credit) AS total_haber FRO
 **Respuesta SQL gold**
 
 ```json
-[
-  {
-    "type": "Activo",
-    "total_debe": "200.00",
-    "total_haber": "0.00"
-  },
-  {
-    "type": "Ingreso",
-    "total_debe": "0.00",
-    "total_haber": "100.00"
-  },
-  {
-    "type": "Pasivo",
-    "total_debe": "0.00",
-    "total_haber": "80.00"
-  }
-]
+[]
 ```
 
 **SQL generada**
 
 ```sql
-SELECT aa.type AS tipo_cuenta, COALESCE(SUM(jed.debit), 0) AS total_debe, COALESCE(SUM(jed.credit), 0) AS total_haber FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id JOIN public.accounting_account AS aa ON jed.account_id = aa.id WHERE (je.entry_date >= CAST('2026-07-01' AS DATE) AND je.entry_date < CAST('2026-08-01' AS DATE)) AND je.status = TRUE GROUP BY aa.type LIMIT 50
+SELECT aa.type AS tipo_cuenta, SUM(jed.debit) AS total_debe, SUM(jed.credit) AS total_haber FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id JOIN public.accounting_account AS aa ON jed.account_id = aa.id WHERE (je.entry_date >= CAST('2026-07-01' AS DATE) AND je.entry_date < CAST('2026-08-01' AS DATE)) AND je.status = TRUE GROUP BY aa.type LIMIT 50
 ```
 
 **Respuesta SQL generada**
 
 ```json
-[
-  {
-    "tipo_cuenta": "Activo",
-    "total_debe": "200.00",
-    "total_haber": "0.00"
-  },
-  {
-    "tipo_cuenta": "Ingreso",
-    "total_debe": "0.00",
-    "total_haber": "100.00"
-  },
-  {
-    "tipo_cuenta": "Pasivo",
-    "total_debe": "0.00",
-    "total_haber": "80.00"
-  }
-]
+[]
 ```
 
 </details>
 
-<details><summary>TEST-245 — EX=True, VES=0.982084</summary>
+<details><summary>TEST-245 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -10104,7 +9485,7 @@ SELECT COUNT(*) AS total_periodos FROM public.accounting_period AS ap WHERE ap.s
 
 </details>
 
-<details><summary>TEST-246 — EX=False, VES=0.0</summary>
+<details><summary>TEST-246 — EX=True, VES=0.989255</summary>
 
 **SQL gold**
 
@@ -10125,7 +9506,7 @@ SELECT COALESCE(SUM(si.total_amount), 0) AS total FROM sales_invoice si WHERE si
 **SQL generada**
 
 ```sql
-SELECT COUNT(*) AS total_comprobantes FROM public.sales_invoice AS si WHERE si.issued_at >= '2026-08-01' AND si.issued_at < '2026-09-01' LIMIT 50
+SELECT SUM(si.total_amount) AS importe_total FROM public.sales_invoice AS si WHERE si.issued_at >= CAST('2026-08-01' AS DATE) AND si.issued_at < CAST('2026-09-01' AS DATE) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -10133,14 +9514,14 @@ SELECT COUNT(*) AS total_comprobantes FROM public.sales_invoice AS si WHERE si.i
 ```json
 [
   {
-    "total_comprobantes": "2"
+    "importe_total": "165.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-247 — EX=True, VES=1.0</summary>
+<details><summary>TEST-247 — EX=True, VES=0.996812</summary>
 
 **SQL gold**
 
@@ -10186,7 +9567,7 @@ SELECT si.voucher_type AS tipo_comprobante, SUM(si.total_amount) AS total_factur
 
 </details>
 
-<details><summary>TEST-248 — EX=True, VES=1.0</summary>
+<details><summary>TEST-248 — EX=True, VES=0.968727</summary>
 
 **SQL gold**
 
@@ -10253,7 +9634,7 @@ SELECT COUNT(*) AS total FROM sales_order so WHERE so.order_type = 'Llevar' AND 
 **SQL generada**
 
 ```sql
-SELECT COUNT(*) AS total_pedidos FROM public.sales_order AS so WHERE so.order_type = 'Llevar' AND so.status = 'Closed' AND so.ordered_at >= CAST('2026-08-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-09-01 00:00:00' AS TIMESTAMP) LIMIT 50
+SELECT COUNT(*) AS total_pedidos FROM public.sales_order AS so WHERE so.status = 'Closed' AND so.order_type = 'Llevar' AND so.ordered_at >= CAST('2026-08-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-09-01 00:00:00' AS TIMESTAMP) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -10268,7 +9649,7 @@ SELECT COUNT(*) AS total_pedidos FROM public.sales_order AS so WHERE so.order_ty
 
 </details>
 
-<details><summary>TEST-250 — EX=True, VES=1.0</summary>
+<details><summary>TEST-250 — EX=True, VES=0.941092</summary>
 
 **SQL gold**
 
@@ -10290,7 +9671,7 @@ SELECT p.name, SUM(oi.quantity) AS unidades FROM sales_order so JOIN order_item 
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, SUM(oi.quantity) AS total_unidades FROM public.order_item AS oi JOIN public.product AS p ON oi.product_id = p.id JOIN public.sales_order AS so ON oi.order_id = so.id WHERE so.status = 'Closed' AND so.ordered_at >= '2026-08-01' AND so.ordered_at < '2026-09-01' GROUP BY p.name ORDER BY total_unidades DESC LIMIT 50
+SELECT p.name AS producto, SUM(oi.quantity) AS total_unidades FROM public.order_item AS oi JOIN public.sales_order AS so ON oi.order_id = so.id JOIN public.product AS p ON oi.product_id = p.id WHERE so.status = 'Closed' AND so.ordered_at >= CAST('2026-08-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-09-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY total_unidades DESC LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -10306,7 +9687,7 @@ SELECT p.name AS producto, SUM(oi.quantity) AS total_unidades FROM public.order_
 
 </details>
 
-<details><summary>TEST-251 — EX=True, VES=0.977877</summary>
+<details><summary>TEST-251 — EX=True, VES=0.988446</summary>
 
 **SQL gold**
 
@@ -10352,7 +9733,7 @@ SELECT so.order_type AS canal, SUM(si.total_amount) AS total_vendido FROM public
 
 </details>
 
-<details><summary>TEST-252 — EX=True, VES=1.0</summary>
+<details><summary>TEST-252 — EX=True, VES=0.986113</summary>
 
 **SQL gold**
 
@@ -10374,7 +9755,7 @@ SELECT dt.number AS mesa, COUNT(DISTINCT so.id) AS pedidos FROM sales_order so J
 **SQL generada**
 
 ```sql
-SELECT dt.number AS mesa, COUNT(DISTINCT so.id) AS total_pedidos FROM public.sales_order AS so JOIN public.order_table AS ot ON ot.order_id = so.id JOIN public.dining_table AS dt ON dt.id = ot.table_id WHERE so.status = 'Closed' AND so.ordered_at >= CAST('2026-08-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-09-01 00:00:00' AS TIMESTAMP) GROUP BY dt.number LIMIT 50
+SELECT dt.number AS mesa, COUNT(so.id) AS total_pedidos FROM public.dining_table AS dt JOIN public.order_table AS ot ON dt.id = ot.table_id JOIN public.sales_order AS so ON ot.order_id = so.id WHERE so.status = 'Closed' AND so.ordered_at >= CAST('2026-08-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-09-01 00:00:00' AS TIMESTAMP) GROUP BY dt.number LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -10390,7 +9771,7 @@ SELECT dt.number AS mesa, COUNT(DISTINCT so.id) AS total_pedidos FROM public.sal
 
 </details>
 
-<details><summary>TEST-253 — EX=True, VES=0.969632</summary>
+<details><summary>TEST-253 — EX=True, VES=0.971453</summary>
 
 **SQL gold**
 
@@ -10411,7 +9792,7 @@ SELECT COALESCE(SUM(pi.total_amount), 0) AS total FROM purchase_invoice pi WHERE
 **SQL generada**
 
 ```sql
-SELECT SUM(pi.total_amount) AS total_facturas_compra FROM public.purchase_invoice AS pi WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-08-01' AS DATE) AND pi.issued_at < CAST('2026-09-01' AS DATE) LIMIT 50
+SELECT COALESCE(SUM(pi.total_amount), 0) AS total_facturas_compra FROM public.purchase_invoice AS pi WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-08-01' AS DATE) AND pi.issued_at < CAST('2026-09-01' AS DATE) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -10426,7 +9807,7 @@ SELECT SUM(pi.total_amount) AS total_facturas_compra FROM public.purchase_invoic
 
 </details>
 
-<details><summary>TEST-254 — EX=True, VES=1.0</summary>
+<details><summary>TEST-254 — EX=True, VES=0.976164</summary>
 
 **SQL gold**
 
@@ -10464,7 +9845,7 @@ SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total_compras FROM 
 
 </details>
 
-<details><summary>TEST-255 — EX=True, VES=0.979636</summary>
+<details><summary>TEST-255 — EX=True, VES=0.996372</summary>
 
 **SQL gold**
 
@@ -10486,7 +9867,7 @@ SELECT pt.name AS medio, SUM(pp.amount) AS total FROM purchase_payment pp JOIN p
 **SQL generada**
 
 ```sql
-SELECT pt.name AS payment_type, SUM(pp.amount) AS total_paid FROM public.purchase_payment AS pp JOIN public.payment_type AS pt ON pp.payment_type_id = pt.id WHERE pp.paid_at >= '2026-08-01' AND pp.paid_at < '2026-09-01' GROUP BY pt.name LIMIT 50
+SELECT pt.name AS medio_de_pago, SUM(pp.amount) AS total_pagado FROM public.purchase_payment AS pp JOIN public.payment_type AS pt ON pp.payment_type_id = pt.id WHERE pp.paid_at >= CAST('2026-08-01 00:00:00' AS TIMESTAMP) AND pp.paid_at < CAST('2026-09-01 00:00:00' AS TIMESTAMP) GROUP BY pt.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -10494,15 +9875,15 @@ SELECT pt.name AS payment_type, SUM(pp.amount) AS total_paid FROM public.purchas
 ```json
 [
   {
-    "payment_type": "Efectivo",
-    "total_paid": "100.00"
+    "medio_de_pago": "Efectivo",
+    "total_pagado": "100.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-256 — EX=True, VES=0.995249</summary>
+<details><summary>TEST-256 — EX=True, VES=0.984129</summary>
 
 **SQL gold**
 
@@ -10524,7 +9905,7 @@ SELECT ip.expense_category, SUM(ip.amount_paid) AS total FROM informal_purchase 
 **SQL generada**
 
 ```sql
-SELECT i.expense_category AS categoria, SUM(i.amount_paid) AS total_gastado FROM public.informal_purchase AS i WHERE i.date >= '2026-08-01' AND i.date < '2026-09-01' GROUP BY i.expense_category LIMIT 50
+SELECT ii.expense_category AS categoria, SUM(ii.amount_paid) AS total_gastado FROM public.informal_purchase AS ii WHERE ii.annulled = FALSE AND ii.date >= CAST('2026-08-01' AS DATE) AND ii.date < CAST('2026-09-01' AS DATE) GROUP BY ii.expense_category LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -10540,7 +9921,7 @@ SELECT i.expense_category AS categoria, SUM(i.amount_paid) AS total_gastado FROM
 
 </details>
 
-<details><summary>TEST-257 — EX=True, VES=0.993756</summary>
+<details><summary>TEST-257 — EX=True, VES=0.985907</summary>
 
 **SQL gold**
 
@@ -10566,7 +9947,7 @@ SELECT po.status, COUNT(*) AS total FROM purchase_order po WHERE po.issued_at >=
 **SQL generada**
 
 ```sql
-SELECT po.status AS estado, COUNT(*) AS total_ordenes FROM public.purchase_order AS po WHERE po.issued_at >= '2026-08-01' AND po.issued_at < '2026-09-01' GROUP BY po.status LIMIT 50
+SELECT po.status AS estado, COUNT(*) AS total_ordenes FROM public.purchase_order AS po WHERE po.issued_at >= CAST('2026-08-01' AS DATE) AND po.issued_at < CAST('2026-09-01' AS DATE) GROUP BY po.status LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -10586,7 +9967,7 @@ SELECT po.status AS estado, COUNT(*) AS total_ordenes FROM public.purchase_order
 
 </details>
 
-<details><summary>TEST-258 — EX=True, VES=0.994599</summary>
+<details><summary>TEST-258 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -10608,7 +9989,7 @@ SELECT p.name, SUM(poi.quantity_received) AS unidades FROM purchase_order po JOI
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, SUM(poi.quantity_received) AS unidades_recibidas FROM public.purchase_order_item AS poi JOIN public.purchase_order AS po ON poi.purchase_order_id = po.id JOIN public.product AS p ON poi.product_id = p.id WHERE po.issued_at >= CAST('2026-08-01' AS DATE) AND po.issued_at < CAST('2026-09-01' AS DATE) GROUP BY p.name LIMIT 50
+SELECT p.name AS producto, SUM(poi.quantity_received) AS total_unidades_recibidas FROM public.purchase_order_item AS poi JOIN public.purchase_order AS po ON poi.purchase_order_id = po.id JOIN public.product AS p ON poi.product_id = p.id WHERE po.issued_at >= CAST('2026-08-01' AS DATE) AND po.issued_at < CAST('2026-09-01' AS DATE) GROUP BY p.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -10617,14 +9998,14 @@ SELECT p.name AS producto, SUM(poi.quantity_received) AS unidades_recibidas FROM
 [
   {
     "producto": "Pollo entero de prueba",
-    "unidades_recibidas": "20.00"
+    "total_unidades_recibidas": "20.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-259 — EX=True, VES=0.966097</summary>
+<details><summary>TEST-259 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -10648,7 +10029,7 @@ SELECT s.business_name AS proveedor, pi.series, pi.number, pi.total_amount - COA
 **SQL generada**
 
 ```sql
-SELECT s.business_name AS proveedor, pi.series AS serie, pi.number AS número, (pi.total_amount - COALESCE(SUM(pp.amount), 0)) AS saldo_pendiente FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id LEFT JOIN public.purchase_payment AS pp ON pi.id = pp.purchase_invoice_id WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-08-01' AS DATE) AND pi.issued_at < CAST('2026-09-01' AS DATE) GROUP BY s.business_name, pi.id, pi.series, pi.number, pi.total_amount HAVING (pi.total_amount - COALESCE(SUM(pp.amount), 0)) > 0 LIMIT 50
+SELECT s.business_name AS proveedor, pi.series AS serie, pi.number AS number, pi.total_amount - COALESCE(SUM(pp.amount), 0) AS saldo_pendiente FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id LEFT JOIN public.purchase_payment AS pp ON pi.id = pp.purchase_invoice_id WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-08-01' AS DATE) AND pi.issued_at < CAST('2026-09-01' AS DATE) GROUP BY s.business_name, pi.id, pi.series, pi.number, pi.total_amount HAVING pi.total_amount - COALESCE(SUM(pp.amount), 0) > 0 LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -10658,7 +10039,7 @@ SELECT s.business_name AS proveedor, pi.series AS serie, pi.number AS número, (
   {
     "proveedor": "Avícola Buen Sabor de Prueba",
     "serie": "F026",
-    "número": "990008",
+    "number": "990008",
     "saldo_pendiente": "136.00"
   }
 ]
@@ -10666,7 +10047,7 @@ SELECT s.business_name AS proveedor, pi.series AS serie, pi.number AS número, (
 
 </details>
 
-<details><summary>TEST-260 — EX=True, VES=0.941814</summary>
+<details><summary>TEST-260 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -10687,7 +10068,7 @@ SELECT COALESCE(SUM(cm.amount), 0) AS total FROM cash_movement cm WHERE cm.type 
 **SQL generada**
 
 ```sql
-SELECT COALESCE(SUM(cm.amount), 0) AS total_egresos FROM public.cash_movement AS cm WHERE cm.type = 'EXPENSE' AND cm.created_at >= CAST('2026-08-01 00:00:00' AS TIMESTAMP) AND cm.created_at < CAST('2026-09-01 00:00:00' AS TIMESTAMP) LIMIT 50
+SELECT COALESCE(SUM(cm.amount), 0) AS total_egresos FROM public.cash_movement AS cm JOIN public.cash_session AS cs ON cm.session_id = cs.id WHERE cm.type = 'EXPENSE' AND cs.closed_at >= CAST('2026-08-01 00:00:00' AS TIMESTAMP) AND cs.closed_at < CAST('2026-09-01 00:00:00' AS TIMESTAMP) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -10702,7 +10083,7 @@ SELECT COALESCE(SUM(cm.amount), 0) AS total_egresos FROM public.cash_movement AS
 
 </details>
 
-<details><summary>TEST-261 — EX=True, VES=0.996849</summary>
+<details><summary>TEST-261 — EX=True, VES=0.998153</summary>
 
 **SQL gold**
 
@@ -10738,7 +10119,7 @@ SELECT COALESCE(SUM(cm.amount), 0) AS total_ingresos FROM public.cash_movement A
 
 </details>
 
-<details><summary>TEST-262 — EX=True, VES=0.865126</summary>
+<details><summary>TEST-262 — EX=True, VES=0.99135</summary>
 
 **SQL gold**
 
@@ -10760,7 +10141,7 @@ SELECT cr.name AS caja, COUNT(*) AS sesiones FROM cash_session cs JOIN cash_regi
 **SQL generada**
 
 ```sql
-SELECT cr.name AS caja, COUNT(cs.id) AS sesiones_cerradas FROM public.cash_session AS cs JOIN public.cash_register AS cr ON cs.cash_register_id = cr.id WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-08-01' AS DATE) AND cs.closed_at < CAST('2026-09-01' AS DATE) GROUP BY cr.name LIMIT 50
+SELECT cr.name AS caja, COUNT(cs.id) AS sesiones_cerradas FROM public.cash_session AS cs JOIN public.cash_register AS cr ON cs.cash_register_id = cr.id WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-08-01 00:00:00' AS TIMESTAMP) AND cs.closed_at < CAST('2026-09-01 00:00:00' AS TIMESTAMP) GROUP BY cr.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -10776,7 +10157,7 @@ SELECT cr.name AS caja, COUNT(cs.id) AS sesiones_cerradas FROM public.cash_sessi
 
 </details>
 
-<details><summary>TEST-263 — EX=True, VES=1.0</summary>
+<details><summary>TEST-263 — EX=True, VES=0.996494</summary>
 
 **SQL gold**
 
@@ -10816,7 +10197,7 @@ SELECT cr.name AS caja, SUM(cs.sales_cash) AS ventas_efectivo, SUM(cs.sales_othe
 
 </details>
 
-<details><summary>TEST-264 — EX=True, VES=0.992182</summary>
+<details><summary>TEST-264 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -10837,7 +10218,7 @@ SELECT COALESCE(SUM(cs.difference), 0) AS diferencia FROM cash_session cs WHERE 
 **SQL generada**
 
 ```sql
-SELECT COALESCE(SUM(cs.difference), 0) AS total_diferencias FROM public.cash_session AS cs WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-08-01' AS DATE) AND cs.closed_at < CAST('2026-09-01' AS DATE) LIMIT 50
+SELECT SUM(cs.difference) AS suma_diferencias FROM public.cash_session AS cs WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-08-01 00:00:00' AS TIMESTAMP) AND cs.closed_at < CAST('2026-09-01 00:00:00' AS TIMESTAMP) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -10845,14 +10226,14 @@ SELECT COALESCE(SUM(cs.difference), 0) AS total_diferencias FROM public.cash_ses
 ```json
 [
   {
-    "total_diferencias": "-5.00"
+    "suma_diferencias": "-5.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-265 — EX=True, VES=0.985217</summary>
+<details><summary>TEST-265 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -10878,7 +10259,7 @@ SELECT cm.type, SUM(cm.amount) AS total FROM cash_movement cm WHERE cm.created_a
 **SQL generada**
 
 ```sql
-SELECT cm.type AS tipo_movimiento, SUM(cm.amount) AS total_movido FROM public.cash_movement AS cm JOIN public.cash_session AS cs ON cm.session_id = cs.id WHERE cs.opened_at >= CAST('2026-08-01 00:00:00' AS TIMESTAMP) AND cs.opened_at < CAST('2026-09-01 00:00:00' AS TIMESTAMP) GROUP BY cm.type LIMIT 50
+SELECT cm.type AS tipo_movimiento, SUM(cm.amount) AS total_monto FROM public.cash_movement AS cm WHERE cm.created_at >= CAST('2026-08-01 00:00:00' AS TIMESTAMP) AND cm.created_at < CAST('2026-09-01 00:00:00' AS TIMESTAMP) GROUP BY cm.type LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -10887,18 +10268,18 @@ SELECT cm.type AS tipo_movimiento, SUM(cm.amount) AS total_movido FROM public.ca
 [
   {
     "tipo_movimiento": "INCOME",
-    "total_movido": "120.00"
+    "total_monto": "120.00"
   },
   {
     "tipo_movimiento": "EXPENSE",
-    "total_movido": "45.00"
+    "total_monto": "45.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-266 — EX=True, VES=1.0</summary>
+<details><summary>TEST-266 — EX=True, VES=0.979242</summary>
 
 **SQL gold**
 
@@ -10920,7 +10301,7 @@ SELECT cr.name AS caja, SUM(cm.amount) AS egresos FROM cash_movement cm JOIN cas
 **SQL generada**
 
 ```sql
-SELECT cr.name AS caja_registradora, SUM(cm.amount) AS total_egresos FROM public.cash_movement AS cm JOIN public.cash_session AS cs ON cm.session_id = cs.id JOIN public.cash_register AS cr ON cs.cash_register_id = cr.id WHERE cm.type = 'EXPENSE' AND cm.created_at >= CAST('2026-08-01 00:00:00' AS TIMESTAMP) AND cm.created_at < CAST('2026-09-01 00:00:00' AS TIMESTAMP) GROUP BY cr.name LIMIT 50
+SELECT cr.name AS caja_registradora, SUM(cm.amount) AS total_egresos FROM public.cash_movement AS cm JOIN public.cash_session AS cs ON cm.session_id = cs.id JOIN public.cash_register AS cr ON cs.cash_register_id = cr.id WHERE cm.type = 'EXPENSE' AND cs.closed_at >= CAST('2026-08-01' AS DATE) AND cs.closed_at < CAST('2026-09-01' AS DATE) GROUP BY cr.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -10936,7 +10317,7 @@ SELECT cr.name AS caja_registradora, SUM(cm.amount) AS total_egresos FROM public
 
 </details>
 
-<details><summary>TEST-267 — EX=True, VES=0.997411</summary>
+<details><summary>TEST-267 — EX=True, VES=0.993763</summary>
 
 **SQL gold**
 
@@ -10948,6 +10329,11 @@ SELECT im.movement_type, COUNT(*) AS movimientos, SUM(im.quantity) AS cantidad F
 
 ```json
 [
+  {
+    "movement_type": "Purchase",
+    "movimientos": 1,
+    "cantidad": "20.00"
+  },
   {
     "movement_type": "Sale",
     "movimientos": 1,
@@ -10962,11 +10348,6 @@ SELECT im.movement_type, COUNT(*) AS movimientos, SUM(im.quantity) AS cantidad F
     "movement_type": "Adjustment",
     "movimientos": 1,
     "cantidad": "3.00"
-  },
-  {
-    "movement_type": "Purchase",
-    "movimientos": 1,
-    "cantidad": "20.00"
   }
 ]
 ```
@@ -10982,6 +10363,11 @@ SELECT im.movement_type AS tipo_movimiento, COUNT(*) AS total_movimientos, SUM(i
 ```json
 [
   {
+    "tipo_movimiento": "Purchase",
+    "total_movimientos": "1",
+    "cantidad_total": "20.00"
+  },
+  {
     "tipo_movimiento": "Sale",
     "total_movimientos": "1",
     "cantidad_total": "2.00"
@@ -10995,18 +10381,13 @@ SELECT im.movement_type AS tipo_movimiento, COUNT(*) AS total_movimientos, SUM(i
     "tipo_movimiento": "Adjustment",
     "total_movimientos": "1",
     "cantidad_total": "3.00"
-  },
-  {
-    "tipo_movimiento": "Purchase",
-    "total_movimientos": "1",
-    "cantidad_total": "20.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-268 — EX=True, VES=1.0</summary>
+<details><summary>TEST-268 — EX=True, VES=0.984527</summary>
 
 **SQL gold**
 
@@ -11028,7 +10409,7 @@ SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN prod
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, SUM(ABS(im.quantity)) AS unidades_salida FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Sale' AND im.moved_at >= CAST('2026-08-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-09-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY unidades_salida DESC LIMIT 50
+SELECT p.name AS producto, SUM(im.quantity) AS unidades FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Sale' AND im.moved_at >= CAST('2026-08-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-09-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY unidades DESC LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -11037,14 +10418,14 @@ SELECT p.name AS producto, SUM(ABS(im.quantity)) AS unidades_salida FROM public.
 [
   {
     "producto": "Pollo a la brasa de prueba",
-    "unidades_salida": "2.00"
+    "unidades": "2.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-269 — EX=True, VES=0.976331</summary>
+<details><summary>TEST-269 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -11066,7 +10447,7 @@ SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN prod
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Shrinkage' AND im.moved_at >= CAST('2026-08-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-09-01 00:00:00' AS TIMESTAMP) GROUP BY p.name LIMIT 50
+SELECT p.name AS producto, SUM(im.quantity) AS cantidad_merma FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Shrinkage' AND im.moved_at >= CAST('2026-08-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-09-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY cantidad_merma DESC LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -11075,14 +10456,14 @@ SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_mo
 [
   {
     "producto": "Pollo entero de prueba",
-    "cantidad": "1.00"
+    "cantidad_merma": "1.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-270 — EX=True, VES=1.0</summary>
+<details><summary>TEST-270 — EX=True, VES=0.995228</summary>
 
 **SQL gold**
 
@@ -11104,7 +10485,7 @@ SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN prod
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Purchase' AND im.moved_at >= '2026-08-01' AND im.moved_at < '2026-09-01' GROUP BY p.name ORDER BY cantidad DESC LIMIT 50
+SELECT p.name AS insumo, SUM(poi.quantity_received) AS cantidad_recibida FROM public.purchase_order_item AS poi JOIN public.purchase_order AS po ON poi.purchase_order_id = po.id JOIN public.product AS p ON poi.product_id = p.id WHERE po.received_at >= CAST('2026-08-01 00:00:00' AS TIMESTAMP) AND po.received_at < CAST('2026-09-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY cantidad_recibida DESC LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -11112,15 +10493,15 @@ SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_mo
 ```json
 [
   {
-    "producto": "Pollo entero de prueba",
-    "cantidad": "20.00"
+    "insumo": "Pollo entero de prueba",
+    "cantidad_recibida": "20.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-271 — EX=True, VES=0.998185</summary>
+<details><summary>TEST-271 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -11141,7 +10522,7 @@ SELECT COUNT(*) AS total FROM transformation t WHERE t.annulled = FALSE AND t.da
 **SQL generada**
 
 ```sql
-SELECT COUNT(*) AS total_transformaciones FROM public.transformation AS t WHERE t.annulled = FALSE AND t.date >= CAST('2026-08-01 00:00:00' AS TIMESTAMP) AND t.date < CAST('2026-09-01 00:00:00' AS TIMESTAMP) LIMIT 50
+SELECT COUNT(*) AS total_transformations FROM public.transformation AS t WHERE t.annulled = FALSE AND t.date >= CAST('2026-08-01 00:00:00' AS TIMESTAMP) AND t.date < CAST('2026-09-01 00:00:00' AS TIMESTAMP) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -11149,14 +10530,14 @@ SELECT COUNT(*) AS total_transformaciones FROM public.transformation AS t WHERE 
 ```json
 [
   {
-    "total_transformaciones": "1"
+    "total_transformations": "1"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-272 — EX=True, VES=1.0</summary>
+<details><summary>TEST-272 — EX=True, VES=0.972717</summary>
 
 **SQL gold**
 
@@ -11182,7 +10563,7 @@ SELECT ti.item_type, SUM(ti.quantity) AS cantidad FROM transformation t JOIN tra
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, ti.item_type AS tipo_item, SUM(ti.quantity) AS cantidad FROM public.transformation_item AS ti JOIN public.transformation AS t ON ti.transformation_id = t.id JOIN public.product AS p ON ti.product_id = p.id WHERE t.date >= CAST('2026-08-01 00:00:00' AS TIMESTAMP) AND t.date < CAST('2026-09-01 00:00:00' AS TIMESTAMP) GROUP BY p.name, ti.item_type LIMIT 50
+SELECT ti.item_type AS tipo, SUM(ti.quantity) AS total_cantidad FROM public.transformation_item AS ti JOIN public.transformation AS t ON ti.transformation_id = t.id WHERE t.annulled = FALSE AND t.date >= CAST('2026-08-01' AS DATE) AND t.date < CAST('2026-09-01' AS DATE) GROUP BY ti.item_type LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -11190,21 +10571,19 @@ SELECT p.name AS producto, ti.item_type AS tipo_item, SUM(ti.quantity) AS cantid
 ```json
 [
   {
-    "producto": "Pollo a la brasa de prueba",
-    "tipo_item": "Producido",
-    "cantidad": "2.00"
+    "tipo": "Consumo",
+    "total_cantidad": "5.00"
   },
   {
-    "producto": "Pollo entero de prueba",
-    "tipo_item": "Consumo",
-    "cantidad": "5.00"
+    "tipo": "Producido",
+    "total_cantidad": "2.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-273 — EX=True, VES=0.974838</summary>
+<details><summary>TEST-273 — EX=True, VES=0.993341</summary>
 
 **SQL gold**
 
@@ -11226,7 +10605,7 @@ SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN prod
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Adjustment' AND im.moved_at >= CAST('2026-08-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-09-01 00:00:00' AS TIMESTAMP) GROUP BY p.name LIMIT 50
+SELECT p.name AS product_name, SUM(im.quantity) AS total_quantity FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Adjustment' AND im.moved_at >= CAST('2026-08-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-09-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY total_quantity DESC LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -11234,15 +10613,15 @@ SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_mo
 ```json
 [
   {
-    "producto": "Pollo entero de prueba",
-    "cantidad": "3.00"
+    "product_name": "Pollo entero de prueba",
+    "total_quantity": "3.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-274 — EX=True, VES=0.996952</summary>
+<details><summary>TEST-274 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -11255,8 +10634,8 @@ SELECT COALESCE(SUM(jed.debit), 0) AS total_debe, COALESCE(SUM(jed.credit), 0) A
 ```json
 [
   {
-    "total_debe": "200.00",
-    "total_haber": "180.00"
+    "total_debe": "0",
+    "total_haber": "0"
   }
 ]
 ```
@@ -11272,15 +10651,15 @@ SELECT COALESCE(SUM(jed.debit), 0) AS total_debe, COALESCE(SUM(jed.credit), 0) A
 ```json
 [
   {
-    "total_debe": "200.00",
-    "total_haber": "180.00"
+    "total_debe": "0",
+    "total_haber": "0"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-275 — EX=True, VES=1.0</summary>
+<details><summary>TEST-275 — EX=True, VES=0.972315</summary>
 
 **SQL gold**
 
@@ -11291,56 +10670,24 @@ SELECT aa.code, aa.name, SUM(jed.debit) - SUM(jed.credit) AS saldo FROM journal_
 **Respuesta SQL gold**
 
 ```json
-[
-  {
-    "code": "201001",
-    "name": "Obligaciones de prueba",
-    "saldo": "-80.00"
-  },
-  {
-    "code": "401001",
-    "name": "Ventas de prueba",
-    "saldo": "-100.00"
-  },
-  {
-    "code": "809001",
-    "name": "Cuenta de activo de prueba del mes 8",
-    "saldo": "200.00"
-  }
-]
+[]
 ```
 
 **SQL generada**
 
 ```sql
-SELECT aa.code AS codigo_cuenta, aa.name AS nombre_cuenta, COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id JOIN public.accounting_account AS aa ON jed.account_id = aa.id WHERE (je.entry_date >= CAST('2026-08-01' AS DATE) AND je.entry_date < CAST('2026-09-01' AS DATE)) AND je.status = TRUE GROUP BY aa.code, aa.name ORDER BY codigo_cuenta LIMIT 50
+SELECT aa.code AS codigo_cuenta, aa.name AS nombre_cuenta, COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto FROM public.accounting_account AS aa JOIN public.journal_entry_detail AS jed ON aa.id = jed.account_id JOIN public.journal_entry AS je ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-08-01' AS DATE) AND je.entry_date < CAST('2026-09-01' AS DATE)) AND je.status = TRUE GROUP BY aa.code, aa.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
 
 ```json
-[
-  {
-    "codigo_cuenta": "201001",
-    "nombre_cuenta": "Obligaciones de prueba",
-    "saldo_neto": "-80.00"
-  },
-  {
-    "codigo_cuenta": "401001",
-    "nombre_cuenta": "Ventas de prueba",
-    "saldo_neto": "-100.00"
-  },
-  {
-    "codigo_cuenta": "809001",
-    "nombre_cuenta": "Cuenta de activo de prueba del mes 8",
-    "saldo_neto": "200.00"
-  }
-]
+[]
 ```
 
 </details>
 
-<details><summary>TEST-276 — EX=True, VES=1.0</summary>
+<details><summary>TEST-276 — EX=True, VES=0.925206</summary>
 
 **SQL gold**
 
@@ -11351,76 +10698,52 @@ SELECT je.book, COUNT(*) AS total FROM journal_entry je WHERE je.status = TRUE A
 **Respuesta SQL gold**
 
 ```json
-[
-  {
-    "book": "Diario de prueba",
-    "total": 2
-  }
-]
+[]
 ```
 
 **SQL generada**
 
 ```sql
-SELECT je.book AS diario, COUNT(je.id) AS total_asientos FROM public.journal_entry AS je WHERE (je.entry_date >= CAST('2026-08-01' AS DATE) AND je.entry_date < CAST('2026-09-01' AS DATE)) AND je.status = TRUE GROUP BY je.book LIMIT 50
+SELECT je.book AS diario, COUNT(DISTINCT je.id) AS total_asientos FROM public.journal_entry AS je WHERE (je.entry_date >= CAST('2026-08-01' AS DATE) AND je.entry_date < CAST('2026-09-01' AS DATE)) AND je.status = TRUE GROUP BY je.book LIMIT 50
 ```
 
 **Respuesta SQL generada**
 
 ```json
-[
-  {
-    "diario": "Diario de prueba",
-    "total_asientos": "2"
-  }
-]
+[]
 ```
 
 </details>
 
-<details><summary>TEST-277 — EX=False, VES=0.0</summary>
+<details><summary>TEST-277 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
 ```sql
-SELECT je.id, je.code, je.entry_date, SUM(jed.debit) AS total_debe, SUM(jed.credit) AS total_haber FROM journal_entry je JOIN journal_entry_detail jed ON jed.entry_id = je.id WHERE je.status = TRUE AND je.entry_date >= DATE '2026-08-01' AND je.entry_date < DATE '2026-09-01' GROUP BY je.id, je.code, je.entry_date HAVING ABS(SUM(jed.debit) - SUM(jed.credit)) > 0.01 ORDER BY je.entry_date DESC LIMIT 50
+SELECT je.code, je.entry_date, SUM(jed.debit) AS total_debe, SUM(jed.credit) AS total_haber FROM journal_entry je JOIN journal_entry_detail jed ON jed.entry_id = je.id WHERE je.status = TRUE AND je.entry_date >= DATE '2026-08-01' AND je.entry_date < DATE '2026-09-01' GROUP BY je.id, je.code, je.entry_date HAVING ABS(SUM(jed.debit) - SUM(jed.credit)) > 0.01 ORDER BY je.entry_date DESC LIMIT 50
 ```
 
 **Respuesta SQL gold**
 
 ```json
-[
-  {
-    "id": 206,
-    "code": "BENCH26-08-02",
-    "entry_date": "2026-08-23",
-    "total_debe": "100.00",
-    "total_haber": "80.00"
-  }
-]
+[]
 ```
 
 **SQL generada**
 
 ```sql
-SELECT je.code AS code, je.entry_date AS entry_date, je.description AS description FROM public.journal_entry AS je JOIN public.journal_entry_detail AS jed ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-08-01' AS DATE) AND je.entry_date < CAST('2026-09-01' AS DATE)) AND je.status = TRUE GROUP BY je.id, je.code, je.entry_date, je.description HAVING ROUND(COALESCE(SUM(jed.debit), 0), 2) <> ROUND(COALESCE(SUM(jed.credit), 0), 2) LIMIT 50
+SELECT je.code AS code, je.entry_date AS entry_date, SUM(jed.debit) AS debit, SUM(jed.credit) AS credit FROM public.journal_entry AS je JOIN public.journal_entry_detail AS jed ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-08-01' AS DATE) AND je.entry_date < CAST('2026-09-01' AS DATE)) AND je.status = TRUE GROUP BY je.id, je.code, je.entry_date HAVING ABS(SUM(jed.debit) - SUM(jed.credit)) > 0.01 LIMIT 50
 ```
 
 **Respuesta SQL generada**
 
 ```json
-[
-  {
-    "code": "BENCH26-08-02",
-    "entry_date": "2026-08-23",
-    "description": "Asiento descuadrado ficticio de prueba"
-  }
-]
+[]
 ```
 
 </details>
 
-<details><summary>TEST-278 — EX=True, VES=0.999418</summary>
+<details><summary>TEST-278 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -11441,7 +10764,7 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM 
 **SQL generada**
 
 ```sql
-SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id JOIN public.accounting_account AS aa ON jed.account_id = aa.id WHERE (aa.code LIKE '1%' AND je.entry_date >= CAST('2026-08-01' AS DATE) AND je.entry_date < CAST('2026-09-01' AS DATE)) AND je.status = TRUE LIMIT 50
+SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id JOIN public.accounting_account AS aa ON jed.account_id = aa.id WHERE (aa.code LIKE '1%' AND je.entry_date >= CAST('2026-08-01' AS DATE) AND je.entry_date < CAST('2026-09-01' AS DATE)) AND je.status = TRUE LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -11449,7 +10772,7 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM 
 ```json
 [
   {
-    "saldo": "0"
+    "saldo_neto": "0"
   }
 ]
 ```
@@ -11467,23 +10790,7 @@ SELECT aa.type, SUM(jed.debit) AS total_debe, SUM(jed.credit) AS total_haber FRO
 **Respuesta SQL gold**
 
 ```json
-[
-  {
-    "type": "Activo",
-    "total_debe": "200.00",
-    "total_haber": "0.00"
-  },
-  {
-    "type": "Ingreso",
-    "total_debe": "0.00",
-    "total_haber": "100.00"
-  },
-  {
-    "type": "Pasivo",
-    "total_debe": "0.00",
-    "total_haber": "80.00"
-  }
-]
+[]
 ```
 
 **SQL generada**
@@ -11495,28 +10802,12 @@ SELECT aa.type AS tipo_cuenta, COALESCE(SUM(jed.debit), 0) AS total_debe, COALES
 **Respuesta SQL generada**
 
 ```json
-[
-  {
-    "tipo_cuenta": "Activo",
-    "total_debe": "200.00",
-    "total_haber": "0.00"
-  },
-  {
-    "tipo_cuenta": "Ingreso",
-    "total_debe": "0.00",
-    "total_haber": "100.00"
-  },
-  {
-    "tipo_cuenta": "Pasivo",
-    "total_debe": "0.00",
-    "total_haber": "80.00"
-  }
-]
+[]
 ```
 
 </details>
 
-<details><summary>TEST-280 — EX=True, VES=0.973465</summary>
+<details><summary>TEST-280 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -11552,7 +10843,7 @@ SELECT COUNT(*) AS total_periodos FROM public.accounting_period AS ap WHERE ap.s
 
 </details>
 
-<details><summary>TEST-281 — EX=False, VES=0.0</summary>
+<details><summary>TEST-281 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -11573,7 +10864,7 @@ SELECT COALESCE(SUM(si.total_amount), 0) AS total FROM sales_invoice si WHERE si
 **SQL generada**
 
 ```sql
-SELECT COUNT(*) AS total_comprobantes FROM public.sales_invoice AS si WHERE si.issued_at >= CAST('2026-09-01' AS DATE) AND si.issued_at < CAST('2026-10-01' AS DATE) LIMIT 50
+SELECT SUM(si.total_amount) AS importe_total FROM public.sales_invoice AS si WHERE si.issued_at >= CAST('2026-09-01' AS DATE) AND si.issued_at < CAST('2026-10-01' AS DATE) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -11581,7 +10872,7 @@ SELECT COUNT(*) AS total_comprobantes FROM public.sales_invoice AS si WHERE si.i
 ```json
 [
   {
-    "total_comprobantes": "2"
+    "importe_total": "165.00"
   }
 ]
 ```
@@ -11634,7 +10925,7 @@ SELECT si.voucher_type AS tipo_comprobante, SUM(si.total_amount) AS total_factur
 
 </details>
 
-<details><summary>TEST-283 — EX=True, VES=0.994891</summary>
+<details><summary>TEST-283 — EX=True, VES=0.964681</summary>
 
 **SQL gold**
 
@@ -11660,7 +10951,7 @@ SELECT pt.name AS medio, SUM(sp.amount) AS total FROM sales_payment sp JOIN paym
 **SQL generada**
 
 ```sql
-SELECT pt.name AS payment_type, SUM(sp.amount) AS total_collected FROM public.sales_payment AS sp JOIN public.payment_type AS pt ON sp.payment_type_id = pt.id WHERE sp.paid_at >= CAST('2026-09-01 00:00:00' AS TIMESTAMP) AND sp.paid_at < CAST('2026-10-01 00:00:00' AS TIMESTAMP) GROUP BY pt.name LIMIT 50
+SELECT pt.name AS medio_de_pago, SUM(sp.amount) AS total_cobrado FROM public.sales_payment AS sp JOIN public.payment_type AS pt ON sp.payment_type_id = pt.id WHERE sp.paid_at >= CAST('2026-09-01 00:00:00' AS TIMESTAMP) AND sp.paid_at < CAST('2026-10-01 00:00:00' AS TIMESTAMP) GROUP BY pt.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -11668,19 +10959,19 @@ SELECT pt.name AS payment_type, SUM(sp.amount) AS total_collected FROM public.sa
 ```json
 [
   {
-    "payment_type": "Efectivo",
-    "total_collected": "70.00"
+    "medio_de_pago": "Efectivo",
+    "total_cobrado": "70.00"
   },
   {
-    "payment_type": "Tarjeta",
-    "total_collected": "95.00"
+    "medio_de_pago": "Tarjeta",
+    "total_cobrado": "95.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-284 — EX=True, VES=0.983447</summary>
+<details><summary>TEST-284 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -11701,7 +10992,7 @@ SELECT COUNT(*) AS total FROM sales_order so WHERE so.order_type = 'Llevar' AND 
 **SQL generada**
 
 ```sql
-SELECT COUNT(*) AS total_pedidos FROM public.sales_order AS a WHERE a.order_type = 'Llevar' AND a.status = 'Closed' AND a.ordered_at >= '2026-09-01' AND a.ordered_at < '2026-10-01' LIMIT 50
+SELECT COUNT(*) AS total_pedidos FROM public.sales_order AS so WHERE so.status = 'Closed' AND so.order_type = 'Llevar' AND so.ordered_at >= CAST('2026-09-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-10-01 00:00:00' AS TIMESTAMP) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -11738,7 +11029,7 @@ SELECT p.name, SUM(oi.quantity) AS unidades FROM sales_order so JOIN order_item 
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, SUM(oi.quantity) AS total_unidades FROM public.order_item AS oi JOIN public.product AS p ON oi.product_id = p.id JOIN public.sales_order AS so ON oi.order_id = so.id WHERE so.status = 'Closed' AND so.ordered_at >= CAST('2026-09-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-10-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY total_unidades DESC LIMIT 50
+SELECT p.name AS producto, SUM(oi.quantity) AS unidades FROM public.order_item AS oi JOIN public.sales_order AS so ON oi.order_id = so.id JOIN public.product AS p ON oi.product_id = p.id WHERE so.status = 'Closed' AND so.ordered_at >= CAST('2026-09-01' AS DATE) AND so.ordered_at < CAST('2026-10-01' AS DATE) GROUP BY p.name ORDER BY unidades DESC LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -11747,7 +11038,7 @@ SELECT p.name AS producto, SUM(oi.quantity) AS total_unidades FROM public.order_
 [
   {
     "producto": "Pollo a la brasa de prueba",
-    "total_unidades": "3"
+    "unidades": "3"
   }
 ]
 ```
@@ -11822,7 +11113,7 @@ SELECT dt.number AS mesa, COUNT(DISTINCT so.id) AS pedidos FROM sales_order so J
 **SQL generada**
 
 ```sql
-SELECT dt.number AS mesa, COUNT(DISTINCT so.id) AS total_pedidos FROM public.dining_table AS dt JOIN public.order_table AS ot ON dt.id = ot.table_id JOIN public.sales_order AS so ON ot.order_id = so.id WHERE so.status = 'Closed' AND so.ordered_at >= CAST('2026-09-01' AS DATE) AND so.ordered_at < CAST('2026-10-01' AS DATE) GROUP BY dt.number LIMIT 50
+SELECT dt.number AS mesa, COUNT(DISTINCT so.id) AS total_pedidos FROM public.sales_order AS so JOIN public.order_table AS ot ON so.id = ot.order_id JOIN public.dining_table AS dt ON ot.table_id = dt.id WHERE so.status = 'Closed' AND so.ordered_at >= CAST('2026-09-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-10-01 00:00:00' AS TIMESTAMP) GROUP BY dt.number ORDER BY mesa LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -11838,7 +11129,7 @@ SELECT dt.number AS mesa, COUNT(DISTINCT so.id) AS total_pedidos FROM public.din
 
 </details>
 
-<details><summary>TEST-288 — EX=True, VES=1.0</summary>
+<details><summary>TEST-288 — EX=True, VES=0.981375</summary>
 
 **SQL gold**
 
@@ -11859,7 +11150,7 @@ SELECT COALESCE(SUM(pi.total_amount), 0) AS total FROM purchase_invoice pi WHERE
 **SQL generada**
 
 ```sql
-SELECT SUM(pi.total_amount) AS total_facturas_compra FROM public.purchase_invoice AS pi WHERE pi.active = TRUE AND pi.issued_at >= '2026-09-01' AND pi.issued_at < '2026-10-01' LIMIT 50
+SELECT COUNT(*) AS total_facturas, COALESCE(SUM(pi.total_amount), 0) AS total_monto FROM public.purchase_invoice AS pi WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-09-01' AS DATE) AND pi.issued_at < CAST('2026-10-01' AS DATE) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -11867,14 +11158,15 @@ SELECT SUM(pi.total_amount) AS total_facturas_compra FROM public.purchase_invoic
 ```json
 [
   {
-    "total_facturas_compra": "236.00"
+    "total_facturas": "1",
+    "total_monto": "236.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-289 — EX=True, VES=0.99784</summary>
+<details><summary>TEST-289 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -11896,7 +11188,7 @@ SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total FROM purchase
 **SQL generada**
 
 ```sql
-SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total_compras FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id WHERE pi.issued_at >= CAST('2026-09-01' AS DATE) AND pi.issued_at < CAST('2026-10-01' AS DATE) GROUP BY s.business_name LIMIT 50
+SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total_compras FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id WHERE pi.issued_at >= CAST('2026-09-01' AS DATE) AND pi.issued_at < CAST('2026-10-01' AS DATE) AND pi.active = TRUE GROUP BY s.business_name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -11912,7 +11204,7 @@ SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total_compras FROM 
 
 </details>
 
-<details><summary>TEST-290 — EX=True, VES=0.982239</summary>
+<details><summary>TEST-290 — EX=True, VES=0.98469</summary>
 
 **SQL gold**
 
@@ -11934,7 +11226,7 @@ SELECT pt.name AS medio, SUM(pp.amount) AS total FROM purchase_payment pp JOIN p
 **SQL generada**
 
 ```sql
-SELECT pt.name AS payment_type, SUM(pp.amount) AS total_paid FROM public.purchase_payment AS pp JOIN public.payment_type AS pt ON pp.payment_type_id = pt.id WHERE pp.paid_at >= '2026-09-01' AND pp.paid_at < '2026-10-01' GROUP BY pt.name LIMIT 50
+SELECT pt.name AS medio_de_pago, SUM(pp.amount) AS total_pagado FROM public.purchase_payment AS pp JOIN public.payment_type AS pt ON pp.payment_type_id = pt.id WHERE pp.paid_at >= CAST('2026-09-01 00:00:00' AS TIMESTAMP) AND pp.paid_at < CAST('2026-10-01 00:00:00' AS TIMESTAMP) GROUP BY pt.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -11942,15 +11234,15 @@ SELECT pt.name AS payment_type, SUM(pp.amount) AS total_paid FROM public.purchas
 ```json
 [
   {
-    "payment_type": "Efectivo",
-    "total_paid": "100.00"
+    "medio_de_pago": "Efectivo",
+    "total_pagado": "100.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-291 — EX=True, VES=1.0</summary>
+<details><summary>TEST-291 — EX=True, VES=0.996987</summary>
 
 **SQL gold**
 
@@ -11972,7 +11264,7 @@ SELECT ip.expense_category, SUM(ip.amount_paid) AS total FROM informal_purchase 
 **SQL generada**
 
 ```sql
-SELECT i.expense_category AS categoria, SUM(i.amount_paid) AS total_gastado FROM public.informal_purchase AS i WHERE i.date >= CAST('2026-09-01' AS DATE) AND i.date < CAST('2026-10-01' AS DATE) GROUP BY i.expense_category LIMIT 50
+SELECT ip.expense_category AS categoria, SUM(ip.amount_paid) AS total_gastado FROM public.informal_purchase AS ip WHERE ip.date >= '2026-09-01' AND ip.date < '2026-10-01' AND ip.annulled = FALSE GROUP BY ip.expense_category LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -11988,7 +11280,7 @@ SELECT i.expense_category AS categoria, SUM(i.amount_paid) AS total_gastado FROM
 
 </details>
 
-<details><summary>TEST-292 — EX=True, VES=0.973998</summary>
+<details><summary>TEST-292 — EX=True, VES=0.995616</summary>
 
 **SQL gold**
 
@@ -12034,7 +11326,7 @@ SELECT po.status AS estado, COUNT(*) AS total_ordenes FROM public.purchase_order
 
 </details>
 
-<details><summary>TEST-293 — EX=True, VES=0.997934</summary>
+<details><summary>TEST-293 — EX=True, VES=0.986265</summary>
 
 **SQL gold**
 
@@ -12056,7 +11348,7 @@ SELECT p.name, SUM(poi.quantity_received) AS unidades FROM purchase_order po JOI
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, SUM(poi.quantity_received) AS total_unidades_recibidas FROM public.purchase_order_item AS poi JOIN public.purchase_order AS po ON poi.purchase_order_id = po.id JOIN public.product AS p ON poi.product_id = p.id WHERE po.issued_at >= CAST('2026-09-01' AS DATE) AND po.issued_at < CAST('2026-10-01' AS DATE) GROUP BY p.name LIMIT 50
+SELECT p.name AS producto, SUM(poi.quantity_received) AS unidades_recibidas FROM public.purchase_order_item AS poi JOIN public.purchase_order AS po ON poi.purchase_order_id = po.id JOIN public.product AS p ON poi.product_id = p.id WHERE po.issued_at >= CAST('2026-09-01' AS DATE) AND po.issued_at < CAST('2026-10-01' AS DATE) GROUP BY p.name ORDER BY unidades_recibidas DESC LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -12065,14 +11357,14 @@ SELECT p.name AS producto, SUM(poi.quantity_received) AS total_unidades_recibida
 [
   {
     "producto": "Pollo entero de prueba",
-    "total_unidades_recibidas": "20.00"
+    "unidades_recibidas": "20.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-294 — EX=True, VES=0.997935</summary>
+<details><summary>TEST-294 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -12096,7 +11388,7 @@ SELECT s.business_name AS proveedor, pi.series, pi.number, pi.total_amount - COA
 **SQL generada**
 
 ```sql
-SELECT pi.series AS series, pi.number AS number, pi.issued_at AS issued_at, s.business_name AS business_name, (pi.total_amount - COALESCE(SUM(pp.amount), 0)) AS saldo_pendiente FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id LEFT JOIN public.purchase_payment AS pp ON pp.purchase_invoice_id = pi.id WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-09-01' AS DATE) AND pi.issued_at < CAST('2026-10-01' AS DATE) GROUP BY pi.id, pi.series, pi.number, pi.issued_at, s.business_name, pi.total_amount HAVING (pi.total_amount - COALESCE(SUM(pp.amount), 0)) > 0 LIMIT 50
+SELECT s.business_name AS proveedor, pi.series AS serie, pi.number AS numero, (pi.total_amount - COALESCE(pagos.total_pagado, 0)) AS saldo_pendiente FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id LEFT JOIN (SELECT pp.purchase_invoice_id AS purchase_invoice_id, SUM(pp.amount) AS total_pagado FROM public.purchase_payment AS pp GROUP BY pp.purchase_invoice_id) AS pagos ON pagos.purchase_invoice_id = pi.id WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-09-01' AS DATE) AND pi.issued_at < CAST('2026-10-01' AS DATE) AND (pi.total_amount - COALESCE(pagos.total_pagado, 0)) > 0 LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -12104,10 +11396,9 @@ SELECT pi.series AS series, pi.number AS number, pi.issued_at AS issued_at, s.bu
 ```json
 [
   {
-    "series": "F026",
-    "number": "990009",
-    "issued_at": "2026-09-04",
-    "business_name": "Avícola Buen Sabor de Prueba",
+    "proveedor": "Avícola Buen Sabor de Prueba",
+    "serie": "F026",
+    "numero": "990009",
     "saldo_pendiente": "136.00"
   }
 ]
@@ -12115,7 +11406,7 @@ SELECT pi.series AS series, pi.number AS number, pi.issued_at AS issued_at, s.bu
 
 </details>
 
-<details><summary>TEST-295 — EX=True, VES=1.0</summary>
+<details><summary>TEST-295 — EX=True, VES=0.997242</summary>
 
 **SQL gold**
 
@@ -12151,7 +11442,7 @@ SELECT COALESCE(SUM(cm.amount), 0) AS total_egresos FROM public.cash_movement AS
 
 </details>
 
-<details><summary>TEST-296 — EX=True, VES=1.0</summary>
+<details><summary>TEST-296 — EX=True, VES=0.978602</summary>
 
 **SQL gold**
 
@@ -12187,7 +11478,7 @@ SELECT COALESCE(SUM(cm.amount), 0) AS total_ingresos FROM public.cash_movement A
 
 </details>
 
-<details><summary>TEST-297 — EX=True, VES=0.971406</summary>
+<details><summary>TEST-297 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -12209,7 +11500,7 @@ SELECT cr.name AS caja, COUNT(*) AS sesiones FROM cash_session cs JOIN cash_regi
 **SQL generada**
 
 ```sql
-SELECT cr.name AS caja, COUNT(cs.id) AS total_sesiones FROM public.cash_session AS cs JOIN public.cash_register AS cr ON cs.cash_register_id = cr.id WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-09-01' AS DATE) AND cs.closed_at < CAST('2026-10-01' AS DATE) GROUP BY cr.name LIMIT 50
+SELECT cr.name AS caja, COUNT(cs.id) AS sesiones_cerradas FROM public.cash_session AS cs JOIN public.cash_register AS cr ON cs.cash_register_id = cr.id WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-09-01' AS DATE) AND cs.closed_at < CAST('2026-10-01' AS DATE) GROUP BY cr.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -12218,14 +11509,14 @@ SELECT cr.name AS caja, COUNT(cs.id) AS total_sesiones FROM public.cash_session 
 [
   {
     "caja": "Caja de Prueba",
-    "total_sesiones": "1"
+    "sesiones_cerradas": "1"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-298 — EX=True, VES=0.971295</summary>
+<details><summary>TEST-298 — EX=True, VES=0.981078</summary>
 
 **SQL gold**
 
@@ -12248,7 +11539,7 @@ SELECT cr.name AS caja, SUM(cs.sales_cash) AS ventas_efectivo, SUM(cs.sales_othe
 **SQL generada**
 
 ```sql
-SELECT cr.name AS caja, SUM(cs.sales_cash) AS ventas_efectivo, SUM(cs.sales_other) AS otros_medios FROM public.cash_session AS cs JOIN public.cash_register AS cr ON cs.cash_register_id = cr.id WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-09-01 00:00:00' AS TIMESTAMP) AND cs.closed_at < CAST('2026-10-01 00:00:00' AS TIMESTAMP) GROUP BY cr.name LIMIT 50
+SELECT cr.name AS caja, SUM(cs.sales_cash) AS ventas_efectivo, SUM(cs.sales_other) AS ventas_otros_medios FROM public.cash_session AS cs JOIN public.cash_register AS cr ON cs.cash_register_id = cr.id WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-09-01 00:00:00' AS TIMESTAMP) AND cs.closed_at < CAST('2026-10-01 00:00:00' AS TIMESTAMP) GROUP BY cr.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -12258,14 +11549,14 @@ SELECT cr.name AS caja, SUM(cs.sales_cash) AS ventas_efectivo, SUM(cs.sales_othe
   {
     "caja": "Caja de Prueba",
     "ventas_efectivo": "850.00",
-    "otros_medios": "420.00"
+    "ventas_otros_medios": "420.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-299 — EX=True, VES=0.966595</summary>
+<details><summary>TEST-299 — EX=True, VES=0.963103</summary>
 
 **SQL gold**
 
@@ -12286,7 +11577,7 @@ SELECT COALESCE(SUM(cs.difference), 0) AS diferencia FROM cash_session cs WHERE 
 **SQL generada**
 
 ```sql
-SELECT COALESCE(SUM(cs.difference), 0) AS total_diferencias FROM public.cash_session AS cs WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-09-01 00:00:00' AS TIMESTAMP) AND cs.closed_at < CAST('2026-10-01 00:00:00' AS TIMESTAMP) LIMIT 50
+SELECT COALESCE(SUM(cs.difference), 0) AS suma_diferencias FROM public.cash_session AS cs WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-09-01' AS DATE) AND cs.closed_at < CAST('2026-10-01' AS DATE) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -12294,7 +11585,7 @@ SELECT COALESCE(SUM(cs.difference), 0) AS total_diferencias FROM public.cash_ses
 ```json
 [
   {
-    "total_diferencias": "-5.00"
+    "suma_diferencias": "-5.00"
   }
 ]
 ```
@@ -12347,7 +11638,7 @@ SELECT cm.type AS tipo_movimiento, SUM(cm.amount) AS total_movido FROM public.ca
 
 </details>
 
-<details><summary>TEST-301 — EX=True, VES=0.975832</summary>
+<details><summary>TEST-301 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -12455,7 +11746,7 @@ SELECT im.movement_type AS tipo_movimiento, COUNT(*) AS total_movimientos, SUM(i
 
 </details>
 
-<details><summary>TEST-303 — EX=True, VES=1.0</summary>
+<details><summary>TEST-303 — EX=True, VES=0.977056</summary>
 
 **SQL gold**
 
@@ -12477,7 +11768,7 @@ SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN prod
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, SUM(im.quantity) AS unidades FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Sale' AND im.moved_at >= CAST('2026-09-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-10-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY unidades DESC LIMIT 50
+SELECT p.name AS producto, SUM(im.quantity) AS unidades_vendidas FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Sale' AND im.moved_at >= CAST('2026-09-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-10-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY unidades_vendidas DESC LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -12486,14 +11777,14 @@ SELECT p.name AS producto, SUM(im.quantity) AS unidades FROM public.inventory_mo
 [
   {
     "producto": "Pollo a la brasa de prueba",
-    "unidades": "2.00"
+    "unidades_vendidas": "2.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-304 — EX=True, VES=0.988238</summary>
+<details><summary>TEST-304 — EX=True, VES=0.965201</summary>
 
 **SQL gold**
 
@@ -12515,7 +11806,7 @@ SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN prod
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Shrinkage' AND im.moved_at >= CAST('2026-09-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-10-01 00:00:00' AS TIMESTAMP) GROUP BY p.name LIMIT 50
+SELECT p.name AS product_name, SUM(im.quantity) AS total_quantity FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Shrinkage' AND im.moved_at >= CAST('2026-09-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-10-01 00:00:00' AS TIMESTAMP) GROUP BY p.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -12523,15 +11814,15 @@ SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_mo
 ```json
 [
   {
-    "producto": "Pollo entero de prueba",
-    "cantidad": "1.00"
+    "product_name": "Pollo entero de prueba",
+    "total_quantity": "1.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-305 — EX=True, VES=0.998613</summary>
+<details><summary>TEST-305 — EX=True, VES=0.990024</summary>
 
 **SQL gold**
 
@@ -12553,7 +11844,7 @@ SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN prod
 **SQL generada**
 
 ```sql
-SELECT p.name AS insumo, SUM(im.quantity) AS cantidad FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Purchase' AND im.moved_at >= CAST('2026-09-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-10-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY cantidad DESC LIMIT 50
+SELECT p.name AS insumo, SUM(im.quantity) AS cantidad FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Purchase' AND im.moved_at >= CAST('2026-09-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-10-01 00:00:00' AS TIMESTAMP) GROUP BY p.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -12569,7 +11860,7 @@ SELECT p.name AS insumo, SUM(im.quantity) AS cantidad FROM public.inventory_move
 
 </details>
 
-<details><summary>TEST-306 — EX=True, VES=1.0</summary>
+<details><summary>TEST-306 — EX=True, VES=0.983184</summary>
 
 **SQL gold**
 
@@ -12590,7 +11881,7 @@ SELECT COUNT(*) AS total FROM transformation t WHERE t.annulled = FALSE AND t.da
 **SQL generada**
 
 ```sql
-SELECT COUNT(*) AS total_transformations FROM public.transformation AS t WHERE t.annulled = FALSE AND t.date >= CAST('2026-09-01 00:00:00' AS TIMESTAMP) AND t.date < CAST('2026-10-01 00:00:00' AS TIMESTAMP) LIMIT 50
+SELECT COUNT(*) AS total_transformaciones FROM public.transformation AS t WHERE t.annulled = FALSE AND t.date >= CAST('2026-09-01 00:00:00' AS TIMESTAMP) AND t.date < CAST('2026-10-01 00:00:00' AS TIMESTAMP) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -12598,14 +11889,14 @@ SELECT COUNT(*) AS total_transformations FROM public.transformation AS t WHERE t
 ```json
 [
   {
-    "total_transformations": "1"
+    "total_transformaciones": "1"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-307 — EX=True, VES=0.991951</summary>
+<details><summary>TEST-307 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -12631,7 +11922,7 @@ SELECT ti.item_type, SUM(ti.quantity) AS cantidad FROM transformation t JOIN tra
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, ti.item_type AS tipo_item, SUM(ti.quantity) AS cantidad_total FROM public.transformation_item AS ti JOIN public.transformation AS t ON ti.transformation_id = t.id JOIN public.product AS p ON ti.product_id = p.id WHERE t.date >= CAST('2026-09-01 00:00:00' AS TIMESTAMP) AND t.date < CAST('2026-10-01 00:00:00' AS TIMESTAMP) GROUP BY p.name, ti.item_type LIMIT 50
+SELECT ti.item_type AS item_type, SUM(ti.quantity) AS total_quantity FROM public.transformation_item AS ti JOIN public.transformation AS t ON ti.transformation_id = t.id WHERE t.annulled = FALSE AND t.date >= CAST('2026-09-01' AS DATE) AND t.date < CAST('2026-10-01' AS DATE) GROUP BY ti.item_type LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -12639,21 +11930,19 @@ SELECT p.name AS producto, ti.item_type AS tipo_item, SUM(ti.quantity) AS cantid
 ```json
 [
   {
-    "producto": "Pollo a la brasa de prueba",
-    "tipo_item": "Producido",
-    "cantidad_total": "2.00"
+    "item_type": "Consumo",
+    "total_quantity": "5.00"
   },
   {
-    "producto": "Pollo entero de prueba",
-    "tipo_item": "Consumo",
-    "cantidad_total": "5.00"
+    "item_type": "Producido",
+    "total_quantity": "2.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-308 — EX=True, VES=0.984394</summary>
+<details><summary>TEST-308 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -12675,7 +11964,7 @@ SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN prod
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, im.quantity AS cantidad FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Adjustment' AND im.moved_at >= CAST('2026-09-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-10-01 00:00:00' AS TIMESTAMP) LIMIT 50
+SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Adjustment' AND im.moved_at >= CAST('2026-09-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-10-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY cantidad DESC LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -12691,7 +11980,7 @@ SELECT p.name AS producto, im.quantity AS cantidad FROM public.inventory_movemen
 
 </details>
 
-<details><summary>TEST-309 — EX=True, VES=0.996989</summary>
+<details><summary>TEST-309 — EX=True, VES=0.986861</summary>
 
 **SQL gold**
 
@@ -12704,8 +11993,8 @@ SELECT COALESCE(SUM(jed.debit), 0) AS total_debe, COALESCE(SUM(jed.credit), 0) A
 ```json
 [
   {
-    "total_debe": "200.00",
-    "total_haber": "180.00"
+    "total_debe": "14945.54",
+    "total_haber": "14945.54"
   }
 ]
 ```
@@ -12713,7 +12002,7 @@ SELECT COALESCE(SUM(jed.debit), 0) AS total_debe, COALESCE(SUM(jed.credit), 0) A
 **SQL generada**
 
 ```sql
-SELECT COALESCE(SUM(jed.debit), 0) AS total_debe, COALESCE(SUM(jed.credit), 0) AS total_haber FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-09-01' AS DATE) AND je.entry_date < CAST('2026-10-01' AS DATE)) AND je.status = TRUE LIMIT 50
+SELECT SUM(jed.debit) AS total_debe, SUM(jed.credit) AS total_haber FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-09-01' AS DATE) AND je.entry_date < CAST('2026-10-01' AS DATE)) AND je.status = TRUE LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -12721,8 +12010,8 @@ SELECT COALESCE(SUM(jed.debit), 0) AS total_debe, COALESCE(SUM(jed.credit), 0) A
 ```json
 [
   {
-    "total_debe": "200.00",
-    "total_haber": "180.00"
+    "total_debe": "14945.54",
+    "total_haber": "14945.54"
   }
 ]
 ```
@@ -12742,19 +12031,54 @@ SELECT aa.code, aa.name, SUM(jed.debit) - SUM(jed.credit) AS saldo FROM journal_
 ```json
 [
   {
-    "code": "201001",
-    "name": "Obligaciones de prueba",
-    "saldo": "-80.00"
+    "code": "141",
+    "name": "Adelantos de Remuneraciones al Personal",
+    "saldo": "-450.00"
   },
   {
-    "code": "401001",
-    "name": "Ventas de prueba",
-    "saldo": "-100.00"
+    "code": "4017",
+    "name": "Impuesto a la Renta de Quinta Categoría por Pagar",
+    "saldo": "-421.93"
   },
   {
-    "code": "909001",
-    "name": "Cuenta de activo de prueba del mes 9",
-    "saldo": "200.00"
+    "code": "4031",
+    "name": "EsSalud por Pagar",
+    "saldo": "-1175.04"
+  },
+  {
+    "code": "4032",
+    "name": "ONP por Pagar",
+    "saldo": "-396.50"
+  },
+  {
+    "code": "407",
+    "name": "Administradoras de Fondos de Pensiones (AFP) por Pagar",
+    "saldo": "-1226.92"
+  },
+  {
+    "code": "411",
+    "name": "Remuneraciones por Pagar",
+    "saldo": "-11080.65"
+  },
+  {
+    "code": "461",
+    "name": "Cuentas por Pagar Diversas - Terceros",
+    "saldo": "-194.50"
+  },
+  {
+    "code": "6211",
+    "name": "Sueldos y Salarios",
+    "saldo": "13576.00"
+  },
+  {
+    "code": "6271",
+    "name": "Régimen de Prestaciones de Salud (EsSalud)",
+    "saldo": "1175.04"
+  },
+  {
+    "code": "6274",
+    "name": "Seguro de Vida Ley y otros Seguros del Personal",
+    "saldo": "194.50"
   }
 ]
 ```
@@ -12762,7 +12086,7 @@ SELECT aa.code, aa.name, SUM(jed.debit) - SUM(jed.credit) AS saldo FROM journal_
 **SQL generada**
 
 ```sql
-SELECT aa.code AS codigo_cuenta, aa.name AS nombre_cuenta, COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto FROM public.accounting_account AS aa JOIN public.journal_entry_detail AS jed ON aa.id = jed.account_id JOIN public.journal_entry AS je ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-09-01' AS DATE) AND je.entry_date < CAST('2026-10-01' AS DATE)) AND je.status = TRUE GROUP BY aa.code, aa.name ORDER BY codigo_cuenta LIMIT 50
+SELECT aa.code AS codigo_cuenta, aa.name AS nombre_cuenta, COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto FROM public.accounting_account AS aa JOIN public.journal_entry_detail AS jed ON jed.account_id = aa.id JOIN public.journal_entry AS je ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-09-01' AS DATE) AND je.entry_date < CAST('2026-10-01' AS DATE)) AND je.status = TRUE GROUP BY aa.code, aa.name ORDER BY codigo_cuenta LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -12770,26 +12094,61 @@ SELECT aa.code AS codigo_cuenta, aa.name AS nombre_cuenta, COALESCE(SUM(jed.debi
 ```json
 [
   {
-    "codigo_cuenta": "201001",
-    "nombre_cuenta": "Obligaciones de prueba",
-    "saldo_neto": "-80.00"
+    "codigo_cuenta": "141",
+    "nombre_cuenta": "Adelantos de Remuneraciones al Personal",
+    "saldo_neto": "-450.00"
   },
   {
-    "codigo_cuenta": "401001",
-    "nombre_cuenta": "Ventas de prueba",
-    "saldo_neto": "-100.00"
+    "codigo_cuenta": "4017",
+    "nombre_cuenta": "Impuesto a la Renta de Quinta Categoría por Pagar",
+    "saldo_neto": "-421.93"
   },
   {
-    "codigo_cuenta": "909001",
-    "nombre_cuenta": "Cuenta de activo de prueba del mes 9",
-    "saldo_neto": "200.00"
+    "codigo_cuenta": "4031",
+    "nombre_cuenta": "EsSalud por Pagar",
+    "saldo_neto": "-1175.04"
+  },
+  {
+    "codigo_cuenta": "4032",
+    "nombre_cuenta": "ONP por Pagar",
+    "saldo_neto": "-396.50"
+  },
+  {
+    "codigo_cuenta": "407",
+    "nombre_cuenta": "Administradoras de Fondos de Pensiones (AFP) por Pagar",
+    "saldo_neto": "-1226.92"
+  },
+  {
+    "codigo_cuenta": "411",
+    "nombre_cuenta": "Remuneraciones por Pagar",
+    "saldo_neto": "-11080.65"
+  },
+  {
+    "codigo_cuenta": "461",
+    "nombre_cuenta": "Cuentas por Pagar Diversas - Terceros",
+    "saldo_neto": "-194.50"
+  },
+  {
+    "codigo_cuenta": "6211",
+    "nombre_cuenta": "Sueldos y Salarios",
+    "saldo_neto": "13576.00"
+  },
+  {
+    "codigo_cuenta": "6271",
+    "nombre_cuenta": "Régimen de Prestaciones de Salud (EsSalud)",
+    "saldo_neto": "1175.04"
+  },
+  {
+    "codigo_cuenta": "6274",
+    "nombre_cuenta": "Seguro de Vida Ley y otros Seguros del Personal",
+    "saldo_neto": "194.50"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-311 — EX=True, VES=0.993451</summary>
+<details><summary>TEST-311 — EX=True, VES=0.998063</summary>
 
 **SQL gold**
 
@@ -12802,8 +12161,8 @@ SELECT je.book, COUNT(*) AS total FROM journal_entry je WHERE je.status = TRUE A
 ```json
 [
   {
-    "book": "Diario de prueba",
-    "total": 2
+    "book": "Planillas",
+    "total": 1
   }
 ]
 ```
@@ -12811,7 +12170,7 @@ SELECT je.book, COUNT(*) AS total FROM journal_entry je WHERE je.status = TRUE A
 **SQL generada**
 
 ```sql
-SELECT je.book AS diario, COUNT(je.id) AS total_asientos FROM public.journal_entry AS je WHERE (je.entry_date >= CAST('2026-09-01' AS DATE) AND je.entry_date < CAST('2026-10-01' AS DATE)) AND je.status = TRUE GROUP BY je.book LIMIT 50
+SELECT je.book AS diario, COUNT(DISTINCT je.id) AS total_asientos FROM public.journal_entry AS je WHERE (je.entry_date >= CAST('2026-09-01' AS DATE) AND je.entry_date < CAST('2026-10-01' AS DATE)) AND je.status = TRUE GROUP BY je.book LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -12819,15 +12178,15 @@ SELECT je.book AS diario, COUNT(je.id) AS total_asientos FROM public.journal_ent
 ```json
 [
   {
-    "diario": "Diario de prueba",
-    "total_asientos": "2"
+    "diario": "Planillas",
+    "total_asientos": "1"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-312 — EX=True, VES=0.963324</summary>
+<details><summary>TEST-312 — EX=True, VES=0.999796</summary>
 
 **SQL gold**
 
@@ -12838,38 +12197,24 @@ SELECT je.code, je.entry_date, SUM(jed.debit) AS total_debe, SUM(jed.credit) AS 
 **Respuesta SQL gold**
 
 ```json
-[
-  {
-    "code": "BENCH26-09-02",
-    "entry_date": "2026-09-23",
-    "total_debe": "100.00",
-    "total_haber": "80.00"
-  }
-]
+[]
 ```
 
 **SQL generada**
 
 ```sql
-SELECT je.code AS code, je.entry_date AS entry_date, SUM(jed.debit) AS total_debe, SUM(jed.credit) AS total_haber FROM public.journal_entry AS je JOIN public.journal_entry_detail AS jed ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-09-01' AS DATE) AND je.entry_date < CAST('2026-10-01' AS DATE)) AND je.status = TRUE GROUP BY je.id, je.code, je.entry_date HAVING ABS(SUM(jed.debit) - SUM(jed.credit)) > 0.01 LIMIT 50
+SELECT je.code AS code, je.entry_date AS entry_date, SUM(jed.debit) AS debit, SUM(jed.credit) AS credit FROM public.journal_entry AS je JOIN public.journal_entry_detail AS jed ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-09-01' AS DATE) AND je.entry_date < CAST('2026-10-01' AS DATE)) AND je.status = TRUE GROUP BY je.id, je.code, je.entry_date HAVING ABS(SUM(jed.debit) - SUM(jed.credit)) > 0.01 LIMIT 50
 ```
 
 **Respuesta SQL generada**
 
 ```json
-[
-  {
-    "code": "BENCH26-09-02",
-    "entry_date": "2026-09-23",
-    "total_debe": "100.00",
-    "total_haber": "80.00"
-  }
-]
+[]
 ```
 
 </details>
 
-<details><summary>TEST-313 — EX=True, VES=1.0</summary>
+<details><summary>TEST-313 — EX=True, VES=0.978929</summary>
 
 **SQL gold**
 
@@ -12882,7 +12227,7 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM 
 ```json
 [
   {
-    "saldo": "-80.00"
+    "saldo": "0"
   }
 ]
 ```
@@ -12898,7 +12243,7 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto 
 ```json
 [
   {
-    "saldo_neto": "-80.00"
+    "saldo_neto": "0"
   }
 ]
 ```
@@ -12919,18 +12264,18 @@ SELECT aa.type, SUM(jed.debit) AS total_debe, SUM(jed.credit) AS total_haber FRO
 [
   {
     "type": "Activo",
-    "total_debe": "200.00",
-    "total_haber": "0.00"
+    "total_debe": "0.00",
+    "total_haber": "450.00"
   },
   {
-    "type": "Ingreso",
-    "total_debe": "0.00",
-    "total_haber": "100.00"
+    "type": "Gasto",
+    "total_debe": "14945.54",
+    "total_haber": "0.00"
   },
   {
     "type": "Pasivo",
     "total_debe": "0.00",
-    "total_haber": "80.00"
+    "total_haber": "14495.54"
   }
 ]
 ```
@@ -12938,7 +12283,7 @@ SELECT aa.type, SUM(jed.debit) AS total_debe, SUM(jed.credit) AS total_haber FRO
 **SQL generada**
 
 ```sql
-SELECT aa.type AS tipo_cuenta, SUM(jed.debit) AS total_debe, SUM(jed.credit) AS total_haber FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id JOIN public.accounting_account AS aa ON jed.account_id = aa.id WHERE (je.entry_date >= CAST('2026-09-01' AS DATE) AND je.entry_date < CAST('2026-10-01' AS DATE)) AND je.status = TRUE GROUP BY aa.type LIMIT 50
+SELECT aa.type AS tipo_cuenta, COALESCE(SUM(jed.debit), 0) AS total_debe, COALESCE(SUM(jed.credit), 0) AS total_haber FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id JOIN public.accounting_account AS aa ON jed.account_id = aa.id WHERE (je.entry_date >= CAST('2026-09-01' AS DATE) AND je.entry_date < CAST('2026-10-01' AS DATE)) AND je.status = TRUE GROUP BY aa.type LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -12947,25 +12292,25 @@ SELECT aa.type AS tipo_cuenta, SUM(jed.debit) AS total_debe, SUM(jed.credit) AS 
 [
   {
     "tipo_cuenta": "Activo",
-    "total_debe": "200.00",
-    "total_haber": "0.00"
+    "total_debe": "0.00",
+    "total_haber": "450.00"
   },
   {
-    "tipo_cuenta": "Ingreso",
-    "total_debe": "0.00",
-    "total_haber": "100.00"
+    "tipo_cuenta": "Gasto",
+    "total_debe": "14945.54",
+    "total_haber": "0.00"
   },
   {
     "tipo_cuenta": "Pasivo",
     "total_debe": "0.00",
-    "total_haber": "80.00"
+    "total_haber": "14495.54"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-315 — EX=True, VES=0.909942</summary>
+<details><summary>TEST-315 — EX=True, VES=0.954979</summary>
 
 **SQL gold**
 
@@ -13001,7 +12346,7 @@ SELECT COUNT(*) AS total_periodos FROM public.accounting_period AS ap WHERE ap.s
 
 </details>
 
-<details><summary>TEST-316 — EX=True, VES=0.977873</summary>
+<details><summary>TEST-316 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -13022,7 +12367,7 @@ SELECT COALESCE(SUM(si.total_amount), 0) AS total FROM sales_invoice si WHERE si
 **SQL generada**
 
 ```sql
-SELECT COALESCE(SUM(si.total_amount), 0) AS importe_total FROM public.sales_invoice AS si WHERE si.issued_at >= CAST('2026-10-01' AS DATE) AND si.issued_at < CAST('2026-11-01' AS DATE) LIMIT 50
+SELECT COALESCE(SUM(si.total_amount), 0) AS total_importe FROM public.sales_invoice AS si WHERE si.issued_at >= CAST('2026-10-01' AS DATE) AND si.issued_at < CAST('2026-11-01' AS DATE) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -13030,14 +12375,14 @@ SELECT COALESCE(SUM(si.total_amount), 0) AS importe_total FROM public.sales_invo
 ```json
 [
   {
-    "importe_total": "571.20"
+    "total_importe": "571.20"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-317 — EX=True, VES=0.997133</summary>
+<details><summary>TEST-317 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -13083,7 +12428,7 @@ SELECT si.voucher_type AS tipo_comprobante, SUM(si.total_amount) AS total_factur
 
 </details>
 
-<details><summary>TEST-318 — EX=True, VES=0.992137</summary>
+<details><summary>TEST-318 — EX=True, VES=0.980456</summary>
 
 **SQL gold**
 
@@ -13117,7 +12462,7 @@ SELECT pt.name AS medio, SUM(sp.amount) AS total FROM sales_payment sp JOIN paym
 **SQL generada**
 
 ```sql
-SELECT pt.name AS payment_type, SUM(sp.amount) AS total_collected FROM public.sales_payment AS sp JOIN public.payment_type AS pt ON sp.payment_type_id = pt.id WHERE sp.paid_at >= CAST('2026-10-01 00:00:00' AS TIMESTAMP) AND sp.paid_at < CAST('2026-11-01 00:00:00' AS TIMESTAMP) GROUP BY pt.name LIMIT 50
+SELECT pt.name AS medio_de_pago, SUM(sp.amount) AS total_cobrado FROM public.sales_payment AS sp JOIN public.payment_type AS pt ON sp.payment_type_id = pt.id WHERE sp.paid_at >= CAST('2026-10-01 00:00:00' AS TIMESTAMP) AND sp.paid_at < CAST('2026-11-01 00:00:00' AS TIMESTAMP) GROUP BY pt.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -13125,27 +12470,27 @@ SELECT pt.name AS payment_type, SUM(sp.amount) AS total_collected FROM public.sa
 ```json
 [
   {
-    "payment_type": "Tarjeta / POS",
-    "total_collected": "217.10"
+    "medio_de_pago": "Tarjeta / POS",
+    "total_cobrado": "217.10"
   },
   {
-    "payment_type": "Yape",
-    "total_collected": "9.90"
+    "medio_de_pago": "Efectivo",
+    "total_cobrado": "249.20"
   },
   {
-    "payment_type": "Tarjeta",
-    "total_collected": "95.00"
+    "medio_de_pago": "Yape",
+    "total_cobrado": "9.90"
   },
   {
-    "payment_type": "Efectivo",
-    "total_collected": "249.20"
+    "medio_de_pago": "Tarjeta",
+    "total_cobrado": "95.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-319 — EX=True, VES=0.983038</summary>
+<details><summary>TEST-319 — EX=True, VES=0.985589</summary>
 
 **SQL gold**
 
@@ -13166,7 +12511,7 @@ SELECT COUNT(*) AS total FROM sales_order so WHERE so.order_type = 'Llevar' AND 
 **SQL generada**
 
 ```sql
-SELECT COUNT(*) AS total_pedidos FROM public.sales_order AS a WHERE a.order_type = 'Llevar' AND a.status = 'Closed' AND a.ordered_at >= CAST('2026-10-01 00:00:00' AS TIMESTAMP) AND a.ordered_at < CAST('2026-11-01 00:00:00' AS TIMESTAMP) LIMIT 50
+SELECT COUNT(*) AS total_pedidos FROM public.sales_order AS so WHERE so.status = 'Closed' AND so.order_type = 'Llevar' AND so.ordered_at >= CAST('2026-10-01' AS DATE) AND so.ordered_at < CAST('2026-11-01' AS DATE) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -13219,7 +12564,7 @@ SELECT p.name, SUM(oi.quantity) AS unidades FROM sales_order so JOIN order_item 
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, SUM(oi.quantity) AS unidades_vendidas FROM public.sales_order AS so JOIN public.order_item AS oi ON so.id = oi.order_id JOIN public.product AS p ON oi.product_id = p.id WHERE so.status = 'Closed' AND so.ordered_at >= CAST('2026-10-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-11-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY unidades_vendidas DESC LIMIT 50
+SELECT p.name AS producto, SUM(oi.quantity) AS total_unidades FROM public.order_item AS oi JOIN public.sales_order AS so ON oi.order_id = so.id JOIN public.product AS p ON oi.product_id = p.id WHERE so.status = 'Closed' AND so.ordered_at >= CAST('2026-10-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-11-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY total_unidades DESC LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -13228,42 +12573,42 @@ SELECT p.name AS producto, SUM(oi.quantity) AS unidades_vendidas FROM public.sal
 [
   {
     "producto": "1/4 Pollo a la Brasa",
-    "unidades_vendidas": "11"
+    "total_unidades": "11"
   },
   {
     "producto": "Agua Mineral 600ml",
-    "unidades_vendidas": "4"
+    "total_unidades": "4"
   },
   {
     "producto": "Pollo a la brasa de prueba",
-    "unidades_vendidas": "3"
+    "total_unidades": "3"
   },
   {
     "producto": "1/2 Pollo a la Brasa",
-    "unidades_vendidas": "2"
+    "total_unidades": "2"
   },
   {
     "producto": "Coca Cola 1.5L",
-    "unidades_vendidas": "2"
+    "total_unidades": "2"
   },
   {
     "producto": "Jarra de Maracuyá 1L",
-    "unidades_vendidas": "1"
+    "total_unidades": "1"
   },
   {
     "producto": "Inca Kola 1.5L",
-    "unidades_vendidas": "1"
+    "total_unidades": "1"
   },
   {
     "producto": "Mostrito Especial",
-    "unidades_vendidas": "1"
+    "total_unidades": "1"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-321 — EX=True, VES=1.0</summary>
+<details><summary>TEST-321 — EX=True, VES=0.997163</summary>
 
 **SQL gold**
 
@@ -13289,7 +12634,7 @@ SELECT so.order_type, SUM(oi.subtotal) AS total FROM sales_order so JOIN order_i
 **SQL generada**
 
 ```sql
-SELECT so.order_type AS canal, SUM(si.total_amount) AS total_vendido FROM public.sales_invoice AS si JOIN public.sales_order AS so ON si.order_id = so.id WHERE si.issued_at >= '2026-10-01' AND si.issued_at < '2026-11-01' GROUP BY so.order_type LIMIT 50
+SELECT so.order_type AS canal, SUM(si.total_amount) AS total_vendido FROM public.sales_invoice AS si JOIN public.sales_order AS so ON si.order_id = so.id WHERE si.issued_at >= CAST('2026-10-01' AS DATE) AND si.issued_at < CAST('2026-11-01' AS DATE) GROUP BY so.order_type LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -13309,7 +12654,7 @@ SELECT so.order_type AS canal, SUM(si.total_amount) AS total_vendido FROM public
 
 </details>
 
-<details><summary>TEST-322 — EX=True, VES=0.998234</summary>
+<details><summary>TEST-322 — EX=True, VES=0.989151</summary>
 
 **SQL gold**
 
@@ -13347,7 +12692,7 @@ SELECT dt.number AS mesa, COUNT(DISTINCT so.id) AS pedidos FROM sales_order so J
 **SQL generada**
 
 ```sql
-SELECT t.number AS numero_mesa, COUNT(o.id) AS total_pedidos FROM public.dining_table AS t JOIN public.order_table AS ot ON ot.table_id = t.id JOIN public.sales_order AS o ON ot.order_id = o.id WHERE o.status = 'Closed' AND o.ordered_at >= CAST('2026-10-01 00:00:00' AS TIMESTAMP) AND o.ordered_at < CAST('2026-11-01 00:00:00' AS TIMESTAMP) GROUP BY t.number LIMIT 50
+SELECT dt.number AS mesa, COUNT(DISTINCT so.id) AS total_pedidos FROM public.sales_order AS so JOIN public.order_table AS ot ON so.id = ot.order_id JOIN public.dining_table AS dt ON ot.table_id = dt.id WHERE so.status = 'Closed' AND so.ordered_at >= CAST('2026-10-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-11-01 00:00:00' AS TIMESTAMP) GROUP BY dt.number LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -13355,23 +12700,23 @@ SELECT t.number AS numero_mesa, COUNT(o.id) AS total_pedidos FROM public.dining_
 ```json
 [
   {
-    "numero_mesa": "1",
+    "mesa": "1",
     "total_pedidos": "5"
   },
   {
-    "numero_mesa": "99",
-    "total_pedidos": "1"
-  },
-  {
-    "numero_mesa": "2",
+    "mesa": "2",
     "total_pedidos": "3"
   },
   {
-    "numero_mesa": "4",
+    "mesa": "3",
     "total_pedidos": "1"
   },
   {
-    "numero_mesa": "3",
+    "mesa": "4",
+    "total_pedidos": "1"
+  },
+  {
+    "mesa": "99",
     "total_pedidos": "1"
   }
 ]
@@ -13379,7 +12724,7 @@ SELECT t.number AS numero_mesa, COUNT(o.id) AS total_pedidos FROM public.dining_
 
 </details>
 
-<details><summary>TEST-323 — EX=True, VES=0.998513</summary>
+<details><summary>TEST-323 — EX=True, VES=0.993061</summary>
 
 **SQL gold**
 
@@ -13400,7 +12745,7 @@ SELECT COALESCE(SUM(pi.total_amount), 0) AS total FROM purchase_invoice pi WHERE
 **SQL generada**
 
 ```sql
-SELECT SUM(pi.total_amount) AS total_facturas_compra FROM public.purchase_invoice AS pi WHERE pi.active = TRUE AND pi.issued_at >= '2026-10-01' AND pi.issued_at < '2026-11-01' LIMIT 50
+SELECT SUM(pi.total_amount) AS total_facturas_compra FROM public.purchase_invoice AS pi WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-10-01' AS DATE) AND pi.issued_at < CAST('2026-11-01' AS DATE) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -13415,7 +12760,7 @@ SELECT SUM(pi.total_amount) AS total_facturas_compra FROM public.purchase_invoic
 
 </details>
 
-<details><summary>TEST-324 — EX=True, VES=0.996772</summary>
+<details><summary>TEST-324 — EX=True, VES=0.983762</summary>
 
 **SQL gold**
 
@@ -13453,7 +12798,7 @@ SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total FROM purchase
 **SQL generada**
 
 ```sql
-SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total_compras FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-10-01' AS DATE) AND pi.issued_at < CAST('2026-11-01' AS DATE) GROUP BY s.business_name LIMIT 50
+SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total_compras FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id WHERE pi.issued_at >= CAST('2026-10-01' AS DATE) AND pi.issued_at < CAST('2026-11-01' AS DATE) AND pi.active = TRUE GROUP BY s.business_name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -13461,24 +12806,24 @@ SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total_compras FROM 
 ```json
 [
   {
-    "proveedor": "AGRICOLA CERRO PRIETO S.A.",
-    "total_compras": "225.88"
+    "proveedor": "PUESCAS PINGO, MANUEL ARMANDO",
+    "total_compras": "25.96"
   },
   {
     "proveedor": "Avícola Buen Sabor de Prueba",
     "total_compras": "236.00"
   },
   {
-    "proveedor": "COMPAÑIA FOOD RETAIL S.A.C.",
-    "total_compras": "1356.17"
+    "proveedor": "AGRICOLA CERRO PRIETO S.A.",
+    "total_compras": "225.88"
   },
   {
     "proveedor": "PONCE EVANGELISTA, RENZO DANIEL",
     "total_compras": "285.00"
   },
   {
-    "proveedor": "PUESCAS PINGO, MANUEL ARMANDO",
-    "total_compras": "25.96"
+    "proveedor": "COMPAÑIA FOOD RETAIL S.A.C.",
+    "total_compras": "1356.17"
   }
 ]
 ```
@@ -13519,7 +12864,7 @@ SELECT pt.name AS medio, SUM(pp.amount) AS total FROM purchase_payment pp JOIN p
 **SQL generada**
 
 ```sql
-SELECT pt.name AS payment_type, SUM(pp.amount) AS total_paid FROM public.purchase_payment AS pp JOIN public.payment_type AS pt ON pp.payment_type_id = pt.id WHERE pp.paid_at >= '2026-10-01' AND pp.paid_at < '2026-11-01' GROUP BY pt.name LIMIT 50
+SELECT pt.name AS medio_de_pago, SUM(pp.amount) AS total_pagado FROM public.purchase_payment AS pp JOIN public.payment_type AS pt ON pp.payment_type_id = pt.id WHERE pp.paid_at >= CAST('2026-10-01 00:00:00' AS TIMESTAMP) AND pp.paid_at < CAST('2026-11-01 00:00:00' AS TIMESTAMP) GROUP BY pt.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -13527,27 +12872,27 @@ SELECT pt.name AS payment_type, SUM(pp.amount) AS total_paid FROM public.purchas
 ```json
 [
   {
-    "payment_type": "Efectivo",
-    "total_paid": "1759.91"
+    "medio_de_pago": "Efectivo",
+    "total_pagado": "1759.91"
   },
   {
-    "payment_type": "Yape",
-    "total_paid": "64.00"
+    "medio_de_pago": "Yape",
+    "total_pagado": "64.00"
   },
   {
-    "payment_type": "Plin",
-    "total_paid": "5.00"
+    "medio_de_pago": "Plin",
+    "total_pagado": "5.00"
   },
   {
-    "payment_type": "Transferencia",
-    "total_paid": "150.00"
+    "medio_de_pago": "Transferencia",
+    "total_pagado": "150.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-326 — EX=True, VES=0.996631</summary>
+<details><summary>TEST-326 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -13577,7 +12922,7 @@ SELECT ip.expense_category, SUM(ip.amount_paid) AS total FROM informal_purchase 
 **SQL generada**
 
 ```sql
-SELECT i.expense_category AS categoria, SUM(i.amount_paid) AS total_gastado FROM public.informal_purchase AS i WHERE i.annulled = FALSE AND i.date >= '2026-10-01' AND i.date < '2026-11-01' GROUP BY i.expense_category LIMIT 50
+SELECT ip.expense_category AS categoria, SUM(ip.amount_paid) AS total_gastado FROM public.informal_purchase AS ip WHERE ip.date >= CAST('2026-10-01' AS DATE) AND ip.date < CAST('2026-11-01' AS DATE) AND ip.annulled = FALSE GROUP BY ip.expense_category LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -13601,7 +12946,7 @@ SELECT i.expense_category AS categoria, SUM(i.amount_paid) AS total_gastado FROM
 
 </details>
 
-<details><summary>TEST-327 — EX=True, VES=1.0</summary>
+<details><summary>TEST-327 — EX=True, VES=0.979433</summary>
 
 **SQL gold**
 
@@ -13627,7 +12972,7 @@ SELECT po.status, COUNT(*) AS total FROM purchase_order po WHERE po.issued_at >=
 **SQL generada**
 
 ```sql
-SELECT po.status AS estado, COUNT(*) AS total_ordenes FROM public.purchase_order AS po WHERE po.issued_at >= CAST('2026-10-01' AS DATE) AND po.issued_at < CAST('2026-11-01' AS DATE) GROUP BY po.status LIMIT 50
+SELECT po.status AS estado, COUNT(*) AS total_ordenes FROM public.purchase_order AS po WHERE po.issued_at >= '2026-10-01' AND po.issued_at < '2026-11-01' GROUP BY po.status LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -13647,7 +12992,7 @@ SELECT po.status AS estado, COUNT(*) AS total_ordenes FROM public.purchase_order
 
 </details>
 
-<details><summary>TEST-328 — EX=True, VES=0.979055</summary>
+<details><summary>TEST-328 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -13685,7 +13030,7 @@ SELECT p.name, SUM(poi.quantity_received) AS unidades FROM purchase_order po JOI
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, SUM(poi.quantity_received) AS unidades_recibidas FROM public.purchase_order_item AS poi JOIN public.purchase_order AS po ON poi.purchase_order_id = po.id JOIN public.product AS p ON poi.product_id = p.id WHERE po.issued_at >= CAST('2026-10-01' AS DATE) AND po.issued_at < CAST('2026-11-01' AS DATE) GROUP BY p.name LIMIT 50
+SELECT p.name AS producto, SUM(poi.quantity_received) AS unidades_recibidas FROM public.purchase_order_item AS poi JOIN public.product AS p ON poi.product_id = p.id JOIN public.purchase_order AS po ON poi.purchase_order_id = po.id WHERE po.issued_at >= CAST('2026-10-01' AS DATE) AND po.issued_at < CAST('2026-11-01' AS DATE) GROUP BY p.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -13717,7 +13062,7 @@ SELECT p.name AS producto, SUM(poi.quantity_received) AS unidades_recibidas FROM
 
 </details>
 
-<details><summary>TEST-329 — EX=True, VES=0.973642</summary>
+<details><summary>TEST-329 — EX=True, VES=0.988872</summary>
 
 **SQL gold**
 
@@ -13753,7 +13098,7 @@ SELECT s.business_name AS proveedor, pi.series, pi.number, pi.total_amount - COA
 **SQL generada**
 
 ```sql
-SELECT s.business_name AS proveedor, pi.series AS serie, pi.number AS número, (pi.total_amount - COALESCE(SUM(pp.amount), 0)) AS saldo_pendiente FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id LEFT JOIN public.purchase_payment AS pp ON pi.id = pp.purchase_invoice_id WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-10-01' AS DATE) AND pi.issued_at < CAST('2026-11-01' AS DATE) GROUP BY s.business_name, pi.id, pi.series, pi.number, pi.total_amount HAVING (pi.total_amount - COALESCE(SUM(pp.amount), 0)) > 0 LIMIT 50
+SELECT s.business_name AS business_name, pi.series AS series, pi.number AS number, (pi.total_amount - COALESCE(SUM(pp.amount), 0)) AS saldo_pendiente FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id LEFT JOIN public.purchase_payment AS pp ON pi.id = pp.purchase_invoice_id WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-10-01' AS DATE) AND pi.issued_at < CAST('2026-11-01' AS DATE) GROUP BY s.business_name, pi.id, pi.series, pi.number, pi.total_amount HAVING (pi.total_amount - COALESCE(SUM(pp.amount), 0)) > 0 LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -13761,21 +13106,21 @@ SELECT s.business_name AS proveedor, pi.series AS serie, pi.number AS número, (
 ```json
 [
   {
-    "proveedor": "Avícola Buen Sabor de Prueba",
-    "serie": "F026",
-    "número": "990010",
+    "business_name": "Avícola Buen Sabor de Prueba",
+    "series": "F026",
+    "number": "990010",
     "saldo_pendiente": "136.00"
   },
   {
-    "proveedor": "PONCE EVANGELISTA, RENZO DANIEL",
-    "serie": "F003",
-    "número": "42345234",
+    "business_name": "PONCE EVANGELISTA, RENZO DANIEL",
+    "series": "F003",
+    "number": "42345234",
     "saldo_pendiente": "3.00"
   },
   {
-    "proveedor": "COMPAÑIA FOOD RETAIL S.A.C.",
-    "serie": "F002",
-    "número": "34123423",
+    "business_name": "COMPAÑIA FOOD RETAIL S.A.C.",
+    "series": "F002",
+    "number": "34123423",
     "saldo_pendiente": "11.10"
   }
 ]
@@ -13783,7 +13128,7 @@ SELECT s.business_name AS proveedor, pi.series AS serie, pi.number AS número, (
 
 </details>
 
-<details><summary>TEST-330 — EX=True, VES=0.99917</summary>
+<details><summary>TEST-330 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -13804,7 +13149,7 @@ SELECT COALESCE(SUM(cm.amount), 0) AS total FROM cash_movement cm WHERE cm.type 
 **SQL generada**
 
 ```sql
-SELECT COALESCE(SUM(cm.amount), 0) AS total_egresos FROM public.cash_movement AS cm WHERE cm.type = 'EXPENSE' AND cm.created_at >= CAST('2026-10-01 00:00:00' AS TIMESTAMP) AND cm.created_at < CAST('2026-11-01 00:00:00' AS TIMESTAMP) LIMIT 50
+SELECT SUM(cm.amount) AS total_egresos FROM public.cash_movement AS cm JOIN public.cash_session AS cs ON cm.session_id = cs.id WHERE cm.type = 'EXPENSE' AND cs.closed_at >= CAST('2026-10-01' AS DATE) AND cs.closed_at < CAST('2026-11-01' AS DATE) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -13819,7 +13164,7 @@ SELECT COALESCE(SUM(cm.amount), 0) AS total_egresos FROM public.cash_movement AS
 
 </details>
 
-<details><summary>TEST-331 — EX=True, VES=1.0</summary>
+<details><summary>TEST-331 — EX=True, VES=0.99517</summary>
 
 **SQL gold**
 
@@ -13855,7 +13200,7 @@ SELECT SUM(cm.amount) AS total_ingresos FROM public.cash_movement AS cm WHERE cm
 
 </details>
 
-<details><summary>TEST-332 — EX=True, VES=0.761023</summary>
+<details><summary>TEST-332 — EX=True, VES=0.996452</summary>
 
 **SQL gold**
 
@@ -13881,7 +13226,7 @@ SELECT cr.name AS caja, COUNT(*) AS sesiones FROM cash_session cs JOIN cash_regi
 **SQL generada**
 
 ```sql
-SELECT cr.name AS caja, COUNT(cs.id) AS sesiones_cerradas FROM public.cash_session AS cs JOIN public.cash_register AS cr ON cs.cash_register_id = cr.id WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-10-01' AS DATE) AND cs.closed_at < CAST('2026-11-01' AS DATE) GROUP BY cr.name LIMIT 50
+SELECT cr.name AS caja, COUNT(cs.id) AS sesiones_cerradas FROM public.cash_session AS cs JOIN public.cash_register AS cr ON cs.cash_register_id = cr.id WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-10-01 00:00:00' AS TIMESTAMP) AND cs.closed_at < CAST('2026-11-01 00:00:00' AS TIMESTAMP) GROUP BY cr.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -13901,7 +13246,7 @@ SELECT cr.name AS caja, COUNT(cs.id) AS sesiones_cerradas FROM public.cash_sessi
 
 </details>
 
-<details><summary>TEST-333 — EX=True, VES=0.995827</summary>
+<details><summary>TEST-333 — EX=True, VES=0.94648</summary>
 
 **SQL gold**
 
@@ -13972,7 +13317,7 @@ SELECT COALESCE(SUM(cs.difference), 0) AS diferencia FROM cash_session cs WHERE 
 **SQL generada**
 
 ```sql
-SELECT COALESCE(SUM(cs.difference), 0) AS suma_diferencias FROM public.cash_session AS cs WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-10-01 00:00:00' AS TIMESTAMP) AND cs.closed_at < CAST('2026-11-01 00:00:00' AS TIMESTAMP) LIMIT 50
+SELECT COALESCE(SUM(cs.difference), 0) AS suma_diferencias FROM public.cash_session AS cs WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-10-01' AS DATE) AND cs.closed_at < CAST('2026-11-01' AS DATE) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -13987,7 +13332,7 @@ SELECT COALESCE(SUM(cs.difference), 0) AS suma_diferencias FROM public.cash_sess
 
 </details>
 
-<details><summary>TEST-335 — EX=True, VES=1.0</summary>
+<details><summary>TEST-335 — EX=True, VES=0.985382</summary>
 
 **SQL gold**
 
@@ -14013,7 +13358,7 @@ SELECT cm.type, SUM(cm.amount) AS total FROM cash_movement cm WHERE cm.created_a
 **SQL generada**
 
 ```sql
-SELECT cm.type AS tipo_movimiento, SUM(cm.amount) AS total_movido FROM public.cash_movement AS cm JOIN public.cash_session AS cs ON cm.session_id = cs.id WHERE cs.opened_at >= CAST('2026-10-01' AS DATE) AND cs.opened_at < CAST('2026-11-01' AS DATE) GROUP BY cm.type LIMIT 50
+SELECT cm.type AS tipo_movimiento, SUM(cm.amount) AS total_monto FROM public.cash_movement AS cm JOIN public.cash_session AS cs ON cm.session_id = cs.id WHERE cs.closed_at >= CAST('2026-10-01' AS DATE) AND cs.closed_at < CAST('2026-11-01' AS DATE) GROUP BY cm.type LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -14021,12 +13366,12 @@ SELECT cm.type AS tipo_movimiento, SUM(cm.amount) AS total_movido FROM public.ca
 ```json
 [
   {
-    "tipo_movimiento": "EXPENSE",
-    "total_movido": "45.00"
+    "tipo_movimiento": "INCOME",
+    "total_monto": "120.00"
   },
   {
-    "tipo_movimiento": "INCOME",
-    "total_movido": "120.00"
+    "tipo_movimiento": "EXPENSE",
+    "total_monto": "45.00"
   }
 ]
 ```
@@ -14055,7 +13400,7 @@ SELECT cr.name AS caja, SUM(cm.amount) AS egresos FROM cash_movement cm JOIN cas
 **SQL generada**
 
 ```sql
-SELECT cr.name AS caja, COALESCE(SUM(cm.amount), 0) AS total_egresos FROM public.cash_movement AS cm JOIN public.cash_session AS cs ON cm.session_id = cs.id JOIN public.cash_register AS cr ON cs.cash_register_id = cr.id WHERE cm.type = 'EXPENSE' AND cs.closed_at >= CAST('2026-10-01' AS DATE) AND cs.closed_at < CAST('2026-11-01' AS DATE) GROUP BY cr.name LIMIT 50
+SELECT cr.name AS caja_registradora, COALESCE(SUM(cm.amount), 0) AS total_egresos FROM public.cash_movement AS cm JOIN public.cash_session AS cs ON cm.session_id = cs.id JOIN public.cash_register AS cr ON cs.cash_register_id = cr.id WHERE cm.type = 'EXPENSE' AND cs.closed_at >= CAST('2026-10-01 00:00:00' AS TIMESTAMP) AND cs.closed_at < CAST('2026-11-01 00:00:00' AS TIMESTAMP) GROUP BY cr.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -14063,7 +13408,7 @@ SELECT cr.name AS caja, COALESCE(SUM(cm.amount), 0) AS total_egresos FROM public
 ```json
 [
   {
-    "caja": "Caja de Prueba",
+    "caja_registradora": "Caja de Prueba",
     "total_egresos": "45.00"
   }
 ]
@@ -14071,7 +13416,7 @@ SELECT cr.name AS caja, COALESCE(SUM(cm.amount), 0) AS total_egresos FROM public
 
 </details>
 
-<details><summary>TEST-337 — EX=True, VES=0.996492</summary>
+<details><summary>TEST-337 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -14124,7 +13469,7 @@ SELECT im.movement_type, COUNT(*) AS movimientos, SUM(im.quantity) AS cantidad F
 **SQL generada**
 
 ```sql
-SELECT im.movement_type AS movimiento, COUNT(*) AS total_movimientos, SUM(im.quantity) AS cantidad_total FROM public.inventory_movement AS im WHERE im.moved_at >= CAST('2026-10-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-11-01 00:00:00' AS TIMESTAMP) GROUP BY im.movement_type LIMIT 50
+SELECT im.movement_type AS tipo_movimiento, COUNT(*) AS total_movimientos, SUM(im.quantity) AS cantidad_total FROM public.inventory_movement AS im WHERE im.moved_at >= CAST('2026-10-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-11-01 00:00:00' AS TIMESTAMP) GROUP BY im.movement_type LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -14132,37 +13477,37 @@ SELECT im.movement_type AS movimiento, COUNT(*) AS total_movimientos, SUM(im.qua
 ```json
 [
   {
-    "movimiento": "Sale",
+    "tipo_movimiento": "Sale",
     "total_movimientos": "6",
     "cantidad_total": "7.00"
   },
   {
-    "movimiento": "InformalPurchase",
+    "tipo_movimiento": "InformalPurchase",
     "total_movimientos": "7",
     "cantidad_total": "1.00"
   },
   {
-    "movimiento": "Shrinkage",
+    "tipo_movimiento": "Shrinkage",
     "total_movimientos": "1",
     "cantidad_total": "1.00"
   },
   {
-    "movimiento": "TransformationIn",
+    "tipo_movimiento": "TransformationIn",
     "total_movimientos": "4",
     "cantidad_total": "65.00"
   },
   {
-    "movimiento": "Adjustment",
+    "tipo_movimiento": "Adjustment",
     "total_movimientos": "3",
     "cantidad_total": "-42.00"
   },
   {
-    "movimiento": "TransformationOut",
+    "tipo_movimiento": "TransformationOut",
     "total_movimientos": "4",
     "cantidad_total": "16.00"
   },
   {
-    "movimiento": "Purchase",
+    "tipo_movimiento": "Purchase",
     "total_movimientos": "17",
     "cantidad_total": "135.00"
   }
@@ -14171,7 +13516,7 @@ SELECT im.movement_type AS movimiento, COUNT(*) AS total_movimientos, SUM(im.qua
 
 </details>
 
-<details><summary>TEST-338 — EX=True, VES=0.99382</summary>
+<details><summary>TEST-338 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -14201,7 +13546,7 @@ SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN prod
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, SUM(im.quantity) AS unidades FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Sale' AND im.moved_at >= CAST('2026-10-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-11-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY unidades DESC LIMIT 50
+SELECT p.name AS producto, SUM(im.quantity) AS unidades_vendidas FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Sale' AND im.moved_at >= CAST('2026-10-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-11-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY unidades_vendidas DESC LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -14210,22 +13555,22 @@ SELECT p.name AS producto, SUM(im.quantity) AS unidades FROM public.inventory_mo
 [
   {
     "producto": "Agua Mineral 600ml",
-    "unidades": "4.00"
+    "unidades_vendidas": "4.00"
   },
   {
     "producto": "Pollo a la brasa de prueba",
-    "unidades": "2.00"
+    "unidades_vendidas": "2.00"
   },
   {
     "producto": "1 Pollo a la Brasa Entero",
-    "unidades": "1.00"
+    "unidades_vendidas": "1.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-339 — EX=True, VES=0.983419</summary>
+<details><summary>TEST-339 — EX=True, VES=0.995938</summary>
 
 **SQL gold**
 
@@ -14247,7 +13592,7 @@ SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN prod
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Shrinkage' AND im.moved_at >= CAST('2026-10-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-11-01 00:00:00' AS TIMESTAMP) GROUP BY p.name LIMIT 50
+SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Shrinkage' AND im.moved_at >= CAST('2026-10-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-11-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY cantidad DESC LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -14284,11 +13629,11 @@ SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN prod
     "cantidad": "22.00"
   },
   {
-    "name": "Pollo entero de prueba",
+    "name": "Papa",
     "cantidad": "20.00"
   },
   {
-    "name": "Papa",
+    "name": "Pollo entero de prueba",
     "cantidad": "20.00"
   },
   {
@@ -14301,7 +13646,7 @@ SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN prod
 **SQL generada**
 
 ```sql
-SELECT p.name AS insumo, SUM(poi.quantity_received) AS cantidad_ingresada FROM public.purchase_order_item AS poi JOIN public.purchase_order AS po ON poi.purchase_order_id = po.id JOIN public.product AS p ON poi.product_id = p.id WHERE po.received_at >= '2026-10-01' AND po.received_at < '2026-11-01' GROUP BY p.name ORDER BY cantidad_ingresada DESC LIMIT 50
+SELECT p.name AS insumo, SUM(im.quantity) AS cantidad FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Purchase' AND im.moved_at >= CAST('2026-10-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-11-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY cantidad DESC LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -14310,30 +13655,30 @@ SELECT p.name AS insumo, SUM(poi.quantity_received) AS cantidad_ingresada FROM p
 [
   {
     "insumo": "Pollo entero",
-    "cantidad_ingresada": "72.00"
+    "cantidad": "72.00"
   },
   {
     "insumo": "Presas de pollo",
-    "cantidad_ingresada": "22.00"
+    "cantidad": "22.00"
   },
   {
     "insumo": "Pollo entero de prueba",
-    "cantidad_ingresada": "20.00"
+    "cantidad": "20.00"
   },
   {
     "insumo": "Papa",
-    "cantidad_ingresada": "20.00"
+    "cantidad": "20.00"
   },
   {
     "insumo": "1 Pollo a la Brasa Entero",
-    "cantidad_ingresada": "1.00"
+    "cantidad": "1.00"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-341 — EX=True, VES=0.983237</summary>
+<details><summary>TEST-341 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -14369,7 +13714,7 @@ SELECT COUNT(*) AS total_transformaciones FROM public.transformation AS t WHERE 
 
 </details>
 
-<details><summary>TEST-342 — EX=True, VES=0.976127</summary>
+<details><summary>TEST-342 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -14395,7 +13740,7 @@ SELECT ti.item_type, SUM(ti.quantity) AS cantidad FROM transformation t JOIN tra
 **SQL generada**
 
 ```sql
-SELECT ti.item_type AS tipo, SUM(ti.quantity) AS cantidad_total FROM public.transformation_item AS ti JOIN public.transformation AS t ON ti.transformation_id = t.id WHERE t.annulled = FALSE AND t.date >= CAST('2026-10-01 00:00:00' AS TIMESTAMP) AND t.date < CAST('2026-11-01 00:00:00' AS TIMESTAMP) GROUP BY ti.item_type LIMIT 50
+SELECT ti.item_type AS tipo, SUM(ti.quantity) AS cantidad FROM public.transformation_item AS ti JOIN public.transformation AS t ON ti.transformation_id = t.id WHERE t.annulled = FALSE AND t.date >= CAST('2026-10-01 00:00:00' AS TIMESTAMP) AND t.date < CAST('2026-11-01 00:00:00' AS TIMESTAMP) GROUP BY ti.item_type LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -14404,11 +13749,11 @@ SELECT ti.item_type AS tipo, SUM(ti.quantity) AS cantidad_total FROM public.tran
 [
   {
     "tipo": "Consumo",
-    "cantidad_total": "12.00"
+    "cantidad": "12.00"
   },
   {
     "tipo": "Producido",
-    "cantidad_total": "58.00"
+    "cantidad": "58.00"
   }
 ]
 ```
@@ -14445,7 +13790,7 @@ SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN prod
 **SQL generada**
 
 ```sql
-SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Adjustment' AND im.moved_at >= CAST('2026-10-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-11-01 00:00:00' AS TIMESTAMP) GROUP BY p.name ORDER BY cantidad DESC LIMIT 50
+SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Adjustment' AND im.moved_at >= CAST('2026-10-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-11-01 00:00:00' AS TIMESTAMP) GROUP BY p.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -14469,7 +13814,7 @@ SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_mo
 
 </details>
 
-<details><summary>TEST-344 — EX=True, VES=0.998946</summary>
+<details><summary>TEST-344 — EX=True, VES=0.973927</summary>
 
 **SQL gold**
 
@@ -14482,8 +13827,8 @@ SELECT COALESCE(SUM(jed.debit), 0) AS total_debe, COALESCE(SUM(jed.credit), 0) A
 ```json
 [
   {
-    "total_debe": "5593.45",
-    "total_haber": "5573.45"
+    "total_debe": "20183.51",
+    "total_haber": "20183.51"
   }
 ]
 ```
@@ -14499,15 +13844,15 @@ SELECT COALESCE(SUM(jed.debit), 0) AS total_debe, COALESCE(SUM(jed.credit), 0) A
 ```json
 [
   {
-    "total_debe": "5593.45",
-    "total_haber": "5573.45"
+    "total_debe": "20183.51",
+    "total_haber": "20183.51"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-345 — EX=True, VES=0.963312</summary>
+<details><summary>TEST-345 — EX=True, VES=0.403796</summary>
 
 **SQL gold**
 
@@ -14520,24 +13865,9 @@ SELECT aa.code, aa.name, SUM(jed.debit) - SUM(jed.credit) AS saldo FROM journal_
 ```json
 [
   {
-    "code": "1",
-    "name": "Activo",
-    "saldo": "20.00"
-  },
-  {
-    "code": "10",
-    "name": "Efectivo y equivalentes de efectivo",
-    "saldo": "-20.00"
-  },
-  {
-    "code": "1009001",
-    "name": "Cuenta de activo de prueba del mes 10",
-    "saldo": "200.00"
-  },
-  {
     "code": "101",
     "name": "Caja",
-    "saldo": "-852.69"
+    "saldo": "-1052.69"
   },
   {
     "code": "1011",
@@ -14547,12 +13877,17 @@ SELECT aa.code, aa.name, SUM(jed.debit) - SUM(jed.credit) AS saldo FROM journal_
   {
     "code": "104",
     "name": "Bancos - Cuentas Corrientes",
-    "saldo": "39.90"
+    "saldo": "-360.10"
   },
   {
     "code": "121",
     "name": "Cuentas por Cobrar Comerciales - Terceros",
     "saldo": "0.00"
+  },
+  {
+    "code": "141",
+    "name": "Adelantos de Remuneraciones al Personal",
+    "saldo": "200.00"
   },
   {
     "code": "167",
@@ -14565,11 +13900,6 @@ SELECT aa.code, aa.name, SUM(jed.debit) - SUM(jed.credit) AS saldo FROM journal_
     "saldo": "232.09"
   },
   {
-    "code": "201001",
-    "name": "Obligaciones de prueba",
-    "saldo": "-80.00"
-  },
-  {
     "code": "211",
     "name": "Productos Terminados",
     "saldo": "-3.46"
@@ -14577,7 +13907,7 @@ SELECT aa.code, aa.name, SUM(jed.debit) - SUM(jed.credit) AS saldo FROM journal_
   {
     "code": "241",
     "name": "Materias Primas",
-    "saldo": "245.54"
+    "saldo": "345.54"
   },
   {
     "code": "401",
@@ -14585,14 +13915,34 @@ SELECT aa.code, aa.name, SUM(jed.debit) - SUM(jed.credit) AS saldo FROM journal_
     "saldo": "-61.97"
   },
   {
-    "code": "401001",
-    "name": "Ventas de prueba",
-    "saldo": "-100.00"
-  },
-  {
     "code": "40111",
     "name": "IGV - Cuenta Fiscal",
     "saldo": "43.45"
+  },
+  {
+    "code": "4017",
+    "name": "Impuesto a la Renta de Quinta Categoría por Pagar",
+    "saldo": "-423.00"
+  },
+  {
+    "code": "4031",
+    "name": "EsSalud por Pagar",
+    "saldo": "-1160.10"
+  },
+  {
+    "code": "4032",
+    "name": "ONP por Pagar",
+    "saldo": "-394.36"
+  },
+  {
+    "code": "407",
+    "name": "Administradoras de Fondos de Pensiones (AFP) por Pagar",
+    "saldo": "-1193.63"
+  },
+  {
+    "code": "411",
+    "name": "Remuneraciones por Pagar",
+    "saldo": "-11019.97"
   },
   {
     "code": "421",
@@ -14600,9 +13950,29 @@ SELECT aa.code, aa.name, SUM(jed.debit) - SUM(jed.credit) AS saldo FROM journal_
     "saldo": "287.00"
   },
   {
+    "code": "461",
+    "name": "Cuentas por Pagar Diversas - Terceros",
+    "saldo": "-219.00"
+  },
+  {
     "code": "611",
     "name": "Mercaderías - Variación de inventarios",
     "saldo": "-611.87"
+  },
+  {
+    "code": "6211",
+    "name": "Sueldos y Salarios",
+    "saldo": "13230.96"
+  },
+  {
+    "code": "6271",
+    "name": "Régimen de Prestaciones de Salud (EsSalud)",
+    "saldo": "1160.10"
+  },
+  {
+    "code": "6274",
+    "name": "Seguro de Vida Ley y otros Seguros del Personal",
+    "saldo": "219.00"
   },
   {
     "code": "659",
@@ -14617,7 +13987,7 @@ SELECT aa.code, aa.name, SUM(jed.debit) - SUM(jed.credit) AS saldo FROM journal_
   {
     "code": "701",
     "name": "Ventas de Mercaderías",
-    "saldo": "-444.23"
+    "saldo": "-344.23"
   }
 ]
 ```
@@ -14633,24 +14003,9 @@ SELECT aa.code AS codigo_cuenta, aa.name AS nombre_cuenta, COALESCE(SUM(jed.debi
 ```json
 [
   {
-    "codigo_cuenta": "1",
-    "nombre_cuenta": "Activo",
-    "saldo_neto": "20.00"
-  },
-  {
-    "codigo_cuenta": "10",
-    "nombre_cuenta": "Efectivo y equivalentes de efectivo",
-    "saldo_neto": "-20.00"
-  },
-  {
-    "codigo_cuenta": "1009001",
-    "nombre_cuenta": "Cuenta de activo de prueba del mes 10",
-    "saldo_neto": "200.00"
-  },
-  {
     "codigo_cuenta": "101",
     "nombre_cuenta": "Caja",
-    "saldo_neto": "-852.69"
+    "saldo_neto": "-1052.69"
   },
   {
     "codigo_cuenta": "1011",
@@ -14660,12 +14015,17 @@ SELECT aa.code AS codigo_cuenta, aa.name AS nombre_cuenta, COALESCE(SUM(jed.debi
   {
     "codigo_cuenta": "104",
     "nombre_cuenta": "Bancos - Cuentas Corrientes",
-    "saldo_neto": "39.90"
+    "saldo_neto": "-360.10"
   },
   {
     "codigo_cuenta": "121",
     "nombre_cuenta": "Cuentas por Cobrar Comerciales - Terceros",
     "saldo_neto": "0.00"
+  },
+  {
+    "codigo_cuenta": "141",
+    "nombre_cuenta": "Adelantos de Remuneraciones al Personal",
+    "saldo_neto": "200.00"
   },
   {
     "codigo_cuenta": "167",
@@ -14678,11 +14038,6 @@ SELECT aa.code AS codigo_cuenta, aa.name AS nombre_cuenta, COALESCE(SUM(jed.debi
     "saldo_neto": "232.09"
   },
   {
-    "codigo_cuenta": "201001",
-    "nombre_cuenta": "Obligaciones de prueba",
-    "saldo_neto": "-80.00"
-  },
-  {
     "codigo_cuenta": "211",
     "nombre_cuenta": "Productos Terminados",
     "saldo_neto": "-3.46"
@@ -14690,7 +14045,7 @@ SELECT aa.code AS codigo_cuenta, aa.name AS nombre_cuenta, COALESCE(SUM(jed.debi
   {
     "codigo_cuenta": "241",
     "nombre_cuenta": "Materias Primas",
-    "saldo_neto": "245.54"
+    "saldo_neto": "345.54"
   },
   {
     "codigo_cuenta": "401",
@@ -14698,14 +14053,34 @@ SELECT aa.code AS codigo_cuenta, aa.name AS nombre_cuenta, COALESCE(SUM(jed.debi
     "saldo_neto": "-61.97"
   },
   {
-    "codigo_cuenta": "401001",
-    "nombre_cuenta": "Ventas de prueba",
-    "saldo_neto": "-100.00"
-  },
-  {
     "codigo_cuenta": "40111",
     "nombre_cuenta": "IGV - Cuenta Fiscal",
     "saldo_neto": "43.45"
+  },
+  {
+    "codigo_cuenta": "4017",
+    "nombre_cuenta": "Impuesto a la Renta de Quinta Categoría por Pagar",
+    "saldo_neto": "-423.00"
+  },
+  {
+    "codigo_cuenta": "4031",
+    "nombre_cuenta": "EsSalud por Pagar",
+    "saldo_neto": "-1160.10"
+  },
+  {
+    "codigo_cuenta": "4032",
+    "nombre_cuenta": "ONP por Pagar",
+    "saldo_neto": "-394.36"
+  },
+  {
+    "codigo_cuenta": "407",
+    "nombre_cuenta": "Administradoras de Fondos de Pensiones (AFP) por Pagar",
+    "saldo_neto": "-1193.63"
+  },
+  {
+    "codigo_cuenta": "411",
+    "nombre_cuenta": "Remuneraciones por Pagar",
+    "saldo_neto": "-11019.97"
   },
   {
     "codigo_cuenta": "421",
@@ -14713,9 +14088,29 @@ SELECT aa.code AS codigo_cuenta, aa.name AS nombre_cuenta, COALESCE(SUM(jed.debi
     "saldo_neto": "287.00"
   },
   {
+    "codigo_cuenta": "461",
+    "nombre_cuenta": "Cuentas por Pagar Diversas - Terceros",
+    "saldo_neto": "-219.00"
+  },
+  {
     "codigo_cuenta": "611",
     "nombre_cuenta": "Mercaderías - Variación de inventarios",
     "saldo_neto": "-611.87"
+  },
+  {
+    "codigo_cuenta": "6211",
+    "nombre_cuenta": "Sueldos y Salarios",
+    "saldo_neto": "13230.96"
+  },
+  {
+    "codigo_cuenta": "6271",
+    "nombre_cuenta": "Régimen de Prestaciones de Salud (EsSalud)",
+    "saldo_neto": "1160.10"
+  },
+  {
+    "codigo_cuenta": "6274",
+    "nombre_cuenta": "Seguro de Vida Ley y otros Seguros del Personal",
+    "saldo_neto": "219.00"
   },
   {
     "codigo_cuenta": "659",
@@ -14730,14 +14125,14 @@ SELECT aa.code AS codigo_cuenta, aa.name AS nombre_cuenta, COALESCE(SUM(jed.debi
   {
     "codigo_cuenta": "701",
     "nombre_cuenta": "Ventas de Mercaderías",
-    "saldo_neto": "-444.23"
+    "saldo_neto": "-344.23"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-346 — EX=True, VES=0.888597</summary>
+<details><summary>TEST-346 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -14751,7 +14146,7 @@ SELECT je.book, COUNT(*) AS total FROM journal_entry je WHERE je.status = TRUE A
 [
   {
     "book": "Caja y bancos",
-    "total": 33
+    "total": 32
   },
   {
     "book": "Ventas",
@@ -14762,15 +14157,11 @@ SELECT je.book, COUNT(*) AS total FROM journal_entry je WHERE je.status = TRUE A
     "total": 19
   },
   {
+    "book": "Planillas",
+    "total": 1
+  },
+  {
     "book": "Operaciones varias",
-    "total": 2
-  },
-  {
-    "book": "Diario de prueba",
-    "total": 2
-  },
-  {
-    "book": "Verificacion",
     "total": 1
   }
 ]
@@ -14779,7 +14170,7 @@ SELECT je.book, COUNT(*) AS total FROM journal_entry je WHERE je.status = TRUE A
 **SQL generada**
 
 ```sql
-SELECT je.book AS diario, COUNT(je.id) AS total_asientos FROM public.journal_entry AS je WHERE (je.entry_date >= CAST('2026-10-01' AS DATE) AND je.entry_date < CAST('2026-11-01' AS DATE)) AND je.status = TRUE GROUP BY je.book LIMIT 50
+SELECT je.book AS diario, COUNT(DISTINCT je.id) AS total_asientos FROM public.journal_entry AS je WHERE (je.entry_date >= CAST('2026-10-01' AS DATE) AND je.entry_date < CAST('2026-11-01' AS DATE)) AND je.status = TRUE GROUP BY je.book LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -14787,8 +14178,8 @@ SELECT je.book AS diario, COUNT(je.id) AS total_asientos FROM public.journal_ent
 ```json
 [
   {
-    "diario": "Ventas",
-    "total_asientos": "27"
+    "diario": "Caja y bancos",
+    "total_asientos": "32"
   },
   {
     "diario": "Compras",
@@ -14796,26 +14187,22 @@ SELECT je.book AS diario, COUNT(je.id) AS total_asientos FROM public.journal_ent
   },
   {
     "diario": "Operaciones varias",
-    "total_asientos": "2"
-  },
-  {
-    "diario": "Diario de prueba",
-    "total_asientos": "2"
-  },
-  {
-    "diario": "Caja y bancos",
-    "total_asientos": "33"
-  },
-  {
-    "diario": "Verificacion",
     "total_asientos": "1"
+  },
+  {
+    "diario": "Planillas",
+    "total_asientos": "1"
+  },
+  {
+    "diario": "Ventas",
+    "total_asientos": "27"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-347 — EX=True, VES=0.965056</summary>
+<details><summary>TEST-347 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -14826,38 +14213,24 @@ SELECT je.code, je.entry_date, SUM(jed.debit) AS total_debe, SUM(jed.credit) AS 
 **Respuesta SQL gold**
 
 ```json
-[
-  {
-    "code": "BENCH26-10-02",
-    "entry_date": "2026-10-23",
-    "total_debe": "100.00",
-    "total_haber": "80.00"
-  }
-]
+[]
 ```
 
 **SQL generada**
 
 ```sql
-SELECT je.code AS code, je.entry_date AS entry_date, SUM(jed.debit) AS debit, SUM(jed.credit) AS credit FROM public.journal_entry AS je JOIN public.journal_entry_detail AS jed ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-10-01' AS DATE) AND je.entry_date < CAST('2026-11-01' AS DATE)) AND je.status = TRUE GROUP BY je.id, je.code, je.entry_date HAVING ABS(SUM(jed.debit) - SUM(jed.credit)) > 0.01 LIMIT 50
+SELECT je.code AS code, je.entry_date AS entry_date, SUM(jed.debit) AS total_debit, SUM(jed.credit) AS total_credit FROM public.journal_entry AS je JOIN public.journal_entry_detail AS jed ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-10-01' AS DATE) AND je.entry_date < CAST('2026-11-01' AS DATE)) AND je.status = TRUE GROUP BY je.id, je.code, je.entry_date HAVING ABS(SUM(jed.debit) - SUM(jed.credit)) > 0.01 LIMIT 50
 ```
 
 **Respuesta SQL generada**
 
 ```json
-[
-  {
-    "code": "BENCH26-10-02",
-    "entry_date": "2026-10-23",
-    "debit": "100.00",
-    "credit": "80.00"
-  }
-]
+[]
 ```
 
 </details>
 
-<details><summary>TEST-348 — EX=True, VES=0.979389</summary>
+<details><summary>TEST-348 — EX=True, VES=0.969959</summary>
 
 **SQL gold**
 
@@ -14878,7 +14251,7 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM 
 **SQL generada**
 
 ```sql
-SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id JOIN public.accounting_account AS aa ON jed.account_id = aa.id WHERE (aa.code LIKE '3%' AND je.entry_date >= CAST('2026-10-01' AS DATE) AND je.entry_date < CAST('2026-11-01' AS DATE)) AND je.status = TRUE LIMIT 50
+SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id JOIN public.accounting_account AS aa ON jed.account_id = aa.id WHERE (aa.code LIKE '3%' AND je.entry_date >= CAST('2026-10-01' AS DATE) AND je.entry_date < CAST('2026-11-01' AS DATE)) AND je.status = TRUE LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -14886,14 +14259,14 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM 
 ```json
 [
   {
-    "saldo": "0"
+    "saldo_neto": "0"
   }
 ]
 ```
 
 </details>
 
-<details><summary>TEST-349 — EX=True, VES=1.0</summary>
+<details><summary>TEST-349 — EX=True, VES=0.989357</summary>
 
 **SQL gold**
 
@@ -14907,8 +14280,8 @@ SELECT aa.type, SUM(jed.debit) AS total_debe, SUM(jed.credit) AS total_haber FRO
 [
   {
     "type": "Activo",
-    "total_debe": "3491.44",
-    "total_haber": "3553.39"
+    "total_debe": "3471.44",
+    "total_haber": "4033.39"
   },
   {
     "type": "Costo",
@@ -14917,18 +14290,18 @@ SELECT aa.type, SUM(jed.debit) AS total_debe, SUM(jed.credit) AS total_haber FRO
   },
   {
     "type": "Gasto",
-    "total_debe": "300.00",
+    "total_debe": "14910.06",
     "total_haber": "611.87"
   },
   {
     "type": "Ingreso",
     "total_debe": "0.00",
-    "total_haber": "544.23"
+    "total_haber": "344.23"
   },
   {
     "type": "Pasivo",
     "total_debe": "1052.44",
-    "total_haber": "863.96"
+    "total_haber": "15194.02"
   }
 ]
 ```
@@ -14946,12 +14319,12 @@ SELECT aa.type AS tipo_cuenta, COALESCE(SUM(jed.debit), 0) AS total_debe, COALES
   {
     "tipo_cuenta": "Ingreso",
     "total_debe": "0.00",
-    "total_haber": "544.23"
+    "total_haber": "344.23"
   },
   {
     "tipo_cuenta": "Activo",
-    "total_debe": "3491.44",
-    "total_haber": "3553.39"
+    "total_debe": "3471.44",
+    "total_haber": "4033.39"
   },
   {
     "tipo_cuenta": "Costo",
@@ -14961,11 +14334,11 @@ SELECT aa.type AS tipo_cuenta, COALESCE(SUM(jed.debit), 0) AS total_debe, COALES
   {
     "tipo_cuenta": "Pasivo",
     "total_debe": "1052.44",
-    "total_haber": "863.96"
+    "total_haber": "15194.02"
   },
   {
     "tipo_cuenta": "Gasto",
-    "total_debe": "300.00",
+    "total_debe": "14910.06",
     "total_haber": "611.87"
   }
 ]
@@ -14973,7 +14346,7 @@ SELECT aa.type AS tipo_cuenta, COALESCE(SUM(jed.debit), 0) AS total_debe, COALES
 
 </details>
 
-<details><summary>TEST-350 — EX=True, VES=0.999304</summary>
+<details><summary>TEST-350 — EX=True, VES=0.978418</summary>
 
 **SQL gold**
 
