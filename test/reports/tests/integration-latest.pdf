@@ -1,0 +1,100 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 2296 >>
+stream
+1.000 1.000 1.000 rg
+0 0.0 612 792 re f
+0.060 0.110 0.200 rg
+0 594.0 612 198 re f
+0.670 0.040 0.070 rg
+0 594.0 8 198 re f
+0.850 0.890 0.960 rg
+BT /F2 9 Tf 1 0 0 1 42.0 752.0 Tm (POLLERIA  /  CALIDAD DE SOFTWARE) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 25 Tf 1 0 0 1 42.0 706.0 Tm (Informe de integracion) Tj ET
+0.800 0.840 0.900 rg
+BT /F1 11 Tf 1 0 0 1 42.0 683.0 Tm (Informe automatizado de ejecucion) Tj ET
+0.800 0.840 0.900 rg
+BT /F1 9 Tf 1 0 0 1 42.0 647.0 Tm (Generado: 2/12/2026, 1:49:13 p. m.) Tj ET
+0.020 0.480 0.330 rg
+488 707.0 82 28 re f
+1.000 1.000 1.000 rg
+BT /F2 10 Tf 1 0 0 1 502.0 717.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 523.0 169.33333333333334 58 re B
+0.020 0.480 0.330 rg
+42 523.0 3 58 re f
+0.380 0.430 0.520 rg
+BT /F2 7.5 Tf 1 0 0 1 54.0 561.0 Tm (CORRECTAS) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 16 Tf 1 0 0 1 54.0 539.0 Tm (23) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+221.33333333333334 523.0 169.33333333333334 58 re B
+0.020 0.480 0.330 rg
+221.33333333333334 523.0 3 58 re f
+0.380 0.430 0.520 rg
+BT /F2 7.5 Tf 1 0 0 1 233.3 561.0 Tm (FALLIDAS) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 16 Tf 1 0 0 1 233.3 539.0 Tm (0) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+400.6666666666667 523.0 169.33333333333334 58 re B
+0.380 0.430 0.520 rg
+400.6666666666667 523.0 3 58 re f
+0.380 0.430 0.520 rg
+BT /F2 7.5 Tf 1 0 0 1 412.7 561.0 Tm (OMITIDAS) Tj ET
+0.380 0.430 0.520 rg
+BT /F2 16 Tf 1 0 0 1 412.7 539.0 Tm (0) Tj ET
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 511.0 Tm (RESUMEN DE EJECUCION) Tj ET
+0.670 0.040 0.070 rg
+42 497.0 32 3 re f
+0.380 0.430 0.520 rg
+BT /F1 9 Tf 1 0 0 1 42.0 486.0 Tm (Indicadores consolidados y resultado del comando.) Tj ET
+0.080 0.120 0.200 rg
+BT /F2 11 Tf 1 0 0 1 42.0 468.0 Tm (23 pruebas correctas, 0 fallidas y 0 omitidas.) Tj ET
+0.060 0.110 0.200 rg
+BT /F2 10 Tf 1 0 0 1 42.0 452.0 Tm (RESUMEN DE EJECUCION) Tj ET
+0.670 0.040 0.070 rg
+42 438.0 32 3 re f
+0.080 0.120 0.200 rg
+BT /F2 11 Tf 1 0 0 1 42.0 427.0 Tm (Resultados Vitest: 23 correctas, 0 fallidas, 0 omitidas.) Tj ET
+0.870 0.890 0.930 RG
+1 w 42 42.0 m 570 42.0 l S
+0.380 0.430 0.520 rg
+BT /F1 8 Tf 1 0 0 1 42.0 25.0 Tm (Informe generado automaticamente por el conjunto de pruebas.) Tj ET
+0.380 0.430 0.520 rg
+BT /F2 8 Tf 1 0 0 1 520.0 25.0 Tm (Pagina 1) Tj ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000185 00000 n 
+0000000260 00000 n 
+0000000396 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+2744
+%%EOF
