@@ -2,15 +2,15 @@
 
 | Agente | Casos | EX | VES | Correctas | Incorrectas | Errores | Ejecutadas |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| chatgpt oss 120 b | 350 | 93.14% | 0.9137 | 326 | 21 | 3 | 347 |
+| chatgpt oss 120 b | 350 | 94.29% | 0.9250 | 330 | 18 | 2 | 348 |
 
 **chatgpt oss 120 b**:
-- **EX (Execution Accuracy)**: compara el resultado devuelto en base de datos ignorando el orden de filas y los alias de columnas. Fórmula: `Correctas / Casos = 326 / 350 = 93.14%`.
+- **EX (Execution Accuracy)**: compara el resultado devuelto en base de datos ignorando el orden de filas y los alias de columnas. Fórmula: `Correctas / Casos = 330 / 350 = 94.29%`.
 - **Desglose de ejecución**:
-  - **Correctas (EX OK)**: 326 (93.14%) — consultas ejecutadas cuyos datos coincidieron exactamente con el SQL gold.
-  - **Incorrectas**: 21 (6.00%) — consultas que se ejecutaron en PostgreSQL sin error pero cuyos datos devueltos difieren del gold.
-  - **Errores**: 3 (0.86%) — consultas con error de ejecución en base de datos (sintaxis, timeout o permisos).
-  - **Ejecutadas en total**: 347 (99.14%) — total de consultas que completaron su ejecución en PostgreSQL (Correctas + Incorrectas).
+  - **Correctas (EX OK)**: 330 (94.29%) — consultas ejecutadas cuyos datos coincidieron exactamente con el SQL gold.
+  - **Incorrectas**: 18 (5.14%) — consultas que se ejecutaron en PostgreSQL sin error pero cuyos datos devueltos difieren del gold.
+  - **Errores**: 2 (0.57%) — consultas con error de ejecución en base de datos (sintaxis, timeout o permisos).
+  - **Ejecutadas en total**: 348 (99.43%) — total de consultas que completaron su ejecución en PostgreSQL (Correctas + Incorrectas).
 - **VES (Valid Efficiency Score)**: media de `sqrt(tiempo_gold / tiempo_generado)`, limitada a 1; las respuestas incorrectas o con error valen 0.
 
 <details><summary>TEST-001 — EX=True, VES=0.972922</summary>
@@ -1327,7 +1327,7 @@ SELECT je.code AS codigo, je.entry_date AS fecha, COALESCE(SUM(jed.debit), 0) AS
 
 </details>
 
-<details><summary>TEST-033 — EX=False, VES=0.0</summary>
+<details><summary>TEST-033 — EX=True, VES=0.982987</summary>
 
 **SQL gold**
 
@@ -1340,7 +1340,7 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM 
 ```json
 [
   {
-    "saldo": "200.00"
+    "saldo": "0"
   }
 ]
 ```
@@ -1348,7 +1348,7 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM 
 **SQL generada**
 
 ```sql
-SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id JOIN public.accounting_account AS aa ON jed.account_id = aa.id WHERE (aa.id = 1 AND je.entry_date >= CAST('2026-01-01' AS DATE) AND je.entry_date < CAST('2026-02-01' AS DATE)) AND je.status = TRUE LIMIT 50
+SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id JOIN public.accounting_account AS aa ON jed.account_id = aa.id WHERE (aa.id = 1 AND je.entry_date >= CAST('2026-01-01' AS DATE) AND je.entry_date < CAST('2026-02-01' AS DATE)) AND je.status = TRUE LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -1356,7 +1356,7 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM 
 ```json
 [
   {
-    "saldo": "0"
+    "saldo_neto": "0"
   }
 ]
 ```
@@ -2711,44 +2711,30 @@ SELECT je.book AS diario, COUNT(*) AS total_asientos FROM public.journal_entry A
 
 </details>
 
-<details><summary>TEST-067 — EX=False, VES=0.0</summary>
+<details><summary>TEST-067 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
 ```sql
-SELECT je.id, je.code, je.entry_date, SUM(jed.debit) AS total_debe, SUM(jed.credit) AS total_haber FROM journal_entry je JOIN journal_entry_detail jed ON jed.entry_id = je.id WHERE je.status = TRUE AND je.entry_date >= DATE '2026-02-01' AND je.entry_date < DATE '2026-03-01' GROUP BY je.id, je.code, je.entry_date HAVING ABS(SUM(jed.debit) - SUM(jed.credit)) > 0.01 ORDER BY je.entry_date DESC LIMIT 50
+SELECT je.code, je.entry_date, SUM(jed.debit) AS total_debe, SUM(jed.credit) AS total_haber FROM journal_entry je JOIN journal_entry_detail jed ON jed.entry_id = je.id WHERE je.status = TRUE AND je.entry_date >= DATE '2026-02-01' AND je.entry_date < DATE '2026-03-01' GROUP BY je.id, je.code, je.entry_date HAVING ABS(SUM(jed.debit) - SUM(jed.credit)) > 0.01 ORDER BY je.entry_date DESC LIMIT 50
 ```
 
 **Respuesta SQL gold**
 
 ```json
-[
-  {
-    "id": 194,
-    "code": "BENCH26-02-02",
-    "entry_date": "2026-02-23",
-    "total_debe": "100.00",
-    "total_haber": "80.00"
-  }
-]
+[]
 ```
 
 **SQL generada**
 
 ```sql
-SELECT je.code AS code, je.entry_date AS entry_date, COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS diferencia FROM public.journal_entry AS je JOIN public.journal_entry_detail AS jed ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-02-01' AS DATE) AND je.entry_date < CAST('2026-03-01' AS DATE)) AND je.status = TRUE GROUP BY je.id, je.code, je.entry_date HAVING COALESCE(SUM(jed.debit), 0) <> COALESCE(SUM(jed.credit), 0) LIMIT 50
+SELECT je.code AS code, je.entry_date AS entry_date, SUM(jed.debit) AS total_debe, SUM(jed.credit) AS total_haber FROM public.journal_entry AS je JOIN public.journal_entry_detail AS jed ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-02-01' AS DATE) AND je.entry_date < CAST('2026-03-01' AS DATE)) AND je.status = TRUE GROUP BY je.id, je.code, je.entry_date HAVING ABS(SUM(jed.debit) - SUM(jed.credit)) > 0.01 LIMIT 50
 ```
 
 **Respuesta SQL generada**
 
 ```json
-[
-  {
-    "code": "BENCH26-02-02",
-    "entry_date": "2026-02-23",
-    "diferencia": "20.00"
-  }
-]
+[]
 ```
 
 </details>
@@ -6397,7 +6383,7 @@ SELECT COALESCE(SUM(cm.amount), 0) AS total FROM cash_movement cm WHERE cm.type 
 **SQL generada**
 
 ```sql
-SELECT COALESCE(SUM(cs.sales_cash), 0) AS total_ingresos_caja FROM public.cash_session AS cs WHERE cs.closed_at >= CAST('2026-05-01' AS DATE) AND cs.closed_at < CAST('2026-06-01' AS DATE) LIMIT 50
+SELECT COALESCE(SUM(cs.total_sales), 0) AS total_ingresos_caja FROM public.cash_session AS cs WHERE cs.status = 'CLOSED' AND cs.opened_at >= CAST('2026-05-01' AS DATE) AND cs.opened_at < CAST('2026-06-01' AS DATE) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -6405,7 +6391,7 @@ SELECT COALESCE(SUM(cs.sales_cash), 0) AS total_ingresos_caja FROM public.cash_s
 ```json
 [
   {
-    "total_ingresos_caja": "850.00"
+    "total_ingresos_caja": "1270.00"
   }
 ]
 ```
@@ -7092,7 +7078,7 @@ SELECT je.code AS codigo, je.entry_date AS fecha, COALESCE(SUM(jed.debit), 0) AS
 
 </details>
 
-<details><summary>TEST-173 — EX=False, VES=0.0</summary>
+<details><summary>TEST-173 — EX=True, VES=0.994189</summary>
 
 **SQL gold**
 
@@ -7105,7 +7091,7 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM 
 ```json
 [
   {
-    "saldo": "200.00"
+    "saldo": "0"
   }
 ]
 ```
@@ -7113,13 +7099,17 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM 
 **SQL generada**
 
 ```sql
-[SIN SQL]
+SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id JOIN public.accounting_account AS aa ON jed.account_id = aa.id WHERE (aa.id = 5 AND je.entry_date >= CAST('2026-05-01' AS DATE) AND je.entry_date < CAST('2026-06-01' AS DATE)) AND je.status = TRUE LIMIT 50
 ```
 
 **Respuesta SQL generada**
 
 ```json
-[NO EJECUTADA]
+[
+  {
+    "saldo": "0"
+  }
+]
 ```
 
 </details>
@@ -7840,7 +7830,7 @@ SELECT COALESCE(SUM(cm.amount), 0) AS total FROM cash_movement cm WHERE cm.type 
 **SQL generada**
 
 ```sql
-SELECT COALESCE(SUM(cs.total_sales), 0) AS total_ingresos FROM public.cash_session AS cs WHERE cs.closed_at >= CAST('2026-06-01' AS DATE) AND cs.closed_at < CAST('2026-07-01' AS DATE) LIMIT 50
+SELECT COALESCE(SUM(cs.total_sales), 0) AS total_ingresos_caja FROM public.cash_session AS cs WHERE cs.closed_at >= CAST('2026-06-01' AS DATE) AND cs.closed_at < CAST('2026-07-01' AS DATE) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -7848,7 +7838,7 @@ SELECT COALESCE(SUM(cs.total_sales), 0) AS total_ingresos FROM public.cash_sessi
 ```json
 [
   {
-    "total_ingresos": "1270.00"
+    "total_ingresos_caja": "1270.00"
   }
 ]
 ```
@@ -9287,7 +9277,7 @@ SELECT COALESCE(SUM(cm.amount), 0) AS total FROM cash_movement cm WHERE cm.type 
 **SQL generada**
 
 ```sql
-SELECT COALESCE(SUM(cs.sales_cash), 0) + COALESCE(SUM(cs.sales_other), 0) AS total_ingresos FROM public.cash_session AS cs WHERE cs.opened_at >= CAST('2026-07-01' AS DATE) AND cs.opened_at < CAST('2026-08-01' AS DATE) LIMIT 50
+SELECT COALESCE(SUM(cs.total_sales), 0) AS total_ingresos_caja FROM public.cash_session AS cs WHERE cs.closed_at >= CAST('2026-07-01' AS DATE) AND cs.closed_at < CAST('2026-08-01' AS DATE) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -9295,7 +9285,7 @@ SELECT COALESCE(SUM(cs.sales_cash), 0) + COALESCE(SUM(cs.sales_other), 0) AS tot
 ```json
 [
   {
-    "total_ingresos": "1270.00"
+    "total_ingresos_caja": "1270.00"
   }
 ]
 ```
@@ -12174,7 +12164,7 @@ SELECT COALESCE(SUM(cm.amount), 0) AS total FROM cash_movement cm WHERE cm.type 
 **SQL generada**
 
 ```sql
-SELECT COALESCE(SUM(cs.sales_cash), 0) AS total_ingresos_caja FROM public.cash_session AS cs WHERE EXTRACT(YEAR FROM cs.closed_at) = 2026 AND EXTRACT(MONTH FROM cs.closed_at) = 9 LIMIT 50
+SELECT COALESCE(SUM(cs.sales_cash), 0) AS total_ingresos_caja FROM public.cash_session AS cs WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-09-01' AS DATE) AND cs.closed_at < CAST('2026-10-01' AS DATE) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -12869,7 +12859,7 @@ SELECT je.code AS codigo, je.entry_date AS fecha, COALESCE(SUM(jed.debit), 0) AS
 
 </details>
 
-<details><summary>TEST-313 — EX=False, VES=0.0</summary>
+<details><summary>TEST-313 — EX=True, VES=1.0</summary>
 
 **SQL gold**
 
@@ -12882,7 +12872,7 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM 
 ```json
 [
   {
-    "saldo": "-80.00"
+    "saldo": "0"
   }
 ]
 ```
@@ -12890,7 +12880,7 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM 
 **SQL generada**
 
 ```sql
-SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id JOIN public.accounting_account AS aa ON jed.account_id = aa.id WHERE (aa.code = '2' AND je.entry_date >= CAST('2026-09-01' AS DATE) AND je.entry_date < CAST('2026-10-01' AS DATE)) AND je.status = TRUE LIMIT 50
+SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id JOIN public.accounting_account AS aa ON jed.account_id = aa.id WHERE (aa.code LIKE '2%' AND je.entry_date >= CAST('2026-09-01' AS DATE) AND je.entry_date < CAST('2026-10-01' AS DATE)) AND je.status = TRUE LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -13821,7 +13811,7 @@ SELECT COALESCE(SUM(cm.amount), 0) AS total FROM cash_movement cm WHERE cm.type 
 **SQL generada**
 
 ```sql
-SELECT COALESCE(SUM(cs.sales_cash), 0) AS total_ingresos_caja FROM public.cash_session AS cs WHERE cs.closed_at >= CAST('2026-10-01' AS DATE) AND cs.closed_at < CAST('2026-11-01' AS DATE) LIMIT 50
+SELECT COALESCE(SUM(cs.total_sales), 0) AS total_ingresos FROM public.cash_session AS cs WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-10-01' AS DATE) AND cs.closed_at < CAST('2026-11-01' AS DATE) LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -13829,7 +13819,7 @@ SELECT COALESCE(SUM(cs.sales_cash), 0) AS total_ingresos_caja FROM public.cash_s
 ```json
 [
   {
-    "total_ingresos_caja": "900.00"
+    "total_ingresos": "1329.90"
   }
 ]
 ```

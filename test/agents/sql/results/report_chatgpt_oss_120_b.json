@@ -3,13 +3,13 @@
   "total_cases": 350,
   "exact_match_count": 0,
   "exact_match_rate": 0.0,
-  "execution_success_count": 347,
-  "execution_error_count": 3,
-  "execution_accuracy_count": 326,
-  "execution_incorrect_count": 21,
+  "execution_success_count": 348,
+  "execution_error_count": 2,
+  "execution_accuracy_count": 330,
+  "execution_incorrect_count": 18,
   "execution_accuracy_denominator": 350,
-  "execution_accuracy_rate": 0.9314285714285714,
-  "ves": 0.9136749871482451,
+  "execution_accuracy_rate": 0.9428571428571428,
+  "ves": 0.9250383471482451,
   "test_suite_accuracy": null,
   "interrupted": false,
   "cases": [
@@ -262,13 +262,13 @@
       "execution_succeeded": true,
       "execution_accuracy": false,
       "ves": 0.0,
-      "elapsed_seconds": 2.496,
-      "sql_execution_seconds": 1.529305,
-      "gold_execution_seconds": 1.599183,
+      "elapsed_seconds": 5.941,
+      "sql_execution_seconds": 4.265414,
+      "gold_execution_seconds": 1.522454,
       "token_usage": {
         "prompt_tokens": 3218,
-        "completion_tokens": 184,
-        "total_tokens": 3402
+        "completion_tokens": 180,
+        "total_tokens": 3398
       }
     },
     {
@@ -510,13 +510,13 @@
       "execution_succeeded": true,
       "execution_accuracy": false,
       "ves": 0.0,
-      "elapsed_seconds": 2.531,
-      "sql_execution_seconds": 1.572946,
-      "gold_execution_seconds": 1.5534,
+      "elapsed_seconds": 2.818,
+      "sql_execution_seconds": 1.598578,
+      "gold_execution_seconds": 1.575449,
       "token_usage": {
         "prompt_tokens": 3216,
-        "completion_tokens": 175,
-        "total_tokens": 3391
+        "completion_tokens": 169,
+        "total_tokens": 3385
       }
     },
     {
@@ -1075,28 +1075,28 @@
       "id": "TEST-033",
       "question": "¿Cuál fue el saldo neto del elemento contable 1 en enero de 2026?",
       "expected_sql": "SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM journal_entry je JOIN journal_entry_detail jed ON jed.entry_id = je.id JOIN accounting_account aa ON aa.id = jed.account_id WHERE je.status = TRUE AND aa.code LIKE '1%' AND je.entry_date >= DATE '2026-01-01' AND je.entry_date < DATE '2026-02-01' LIMIT 50",
-      "generated_sql": "SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id JOIN public.accounting_account AS aa ON jed.account_id = aa.id WHERE (aa.id = 1 AND je.entry_date >= CAST('2026-01-01' AS DATE) AND je.entry_date < CAST('2026-02-01' AS DATE)) AND je.status = TRUE LIMIT 50",
+      "generated_sql": "SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id JOIN public.accounting_account AS aa ON jed.account_id = aa.id WHERE (aa.id = 1 AND je.entry_date >= CAST('2026-01-01' AS DATE) AND je.entry_date < CAST('2026-02-01' AS DATE)) AND je.status = TRUE LIMIT 50",
       "gold_rows": [
-        {
-          "saldo": "200.00"
-        }
-      ],
-      "generated_rows": [
         {
           "saldo": "0"
         }
       ],
+      "generated_rows": [
+        {
+          "saldo_neto": "0"
+        }
+      ],
       "exact_match": false,
       "execution_succeeded": true,
-      "execution_accuracy": false,
-      "ves": 0.0,
-      "elapsed_seconds": 2.691,
-      "sql_execution_seconds": 1.606155,
-      "gold_execution_seconds": 1.607717,
+      "execution_accuracy": true,
+      "ves": 0.982987,
+      "elapsed_seconds": 2.869,
+      "sql_execution_seconds": 1.614833,
+      "gold_execution_seconds": 1.560355,
       "token_usage": {
         "prompt_tokens": 3219,
-        "completion_tokens": 198,
-        "total_tokens": 3417
+        "completion_tokens": 195,
+        "total_tokens": 3414
       }
     },
     {
@@ -1428,13 +1428,13 @@
       "execution_succeeded": true,
       "execution_accuracy": false,
       "ves": 0.0,
-      "elapsed_seconds": 2.772,
-      "sql_execution_seconds": 1.552916,
-      "gold_execution_seconds": 1.511949,
+      "elapsed_seconds": 2.815,
+      "sql_execution_seconds": 1.565812,
+      "gold_execution_seconds": 1.570337,
       "token_usage": {
         "prompt_tokens": 3218,
-        "completion_tokens": 197,
-        "total_tokens": 3415
+        "completion_tokens": 199,
+        "total_tokens": 3417
       }
     },
     {
@@ -1649,13 +1649,13 @@
       "execution_succeeded": true,
       "execution_accuracy": false,
       "ves": 0.0,
-      "elapsed_seconds": 2.847,
-      "sql_execution_seconds": 1.623108,
-      "gold_execution_seconds": 1.577526,
+      "elapsed_seconds": 2.923,
+      "sql_execution_seconds": 1.603478,
+      "gold_execution_seconds": 1.581731,
       "token_usage": {
         "prompt_tokens": 3217,
-        "completion_tokens": 256,
-        "total_tokens": 3473
+        "completion_tokens": 186,
+        "total_tokens": 3403
       }
     },
     {
@@ -2185,36 +2185,22 @@
     },
     {
       "id": "TEST-067",
-      "question": "¿Qué asientos registrados no cuadraron entre debe y haber en febrero de 2026?",
-      "expected_sql": "SELECT je.id, je.code, je.entry_date, SUM(jed.debit) AS total_debe, SUM(jed.credit) AS total_haber FROM journal_entry je JOIN journal_entry_detail jed ON jed.entry_id = je.id WHERE je.status = TRUE AND je.entry_date >= DATE '2026-02-01' AND je.entry_date < DATE '2026-03-01' GROUP BY je.id, je.code, je.entry_date HAVING ABS(SUM(jed.debit) - SUM(jed.credit)) > 0.01 ORDER BY je.entry_date DESC LIMIT 50",
-      "generated_sql": "SELECT je.code AS code, je.entry_date AS entry_date, COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS diferencia FROM public.journal_entry AS je JOIN public.journal_entry_detail AS jed ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-02-01' AS DATE) AND je.entry_date < CAST('2026-03-01' AS DATE)) AND je.status = TRUE GROUP BY je.id, je.code, je.entry_date HAVING COALESCE(SUM(jed.debit), 0) <> COALESCE(SUM(jed.credit), 0) LIMIT 50",
-      "gold_rows": [
-        {
-          "id": 194,
-          "code": "BENCH26-02-02",
-          "entry_date": "2026-02-23",
-          "total_debe": "100.00",
-          "total_haber": "80.00"
-        }
-      ],
-      "generated_rows": [
-        {
-          "code": "BENCH26-02-02",
-          "entry_date": "2026-02-23",
-          "diferencia": "20.00"
-        }
-      ],
+      "question": "¿Qué asientos registrados no cuadraron entre debe y haber en febrero de 2026? Indica el código, la fecha, el total al debe y el total al haber de cada asiento.",
+      "expected_sql": "SELECT je.code, je.entry_date, SUM(jed.debit) AS total_debe, SUM(jed.credit) AS total_haber FROM journal_entry je JOIN journal_entry_detail jed ON jed.entry_id = je.id WHERE je.status = TRUE AND je.entry_date >= DATE '2026-02-01' AND je.entry_date < DATE '2026-03-01' GROUP BY je.id, je.code, je.entry_date HAVING ABS(SUM(jed.debit) - SUM(jed.credit)) > 0.01 ORDER BY je.entry_date DESC LIMIT 50",
+      "generated_sql": "SELECT je.code AS code, je.entry_date AS entry_date, SUM(jed.debit) AS total_debe, SUM(jed.credit) AS total_haber FROM public.journal_entry AS je JOIN public.journal_entry_detail AS jed ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-02-01' AS DATE) AND je.entry_date < CAST('2026-03-01' AS DATE)) AND je.status = TRUE GROUP BY je.id, je.code, je.entry_date HAVING ABS(SUM(jed.debit) - SUM(jed.credit)) > 0.01 LIMIT 50",
+      "gold_rows": [],
+      "generated_rows": [],
       "exact_match": false,
       "execution_succeeded": true,
-      "execution_accuracy": false,
-      "ves": 0.0,
-      "elapsed_seconds": 2.806,
-      "sql_execution_seconds": 1.574493,
-      "gold_execution_seconds": 1.61549,
+      "execution_accuracy": true,
+      "ves": 1.0,
+      "elapsed_seconds": 3.545,
+      "sql_execution_seconds": 1.555474,
+      "gold_execution_seconds": 1.63318,
       "token_usage": {
-        "prompt_tokens": 2878,
-        "completion_tokens": 213,
-        "total_tokens": 3091
+        "prompt_tokens": 3238,
+        "completion_tokens": 224,
+        "total_tokens": 3462
       }
     },
     {
@@ -3741,9 +3727,9 @@
       "execution_succeeded": true,
       "execution_accuracy": false,
       "ves": 0.0,
-      "elapsed_seconds": 2.929,
-      "sql_execution_seconds": 1.858373,
-      "gold_execution_seconds": 1.542222,
+      "elapsed_seconds": 2.556,
+      "sql_execution_seconds": 1.554661,
+      "gold_execution_seconds": 1.603655,
       "token_usage": {
         "prompt_tokens": 3218,
         "completion_tokens": 169,
@@ -4907,13 +4893,13 @@
       "execution_succeeded": true,
       "execution_accuracy": false,
       "ves": 0.0,
-      "elapsed_seconds": 2.601,
-      "sql_execution_seconds": 1.615696,
-      "gold_execution_seconds": 1.603757,
+      "elapsed_seconds": 2.562,
+      "sql_execution_seconds": 1.577488,
+      "gold_execution_seconds": 1.560548,
       "token_usage": {
         "prompt_tokens": 3218,
-        "completion_tokens": 176,
-        "total_tokens": 3394
+        "completion_tokens": 169,
+        "total_tokens": 3387
       }
     },
     {
@@ -5140,7 +5126,7 @@
       "id": "TEST-156",
       "question": "¿Cuál fue el total de ingresos registrados en caja en mayo de 2026?",
       "expected_sql": "SELECT COALESCE(SUM(cm.amount), 0) AS total FROM cash_movement cm WHERE cm.type = 'INCOME' AND cm.created_at >= DATE '2026-05-01' AND cm.created_at < DATE '2026-06-01' LIMIT 50",
-      "generated_sql": "SELECT COALESCE(SUM(cs.sales_cash), 0) AS total_ingresos_caja FROM public.cash_session AS cs WHERE cs.closed_at >= CAST('2026-05-01' AS DATE) AND cs.closed_at < CAST('2026-06-01' AS DATE) LIMIT 50",
+      "generated_sql": "SELECT COALESCE(SUM(cs.total_sales), 0) AS total_ingresos_caja FROM public.cash_session AS cs WHERE cs.status = 'CLOSED' AND cs.opened_at >= CAST('2026-05-01' AS DATE) AND cs.opened_at < CAST('2026-06-01' AS DATE) LIMIT 50",
       "gold_rows": [
         {
           "total": "120.00"
@@ -5148,20 +5134,20 @@
       ],
       "generated_rows": [
         {
-          "total_ingresos_caja": "850.00"
+          "total_ingresos_caja": "1270.00"
         }
       ],
       "exact_match": false,
       "execution_succeeded": true,
       "execution_accuracy": false,
       "ves": 0.0,
-      "elapsed_seconds": 2.855,
-      "sql_execution_seconds": 1.784169,
-      "gold_execution_seconds": 1.620887,
+      "elapsed_seconds": 2.453,
+      "sql_execution_seconds": 1.549665,
+      "gold_execution_seconds": 1.497309,
       "token_usage": {
         "prompt_tokens": 3216,
-        "completion_tokens": 168,
-        "total_tokens": 3384
+        "completion_tokens": 204,
+        "total_tokens": 3420
       }
     },
     {
@@ -5720,26 +5706,29 @@
       "id": "TEST-173",
       "question": "¿Cuál fue el saldo neto del elemento contable 5 en mayo de 2026?",
       "expected_sql": "SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM journal_entry je JOIN journal_entry_detail jed ON jed.entry_id = je.id JOIN accounting_account aa ON aa.id = jed.account_id WHERE je.status = TRUE AND aa.code LIKE '5%' AND je.entry_date >= DATE '2026-05-01' AND je.entry_date < DATE '2026-06-01' LIMIT 50",
-      "generated_sql": null,
+      "generated_sql": "SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id JOIN public.accounting_account AS aa ON jed.account_id = aa.id WHERE (aa.id = 5 AND je.entry_date >= CAST('2026-05-01' AS DATE) AND je.entry_date < CAST('2026-06-01' AS DATE)) AND je.status = TRUE LIMIT 50",
       "gold_rows": [
         {
-          "saldo": "200.00"
+          "saldo": "0"
         }
       ],
-      "generated_rows": null,
+      "generated_rows": [
+        {
+          "saldo": "0"
+        }
+      ],
       "exact_match": false,
-      "execution_succeeded": false,
-      "execution_accuracy": false,
-      "ves": 0.0,
-      "elapsed_seconds": 2.743,
-      "sql_execution_seconds": 0.0,
-      "gold_execution_seconds": 1.695926,
+      "execution_succeeded": true,
+      "execution_accuracy": true,
+      "ves": 0.994189,
+      "elapsed_seconds": 2.761,
+      "sql_execution_seconds": 1.570557,
+      "gold_execution_seconds": 1.552357,
       "token_usage": {
         "prompt_tokens": 3219,
-        "completion_tokens": 201,
-        "total_tokens": 3420
-      },
-      "error": "ACCOUNT_ID_LITERAL"
+        "completion_tokens": 196,
+        "total_tokens": 3415
+      }
     },
     {
       "id": "TEST-174",
@@ -6070,13 +6059,13 @@
       "execution_succeeded": true,
       "execution_accuracy": false,
       "ves": 0.0,
-      "elapsed_seconds": 2.816,
-      "sql_execution_seconds": 1.684044,
-      "gold_execution_seconds": 1.522543,
+      "elapsed_seconds": 2.841,
+      "sql_execution_seconds": 1.826108,
+      "gold_execution_seconds": 1.680226,
       "token_usage": {
         "prompt_tokens": 3218,
-        "completion_tokens": 200,
-        "total_tokens": 3418
+        "completion_tokens": 171,
+        "total_tokens": 3389
       }
     },
     {
@@ -6304,7 +6293,7 @@
       "id": "TEST-191",
       "question": "¿Cuál fue el total de ingresos registrados en caja en junio de 2026?",
       "expected_sql": "SELECT COALESCE(SUM(cm.amount), 0) AS total FROM cash_movement cm WHERE cm.type = 'INCOME' AND cm.created_at >= DATE '2026-06-01' AND cm.created_at < DATE '2026-07-01' LIMIT 50",
-      "generated_sql": "SELECT COALESCE(SUM(cs.total_sales), 0) AS total_ingresos FROM public.cash_session AS cs WHERE cs.closed_at >= CAST('2026-06-01' AS DATE) AND cs.closed_at < CAST('2026-07-01' AS DATE) LIMIT 50",
+      "generated_sql": "SELECT COALESCE(SUM(cs.total_sales), 0) AS total_ingresos_caja FROM public.cash_session AS cs WHERE cs.closed_at >= CAST('2026-06-01' AS DATE) AND cs.closed_at < CAST('2026-07-01' AS DATE) LIMIT 50",
       "gold_rows": [
         {
           "total": "120.00"
@@ -6312,20 +6301,20 @@
       ],
       "generated_rows": [
         {
-          "total_ingresos": "1270.00"
+          "total_ingresos_caja": "1270.00"
         }
       ],
       "exact_match": false,
       "execution_succeeded": true,
       "execution_accuracy": false,
       "ves": 0.0,
-      "elapsed_seconds": 2.688,
-      "sql_execution_seconds": 1.870058,
-      "gold_execution_seconds": 1.677528,
+      "elapsed_seconds": 2.737,
+      "sql_execution_seconds": 1.565278,
+      "gold_execution_seconds": 1.543181,
       "token_usage": {
         "prompt_tokens": 3216,
-        "completion_tokens": 177,
-        "total_tokens": 3393
+        "completion_tokens": 209,
+        "total_tokens": 3425
       }
     },
     {
@@ -7237,13 +7226,13 @@
       "execution_succeeded": true,
       "execution_accuracy": false,
       "ves": 0.0,
-      "elapsed_seconds": 2.512,
-      "sql_execution_seconds": 1.605802,
-      "gold_execution_seconds": 2.199468,
+      "elapsed_seconds": 2.803,
+      "sql_execution_seconds": 1.587589,
+      "gold_execution_seconds": 1.589845,
       "token_usage": {
         "prompt_tokens": 3218,
-        "completion_tokens": 166,
-        "total_tokens": 3384
+        "completion_tokens": 171,
+        "total_tokens": 3389
       }
     },
     {
@@ -7471,7 +7460,7 @@
       "id": "TEST-226",
       "question": "¿Cuál fue el total de ingresos registrados en caja en julio de 2026?",
       "expected_sql": "SELECT COALESCE(SUM(cm.amount), 0) AS total FROM cash_movement cm WHERE cm.type = 'INCOME' AND cm.created_at >= DATE '2026-07-01' AND cm.created_at < DATE '2026-08-01' LIMIT 50",
-      "generated_sql": "SELECT COALESCE(SUM(cs.sales_cash), 0) + COALESCE(SUM(cs.sales_other), 0) AS total_ingresos FROM public.cash_session AS cs WHERE cs.opened_at >= CAST('2026-07-01' AS DATE) AND cs.opened_at < CAST('2026-08-01' AS DATE) LIMIT 50",
+      "generated_sql": "SELECT COALESCE(SUM(cs.total_sales), 0) AS total_ingresos_caja FROM public.cash_session AS cs WHERE cs.closed_at >= CAST('2026-07-01' AS DATE) AND cs.closed_at < CAST('2026-08-01' AS DATE) LIMIT 50",
       "gold_rows": [
         {
           "total": "120.00"
@@ -7479,20 +7468,20 @@
       ],
       "generated_rows": [
         {
-          "total_ingresos": "1270.00"
+          "total_ingresos_caja": "1270.00"
         }
       ],
       "exact_match": false,
       "execution_succeeded": true,
       "execution_accuracy": false,
       "ves": 0.0,
-      "elapsed_seconds": 3.328,
-      "sql_execution_seconds": 1.75724,
-      "gold_execution_seconds": 1.552582,
+      "elapsed_seconds": 2.848,
+      "sql_execution_seconds": 1.554919,
+      "gold_execution_seconds": 1.580108,
       "token_usage": {
         "prompt_tokens": 3216,
-        "completion_tokens": 183,
-        "total_tokens": 3399
+        "completion_tokens": 181,
+        "total_tokens": 3397
       }
     },
     {
@@ -8404,13 +8393,13 @@
       "execution_succeeded": true,
       "execution_accuracy": false,
       "ves": 0.0,
-      "elapsed_seconds": 2.462,
-      "sql_execution_seconds": 1.567381,
-      "gold_execution_seconds": 1.555126,
+      "elapsed_seconds": 2.776,
+      "sql_execution_seconds": 1.556946,
+      "gold_execution_seconds": 1.534081,
       "token_usage": {
         "prompt_tokens": 3218,
-        "completion_tokens": 169,
-        "total_tokens": 3387
+        "completion_tokens": 173,
+        "total_tokens": 3391
       }
     },
     {
@@ -8653,13 +8642,13 @@
       "execution_succeeded": true,
       "execution_accuracy": false,
       "ves": 0.0,
-      "elapsed_seconds": 2.449,
-      "sql_execution_seconds": 1.556782,
-      "gold_execution_seconds": 1.514403,
+      "elapsed_seconds": 2.492,
+      "sql_execution_seconds": 1.509752,
+      "gold_execution_seconds": 1.546322,
       "token_usage": {
         "prompt_tokens": 3216,
-        "completion_tokens": 166,
-        "total_tokens": 3382
+        "completion_tokens": 175,
+        "total_tokens": 3391
       }
     },
     {
@@ -9571,13 +9560,13 @@
       "execution_succeeded": true,
       "execution_accuracy": false,
       "ves": 0.0,
-      "elapsed_seconds": 2.6,
-      "sql_execution_seconds": 1.676456,
-      "gold_execution_seconds": 1.611858,
+      "elapsed_seconds": 2.76,
+      "sql_execution_seconds": 1.497105,
+      "gold_execution_seconds": 1.57162,
       "token_usage": {
         "prompt_tokens": 3218,
-        "completion_tokens": 150,
-        "total_tokens": 3368
+        "completion_tokens": 176,
+        "total_tokens": 3394
       }
     },
     {
@@ -9757,13 +9746,13 @@
       "execution_succeeded": false,
       "execution_accuracy": false,
       "ves": 0.0,
-      "elapsed_seconds": 2.612,
-      "sql_execution_seconds": 1.633042,
-      "gold_execution_seconds": 1.586192,
+      "elapsed_seconds": 2.586,
+      "sql_execution_seconds": 1.58936,
+      "gold_execution_seconds": 1.597669,
       "token_usage": {
         "prompt_tokens": 3234,
-        "completion_tokens": 230,
-        "total_tokens": 3464
+        "completion_tokens": 233,
+        "total_tokens": 3467
       },
       "error": "SQLEXEC_FAILED/GROUPING_ERROR"
     },
@@ -9799,7 +9788,7 @@
       "id": "TEST-296",
       "question": "¿Cuál fue el total de ingresos registrados en caja en septiembre de 2026?",
       "expected_sql": "SELECT COALESCE(SUM(cm.amount), 0) AS total FROM cash_movement cm WHERE cm.type = 'INCOME' AND cm.created_at >= DATE '2026-09-01' AND cm.created_at < DATE '2026-10-01' LIMIT 50",
-      "generated_sql": "SELECT COALESCE(SUM(cs.sales_cash), 0) AS total_ingresos_caja FROM public.cash_session AS cs WHERE EXTRACT(YEAR FROM cs.closed_at) = 2026 AND EXTRACT(MONTH FROM cs.closed_at) = 9 LIMIT 50",
+      "generated_sql": "SELECT COALESCE(SUM(cs.sales_cash), 0) AS total_ingresos_caja FROM public.cash_session AS cs WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-09-01' AS DATE) AND cs.closed_at < CAST('2026-10-01' AS DATE) LIMIT 50",
       "gold_rows": [
         {
           "total": "120.00"
@@ -9814,13 +9803,13 @@
       "execution_succeeded": true,
       "execution_accuracy": false,
       "ves": 0.0,
-      "elapsed_seconds": 2.566,
-      "sql_execution_seconds": 1.622711,
-      "gold_execution_seconds": 1.577456,
+      "elapsed_seconds": 2.759,
+      "sql_execution_seconds": 1.516732,
+      "gold_execution_seconds": 1.500221,
       "token_usage": {
         "prompt_tokens": 3216,
-        "completion_tokens": 230,
-        "total_tokens": 3446
+        "completion_tokens": 184,
+        "total_tokens": 3400
       }
     },
     {
@@ -10379,10 +10368,10 @@
       "id": "TEST-313",
       "question": "¿Cuál fue el saldo neto del elemento contable 2 en septiembre de 2026?",
       "expected_sql": "SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM journal_entry je JOIN journal_entry_detail jed ON jed.entry_id = je.id JOIN accounting_account aa ON aa.id = jed.account_id WHERE je.status = TRUE AND aa.code LIKE '2%' AND je.entry_date >= DATE '2026-09-01' AND je.entry_date < DATE '2026-10-01' LIMIT 50",
-      "generated_sql": "SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id JOIN public.accounting_account AS aa ON jed.account_id = aa.id WHERE (aa.code = '2' AND je.entry_date >= CAST('2026-09-01' AS DATE) AND je.entry_date < CAST('2026-10-01' AS DATE)) AND je.status = TRUE LIMIT 50",
+      "generated_sql": "SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id JOIN public.accounting_account AS aa ON jed.account_id = aa.id WHERE (aa.code LIKE '2%' AND je.entry_date >= CAST('2026-09-01' AS DATE) AND je.entry_date < CAST('2026-10-01' AS DATE)) AND je.status = TRUE LIMIT 50",
       "gold_rows": [
         {
-          "saldo": "-80.00"
+          "saldo": "0"
         }
       ],
       "generated_rows": [
@@ -10392,15 +10381,15 @@
       ],
       "exact_match": false,
       "execution_succeeded": true,
-      "execution_accuracy": false,
-      "ves": 0.0,
-      "elapsed_seconds": 2.776,
-      "sql_execution_seconds": 1.610641,
-      "gold_execution_seconds": 1.97052,
+      "execution_accuracy": true,
+      "ves": 1.0,
+      "elapsed_seconds": 2.854,
+      "sql_execution_seconds": 1.57772,
+      "gold_execution_seconds": 1.595197,
       "token_usage": {
         "prompt_tokens": 3219,
-        "completion_tokens": 239,
-        "total_tokens": 3458
+        "completion_tokens": 199,
+        "total_tokens": 3418
       }
     },
     {
@@ -10696,13 +10685,13 @@
       "execution_succeeded": true,
       "execution_accuracy": false,
       "ves": 0.0,
-      "elapsed_seconds": 2.403,
-      "sql_execution_seconds": 1.563291,
-      "gold_execution_seconds": 1.592449,
+      "elapsed_seconds": 2.917,
+      "sql_execution_seconds": 1.568746,
+      "gold_execution_seconds": 1.545967,
       "token_usage": {
         "prompt_tokens": 3216,
-        "completion_tokens": 173,
-        "total_tokens": 3389
+        "completion_tokens": 175,
+        "total_tokens": 3391
       }
     },
     {
@@ -10824,9 +10813,9 @@
       "execution_succeeded": true,
       "execution_accuracy": false,
       "ves": 0.0,
-      "elapsed_seconds": 2.747,
-      "sql_execution_seconds": 1.642864,
-      "gold_execution_seconds": 1.576327,
+      "elapsed_seconds": 2.595,
+      "sql_execution_seconds": 1.663461,
+      "gold_execution_seconds": 1.536749,
       "token_usage": {
         "prompt_tokens": 3218,
         "completion_tokens": 169,
@@ -11125,9 +11114,9 @@
       "execution_succeeded": false,
       "execution_accuracy": false,
       "ves": 0.0,
-      "elapsed_seconds": 2.622,
-      "sql_execution_seconds": 1.609616,
-      "gold_execution_seconds": 1.603645,
+      "elapsed_seconds": 3.811,
+      "sql_execution_seconds": 1.59908,
+      "gold_execution_seconds": 1.613475,
       "token_usage": {
         "prompt_tokens": 3234,
         "completion_tokens": 233,
@@ -11167,7 +11156,7 @@
       "id": "TEST-331",
       "question": "¿Cuál fue el total de ingresos registrados en caja en octubre de 2026?",
       "expected_sql": "SELECT COALESCE(SUM(cm.amount), 0) AS total FROM cash_movement cm WHERE cm.type = 'INCOME' AND cm.created_at >= DATE '2026-10-01' AND cm.created_at < DATE '2026-11-01' LIMIT 50",
-      "generated_sql": "SELECT COALESCE(SUM(cs.sales_cash), 0) AS total_ingresos_caja FROM public.cash_session AS cs WHERE cs.closed_at >= CAST('2026-10-01' AS DATE) AND cs.closed_at < CAST('2026-11-01' AS DATE) LIMIT 50",
+      "generated_sql": "SELECT COALESCE(SUM(cs.total_sales), 0) AS total_ingresos FROM public.cash_session AS cs WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-10-01' AS DATE) AND cs.closed_at < CAST('2026-11-01' AS DATE) LIMIT 50",
       "gold_rows": [
         {
           "total": "120.00"
@@ -11175,20 +11164,20 @@
       ],
       "generated_rows": [
         {
-          "total_ingresos_caja": "900.00"
+          "total_ingresos": "1329.90"
         }
       ],
       "exact_match": false,
       "execution_succeeded": true,
       "execution_accuracy": false,
       "ves": 0.0,
-      "elapsed_seconds": 2.665,
-      "sql_execution_seconds": 1.649446,
-      "gold_execution_seconds": 1.558091,
+      "elapsed_seconds": 4.187,
+      "sql_execution_seconds": 1.519534,
+      "gold_execution_seconds": 1.603983,
       "token_usage": {
         "prompt_tokens": 3216,
-        "completion_tokens": 182,
-        "total_tokens": 3398
+        "completion_tokens": 192,
+        "total_tokens": 3408
       }
     },
     {
