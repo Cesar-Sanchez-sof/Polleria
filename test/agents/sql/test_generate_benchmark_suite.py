@@ -12,7 +12,7 @@ if str(SERVICE_SRC) not in sys.path:
 
 from agents_service.agent_sql.agent import AGENT_TABLES, SYSTEM_PROMPT
 from agents_service.validation.allowlist import load_allowlist
-from eval.sql.generate_benchmark_suite import (
+from test.agents.sql.generate_benchmark_suite import (
     generate_350_test_suite,
     suite_document,
     validate_cases,
