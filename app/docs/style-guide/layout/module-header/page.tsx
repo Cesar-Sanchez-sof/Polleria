@@ -12,6 +12,7 @@ const PROPS: readonly PropDoc[] = [
   { name: "icon", type: "LucideIcon", description: "Icono de Lucide que identifica el módulo." },
   { name: "iconClassName", type: "string", default: '"bg-red-100 text-red-700"', description: "Clases Tailwind para el fondo y el color del contenedor del icono." },
   { name: "className", type: "string", description: "Clases adicionales para adaptar el contenedor en contextos específicos." },
+  { name: "fixed", type: "boolean", default: "true", description: "Mantiene la cabecera fija sobre la vista; desactívalo en vistas previas o layouts que ya mantienen visible su cabecera." },
   { name: "enableRealTime", type: "boolean", default: "false", description: "Muestra el reloj local actualizado automáticamente antes del filtro." },
   { name: "enableFilter", type: "boolean", default: "false", description: "Muestra el botón estándar para abrir o cerrar los filtros de la vista." },
   { name: "filterOpen", type: "boolean", default: "false", description: "Estado visible del panel de filtros; se usa con enableFilter." },
@@ -84,6 +85,7 @@ function ModuleHeaderDemo() {
             subtitle={subtitle}
             icon={Package}
             iconClassName={ICON_STYLES[iconStyle]}
+            fixed={false}
             enableRealTime={showRealTime}
             enableFilter={showFilter}
             filterOpen={filterOpen}

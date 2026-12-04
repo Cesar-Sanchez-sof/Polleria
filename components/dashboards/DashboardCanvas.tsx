@@ -228,6 +228,7 @@ export function DashboardCanvas({ dashboard, isShareMode = false }: DashboardCan
           subtitle="Diseño y organización de widgets del tablero"
           icon={LayoutDashboard}
           iconClassName="bg-blue-100 text-blue-700"
+          fixed={false}
         >
           <div className="flex items-center gap-2">
             {isPreviewMode ? (

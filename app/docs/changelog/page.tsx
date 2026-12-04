@@ -372,24 +372,29 @@ export default function ChangelogPage() {
         icon={History}
         iconClassName="bg-violet-100 text-violet-700"
       />
-      <main className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-8 p-4 sm:p-6 lg:grid-cols-[13rem_minmax(0,1fr)]">
-        <aside className="self-start lg:sticky lg:top-24">
-          <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            En esta página
-          </h2>
-          <nav aria-label="Semanas del changelog" className="flex gap-2 overflow-x-auto lg:flex-col lg:overflow-visible">
-            {CHANGELOG.map((release) => (
-              <a
-                key={release.id}
-                href={`#release-${release.id}`}
-                className="shrink-0 rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-              >
-                {release.release}
-              </a>
-            ))}
-          </nav>
-        </aside>
+      <div className="pointer-events-none fixed inset-x-0 top-[65px] z-20 md:left-64 sm:top-[73px] lg:top-24">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <aside className="pointer-events-auto w-full rounded-lg border border-border bg-background/95 p-3 shadow-sm backdrop-blur-md lg:w-[13rem] lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:backdrop-blur-none">
+            <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              En esta página
+            </h2>
+            <nav aria-label="Semanas del changelog" className="flex gap-2 overflow-x-auto lg:flex-col lg:overflow-visible">
+              {CHANGELOG.map((release) => (
+                <a
+                  key={release.id}
+                  href={`#release-${release.id}`}
+                  className="shrink-0 rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                >
+                  {release.release}
+                </a>
+              ))}
+            </nav>
+          </aside>
+        </div>
+      </div>
 
+      <main className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-8 p-4 pt-24 sm:p-6 sm:pt-24 lg:grid-cols-[13rem_minmax(0,1fr)] lg:pt-6">
+        <div aria-hidden="true" className="hidden lg:block" />
         <div className="min-w-0 space-y-10">
           <p className="text-sm leading-relaxed text-muted-foreground">
             Resumen semanal de cambios consolidado a partir del historial de commits, desde la semana 4 hasta la semana 14.
@@ -400,7 +405,7 @@ export default function ChangelogPage() {
               key={release.id}
               id={`release-${release.id}`}
               aria-labelledby={`title-${release.id}`}
-              className="scroll-mt-24 border-b border-border pb-8 last:border-0"
+              className="scroll-mt-40 border-b border-border pb-8 last:border-0 lg:scroll-mt-24"
             >
               <div className="mb-5 flex flex-wrap items-center gap-3">
                 <h2 id={`title-${release.id}`} className="text-xl font-bold text-foreground">

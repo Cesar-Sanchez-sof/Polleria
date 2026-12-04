@@ -17,7 +17,7 @@ export default function DashboardsLayout({
     <div className="flex flex-col h-screen max-h-screen w-full bg-background overflow-hidden">
       {/* Barra de Navegación Superior (Header) */}
       <Suspense
-        fallback={<ModuleHeader title="Tableros" subtitle="Cargando paneles…" icon={LayoutDashboard} iconClassName="bg-blue-100 text-blue-700" />}
+        fallback={<ModuleHeader title="Tableros" subtitle="Cargando paneles…" icon={LayoutDashboard} iconClassName="bg-blue-100 text-blue-700" fixed={false} />}
       >
         <DashboardHeader />
       </Suspense>

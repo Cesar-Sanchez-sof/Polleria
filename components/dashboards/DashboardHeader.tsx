@@ -73,6 +73,7 @@ export function DashboardHeader() {
         subtitle={isConfigRoute ? configSubtitle : "Paneles, indicadores y métricas del ERP"}
         icon={isConfigRoute ? Settings : LayoutDashboard}
         iconClassName="bg-blue-100 text-blue-700"
+        fixed={false}
       >
         {/* Lado Izquierdo: Pestañas de Navegación estilo Odoo */}
         <div className="flex items-center gap-1 sm:gap-2">

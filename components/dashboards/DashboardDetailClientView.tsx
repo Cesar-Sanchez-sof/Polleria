@@ -45,6 +45,7 @@ export function DashboardDetailClientView({
             subtitle={`Creado el ${new Date(dashboard.createdAt).toLocaleDateString("es-PE", { day: "2-digit", month: "short", year: "numeric" })}`}
             icon={LayoutDashboard}
             iconClassName="bg-blue-100 text-blue-700"
+            fixed={false}
           >
             <div className="flex items-center gap-2">
               {dashboard.section && <Badge variant="outline" className="hidden sm:inline-flex text-[11px] font-normal">{dashboard.section.name}</Badge>}

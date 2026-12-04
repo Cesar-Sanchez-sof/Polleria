@@ -115,7 +115,7 @@ export default async function SharePage(props: SharePageProps) {
           subtitle="Acceso de solo lectura"
           icon={LayoutDashboard}
           iconClassName="bg-sky-100 text-sky-700"
-          className="px-4 sm:px-6"
+          className="px-4 sm:px-6 md:left-0"
         />
 
         {/* Lienzo principal */}
