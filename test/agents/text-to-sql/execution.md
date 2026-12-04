@@ -1,4 +1,4 @@
-# Guía de ejecución de la evaluación SQL
+# Guía de ejecución de la evaluación Text-to-SQL
 
 Ejecuta estos comandos desde la raíz del proyecto (`Polleria`) en PowerShell.
 
@@ -33,17 +33,17 @@ El evaluador no carga ni compara la `DATABASE_URL` de escritura del ERP: usa la 
 
 ## 3. Verificar los casos
 
-El archivo incluido `test/agents/sql/benchmark_cases_350.json` tiene 350 casos bajo la clave `casos`. El evaluador también acepta los campos de pregunta `pregunta`, `question` o `query`, y los campos SQL de referencia `sql_gold`, `gold_sql` o `expected_sql`.
+El archivo incluido `test/agents/text-to-sql/benchmark_cases_350.json` tiene 350 casos bajo la clave `casos`. El evaluador también acepta los campos de pregunta `pregunta`, `question` o `query`, y los campos SQL de referencia `sql_gold`, `gold_sql` o `expected_sql`.
 
 El generador produce 35 formas de consulta × 10 meses completos recientes, equilibradas entre ventas, compras, caja, inventario y contabilidad. Antes de guardar, valida las 350 consultas con el `SqlValidator` y la allowlist efectiva del rol `contador_demo`; si una consulta no pasa, detiene la generación sin reemplazar el archivo.
 
 Para validar el generador sin llamar a un proveedor ni a PostgreSQL y regenerar el conjunto desde la raíz:
 
 ```powershell
-python -m unittest test.agents.sql.test_generate_benchmark_suite
-python test/agents/sql\generate_benchmark_suite.py
+python -m unittest test.agents.text-to-sql.test_generate_benchmark_suite
+python test/agents/text-to-sql\generate_benchmark_suite.py
 # Alternativamente, si Node.js está instalado:
-node test/agents/sql\generate_suite.js
+node test/agents/text-to-sql\generate_suite.js
 ```
 
 La regeneración sobrescribe el JSON existente.
@@ -52,22 +52,22 @@ La regeneración sobrescribe el JSON existente.
 
 ```powershell
 # Ejecutar todos los proveedores que tengan credenciales configuradas
-python -m test.agents.sql.evaluate_agents --report-number 4
+python -m test.agents.text-to-sql.evaluate_agents --report-number 4
 
 # Ejecutar solo Groq o solo Gemini
-python -m test.agents.sql.evaluate_agents --report-number 4 --provider groq
-python -m test.agents.sql.evaluate_agents --report-number 4 --provider gemini
+python -m test.agents.text-to-sql.evaluate_agents --report-number 4 --provider groq
+python -m test.agents.text-to-sql.evaluate_agents --report-number 4 --provider gemini
 
 # Groq: tandas de hasta 25 casos para reservar margen al único reintento automático
-python -m test.agents.sql.evaluate_agents --report-number 4 --provider groq --start-at 1 --limit 25
-python -m test.agents.sql.evaluate_agents --report-number 4 --provider groq --start-at 26 --limit 25
+python -m test.agents.text-to-sql.evaluate_agents --report-number 4 --provider groq --start-at 1 --limit 25
+python -m test.agents.text-to-sql.evaluate_agents --report-number 4 --provider groq --start-at 26 --limit 25
 
 # Ejecutar únicamente los casos 1, 5, 9 y 11
-python -m test.agents.sql.evaluate_agents --report-number 5 --provider gemini --cases 1 5 9 11
+python -m test.agents.text-to-sql.evaluate_agents --report-number 5 --provider gemini --cases 1 5 9 11
 ```
 
 `--cases` usa posiciones desde 1, conserva el orden indicado y no se combina con `--start-at` ni `--limit`.
-`--report-number` es obligatorio. Repite el mismo número para acumular nuevas tandas en el mismo reporte; cambia el número para empezar un reporte aislado. Los nombres empiezan con el número, por ejemplo `3_report_gemini_flash_3.5_lite.md`. Solo el JSON acumulado numerado es fuente para continuar; para reiniciar un número, elimina tanto su JSON como su Markdown. Las corridas históricas no restauran datos.
+`--report-number` es obligatorio. Repite el mismo número para acumular nuevas tandas en el mismo reporte; cambia el número para empezar un reporte aislado. Los nombres empiezan con el número, por ejemplo `3_report_gemini_flash_3.5_lite.md`. El Markdown acumulado es la única fuente para continuar y no se generan JSON de resultados. Para reiniciar un número, elimina su Markdown. Las corridas históricas independientes no restauran datos.
 
 El programa compara cada SQL generada con la SQL gold y ejecuta ambas en la misma base PostgreSQL de solo lectura. Por cada caso imprime:
 
@@ -76,26 +76,24 @@ El programa compara cada SQL generada con la SQL gold y ejecuta ambas en la mism
 - **VES (Valid Efficiency Score):** promedio de `sqrt(tiempo_gold / tiempo_generado)`, limitado a 1. Los casos con resultado incorrecto cuentan como 0.
 - **TS (Test Suite Accuracy):** aparece como `N/D`. Se necesitan bases de prueba o estados alternativos; la configuración actual solo dispone de una base.
 
-La SQL gold y la generada se muestran en la terminal y se incluyen en el JSON y el informe Markdown. La terminal también muestra las filas devueltas por ambas: gold en morado y generada en cyan; si una consulta no se ejecutó, aparece `[NO EJECUTADA]`. En la terminal las métricas correctas salen en verde y las incorrectas en rojo, `[groq]` en amarillo y los tiempos en azul; `N/D` aparece en amarillo. Cada caso también informa tokens del proveedor, duración total de la respuesta y duración de ejecución SQL. El tiempo de EX/VES corresponde a la consulta autorizada que ejecutó el agente; la gold se valida con el mismo `SqlValidator` y se ejecuta usando la conexión de solo lectura. Como cada consulta se ejecuta en una transacción independiente, evita escrituras concurrentes durante la evaluación para que EX compare el mismo estado de datos.
+La pregunta de cada caso, la SQL gold y la generada se muestran en la terminal y se incluyen en el informe Markdown. La terminal también muestra las filas devueltas por ambas: gold en morado y generada en cyan; si una consulta no se ejecutó, aparece `[NO EJECUTADA]`. En la terminal las métricas correctas salen en verde y las incorrectas en rojo, `[groq]` en amarillo y los tiempos en azul; `N/D` aparece en amarillo. Cada caso también informa tokens del proveedor, duración total de la respuesta y duración de ejecución SQL. El tiempo de EX/VES corresponde a la consulta autorizada que ejecutó el agente; la gold se valida con el mismo `SqlValidator` y se ejecuta usando la conexión de solo lectura. Como cada consulta se ejecuta en una transacción independiente, evita escrituras concurrentes durante la evaluación para que EX compare el mismo estado de datos.
 
-Al pulsar Ctrl+C, los casos completados se guardan en ambos informes y el proceso termina con código 130. Se puede reanudar usando `--start-at` y `--limit`, teniendo en cuenta que el evaluador no salta casos previamente completados automáticamente.
+Al pulsar Ctrl+C, los casos completados se guardan en el informe Markdown y el proceso termina con código 130. Se puede reanudar usando `--start-at` y `--limit`, teniendo en cuenta que el evaluador no salta casos previamente completados automáticamente.
 
 Groq aplica un limitador móvil de hasta 30 solicitudes y 8.000 tokens por minuto: estima el costo del prompt y ajusta la estimación con el uso real informado por la API. No hay pausas fijas de dos en dos. Según el uso observado de unos 2.700 tokens por consulta, el límite diario de 200.000 tokens permite alrededor de 70 consultas como máximo teórico; conviene dejar margen para variaciones y otros consumos. Gemini no usa este limitador; al configurar claves de prueba, baraja su orden al inicio y las rota en bloques de 10 casos sin pausa fija.
 
 ## 5. Ejecutar en GitHub Actions
 
-También se puede ejecutar sin usar el equipo local: en GitHub, abre **Actions → Evaluar agentes SQL → Run workflow**. Elige `groq`, `gemini` o `all`, y especifica el número de reporte, el primer caso y la cantidad de casos. Reutiliza el mismo número para continuar el reporte en otra ejecución.
+También se puede ejecutar sin usar el equipo local: en GitHub, abre **Actions → Evaluar agentes Text-to-SQL → Run workflow**. Elige `groq`, `gemini` o `all`, y especifica el número de reporte, el primer caso y la cantidad de casos. Reutiliza el mismo número para continuar el reporte en otra ejecución.
 
 Configura en **Settings → Secrets and variables → Actions** los secretos `DATABASE_URL_READONLY`, `AGENTS_SERVICE_INTERNAL_TOKEN` y `AI_ASSISTANT_IDENTITY_KEY`, además de `GROQ_API_KEY`, `GEMINI_API_KEY` o ambos según el proveedor elegido. La base PostgreSQL debe aceptar conexiones desde el runner de GitHub y la URL debe usar un usuario de solo lectura.
 
-Al finalizar, descarga el artefacto de la ejecución para consultar los informes JSON y Markdown. La acción es manual y no se ejecuta en pull requests; `all` requiere ambas claves API y consume cuota de ambos proveedores.
+Al finalizar, descarga el artefacto de la ejecución para consultar los informes Markdown. La acción es manual y no se ejecuta en pull requests; `all` requiere ambas claves API y consume cuota de ambos proveedores.
 
-## 6. Consultar resultados
+## 6. Consultar reportes
 
-- Informe Markdown acumulado: `test/agents/sql/reports/<número>_report_gemini_flash_3.5_lite.md`
-- Datos acumulados del reporte: `test/agents/sql/results/<número>_report_gemini_flash_3.5_lite.json`
-- Resultados de cada corrida: `test/agents/sql/results/<número>_report_YYYYMMDD_HHMMSS.json`
+- Informe Markdown acumulado: `test/agents/text-to-sql/reports/<número>_report_gemini_flash_3.5_lite.md`
 
 ```powershell
-Get-Content .\test\agents\sql\reports\4_report_gemini_flash_3.5_lite.md
+Get-Content .\test\agents\text-to-sql\reports\4_report_gemini_flash_3.5_lite.md
 ```

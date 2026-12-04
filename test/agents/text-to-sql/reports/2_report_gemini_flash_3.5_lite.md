@@ -2,7 +2,7 @@
 
 | Agente | Casos | EX | VES | Correctas | Incorrectas | Errores | Ejecutadas |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| gemini flash 3.5 lite | 350 | 97.43% | 0.9631 | 341 | 9 | 0 | 350 |
+| gemini flash 3.5 lite | 350 | 97.43% | 0.96 | 341 | 9 | 0 | 350 |
 
 **gemini flash 3.5 lite**:
 - **EX (Execution Accuracy)**: compara el resultado devuelto en base de datos ignorando el orden de filas y los alias de columnas. Fórmula: `Correctas / Casos = 341 / 350 = 97.43%`.
@@ -13,7 +13,11 @@
   - **Ejecutadas en total**: 350 (100.00%) — total de consultas que completaron su ejecución en PostgreSQL (Correctas + Incorrectas).
 - **VES (Valid Efficiency Score)**: media de `sqrt(tiempo_gold / tiempo_generado)`, limitada a 1; las respuestas incorrectas o con error valen 0.
 
-<details><summary>TEST-001 — EX=True, VES=0.944273</summary>
+<details><summary>TEST-001 — EX=True, VES=0.94</summary>
+
+**Pregunta**
+
+¿Cuál fue el importe total de los comprobantes emitidos en enero de 2026?
 
 **SQL gold**
 
@@ -49,7 +53,11 @@ SELECT COALESCE(SUM(si.total_amount), 0) AS total_importe FROM public.sales_invo
 
 </details>
 
-<details><summary>TEST-002 — EX=True, VES=1.0</summary>
+<details><summary>TEST-002 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto se facturó por cada tipo de comprobante en enero de 2026?
 
 **SQL gold**
 
@@ -95,7 +103,11 @@ SELECT si.voucher_type AS tipo_comprobante, SUM(si.total_amount) AS total_factur
 
 </details>
 
-<details><summary>TEST-003 — EX=True, VES=0.970555</summary>
+<details><summary>TEST-003 — EX=True, VES=0.97</summary>
+
+**Pregunta**
+
+¿Cuánto se cobró por cada medio de pago en enero de 2026?
 
 **SQL gold**
 
@@ -141,7 +153,11 @@ SELECT pt.name AS medio_pago, SUM(sp.amount) AS total_cobrado FROM public.sales_
 
 </details>
 
-<details><summary>TEST-004 — EX=True, VES=1.0</summary>
+<details><summary>TEST-004 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántos pedidos cerrados para llevar hubo en enero de 2026?
 
 **SQL gold**
 
@@ -177,7 +193,11 @@ SELECT COUNT(*) AS total_pedidos FROM public.sales_order AS so WHERE so.status =
 
 </details>
 
-<details><summary>TEST-005 — EX=True, VES=0.983156</summary>
+<details><summary>TEST-005 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Qué productos vendieron más unidades en pedidos cerrados durante enero de 2026?
 
 **SQL gold**
 
@@ -215,7 +235,11 @@ SELECT p.name AS producto, SUM(oi.quantity) AS total_unidades FROM public.order_
 
 </details>
 
-<details><summary>TEST-006 — EX=True, VES=1.0</summary>
+<details><summary>TEST-006 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el total vendido por canal de pedido en enero de 2026?
 
 **SQL gold**
 
@@ -261,7 +285,11 @@ SELECT so.order_type AS canal, SUM(si.total_amount) AS total_vendido FROM public
 
 </details>
 
-<details><summary>TEST-007 — EX=True, VES=0.987885</summary>
+<details><summary>TEST-007 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Cuántos pedidos cerrados se atendieron en cada mesa durante enero de 2026?
 
 **SQL gold**
 
@@ -299,7 +327,11 @@ SELECT dt.number AS mesa, COUNT(DISTINCT so.id) AS total_pedidos FROM public.sal
 
 </details>
 
-<details><summary>TEST-008 — EX=True, VES=0.995634</summary>
+<details><summary>TEST-008 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el total de facturas de compra activas en enero de 2026?
 
 **SQL gold**
 
@@ -335,7 +367,11 @@ SELECT COALESCE(SUM(pi.total_amount), 0) AS total_facturas_compra FROM public.pu
 
 </details>
 
-<details><summary>TEST-009 — EX=True, VES=1.0</summary>
+<details><summary>TEST-009 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto se compró a cada proveedor en enero de 2026?
 
 **SQL gold**
 
@@ -373,7 +409,11 @@ SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total_compras FROM 
 
 </details>
 
-<details><summary>TEST-010 — EX=True, VES=0.981384</summary>
+<details><summary>TEST-010 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuánto se pagó por cada medio de pago a proveedores en enero de 2026?
 
 **SQL gold**
 
@@ -411,7 +451,11 @@ SELECT pt.name AS medio_de_pago, SUM(pp.amount) AS total_pagado FROM public.purc
 
 </details>
 
-<details><summary>TEST-011 — EX=True, VES=0.985026</summary>
+<details><summary>TEST-011 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Cuánto se gastó por categoría en compras informales durante enero de 2026?
 
 **SQL gold**
 
@@ -449,7 +493,11 @@ SELECT ip.expense_category AS categoria, SUM(ip.amount_paid) AS total_gastado FR
 
 </details>
 
-<details><summary>TEST-012 — EX=True, VES=0.990191</summary>
+<details><summary>TEST-012 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Cuántas órdenes de compra hubo por estado en enero de 2026?
 
 **SQL gold**
 
@@ -495,7 +543,11 @@ SELECT po.status AS estado, COUNT(*) AS total_ordenes FROM public.purchase_order
 
 </details>
 
-<details><summary>TEST-013 — EX=True, VES=0.987109</summary>
+<details><summary>TEST-013 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Cuántas unidades recibidas hubo por producto en órdenes de compra de enero de 2026?
 
 **SQL gold**
 
@@ -533,7 +585,11 @@ SELECT p.name AS producto, SUM(poi.quantity_received) AS unidades_recibidas FROM
 
 </details>
 
-<details><summary>TEST-014 — EX=True, VES=0.896745</summary>
+<details><summary>TEST-014 — EX=True, VES=0.90</summary>
+
+**Pregunta**
+
+¿Qué facturas de compra activas tienen saldo pendiente en enero de 2026? Indica el proveedor, la serie, el número y el saldo pendiente de cada factura.
 
 **SQL gold**
 
@@ -575,7 +631,11 @@ SELECT s.business_name AS proveedor, pi.series AS serie, pi.number AS numero, (p
 
 </details>
 
-<details><summary>TEST-015 — EX=True, VES=0.984183</summary>
+<details><summary>TEST-015 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuál fue el total de egresos de caja en enero de 2026?
 
 **SQL gold**
 
@@ -611,7 +671,11 @@ SELECT SUM(cm.amount) AS total_egresos FROM public.cash_movement AS cm WHERE cm.
 
 </details>
 
-<details><summary>TEST-016 — EX=True, VES=1.0</summary>
+<details><summary>TEST-016 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el total de ingresos registrados en caja en enero de 2026?
 
 **SQL gold**
 
@@ -647,7 +711,11 @@ SELECT COALESCE(SUM(cm.amount), 0) AS total_ingresos FROM public.cash_movement A
 
 </details>
 
-<details><summary>TEST-017 — EX=True, VES=1.0</summary>
+<details><summary>TEST-017 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántas sesiones cerradas tuvo cada caja durante enero de 2026?
 
 **SQL gold**
 
@@ -685,7 +753,11 @@ SELECT cr.name AS caja, COUNT(cs.id) AS sesiones_cerradas FROM public.cash_sessi
 
 </details>
 
-<details><summary>TEST-018 — EX=True, VES=1.0</summary>
+<details><summary>TEST-018 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto se registró en ventas en efectivo y otros medios, desglosado por caja, en las sesiones cerradas durante enero de 2026?
 
 **SQL gold**
 
@@ -725,7 +797,11 @@ SELECT cr.name AS caja, SUM(cs.sales_cash) AS ventas_efectivo, SUM(cs.sales_othe
 
 </details>
 
-<details><summary>TEST-019 — EX=True, VES=0.971056</summary>
+<details><summary>TEST-019 — EX=True, VES=0.97</summary>
+
+**Pregunta**
+
+¿Cuál fue la suma de las diferencias de cierre de las sesiones cerradas en enero de 2026?
 
 **SQL gold**
 
@@ -761,7 +837,11 @@ SELECT COALESCE(SUM(cs.difference), 0) AS total_diferencia FROM public.cash_sess
 
 </details>
 
-<details><summary>TEST-020 — EX=True, VES=1.0</summary>
+<details><summary>TEST-020 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto dinero se movió por tipo de movimiento de caja en enero de 2026?
 
 **SQL gold**
 
@@ -807,7 +887,11 @@ SELECT cm.type AS tipo_movimiento, SUM(cm.amount) AS total_movido FROM public.ca
 
 </details>
 
-<details><summary>TEST-021 — EX=True, VES=1.0</summary>
+<details><summary>TEST-021 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el importe de los egresos manuales de caja, desglosado por caja registradora, en enero de 2026?
 
 **SQL gold**
 
@@ -845,7 +929,11 @@ SELECT cr.name AS caja_registradora, SUM(cm.amount) AS total_egresos FROM public
 
 </details>
 
-<details><summary>TEST-022 — EX=True, VES=1.0</summary>
+<details><summary>TEST-022 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántos movimientos y qué cantidad hubo por tipo de movimiento de inventario en enero de 2026?
 
 **SQL gold**
 
@@ -915,7 +1003,11 @@ SELECT im.movement_type AS tipo_movimiento, COUNT(*) AS total_movimientos, SUM(i
 
 </details>
 
-<details><summary>TEST-023 — EX=True, VES=0.984188</summary>
+<details><summary>TEST-023 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Qué productos tuvieron salidas por venta y cuántas unidades en enero de 2026?
 
 **SQL gold**
 
@@ -953,7 +1045,11 @@ SELECT p.name AS producto, SUM(im.quantity) AS unidades FROM public.inventory_mo
 
 </details>
 
-<details><summary>TEST-024 — EX=True, VES=1.0</summary>
+<details><summary>TEST-024 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué productos tuvieron mermas y qué cantidad en enero de 2026?
 
 **SQL gold**
 
@@ -991,7 +1087,11 @@ SELECT p.name AS product_name, SUM(im.quantity) AS total_quantity FROM public.in
 
 </details>
 
-<details><summary>TEST-025 — EX=True, VES=0.987834</summary>
+<details><summary>TEST-025 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Qué insumos ingresaron por compras y en qué cantidad durante enero de 2026?
 
 **SQL gold**
 
@@ -1029,7 +1129,11 @@ SELECT p.name AS insumo, SUM(im.quantity) AS cantidad FROM public.inventory_move
 
 </details>
 
-<details><summary>TEST-026 — EX=True, VES=1.0</summary>
+<details><summary>TEST-026 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántas transformaciones no anuladas hubo en enero de 2026?
 
 **SQL gold**
 
@@ -1065,7 +1169,11 @@ SELECT COUNT(*) AS total_transformaciones FROM public.transformation AS t WHERE 
 
 </details>
 
-<details><summary>TEST-027 — EX=True, VES=1.0</summary>
+<details><summary>TEST-027 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué cantidades de tipo Consumo y Producido hubo en transformaciones no anuladas durante enero de 2026?
 
 **SQL gold**
 
@@ -1111,7 +1219,11 @@ SELECT ti.item_type AS item_type, SUM(ti.quantity) AS total_quantity FROM public
 
 </details>
 
-<details><summary>TEST-028 — EX=True, VES=0.960157</summary>
+<details><summary>TEST-028 — EX=True, VES=0.96</summary>
+
+**Pregunta**
+
+¿Qué productos tuvieron ajustes de inventario y en qué cantidad en enero de 2026?
 
 **SQL gold**
 
@@ -1149,7 +1261,11 @@ SELECT p.name AS product_name, SUM(im.quantity) AS total_quantity FROM public.in
 
 </details>
 
-<details><summary>TEST-029 — EX=True, VES=1.0</summary>
+<details><summary>TEST-029 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto sumaron el debe y el haber de los asientos registrados en enero de 2026?
 
 **SQL gold**
 
@@ -1187,7 +1303,11 @@ SELECT COALESCE(SUM(jed.debit), 0) AS total_debe, COALESCE(SUM(jed.credit), 0) A
 
 </details>
 
-<details><summary>TEST-030 — EX=True, VES=1.0</summary>
+<details><summary>TEST-030 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el saldo neto por cuenta contable en enero de 2026?
 
 **SQL gold**
 
@@ -1215,7 +1335,11 @@ SELECT aa.code AS codigo_cuenta, aa.name AS nombre_cuenta, COALESCE(SUM(jed.debi
 
 </details>
 
-<details><summary>TEST-031 — EX=True, VES=1.0</summary>
+<details><summary>TEST-031 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántos asientos registrados hubo por diario en enero de 2026?
 
 **SQL gold**
 
@@ -1243,7 +1367,11 @@ SELECT je.book AS diario, COUNT(DISTINCT je.id) AS total_asientos FROM public.jo
 
 </details>
 
-<details><summary>TEST-032 — EX=True, VES=0.998814</summary>
+<details><summary>TEST-032 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué asientos registrados no cuadraron entre debe y haber en enero de 2026? Indica el código, la fecha, el total al debe y el total al haber de cada asiento.
 
 **SQL gold**
 
@@ -1271,7 +1399,11 @@ SELECT je.code AS code, je.entry_date AS entry_date, SUM(jed.debit) AS total_deb
 
 </details>
 
-<details><summary>TEST-033 — EX=True, VES=1.0</summary>
+<details><summary>TEST-033 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el saldo neto del elemento contable 1 en enero de 2026?
 
 **SQL gold**
 
@@ -1307,7 +1439,11 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM 
 
 </details>
 
-<details><summary>TEST-034 — EX=True, VES=0.98897</summary>
+<details><summary>TEST-034 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Cuánto sumaron el debe y el haber por tipo de cuenta en enero de 2026?
 
 **SQL gold**
 
@@ -1335,7 +1471,11 @@ SELECT aa.type AS tipo_cuenta, SUM(jed.debit) AS total_debe, SUM(jed.credit) AS 
 
 </details>
 
-<details><summary>TEST-035 — EX=True, VES=0.965355</summary>
+<details><summary>TEST-035 — EX=True, VES=0.97</summary>
+
+**Pregunta**
+
+¿Cuántos periodos contables con estado abierto estuvieron vigentes en algún momento de enero de 2026?
 
 **SQL gold**
 
@@ -1371,7 +1511,11 @@ SELECT COUNT(*) AS total_periodos FROM public.accounting_period AS ap WHERE ap.s
 
 </details>
 
-<details><summary>TEST-036 — EX=True, VES=1.0</summary>
+<details><summary>TEST-036 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el importe total de los comprobantes emitidos en febrero de 2026?
 
 **SQL gold**
 
@@ -1407,7 +1551,11 @@ SELECT COALESCE(SUM(si.total_amount), 0) AS total_importe FROM public.sales_invo
 
 </details>
 
-<details><summary>TEST-037 — EX=True, VES=1.0</summary>
+<details><summary>TEST-037 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto se facturó por cada tipo de comprobante en febrero de 2026?
 
 **SQL gold**
 
@@ -1453,7 +1601,11 @@ SELECT si.voucher_type AS tipo_comprobante, SUM(si.total_amount) AS total_factur
 
 </details>
 
-<details><summary>TEST-038 — EX=True, VES=1.0</summary>
+<details><summary>TEST-038 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto se cobró por cada medio de pago en febrero de 2026?
 
 **SQL gold**
 
@@ -1499,7 +1651,11 @@ SELECT pt.name AS medio_de_pago, SUM(sp.amount) AS total_cobrado FROM public.sal
 
 </details>
 
-<details><summary>TEST-039 — EX=True, VES=1.0</summary>
+<details><summary>TEST-039 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántos pedidos cerrados para llevar hubo en febrero de 2026?
 
 **SQL gold**
 
@@ -1535,7 +1691,11 @@ SELECT COUNT(*) AS total_pedidos FROM public.sales_order AS so WHERE so.status =
 
 </details>
 
-<details><summary>TEST-040 — EX=True, VES=1.0</summary>
+<details><summary>TEST-040 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué productos vendieron más unidades en pedidos cerrados durante febrero de 2026?
 
 **SQL gold**
 
@@ -1573,7 +1733,11 @@ SELECT p.name AS producto, SUM(oi.quantity) AS total_unidades FROM public.sales_
 
 </details>
 
-<details><summary>TEST-041 — EX=True, VES=0.987354</summary>
+<details><summary>TEST-041 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Cuál fue el total vendido por canal de pedido en febrero de 2026?
 
 **SQL gold**
 
@@ -1619,7 +1783,11 @@ SELECT so.order_type AS canal_de_pedido, SUM(si.total_amount) AS total_vendido F
 
 </details>
 
-<details><summary>TEST-042 — EX=True, VES=0.98044</summary>
+<details><summary>TEST-042 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuántos pedidos cerrados se atendieron en cada mesa durante febrero de 2026?
 
 **SQL gold**
 
@@ -1657,7 +1825,11 @@ SELECT dt.number AS mesa, COUNT(so.id) AS total_pedidos FROM public.dining_table
 
 </details>
 
-<details><summary>TEST-043 — EX=True, VES=1.0</summary>
+<details><summary>TEST-043 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el total de facturas de compra activas en febrero de 2026?
 
 **SQL gold**
 
@@ -1693,7 +1865,11 @@ SELECT COALESCE(SUM(pi.total_amount), 0) AS total_facturas_compra FROM public.pu
 
 </details>
 
-<details><summary>TEST-044 — EX=True, VES=0.976574</summary>
+<details><summary>TEST-044 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuánto se compró a cada proveedor en febrero de 2026?
 
 **SQL gold**
 
@@ -1731,7 +1907,11 @@ SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total_compras FROM 
 
 </details>
 
-<details><summary>TEST-045 — EX=True, VES=0.980585</summary>
+<details><summary>TEST-045 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuánto se pagó por cada medio de pago a proveedores en febrero de 2026?
 
 **SQL gold**
 
@@ -1769,7 +1949,11 @@ SELECT pt.name AS medio_de_pago, SUM(pp.amount) AS total_pagado FROM public.purc
 
 </details>
 
-<details><summary>TEST-046 — EX=True, VES=0.999302</summary>
+<details><summary>TEST-046 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto se gastó por categoría en compras informales durante febrero de 2026?
 
 **SQL gold**
 
@@ -1807,7 +1991,11 @@ SELECT i.expense_category AS categoria, SUM(i.amount_paid) AS total_gastado FROM
 
 </details>
 
-<details><summary>TEST-047 — EX=True, VES=1.0</summary>
+<details><summary>TEST-047 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántas órdenes de compra hubo por estado en febrero de 2026?
 
 **SQL gold**
 
@@ -1853,7 +2041,11 @@ SELECT po.status AS estado, COUNT(*) AS total_ordenes FROM public.purchase_order
 
 </details>
 
-<details><summary>TEST-048 — EX=True, VES=0.998092</summary>
+<details><summary>TEST-048 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántas unidades recibidas hubo por producto en órdenes de compra de febrero de 2026?
 
 **SQL gold**
 
@@ -1891,7 +2083,11 @@ SELECT p.name AS producto, SUM(poi.quantity_received) AS total_unidades_recibida
 
 </details>
 
-<details><summary>TEST-049 — EX=True, VES=0.976242</summary>
+<details><summary>TEST-049 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Qué facturas de compra activas tienen saldo pendiente en febrero de 2026? Indica el proveedor, la serie, el número y el saldo pendiente de cada factura.
 
 **SQL gold**
 
@@ -1933,7 +2129,11 @@ SELECT s.business_name AS proveedor, pi.series AS serie, pi.number AS numero, (p
 
 </details>
 
-<details><summary>TEST-050 — EX=True, VES=0.984965</summary>
+<details><summary>TEST-050 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuál fue el total de egresos de caja en febrero de 2026?
 
 **SQL gold**
 
@@ -1969,7 +2169,11 @@ SELECT COALESCE(SUM(cm.amount), 0) AS total_egresos FROM public.cash_movement AS
 
 </details>
 
-<details><summary>TEST-051 — EX=True, VES=0.98901</summary>
+<details><summary>TEST-051 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Cuál fue el total de ingresos registrados en caja en febrero de 2026?
 
 **SQL gold**
 
@@ -2005,7 +2209,11 @@ SELECT COALESCE(SUM(cm.amount), 0) AS total_ingresos FROM public.cash_movement A
 
 </details>
 
-<details><summary>TEST-052 — EX=True, VES=0.751826</summary>
+<details><summary>TEST-052 — EX=True, VES=0.75</summary>
+
+**Pregunta**
+
+¿Cuántas sesiones cerradas tuvo cada caja durante febrero de 2026?
 
 **SQL gold**
 
@@ -2033,7 +2241,11 @@ SELECT cr.name AS nombre_caja, COUNT(cs.id) AS sesiones_cerradas FROM public.cas
 
 </details>
 
-<details><summary>TEST-053 — EX=True, VES=1.0</summary>
+<details><summary>TEST-053 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto se registró en ventas en efectivo y otros medios, desglosado por caja, en las sesiones cerradas durante febrero de 2026?
 
 **SQL gold**
 
@@ -2061,7 +2273,11 @@ SELECT cr.name AS caja, SUM(cs.sales_cash) AS ventas_efectivo, SUM(cs.sales_othe
 
 </details>
 
-<details><summary>TEST-054 — EX=True, VES=1.0</summary>
+<details><summary>TEST-054 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue la suma de las diferencias de cierre de las sesiones cerradas en febrero de 2026?
 
 **SQL gold**
 
@@ -2097,7 +2313,11 @@ SELECT COALESCE(SUM(cs.difference), 0) AS total_diferencia FROM public.cash_sess
 
 </details>
 
-<details><summary>TEST-055 — EX=True, VES=1.0</summary>
+<details><summary>TEST-055 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto dinero se movió por tipo de movimiento de caja en febrero de 2026?
 
 **SQL gold**
 
@@ -2143,7 +2363,11 @@ SELECT cm.type AS tipo_movimiento, SUM(cm.amount) AS total_movido FROM public.ca
 
 </details>
 
-<details><summary>TEST-056 — EX=False, VES=0.0</summary>
+<details><summary>TEST-056 — EX=False, VES=0.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el importe de los egresos manuales de caja, desglosado por caja registradora, en febrero de 2026?
 
 **SQL gold**
 
@@ -2176,7 +2400,11 @@ SELECT cr.name AS caja_registradora, SUM(cm.amount) AS total_egresos FROM public
 
 </details>
 
-<details><summary>TEST-057 — EX=True, VES=0.985603</summary>
+<details><summary>TEST-057 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Cuántos movimientos y qué cantidad hubo por tipo de movimiento de inventario en febrero de 2026?
 
 **SQL gold**
 
@@ -2246,7 +2474,11 @@ SELECT im.movement_type AS tipo_movimiento, COUNT(*) AS total_movimientos, SUM(i
 
 </details>
 
-<details><summary>TEST-058 — EX=True, VES=1.0</summary>
+<details><summary>TEST-058 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué productos tuvieron salidas por venta y cuántas unidades en febrero de 2026?
 
 **SQL gold**
 
@@ -2284,7 +2516,11 @@ SELECT p.name AS product_name, SUM(im.quantity) AS total_quantity FROM public.in
 
 </details>
 
-<details><summary>TEST-059 — EX=True, VES=0.991722</summary>
+<details><summary>TEST-059 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Qué productos tuvieron mermas y qué cantidad en febrero de 2026?
 
 **SQL gold**
 
@@ -2322,7 +2558,11 @@ SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_mo
 
 </details>
 
-<details><summary>TEST-060 — EX=True, VES=0.998962</summary>
+<details><summary>TEST-060 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué insumos ingresaron por compras y en qué cantidad durante febrero de 2026?
 
 **SQL gold**
 
@@ -2360,7 +2600,11 @@ SELECT p.name AS insumo, SUM(im.quantity) AS cantidad FROM public.inventory_move
 
 </details>
 
-<details><summary>TEST-061 — EX=True, VES=0.998759</summary>
+<details><summary>TEST-061 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántas transformaciones no anuladas hubo en febrero de 2026?
 
 **SQL gold**
 
@@ -2396,7 +2640,11 @@ SELECT COUNT(*) AS total_transformaciones FROM public.transformation AS t WHERE 
 
 </details>
 
-<details><summary>TEST-062 — EX=True, VES=0.986449</summary>
+<details><summary>TEST-062 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Qué cantidades de tipo Consumo y Producido hubo en transformaciones no anuladas durante febrero de 2026?
 
 **SQL gold**
 
@@ -2442,7 +2690,11 @@ SELECT ti.item_type AS tipo, SUM(ti.quantity) AS total_cantidad FROM public.tran
 
 </details>
 
-<details><summary>TEST-063 — EX=True, VES=0.983813</summary>
+<details><summary>TEST-063 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Qué productos tuvieron ajustes de inventario y en qué cantidad en febrero de 2026?
 
 **SQL gold**
 
@@ -2480,7 +2732,11 @@ SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_mo
 
 </details>
 
-<details><summary>TEST-064 — EX=True, VES=0.982379</summary>
+<details><summary>TEST-064 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuánto sumaron el debe y el haber de los asientos registrados en febrero de 2026?
 
 **SQL gold**
 
@@ -2518,7 +2774,11 @@ SELECT COALESCE(SUM(jed.debit), 0) AS total_debe, COALESCE(SUM(jed.credit), 0) A
 
 </details>
 
-<details><summary>TEST-065 — EX=True, VES=1.0</summary>
+<details><summary>TEST-065 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el saldo neto por cuenta contable en febrero de 2026?
 
 **SQL gold**
 
@@ -2546,7 +2806,11 @@ SELECT aa.code AS codigo_cuenta, aa.name AS nombre_cuenta, COALESCE(SUM(jed.debi
 
 </details>
 
-<details><summary>TEST-066 — EX=True, VES=0.984643</summary>
+<details><summary>TEST-066 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuántos asientos registrados hubo por diario en febrero de 2026?
 
 **SQL gold**
 
@@ -2574,7 +2838,11 @@ SELECT je.book AS diario, COUNT(DISTINCT je.id) AS total_asientos FROM public.jo
 
 </details>
 
-<details><summary>TEST-067 — EX=True, VES=1.0</summary>
+<details><summary>TEST-067 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué asientos registrados no cuadraron entre debe y haber en febrero de 2026? Indica el código, la fecha, el total al debe y el total al haber de cada asiento.
 
 **SQL gold**
 
@@ -2602,7 +2870,11 @@ SELECT je.code AS code, je.entry_date AS entry_date, SUM(jed.debit) AS debit, SU
 
 </details>
 
-<details><summary>TEST-068 — EX=True, VES=0.977421</summary>
+<details><summary>TEST-068 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuál fue el saldo neto del elemento contable 2 en febrero de 2026?
 
 **SQL gold**
 
@@ -2638,7 +2910,11 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto 
 
 </details>
 
-<details><summary>TEST-069 — EX=True, VES=1.0</summary>
+<details><summary>TEST-069 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto sumaron el debe y el haber por tipo de cuenta en febrero de 2026?
 
 **SQL gold**
 
@@ -2666,7 +2942,11 @@ SELECT aa.type AS tipo_cuenta, SUM(jed.debit) AS total_debe, SUM(jed.credit) AS 
 
 </details>
 
-<details><summary>TEST-070 — EX=True, VES=0.977034</summary>
+<details><summary>TEST-070 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuántos periodos contables con estado abierto estuvieron vigentes en algún momento de febrero de 2026?
 
 **SQL gold**
 
@@ -2702,7 +2982,11 @@ SELECT COUNT(*) AS total_periodos FROM public.accounting_period AS ap WHERE ap.s
 
 </details>
 
-<details><summary>TEST-071 — EX=True, VES=0.999697</summary>
+<details><summary>TEST-071 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el importe total de los comprobantes emitidos en marzo de 2026?
 
 **SQL gold**
 
@@ -2738,7 +3022,11 @@ SELECT COALESCE(SUM(si.total_amount), 0) AS importe_total FROM public.sales_invo
 
 </details>
 
-<details><summary>TEST-072 — EX=True, VES=1.0</summary>
+<details><summary>TEST-072 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto se facturó por cada tipo de comprobante en marzo de 2026?
 
 **SQL gold**
 
@@ -2784,7 +3072,11 @@ SELECT si.voucher_type AS tipo_comprobante, SUM(si.total_amount) AS total_factur
 
 </details>
 
-<details><summary>TEST-073 — EX=True, VES=1.0</summary>
+<details><summary>TEST-073 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto se cobró por cada medio de pago en marzo de 2026?
 
 **SQL gold**
 
@@ -2830,7 +3122,11 @@ SELECT pt.name AS medio_de_pago, SUM(sp.amount) AS total_cobrado FROM public.sal
 
 </details>
 
-<details><summary>TEST-074 — EX=True, VES=0.994414</summary>
+<details><summary>TEST-074 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Cuántos pedidos cerrados para llevar hubo en marzo de 2026?
 
 **SQL gold**
 
@@ -2866,7 +3162,11 @@ SELECT COUNT(*) AS total_pedidos FROM public.sales_order AS so WHERE so.status =
 
 </details>
 
-<details><summary>TEST-075 — EX=True, VES=0.980974</summary>
+<details><summary>TEST-075 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Qué productos vendieron más unidades en pedidos cerrados durante marzo de 2026?
 
 **SQL gold**
 
@@ -2904,7 +3204,11 @@ SELECT p.name AS producto, SUM(oi.quantity) AS unidades_vendidas FROM public.ord
 
 </details>
 
-<details><summary>TEST-076 — EX=True, VES=0.989148</summary>
+<details><summary>TEST-076 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Cuál fue el total vendido por canal de pedido en marzo de 2026?
 
 **SQL gold**
 
@@ -2950,7 +3254,11 @@ SELECT so.order_type AS canal, SUM(si.total_amount) AS total_vendido FROM public
 
 </details>
 
-<details><summary>TEST-077 — EX=True, VES=1.0</summary>
+<details><summary>TEST-077 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántos pedidos cerrados se atendieron en cada mesa durante marzo de 2026?
 
 **SQL gold**
 
@@ -2988,7 +3296,11 @@ SELECT dt.number AS mesa, COUNT(DISTINCT so.id) AS total_pedidos FROM public.sal
 
 </details>
 
-<details><summary>TEST-078 — EX=True, VES=0.980342</summary>
+<details><summary>TEST-078 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuál fue el total de facturas de compra activas en marzo de 2026?
 
 **SQL gold**
 
@@ -3024,7 +3336,11 @@ SELECT COALESCE(SUM(pi.total_amount), 0) AS total_facturas_compra FROM public.pu
 
 </details>
 
-<details><summary>TEST-079 — EX=True, VES=0.969472</summary>
+<details><summary>TEST-079 — EX=True, VES=0.97</summary>
+
+**Pregunta**
+
+¿Cuánto se compró a cada proveedor en marzo de 2026?
 
 **SQL gold**
 
@@ -3062,7 +3378,11 @@ SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total_comprado FROM
 
 </details>
 
-<details><summary>TEST-080 — EX=True, VES=1.0</summary>
+<details><summary>TEST-080 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto se pagó por cada medio de pago a proveedores en marzo de 2026?
 
 **SQL gold**
 
@@ -3100,7 +3420,11 @@ SELECT pt.name AS medio_de_pago, SUM(pp.amount) AS total_pagado FROM public.purc
 
 </details>
 
-<details><summary>TEST-081 — EX=True, VES=1.0</summary>
+<details><summary>TEST-081 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto se gastó por categoría en compras informales durante marzo de 2026?
 
 **SQL gold**
 
@@ -3138,7 +3462,11 @@ SELECT i.expense_category AS categoria, SUM(i.amount_paid) AS total_gastado FROM
 
 </details>
 
-<details><summary>TEST-082 — EX=True, VES=0.937954</summary>
+<details><summary>TEST-082 — EX=True, VES=0.94</summary>
+
+**Pregunta**
+
+¿Cuántas órdenes de compra hubo por estado en marzo de 2026?
 
 **SQL gold**
 
@@ -3184,7 +3512,11 @@ SELECT po.status AS estado, COUNT(*) AS total_ordenes FROM public.purchase_order
 
 </details>
 
-<details><summary>TEST-083 — EX=True, VES=0.996776</summary>
+<details><summary>TEST-083 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántas unidades recibidas hubo por producto en órdenes de compra de marzo de 2026?
 
 **SQL gold**
 
@@ -3222,7 +3554,11 @@ SELECT p.name AS producto, SUM(poi.quantity_received) AS total_recibido FROM pub
 
 </details>
 
-<details><summary>TEST-084 — EX=True, VES=0.983613</summary>
+<details><summary>TEST-084 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Qué facturas de compra activas tienen saldo pendiente en marzo de 2026? Indica el proveedor, la serie, el número y el saldo pendiente de cada factura.
 
 **SQL gold**
 
@@ -3264,7 +3600,11 @@ SELECT s.business_name AS proveedor, pi.series AS serie, pi.number AS numero, (p
 
 </details>
 
-<details><summary>TEST-085 — EX=True, VES=0.938458</summary>
+<details><summary>TEST-085 — EX=True, VES=0.94</summary>
+
+**Pregunta**
+
+¿Cuál fue el total de egresos de caja en marzo de 2026?
 
 **SQL gold**
 
@@ -3300,7 +3640,11 @@ SELECT COALESCE(SUM(cm.amount), 0) AS total_egresos FROM public.cash_movement AS
 
 </details>
 
-<details><summary>TEST-086 — EX=True, VES=0.997398</summary>
+<details><summary>TEST-086 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el total de ingresos registrados en caja en marzo de 2026?
 
 **SQL gold**
 
@@ -3336,7 +3680,11 @@ SELECT COALESCE(SUM(cm.amount), 0) AS total_ingresos FROM public.cash_movement A
 
 </details>
 
-<details><summary>TEST-087 — EX=True, VES=1.0</summary>
+<details><summary>TEST-087 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántas sesiones cerradas tuvo cada caja durante marzo de 2026?
 
 **SQL gold**
 
@@ -3374,7 +3722,11 @@ SELECT cr.name AS caja, COUNT(cs.id) AS sesiones_cerradas FROM public.cash_sessi
 
 </details>
 
-<details><summary>TEST-088 — EX=True, VES=0.988816</summary>
+<details><summary>TEST-088 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Cuánto se registró en ventas en efectivo y otros medios, desglosado por caja, en las sesiones cerradas durante marzo de 2026?
 
 **SQL gold**
 
@@ -3414,7 +3766,11 @@ SELECT cr.name AS caja, SUM(cs.sales_cash) AS ventas_efectivo, SUM(cs.sales_othe
 
 </details>
 
-<details><summary>TEST-089 — EX=True, VES=0.970432</summary>
+<details><summary>TEST-089 — EX=True, VES=0.97</summary>
+
+**Pregunta**
+
+¿Cuál fue la suma de las diferencias de cierre de las sesiones cerradas en marzo de 2026?
 
 **SQL gold**
 
@@ -3450,7 +3806,11 @@ SELECT COALESCE(SUM(cs.difference), 0) AS total_diferencia FROM public.cash_sess
 
 </details>
 
-<details><summary>TEST-090 — EX=True, VES=0.979693</summary>
+<details><summary>TEST-090 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuánto dinero se movió por tipo de movimiento de caja en marzo de 2026?
 
 **SQL gold**
 
@@ -3496,7 +3856,11 @@ SELECT cm.type AS tipo_movimiento, SUM(cm.amount) AS total_monto FROM public.cas
 
 </details>
 
-<details><summary>TEST-091 — EX=False, VES=0.0</summary>
+<details><summary>TEST-091 — EX=False, VES=0.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el importe de los egresos manuales de caja, desglosado por caja registradora, en marzo de 2026?
 
 **SQL gold**
 
@@ -3534,7 +3898,11 @@ SELECT cr.name AS caja_registradora, SUM(cm.amount) AS total_egresos FROM public
 
 </details>
 
-<details><summary>TEST-092 — EX=True, VES=0.984893</summary>
+<details><summary>TEST-092 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuántos movimientos y qué cantidad hubo por tipo de movimiento de inventario en marzo de 2026?
 
 **SQL gold**
 
@@ -3604,7 +3972,11 @@ SELECT im.movement_type AS tipo_movimiento, COUNT(im.id) AS total_movimientos, S
 
 </details>
 
-<details><summary>TEST-093 — EX=True, VES=1.0</summary>
+<details><summary>TEST-093 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué productos tuvieron salidas por venta y cuántas unidades en marzo de 2026?
 
 **SQL gold**
 
@@ -3642,7 +4014,11 @@ SELECT p.name AS producto, SUM(im.quantity) AS total_unidades FROM public.invent
 
 </details>
 
-<details><summary>TEST-094 — EX=True, VES=0.988573</summary>
+<details><summary>TEST-094 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Qué productos tuvieron mermas y qué cantidad en marzo de 2026?
 
 **SQL gold**
 
@@ -3680,7 +4056,11 @@ SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_mo
 
 </details>
 
-<details><summary>TEST-095 — EX=True, VES=0.994309</summary>
+<details><summary>TEST-095 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Qué insumos ingresaron por compras y en qué cantidad durante marzo de 2026?
 
 **SQL gold**
 
@@ -3718,7 +4098,11 @@ SELECT p.name AS insumo, SUM(im.quantity) AS cantidad FROM public.inventory_move
 
 </details>
 
-<details><summary>TEST-096 — EX=True, VES=1.0</summary>
+<details><summary>TEST-096 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántas transformaciones no anuladas hubo en marzo de 2026?
 
 **SQL gold**
 
@@ -3754,7 +4138,11 @@ SELECT COUNT(*) AS total_transformaciones FROM public.transformation AS t WHERE 
 
 </details>
 
-<details><summary>TEST-097 — EX=True, VES=1.0</summary>
+<details><summary>TEST-097 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué cantidades de tipo Consumo y Producido hubo en transformaciones no anuladas durante marzo de 2026?
 
 **SQL gold**
 
@@ -3800,7 +4188,11 @@ SELECT ti.item_type AS tipo, SUM(ti.quantity) AS cantidad FROM public.transforma
 
 </details>
 
-<details><summary>TEST-098 — EX=True, VES=1.0</summary>
+<details><summary>TEST-098 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué productos tuvieron ajustes de inventario y en qué cantidad en marzo de 2026?
 
 **SQL gold**
 
@@ -3838,7 +4230,11 @@ SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_mo
 
 </details>
 
-<details><summary>TEST-099 — EX=False, VES=0.0</summary>
+<details><summary>TEST-099 — EX=False, VES=0.00</summary>
+
+**Pregunta**
+
+¿Cuánto sumaron el debe y el haber de los asientos registrados en marzo de 2026?
 
 **SQL gold**
 
@@ -3876,7 +4272,11 @@ SELECT SUM(jed.debit) AS total_debe, SUM(jed.credit) AS total_haber FROM public.
 
 </details>
 
-<details><summary>TEST-100 — EX=True, VES=0.980159</summary>
+<details><summary>TEST-100 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuál fue el saldo neto por cuenta contable en marzo de 2026?
 
 **SQL gold**
 
@@ -3904,7 +4304,11 @@ SELECT aa.code AS codigo_cuenta, aa.name AS nombre_cuenta, COALESCE(SUM(jed.debi
 
 </details>
 
-<details><summary>TEST-101 — EX=True, VES=0.994081</summary>
+<details><summary>TEST-101 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Cuántos asientos registrados hubo por diario en marzo de 2026?
 
 **SQL gold**
 
@@ -3932,7 +4336,11 @@ SELECT je.book AS diario, COUNT(DISTINCT je.id) AS total_asientos FROM public.jo
 
 </details>
 
-<details><summary>TEST-102 — EX=True, VES=1.0</summary>
+<details><summary>TEST-102 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué asientos registrados no cuadraron entre debe y haber en marzo de 2026? Indica el código, la fecha, el total al debe y el total al haber de cada asiento.
 
 **SQL gold**
 
@@ -3960,7 +4368,11 @@ SELECT je.code AS code, je.entry_date AS entry_date, SUM(jed.debit) AS debit, SU
 
 </details>
 
-<details><summary>TEST-103 — EX=True, VES=0.985345</summary>
+<details><summary>TEST-103 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Cuál fue el saldo neto del elemento contable 3 en marzo de 2026?
 
 **SQL gold**
 
@@ -3996,7 +4408,11 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto 
 
 </details>
 
-<details><summary>TEST-104 — EX=True, VES=0.981503</summary>
+<details><summary>TEST-104 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuánto sumaron el debe y el haber por tipo de cuenta en marzo de 2026?
 
 **SQL gold**
 
@@ -4024,7 +4440,11 @@ SELECT aa.type AS tipo_cuenta, COALESCE(SUM(jed.debit), 0) AS total_debe, COALES
 
 </details>
 
-<details><summary>TEST-105 — EX=True, VES=0.996903</summary>
+<details><summary>TEST-105 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántos periodos contables con estado abierto estuvieron vigentes en algún momento de marzo de 2026?
 
 **SQL gold**
 
@@ -4060,7 +4480,11 @@ SELECT COUNT(*) AS total_periodos FROM public.accounting_period AS ap WHERE ap.s
 
 </details>
 
-<details><summary>TEST-106 — EX=True, VES=1.0</summary>
+<details><summary>TEST-106 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el importe total de los comprobantes emitidos en abril de 2026?
 
 **SQL gold**
 
@@ -4096,7 +4520,11 @@ SELECT COALESCE(SUM(si.total_amount), 0) AS total_importe FROM public.sales_invo
 
 </details>
 
-<details><summary>TEST-107 — EX=True, VES=0.997256</summary>
+<details><summary>TEST-107 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto se facturó por cada tipo de comprobante en abril de 2026?
 
 **SQL gold**
 
@@ -4142,7 +4570,11 @@ SELECT si.voucher_type AS tipo_comprobante, SUM(si.total_amount) AS total_factur
 
 </details>
 
-<details><summary>TEST-108 — EX=True, VES=0.966767</summary>
+<details><summary>TEST-108 — EX=True, VES=0.97</summary>
+
+**Pregunta**
+
+¿Cuánto se cobró por cada medio de pago en abril de 2026?
 
 **SQL gold**
 
@@ -4188,7 +4620,11 @@ SELECT pt.name AS medio_de_pago, SUM(sp.amount) AS total_cobrado FROM public.sal
 
 </details>
 
-<details><summary>TEST-109 — EX=True, VES=1.0</summary>
+<details><summary>TEST-109 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántos pedidos cerrados para llevar hubo en abril de 2026?
 
 **SQL gold**
 
@@ -4224,7 +4660,11 @@ SELECT COUNT(*) AS total_pedidos FROM public.sales_order AS a WHERE a.order_type
 
 </details>
 
-<details><summary>TEST-110 — EX=True, VES=1.0</summary>
+<details><summary>TEST-110 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué productos vendieron más unidades en pedidos cerrados durante abril de 2026?
 
 **SQL gold**
 
@@ -4262,7 +4702,11 @@ SELECT p.name AS producto, SUM(oi.quantity) AS total_unidades FROM public.order_
 
 </details>
 
-<details><summary>TEST-111 — EX=True, VES=0.972895</summary>
+<details><summary>TEST-111 — EX=True, VES=0.97</summary>
+
+**Pregunta**
+
+¿Cuál fue el total vendido por canal de pedido en abril de 2026?
 
 **SQL gold**
 
@@ -4308,7 +4752,11 @@ SELECT so.order_type AS canal, SUM(si.total_amount) AS total_vendido FROM public
 
 </details>
 
-<details><summary>TEST-112 — EX=True, VES=1.0</summary>
+<details><summary>TEST-112 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántos pedidos cerrados se atendieron en cada mesa durante abril de 2026?
 
 **SQL gold**
 
@@ -4346,7 +4794,11 @@ SELECT dt.number AS mesa, COUNT(DISTINCT so.id) AS total_pedidos FROM public.sal
 
 </details>
 
-<details><summary>TEST-113 — EX=False, VES=0.0</summary>
+<details><summary>TEST-113 — EX=False, VES=0.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el total de facturas de compra activas en abril de 2026?
 
 **SQL gold**
 
@@ -4382,7 +4834,11 @@ SELECT COUNT(*) AS total_facturas FROM public.purchase_invoice AS pi WHERE pi.ac
 
 </details>
 
-<details><summary>TEST-114 — EX=True, VES=1.0</summary>
+<details><summary>TEST-114 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto se compró a cada proveedor en abril de 2026?
 
 **SQL gold**
 
@@ -4420,7 +4876,11 @@ SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total_comprado FROM
 
 </details>
 
-<details><summary>TEST-115 — EX=True, VES=1.0</summary>
+<details><summary>TEST-115 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto se pagó por cada medio de pago a proveedores en abril de 2026?
 
 **SQL gold**
 
@@ -4458,7 +4918,11 @@ SELECT pt.name AS medio_pago, SUM(pp.amount) AS total_pagado FROM public.purchas
 
 </details>
 
-<details><summary>TEST-116 — EX=True, VES=1.0</summary>
+<details><summary>TEST-116 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto se gastó por categoría en compras informales durante abril de 2026?
 
 **SQL gold**
 
@@ -4496,7 +4960,11 @@ SELECT i.expense_category AS categoria, SUM(i.amount_paid) AS total_gastado FROM
 
 </details>
 
-<details><summary>TEST-117 — EX=True, VES=1.0</summary>
+<details><summary>TEST-117 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántas órdenes de compra hubo por estado en abril de 2026?
 
 **SQL gold**
 
@@ -4542,7 +5010,11 @@ SELECT po.status AS estado, COUNT(*) AS total_ordenes FROM public.purchase_order
 
 </details>
 
-<details><summary>TEST-118 — EX=True, VES=0.962233</summary>
+<details><summary>TEST-118 — EX=True, VES=0.96</summary>
+
+**Pregunta**
+
+¿Cuántas unidades recibidas hubo por producto en órdenes de compra de abril de 2026?
 
 **SQL gold**
 
@@ -4580,7 +5052,11 @@ SELECT p.name AS producto, SUM(poi.quantity_received) AS total_unidades_recibida
 
 </details>
 
-<details><summary>TEST-119 — EX=True, VES=1.0</summary>
+<details><summary>TEST-119 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué facturas de compra activas tienen saldo pendiente en abril de 2026? Indica el proveedor, la serie, el número y el saldo pendiente de cada factura.
 
 **SQL gold**
 
@@ -4622,7 +5098,11 @@ SELECT s.business_name AS proveedor, pi.series AS serie, pi.number AS number, (p
 
 </details>
 
-<details><summary>TEST-120 — EX=True, VES=0.99896</summary>
+<details><summary>TEST-120 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el total de egresos de caja en abril de 2026?
 
 **SQL gold**
 
@@ -4658,7 +5138,11 @@ SELECT SUM(cm.amount) AS total_egresos FROM public.cash_movement AS cm JOIN publ
 
 </details>
 
-<details><summary>TEST-121 — EX=True, VES=1.0</summary>
+<details><summary>TEST-121 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el total de ingresos registrados en caja en abril de 2026?
 
 **SQL gold**
 
@@ -4694,7 +5178,11 @@ SELECT COALESCE(SUM(cm.amount), 0) AS total_ingresos FROM public.cash_movement A
 
 </details>
 
-<details><summary>TEST-122 — EX=True, VES=1.0</summary>
+<details><summary>TEST-122 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántas sesiones cerradas tuvo cada caja durante abril de 2026?
 
 **SQL gold**
 
@@ -4732,7 +5220,11 @@ SELECT cr.name AS caja, COUNT(cs.id) AS sesiones_cerradas FROM public.cash_sessi
 
 </details>
 
-<details><summary>TEST-123 — EX=True, VES=0.980661</summary>
+<details><summary>TEST-123 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuánto se registró en ventas en efectivo y otros medios, desglosado por caja, en las sesiones cerradas durante abril de 2026?
 
 **SQL gold**
 
@@ -4772,7 +5264,11 @@ SELECT cr.name AS caja, SUM(cs.sales_cash) AS ventas_efectivo, SUM(cs.sales_othe
 
 </details>
 
-<details><summary>TEST-124 — EX=True, VES=0.980956</summary>
+<details><summary>TEST-124 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuál fue la suma de las diferencias de cierre de las sesiones cerradas en abril de 2026?
 
 **SQL gold**
 
@@ -4808,7 +5304,11 @@ SELECT COALESCE(SUM(cs.difference), 0) AS suma_diferencias FROM public.cash_sess
 
 </details>
 
-<details><summary>TEST-125 — EX=True, VES=0.993865</summary>
+<details><summary>TEST-125 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Cuánto dinero se movió por tipo de movimiento de caja en abril de 2026?
 
 **SQL gold**
 
@@ -4854,7 +5354,11 @@ SELECT cm.type AS tipo_movimiento, SUM(cm.amount) AS total_movido FROM public.ca
 
 </details>
 
-<details><summary>TEST-126 — EX=True, VES=0.982439</summary>
+<details><summary>TEST-126 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuál fue el importe de los egresos manuales de caja, desglosado por caja registradora, en abril de 2026?
 
 **SQL gold**
 
@@ -4892,7 +5396,11 @@ SELECT cr.name AS caja_registradora, SUM(cm.amount) AS total_egresos FROM public
 
 </details>
 
-<details><summary>TEST-127 — EX=True, VES=1.0</summary>
+<details><summary>TEST-127 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántos movimientos y qué cantidad hubo por tipo de movimiento de inventario en abril de 2026?
 
 **SQL gold**
 
@@ -4962,7 +5470,11 @@ SELECT im.movement_type AS tipo_movimiento, COUNT(*) AS total_movimientos, SUM(i
 
 </details>
 
-<details><summary>TEST-128 — EX=True, VES=0.975329</summary>
+<details><summary>TEST-128 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Qué productos tuvieron salidas por venta y cuántas unidades en abril de 2026?
 
 **SQL gold**
 
@@ -5000,7 +5512,11 @@ SELECT p.name AS producto, SUM(im.quantity) AS total_unidades FROM public.invent
 
 </details>
 
-<details><summary>TEST-129 — EX=True, VES=0.994597</summary>
+<details><summary>TEST-129 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Qué productos tuvieron mermas y qué cantidad en abril de 2026?
 
 **SQL gold**
 
@@ -5038,7 +5554,11 @@ SELECT p.name AS product_name, SUM(im.quantity) AS total_quantity FROM public.in
 
 </details>
 
-<details><summary>TEST-130 — EX=True, VES=1.0</summary>
+<details><summary>TEST-130 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué insumos ingresaron por compras y en qué cantidad durante abril de 2026?
 
 **SQL gold**
 
@@ -5076,7 +5596,11 @@ SELECT p.name AS insumo, SUM(poi.quantity_received) AS cantidad_total FROM publi
 
 </details>
 
-<details><summary>TEST-131 — EX=True, VES=0.982042</summary>
+<details><summary>TEST-131 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuántas transformaciones no anuladas hubo en abril de 2026?
 
 **SQL gold**
 
@@ -5112,7 +5636,11 @@ SELECT COUNT(*) AS total_transformaciones FROM public.transformation AS t WHERE 
 
 </details>
 
-<details><summary>TEST-132 — EX=True, VES=0.989539</summary>
+<details><summary>TEST-132 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Qué cantidades de tipo Consumo y Producido hubo en transformaciones no anuladas durante abril de 2026?
 
 **SQL gold**
 
@@ -5158,7 +5686,11 @@ SELECT ti.item_type AS item_type, SUM(ti.quantity) AS total_quantity FROM public
 
 </details>
 
-<details><summary>TEST-133 — EX=True, VES=1.0</summary>
+<details><summary>TEST-133 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué productos tuvieron ajustes de inventario y en qué cantidad en abril de 2026?
 
 **SQL gold**
 
@@ -5196,7 +5728,11 @@ SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_mo
 
 </details>
 
-<details><summary>TEST-134 — EX=True, VES=1.0</summary>
+<details><summary>TEST-134 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto sumaron el debe y el haber de los asientos registrados en abril de 2026?
 
 **SQL gold**
 
@@ -5234,7 +5770,11 @@ SELECT COALESCE(SUM(jed.debit), 0) AS total_debe, COALESCE(SUM(jed.credit), 0) A
 
 </details>
 
-<details><summary>TEST-135 — EX=True, VES=0.980565</summary>
+<details><summary>TEST-135 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuál fue el saldo neto por cuenta contable en abril de 2026?
 
 **SQL gold**
 
@@ -5262,7 +5802,11 @@ SELECT aa.code AS codigo_cuenta, aa.name AS nombre_cuenta, COALESCE(SUM(jed.debi
 
 </details>
 
-<details><summary>TEST-136 — EX=True, VES=1.0</summary>
+<details><summary>TEST-136 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántos asientos registrados hubo por diario en abril de 2026?
 
 **SQL gold**
 
@@ -5290,7 +5834,11 @@ SELECT je.book AS diario, COUNT(DISTINCT je.id) AS total_asientos FROM public.jo
 
 </details>
 
-<details><summary>TEST-137 — EX=True, VES=0.965414</summary>
+<details><summary>TEST-137 — EX=True, VES=0.97</summary>
+
+**Pregunta**
+
+¿Qué asientos registrados no cuadraron entre debe y haber en abril de 2026? Indica el código, la fecha, el total al debe y el total al haber de cada asiento.
 
 **SQL gold**
 
@@ -5318,7 +5866,11 @@ SELECT je.code AS code, je.entry_date AS entry_date, SUM(jed.debit) AS debit, SU
 
 </details>
 
-<details><summary>TEST-138 — EX=True, VES=0.996681</summary>
+<details><summary>TEST-138 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el saldo neto del elemento contable 4 en abril de 2026?
 
 **SQL gold**
 
@@ -5354,7 +5906,11 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto 
 
 </details>
 
-<details><summary>TEST-139 — EX=True, VES=0.916674</summary>
+<details><summary>TEST-139 — EX=True, VES=0.92</summary>
+
+**Pregunta**
+
+¿Cuánto sumaron el debe y el haber por tipo de cuenta en abril de 2026?
 
 **SQL gold**
 
@@ -5382,7 +5938,11 @@ SELECT aa.type AS tipo_cuenta, SUM(jed.debit) AS total_debe, SUM(jed.credit) AS 
 
 </details>
 
-<details><summary>TEST-140 — EX=True, VES=1.0</summary>
+<details><summary>TEST-140 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántos periodos contables con estado abierto estuvieron vigentes en algún momento de abril de 2026?
 
 **SQL gold**
 
@@ -5418,7 +5978,11 @@ SELECT COUNT(*) AS total_periodos FROM public.accounting_period AS ap WHERE ap.s
 
 </details>
 
-<details><summary>TEST-141 — EX=True, VES=0.998335</summary>
+<details><summary>TEST-141 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el importe total de los comprobantes emitidos en mayo de 2026?
 
 **SQL gold**
 
@@ -5454,7 +6018,11 @@ SELECT COALESCE(SUM(si.total_amount), 0) AS total_importe FROM public.sales_invo
 
 </details>
 
-<details><summary>TEST-142 — EX=True, VES=1.0</summary>
+<details><summary>TEST-142 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto se facturó por cada tipo de comprobante en mayo de 2026?
 
 **SQL gold**
 
@@ -5500,7 +6068,11 @@ SELECT si.voucher_type AS tipo_comprobante, SUM(si.total_amount) AS total_factur
 
 </details>
 
-<details><summary>TEST-143 — EX=True, VES=1.0</summary>
+<details><summary>TEST-143 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto se cobró por cada medio de pago en mayo de 2026?
 
 **SQL gold**
 
@@ -5546,7 +6118,11 @@ SELECT pt.name AS medio_de_pago, SUM(sp.amount) AS total_cobrado FROM public.sal
 
 </details>
 
-<details><summary>TEST-144 — EX=True, VES=1.0</summary>
+<details><summary>TEST-144 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántos pedidos cerrados para llevar hubo en mayo de 2026?
 
 **SQL gold**
 
@@ -5582,7 +6158,11 @@ SELECT COUNT(*) AS total_pedidos FROM public.sales_order AS so WHERE so.order_ty
 
 </details>
 
-<details><summary>TEST-145 — EX=True, VES=0.981872</summary>
+<details><summary>TEST-145 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Qué productos vendieron más unidades en pedidos cerrados durante mayo de 2026?
 
 **SQL gold**
 
@@ -5620,7 +6200,11 @@ SELECT p.name AS product_name, SUM(oi.quantity) AS total_units FROM public.sales
 
 </details>
 
-<details><summary>TEST-146 — EX=True, VES=1.0</summary>
+<details><summary>TEST-146 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el total vendido por canal de pedido en mayo de 2026?
 
 **SQL gold**
 
@@ -5666,7 +6250,11 @@ SELECT so.order_type AS canal, SUM(si.total_amount) AS total_vendido FROM public
 
 </details>
 
-<details><summary>TEST-147 — EX=True, VES=0.999919</summary>
+<details><summary>TEST-147 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántos pedidos cerrados se atendieron en cada mesa durante mayo de 2026?
 
 **SQL gold**
 
@@ -5704,7 +6292,11 @@ SELECT dt.number AS mesa, COUNT(DISTINCT so.id) AS total_pedidos FROM public.sal
 
 </details>
 
-<details><summary>TEST-148 — EX=True, VES=1.0</summary>
+<details><summary>TEST-148 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el total de facturas de compra activas en mayo de 2026?
 
 **SQL gold**
 
@@ -5740,7 +6332,11 @@ SELECT SUM(pi.total_amount) AS total_facturas_compra FROM public.purchase_invoic
 
 </details>
 
-<details><summary>TEST-149 — EX=True, VES=0.985882</summary>
+<details><summary>TEST-149 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Cuánto se compró a cada proveedor en mayo de 2026?
 
 **SQL gold**
 
@@ -5778,7 +6374,11 @@ SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total_compras FROM 
 
 </details>
 
-<details><summary>TEST-150 — EX=True, VES=0.97569</summary>
+<details><summary>TEST-150 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuánto se pagó por cada medio de pago a proveedores en mayo de 2026?
 
 **SQL gold**
 
@@ -5816,7 +6416,11 @@ SELECT pt.name AS medio_de_pago, SUM(pp.amount) AS total_pagado FROM public.purc
 
 </details>
 
-<details><summary>TEST-151 — EX=True, VES=0.978161</summary>
+<details><summary>TEST-151 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuánto se gastó por categoría en compras informales durante mayo de 2026?
 
 **SQL gold**
 
@@ -5854,7 +6458,11 @@ SELECT ii.expense_category AS categoria, SUM(ii.amount_paid) AS total_gastado FR
 
 </details>
 
-<details><summary>TEST-152 — EX=True, VES=1.0</summary>
+<details><summary>TEST-152 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántas órdenes de compra hubo por estado en mayo de 2026?
 
 **SQL gold**
 
@@ -5900,7 +6508,11 @@ SELECT po.status AS estado, COUNT(po.id) AS total_ordenes FROM public.purchase_o
 
 </details>
 
-<details><summary>TEST-153 — EX=True, VES=1.0</summary>
+<details><summary>TEST-153 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántas unidades recibidas hubo por producto en órdenes de compra de mayo de 2026?
 
 **SQL gold**
 
@@ -5938,7 +6550,11 @@ SELECT p.name AS producto, SUM(poi.quantity_received) AS unidades_recibidas FROM
 
 </details>
 
-<details><summary>TEST-154 — EX=True, VES=0.985268</summary>
+<details><summary>TEST-154 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Qué facturas de compra activas tienen saldo pendiente en mayo de 2026? Indica el proveedor, la serie, el número y el saldo pendiente de cada factura.
 
 **SQL gold**
 
@@ -5980,7 +6596,11 @@ SELECT s.business_name AS business_name, pi.series AS series, pi.number AS numbe
 
 </details>
 
-<details><summary>TEST-155 — EX=True, VES=1.0</summary>
+<details><summary>TEST-155 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el total de egresos de caja en mayo de 2026?
 
 **SQL gold**
 
@@ -6016,7 +6636,11 @@ SELECT COALESCE(SUM(cm.amount), 0) AS total_egresos FROM public.cash_movement AS
 
 </details>
 
-<details><summary>TEST-156 — EX=True, VES=1.0</summary>
+<details><summary>TEST-156 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el total de ingresos registrados en caja en mayo de 2026?
 
 **SQL gold**
 
@@ -6052,7 +6676,11 @@ SELECT COALESCE(SUM(cm.amount), 0) AS total_ingresos FROM public.cash_movement A
 
 </details>
 
-<details><summary>TEST-157 — EX=True, VES=1.0</summary>
+<details><summary>TEST-157 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántas sesiones cerradas tuvo cada caja durante mayo de 2026?
 
 **SQL gold**
 
@@ -6090,7 +6718,11 @@ SELECT cr.name AS caja, COUNT(cs.id) AS sesiones_cerradas FROM public.cash_sessi
 
 </details>
 
-<details><summary>TEST-158 — EX=True, VES=0.968714</summary>
+<details><summary>TEST-158 — EX=True, VES=0.97</summary>
+
+**Pregunta**
+
+¿Cuánto se registró en ventas en efectivo y otros medios, desglosado por caja, en las sesiones cerradas durante mayo de 2026?
 
 **SQL gold**
 
@@ -6130,7 +6762,11 @@ SELECT cr.name AS caja, SUM(cs.sales_cash) AS ventas_efectivo, SUM(cs.sales_othe
 
 </details>
 
-<details><summary>TEST-159 — EX=True, VES=1.0</summary>
+<details><summary>TEST-159 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue la suma de las diferencias de cierre de las sesiones cerradas en mayo de 2026?
 
 **SQL gold**
 
@@ -6166,7 +6802,11 @@ SELECT COALESCE(SUM(cs.difference), 0) AS suma_diferencias FROM public.cash_sess
 
 </details>
 
-<details><summary>TEST-160 — EX=True, VES=1.0</summary>
+<details><summary>TEST-160 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto dinero se movió por tipo de movimiento de caja en mayo de 2026?
 
 **SQL gold**
 
@@ -6212,7 +6852,11 @@ SELECT cm.type AS tipo_movimiento, SUM(cm.amount) AS total_movido FROM public.ca
 
 </details>
 
-<details><summary>TEST-161 — EX=True, VES=1.0</summary>
+<details><summary>TEST-161 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el importe de los egresos manuales de caja, desglosado por caja registradora, en mayo de 2026?
 
 **SQL gold**
 
@@ -6250,7 +6894,11 @@ SELECT cr.name AS caja_registradora, SUM(cm.amount) AS total_egresos FROM public
 
 </details>
 
-<details><summary>TEST-162 — EX=True, VES=1.0</summary>
+<details><summary>TEST-162 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántos movimientos y qué cantidad hubo por tipo de movimiento de inventario en mayo de 2026?
 
 **SQL gold**
 
@@ -6320,7 +6968,11 @@ SELECT im.movement_type AS tipo_movimiento, COUNT(*) AS cantidad_movimientos, SU
 
 </details>
 
-<details><summary>TEST-163 — EX=True, VES=1.0</summary>
+<details><summary>TEST-163 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué productos tuvieron salidas por venta y cuántas unidades en mayo de 2026?
 
 **SQL gold**
 
@@ -6358,7 +7010,11 @@ SELECT p.name AS producto, SUM(im.quantity) AS unidades FROM public.inventory_mo
 
 </details>
 
-<details><summary>TEST-164 — EX=True, VES=1.0</summary>
+<details><summary>TEST-164 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué productos tuvieron mermas y qué cantidad en mayo de 2026?
 
 **SQL gold**
 
@@ -6396,7 +7052,11 @@ SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_mo
 
 </details>
 
-<details><summary>TEST-165 — EX=True, VES=1.0</summary>
+<details><summary>TEST-165 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué insumos ingresaron por compras y en qué cantidad durante mayo de 2026?
 
 **SQL gold**
 
@@ -6434,7 +7094,11 @@ SELECT p.name AS insumo, SUM(im.quantity) AS cantidad FROM public.inventory_move
 
 </details>
 
-<details><summary>TEST-166 — EX=True, VES=1.0</summary>
+<details><summary>TEST-166 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántas transformaciones no anuladas hubo en mayo de 2026?
 
 **SQL gold**
 
@@ -6470,7 +7134,11 @@ SELECT COUNT(*) AS total_transformaciones FROM public.transformation AS t WHERE 
 
 </details>
 
-<details><summary>TEST-167 — EX=True, VES=0.941293</summary>
+<details><summary>TEST-167 — EX=True, VES=0.94</summary>
+
+**Pregunta**
+
+¿Qué cantidades de tipo Consumo y Producido hubo en transformaciones no anuladas durante mayo de 2026?
 
 **SQL gold**
 
@@ -6516,7 +7184,11 @@ SELECT ti.item_type AS tipo, SUM(ti.quantity) AS cantidad FROM public.transforma
 
 </details>
 
-<details><summary>TEST-168 — EX=True, VES=1.0</summary>
+<details><summary>TEST-168 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué productos tuvieron ajustes de inventario y en qué cantidad en mayo de 2026?
 
 **SQL gold**
 
@@ -6554,7 +7226,11 @@ SELECT p.name AS product_name, SUM(im.quantity) AS total_quantity FROM public.in
 
 </details>
 
-<details><summary>TEST-169 — EX=False, VES=0.0</summary>
+<details><summary>TEST-169 — EX=False, VES=0.00</summary>
+
+**Pregunta**
+
+¿Cuánto sumaron el debe y el haber de los asientos registrados en mayo de 2026?
 
 **SQL gold**
 
@@ -6592,7 +7268,11 @@ SELECT SUM(jed.debit) AS total_debe, SUM(jed.credit) AS total_haber FROM public.
 
 </details>
 
-<details><summary>TEST-170 — EX=True, VES=1.0</summary>
+<details><summary>TEST-170 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el saldo neto por cuenta contable en mayo de 2026?
 
 **SQL gold**
 
@@ -6620,7 +7300,11 @@ SELECT aa.code AS codigo_cuenta, aa.name AS nombre_cuenta, COALESCE(SUM(jed.debi
 
 </details>
 
-<details><summary>TEST-171 — EX=True, VES=1.0</summary>
+<details><summary>TEST-171 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántos asientos registrados hubo por diario en mayo de 2026?
 
 **SQL gold**
 
@@ -6648,7 +7332,11 @@ SELECT je.book AS diario, COUNT(DISTINCT je.id) AS total_asientos FROM public.jo
 
 </details>
 
-<details><summary>TEST-172 — EX=True, VES=1.0</summary>
+<details><summary>TEST-172 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué asientos registrados no cuadraron entre debe y haber en mayo de 2026? Indica el código, la fecha, el total al debe y el total al haber de cada asiento.
 
 **SQL gold**
 
@@ -6676,7 +7364,11 @@ SELECT je.code AS code, je.entry_date AS entry_date, SUM(jed.debit) AS debit, SU
 
 </details>
 
-<details><summary>TEST-173 — EX=True, VES=0.998605</summary>
+<details><summary>TEST-173 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el saldo neto del elemento contable 5 en mayo de 2026?
 
 **SQL gold**
 
@@ -6712,7 +7404,11 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto 
 
 </details>
 
-<details><summary>TEST-174 — EX=True, VES=1.0</summary>
+<details><summary>TEST-174 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto sumaron el debe y el haber por tipo de cuenta en mayo de 2026?
 
 **SQL gold**
 
@@ -6740,7 +7436,11 @@ SELECT aa.type AS tipo_cuenta, COALESCE(SUM(jed.debit), 0) AS total_debe, COALES
 
 </details>
 
-<details><summary>TEST-175 — EX=True, VES=0.998016</summary>
+<details><summary>TEST-175 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántos periodos contables con estado abierto estuvieron vigentes en algún momento de mayo de 2026?
 
 **SQL gold**
 
@@ -6776,7 +7476,11 @@ SELECT COUNT(DISTINCT ap.id) AS total_periodos FROM public.accounting_period AS 
 
 </details>
 
-<details><summary>TEST-176 — EX=True, VES=1.0</summary>
+<details><summary>TEST-176 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el importe total de los comprobantes emitidos en junio de 2026?
 
 **SQL gold**
 
@@ -6812,7 +7516,11 @@ SELECT COALESCE(SUM(si.total_amount), 0) AS importe_total FROM public.sales_invo
 
 </details>
 
-<details><summary>TEST-177 — EX=True, VES=1.0</summary>
+<details><summary>TEST-177 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto se facturó por cada tipo de comprobante en junio de 2026?
 
 **SQL gold**
 
@@ -6858,7 +7566,11 @@ SELECT si.voucher_type AS tipo_comprobante, SUM(si.total_amount) AS total_factur
 
 </details>
 
-<details><summary>TEST-178 — EX=True, VES=1.0</summary>
+<details><summary>TEST-178 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto se cobró por cada medio de pago en junio de 2026?
 
 **SQL gold**
 
@@ -6904,7 +7616,11 @@ SELECT pt.name AS medio_de_pago, SUM(sp.amount) AS total_cobrado FROM public.sal
 
 </details>
 
-<details><summary>TEST-179 — EX=True, VES=1.0</summary>
+<details><summary>TEST-179 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántos pedidos cerrados para llevar hubo en junio de 2026?
 
 **SQL gold**
 
@@ -6940,7 +7656,11 @@ SELECT COUNT(*) AS total_pedidos FROM public.sales_order AS a WHERE a.status = '
 
 </details>
 
-<details><summary>TEST-180 — EX=True, VES=1.0</summary>
+<details><summary>TEST-180 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué productos vendieron más unidades en pedidos cerrados durante junio de 2026?
 
 **SQL gold**
 
@@ -6978,7 +7698,11 @@ SELECT p.name AS producto, SUM(oi.quantity) AS total_unidades FROM public.order_
 
 </details>
 
-<details><summary>TEST-181 — EX=True, VES=0.999242</summary>
+<details><summary>TEST-181 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el total vendido por canal de pedido en junio de 2026?
 
 **SQL gold**
 
@@ -7024,7 +7748,11 @@ SELECT so.order_type AS canal_de_pedido, SUM(si.total_amount) AS total_vendido F
 
 </details>
 
-<details><summary>TEST-182 — EX=True, VES=0.983359</summary>
+<details><summary>TEST-182 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuántos pedidos cerrados se atendieron en cada mesa durante junio de 2026?
 
 **SQL gold**
 
@@ -7062,7 +7790,11 @@ SELECT dt.number AS mesa, COUNT(DISTINCT so.id) AS total_pedidos FROM public.sal
 
 </details>
 
-<details><summary>TEST-183 — EX=True, VES=1.0</summary>
+<details><summary>TEST-183 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el total de facturas de compra activas en junio de 2026?
 
 **SQL gold**
 
@@ -7098,7 +7830,11 @@ SELECT COALESCE(SUM(pi.total_amount), 0) AS total_facturas_compra FROM public.pu
 
 </details>
 
-<details><summary>TEST-184 — EX=True, VES=1.0</summary>
+<details><summary>TEST-184 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto se compró a cada proveedor en junio de 2026?
 
 **SQL gold**
 
@@ -7136,7 +7872,11 @@ SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total_comprado FROM
 
 </details>
 
-<details><summary>TEST-185 — EX=True, VES=0.998843</summary>
+<details><summary>TEST-185 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto se pagó por cada medio de pago a proveedores en junio de 2026?
 
 **SQL gold**
 
@@ -7174,7 +7914,11 @@ SELECT pt.name AS medio_pago, SUM(pp.amount) AS total_pagado FROM public.purchas
 
 </details>
 
-<details><summary>TEST-186 — EX=True, VES=0.985508</summary>
+<details><summary>TEST-186 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Cuánto se gastó por categoría en compras informales durante junio de 2026?
 
 **SQL gold**
 
@@ -7212,7 +7956,11 @@ SELECT i.expense_category AS categoria, SUM(i.amount_paid) AS total_gastado FROM
 
 </details>
 
-<details><summary>TEST-187 — EX=True, VES=1.0</summary>
+<details><summary>TEST-187 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántas órdenes de compra hubo por estado en junio de 2026?
 
 **SQL gold**
 
@@ -7258,7 +8006,11 @@ SELECT po.status AS estado, COUNT(*) AS total_ordenes FROM public.purchase_order
 
 </details>
 
-<details><summary>TEST-188 — EX=True, VES=1.0</summary>
+<details><summary>TEST-188 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántas unidades recibidas hubo por producto en órdenes de compra de junio de 2026?
 
 **SQL gold**
 
@@ -7296,7 +8048,11 @@ SELECT p.name AS producto, SUM(poi.quantity_received) AS total_unidades_recibida
 
 </details>
 
-<details><summary>TEST-189 — EX=True, VES=0.983268</summary>
+<details><summary>TEST-189 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Qué facturas de compra activas tienen saldo pendiente en junio de 2026? Indica el proveedor, la serie, el número y el saldo pendiente de cada factura.
 
 **SQL gold**
 
@@ -7338,7 +8094,11 @@ SELECT s.business_name AS proveedor, pi.series AS series, pi.number AS number, (
 
 </details>
 
-<details><summary>TEST-190 — EX=True, VES=0.972945</summary>
+<details><summary>TEST-190 — EX=True, VES=0.97</summary>
+
+**Pregunta**
+
+¿Cuál fue el total de egresos de caja en junio de 2026?
 
 **SQL gold**
 
@@ -7374,7 +8134,11 @@ SELECT COALESCE(SUM(cm.amount), 0) AS total_egresos FROM public.cash_movement AS
 
 </details>
 
-<details><summary>TEST-191 — EX=True, VES=1.0</summary>
+<details><summary>TEST-191 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el total de ingresos registrados en caja en junio de 2026?
 
 **SQL gold**
 
@@ -7410,7 +8174,11 @@ SELECT COALESCE(SUM(cm.amount), 0) AS total_ingresos FROM public.cash_movement A
 
 </details>
 
-<details><summary>TEST-192 — EX=True, VES=0.960638</summary>
+<details><summary>TEST-192 — EX=True, VES=0.96</summary>
+
+**Pregunta**
+
+¿Cuántas sesiones cerradas tuvo cada caja durante junio de 2026?
 
 **SQL gold**
 
@@ -7448,7 +8216,11 @@ SELECT cr.name AS caja, COUNT(cs.id) AS sesiones_cerradas FROM public.cash_sessi
 
 </details>
 
-<details><summary>TEST-193 — EX=True, VES=1.0</summary>
+<details><summary>TEST-193 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto se registró en ventas en efectivo y otros medios, desglosado por caja, en las sesiones cerradas durante junio de 2026?
 
 **SQL gold**
 
@@ -7488,7 +8260,11 @@ SELECT cr.name AS caja, SUM(cs.sales_cash) AS ventas_efectivo, SUM(cs.sales_othe
 
 </details>
 
-<details><summary>TEST-194 — EX=True, VES=1.0</summary>
+<details><summary>TEST-194 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue la suma de las diferencias de cierre de las sesiones cerradas en junio de 2026?
 
 **SQL gold**
 
@@ -7524,7 +8300,11 @@ SELECT COALESCE(SUM(cs.difference), 0) AS total_diferencias FROM public.cash_ses
 
 </details>
 
-<details><summary>TEST-195 — EX=True, VES=1.0</summary>
+<details><summary>TEST-195 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto dinero se movió por tipo de movimiento de caja en junio de 2026?
 
 **SQL gold**
 
@@ -7570,7 +8350,11 @@ SELECT cm.type AS tipo_movimiento, SUM(cm.amount) AS total_movido FROM public.ca
 
 </details>
 
-<details><summary>TEST-196 — EX=True, VES=1.0</summary>
+<details><summary>TEST-196 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el importe de los egresos manuales de caja, desglosado por caja registradora, en junio de 2026?
 
 **SQL gold**
 
@@ -7608,7 +8392,11 @@ SELECT cr.name AS caja_registradora, SUM(cm.amount) AS total_egresos FROM public
 
 </details>
 
-<details><summary>TEST-197 — EX=True, VES=0.982462</summary>
+<details><summary>TEST-197 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuántos movimientos y qué cantidad hubo por tipo de movimiento de inventario en junio de 2026?
 
 **SQL gold**
 
@@ -7678,7 +8466,11 @@ SELECT im.movement_type AS tipo_movimiento, COUNT(*) AS total_movimientos, SUM(i
 
 </details>
 
-<details><summary>TEST-198 — EX=True, VES=0.996511</summary>
+<details><summary>TEST-198 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué productos tuvieron salidas por venta y cuántas unidades en junio de 2026?
 
 **SQL gold**
 
@@ -7716,7 +8508,11 @@ SELECT p.name AS producto, SUM(im.quantity) AS unidades FROM public.inventory_mo
 
 </details>
 
-<details><summary>TEST-199 — EX=True, VES=1.0</summary>
+<details><summary>TEST-199 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué productos tuvieron mermas y qué cantidad en junio de 2026?
 
 **SQL gold**
 
@@ -7754,7 +8550,11 @@ SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_mo
 
 </details>
 
-<details><summary>TEST-200 — EX=True, VES=1.0</summary>
+<details><summary>TEST-200 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué insumos ingresaron por compras y en qué cantidad durante junio de 2026?
 
 **SQL gold**
 
@@ -7792,7 +8592,11 @@ SELECT p.name AS insumo, SUM(poi.quantity_received) AS cantidad_ingresada FROM p
 
 </details>
 
-<details><summary>TEST-201 — EX=True, VES=1.0</summary>
+<details><summary>TEST-201 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántas transformaciones no anuladas hubo en junio de 2026?
 
 **SQL gold**
 
@@ -7828,7 +8632,11 @@ SELECT COUNT(DISTINCT t.id) AS total_transformaciones FROM public.transformation
 
 </details>
 
-<details><summary>TEST-202 — EX=True, VES=0.918704</summary>
+<details><summary>TEST-202 — EX=True, VES=0.92</summary>
+
+**Pregunta**
+
+¿Qué cantidades de tipo Consumo y Producido hubo en transformaciones no anuladas durante junio de 2026?
 
 **SQL gold**
 
@@ -7874,7 +8682,11 @@ SELECT ti.item_type AS tipo, SUM(ti.quantity) AS cantidad FROM public.transforma
 
 </details>
 
-<details><summary>TEST-203 — EX=True, VES=1.0</summary>
+<details><summary>TEST-203 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué productos tuvieron ajustes de inventario y en qué cantidad en junio de 2026?
 
 **SQL gold**
 
@@ -7912,7 +8724,11 @@ SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_mo
 
 </details>
 
-<details><summary>TEST-204 — EX=False, VES=0.0</summary>
+<details><summary>TEST-204 — EX=False, VES=0.00</summary>
+
+**Pregunta**
+
+¿Cuánto sumaron el debe y el haber de los asientos registrados en junio de 2026?
 
 **SQL gold**
 
@@ -7950,7 +8766,11 @@ SELECT SUM(jed.debit) AS total_debe, SUM(jed.credit) AS total_haber FROM public.
 
 </details>
 
-<details><summary>TEST-205 — EX=True, VES=1.0</summary>
+<details><summary>TEST-205 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el saldo neto por cuenta contable en junio de 2026?
 
 **SQL gold**
 
@@ -7978,7 +8798,11 @@ SELECT aa.code AS codigo_cuenta, aa.name AS nombre_cuenta, COALESCE(SUM(jed.debi
 
 </details>
 
-<details><summary>TEST-206 — EX=True, VES=0.993852</summary>
+<details><summary>TEST-206 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Cuántos asientos registrados hubo por diario en junio de 2026?
 
 **SQL gold**
 
@@ -8006,7 +8830,11 @@ SELECT je.book AS diario, COUNT(DISTINCT je.id) AS total_asientos FROM public.jo
 
 </details>
 
-<details><summary>TEST-207 — EX=True, VES=1.0</summary>
+<details><summary>TEST-207 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué asientos registrados no cuadraron entre debe y haber en junio de 2026? Indica el código, la fecha, el total al debe y el total al haber de cada asiento.
 
 **SQL gold**
 
@@ -8034,7 +8862,11 @@ SELECT je.code AS code, je.entry_date AS entry_date, SUM(jed.debit) AS debit, SU
 
 </details>
 
-<details><summary>TEST-208 — EX=True, VES=0.995951</summary>
+<details><summary>TEST-208 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el saldo neto del elemento contable 6 en junio de 2026?
 
 **SQL gold**
 
@@ -8070,7 +8902,11 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto 
 
 </details>
 
-<details><summary>TEST-209 — EX=True, VES=1.0</summary>
+<details><summary>TEST-209 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto sumaron el debe y el haber por tipo de cuenta en junio de 2026?
 
 **SQL gold**
 
@@ -8098,7 +8934,11 @@ SELECT aa.type AS tipo_cuenta, COALESCE(SUM(jed.debit), 0) AS total_debe, COALES
 
 </details>
 
-<details><summary>TEST-210 — EX=True, VES=1.0</summary>
+<details><summary>TEST-210 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántos periodos contables con estado abierto estuvieron vigentes en algún momento de junio de 2026?
 
 **SQL gold**
 
@@ -8134,7 +8974,11 @@ SELECT COUNT(*) AS total_periodos FROM public.accounting_period AS ap WHERE ap.s
 
 </details>
 
-<details><summary>TEST-211 — EX=True, VES=1.0</summary>
+<details><summary>TEST-211 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el importe total de los comprobantes emitidos en julio de 2026?
 
 **SQL gold**
 
@@ -8170,7 +9014,11 @@ SELECT SUM(si.total_amount) AS total_importe FROM public.sales_invoice AS si WHE
 
 </details>
 
-<details><summary>TEST-212 — EX=True, VES=1.0</summary>
+<details><summary>TEST-212 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto se facturó por cada tipo de comprobante en julio de 2026?
 
 **SQL gold**
 
@@ -8216,7 +9064,11 @@ SELECT si.voucher_type AS tipo_comprobante, SUM(si.total_amount) AS total_factur
 
 </details>
 
-<details><summary>TEST-213 — EX=True, VES=1.0</summary>
+<details><summary>TEST-213 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto se cobró por cada medio de pago en julio de 2026?
 
 **SQL gold**
 
@@ -8262,7 +9114,11 @@ SELECT pt.name AS medio_de_pago, SUM(sp.amount) AS total_cobrado FROM public.sal
 
 </details>
 
-<details><summary>TEST-214 — EX=True, VES=1.0</summary>
+<details><summary>TEST-214 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántos pedidos cerrados para llevar hubo en julio de 2026?
 
 **SQL gold**
 
@@ -8298,7 +9154,11 @@ SELECT COUNT(DISTINCT so.id) AS total_pedidos FROM public.sales_order AS so WHER
 
 </details>
 
-<details><summary>TEST-215 — EX=True, VES=1.0</summary>
+<details><summary>TEST-215 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué productos vendieron más unidades en pedidos cerrados durante julio de 2026?
 
 **SQL gold**
 
@@ -8336,7 +9196,11 @@ SELECT p.name AS producto, SUM(oi.quantity) AS total_unidades FROM public.order_
 
 </details>
 
-<details><summary>TEST-216 — EX=True, VES=1.0</summary>
+<details><summary>TEST-216 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el total vendido por canal de pedido en julio de 2026?
 
 **SQL gold**
 
@@ -8382,7 +9246,11 @@ SELECT so.order_type AS canal, SUM(si.total_amount) AS total_vendido FROM public
 
 </details>
 
-<details><summary>TEST-217 — EX=True, VES=0.98847</summary>
+<details><summary>TEST-217 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Cuántos pedidos cerrados se atendieron en cada mesa durante julio de 2026?
 
 **SQL gold**
 
@@ -8420,7 +9288,11 @@ SELECT dt.number AS mesa, COUNT(so.id) AS total_pedidos FROM public.sales_order 
 
 </details>
 
-<details><summary>TEST-218 — EX=True, VES=1.0</summary>
+<details><summary>TEST-218 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el total de facturas de compra activas en julio de 2026?
 
 **SQL gold**
 
@@ -8456,7 +9328,11 @@ SELECT COALESCE(SUM(pi.total_amount), 0) AS total_facturas_compra FROM public.pu
 
 </details>
 
-<details><summary>TEST-219 — EX=True, VES=1.0</summary>
+<details><summary>TEST-219 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto se compró a cada proveedor en julio de 2026?
 
 **SQL gold**
 
@@ -8494,7 +9370,11 @@ SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total_comprado FROM
 
 </details>
 
-<details><summary>TEST-220 — EX=True, VES=1.0</summary>
+<details><summary>TEST-220 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto se pagó por cada medio de pago a proveedores en julio de 2026?
 
 **SQL gold**
 
@@ -8532,7 +9412,11 @@ SELECT pt.name AS medio_pago, SUM(pp.amount) AS total_pagado FROM public.purchas
 
 </details>
 
-<details><summary>TEST-221 — EX=True, VES=1.0</summary>
+<details><summary>TEST-221 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto se gastó por categoría en compras informales durante julio de 2026?
 
 **SQL gold**
 
@@ -8570,7 +9454,11 @@ SELECT ip.expense_category AS categoria, SUM(ip.amount_paid) AS total_gastado FR
 
 </details>
 
-<details><summary>TEST-222 — EX=True, VES=0.997609</summary>
+<details><summary>TEST-222 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántas órdenes de compra hubo por estado en julio de 2026?
 
 **SQL gold**
 
@@ -8616,7 +9504,11 @@ SELECT po.status AS estado, COUNT(*) AS total_ordenes FROM public.purchase_order
 
 </details>
 
-<details><summary>TEST-223 — EX=True, VES=1.0</summary>
+<details><summary>TEST-223 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántas unidades recibidas hubo por producto en órdenes de compra de julio de 2026?
 
 **SQL gold**
 
@@ -8654,7 +9546,11 @@ SELECT p.name AS producto, SUM(poi.quantity_received) AS unidades_recibidas FROM
 
 </details>
 
-<details><summary>TEST-224 — EX=True, VES=0.976581</summary>
+<details><summary>TEST-224 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Qué facturas de compra activas tienen saldo pendiente en julio de 2026? Indica el proveedor, la serie, el número y el saldo pendiente de cada factura.
 
 **SQL gold**
 
@@ -8696,7 +9592,11 @@ SELECT s.business_name AS proveedor, pi.series AS serie, pi.number AS numero, (p
 
 </details>
 
-<details><summary>TEST-225 — EX=True, VES=0.98442</summary>
+<details><summary>TEST-225 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuál fue el total de egresos de caja en julio de 2026?
 
 **SQL gold**
 
@@ -8732,7 +9632,11 @@ SELECT SUM(cm.amount) AS total_egresos FROM public.cash_movement AS cm WHERE cm.
 
 </details>
 
-<details><summary>TEST-226 — EX=True, VES=0.983127</summary>
+<details><summary>TEST-226 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuál fue el total de ingresos registrados en caja en julio de 2026?
 
 **SQL gold**
 
@@ -8768,7 +9672,11 @@ SELECT SUM(cm.amount) AS total_ingresos FROM public.cash_movement AS cm WHERE cm
 
 </details>
 
-<details><summary>TEST-227 — EX=True, VES=0.972857</summary>
+<details><summary>TEST-227 — EX=True, VES=0.97</summary>
+
+**Pregunta**
+
+¿Cuántas sesiones cerradas tuvo cada caja durante julio de 2026?
 
 **SQL gold**
 
@@ -8806,7 +9714,11 @@ SELECT cr.name AS caja, COUNT(cs.id) AS sesiones_cerradas FROM public.cash_sessi
 
 </details>
 
-<details><summary>TEST-228 — EX=True, VES=0.980093</summary>
+<details><summary>TEST-228 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuánto se registró en ventas en efectivo y otros medios, desglosado por caja, en las sesiones cerradas durante julio de 2026?
 
 **SQL gold**
 
@@ -8846,7 +9758,11 @@ SELECT cr.name AS caja, SUM(cs.sales_cash) AS ventas_efectivo, SUM(cs.sales_othe
 
 </details>
 
-<details><summary>TEST-229 — EX=True, VES=0.998261</summary>
+<details><summary>TEST-229 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue la suma de las diferencias de cierre de las sesiones cerradas en julio de 2026?
 
 **SQL gold**
 
@@ -8882,7 +9798,11 @@ SELECT COALESCE(SUM(cs.difference), 0) AS suma_diferencias FROM public.cash_sess
 
 </details>
 
-<details><summary>TEST-230 — EX=True, VES=1.0</summary>
+<details><summary>TEST-230 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto dinero se movió por tipo de movimiento de caja en julio de 2026?
 
 **SQL gold**
 
@@ -8928,7 +9848,11 @@ SELECT cm.type AS tipo_movimiento, SUM(cm.amount) AS total_movido FROM public.ca
 
 </details>
 
-<details><summary>TEST-231 — EX=True, VES=1.0</summary>
+<details><summary>TEST-231 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el importe de los egresos manuales de caja, desglosado por caja registradora, en julio de 2026?
 
 **SQL gold**
 
@@ -8966,7 +9890,11 @@ SELECT cr.name AS caja_registradora, SUM(cm.amount) AS total_egresos FROM public
 
 </details>
 
-<details><summary>TEST-232 — EX=True, VES=0.992763</summary>
+<details><summary>TEST-232 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Cuántos movimientos y qué cantidad hubo por tipo de movimiento de inventario en julio de 2026?
 
 **SQL gold**
 
@@ -9036,7 +9964,11 @@ SELECT im.movement_type AS tipo_movimiento, COUNT(*) AS total_movimientos, SUM(i
 
 </details>
 
-<details><summary>TEST-233 — EX=True, VES=1.0</summary>
+<details><summary>TEST-233 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué productos tuvieron salidas por venta y cuántas unidades en julio de 2026?
 
 **SQL gold**
 
@@ -9074,7 +10006,11 @@ SELECT p.name AS producto, SUM(im.quantity) AS unidades FROM public.inventory_mo
 
 </details>
 
-<details><summary>TEST-234 — EX=True, VES=1.0</summary>
+<details><summary>TEST-234 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué productos tuvieron mermas y qué cantidad en julio de 2026?
 
 **SQL gold**
 
@@ -9112,7 +10048,11 @@ SELECT p.name AS product_name, SUM(im.quantity) AS total_quantity FROM public.in
 
 </details>
 
-<details><summary>TEST-235 — EX=True, VES=1.0</summary>
+<details><summary>TEST-235 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué insumos ingresaron por compras y en qué cantidad durante julio de 2026?
 
 **SQL gold**
 
@@ -9150,7 +10090,11 @@ SELECT p.name AS insumo, SUM(poi.quantity_received) AS cantidad FROM public.purc
 
 </details>
 
-<details><summary>TEST-236 — EX=True, VES=0.978057</summary>
+<details><summary>TEST-236 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuántas transformaciones no anuladas hubo en julio de 2026?
 
 **SQL gold**
 
@@ -9186,7 +10130,11 @@ SELECT COUNT(t.id) AS total_transformaciones FROM public.transformation AS t WHE
 
 </details>
 
-<details><summary>TEST-237 — EX=True, VES=1.0</summary>
+<details><summary>TEST-237 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué cantidades de tipo Consumo y Producido hubo en transformaciones no anuladas durante julio de 2026?
 
 **SQL gold**
 
@@ -9232,7 +10180,11 @@ SELECT ti.item_type AS tipo, SUM(ti.quantity) AS cantidad FROM public.transforma
 
 </details>
 
-<details><summary>TEST-238 — EX=True, VES=0.998441</summary>
+<details><summary>TEST-238 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué productos tuvieron ajustes de inventario y en qué cantidad en julio de 2026?
 
 **SQL gold**
 
@@ -9270,7 +10222,11 @@ SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_mo
 
 </details>
 
-<details><summary>TEST-239 — EX=False, VES=0.0</summary>
+<details><summary>TEST-239 — EX=False, VES=0.00</summary>
+
+**Pregunta**
+
+¿Cuánto sumaron el debe y el haber de los asientos registrados en julio de 2026?
 
 **SQL gold**
 
@@ -9308,7 +10264,11 @@ SELECT SUM(jed.debit) AS total_debe, SUM(jed.credit) AS total_haber FROM public.
 
 </details>
 
-<details><summary>TEST-240 — EX=True, VES=0.987244</summary>
+<details><summary>TEST-240 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Cuál fue el saldo neto por cuenta contable en julio de 2026?
 
 **SQL gold**
 
@@ -9336,7 +10296,11 @@ SELECT aa.code AS codigo_cuenta, aa.name AS nombre_cuenta, COALESCE(SUM(jed.debi
 
 </details>
 
-<details><summary>TEST-241 — EX=True, VES=1.0</summary>
+<details><summary>TEST-241 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántos asientos registrados hubo por diario en julio de 2026?
 
 **SQL gold**
 
@@ -9364,7 +10328,11 @@ SELECT je.book AS diario, COUNT(DISTINCT je.id) AS total_asientos FROM public.jo
 
 </details>
 
-<details><summary>TEST-242 — EX=True, VES=1.0</summary>
+<details><summary>TEST-242 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué asientos registrados no cuadraron entre debe y haber en julio de 2026? Indica el código, la fecha, el total al debe y el total al haber de cada asiento.
 
 **SQL gold**
 
@@ -9392,7 +10360,11 @@ SELECT je.code AS code, je.entry_date AS entry_date, SUM(jed.debit) AS debit, SU
 
 </details>
 
-<details><summary>TEST-243 — EX=True, VES=1.0</summary>
+<details><summary>TEST-243 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el saldo neto del elemento contable 7 en julio de 2026?
 
 **SQL gold**
 
@@ -9428,7 +10400,11 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo FROM 
 
 </details>
 
-<details><summary>TEST-244 — EX=True, VES=0.96747</summary>
+<details><summary>TEST-244 — EX=True, VES=0.97</summary>
+
+**Pregunta**
+
+¿Cuánto sumaron el debe y el haber por tipo de cuenta en julio de 2026?
 
 **SQL gold**
 
@@ -9456,7 +10432,11 @@ SELECT aa.type AS tipo_cuenta, SUM(jed.debit) AS total_debe, SUM(jed.credit) AS 
 
 </details>
 
-<details><summary>TEST-245 — EX=True, VES=1.0</summary>
+<details><summary>TEST-245 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántos periodos contables con estado abierto estuvieron vigentes en algún momento de julio de 2026?
 
 **SQL gold**
 
@@ -9492,7 +10472,11 @@ SELECT COUNT(*) AS total_periodos FROM public.accounting_period AS ap WHERE ap.s
 
 </details>
 
-<details><summary>TEST-246 — EX=True, VES=0.989255</summary>
+<details><summary>TEST-246 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Cuál fue el importe total de los comprobantes emitidos en agosto de 2026?
 
 **SQL gold**
 
@@ -9528,7 +10512,11 @@ SELECT SUM(si.total_amount) AS importe_total FROM public.sales_invoice AS si WHE
 
 </details>
 
-<details><summary>TEST-247 — EX=True, VES=0.996812</summary>
+<details><summary>TEST-247 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto se facturó por cada tipo de comprobante en agosto de 2026?
 
 **SQL gold**
 
@@ -9574,7 +10562,11 @@ SELECT si.voucher_type AS tipo_comprobante, SUM(si.total_amount) AS total_factur
 
 </details>
 
-<details><summary>TEST-248 — EX=True, VES=0.968727</summary>
+<details><summary>TEST-248 — EX=True, VES=0.97</summary>
+
+**Pregunta**
+
+¿Cuánto se cobró por cada medio de pago en agosto de 2026?
 
 **SQL gold**
 
@@ -9620,7 +10612,11 @@ SELECT pt.name AS medio_pago, SUM(sp.amount) AS total_cobrado FROM public.sales_
 
 </details>
 
-<details><summary>TEST-249 — EX=True, VES=1.0</summary>
+<details><summary>TEST-249 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántos pedidos cerrados para llevar hubo en agosto de 2026?
 
 **SQL gold**
 
@@ -9656,7 +10652,11 @@ SELECT COUNT(*) AS total_pedidos FROM public.sales_order AS so WHERE so.status =
 
 </details>
 
-<details><summary>TEST-250 — EX=True, VES=0.941092</summary>
+<details><summary>TEST-250 — EX=True, VES=0.94</summary>
+
+**Pregunta**
+
+¿Qué productos vendieron más unidades en pedidos cerrados durante agosto de 2026?
 
 **SQL gold**
 
@@ -9694,7 +10694,11 @@ SELECT p.name AS producto, SUM(oi.quantity) AS total_unidades FROM public.order_
 
 </details>
 
-<details><summary>TEST-251 — EX=True, VES=0.988446</summary>
+<details><summary>TEST-251 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Cuál fue el total vendido por canal de pedido en agosto de 2026?
 
 **SQL gold**
 
@@ -9740,7 +10744,11 @@ SELECT so.order_type AS canal, SUM(si.total_amount) AS total_vendido FROM public
 
 </details>
 
-<details><summary>TEST-252 — EX=True, VES=0.986113</summary>
+<details><summary>TEST-252 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Cuántos pedidos cerrados se atendieron en cada mesa durante agosto de 2026?
 
 **SQL gold**
 
@@ -9778,7 +10786,11 @@ SELECT dt.number AS mesa, COUNT(so.id) AS total_pedidos FROM public.dining_table
 
 </details>
 
-<details><summary>TEST-253 — EX=True, VES=0.971453</summary>
+<details><summary>TEST-253 — EX=True, VES=0.97</summary>
+
+**Pregunta**
+
+¿Cuál fue el total de facturas de compra activas en agosto de 2026?
 
 **SQL gold**
 
@@ -9814,7 +10826,11 @@ SELECT COALESCE(SUM(pi.total_amount), 0) AS total_facturas_compra FROM public.pu
 
 </details>
 
-<details><summary>TEST-254 — EX=True, VES=0.976164</summary>
+<details><summary>TEST-254 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuánto se compró a cada proveedor en agosto de 2026?
 
 **SQL gold**
 
@@ -9852,7 +10868,11 @@ SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total_compras FROM 
 
 </details>
 
-<details><summary>TEST-255 — EX=True, VES=0.996372</summary>
+<details><summary>TEST-255 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto se pagó por cada medio de pago a proveedores en agosto de 2026?
 
 **SQL gold**
 
@@ -9890,7 +10910,11 @@ SELECT pt.name AS medio_de_pago, SUM(pp.amount) AS total_pagado FROM public.purc
 
 </details>
 
-<details><summary>TEST-256 — EX=True, VES=0.984129</summary>
+<details><summary>TEST-256 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuánto se gastó por categoría en compras informales durante agosto de 2026?
 
 **SQL gold**
 
@@ -9928,7 +10952,11 @@ SELECT ii.expense_category AS categoria, SUM(ii.amount_paid) AS total_gastado FR
 
 </details>
 
-<details><summary>TEST-257 — EX=True, VES=0.985907</summary>
+<details><summary>TEST-257 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Cuántas órdenes de compra hubo por estado en agosto de 2026?
 
 **SQL gold**
 
@@ -9974,7 +11002,11 @@ SELECT po.status AS estado, COUNT(*) AS total_ordenes FROM public.purchase_order
 
 </details>
 
-<details><summary>TEST-258 — EX=True, VES=1.0</summary>
+<details><summary>TEST-258 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántas unidades recibidas hubo por producto en órdenes de compra de agosto de 2026?
 
 **SQL gold**
 
@@ -10012,7 +11044,11 @@ SELECT p.name AS producto, SUM(poi.quantity_received) AS total_unidades_recibida
 
 </details>
 
-<details><summary>TEST-259 — EX=True, VES=1.0</summary>
+<details><summary>TEST-259 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué facturas de compra activas tienen saldo pendiente en agosto de 2026? Indica el proveedor, la serie, el número y el saldo pendiente de cada factura.
 
 **SQL gold**
 
@@ -10054,7 +11090,11 @@ SELECT s.business_name AS proveedor, pi.series AS serie, pi.number AS number, pi
 
 </details>
 
-<details><summary>TEST-260 — EX=True, VES=1.0</summary>
+<details><summary>TEST-260 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el total de egresos de caja en agosto de 2026?
 
 **SQL gold**
 
@@ -10090,7 +11130,11 @@ SELECT COALESCE(SUM(cm.amount), 0) AS total_egresos FROM public.cash_movement AS
 
 </details>
 
-<details><summary>TEST-261 — EX=True, VES=0.998153</summary>
+<details><summary>TEST-261 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el total de ingresos registrados en caja en agosto de 2026?
 
 **SQL gold**
 
@@ -10126,7 +11170,11 @@ SELECT COALESCE(SUM(cm.amount), 0) AS total_ingresos FROM public.cash_movement A
 
 </details>
 
-<details><summary>TEST-262 — EX=True, VES=0.99135</summary>
+<details><summary>TEST-262 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Cuántas sesiones cerradas tuvo cada caja durante agosto de 2026?
 
 **SQL gold**
 
@@ -10164,7 +11212,11 @@ SELECT cr.name AS caja, COUNT(cs.id) AS sesiones_cerradas FROM public.cash_sessi
 
 </details>
 
-<details><summary>TEST-263 — EX=True, VES=0.996494</summary>
+<details><summary>TEST-263 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto se registró en ventas en efectivo y otros medios, desglosado por caja, en las sesiones cerradas durante agosto de 2026?
 
 **SQL gold**
 
@@ -10204,7 +11256,11 @@ SELECT cr.name AS caja, SUM(cs.sales_cash) AS ventas_efectivo, SUM(cs.sales_othe
 
 </details>
 
-<details><summary>TEST-264 — EX=True, VES=1.0</summary>
+<details><summary>TEST-264 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue la suma de las diferencias de cierre de las sesiones cerradas en agosto de 2026?
 
 **SQL gold**
 
@@ -10240,7 +11296,11 @@ SELECT SUM(cs.difference) AS suma_diferencias FROM public.cash_session AS cs WHE
 
 </details>
 
-<details><summary>TEST-265 — EX=True, VES=1.0</summary>
+<details><summary>TEST-265 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto dinero se movió por tipo de movimiento de caja en agosto de 2026?
 
 **SQL gold**
 
@@ -10286,7 +11346,11 @@ SELECT cm.type AS tipo_movimiento, SUM(cm.amount) AS total_monto FROM public.cas
 
 </details>
 
-<details><summary>TEST-266 — EX=True, VES=0.979242</summary>
+<details><summary>TEST-266 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuál fue el importe de los egresos manuales de caja, desglosado por caja registradora, en agosto de 2026?
 
 **SQL gold**
 
@@ -10324,7 +11388,11 @@ SELECT cr.name AS caja_registradora, SUM(cm.amount) AS total_egresos FROM public
 
 </details>
 
-<details><summary>TEST-267 — EX=True, VES=0.993763</summary>
+<details><summary>TEST-267 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Cuántos movimientos y qué cantidad hubo por tipo de movimiento de inventario en agosto de 2026?
 
 **SQL gold**
 
@@ -10394,7 +11462,11 @@ SELECT im.movement_type AS tipo_movimiento, COUNT(*) AS total_movimientos, SUM(i
 
 </details>
 
-<details><summary>TEST-268 — EX=True, VES=0.984527</summary>
+<details><summary>TEST-268 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Qué productos tuvieron salidas por venta y cuántas unidades en agosto de 2026?
 
 **SQL gold**
 
@@ -10432,7 +11504,11 @@ SELECT p.name AS producto, SUM(im.quantity) AS unidades FROM public.inventory_mo
 
 </details>
 
-<details><summary>TEST-269 — EX=True, VES=1.0</summary>
+<details><summary>TEST-269 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué productos tuvieron mermas y qué cantidad en agosto de 2026?
 
 **SQL gold**
 
@@ -10470,7 +11546,11 @@ SELECT p.name AS producto, SUM(im.quantity) AS cantidad_merma FROM public.invent
 
 </details>
 
-<details><summary>TEST-270 — EX=True, VES=0.995228</summary>
+<details><summary>TEST-270 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué insumos ingresaron por compras y en qué cantidad durante agosto de 2026?
 
 **SQL gold**
 
@@ -10508,7 +11588,11 @@ SELECT p.name AS insumo, SUM(poi.quantity_received) AS cantidad_recibida FROM pu
 
 </details>
 
-<details><summary>TEST-271 — EX=True, VES=1.0</summary>
+<details><summary>TEST-271 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántas transformaciones no anuladas hubo en agosto de 2026?
 
 **SQL gold**
 
@@ -10544,7 +11628,11 @@ SELECT COUNT(*) AS total_transformations FROM public.transformation AS t WHERE t
 
 </details>
 
-<details><summary>TEST-272 — EX=True, VES=0.972717</summary>
+<details><summary>TEST-272 — EX=True, VES=0.97</summary>
+
+**Pregunta**
+
+¿Qué cantidades de tipo Consumo y Producido hubo en transformaciones no anuladas durante agosto de 2026?
 
 **SQL gold**
 
@@ -10590,7 +11678,11 @@ SELECT ti.item_type AS tipo, SUM(ti.quantity) AS total_cantidad FROM public.tran
 
 </details>
 
-<details><summary>TEST-273 — EX=True, VES=0.993341</summary>
+<details><summary>TEST-273 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Qué productos tuvieron ajustes de inventario y en qué cantidad en agosto de 2026?
 
 **SQL gold**
 
@@ -10628,7 +11720,11 @@ SELECT p.name AS product_name, SUM(im.quantity) AS total_quantity FROM public.in
 
 </details>
 
-<details><summary>TEST-274 — EX=True, VES=1.0</summary>
+<details><summary>TEST-274 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto sumaron el debe y el haber de los asientos registrados en agosto de 2026?
 
 **SQL gold**
 
@@ -10666,7 +11762,11 @@ SELECT COALESCE(SUM(jed.debit), 0) AS total_debe, COALESCE(SUM(jed.credit), 0) A
 
 </details>
 
-<details><summary>TEST-275 — EX=True, VES=0.972315</summary>
+<details><summary>TEST-275 — EX=True, VES=0.97</summary>
+
+**Pregunta**
+
+¿Cuál fue el saldo neto por cuenta contable en agosto de 2026?
 
 **SQL gold**
 
@@ -10694,7 +11794,11 @@ SELECT aa.code AS codigo_cuenta, aa.name AS nombre_cuenta, COALESCE(SUM(jed.debi
 
 </details>
 
-<details><summary>TEST-276 — EX=True, VES=0.925206</summary>
+<details><summary>TEST-276 — EX=True, VES=0.93</summary>
+
+**Pregunta**
+
+¿Cuántos asientos registrados hubo por diario en agosto de 2026?
 
 **SQL gold**
 
@@ -10722,7 +11826,11 @@ SELECT je.book AS diario, COUNT(DISTINCT je.id) AS total_asientos FROM public.jo
 
 </details>
 
-<details><summary>TEST-277 — EX=True, VES=1.0</summary>
+<details><summary>TEST-277 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué asientos registrados no cuadraron entre debe y haber en agosto de 2026? Indica el código, la fecha, el total al debe y el total al haber de cada asiento.
 
 **SQL gold**
 
@@ -10750,7 +11858,11 @@ SELECT je.code AS code, je.entry_date AS entry_date, SUM(jed.debit) AS debit, SU
 
 </details>
 
-<details><summary>TEST-278 — EX=True, VES=1.0</summary>
+<details><summary>TEST-278 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el saldo neto del elemento contable 1 en agosto de 2026?
 
 **SQL gold**
 
@@ -10786,7 +11898,11 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto 
 
 </details>
 
-<details><summary>TEST-279 — EX=True, VES=1.0</summary>
+<details><summary>TEST-279 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto sumaron el debe y el haber por tipo de cuenta en agosto de 2026?
 
 **SQL gold**
 
@@ -10814,7 +11930,11 @@ SELECT aa.type AS tipo_cuenta, COALESCE(SUM(jed.debit), 0) AS total_debe, COALES
 
 </details>
 
-<details><summary>TEST-280 — EX=True, VES=1.0</summary>
+<details><summary>TEST-280 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántos periodos contables con estado abierto estuvieron vigentes en algún momento de agosto de 2026?
 
 **SQL gold**
 
@@ -10850,7 +11970,11 @@ SELECT COUNT(*) AS total_periodos FROM public.accounting_period AS ap WHERE ap.s
 
 </details>
 
-<details><summary>TEST-281 — EX=True, VES=1.0</summary>
+<details><summary>TEST-281 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el importe total de los comprobantes emitidos en septiembre de 2026?
 
 **SQL gold**
 
@@ -10886,7 +12010,11 @@ SELECT SUM(si.total_amount) AS importe_total FROM public.sales_invoice AS si WHE
 
 </details>
 
-<details><summary>TEST-282 — EX=True, VES=1.0</summary>
+<details><summary>TEST-282 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto se facturó por cada tipo de comprobante en septiembre de 2026?
 
 **SQL gold**
 
@@ -10932,7 +12060,11 @@ SELECT si.voucher_type AS tipo_comprobante, SUM(si.total_amount) AS total_factur
 
 </details>
 
-<details><summary>TEST-283 — EX=True, VES=0.964681</summary>
+<details><summary>TEST-283 — EX=True, VES=0.96</summary>
+
+**Pregunta**
+
+¿Cuánto se cobró por cada medio de pago en septiembre de 2026?
 
 **SQL gold**
 
@@ -10978,7 +12110,11 @@ SELECT pt.name AS medio_de_pago, SUM(sp.amount) AS total_cobrado FROM public.sal
 
 </details>
 
-<details><summary>TEST-284 — EX=True, VES=1.0</summary>
+<details><summary>TEST-284 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántos pedidos cerrados para llevar hubo en septiembre de 2026?
 
 **SQL gold**
 
@@ -11014,7 +12150,11 @@ SELECT COUNT(*) AS total_pedidos FROM public.sales_order AS so WHERE so.status =
 
 </details>
 
-<details><summary>TEST-285 — EX=True, VES=1.0</summary>
+<details><summary>TEST-285 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué productos vendieron más unidades en pedidos cerrados durante septiembre de 2026?
 
 **SQL gold**
 
@@ -11052,7 +12192,11 @@ SELECT p.name AS producto, SUM(oi.quantity) AS unidades FROM public.order_item A
 
 </details>
 
-<details><summary>TEST-286 — EX=True, VES=1.0</summary>
+<details><summary>TEST-286 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el total vendido por canal de pedido en septiembre de 2026?
 
 **SQL gold**
 
@@ -11098,7 +12242,11 @@ SELECT so.order_type AS canal, SUM(si.total_amount) AS total_vendido FROM public
 
 </details>
 
-<details><summary>TEST-287 — EX=True, VES=1.0</summary>
+<details><summary>TEST-287 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántos pedidos cerrados se atendieron en cada mesa durante septiembre de 2026?
 
 **SQL gold**
 
@@ -11136,7 +12284,11 @@ SELECT dt.number AS mesa, COUNT(DISTINCT so.id) AS total_pedidos FROM public.sal
 
 </details>
 
-<details><summary>TEST-288 — EX=True, VES=0.981171</summary>
+<details><summary>TEST-288 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuál fue el total de facturas de compra activas en septiembre de 2026?
 
 **SQL gold**
 
@@ -11173,7 +12325,11 @@ SELECT COUNT(*) AS total_facturas, COALESCE(SUM(pi.total_amount), 0) AS monto_to
 
 </details>
 
-<details><summary>TEST-289 — EX=True, VES=1.0</summary>
+<details><summary>TEST-289 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto se compró a cada proveedor en septiembre de 2026?
 
 **SQL gold**
 
@@ -11211,7 +12367,11 @@ SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total_compras FROM 
 
 </details>
 
-<details><summary>TEST-290 — EX=True, VES=0.98469</summary>
+<details><summary>TEST-290 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuánto se pagó por cada medio de pago a proveedores en septiembre de 2026?
 
 **SQL gold**
 
@@ -11249,7 +12409,11 @@ SELECT pt.name AS medio_de_pago, SUM(pp.amount) AS total_pagado FROM public.purc
 
 </details>
 
-<details><summary>TEST-291 — EX=True, VES=0.996987</summary>
+<details><summary>TEST-291 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto se gastó por categoría en compras informales durante septiembre de 2026?
 
 **SQL gold**
 
@@ -11287,7 +12451,11 @@ SELECT ip.expense_category AS categoria, SUM(ip.amount_paid) AS total_gastado FR
 
 </details>
 
-<details><summary>TEST-292 — EX=True, VES=0.995616</summary>
+<details><summary>TEST-292 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántas órdenes de compra hubo por estado en septiembre de 2026?
 
 **SQL gold**
 
@@ -11333,7 +12501,11 @@ SELECT po.status AS estado, COUNT(*) AS total_ordenes FROM public.purchase_order
 
 </details>
 
-<details><summary>TEST-293 — EX=True, VES=0.986265</summary>
+<details><summary>TEST-293 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Cuántas unidades recibidas hubo por producto en órdenes de compra de septiembre de 2026?
 
 **SQL gold**
 
@@ -11371,7 +12543,11 @@ SELECT p.name AS producto, SUM(poi.quantity_received) AS unidades_recibidas FROM
 
 </details>
 
-<details><summary>TEST-294 — EX=True, VES=1.0</summary>
+<details><summary>TEST-294 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué facturas de compra activas tienen saldo pendiente en septiembre de 2026? Indica el proveedor, la serie, el número y el saldo pendiente de cada factura.
 
 **SQL gold**
 
@@ -11413,7 +12589,11 @@ SELECT s.business_name AS proveedor, pi.series AS serie, pi.number AS numero, (p
 
 </details>
 
-<details><summary>TEST-295 — EX=True, VES=0.997242</summary>
+<details><summary>TEST-295 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el total de egresos de caja en septiembre de 2026?
 
 **SQL gold**
 
@@ -11449,7 +12629,11 @@ SELECT COALESCE(SUM(cm.amount), 0) AS total_egresos FROM public.cash_movement AS
 
 </details>
 
-<details><summary>TEST-296 — EX=True, VES=0.978602</summary>
+<details><summary>TEST-296 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuál fue el total de ingresos registrados en caja en septiembre de 2026?
 
 **SQL gold**
 
@@ -11485,7 +12669,11 @@ SELECT COALESCE(SUM(cm.amount), 0) AS total_ingresos FROM public.cash_movement A
 
 </details>
 
-<details><summary>TEST-297 — EX=True, VES=1.0</summary>
+<details><summary>TEST-297 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántas sesiones cerradas tuvo cada caja durante septiembre de 2026?
 
 **SQL gold**
 
@@ -11523,7 +12711,11 @@ SELECT cr.name AS caja, COUNT(cs.id) AS sesiones_cerradas FROM public.cash_sessi
 
 </details>
 
-<details><summary>TEST-298 — EX=True, VES=0.981078</summary>
+<details><summary>TEST-298 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuánto se registró en ventas en efectivo y otros medios, desglosado por caja, en las sesiones cerradas durante septiembre de 2026?
 
 **SQL gold**
 
@@ -11563,7 +12755,11 @@ SELECT cr.name AS caja, SUM(cs.sales_cash) AS ventas_efectivo, SUM(cs.sales_othe
 
 </details>
 
-<details><summary>TEST-299 — EX=True, VES=0.963103</summary>
+<details><summary>TEST-299 — EX=True, VES=0.96</summary>
+
+**Pregunta**
+
+¿Cuál fue la suma de las diferencias de cierre de las sesiones cerradas en septiembre de 2026?
 
 **SQL gold**
 
@@ -11599,7 +12795,11 @@ SELECT COALESCE(SUM(cs.difference), 0) AS suma_diferencias FROM public.cash_sess
 
 </details>
 
-<details><summary>TEST-300 — EX=True, VES=1.0</summary>
+<details><summary>TEST-300 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto dinero se movió por tipo de movimiento de caja en septiembre de 2026?
 
 **SQL gold**
 
@@ -11645,7 +12845,11 @@ SELECT cm.type AS tipo_movimiento, SUM(cm.amount) AS total_movido FROM public.ca
 
 </details>
 
-<details><summary>TEST-301 — EX=True, VES=1.0</summary>
+<details><summary>TEST-301 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el importe de los egresos manuales de caja, desglosado por caja registradora, en septiembre de 2026?
 
 **SQL gold**
 
@@ -11683,7 +12887,11 @@ SELECT cr.name AS caja_registradora, SUM(cm.amount) AS total_egresos FROM public
 
 </details>
 
-<details><summary>TEST-302 — EX=True, VES=1.0</summary>
+<details><summary>TEST-302 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántos movimientos y qué cantidad hubo por tipo de movimiento de inventario en septiembre de 2026?
 
 **SQL gold**
 
@@ -11753,7 +12961,11 @@ SELECT im.movement_type AS tipo_movimiento, COUNT(*) AS total_movimientos, SUM(i
 
 </details>
 
-<details><summary>TEST-303 — EX=True, VES=0.977056</summary>
+<details><summary>TEST-303 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Qué productos tuvieron salidas por venta y cuántas unidades en septiembre de 2026?
 
 **SQL gold**
 
@@ -11791,7 +13003,11 @@ SELECT p.name AS producto, SUM(im.quantity) AS unidades_vendidas FROM public.inv
 
 </details>
 
-<details><summary>TEST-304 — EX=True, VES=0.965201</summary>
+<details><summary>TEST-304 — EX=True, VES=0.97</summary>
+
+**Pregunta**
+
+¿Qué productos tuvieron mermas y qué cantidad en septiembre de 2026?
 
 **SQL gold**
 
@@ -11829,7 +13045,11 @@ SELECT p.name AS product_name, SUM(im.quantity) AS total_quantity FROM public.in
 
 </details>
 
-<details><summary>TEST-305 — EX=True, VES=0.990024</summary>
+<details><summary>TEST-305 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Qué insumos ingresaron por compras y en qué cantidad durante septiembre de 2026?
 
 **SQL gold**
 
@@ -11867,7 +13087,11 @@ SELECT p.name AS insumo, SUM(im.quantity) AS cantidad FROM public.inventory_move
 
 </details>
 
-<details><summary>TEST-306 — EX=True, VES=0.983184</summary>
+<details><summary>TEST-306 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuántas transformaciones no anuladas hubo en septiembre de 2026?
 
 **SQL gold**
 
@@ -11903,7 +13127,11 @@ SELECT COUNT(*) AS total_transformaciones FROM public.transformation AS t WHERE 
 
 </details>
 
-<details><summary>TEST-307 — EX=True, VES=1.0</summary>
+<details><summary>TEST-307 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué cantidades de tipo Consumo y Producido hubo en transformaciones no anuladas durante septiembre de 2026?
 
 **SQL gold**
 
@@ -11949,7 +13177,11 @@ SELECT ti.item_type AS item_type, SUM(ti.quantity) AS total_quantity FROM public
 
 </details>
 
-<details><summary>TEST-308 — EX=True, VES=1.0</summary>
+<details><summary>TEST-308 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué productos tuvieron ajustes de inventario y en qué cantidad en septiembre de 2026?
 
 **SQL gold**
 
@@ -11987,7 +13219,11 @@ SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_mo
 
 </details>
 
-<details><summary>TEST-309 — EX=True, VES=0.986861</summary>
+<details><summary>TEST-309 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Cuánto sumaron el debe y el haber de los asientos registrados en septiembre de 2026?
 
 **SQL gold**
 
@@ -12025,7 +13261,11 @@ SELECT SUM(jed.debit) AS total_debe, SUM(jed.credit) AS total_haber FROM public.
 
 </details>
 
-<details><summary>TEST-310 — EX=True, VES=1.0</summary>
+<details><summary>TEST-310 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el saldo neto por cuenta contable en septiembre de 2026?
 
 **SQL gold**
 
@@ -12155,7 +13395,11 @@ SELECT aa.code AS codigo_cuenta, aa.name AS nombre_cuenta, COALESCE(SUM(jed.debi
 
 </details>
 
-<details><summary>TEST-311 — EX=True, VES=0.998063</summary>
+<details><summary>TEST-311 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántos asientos registrados hubo por diario en septiembre de 2026?
 
 **SQL gold**
 
@@ -12193,7 +13437,11 @@ SELECT je.book AS diario, COUNT(DISTINCT je.id) AS total_asientos FROM public.jo
 
 </details>
 
-<details><summary>TEST-312 — EX=True, VES=0.999796</summary>
+<details><summary>TEST-312 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué asientos registrados no cuadraron entre debe y haber en septiembre de 2026? Indica el código, la fecha, el total al debe y el total al haber de cada asiento.
 
 **SQL gold**
 
@@ -12221,7 +13469,11 @@ SELECT je.code AS code, je.entry_date AS entry_date, SUM(jed.debit) AS debit, SU
 
 </details>
 
-<details><summary>TEST-313 — EX=True, VES=0.978929</summary>
+<details><summary>TEST-313 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuál fue el saldo neto del elemento contable 2 en septiembre de 2026?
 
 **SQL gold**
 
@@ -12257,7 +13509,11 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto 
 
 </details>
 
-<details><summary>TEST-314 — EX=True, VES=1.0</summary>
+<details><summary>TEST-314 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto sumaron el debe y el haber por tipo de cuenta en septiembre de 2026?
 
 **SQL gold**
 
@@ -12317,7 +13573,11 @@ SELECT aa.type AS tipo_cuenta, COALESCE(SUM(jed.debit), 0) AS total_debe, COALES
 
 </details>
 
-<details><summary>TEST-315 — EX=True, VES=0.954979</summary>
+<details><summary>TEST-315 — EX=True, VES=0.95</summary>
+
+**Pregunta**
+
+¿Cuántos periodos contables con estado abierto estuvieron vigentes en algún momento de septiembre de 2026?
 
 **SQL gold**
 
@@ -12353,7 +13613,11 @@ SELECT COUNT(*) AS total_periodos FROM public.accounting_period AS ap WHERE ap.s
 
 </details>
 
-<details><summary>TEST-316 — EX=True, VES=1.0</summary>
+<details><summary>TEST-316 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el importe total de los comprobantes emitidos en octubre de 2026?
 
 **SQL gold**
 
@@ -12389,7 +13653,11 @@ SELECT COALESCE(SUM(si.total_amount), 0) AS total_importe FROM public.sales_invo
 
 </details>
 
-<details><summary>TEST-317 — EX=True, VES=1.0</summary>
+<details><summary>TEST-317 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto se facturó por cada tipo de comprobante en octubre de 2026?
 
 **SQL gold**
 
@@ -12435,7 +13703,11 @@ SELECT si.voucher_type AS tipo_comprobante, SUM(si.total_amount) AS total_factur
 
 </details>
 
-<details><summary>TEST-318 — EX=True, VES=0.980456</summary>
+<details><summary>TEST-318 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuánto se cobró por cada medio de pago en octubre de 2026?
 
 **SQL gold**
 
@@ -12497,7 +13769,11 @@ SELECT pt.name AS medio_de_pago, SUM(sp.amount) AS total_cobrado FROM public.sal
 
 </details>
 
-<details><summary>TEST-319 — EX=True, VES=0.985589</summary>
+<details><summary>TEST-319 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Cuántos pedidos cerrados para llevar hubo en octubre de 2026?
 
 **SQL gold**
 
@@ -12533,7 +13809,11 @@ SELECT COUNT(*) AS total_pedidos FROM public.sales_order AS so WHERE so.status =
 
 </details>
 
-<details><summary>TEST-320 — EX=False, VES=0.0</summary>
+<details><summary>TEST-320 — EX=False, VES=0.00</summary>
+
+**Pregunta**
+
+¿Qué productos vendieron más unidades en pedidos cerrados durante octubre de 2026?
 
 **SQL gold**
 
@@ -12615,7 +13895,11 @@ SELECT p.name AS product_name, SUM(oi.quantity) AS total_units FROM public.order
 
 </details>
 
-<details><summary>TEST-321 — EX=True, VES=0.981599</summary>
+<details><summary>TEST-321 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuál fue el total vendido por canal de pedido en octubre de 2026?
 
 **SQL gold**
 
@@ -12661,7 +13945,11 @@ SELECT so.order_type AS canal, SUM(si.total_amount) AS total_vendido FROM public
 
 </details>
 
-<details><summary>TEST-322 — EX=True, VES=1.0</summary>
+<details><summary>TEST-322 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántos pedidos cerrados se atendieron en cada mesa durante octubre de 2026?
 
 **SQL gold**
 
@@ -12731,7 +14019,11 @@ SELECT dt.number AS mesa, COUNT(DISTINCT so.id) AS total_pedidos FROM public.sal
 
 </details>
 
-<details><summary>TEST-323 — EX=False, VES=0.0</summary>
+<details><summary>TEST-323 — EX=False, VES=0.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el total de facturas de compra activas en octubre de 2026?
 
 **SQL gold**
 
@@ -12767,7 +14059,11 @@ SELECT COUNT(*) AS total_facturas_compra FROM public.purchase_invoice AS pi WHER
 
 </details>
 
-<details><summary>TEST-324 — EX=True, VES=0.983762</summary>
+<details><summary>TEST-324 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuánto se compró a cada proveedor en octubre de 2026?
 
 **SQL gold**
 
@@ -12837,7 +14133,11 @@ SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total_compras FROM 
 
 </details>
 
-<details><summary>TEST-325 — EX=True, VES=1.0</summary>
+<details><summary>TEST-325 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto se pagó por cada medio de pago a proveedores en octubre de 2026?
 
 **SQL gold**
 
@@ -12899,7 +14199,11 @@ SELECT pt.name AS medio_de_pago, SUM(pp.amount) AS total_pagado FROM public.purc
 
 </details>
 
-<details><summary>TEST-326 — EX=True, VES=1.0</summary>
+<details><summary>TEST-326 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuánto se gastó por categoría en compras informales durante octubre de 2026?
 
 **SQL gold**
 
@@ -12953,7 +14257,11 @@ SELECT ip.expense_category AS categoria, SUM(ip.amount_paid) AS total_gastado FR
 
 </details>
 
-<details><summary>TEST-327 — EX=True, VES=0.979433</summary>
+<details><summary>TEST-327 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuántas órdenes de compra hubo por estado en octubre de 2026?
 
 **SQL gold**
 
@@ -12999,7 +14307,11 @@ SELECT po.status AS estado, COUNT(*) AS total_ordenes FROM public.purchase_order
 
 </details>
 
-<details><summary>TEST-328 — EX=True, VES=1.0</summary>
+<details><summary>TEST-328 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántas unidades recibidas hubo por producto en órdenes de compra de octubre de 2026?
 
 **SQL gold**
 
@@ -13069,7 +14381,11 @@ SELECT p.name AS producto, SUM(poi.quantity_received) AS unidades_recibidas FROM
 
 </details>
 
-<details><summary>TEST-329 — EX=True, VES=0.99282</summary>
+<details><summary>TEST-329 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Qué facturas de compra activas tienen saldo pendiente en octubre de 2026? Indica el proveedor, la serie, el número y el saldo pendiente de cada factura.
 
 **SQL gold**
 
@@ -13135,7 +14451,11 @@ SELECT s.business_name AS proveedor, pi.series AS serie, pi.number AS numero, (p
 
 </details>
 
-<details><summary>TEST-330 — EX=True, VES=1.0</summary>
+<details><summary>TEST-330 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el total de egresos de caja en octubre de 2026?
 
 **SQL gold**
 
@@ -13171,7 +14491,11 @@ SELECT SUM(cm.amount) AS total_egresos FROM public.cash_movement AS cm JOIN publ
 
 </details>
 
-<details><summary>TEST-331 — EX=True, VES=0.986521</summary>
+<details><summary>TEST-331 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Cuál fue el total de ingresos registrados en caja en octubre de 2026?
 
 **SQL gold**
 
@@ -13207,7 +14531,11 @@ SELECT SUM(cm.amount) AS total_ingresos FROM public.cash_movement AS cm WHERE cm
 
 </details>
 
-<details><summary>TEST-332 — EX=True, VES=0.996452</summary>
+<details><summary>TEST-332 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántas sesiones cerradas tuvo cada caja durante octubre de 2026?
 
 **SQL gold**
 
@@ -13253,7 +14581,11 @@ SELECT cr.name AS caja, COUNT(cs.id) AS sesiones_cerradas FROM public.cash_sessi
 
 </details>
 
-<details><summary>TEST-333 — EX=True, VES=0.94648</summary>
+<details><summary>TEST-333 — EX=True, VES=0.95</summary>
+
+**Pregunta**
+
+¿Cuánto se registró en ventas en efectivo y otros medios, desglosado por caja, en las sesiones cerradas durante octubre de 2026?
 
 **SQL gold**
 
@@ -13303,7 +14635,11 @@ SELECT cr.name AS caja, SUM(cs.sales_cash) AS ventas_efectivo, SUM(cs.sales_othe
 
 </details>
 
-<details><summary>TEST-334 — EX=True, VES=0.99818</summary>
+<details><summary>TEST-334 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue la suma de las diferencias de cierre de las sesiones cerradas en octubre de 2026?
 
 **SQL gold**
 
@@ -13339,7 +14675,11 @@ SELECT COALESCE(SUM(cs.difference), 0) AS total_diferencias FROM public.cash_ses
 
 </details>
 
-<details><summary>TEST-335 — EX=True, VES=0.985382</summary>
+<details><summary>TEST-335 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Cuánto dinero se movió por tipo de movimiento de caja en octubre de 2026?
 
 **SQL gold**
 
@@ -13385,7 +14725,11 @@ SELECT cm.type AS tipo_movimiento, SUM(cm.amount) AS total_monto FROM public.cas
 
 </details>
 
-<details><summary>TEST-336 — EX=True, VES=1.0</summary>
+<details><summary>TEST-336 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el importe de los egresos manuales de caja, desglosado por caja registradora, en octubre de 2026?
 
 **SQL gold**
 
@@ -13423,7 +14767,11 @@ SELECT cr.name AS caja_registradora, COALESCE(SUM(cm.amount), 0) AS total_egreso
 
 </details>
 
-<details><summary>TEST-337 — EX=True, VES=1.0</summary>
+<details><summary>TEST-337 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántos movimientos y qué cantidad hubo por tipo de movimiento de inventario en octubre de 2026?
 
 **SQL gold**
 
@@ -13523,7 +14871,11 @@ SELECT im.movement_type AS tipo_movimiento, COUNT(*) AS total_movimientos, SUM(i
 
 </details>
 
-<details><summary>TEST-338 — EX=True, VES=1.0</summary>
+<details><summary>TEST-338 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué productos tuvieron salidas por venta y cuántas unidades en octubre de 2026?
 
 **SQL gold**
 
@@ -13577,7 +14929,11 @@ SELECT p.name AS producto, SUM(im.quantity) AS unidades_vendidas FROM public.inv
 
 </details>
 
-<details><summary>TEST-339 — EX=True, VES=0.995938</summary>
+<details><summary>TEST-339 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué productos tuvieron mermas y qué cantidad en octubre de 2026?
 
 **SQL gold**
 
@@ -13615,7 +14971,11 @@ SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_mo
 
 </details>
 
-<details><summary>TEST-340 — EX=True, VES=1.0</summary>
+<details><summary>TEST-340 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué insumos ingresaron por compras y en qué cantidad durante octubre de 2026?
 
 **SQL gold**
 
@@ -13685,7 +15045,11 @@ SELECT p.name AS insumo, SUM(im.quantity) AS cantidad FROM public.inventory_move
 
 </details>
 
-<details><summary>TEST-341 — EX=True, VES=1.0</summary>
+<details><summary>TEST-341 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuántas transformaciones no anuladas hubo en octubre de 2026?
 
 **SQL gold**
 
@@ -13721,7 +15085,11 @@ SELECT COUNT(*) AS total_transformaciones FROM public.transformation AS t WHERE 
 
 </details>
 
-<details><summary>TEST-342 — EX=True, VES=1.0</summary>
+<details><summary>TEST-342 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué cantidades de tipo Consumo y Producido hubo en transformaciones no anuladas durante octubre de 2026?
 
 **SQL gold**
 
@@ -13767,7 +15135,11 @@ SELECT ti.item_type AS tipo, SUM(ti.quantity) AS cantidad FROM public.transforma
 
 </details>
 
-<details><summary>TEST-343 — EX=True, VES=1.0</summary>
+<details><summary>TEST-343 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué productos tuvieron ajustes de inventario y en qué cantidad en octubre de 2026?
 
 **SQL gold**
 
@@ -13821,7 +15193,11 @@ SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_mo
 
 </details>
 
-<details><summary>TEST-344 — EX=True, VES=0.973927</summary>
+<details><summary>TEST-344 — EX=True, VES=0.97</summary>
+
+**Pregunta**
+
+¿Cuánto sumaron el debe y el haber de los asientos registrados en octubre de 2026?
 
 **SQL gold**
 
@@ -13859,7 +15235,11 @@ SELECT COALESCE(SUM(jed.debit), 0) AS total_debe, COALESCE(SUM(jed.credit), 0) A
 
 </details>
 
-<details><summary>TEST-345 — EX=True, VES=0.403796</summary>
+<details><summary>TEST-345 — EX=True, VES=0.40</summary>
+
+**Pregunta**
+
+¿Cuál fue el saldo neto por cuenta contable en octubre de 2026?
 
 **SQL gold**
 
@@ -14139,7 +15519,11 @@ SELECT aa.code AS codigo_cuenta, aa.name AS nombre_cuenta, COALESCE(SUM(jed.debi
 
 </details>
 
-<details><summary>TEST-346 — EX=True, VES=0.968419</summary>
+<details><summary>TEST-346 — EX=True, VES=0.97</summary>
+
+**Pregunta**
+
+¿Cuántos asientos registrados hubo por diario en octubre de 2026?
 
 **SQL gold**
 
@@ -14209,7 +15593,11 @@ SELECT je.book AS diario, COUNT(DISTINCT je.id) AS total_asientos FROM public.jo
 
 </details>
 
-<details><summary>TEST-347 — EX=True, VES=1.0</summary>
+<details><summary>TEST-347 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Qué asientos registrados no cuadraron entre debe y haber en octubre de 2026? Indica el código, la fecha, el total al debe y el total al haber de cada asiento.
 
 **SQL gold**
 
@@ -14237,7 +15625,11 @@ SELECT je.code AS code, je.entry_date AS entry_date, SUM(jed.debit) AS total_deb
 
 </details>
 
-<details><summary>TEST-348 — EX=True, VES=1.0</summary>
+<details><summary>TEST-348 — EX=True, VES=1.00</summary>
+
+**Pregunta**
+
+¿Cuál fue el saldo neto del elemento contable 3 en octubre de 2026?
 
 **SQL gold**
 
@@ -14273,7 +15665,11 @@ SELECT COALESCE(SUM(jed.debit), 0) - COALESCE(SUM(jed.credit), 0) AS saldo_neto 
 
 </details>
 
-<details><summary>TEST-349 — EX=True, VES=0.989357</summary>
+<details><summary>TEST-349 — EX=True, VES=0.99</summary>
+
+**Pregunta**
+
+¿Cuánto sumaron el debe y el haber por tipo de cuenta en octubre de 2026?
 
 **SQL gold**
 
@@ -14353,7 +15749,11 @@ SELECT aa.type AS tipo_cuenta, COALESCE(SUM(jed.debit), 0) AS total_debe, COALES
 
 </details>
 
-<details><summary>TEST-350 — EX=True, VES=0.978418</summary>
+<details><summary>TEST-350 — EX=True, VES=0.98</summary>
+
+**Pregunta**
+
+¿Cuántos periodos contables con estado abierto estuvieron vigentes en algún momento de octubre de 2026?
 
 **SQL gold**
 

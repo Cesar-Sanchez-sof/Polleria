@@ -1,4 +1,4 @@
-name: Evaluar agentes SQL
+name: Evaluar agentes Text-to-SQL
 
 on:
   workflow_dispatch:
@@ -75,7 +75,7 @@ jobs:
           if report_number < 1 or start_at < 1 or limit < 1:
               sys.exit("report_number, start_at y limit deben ser mayores que cero.")
 
-          with open("test/agents/sql/benchmark_cases_350.json", encoding="utf-8") as file:
+          with open("test/agents/text-to-sql/benchmark_cases_350.json", encoding="utf-8") as file:
               cases = json.load(file)["casos"]
           end_at = start_at + limit - 1
           if start_at > len(cases) or end_at > len(cases):
@@ -118,7 +118,7 @@ jobs:
             fi
           fi
 
-          python test/agents/sql/evaluate_agents.py \
+          python test/agents/text-to-sql/evaluate_agents.py \
             --report-number "$REPORT_NUMBER" \
             --provider "$PROVIDER" \
             --start-at "$START_AT" \
@@ -128,9 +128,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: sql-agent-evaluation-${{ inputs.report_number }}-${{ inputs.provider }}-${{ inputs.start_at }}-${{ inputs.limit }}
+          name: text-to-sql-agent-evaluation-${{ inputs.report_number }}-${{ inputs.provider }}-${{ inputs.start_at }}-${{ inputs.limit }}
           path: |
-            test/agents/sql/results/${{ inputs.report_number }}_report_*.json
-            test/agents/sql/reports/${{ inputs.report_number }}_report_*.md
+            test/agents/text-to-sql/reports/${{ inputs.report_number }}_report_*.md
           if-no-files-found: warn
           retention-days: 30

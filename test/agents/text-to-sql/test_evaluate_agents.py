@@ -1,32 +1,31 @@
 from __future__ import annotations
 
-import json
 import unittest
 from decimal import Decimal
+from importlib import import_module
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from test.agents.sql.evaluate_agents import (
-    ANSI_BLUE,
-    ANSI_CYAN,
-    ANSI_GREEN,
-    ANSI_PURPLE,
-    ANSI_RED,
-    ANSI_RESET,
-    ANSI_YELLOW,
-    canonical_rows,
-    configured_gemini_test_api_keys,
-    evaluate_agent,
-    execution_results_match,
-    format_result_rows,
-    normalize_sql,
-    randomized_gemini_test_api_keys,
-    select_cases,
-    valid_efficiency_score,
-    write_reports,
-)
+_evaluate_agents = import_module(f"{__package__}.evaluate_agents")
+ANSI_BLUE = _evaluate_agents.ANSI_BLUE
+ANSI_CYAN = _evaluate_agents.ANSI_CYAN
+ANSI_GREEN = _evaluate_agents.ANSI_GREEN
+ANSI_PURPLE = _evaluate_agents.ANSI_PURPLE
+ANSI_RED = _evaluate_agents.ANSI_RED
+ANSI_RESET = _evaluate_agents.ANSI_RESET
+ANSI_YELLOW = _evaluate_agents.ANSI_YELLOW
+canonical_rows = _evaluate_agents.canonical_rows
+configured_gemini_test_api_keys = _evaluate_agents.configured_gemini_test_api_keys
+evaluate_agent = _evaluate_agents.evaluate_agent
+execution_results_match = _evaluate_agents.execution_results_match
+format_result_rows = _evaluate_agents.format_result_rows
+normalize_sql = _evaluate_agents.normalize_sql
+randomized_gemini_test_api_keys = _evaluate_agents.randomized_gemini_test_api_keys
+select_cases = _evaluate_agents.select_cases
+valid_efficiency_score = _evaluate_agents.valid_efficiency_score
+write_reports = _evaluate_agents.write_reports
 from agents_service.agent_sql.config import GeminiSqlSettings
 
 
@@ -56,8 +55,9 @@ class EvaluationMetricTests(unittest.TestCase):
             ("GEMINI_API_KEY_TEST_3", "key-three"),
         )
 
-        with patch(
-            "test.agents.sql.evaluate_agents.random.shuffle",
+        with patch.object(
+            _evaluate_agents.random,
+            "shuffle",
             side_effect=lambda values: values.reverse(),
         ) as shuffle:
             shuffled = randomized_gemini_test_api_keys(keys)
@@ -178,7 +178,7 @@ class EvaluationMetricTests(unittest.TestCase):
         )
         settings = SimpleNamespace(api_key="test-key", readonly_dsn="test-dsn")
 
-        with patch("test.agents.sql.evaluate_agents._build_gold_executor", return_value=(validator, executor)):
+        with patch.object(_evaluate_agents, "_build_gold_executor", return_value=(validator, executor)):
             with patch("builtins.print") as print_mock:
                 result = evaluate_agent(
                     "gemini",
@@ -236,8 +236,8 @@ class EvaluationMetricTests(unittest.TestCase):
             for index in range(1, 6)
         )
 
-        with patch("test.agents.sql.evaluate_agents._build_gold_executor", return_value=(validator, executor)):
-            with patch("test.agents.sql.evaluate_agents.time.sleep") as sleep_mock:
+        with patch.object(_evaluate_agents, "_build_gold_executor", return_value=(validator, executor)):
+            with patch.object(_evaluate_agents.time, "sleep") as sleep_mock:
                 with patch("builtins.print"):
                     evaluate_agent("gemini", builder, settings, cases, gemini_api_keys=api_keys)
 
@@ -270,7 +270,7 @@ class EvaluationMetricTests(unittest.TestCase):
         executor = SimpleNamespace(execute_authorized=lambda *_: [{"gold_total": Decimal("2")}])
         settings = SimpleNamespace(api_key="test-key", readonly_dsn="test-dsn")
 
-        with patch("test.agents.sql.evaluate_agents._build_gold_executor", return_value=(validator, executor)):
+        with patch.object(_evaluate_agents, "_build_gold_executor", return_value=(validator, executor)):
             with patch("builtins.print") as print_mock:
                 evaluate_agent(
                     "groq",
@@ -292,6 +292,7 @@ class EvaluationMetricTests(unittest.TestCase):
         def result(case_id: str, generated_sql: str) -> dict:
             case = {
                 "id": case_id,
+                "question": f"¿Cuál es el total de {case_id}?",
                 "expected_sql": f"SELECT {case_id}",
                 "generated_sql": generated_sql,
                 "gold_rows": [{"gold_total": Decimal("1.0")}],
@@ -312,42 +313,27 @@ class EvaluationMetricTests(unittest.TestCase):
 
         with TemporaryDirectory() as temp_dir:
             reports_dir = Path(temp_dir) / "reports"
-            results_dir = Path(temp_dir) / "results"
             initial_result = result("TEST-003", "SELECT 3")
             initial_result["cases"].append(result("TEST-001", "SELECT old")["cases"][0])
             initial_result["cases"].append(result("TEST-002", "SELECT 2")["cases"][0])
-            write_reports(
-                [initial_result],
-                reports_dir,
-                results_dir,
-                report_number=4,
+            write_reports([initial_result], reports_dir, report_number=4)
+            report_path = reports_dir / "4_report_gemini_flash_3.5_lite.md"
+            legacy_markdown = "\n".join(
+                line
+                for line in report_path.read_text(encoding="utf-8").splitlines()
+                if not line.startswith("<!-- sql-agent-case ")
             )
+            report_path.write_text(legacy_markdown, encoding="utf-8")
             updated_result = result("TEST-001", "SELECT updated")
             updated_result["cases"].append(result("TEST-003", "SELECT 3")["cases"][0])
-            markdown_paths, _ = write_reports(
-                [updated_result],
-                reports_dir,
-                results_dir,
-                report_number=4,
-            )
+            markdown_paths = write_reports([updated_result], reports_dir, report_number=4)
 
-            report = (reports_dir / "4_report_gemini_flash_3.5_lite.md").read_text(encoding="utf-8")
-            cumulative = json.loads(
-                (results_dir / "4_report_gemini_flash_3.5_lite.json").read_text(encoding="utf-8")
-            )
+            report = report_path.read_text(encoding="utf-8")
+            generated_json = list(Path(temp_dir).rglob("*.json"))
 
         self.assertEqual(markdown_paths, [reports_dir / "4_report_gemini_flash_3.5_lite.md"])
-        self.assertEqual(cumulative["total_cases"], 3)
-        self.assertEqual(cumulative["report_number"], 4)
-        self.assertEqual(
-            [case["id"] for case in cumulative["cases"]],
-            ["TEST-001", "TEST-002", "TEST-003"],
-        )
-        self.assertEqual(cumulative["cases"][0]["generated_sql"], "SELECT updated")
-        self.assertEqual(
-            cumulative["cases"][0]["gold_rows"],
-            [{"gold_total": "1.0"}],
-        )
+        self.assertEqual(generated_json, [])
+        self.assertIn("**Pregunta**\n\n¿Cuál es el total de TEST-001?", report)
         self.assertEqual(report.count("<summary>TEST-001"), 1)
         self.assertIn("SELECT updated", report)
         self.assertIn('"gold_total": "1.0"', report)
@@ -356,10 +342,12 @@ class EvaluationMetricTests(unittest.TestCase):
         self.assertIn("TEST-003", report)
         self.assertIn("| Agente | Casos | EX | VES | Correctas | Incorrectas | Errores | Ejecutadas |", report)
         self.assertIn("| gemini flash 3.5 lite |", report)
+        self.assertIn("| 3 | 100.00% | 0.50 | 3 |", report)
+        self.assertIn("<summary>TEST-001 — EX=True, VES=0.50</summary>", report)
         self.assertNotIn("| EM |", report)
         self.assertNotIn("| TS |", report)
         self.assertIn("- **Desglose de ejecución**:", report)
-        self.assertEqual(cumulative["execution_incorrect_count"], 0)
+        self.assertIn("| 3 | 0 | 0 | 3 |", report)
         self.assertLess(report.index("<summary>TEST-001"), report.index("<summary>TEST-002"))
         self.assertLess(report.index("<summary>TEST-002"), report.index("<summary>TEST-003"))
 
@@ -385,38 +373,36 @@ class EvaluationMetricTests(unittest.TestCase):
 
         with TemporaryDirectory() as temp_dir:
             reports_dir = Path(temp_dir) / "reports"
-            results_dir = Path(temp_dir) / "results"
-            write_reports([result("TEST-001")], reports_dir, results_dir, report_number=1)
-            write_reports([result("TEST-002")], reports_dir, results_dir, report_number=2)
+            write_reports([result("TEST-001")], reports_dir, report_number=1)
+            write_reports([result("TEST-002")], reports_dir, report_number=2)
+            write_reports([result("TEST-003")], reports_dir, report_number=2)
 
-            report_one_path = results_dir / "1_report_gemini_flash_3.5_lite.json"
-            report_two_path = results_dir / "2_report_gemini_flash_3.5_lite.json"
-            report_one = json.loads(report_one_path.read_text(encoding="utf-8"))
+            report_one_path = reports_dir / "1_report_gemini_flash_3.5_lite.md"
             report_two_markdown = reports_dir / "2_report_gemini_flash_3.5_lite.md"
-            report_two_path.unlink()
+            report_one = report_one_path.read_text(encoding="utf-8")
+            accumulated_report_two = report_two_markdown.read_text(encoding="utf-8")
             report_two_markdown.unlink()
-            write_reports([result("TEST-003")], reports_dir, results_dir, report_number=2)
-            reset_report_two = json.loads(report_two_path.read_text(encoding="utf-8"))
-            reset_markdown = report_two_markdown.read_text(encoding="utf-8")
+            write_reports([result("TEST-004")], reports_dir, report_number=2)
+            reset_report_two = report_two_markdown.read_text(encoding="utf-8")
 
-        self.assertEqual([case["id"] for case in report_one["cases"]], ["TEST-001"])
-        self.assertEqual([case["id"] for case in reset_report_two["cases"]], ["TEST-003"])
-        self.assertIn("<summary>TEST-003", reset_markdown)
-        self.assertNotIn("<summary>TEST-002", reset_markdown)
+        self.assertIn("<summary>TEST-001", report_one)
+        self.assertIn("<summary>TEST-002", accumulated_report_two)
+        self.assertIn("<summary>TEST-003", accumulated_report_two)
+        self.assertNotIn("<summary>TEST-002", reset_report_two)
+        self.assertNotIn("<summary>TEST-003", reset_report_two)
+        self.assertIn("<summary>TEST-004", reset_report_two)
 
-    def test_write_reports_protects_existing_markdown_without_numbered_json(self) -> None:
+    def test_write_reports_protects_unreadable_existing_markdown(self) -> None:
         with TemporaryDirectory() as temp_dir:
             reports_dir = Path(temp_dir) / "reports"
-            results_dir = Path(temp_dir) / "results"
             reports_dir.mkdir()
             existing_markdown = reports_dir / "3_report_gemini_flash_3.5_lite.md"
             existing_markdown.write_text("existing report", encoding="utf-8")
 
-            with self.assertRaisesRegex(ValueError, "No se sobrescribió"):
+            with self.assertRaisesRegex(ValueError, "no corresponde al agente"):
                 write_reports(
                     [{"agent": "gemini", "interrupted": False, "cases": []}],
                     reports_dir,
-                    results_dir,
                     report_number=3,
                 )
 

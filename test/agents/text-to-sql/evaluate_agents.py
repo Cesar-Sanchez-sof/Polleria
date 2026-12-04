@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Run SQL-generation evaluations against the configured Gemini and/or Groq agent."""
+"""Run Text-to-SQL evaluations against the configured Gemini and/or Groq agent."""
 
 from __future__ import annotations
 
@@ -609,61 +609,160 @@ def _merge_agent_results(
     return merged
 
 
+def _extract_markdown_section(body: str, title: str, next_title: str) -> str:
+    pattern = re.compile(
+        rf"\*\*{re.escape(title)}\*\*\r?\n\r?\n(.*?)(?=\r?\n\r?\n\*\*{re.escape(next_title)}\*\*)",
+        re.DOTALL,
+    )
+    match = pattern.search(body)
+    if not match:
+        raise ValueError(f"Falta la sección Markdown '{title}'.")
+    return match.group(1).strip()
+
+
+def _extract_markdown_code_block(body: str, title: str, language: str) -> str:
+    pattern = re.compile(
+        rf"\*\*{re.escape(title)}\*\*\r?\n\r?\n```{re.escape(language)}\r?\n(.*?)\r?\n```",
+        re.DOTALL,
+    )
+    match = pattern.search(body)
+    if not match:
+        raise ValueError(f"Falta el bloque {language} de la sección '{title}'.")
+    return match.group(1)
+
+
+def _parse_markdown_rows(body: str, title: str) -> tuple[bool, list[dict[str, Any]] | None]:
+    content = _extract_markdown_code_block(body, title, "json")
+    if content.startswith("[RESPUESTA NO GUARDADA"):
+        return False, None
+    if content == "[NO EJECUTADA]":
+        return True, None
+    rows = json.loads(content)
+    if not isinstance(rows, list):
+        raise ValueError(f"La sección '{title}' no contiene una lista de filas.")
+    return True, rows
+
+
 def _load_existing_agent_result(
     agent: str,
     reports_dir: Path,
-    results_dir: Path,
     report_number: int,
 ) -> dict[str, Any] | None:
-    slug = agent_slug(agent)
-    report_path = results_dir / f"{report_number}_report_{slug}.json"
-    markdown_path = reports_dir / f"{report_number}_report_{slug}.md"
-    if not report_path.exists():
-        if markdown_path.exists():
-            raise ValueError(
-                f"Ya existe {markdown_path.name}, pero falta su JSON acumulado. "
-                "No se sobrescribió; elige otro número o elimina ambos archivos para reiniciar."
-            )
+    markdown_path = reports_dir / f"{report_number}_report_{agent_slug(agent)}.md"
+    if not markdown_path.exists():
         return None
 
-    data = json.loads(report_path.read_text(encoding="utf-8"))
-    if data.get("agent") != agent or data.get("report_number") != report_number:
-        raise ValueError(f"El archivo de reporte {report_path.name} no coincide con su número o agente.")
-    return data
+    text = markdown_path.read_text(encoding="utf-8")
+    display_name = AGENT_DISPLAY_NAMES.get(agent, agent)
+    if not re.search(rf"(?m)^\| {re.escape(display_name)} \|", text):
+        raise ValueError(f"El reporte {markdown_path.name} no corresponde al agente {agent}.")
+    number_match = re.search(r"(?m)^# .* — (\d+)$", text)
+    if number_match and int(number_match.group(1)) != report_number:
+        raise ValueError(f"El reporte {markdown_path.name} no coincide con su número.")
+
+    details_pattern = re.compile(
+        r"<details><summary>(.*?)</summary>(.*?)</details>",
+        re.DOTALL,
+    )
+    state_pattern = re.compile(
+        r"<!-- sql-agent-case exact=(true|false) succeeded=(true|false) "
+        r"accuracy=(true|false|none) ves=(none|[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?) -->"
+    )
+    cases = []
+    for match in details_pattern.finditer(text):
+        summary, body = match.groups()
+        summary_match = re.fullmatch(
+            r"(TEST-\d+) — EX=(True|False|N/D), VES=(N/D|[+-]?(?:\d+(?:\.\d*)?|\.\d+))",
+            summary.strip(),
+        )
+        if not summary_match:
+            raise ValueError(f"No se pudo interpretar un caso en {markdown_path.name}.")
+
+        case_id, execution_text, ves_text = summary_match.groups()
+        execution_accuracy = {
+            "True": True,
+            "False": False,
+            "N/D": None,
+        }[execution_text]
+        ves = None if ves_text == "N/D" else float(ves_text)
+        question = _extract_markdown_section(body, "Pregunta", "SQL gold")
+        expected_sql = _extract_markdown_code_block(body, "SQL gold", "sql")
+        generated_sql = _extract_markdown_code_block(body, "SQL generada", "sql")
+        if generated_sql == "[SIN SQL]":
+            generated_sql = ""
+        gold_rows_present, gold_rows = _parse_markdown_rows(body, "Respuesta SQL gold")
+        generated_rows_present, generated_rows = _parse_markdown_rows(
+            body,
+            "Respuesta SQL generada",
+        )
+
+        state_match = state_pattern.search(body)
+        if state_match:
+            exact_text, succeeded_text, accuracy_text, state_ves_text = state_match.groups()
+            exact_match = exact_text == "true"
+            execution_succeeded = succeeded_text == "true"
+            execution_accuracy = {
+                "true": True,
+                "false": False,
+                "none": None,
+            }[accuracy_text]
+            ves = None if state_ves_text == "none" else float(state_ves_text)
+        else:
+            exact_match = bool(generated_sql) and (
+                normalize_sql(generated_sql) == normalize_sql(expected_sql)
+            )
+            execution_succeeded = (
+                generated_rows is not None
+                if generated_rows_present
+                else execution_accuracy is not None
+            )
+
+        case: dict[str, Any] = {
+            "id": case_id,
+            "question": question,
+            "expected_sql": expected_sql,
+            "generated_sql": generated_sql,
+            "exact_match": exact_match,
+            "execution_succeeded": execution_succeeded,
+            "execution_accuracy": execution_accuracy,
+            "ves": ves,
+        }
+        if gold_rows_present:
+            case["gold_rows"] = gold_rows
+        if generated_rows_present:
+            case["generated_rows"] = generated_rows
+        cases.append(case)
+
+    if not cases:
+        raise ValueError(f"No se encontraron casos en el reporte {markdown_path.name}.")
+
+    cumulative = _aggregate_agent_result(agent, cases)
+    cumulative["report_number"] = report_number
+    return cumulative
 
 
 def write_reports(
     results: list[dict[str, Any]],
     reports_dir: Path | None = None,
-    results_dir: Path | None = None,
     *,
     report_number: int,
-) -> tuple[list[Path], Path]:
+) -> list[Path]:
     if report_number < 1:
         raise ValueError("El número de reporte debe ser un entero positivo.")
-    update_ui_summary = reports_dir is None and results_dir is None
+    update_ui_summary = reports_dir is None
     reports_dir = reports_dir or Path(__file__).parent / "reports"
-    results_dir = results_dir or Path(__file__).parent / "results"
     reports_dir.mkdir(parents=True, exist_ok=True)
-    results_dir.mkdir(parents=True, exist_ok=True)
 
-    timestamp = datetime.now().astimezone().strftime("%Y%m%d_%H%M%S_%f")
-    json_path = results_dir / f"{report_number}_report_{timestamp}.json"
     markdown_paths = []
     for result in results:
         slug = agent_slug(result["agent"])
         existing = _load_existing_agent_result(
             result["agent"],
             reports_dir,
-            results_dir,
             report_number,
         )
         cumulative = _merge_agent_results(existing, result)
         cumulative["report_number"] = report_number
-        (results_dir / f"{report_number}_report_{slug}.json").write_text(
-            json.dumps(cumulative, indent=2, ensure_ascii=False, default=str),
-            encoding="utf-8",
-        )
 
         markdown_path = reports_dir / f"{report_number}_report_{slug}.md"
         markdown_paths.append(markdown_path)
@@ -691,20 +790,7 @@ def write_reports(
             }
         summary_path.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
 
-    json_path.write_text(
-        json.dumps(
-            {
-                "report_number": report_number,
-                "generated_at": datetime.now().astimezone().isoformat(),
-                "agents": results,
-            },
-            indent=2,
-            ensure_ascii=False,
-            default=str,
-        ),
-        encoding="utf-8",
-    )
-    return markdown_paths, json_path
+    return markdown_paths
 
 
 def _write_agent_markdown(markdown_path: Path, result: dict[str, Any]) -> None:
@@ -717,7 +803,7 @@ def _write_agent_markdown(markdown_path: Path, result: dict[str, Any]) -> None:
     ex_rate = result["execution_accuracy_rate"]
     ves = result["ves"]
     ex_text = f"{ex_rate:.2%}" if ex_rate is not None else "N/D"
-    ves_text = f"{ves:.4f}" if ves is not None else "N/D"
+    ves_text = f"{ves:.2f}" if ves is not None else "N/D"
     total_cases = result["total_cases"]
     execution_success_count = result.get("execution_success_count")
     execution_error_count = result.get("execution_error_count")
@@ -776,12 +862,32 @@ def _write_agent_markdown(markdown_path: Path, result: dict[str, Any]) -> None:
             if "generated_rows" in case
             else "[RESPUESTA NO GUARDADA EN ESTA EJECUCIÓN ANTERIOR]"
         )
+        question = (
+            case.get("question") or case.get("pregunta") or case.get("query")
+            or "[PREGUNTA NO GUARDADA EN ESTA EJECUCIÓN ANTERIOR]"
+        )
+        case_ves = f"{case['ves']:.2f}" if case["ves"] is not None else "N/D"
+        exact_state = "true" if case["exact_match"] else "false"
+        succeeded_state = "true" if case["execution_succeeded"] else "false"
+        accuracy_state = (
+            "none"
+            if case["execution_accuracy"] is None
+            else str(case["execution_accuracy"]).lower()
+        )
+        ves_state = "none" if case["ves"] is None else format(case["ves"], ".17g")
         lines.extend(
             [
                 "",
                 f"<details><summary>{case['id']} — "
                 f"EX={case['execution_accuracy'] if case['execution_accuracy'] is not None else 'N/D'}, "
-                f"VES={case['ves'] if case['ves'] is not None else 'N/D'}</summary>",
+                f"VES={case_ves}</summary>",
+                "",
+                f"<!-- sql-agent-case exact={exact_state} succeeded={succeeded_state} "
+                f"accuracy={accuracy_state} ves={ves_state} -->",
+                "",
+                "**Pregunta**",
+                "",
+                question,
                 "",
                 "**SQL gold**",
                 "",
@@ -814,7 +920,9 @@ def _write_agent_markdown(markdown_path: Path, result: dict[str, Any]) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Evalúa casos SQL con los agentes configurados.")
+    parser = argparse.ArgumentParser(
+        description="Evalúa casos Text-to-SQL con los agentes configurados."
+    )
     parser.add_argument(
         "--report-number",
         type=int,
@@ -915,11 +1023,10 @@ def main() -> int:
         parser.error(f"No hay credenciales configuradas para el proveedor '{args.provider}'.")
 
     reports_dir = Path(__file__).parent / "reports"
-    results_dir = Path(__file__).parent / "results"
     try:
         for name, _, _ in selected:
-            _load_existing_agent_result(name, reports_dir, results_dir, args.report_number)
-    except (OSError, json.JSONDecodeError, ValueError) as exc:
+            _load_existing_agent_result(name, reports_dir, args.report_number)
+    except (OSError, ValueError) as exc:
         parser.exit(2, f"Error del reporte: {exc}\n")
 
     print(
@@ -945,10 +1052,9 @@ def main() -> int:
         if result["interrupted"]:
             interrupted = True
             break
-    markdown_paths, json_path = write_reports(results, report_number=args.report_number)
+    markdown_paths = write_reports(results, report_number=args.report_number)
     for markdown_path in markdown_paths:
         print(f"Reporte Markdown #{args.report_number}: {markdown_path}")
-    print(f"Resultados JSON: {json_path}")
     return 130 if interrupted else 0
 
 

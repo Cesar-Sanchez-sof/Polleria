@@ -3,6 +3,7 @@ from __future__ import annotations
 import sys
 import unittest
 from datetime import date
+from importlib import import_module
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -12,11 +13,11 @@ if str(SERVICE_SRC) not in sys.path:
 
 from agents_service.agent_sql.agent import AGENT_TABLES, SYSTEM_PROMPT
 from agents_service.validation.allowlist import load_allowlist
-from test.agents.sql.generate_benchmark_suite import (
-    generate_350_test_suite,
-    suite_document,
-    validate_cases,
-)
+
+_suite_generator = import_module(f"{__package__}.generate_benchmark_suite")
+generate_350_test_suite = _suite_generator.generate_350_test_suite
+suite_document = _suite_generator.suite_document
+validate_cases = _suite_generator.validate_cases
 
 
 class BenchmarkSuiteTests(unittest.TestCase):
