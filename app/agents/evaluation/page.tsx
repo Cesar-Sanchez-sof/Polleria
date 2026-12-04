@@ -222,7 +222,7 @@ export default function AgentEvaluationPage() {
             ref={terminalRef}
             aria-label="Salida de la evaluación"
             aria-live="polite"
-            className="h-[55vh] max-h-[520px] min-h-64 overflow-auto whitespace-pre-wrap break-words p-4 font-mono text-xs leading-5 text-emerald-100 sm:text-sm"
+            className="h-[calc(55vh-15px)] max-h-[505px] min-h-64 overflow-auto whitespace-pre-wrap break-words p-4 font-mono text-xs leading-5 text-emerald-100 sm:text-sm"
           >
             {output}
           </pre>
