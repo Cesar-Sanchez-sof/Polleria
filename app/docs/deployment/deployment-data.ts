@@ -162,8 +162,9 @@ export const DEPLOYMENT_SECTIONS: readonly DeploymentSection[] = [
     checklist: [
       "Vercel: Conectar el repositorio GitHub, seleccionar rama de producción main (y develop para Preview/Staging), Node.js 24.x y Build Command `npm run build` (ejecuta `prisma generate && next build`).",
       "Vercel Env Vars: Cargar todas las variables de .env.example.front para los entornos Production y Preview.",
-      "Render (agents-service): Crear un Blueprint apuntando a `agents-service/render.yaml` (runtime Python 3.11.9, rootDir `agents-service`, startCommand `python -m agents_service.main`, healthcheck `/v1/health`).",
+      "Render (agents-service): Crear un Blueprint apuntando a `agents-service/render.yaml` (runtime Python 3.11.9, rootDir raíz del repositorio para incluir el benchmark, startCommand `python -m agents_service.main`, healthcheck `/v1/health`).",
       "Seguridad de agentes IA: Usar `DATABASE_URL_READONLY` (rol PostgreSQL `ai_readonly`) y compartir `AGENTS_SERVICE_INTERNAL_TOKEN` y `AI_ASSISTANT_IDENTITY_KEY` entre Vercel y Render.",
+      "Consola de evaluación: añadir el permiso `evaluaciones.ver` y `evaluaciones.crear` al rol del docente; limitar cuentas por `AGENTS_SERVICE_ALLOWED_USER_IDS` si se requiere.",
     ],
     commands: [
       {

@@ -42,13 +42,14 @@ en la identidad firmada; no se necesita configurar una variable de entorno de mo
 
 2. **Crear el servicio** (entorno nativo de Python, sin Docker), a elegir:
    - **Blueprint**: New → Blueprint → este repositorio → *Blueprint file path* = `agents-service/render.yaml`.
-   - **Manual**: New → Web Service → *Language* = Python, *Root Directory* = `agents-service`,
-     *Build Command* = `pip install -r requirements.txt`, *Start Command* = `python -m agents_service.main`,
+   - **Manual**: New → Web Service → *Language* = Python, *Root Directory* = raíz del repositorio,
+     *Build Command* = `pip install -r agents-service/requirements.txt`, *Start Command* = `python -m agents_service.main`,
      *Health Check Path* = `/v1/health`.
 
 3. **Environment** del servicio en Render: las variables de [`.env.example.agents`](.env.example.agents) más
-   `PYTHONPATH=src` y `PYTHON_VERSION=3.11.9` (el Blueprint ya las trae). `PORT` lo fija Render
+   `PYTHONPATH=agents-service/src` y `PYTHON_VERSION=3.11.9` (el Blueprint ya las trae). `PORT` lo fija Render
    (el servicio escucha en `0.0.0.0:$PORT`). Opcional: `AGENTS_SERVICE_ALLOWED_HOSTS=<tu-servicio>.onrender.com`.
+   Para limitar quién puede iniciar evaluaciones, configura `AGENTS_SERVICE_ALLOWED_USER_IDS` con los ids de usuario ERP autorizados.
 
 4. **Web (Vercel / Next.js)**:
 
@@ -88,9 +89,27 @@ PYTHONPATH=src python -m pytest tests
 Sin red ni base de datos: Gemini/Groq y PostgreSQL se simulan (`tests/guards.py` bloquea sockets y las variables
 de conexión reales).
 
+## Consola de evaluación Text-to-SQL
+
+La aplicación ERP ofrece `/agents/evaluation` a los usuarios con permisos `evaluaciones.ver`,
+`evaluaciones.crear` (iniciar) y `evaluaciones.editar` (detener). La web envía los comandos a este servicio
+mediante el proxy autenticado; el navegador nunca se conecta directamente a Render.
+
+Solo se permite ejecutar `python -m test.agents.text-to-sql.evaluate_agents` con `--provider`,
+`--report-number` y las opciones de rango (`--start-at`, `--limit`) o casos (`--cases`). El proceso se inicia
+sin shell, admite una evaluación activa por instancia y se detiene a los 30 minutos. Configura
+`AGENTS_SERVICE_ALLOWED_USER_IDS` para limitar quién puede iniciar pruebas. La ruta de inicio espera hasta
+55 segundos (límite de función de 60 segundos); como Render Free puede tardar más en despertar, mantén el
+servicio activo con un plan de pago para ejecutar pruebas de forma fiable desde la web.
+
+Render debe tener la raíz del repositorio como directorio de trabajo para incluir `test/agents/text-to-sql`.
+Las ejecuciones y su salida se conservan en memoria durante un máximo de seis horas; por ello, despliega una
+sola instancia del servicio para que el sondeo y la cancelación siempre lleguen al proceso correcto.
+
 ## Código compartido con ai-service
 
-Para poder desplegarse solo con esta carpeta, `agents-service` lleva **copias** de los módulos de seguridad que
+Render debe tener acceso a la raíz del repositorio para ejecutar el benchmark Text-to-SQL desde la interfaz del ERP.
+El proceso de agentes sigue instalado desde `agents-service/requirements.txt`. `agents-service` lleva **copias** de los módulos de seguridad que
 también usa `ai-service` (`validation/`, `policies/`, `execution/`, `auth/identity.py`, `orchestrator/prefilter.py`,
 `orchestrator/ports.py`, `http/schemas.py`, `sqlgen/modules.py`…) con el paquete renombrado a `agents_service`, y
 de `knowledge/allowlist.readonly_erp.json` y `knowledge/erp_modules_v1.json`. Si cambias una regla de validación,

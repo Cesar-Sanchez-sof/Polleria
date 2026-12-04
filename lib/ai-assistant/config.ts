@@ -111,7 +111,7 @@ function localPortOk(url: string): boolean {
 }
 
 /** `agents-service`: Render en ambos modos; el puerto local solo en la demostración. */
-function agentsConnection(env: Record<string, string | undefined>, mode: AssistantMode): ServiceConnection | null | undefined {
+export function agentsConnection(env: Record<string, string | undefined>, mode: AssistantMode): ServiceConnection | null | undefined {
   const urlOk = (url: string) => AGENTS_URL_RE.test(url) || (mode === "demo" && localPortOk(url));
   return connection(env.AGENTS_SERVICE_URL?.trim() ?? "", env.AGENTS_SERVICE_INTERNAL_TOKEN?.trim() ?? "", urlOk);
 }

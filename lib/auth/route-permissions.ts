@@ -26,6 +26,7 @@ export const SECTIONS: Record<string, string[]> = {
   security: ["usuarios.ver", "roles.ver", "auditoria.ver"],
   settings: ["mesas.ver", "configuracion.ver", "datos.ver", "areas.ver", "guia.ver", "desarrollador.ver", "personalizacion.ver", "tableros.ver"],
   documentation: DOC_VIEWS,
+  agentEvaluations: ["evaluaciones.ver"],
 };
 
 /** Permiso "ver" de cada enlace del menú, tal cual se escribe en el href. */
@@ -91,6 +92,7 @@ const LINK_PERMISSION: Record<string, string> = {
   "/docs/use-cases": "diagrama.ver",
   "/docs/architecture": "diagrama.ver",
   "/docs/style-guide": "estilos.ver",
+  "/agents/evaluation": "evaluaciones.ver",
 };
 
 /** Permiso del enlace del menú, o `null` si es libre (p. ej. el inicio). */
@@ -153,6 +155,7 @@ const ROUTE_RULES: Array<{ prefix: string; permissions: string[] }> = [
   { prefix: "/docs/use-cases", permissions: ["diagrama.ver"] },
   { prefix: "/docs/architecture", permissions: ["diagrama.ver"] },
   { prefix: "/docs/style-guide", permissions: ["estilos.ver"] },
+  { prefix: "/agents/evaluation", permissions: ["evaluaciones.ver"] },
 ].sort((a, b) => b.prefix.length - a.prefix.length);
 
 /** Permisos que abren esta ruta (cualquiera de ellos), o `null` si cualquier usuario con sesión puede entrar. */

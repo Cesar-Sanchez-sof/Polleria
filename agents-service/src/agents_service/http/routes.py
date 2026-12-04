@@ -32,6 +32,16 @@ from agents_service.config.settings import AgentsServiceSettings
 from agents_service.agent_sql.agent import AgentRefusal, AgentUnavailable, LocalSqlAgent, RateLimited
 from agents_service.http.schemas import QueryRequest
 from agents_service.orchestrator.ports import AuthorizationContext
+from agents_service.evaluation.runner import (
+    EvaluationAlreadyRunning,
+    EvaluationRunNotFound,
+    EvaluationRunnerUnavailable,
+    InvalidEvaluationCommand,
+    cancel_evaluation,
+    get_evaluation,
+    start_evaluation,
+)
+from agents_service.http.schemas import AgentEvaluationRunRequest, AgentEvaluationStartRequest
 
 TOKEN_HEADER = "X-Internal-Token"
 SECURITY_HEADERS = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"}
@@ -39,6 +49,7 @@ SECURITY_HEADERS = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosn
 ERROR_INVALID_REQUEST = "La solicitud no es válida."
 ERROR_UNAUTHORIZED = "No autorizado."
 ERROR_FORBIDDEN = "Acceso no permitido."
+ERROR_NOT_FOUND = "Recurso no encontrado."
 ERROR_TOO_LARGE = "La solicitud es demasiado grande."
 ERROR_UNSUPPORTED_MEDIA = "El contenido debe ser application/json."
 ERROR_RATE_LIMITED = "Demasiadas consultas; inténtalo de nuevo en unos minutos."
@@ -166,6 +177,58 @@ def build_router(
     @router.get("/health")
     async def health() -> JSONResponse:
         return JSONResponse({"estado": "ok"}, headers=SECURITY_HEADERS)
+
+    @router.post("/evaluations/start")
+    async def start_agent_evaluation(request: Request) -> JSONResponse:
+        guarded = await _guarded_request(request, settings)
+        if isinstance(guarded, JSONResponse):
+            return guarded
+        text, _, identity = guarded
+        try:
+            payload = AgentEvaluationStartRequest.model_validate_json(text)
+        except ValidationError:
+            return error_response(400, ERROR_INVALID_REQUEST)
+        try:
+            run = await start_evaluation(payload.command, identity.user_id)
+        except InvalidEvaluationCommand as exc:
+            return error_response(400, str(exc))
+        except EvaluationAlreadyRunning as exc:
+            return error_response(409, str(exc))
+        except EvaluationRunnerUnavailable as exc:
+            return error_response(503, str(exc))
+        return JSONResponse(run, headers=SECURITY_HEADERS)
+
+    @router.post("/evaluations/status")
+    async def agent_evaluation_status(request: Request) -> JSONResponse:
+        guarded = await _guarded_request(request, settings)
+        if isinstance(guarded, JSONResponse):
+            return guarded
+        text, _, identity = guarded
+        try:
+            payload = AgentEvaluationRunRequest.model_validate_json(text)
+        except ValidationError:
+            return error_response(400, ERROR_INVALID_REQUEST)
+        try:
+            run = get_evaluation(payload.run_id, identity.user_id)
+        except EvaluationRunNotFound:
+            return error_response(404, ERROR_NOT_FOUND)
+        return JSONResponse(run, headers=SECURITY_HEADERS)
+
+    @router.post("/evaluations/cancel")
+    async def cancel_agent_evaluation(request: Request) -> JSONResponse:
+        guarded = await _guarded_request(request, settings)
+        if isinstance(guarded, JSONResponse):
+            return guarded
+        text, _, identity = guarded
+        try:
+            payload = AgentEvaluationRunRequest.model_validate_json(text)
+        except ValidationError:
+            return error_response(400, ERROR_INVALID_REQUEST)
+        try:
+            run = cancel_evaluation(payload.run_id, identity.user_id)
+        except EvaluationRunNotFound:
+            return error_response(404, ERROR_NOT_FOUND)
+        return JSONResponse(run, headers=SECURITY_HEADERS)
 
     if agent is not None:
         _register_agent_route(router, settings, "/agent/queries", agent)

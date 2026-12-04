@@ -5,6 +5,7 @@ import {
   FileText, BarChart3, Calculator, UtensilsCrossed, Wallet, ShieldCheck, Settings, BookOpen, Briefcase, LayoutDashboard, Users, Clock,
   HeartHandshake, CalendarClock, type LucideIcon,
   Settings2,
+  Terminal,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -153,6 +154,12 @@ const NAV_SECTIONS: NavSection[] = [
       { label: "Guía de Estilos", href: "/docs/style-guide", path: "style-guide" },
       { label: "Manual de Usuario", href: "/docs/user-manual", path: "user-manual" },
       { label: "Manual de Despliegue", href: "/docs/deployment", path: "deployment" },
+    ],
+  },
+  {
+    key: "agentEvaluations", label: "EVALUACIÓN DE AGENTES", icon: Terminal, permissions: "agentEvaluations",
+    items: [
+      { label: "Consola de pruebas", href: "/agents/evaluation", path: "agent-evaluation" },
     ],
   },
 ];

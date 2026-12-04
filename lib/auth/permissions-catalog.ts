@@ -69,6 +69,8 @@ export const PERMISSION_MODULES: readonly PermissionModule[] = [
   { code: "endpoints", name: "Endpoints", group: "Documentación", parent: "documentacion", actions: ["ver"] },
   { code: "diagrama", name: "Diagrama DB", group: "Documentación", parent: "documentacion", actions: ["ver"] },
   { code: "estilos", name: "Guía de estilos", group: "Documentación", parent: "documentacion", actions: ["ver"] },
+  // Herramientas de evaluación manual, disponibles solo para roles autorizados explícitamente.
+  { code: "evaluaciones", name: "Evaluación de agentes Text-to-SQL", group: "Calidad", actions: ["ver", "crear", "editar"] },
   // Recursos humanos ("crear" en empleados = contratar personal)
   { code: "empleados", name: "Empleados (contratar y ficha)", group: "Recursos humanos", actions: WITHOUT_DELETE },
   { code: "contratos", name: "Contratos (renovar, adendas y cese)", group: "Recursos humanos", actions: WITHOUT_DELETE },

@@ -130,6 +130,25 @@ class QueryRequest(StrictModel):
         return self
 
 
+# --------------------------------------------------------------------------- agent evaluation jobs
+
+
+class AgentEvaluationStartRequest(StrictModel):
+    """Comando de terminal validado por el evaluador allowlisted."""
+
+    id_traza: TraceId
+    usuario: User
+    command: Annotated[str, Field(min_length=1, max_length=1000)]
+
+
+class AgentEvaluationRunRequest(StrictModel):
+    """Consulta o cancelación de una ejecución perteneciente al usuario autenticado."""
+
+    id_traza: TraceId
+    usuario: User
+    run_id: Annotated[str, Field(pattern=r"^[0-9a-f]{32}$")]
+
+
 # --------------------------------------------------------------------------- CT-B response
 
 

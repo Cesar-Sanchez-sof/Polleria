@@ -105,10 +105,13 @@ ROLES_BASE.find((r) => r.name === "CONTADOR")?.permissions.push(...p("planilla",
 
 // Gerente: opera todo el negocio, pero en seguridad/configuración técnica solo consulta y nunca elimina.
 const GERENTE_VIEW_ONLY = new Set(["usuarios", "roles", "desarrollador", "personalizacion"]);
+const GERENTE_EXCLUDED = new Set(["evaluaciones"]);
 ROLES_BASE.push({
   name: "GERENTE",
   description: "Gestiona la operación completa del negocio; en seguridad solo consulta",
-  permissions: PERMISSIONS_CATALOG.filter((c) => (GERENTE_VIEW_ONLY.has(c.module) ? c.action === "ver" : c.action !== "eliminar")).map(
+  permissions: PERMISSIONS_CATALOG.filter(
+    (c) => !GERENTE_EXCLUDED.has(c.module) && (GERENTE_VIEW_ONLY.has(c.module) ? c.action === "ver" : c.action !== "eliminar"),
+  ).map(
     (c) => c.code,
   ),
 });
