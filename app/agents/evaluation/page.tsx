@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { SyntheticEvent, useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { AlertCircle, CircleStop, Play, ShieldCheck, Terminal } from "lucide-react";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { usePermissions } from "@/components/personalized/PermissionsProvider";
@@ -89,7 +89,7 @@ export default function AgentEvaluationPage() {
   }, [output]);
 
   useEffect(() => {
-    if (!run || run.status !== "running") return;
+    if (run?.status !== "running") return;
     let active = true;
     let timer: ReturnType<typeof setTimeout>;
 
@@ -118,7 +118,7 @@ export default function AgentEvaluationPage() {
     };
   }, [appendRunOutput, run?.runId, run?.status]);
 
-  async function startEvaluation(event: FormEvent<HTMLFormElement>) {
+  async function startEvaluation(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
     const input = command.trim();
     if (!input || starting || run?.status === "running") return;
@@ -147,7 +147,7 @@ export default function AgentEvaluationPage() {
   }
 
   async function cancelEvaluation() {
-    if (!run || run.status !== "running") return;
+    if (run?.status !== "running") return;
     setRequestError(null);
     try {
       const response = await fetch(`/api/agents/evaluations?id=${encodeURIComponent(run.runId)}`, {
@@ -222,7 +222,7 @@ export default function AgentEvaluationPage() {
             ref={terminalRef}
             aria-label="Salida de la evaluación"
             aria-live="polite"
-            className="h-[calc(55vh-15px)] max-h-[505px] min-h-64 overflow-auto whitespace-pre-wrap break-words p-4 font-mono text-xs leading-5 text-emerald-100 sm:text-sm"
+            className="h-[calc(55vh-20px)] max-h-126.25 min-h-64 overflow-auto whitespace-pre-wrap break-words p-4 font-mono text-xs leading-5 text-emerald-100 sm:text-sm"
           >
             {output}
           </pre>

@@ -2,15 +2,15 @@
 
 | Agente | Casos | EX | VES | Correctas | Incorrectas | Errores | Ejecutadas |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| gemini flash 3.5 lite | 350 | 95.71% | 0.95 | 335 | 12 | 3 | 347 |
+| gemini flash 3.5 lite | 350 | 97.14% | 0.96 | 340 | 10 | 0 | 350 |
 
 **gemini flash 3.5 lite**:
-- **EX (Execution Accuracy)**: compara el resultado devuelto en base de datos ignorando el orden de filas y los alias de columnas. Fórmula: `Correctas / Casos = 335 / 350 = 95.71%`.
+- **EX (Execution Accuracy)**: compara el resultado devuelto en base de datos ignorando el orden de filas y los alias de columnas. Fórmula: `Correctas / Casos = 340 / 350 = 97.14%`.
 - **Desglose de ejecución**:
-  - **Correctas (EX OK)**: 335 (95.71%) — consultas ejecutadas cuyos datos coincidieron exactamente con el SQL gold.
-  - **Incorrectas**: 12 (3.43%) — consultas que se ejecutaron en PostgreSQL sin error pero cuyos datos devueltos difieren del gold.
-  - **Errores**: 3 (0.86%) — consultas con error de ejecución en base de datos (sintaxis, timeout o permisos).
-  - **Ejecutadas en total**: 347 (99.14%) — total de consultas que completaron su ejecución en PostgreSQL (Correctas + Incorrectas).
+  - **Correctas (EX OK)**: 340 (97.14%) — consultas ejecutadas cuyos datos coincidieron exactamente con el SQL gold.
+  - **Incorrectas**: 10 (2.86%) — consultas que se ejecutaron en PostgreSQL sin error pero cuyos datos devueltos difieren del gold.
+  - **Errores**: 0 (0.00%) — consultas con error de ejecución en base de datos (sintaxis, timeout o permisos).
+  - **Ejecutadas en total**: 350 (100.00%) — total de consultas que completaron su ejecución en PostgreSQL (Correctas + Incorrectas).
 - **VES (Valid Efficiency Score)**: media de `sqrt(tiempo_gold / tiempo_generado)`, limitada a 1; las respuestas incorrectas o con error valen 0.
 
 <details><summary>TEST-001 — EX=True, VES=0.75</summary>
@@ -4064,7 +4064,7 @@ SELECT cr.name AS caja, SUM(cm.amount) AS egresos FROM cash_movement cm JOIN cas
 **SQL generada**
 
 ```sql
-SELECT cr.name AS caja_registradora, SUM(cm.amount) AS total_egresos FROM public.cash_movement AS cm JOIN public.cash_session AS cs ON cm.session_id = cs.id JOIN public.cash_register AS cr ON cs.cash_register_id = cr.id WHERE cm.type = 'EXPENSE' AND cs.closed_at >= CAST('2026-03-01 00:00:00' AS TIMESTAMP) AND cs.closed_at < CAST('2026-04-01 00:00:00' AS TIMESTAMP) GROUP BY cr.name LIMIT 50
+SELECT cr.name AS caja_registradora, SUM(cm.amount) AS total_egresos FROM public.cash_movement AS cm JOIN public.cash_session AS cs ON cm.session_id = cs.id JOIN public.cash_register AS cr ON cs.cash_register_id = cr.id WHERE cm.type = 'EXPENSE' AND cs.closed_at >= CAST('2026-03-01' AS DATE) AND cs.closed_at < CAST('2026-04-01' AS DATE) GROUP BY cr.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -4426,9 +4426,9 @@ SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_mo
 
 </details>
 
-<details><summary>TEST-099 — EX=False, VES=0.00</summary>
+<details><summary>TEST-099 — EX=True, VES=0.99</summary>
 
-<!-- sql-agent-case exact=false succeeded=true accuracy=false ves=0 -->
+<!-- sql-agent-case exact=false succeeded=true accuracy=true ves=0.99075199999999997 -->
 
 **Pregunta**
 
@@ -4454,7 +4454,7 @@ SELECT COALESCE(SUM(jed.debit), 0) AS total_debe, COALESCE(SUM(jed.credit), 0) A
 **SQL generada**
 
 ```sql
-SELECT SUM(jed.debit) AS total_debe, SUM(jed.credit) AS total_haber FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-03-01' AS DATE) AND je.entry_date < CAST('2026-04-01' AS DATE)) AND je.status = TRUE LIMIT 50
+SELECT COALESCE(SUM(jed.debit), 0) AS total_debe, COALESCE(SUM(jed.credit), 0) AS total_haber FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-03-01' AS DATE) AND je.entry_date < CAST('2026-04-01' AS DATE)) AND je.status = TRUE LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -4462,8 +4462,8 @@ SELECT SUM(jed.debit) AS total_debe, SUM(jed.credit) AS total_haber FROM public.
 ```json
 [
   {
-    "total_debe": null,
-    "total_haber": null
+    "total_debe": "0",
+    "total_haber": "0"
   }
 ]
 ```
@@ -10698,9 +10698,9 @@ SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_mo
 
 </details>
 
-<details><summary>TEST-239 — EX=False, VES=0.00</summary>
+<details><summary>TEST-239 — EX=True, VES=1.00</summary>
 
-<!-- sql-agent-case exact=false succeeded=true accuracy=false ves=0 -->
+<!-- sql-agent-case exact=false succeeded=true accuracy=true ves=1 -->
 
 **Pregunta**
 
@@ -10726,7 +10726,7 @@ SELECT COALESCE(SUM(jed.debit), 0) AS total_debe, COALESCE(SUM(jed.credit), 0) A
 **SQL generada**
 
 ```sql
-SELECT SUM(jed.debit) AS total_debe, SUM(jed.credit) AS total_haber FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-07-01' AS DATE) AND je.entry_date < CAST('2026-08-01' AS DATE)) AND je.status = TRUE LIMIT 50
+SELECT COALESCE(SUM(jed.debit), 0) AS total_debe, COALESCE(SUM(jed.credit), 0) AS total_haber FROM public.journal_entry AS je JOIN public.journal_entry_detail AS jed ON jed.entry_id = je.id WHERE (je.entry_date >= CAST('2026-07-01' AS DATE) AND je.entry_date < CAST('2026-08-01' AS DATE)) AND je.status = TRUE LIMIT 50
 ```
 
 **Respuesta SQL generada**
@@ -10734,8 +10734,8 @@ SELECT SUM(jed.debit) AS total_debe, SUM(jed.credit) AS total_haber FROM public.
 ```json
 [
   {
-    "total_debe": null,
-    "total_haber": null
+    "total_debe": "0",
+    "total_haber": "0"
   }
 ]
 ```
@@ -13738,9 +13738,9 @@ SELECT COUNT(*) AS total_transformaciones FROM public.transformation AS t WHERE 
 
 </details>
 
-<details><summary>TEST-307 — EX=False, VES=0.00</summary>
+<details><summary>TEST-307 — EX=True, VES=0.93</summary>
 
-<!-- sql-agent-case exact=false succeeded=false accuracy=false ves=0 -->
+<!-- sql-agent-case exact=false succeeded=true accuracy=true ves=0.93434600000000001 -->
 
 **Pregunta**
 
@@ -13770,13 +13770,22 @@ SELECT ti.item_type, SUM(ti.quantity) AS cantidad FROM transformation t JOIN tra
 **SQL generada**
 
 ```sql
-[SIN SQL]
+SELECT ti.item_type AS tipo, SUM(ti.quantity) AS cantidad FROM public.transformation_item AS ti JOIN public.transformation AS t ON ti.transformation_id = t.id WHERE t.annulled = FALSE AND t.date >= CAST('2026-09-01 00:00:00' AS TIMESTAMP) AND t.date < CAST('2026-10-01 00:00:00' AS TIMESTAMP) GROUP BY ti.item_type LIMIT 50
 ```
 
 **Respuesta SQL generada**
 
 ```json
-[NO EJECUTADA]
+[
+  {
+    "tipo": "Consumo",
+    "cantidad": "5.00"
+  },
+  {
+    "tipo": "Producido",
+    "cantidad": "2.00"
+  }
+]
 ```
 
 </details>
@@ -15027,9 +15036,9 @@ SELECT p.name AS producto, SUM(poi.quantity_received) AS total_unidades_recibida
 
 </details>
 
-<details><summary>TEST-329 — EX=False, VES=0.00</summary>
+<details><summary>TEST-329 — EX=True, VES=0.89</summary>
 
-<!-- sql-agent-case exact=false succeeded=false accuracy=false ves=0 -->
+<!-- sql-agent-case exact=false succeeded=true accuracy=true ves=0.88870800000000005 -->
 
 **Pregunta**
 
@@ -15069,13 +15078,32 @@ SELECT s.business_name AS proveedor, pi.series, pi.number, pi.total_amount - COA
 **SQL generada**
 
 ```sql
-[SIN SQL]
+SELECT s.business_name AS proveedor, pi.series AS series, pi.number AS number, (pi.total_amount - COALESCE((SELECT SUM(pp.amount) AS _col_0 FROM public.purchase_payment AS pp WHERE pp.purchase_invoice_id = pi.id), 0)) AS saldo_pendiente FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON pi.supplier_id = s.id WHERE pi.active = TRUE AND pi.issued_at >= CAST('2026-10-01' AS DATE) AND pi.issued_at < CAST('2026-11-01' AS DATE) AND (pi.total_amount - COALESCE((SELECT SUM(pp.amount) AS _col_0 FROM public.purchase_payment AS pp WHERE pp.purchase_invoice_id = pi.id), 0)) > 0 LIMIT 50
 ```
 
 **Respuesta SQL generada**
 
 ```json
-[NO EJECUTADA]
+[
+  {
+    "proveedor": "COMPAÑIA FOOD RETAIL S.A.C.",
+    "series": "F002",
+    "number": "34123423",
+    "saldo_pendiente": "11.10"
+  },
+  {
+    "proveedor": "PONCE EVANGELISTA, RENZO DANIEL",
+    "series": "F003",
+    "number": "42345234",
+    "saldo_pendiente": "3.00"
+  },
+  {
+    "proveedor": "Avícola Buen Sabor de Prueba",
+    "series": "F026",
+    "number": "990010",
+    "saldo_pendiente": "136.00"
+  }
+]
 ```
 
 </details>
@@ -15620,9 +15648,9 @@ SELECT p.name AS producto, SUM(im.quantity) AS cantidad FROM public.inventory_mo
 
 </details>
 
-<details><summary>TEST-340 — EX=False, VES=0.00</summary>
+<details><summary>TEST-340 — EX=True, VES=1.00</summary>
 
-<!-- sql-agent-case exact=false succeeded=false accuracy=false ves=0 -->
+<!-- sql-agent-case exact=false succeeded=true accuracy=true ves=1 -->
 
 **Pregunta**
 
@@ -15664,13 +15692,34 @@ SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN prod
 **SQL generada**
 
 ```sql
-[SIN SQL]
+SELECT p.name AS insumo, SUM(im.quantity) AS cantidad FROM public.inventory_movement AS im JOIN public.product AS p ON im.product_id = p.id WHERE im.movement_type = 'Purchase' AND im.moved_at >= CAST('2026-10-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-11-01 00:00:00' AS TIMESTAMP) GROUP BY p.name LIMIT 50
 ```
 
 **Respuesta SQL generada**
 
 ```json
-[NO EJECUTADA]
+[
+  {
+    "insumo": "Pollo entero",
+    "cantidad": "72.00"
+  },
+  {
+    "insumo": "Presas de pollo",
+    "cantidad": "22.00"
+  },
+  {
+    "insumo": "1 Pollo a la Brasa Entero",
+    "cantidad": "1.00"
+  },
+  {
+    "insumo": "Pollo entero de prueba",
+    "cantidad": "20.00"
+  },
+  {
+    "insumo": "Papa",
+    "cantidad": "20.00"
+  }
+]
 ```
 
 </details>
