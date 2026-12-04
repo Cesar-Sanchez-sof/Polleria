@@ -43,7 +43,7 @@ export const MODEL_INFO: Readonly<Record<AssistantModelId, ModelInfo>> = {
     id: "groq-erp",
     nombre: "GPT",
     version: "OSS 120B",
-    descripcion: "Consulta datos del ERP con SELECT de solo lectura desde Groq",
+    descripcion: "Consulta datos del ERP con SELECT de solo lectura",
     executionAccuracy: { ...benchmarkEx.models["groq-erp"] },
   },
 };
