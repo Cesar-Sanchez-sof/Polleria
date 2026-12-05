@@ -29,6 +29,9 @@ export const USE_CASES: Record<string, UseCaseEntry> = {
   "GET /api/me/payslips": { uses: ["El trabajador descarga o imprime sus boletas de pago de los últimos meses."] },
 
   // ---------------- Seguridad: usuarios, roles, auditoría ----------------
+  "POST /api/agents/evaluations": { tag: "AgentEvaluations", uses: ["El administrador inicia una evaluación del agente SQL desde la consola y recibe un identificador para seguir el proceso."] },
+  "GET /api/agents/evaluations": { tag: "AgentEvaluations", uses: ["La consola consulta el progreso y los resultados de una evaluación en curso usando su identificador."] },
+  "DELETE /api/agents/evaluations": { tag: "AgentEvaluations", uses: ["El administrador cancela una evaluación del agente que ya no necesita continuar."] },
   "GET /api/users": { uses: ["El administrador revisa quién tiene acceso al sistema.", "Buscar usuarios activos por rol para reasignar funciones."] },
   "POST /api/users": { uses: ["Crear el usuario de un nuevo cajero con su rol de Caja."] },
   "PUT /api/users/{id}": { uses: ["Cambiar el rol de un mozo que pasa a administrador de turno."] },
