@@ -20,6 +20,7 @@ import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { StatCard } from "@/components/shared/StatCard";
 import { DataTable, type DataTableColumn } from "@/components/shared/DataTable";
 import { RowActions } from "@/components/shared/RowActions";
+import { determineCategory } from "@/lib/utils/product-category";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Tag } from "@/components/shared/TagCell";
 import { Button } from "@/components/ui/button";
@@ -369,6 +370,11 @@ export default function ProductsCatalogPage() {
     const profit = priceNum - calculatedFormRecipeCost;
     return Math.round((profit / priceNum) * 100);
   }, [formPrice, calculatedFormRecipeCost]);
+
+  const formCategory = useMemo(
+    () => determineCategory(formName, formDescription),
+    [formName, formDescription],
+  );
 
   // Guardar (Crear o Actualizar) Producto
   const handleSaveProduct = async () => {
@@ -905,8 +911,8 @@ export default function ProductsCatalogPage() {
       {/* MODAL: REGISTRAR / EDITAR PLATO CON INGREDIENTES */}
       {/* =================================================================== */}
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
-        <DialogContent className="w-[95vw] sm:max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl p-5 bg-card">
-          <DialogHeader className="pb-3 border-b border-border">
+        <DialogContent className="w-[96vw] sm:max-w-4xl max-h-[92vh] overflow-y-auto rounded-2xl p-5 sm:p-6 bg-card gap-4">
+          <DialogHeader className="sticky top-0 z-10 -mx-5 -mt-5 sm:-mx-6 sm:-mt-6 px-5 pt-5 sm:px-6 sm:pt-6 pb-4 border-b border-border bg-card">
             <DialogTitle className="text-base font-bold text-foreground flex items-center gap-2">
               <ChefHat className="w-5 h-5 text-red-700" />
               <span>
@@ -916,9 +922,13 @@ export default function ProductsCatalogPage() {
               </span>
             </DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground">
-              Configure los datos de venta del producto y vincule los
-              ingredientes necesarios para su preparación y costeo automático.
+              Edita los datos de venta, la categoría detectada y la receta del producto.
             </DialogDescription>
+            <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
+              <span className="text-muted-foreground">Categoría:</span>
+              <span className="rounded-full border border-rose-200 bg-rose-50 px-2.5 py-1 font-semibold capitalize text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">{formCategory}</span>
+              <span className="text-muted-foreground">Se actualiza según el nombre y la descripción.</span>
+            </div>
           </DialogHeader>
 
           <div className="flex flex-col gap-4 py-2">
@@ -1174,7 +1184,7 @@ export default function ProductsCatalogPage() {
             </div>
           </div>
 
-          <DialogFooter className="flex gap-2 pt-3 border-t border-border">
+          <DialogFooter className="sticky bottom-0 -mx-5 -mb-5 sm:-mx-6 sm:-mb-6 px-5 py-4 sm:px-6 border-t border-border bg-card flex gap-2">
             <Button
               variant="outline"
               size="sm"
