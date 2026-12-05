@@ -123,6 +123,11 @@ export interface RegisterSaleResult {
   printData?: any;
 }
 
+export function calculateRoundedSaleTotal(subtotals: number[]): number {
+  const totalCents = subtotals.reduce((total, subtotal) => total + Math.round(subtotal * 100), 0);
+  return totalCents / 100;
+}
+
 /**
  * Registra una venta completa con emisión de comprobante, liberación de mesas,
  * actualización de caja y asientos contables automáticos.
@@ -241,8 +246,7 @@ export async function registerSale(body: RegisterSaleInput): Promise<RegisterSal
     throw new ConflictError("El pedido ya no tiene productos pendientes de facturación.");
   }
 
-  const orderCalculatedTotal = selectedItems.reduce((acc, selection) => acc + selection.subtotal, 0);
-  const roundedTotal = Math.round(orderCalculatedTotal * 100) / 100;
+  const roundedTotal = calculateRoundedSaleTotal(selectedItems.map((selection) => selection.subtotal));
 
   if (isSplitPayment) {
     const sumSplits = paymentsList.reduce((acc, p) => acc + p.amount, 0);

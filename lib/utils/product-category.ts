@@ -105,22 +105,12 @@ export function determineCategory(
   }
 
   const text = `${name} ${description || ""}`.toLowerCase().trim();
-  if (
-    text.includes("papa") ||
-    text.includes("tequeño") ||
-    text.includes("tequeno") ||
-    text.includes("chaufa") ||
-    text.includes("ensalada") ||
-    text.includes("porción") ||
-    text.includes("porcion") ||
-    text.includes("guarnic") ||
-    text.includes("arroz")
-  ) {
-    return "adicionales";
-  }
+  // El plato principal define la categoría aunque incluya guarniciones en su descripción.
   if (text.includes("pollo") || text.includes("mostrito") || text.includes("brasa") || text.includes("alitas")) {
     return "pollos";
   }
-
+  if (text.includes("porción") || text.includes("porcion")) {
+    return "adicionales";
+  }
   return "otros";
 }
