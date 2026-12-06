@@ -50,11 +50,13 @@ describe("Módulo de Despacho de Bebidas por Mozo y Exclusión de Cocina", () =>
       expect(isBeverage("Alitas Broaster")).toBe(false);
     });
 
-    it("debe categorizar platos correctamente en 'pollos', 'adicionales' y 'bebidas'", () => {
+    it("categoriza porciones como guarniciones y los demás platos sin regla como otros", () => {
       expect(determineCategory("1/4 Pollo a la Brasa")).toBe("pollos");
       expect(determineCategory("Mostrito Especial")).toBe("pollos");
       expect(determineCategory("Porción de Papas Fritas")).toBe("adicionales");
-      expect(determineCategory("Tequeños Brasa (8 unidades)")).toBe("adicionales");
+      expect(determineCategory("Porción de Arroz Chaufa de Pollo")).toBe("adicionales");
+      expect(determineCategory("Tequeños Brasa (8 unidades)")).toBe("otros");
+      expect(determineCategory("Ensalada Clásica Familiar")).toBe("otros");
       expect(determineCategory("Inca Kola 1.5L")).toBe("bebidas");
       expect(determineCategory("Jarra de Chicha Morada 1L")).toBe("bebidas");
     });

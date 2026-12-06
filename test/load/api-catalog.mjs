@@ -126,6 +126,7 @@ export const API_CATALOG = [
   { route: "/api/sunat/liquidacion-compra", domain: "integrations", methods: ["GET", "POST"], safety: "external-heavy", samplePath: () => "/api/sunat/liquidacion-compra" },
 
   // --- AI ASSISTANT ---
+  { route: "/api/agents/evaluations", domain: "ai", methods: ["GET", "POST", "DELETE"], safety: "write" },
   { route: "/api/assistant", domain: "ai", methods: ["GET", "POST"], safety: "read", samplePath: () => "/api/assistant" },
   { route: "/api/assistant/transcribe", domain: "ai", methods: ["POST"], safety: "external-heavy" },
 ];
