@@ -121,8 +121,8 @@ export async function listDiningTables(options?: {
         notes: d.notes ?? "",
       }));
 
-      const calculatedTotal = items.reduce((acc, it) => acc + it.subtotal, 0);
-      const remainingTotal = items.reduce((acc, it) => acc + it.remainingQuantity * it.unitPrice, 0);
+      const calculatedTotal = Math.round(items.reduce((acc, it) => acc + it.subtotal, 0) * 100) / 100;
+      const remainingTotal = Math.round(items.reduce((acc, it) => acc + it.remainingQuantity * it.unitPrice, 0) * 100) / 100;
 
       activeOrder = {
         id: order.id,

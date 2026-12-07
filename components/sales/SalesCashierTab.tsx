@@ -487,9 +487,9 @@ export function SalesCashierTab({
 
                           {/* Vista previa de lo ordenado para control de caja */}
                           <div className="bg-white/80 p-2 rounded-lg border border-slate-200/60 flex flex-col gap-1">
-                            {c.items.map((it) => (
+                            {c.items.map((it, index) => (
                               <div
-                                key={`${c.orderId}-${it.productId ?? it.name}-${it.quantity}`}
+                                key={`${c.orderId}-${it.id ?? `row-${index}`}`}
                                 className="flex justify-between items-center text-[11px]"
                               >
                                 <span className="truncate pr-2">
@@ -590,9 +590,9 @@ export function SalesCashierTab({
                         </div>
                       </div>
                       <div className="flex flex-col gap-1 max-h-44 overflow-y-auto pr-1">
-                        {orderToCharge.items.map((it) => (
+                        {orderToCharge.items.map((it, index) => (
                           <div
-                            key={`${orderToCharge.id}-${it.id ?? it.productId ?? it.name}-${it.quantity}`}
+                            key={`${orderToCharge.id}-${it.id ?? `row-${index}`}`}
                             className="flex justify-between py-1.5 border-b border-slate-200/50 last:border-none text-slate-700"
                           >
                             <div className="flex flex-col min-w-0 pr-2">

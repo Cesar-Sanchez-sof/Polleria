@@ -25,7 +25,7 @@ function Select<Value, Multiple extends boolean | undefined = false>(props: Sele
     visit(node.props.children);
   }); }
   visit(props.children);
-  if (options.filter(o=>o.value!=='').length <= 5 || props.multiple) return <SelectPrimitive.Root {...props} value={activeValue} onValueChange={handleChange}/>;
+  if (props.multiple) return <SelectPrimitive.Root {...props} value={activeValue} onValueChange={handleChange}/>;
   return <>
     <Typeahead items={options} value={activeValue==null?"":String(activeValue)} id={trigger.id??props.id} disabled={props.disabled || trigger.disabled} clearable={false} className={typeof trigger.className==='string'?trigger.className:'w-full'} placeholder={placeholder??'Seleccionar…'} ariaLabel={trigger['aria-label']} ariaLabelledby={trigger['aria-labelledby']} onValueChange={v=>{const option=options.find(o=>o.value===v);if(option)handleChange(option.original as never, undefined as unknown as SelectPrimitive.Root.ChangeEventDetails);}}/>
     {props.name && <input type="hidden" name={props.name} value={activeValue==null?"":String(activeValue)} required={props.required}/>}

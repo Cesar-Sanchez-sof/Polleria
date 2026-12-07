@@ -169,7 +169,7 @@ function rowClasses(kind: RowKind): string {
   if (kind === "section") return "bg-slate-100";
   if (kind === "total") return "bg-slate-900 text-white";
   if (kind === "subtotal") return "bg-slate-50 border-t border-slate-200";
-  return "hover:bg-slate-50/60";
+  return "hover:bg-slate-50/60 dark:hover:bg-slate-800/70";
 }
 
 function labelClasses(kind: RowKind): string {

@@ -78,7 +78,7 @@ const NAV_SECTIONS: NavSection[] = [
       { group: "Cocina", label: "Productos en carta", href: "/sales/kitchen/products", path: "productos-carta" },
       { group: "Caja", label: "Ventanilla", href: "/sales?tab=cashier", path: "caja-ventanilla" },
       { group: "Caja", label: "Clientes", href: "/sales?tab=customers", path: "clientes" },
-      { group: "Caja", label: "Facturas de Venta", href: "/sales?tab=invoices", path: "facturas-de-venta" },
+      { group: "Caja", label: "Boletas y facturas", href: "/sales?tab=invoices", path: "facturas-de-venta" },
     ],
   },
   {

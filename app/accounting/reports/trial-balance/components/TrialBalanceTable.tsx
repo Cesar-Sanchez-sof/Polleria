@@ -31,7 +31,7 @@ function AmountCell({
 function lineRowClass(kind: TrialBalanceLine["kind"]): string {
   if (kind === "group") return "bg-slate-900 text-white";
   if (kind === "subgroup") return "bg-slate-100 font-semibold";
-  return "hover:bg-slate-50/60";
+  return "hover:bg-slate-50/60 dark:hover:bg-slate-800/70";
 }
 
 /**

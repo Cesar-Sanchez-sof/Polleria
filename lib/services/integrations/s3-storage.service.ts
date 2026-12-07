@@ -127,7 +127,7 @@ export async function uploadVoucherToS3(
 
   const s3Key = buildVoucherS3Key(meta);
   const publicUrl = `${endpoint}/${bucket}/${s3Key}`;
-  const localUrl = `/storage/comprobantes/${s3Key}`;
+  const localUrl = `private://comprobantes/${s3Key}`;
 
   const restaurant = await import("@/lib/services/settings/restaurant-config.service")
     .then((m) => m.getRestaurantInfo())
@@ -152,11 +152,11 @@ export async function uploadVoucherToS3(
       )
     );
 
-  // 1. Guardar físicamente una copia local en disco (public/storage/comprobantes/...)
+  // 1. Guardar copia fuera de public/ para que no se pueda adivinar la URL.
   try {
-    const localDir = path.join(process.cwd(), "public", "storage", "comprobantes", path.dirname(s3Key));
+    const localDir = path.join(process.cwd(), "storage", "private", "comprobantes", path.dirname(s3Key));
     fs.mkdirSync(localDir, { recursive: true });
-    const localFilePath = path.join(process.cwd(), "public", "storage", "comprobantes", s3Key);
+    const localFilePath = path.join(process.cwd(), "storage", "private", "comprobantes", s3Key);
     fs.writeFileSync(localFilePath, body);
   } catch (fsErr) {
     console.warn("[uploadVoucherToS3] Aviso al persistir copia local:", fsErr);

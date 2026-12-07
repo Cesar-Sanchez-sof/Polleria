@@ -735,11 +735,11 @@ export function useSalesManagement() {
   }, [amountGiven, counterPaymentTotal]);
 
   // Cálculos para cobro móvil del Mozo
-  const waiterPaymentTotal = waiterPaymentOrder ? waiterPaymentOrder.total : 0;
+  const waiterPaymentTotal = waiterPaymentOrder ? Math.round(waiterPaymentOrder.total * 100) / 100 : 0;
   const waiterChangeDue = useMemo(() => {
     const given = Number(waiterAmountGiven);
-    if (!given || given < waiterPaymentTotal) return 0;
-    return Math.round((given - waiterPaymentTotal) * 100) / 100;
+    if (!given) return 0;
+    return calculateChangeAmount(waiterPaymentTotal, given).changeGiven;
   }, [waiterAmountGiven, waiterPaymentTotal]);
 
   // Códigos QR Oficiales / Estándar Yape
@@ -1638,7 +1638,7 @@ export function useSalesManagement() {
   // ACCIONES COBRO MÓVIL / MOZO (CELULAR / TAP TO PAY / YAPE / EFECTIVO / PARTES)
   // ---------------------------------------------------------------------------
   const openWaiterPayment = (order: OrderSummary) => {
-    setWaiterPaymentOrder(order);
+    setWaiterPaymentOrder({ ...order, total: Math.round(order.total * 100) / 100 });
     setWaiterPaymentMethod("pos");
     setWaiterAmountGiven("");
     setTapToPayDetected(false);
@@ -2079,7 +2079,7 @@ export function useSalesManagement() {
           label: (
             <>
               <span className="sm:hidden">Ventas</span>
-              <span className="hidden sm:inline">Facturas de Venta</span>
+              <span className="hidden sm:inline">Boletas y facturas</span>
             </>
           ),
           count: saleVouchers.length,
@@ -2276,12 +2276,12 @@ export function useSalesManagement() {
               },
             },
             {
-              key: "s3",
-              label: "S3",
+              key: "pdf",
+              label: "PDF",
               icon: <FileText />,
               tone: "blue",
-              hidden: !comp.s3Url,
-              href: `/api/sales/voucher/${comp.id}`,
+              hidden: !comp.voucherUrl,
+              href: comp.voucherUrl,
             },
           ]}
         />

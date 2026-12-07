@@ -25,9 +25,9 @@ function formatMetric(metric: ExecutiveMetric): string {
 
 /** Un valor se atenúa cuando es cero y se marca en rojo cuando es negativo. */
 function valueClass(metric: ExecutiveMetric): string {
-  if (Math.abs(metric.value) < 0.005) return "text-slate-300";
-  if (metric.value < 0) return "text-red-700";
-  return "text-slate-900";
+  if (Math.abs(metric.value) < 0.005) return "text-slate-400 dark:text-slate-500";
+  if (metric.value < 0) return "text-red-700 dark:text-rose-400";
+  return "text-slate-900 dark:text-slate-100";
 }
 
 /**
@@ -46,7 +46,7 @@ export function ExecutiveSummaryPanel({ summary, loading, error }: Readonly<Prop
 
   if (error) {
     return (
-      <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+      <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200">
         <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
         <span>{error}</span>
       </div>
@@ -68,7 +68,7 @@ export function ExecutiveSummaryPanel({ summary, loading, error }: Readonly<Prop
 
   return (
     <div className="flex flex-col gap-5">
-      <header className="border-b border-slate-200 pb-4 text-center">
+      <header className="border-b border-slate-200 pb-4 text-center dark:border-slate-700">
         <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500">
           Estados financieros
         </p>
@@ -87,8 +87,8 @@ export function ExecutiveSummaryPanel({ summary, loading, error }: Readonly<Prop
         className={cn(
           "flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium",
           hasNegativeKeyMetric
-            ? "bg-amber-50 text-amber-900 border border-amber-200"
-            : "bg-emerald-50 text-emerald-800 border border-emerald-200"
+            ? "bg-amber-50 text-amber-900 border border-amber-200 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200"
+            : "bg-emerald-50 text-emerald-800 border border-emerald-200 dark:border-emerald-700/60 dark:bg-emerald-950/40 dark:text-emerald-200"
         )}
       >
         {hasNegativeKeyMetric ? (
@@ -115,21 +115,21 @@ export function ExecutiveSummaryPanel({ summary, loading, error }: Readonly<Prop
         {summary.sections.map((section) => (
           <section
             key={section.key}
-            className="overflow-hidden rounded-lg border border-slate-200"
+            className="overflow-hidden rounded-lg border border-slate-200 dark:border-slate-700 dark:bg-slate-900/50"
           >
-            <h4 className="bg-slate-100 px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-700">
+            <h4 className="bg-slate-100 px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:bg-slate-800 dark:text-slate-200">
               {section.label}
             </h4>
-            <dl className="divide-y divide-slate-100">
+            <dl className="divide-y divide-slate-100 dark:divide-slate-700/70">
               {section.metrics.map((metric) => (
                 <div
                   key={metric.key}
-                  className="flex items-baseline justify-between gap-3 px-3 py-2"
+                  className="flex items-baseline justify-between gap-3 px-3 py-2 dark:hover:bg-slate-800/70"
                 >
                   <dt className="text-xs text-slate-600">
                     {metric.label}
                     {metric.hint ? (
-                      <span className="ml-1 text-[10px] text-slate-400">({metric.hint})</span>
+                      <span className="ml-1 text-[10px] text-slate-400 dark:text-slate-400">({metric.hint})</span>
                     ) : null}
                   </dt>
                   <dd
@@ -179,12 +179,12 @@ function SummaryChip({
   emphasize,
 }: Readonly<{ label: string; value: string; emphasize?: boolean }>) {
   return (
-    <div className="rounded-lg border border-slate-200 bg-white px-3 py-2.5">
+    <div className="rounded-lg border border-slate-200 bg-white px-3 py-2.5 dark:border-slate-700 dark:bg-slate-800/70">
       <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{label}</p>
       <p
         className={cn(
           "mt-0.5 text-sm font-bold tabular-nums",
-          emphasize ? "text-red-700" : "text-slate-900"
+          emphasize ? "text-red-700 dark:text-rose-400" : "text-slate-900 dark:text-slate-100"
         )}
       >
         {value}

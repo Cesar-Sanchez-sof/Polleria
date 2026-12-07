@@ -141,7 +141,7 @@ export function LedgerTable({
   ];
 
   const previousBalanceRow = hasPreviousBalance ? (
-    <TableRow className="bg-slate-50/70 hover:bg-slate-50/70">
+    <TableRow className="bg-slate-50/70 hover:bg-slate-50/70 dark:bg-slate-800/70 dark:hover:bg-slate-700/70">
       <TableCell colSpan={4} className="px-3 py-2.5 text-xs font-semibold italic text-slate-500">
         Saldo anterior al periodo
       </TableCell>
@@ -157,7 +157,7 @@ export function LedgerTable({
   ) : undefined;
 
   const totalsRow = ledger ? (
-    <TableRow className="bg-slate-50/70 font-bold hover:bg-slate-50/70">
+    <TableRow className="bg-slate-50/70 font-bold hover:bg-slate-50/70 dark:bg-slate-800/70 dark:hover:bg-slate-700/70">
       <TableCell colSpan={4} className="px-3 py-3 text-xs font-bold uppercase tracking-wider text-slate-600">
         Total de movimientos consultados (<span className="tabular-nums">{ledger.totals.movements}</span>)
       </TableCell>

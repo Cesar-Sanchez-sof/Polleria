@@ -293,9 +293,9 @@ export function SalesTablesTab({
 
                           {/* Detalle rápido de platos */}
                           <div className="bg-slate-50 rounded-xl p-2.5 max-h-36 overflow-y-auto border border-slate-100 flex flex-col gap-1">
-                            {order.items.map((item) => (
+                            {order.items.map((item, index) => (
                               <div
-                                key={`${order.id}-${item.productId ?? item.name}-${item.quantity}`}
+                                key={`${order.id}-${item.id ?? `row-${index}`}`}
                                 className="flex items-center justify-between text-xs text-slate-700 py-0.5 border-b border-slate-200/50 last:border-none"
                               >
                                 <span className="line-clamp-1 flex-1 pr-1">

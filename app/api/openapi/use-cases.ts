@@ -95,6 +95,7 @@ export const USE_CASES: Record<string, UseCaseEntry> = {
   "POST /api/orders": { uses: ["El mozo toma el pedido de la mesa 5: 1 pollo a la brasa + gaseosa."] },
   "GET /api/orders/{id}": { uses: ["Ver el detalle de un pedido para cobrar o reimprimir la comanda."] },
   "PUT /api/orders/{id}": { uses: ["Agregar ítems cuando la mesa pide más o cambiar una cremas."] },
+  "PATCH /api/orders/{id}": { uses: ["Cocina avanza una comanda de recibida a preparación, lista y servida."] },
   "DELETE /api/orders/{id}": { uses: ["Cancelar un pedido que el cliente no recogió (queda en auditoría)."] },
   "GET /api/orders/drinks": { uses: ["El bar ve las bebidas pendientes de entrega."] },
   "PATCH /api/orders/drinks": { uses: ["El bartender marca bebidas como entregadas."] },

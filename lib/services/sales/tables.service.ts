@@ -83,6 +83,7 @@ export interface PaymentMethodItem {
 
 export interface IssuedVoucher {
   id: number;
+  voucherUrl?: string;
   voucherType: "Boleta" | "Factura" | "Ticket";
   series: string;
   number: number;
@@ -288,9 +289,9 @@ export async function cancelOrder(
   user: string = "Mozo Salón"
 ): Promise<{ message: string }> {
   const res = await fetch(`/api/orders/${id}`, {
-    method: "PATCH",
+    method: "DELETE",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ status: "Cancelled", reason, user }),
+    body: JSON.stringify({ reason, user }),
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));

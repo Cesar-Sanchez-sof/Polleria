@@ -129,7 +129,7 @@ export function BalanceSheetTable({ statement, loading, error }: Readonly<Props>
                     ? "bg-slate-900 text-white"
                     : line.kind === "subtotal"
                       ? "bg-slate-50 border-t border-slate-200"
-                      : "hover:bg-slate-50/60";
+                      : "hover:bg-slate-50/60 dark:hover:bg-slate-800/70";
 
               const labelClass =
                 line.kind === "section"

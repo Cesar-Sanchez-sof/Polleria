@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createApiHandler } from "@/lib/http/route-handler";
+import { createApiHandler, ValidationError } from "@/lib/http/route-handler";
 import {
   getOrderById,
   updateOrder,
@@ -20,6 +20,10 @@ export const dynamic = "force-dynamic";
  *     tags:
  *       - Orders
  *     summary: Actualizar pedido existente
+ *   patch:
+ *     tags:
+ *       - Orders
+ *     summary: Avanzar el estado de preparación del pedido
  *   delete:
  *     tags:
  *       - Orders
@@ -52,11 +56,38 @@ export const PUT = createApiHandler<UpdateOrderInput, { id: string }>({
   },
 });
 
+export const PATCH = createApiHandler<{ status: string }, { id: string }>({
+  permission: ["cocina.ver", "pedidos.editar"],
+  handler: async ({ params, body, req }) => {
+    const raw = body !== undefined ? body : await req.json().catch(() => null);
+    const status = raw?.status;
+    if (status !== "Received" && status !== "Preparing" && status !== "Ready" && status !== "Served") {
+      throw new ValidationError("Estado de pedido inválido.");
+    }
+    return NextResponse.json(await updateOrder(Number(params?.id), { status }));
+  },
+});
+
 export const DELETE = createApiHandler<unknown, { id: string }>({
-  permission: "pedidos.eliminar",
-  handler: async ({ params }) => {
+  permission: ["pedidos.eliminar", "pedidos.editar"],
+  handler: async ({ params, req, session }) => {
     const id = Number(params?.id);
-    const result = await cancelOrder(id);
+    const raw = await req.json().catch(() => ({}));
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+      throw new ValidationError("Datos de cancelación inválidos.");
+    }
+    const { reason, user } = raw as { reason?: unknown; user?: unknown };
+    if (reason !== undefined && (typeof reason !== "string" || !reason.trim() || reason.trim().length > 255)) {
+      throw new ValidationError("El motivo de cancelación debe tener entre 1 y 255 caracteres.");
+    }
+    if (user !== undefined && (typeof user !== "string" || user.trim().length > 100)) {
+      throw new ValidationError("El responsable indicado no es válido.");
+    }
+    const result = await cancelOrder(id, {
+      reason: typeof reason === "string" ? reason.trim() : undefined,
+      responsible: typeof user === "string" ? user.trim() : undefined,
+      actor: { userId: session!.userId, username: session!.username },
+    });
     return NextResponse.json(result);
   },
 });

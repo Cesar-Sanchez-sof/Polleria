@@ -23,7 +23,7 @@ export function AdaptiveSelect({children,ref,...props}:React.ComponentProps<'sel
   else visit(node.props.children,inheritedDisabled||!!node.props.disabled);
  });}
  visit(children);
- const searchable=options.filter(o=>o.value!=='').length>5 && !props.multiple && !props.size;
+ const searchable=!props.multiple && !props.size;
  return <>
   <select {...props} ref={el=>{native.current=el;if(typeof ref==='function')ref(el);else if(ref)ref.current=el;}} className={searchable?'sr-only':props.className} tabIndex={searchable?-1:props.tabIndex} aria-hidden={searchable||undefined} id={searchable?undefined:props.id} onChange={e=>{setSelected(e.target.value);props.onChange?.(e)}}>{children}</select>
   {searchable&&<Typeahead items={options} value={props.value!==undefined?String(props.value):selected||options[0]?.value||""} id={props.id} disabled={props.disabled} className={props.className??"w-full"} ariaLabel={props['aria-label']} ariaLabelledby={props['aria-labelledby']} clearable={false} placeholder="Seleccionar…" onValueChange={v=>{if(v&&native.current){native.current.value=v;native.current.dispatchEvent(new Event('change',{bubbles:true}));}}}/>}

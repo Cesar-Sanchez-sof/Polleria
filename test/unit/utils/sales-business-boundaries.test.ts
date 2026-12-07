@@ -8,6 +8,7 @@ describe('Ventas: límites monetarios y estados de negocio',()=>{
  it.each(['Pending','Preparing','Ready'])('permite añadir platos en %s',state=>{expect(canEditOrder(state)).toBe(true);});
  it('pago insuficiente por un centavo no produce vuelto',()=>{expect(calculateChangeAmount(20,19.99)).toMatchObject({isValid:false,changeGiven:0});});
  it('pago exacto no genera vuelto',()=>{expect(calculateChangeAmount(19.9,19.9)).toEqual({isValid:true,changeGiven:0});});
+ it('pago exacto de 32 líneas admite el residuo decimal del total previo',()=>{expect(calculateChangeAmount(1379.6999999999991,1379.7)).toEqual({isValid:true,changeGiven:0});});
  it('vuelto conserva dos decimales',()=>{expect(calculateChangeAmount(59.7,100)).toEqual({isValid:true,changeGiven:40.3});});
  it.each(['1234567','123456789','1234567A'])('rechaza DNI inválido %s',dni=>{expect(validateCustomerDocument('Natural',dni).isValid).toBe(false);});
  it('rechaza RUC con prefijo inválido',()=>{expect(validateCustomerDocument('Legal','99123456789').isValid).toBe(false);});

@@ -291,7 +291,7 @@ function OrderTakeDialog({
               <div className="flex flex-col gap-1.5 max-h-44 overflow-y-auto pr-1">
                 {orderItems.map((item, idx) => (
                   <div
-                    key={`${item.productId}-${item.notes ?? ""}-${item.unitPrice}`}
+                    key={`draft-${idx}`}
                     className="flex items-center justify-between bg-slate-50 p-2 rounded-xl border border-slate-200 text-xs"
                   >
                     <div className="flex-1 mr-2">
@@ -582,9 +582,9 @@ function ViewOrderDialog({
                   {viewOrderModal.order.items.length}):
                 </span>
                 <div className="flex flex-col gap-1.5 max-h-56 overflow-y-auto pr-1">
-                  {viewOrderModal.order.items.map((it) => (
+                  {viewOrderModal.order.items.map((it, index) => (
                     <div
-                      key={`${it.productId ?? it.name}-${it.quantity}-${it.unitPrice}`}
+                      key={it.id ?? `row-${index}`}
                       className="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-xs"
                     >
                       <div className="flex-1 mr-2">
@@ -787,9 +787,9 @@ function WaiterPaymentDialog({
                           Sin productos registrados
                         </p>
                       ) : (
-                        waiterPaymentOrder.items.map((it) => (
+                        waiterPaymentOrder.items.map((it, index) => (
                           <div
-                            key={`${it.productId ?? it.name}-${it.quantity}-${it.subtotal}`}
+                            key={`${waiterPaymentOrder.id}-${it.id ?? `row-${index}`}`}
                             className="pt-1.5 first:pt-0 flex items-start justify-between text-xs"
                           >
                             <div className="flex items-start gap-1.5 min-w-0 pr-2">
@@ -1386,7 +1386,7 @@ function WaiterPaymentDialog({
                           id="waiter-amount-given"
                           type="number"
                           step="any"
-                          placeholder={`Ej: ${waiterPaymentOrder.total}`}
+                          placeholder={`Ej: ${waiterPaymentOrder.total.toFixed(2)}`}
                           value={waiterAmountGiven}
                           onChange={(e) => setWaiterAmountGiven(e.target.value)}
                           className="bg-white text-sm h-10 rounded-xl font-bold flex-1"
@@ -1406,7 +1406,7 @@ function WaiterPaymentDialog({
                             type="button"
                             onClick={() =>
                               setWaiterAmountGiven(
-                                String(waiterPaymentOrder.total),
+                                waiterPaymentOrder.total.toFixed(2),
                               )
                             }
                             className="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold cursor-pointer shadow-2xs transition-colors"
@@ -2334,16 +2334,16 @@ function TicketAndCancelDialogs({
             >
               Cerrar
             </Button>
-            {issuedVoucher?.s3Url && (
+            {issuedVoucher?.voucherUrl && (
               <a
-                href={`/api/sales/voucher/${issuedVoucher.id}`}
+                href={issuedVoucher.voucherUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 transition-colors shadow-2xs"
-                title="Ver archivo del comprobante en S3"
+                title="Ver comprobante en PDF"
               >
                 <FileText className="w-3.5 h-3.5 text-blue-600" />
-                <span>Ver / Descargar S3</span>
+                <span>Ver comprobante PDF</span>
               </a>
             )}
             <Button

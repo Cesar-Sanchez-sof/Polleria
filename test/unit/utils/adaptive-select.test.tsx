@@ -10,9 +10,10 @@ const cities = ["Lima", "Cusco", "Piura", "Tacna", "Ica", "Arequipa"];
 const options = () => cities.map(city => <option key={city}>{city}</option>);
 
 describe("selectores adaptativos", () => {
-  it("cinco opciones conservan el select nativo", () => {
+  it("cinco opciones también usan el Typeahead único", () => {
     const { container } = render(<AdaptiveSelect>{cities.slice(0, 5).map(city => <option key={city}>{city}</option>)}</AdaptiveSelect>);
-    expect(container.querySelector("select")?.getAttribute("aria-hidden")).toBeNull();
+    expect(container.querySelector("select")?.getAttribute("aria-hidden")).toBe("true");
+    expect(screen.getByRole("combobox").tagName).toBe("INPUT");
   });
   it("seis opciones usan el Typeahead de la guía y conservan FormData", async () => {
     const changed = vi.fn();
@@ -24,8 +25,14 @@ describe("selectores adaptativos", () => {
     expect(new FormData(container.querySelector("form")!).get("city")).toBe("Arequipa");
   });
   it("NativeSelect usa el mismo Typeahead con seis opciones", () => {
-    render(<NativeSelect>{cities.map(city => <NativeSelectOption key={city}>{city}</NativeSelectOption>)}</NativeSelect>);
+    const { container } = render(<NativeSelect>{cities.map(city => <NativeSelectOption key={city}>{city}</NativeSelectOption>)}</NativeSelect>);
     expect(screen.getByRole("combobox").tagName).toBe("INPUT");
+    expect(container.querySelector("[data-slot=native-select-icon]")).toBeNull();
+  });
+  it("NativeSelect con opciones HTML muestra una sola flecha", () => {
+    const { container } = render(<NativeSelect>{options()}</NativeSelect>);
+    expect(screen.getByRole("combobox").tagName).toBe("INPUT");
+    expect(container.querySelector("[data-slot=native-select-icon]")).toBeNull();
   });
   it("Select compuesto usa el mismo Typeahead", async () => {
     const change = vi.fn();
@@ -53,7 +60,7 @@ describe("selectores adaptativos", () => {
     fireEvent.change(screen.getByRole("combobox"), { target: { value: "Cusco" } });
     fireEvent.click(await screen.findByRole("option", { name: "Cusco" }));
     view.rerender(<AdaptiveSelect>{cities.slice(0, 5).map(city => <option key={city}>{city}</option>)}</AdaptiveSelect>);
-    expect((screen.getByRole("combobox") as HTMLSelectElement).value).toBe("Cusco");
+    expect((screen.getByRole("combobox") as HTMLInputElement).value).toBe("Cusco");
   });
   it("restaura el valor inicial al reiniciar el formulario", async () => {
     const { container } = render(<form><AdaptiveSelect defaultValue="Piura" name="city">{options()}</AdaptiveSelect></form>);
