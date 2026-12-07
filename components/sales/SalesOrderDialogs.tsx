@@ -48,17 +48,114 @@ import { isBeverage } from "@/lib/utils/product-category";
 import { generateDynamicYapeQR } from "@/lib/utils/yape-qr";
 import type { SalesManagementController } from "@/components/sales/useSalesManagement";
 
+function getOrderDialogTitle(
+  isEditing: boolean,
+  isTakeaway: boolean,
+  tableNumber?: number,
+): string {
+  if (isEditing) return "Modificar Comanda Activa";
+  if (isTakeaway) return "Nuevo Pedido Para Llevar (Ventanilla)";
+  return `Comanda de Salón — Mesa ${tableNumber}`;
+}
+
+function getItemNoteBadgeClass(notes: string): string {
+  const lower = notes.toLowerCase();
+  if (lower.includes("helada")) {
+    return "bg-blue-100 text-blue-800 border border-blue-200";
+  }
+  if (lower.includes("sin helar")) {
+    return "bg-amber-100 text-amber-800 border border-amber-200";
+  }
+  return "text-amber-700 bg-amber-50";
+}
+
+const ORDER_STATUS_BADGE_CLASSES: Record<string, string> = {
+  Served: "bg-cyan-600 text-white",
+  Ready: "bg-purple-600 text-white",
+  Preparing: "bg-amber-500 text-white",
+};
+
+const ORDER_STATUS_LABELS: Record<string, string> = {
+  Served: "Servido",
+  Ready: "Listo para servir",
+  Preparing: "En Preparación",
+};
+
+const CARD_SIM_BUTTON_CLASSES: Record<string, string> = {
+  reading: "bg-amber-500 text-white animate-pulse",
+  approved: "bg-emerald-600 text-white",
+};
+
+function renderCardSimContent(cardSimStep: string, total: number) {
+  if (cardSimStep === "reading") {
+    return (
+      <>
+        <Loader2 className="w-4 h-4 animate-spin text-white" />
+        <span>Leyendo Chip... Conectando con Pasarela...</span>
+      </>
+    );
+  }
+  if (cardSimStep === "approved") {
+    return (
+      <>
+        <CheckCircle2 className="w-4 h-4 text-white" />
+        <span>¡Cobro Aprobado! Finalizando venta...</span>
+      </>
+    );
+  }
+  return (
+    <>
+      <CreditCard className="w-4 h-4 text-white" />
+      <span>💳 Simular Lectura de Tarjeta y Cobrar ({formatCurrency(total)})</span>
+    </>
+  );
+}
+
+function renderWaiterMixedBadge(
+  isExact: boolean,
+  difference: number,
+) {
+  if (isExact) {
+    return (
+      <Badge className="bg-emerald-600 text-white font-bold text-[10px]">
+        ✓ 100% Cubierto
+      </Badge>
+    );
+  }
+  if (difference > 0) {
+    return (
+      <Badge className="bg-amber-600 text-white font-bold text-[10px]">
+        Falta: S/ {difference.toFixed(2)}
+      </Badge>
+    );
+  }
+  return (
+    <Badge className="bg-rose-600 text-white font-bold text-[10px]">
+      Excede: S/ {Math.abs(difference).toFixed(2)}
+    </Badge>
+  );
+}
+
 export function SalesOrderDialogs({
+  controller,
+}: Readonly<{ controller: SalesManagementController }>) {
+  return (
+    <>
+      <OrderTakeDialog controller={controller} />
+      <ViewOrderDialog controller={controller} />
+      <WaiterPaymentDialog controller={controller} />
+      <NewCustomerDialog controller={controller} />
+      <NotesAndDrinkDialogs controller={controller} />
+      <TicketAndCancelDialogs controller={controller} />
+    </>
+  );
+}
+
+function OrderTakeDialog({
   controller,
 }: Readonly<{ controller: SalesManagementController }>) {
   const {
     tables,
-    paymentTypes,
-    restaurantConfig,
-    yapeOperationCode,
-    setYapeOperationCode,
-    waiterYapeProofImage,
-    setWaiterYapeProofImage,
     orderModalOpen,
     setOrderModalOpen,
     isEditing,
@@ -73,89 +170,19 @@ export function SalesOrderDialogs({
     orderItems,
     setOrderItems,
     savingOrder,
-    notesModalOpen,
-    setNotesModalOpen,
-    noteIndex,
     setNoteIndex,
-    noteText,
     setNoteText,
-    drinkTempModalOpen,
-    setDrinkTempModalOpen,
-    pendingDrinkProduct,
-    setPendingDrinkProduct,
-    drinkExtraNotes,
-    setDrinkExtraNotes,
-    cancelModalOpen,
-    setCancelModalOpen,
-    orderToCancel,
-    cancelReason,
-    setCancelReason,
-    cancelUser,
-    setCancelUser,
-    cancellingOrder,
-    viewOrderModal,
-    setViewOrderModal,
-    paymentMethod,
-    voucherType,
-    waiterPaymentModalOpen,
-    setWaiterPaymentModalOpen,
-    waiterPaymentOrder,
-    waiterPaymentMethod,
-    setWaiterPaymentMethod,
-    waiterPaymentParts,
-    waiterAmountGiven,
-    setWaiterAmountGiven,
-    processingWaiterPayment,
-    simulatingCard,
-    cardSimStep,
-    waiterVoucherType,
-    setWaiterVoucherType,
-    waiterCustomerDoc,
-    setWaiterCustomerDoc,
-    waiterCustomerName,
-    setWaiterCustomerName,
-    newCustomerModalOpen,
-    setNewCustomerModalOpen,
-    newCustomerType,
-    setNewCustomerType,
-    newCustomerDoc,
-    setNewCustomerDoc,
-    newCustomerName,
-    setNewCustomerName,
-    newCustomerLastName,
-    setNewCustomerLastName,
-    newCustomerPhone,
-    setNewCustomerPhone,
-    savingCustomer,
-    lookingUpDoc,
-    lookupIdentityDocument,
-    ticketModalOpen,
-    setTicketModalOpen,
-    issuedVoucher,
-    issuedVoucherItems,
+    setNotesModalOpen,
     filteredProducts,
     orderTotal,
-    waiterChangeDue,
-    waiterYapeQr,
-    openEditOrder,
     addOrderItem,
     getProductMaxQty,
     orderedQtyOf,
-    confirmDrinkTemperature,
     changeItemQuantity,
     deleteItem,
     saveOrder,
-    executeCancellation,
-    addPaymentPart,
-    removePaymentPart,
-    updatePaymentPart,
-    autofillRemaining,
-    handleSimulateCardPayment,
-    executeWaiterPayment,
-    registerNewCustomer,
   } = controller;
   return (
-    <>
       <Dialog open={orderModalOpen} onOpenChange={setOrderModalOpen}>
         <DialogContent className="w-[95vw] sm:max-w-2xl md:max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl p-4 sm:p-6 bg-white">
           <DialogHeader className="pb-3 border-b border-slate-200">
@@ -163,11 +190,11 @@ export function SalesOrderDialogs({
               <span className="flex items-center gap-2 min-w-0">
                 <Utensils className="w-5 h-5 text-red-700 shrink-0" />
                 <span className="truncate">
-                  {isEditing
-                    ? "Modificar Comanda Activa"
-                    : isTakeaway
-                      ? "Nuevo Pedido Para Llevar (Ventanilla)"
-                      : `Comanda de Salón — Mesa ${selectedTable?.number}`}
+                  {getOrderDialogTitle(
+                    isEditing,
+                    isTakeaway,
+                    selectedTable?.number,
+                  )}
                 </span>
               </span>
               <span className="text-xs font-mono font-bold text-red-700 bg-red-50 px-2 py-1 rounded-lg shrink-0 self-start sm:self-auto">
@@ -208,11 +235,13 @@ export function SalesOrderDialogs({
                 max === null ? null : max - orderedQtyOf(product.id);
               const soldOut = remaining !== null && remaining <= 0;
               return (
-                <div
+                <button
+                  type="button"
                   key={product.id}
                   data-testid={`producto-${product.id}`}
+                  disabled={soldOut}
                   onClick={() => addOrderItem(product)}
-                  className={`bg-white p-2.5 rounded-xl border border-slate-200 flex flex-col justify-between transition-all ${
+                  className={`text-left bg-white p-2.5 rounded-xl border border-slate-200 flex flex-col justify-between transition-all ${
                     soldOut
                       ? "opacity-50 cursor-not-allowed"
                       : "hover:border-red-400 hover:shadow-xs cursor-pointer"
@@ -240,7 +269,7 @@ export function SalesOrderDialogs({
                       </span>
                     )}
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>
@@ -262,7 +291,7 @@ export function SalesOrderDialogs({
               <div className="flex flex-col gap-1.5 max-h-44 overflow-y-auto pr-1">
                 {orderItems.map((item, idx) => (
                   <div
-                    key={idx}
+                    key={`${item.productId}-${item.notes ?? ""}-${item.unitPrice}`}
                     className="flex items-center justify-between bg-slate-50 p-2 rounded-xl border border-slate-200 text-xs"
                   >
                     <div className="flex-1 mr-2">
@@ -288,13 +317,7 @@ export function SalesOrderDialogs({
                         )}
                         {item.notes && (
                           <span
-                            className={`text-[10px] font-bold px-1.5 py-0.5 rounded flex items-center gap-1 ${
-                              item.notes.toLowerCase().includes("helada")
-                                ? "bg-blue-100 text-blue-800 border border-blue-200"
-                                : item.notes.toLowerCase().includes("sin helar")
-                                  ? "bg-amber-100 text-amber-800 border border-amber-200"
-                                  : "text-amber-700 bg-amber-50"
-                            }`}
+                            className={`text-[10px] font-bold px-1.5 py-0.5 rounded flex items-center gap-1 ${getItemNoteBadgeClass(item.notes)}`}
                           >
                             {item.notes.toLowerCase().includes("helada") &&
                               "❄️"}
@@ -387,10 +410,11 @@ export function SalesOrderDialogs({
 
           {/* Observación general */}
           <div className="mt-2">
-            <label className="text-xs font-bold text-slate-700 block mb-1">
+            <label htmlFor="order-table-note" className="text-xs font-bold text-slate-700 block mb-1">
               Observaciones de la Comanda / Mesa:
             </label>
             <Input
+              id="order-table-note"
               placeholder="Ej: Mesa con niños pequeños, traer servilletas extra, etc."
               value={tableNote}
               onChange={(e) => setTableNote(e.target.value)}
@@ -402,12 +426,12 @@ export function SalesOrderDialogs({
           {!isTakeaway && !isEditing && selectedTable && (
             <div className="mt-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50/70">
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
                   <Users className="w-3.5 h-3.5 text-slate-500" />
                   <span>
                     Unir mesa(s) adicional(es) para este cliente (Opcional):
                   </span>
-                </label>
+                </span>
                 {additionalTables.length > 0 && (
                   <Badge className="bg-amber-100 text-amber-900 border-amber-300 text-[10px] font-bold">
                     +{additionalTables.length} unida(s)
@@ -462,7 +486,7 @@ export function SalesOrderDialogs({
             <Button
               size="sm"
               data-testid="enviar-cocina-btn"
-              onClick={saveOrder}
+              onClick={() => void saveOrder()}
               disabled={savingOrder || orderItems.length === 0}
               className="bg-red-700 hover:bg-red-800 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 cursor-pointer shadow-xs"
             >
@@ -485,6 +509,14 @@ export function SalesOrderDialogs({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+  );
+}
+
+function ViewOrderDialog({
+  controller,
+}: Readonly<{ controller: SalesManagementController }>) {
+  const { viewOrderModal, setViewOrderModal, openEditOrder } = controller;
+  return (
       <Dialog
         open={viewOrderModal.open}
         onOpenChange={(open) =>
@@ -506,22 +538,12 @@ export function SalesOrderDialogs({
               {viewOrderModal.order && (
                 <Badge
                   className={
-                    viewOrderModal.order.status === "Served"
-                      ? "bg-cyan-600 text-white"
-                      : viewOrderModal.order.status === "Ready"
-                        ? "bg-purple-600 text-white"
-                        : viewOrderModal.order.status === "Preparing"
-                          ? "bg-amber-500 text-white"
-                          : "bg-blue-600 text-white"
+                    ORDER_STATUS_BADGE_CLASSES[viewOrderModal.order.status] ??
+                    "bg-blue-600 text-white"
                   }
                 >
-                  {viewOrderModal.order.status === "Served"
-                    ? "Servido"
-                    : viewOrderModal.order.status === "Ready"
-                      ? "Listo para servir"
-                      : viewOrderModal.order.status === "Preparing"
-                        ? "En Preparación"
-                        : "Recibido"}
+                  {ORDER_STATUS_LABELS[viewOrderModal.order.status] ??
+                    "Recibido"}
                 </Badge>
               )}
             </DialogTitle>
@@ -560,9 +582,9 @@ export function SalesOrderDialogs({
                   {viewOrderModal.order.items.length}):
                 </span>
                 <div className="flex flex-col gap-1.5 max-h-56 overflow-y-auto pr-1">
-                  {viewOrderModal.order.items.map((it, idx) => (
+                  {viewOrderModal.order.items.map((it) => (
                     <div
-                      key={idx}
+                      key={`${it.productId ?? it.name}-${it.quantity}-${it.unitPrice}`}
                       className="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-xs"
                     >
                       <div className="flex-1 mr-2">
@@ -651,6 +673,48 @@ export function SalesOrderDialogs({
           )}
         </DialogContent>
       </Dialog>
+  );
+}
+
+function WaiterPaymentDialog({
+  controller,
+}: Readonly<{ controller: SalesManagementController }>) {
+  const {
+    paymentTypes,
+    restaurantConfig,
+    yapeOperationCode,
+    setYapeOperationCode,
+    waiterYapeProofImage,
+    setWaiterYapeProofImage,
+    waiterPaymentModalOpen,
+    setWaiterPaymentModalOpen,
+    waiterPaymentOrder,
+    waiterPaymentMethod,
+    setWaiterPaymentMethod,
+    waiterPaymentParts,
+    waiterAmountGiven,
+    setWaiterAmountGiven,
+    processingWaiterPayment,
+    simulatingCard,
+    cardSimStep,
+    waiterVoucherType,
+    setWaiterVoucherType,
+    waiterCustomerDoc,
+    setWaiterCustomerDoc,
+    waiterCustomerName,
+    setWaiterCustomerName,
+    lookingUpDoc,
+    lookupIdentityDocument,
+    waiterChangeDue,
+    waiterYapeQr,
+    addPaymentPart,
+    removePaymentPart,
+    updatePaymentPart,
+    autofillRemaining,
+    handleSimulateCardPayment,
+    executeWaiterPayment,
+  } = controller;
+  return (
       <Dialog
         open={waiterPaymentModalOpen}
         onOpenChange={setWaiterPaymentModalOpen}
@@ -723,9 +787,9 @@ export function SalesOrderDialogs({
                           Sin productos registrados
                         </p>
                       ) : (
-                        waiterPaymentOrder.items.map((it, idx) => (
+                        waiterPaymentOrder.items.map((it) => (
                           <div
-                            key={idx}
+                            key={`${it.productId ?? it.name}-${it.quantity}-${it.subtotal}`}
                             className="pt-1.5 first:pt-0 flex items-start justify-between text-xs"
                           >
                             <div className="flex items-start gap-1.5 min-w-0 pr-2">
@@ -754,9 +818,9 @@ export function SalesOrderDialogs({
 
                   {/* Selector de Comprobante: Boleta vs Factura */}
                   <div>
-                    <label className="text-xs font-bold text-slate-700 block mb-1.5">
+                    <span className="text-xs font-bold text-slate-700 block mb-1.5">
                       Tipo de Comprobante en Mesa:
-                    </label>
+                    </span>
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         type="button"
@@ -802,6 +866,7 @@ export function SalesOrderDialogs({
                     <div>
                       <div className="flex items-center justify-between mb-1">
                         <label
+                          htmlFor="waiter-customer-doc"
                           className={`text-[11px] font-bold block ${
                             waiterVoucherType === "Factura"
                               ? "text-amber-900"
@@ -820,6 +885,7 @@ export function SalesOrderDialogs({
                       </div>
                       <div className="flex gap-1.5">
                         <Input
+                          id="waiter-customer-doc"
                           type="text"
                           maxLength={waiterVoucherType === "Factura" ? 11 : 8}
                           placeholder={
@@ -829,18 +895,18 @@ export function SalesOrderDialogs({
                           }
                           value={waiterCustomerDoc}
                           onChange={(e) => {
-                            const val = e.target.value.replace(/\D/g, "");
+                            const val = e.target.value.replaceAll(/\D/g, "");
                             setWaiterCustomerDoc(val);
                             if (
                               waiterVoucherType === "Factura" &&
                               val.length === 11
                             ) {
-                              lookupIdentityDocument("ruc", val, "mozo");
+                              void lookupIdentityDocument("ruc", val, "mozo");
                             } else if (
                               waiterVoucherType === "Boleta" &&
                               val.length === 8
                             ) {
-                              lookupIdentityDocument("dni", val, "mozo");
+                              void lookupIdentityDocument("dni", val, "mozo");
                             }
                           }}
                           className="bg-white text-xs h-9 rounded-lg font-mono font-bold"
@@ -850,7 +916,7 @@ export function SalesOrderDialogs({
                           size="sm"
                           disabled={lookingUpDoc || !waiterCustomerDoc.trim()}
                           onClick={() =>
-                            lookupIdentityDocument(
+                            void lookupIdentityDocument(
                               waiterVoucherType === "Factura" ? "ruc" : "dni",
                               waiterCustomerDoc,
                               "mozo",
@@ -875,6 +941,7 @@ export function SalesOrderDialogs({
 
                     <div>
                       <label
+                        htmlFor="waiter-customer-name"
                         className={`text-[11px] font-bold block mb-1 ${
                           waiterVoucherType === "Factura"
                             ? "text-amber-900"
@@ -886,6 +953,7 @@ export function SalesOrderDialogs({
                           : "Nombre del Cliente:"}
                       </label>
                       <Input
+                        id="waiter-customer-name"
                         type="text"
                         placeholder={
                           waiterVoucherType === "Factura"
@@ -914,9 +982,9 @@ export function SalesOrderDialogs({
                 <div className="md:col-span-7 flex flex-col gap-3.5">
                   {/* Selector de Método de Cobro Móvil */}
                   <div>
-                    <label className="text-xs font-bold text-slate-700 block mb-1.5">
+                    <span className="text-xs font-bold text-slate-700 block mb-1.5">
                       Selecciona Medio de Pago en Mesa:
-                    </label>
+                    </span>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                       <button
                         type="button"
@@ -1028,36 +1096,16 @@ export function SalesOrderDialogs({
                       <div className="w-full max-w-md flex flex-col gap-2 pt-1">
                         <button
                           type="button"
-                          onClick={handleSimulateCardPayment}
+                          onClick={() => void handleSimulateCardPayment()}
                           disabled={simulatingCard || processingWaiterPayment}
                           className={`w-full py-3 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer ${
-                            cardSimStep === "reading"
-                              ? "bg-amber-500 text-white animate-pulse"
-                              : cardSimStep === "approved"
-                                ? "bg-emerald-600 text-white"
-                                : "bg-blue-600 hover:bg-blue-700 text-white"
+                            CARD_SIM_BUTTON_CLASSES[cardSimStep] ??
+                            "bg-blue-600 hover:bg-blue-700 text-white"
                           }`}
                         >
-                          {cardSimStep === "reading" ? (
-                            <>
-                              <Loader2 className="w-4 h-4 animate-spin text-white" />
-                              <span>
-                                Leyendo Chip... Conectando con Pasarela...
-                              </span>
-                            </>
-                          ) : cardSimStep === "approved" ? (
-                            <>
-                              <CheckCircle2 className="w-4 h-4 text-white" />
-                              <span>¡Cobro Aprobado! Finalizando venta...</span>
-                            </>
-                          ) : (
-                            <>
-                              <CreditCard className="w-4 h-4 text-white" />
-                              <span>
-                                💳 Simular Lectura de Tarjeta y Cobrar (
-                                {formatCurrency(waiterPaymentOrder.total)})
-                              </span>
-                            </>
+                          {renderCardSimContent(
+                            cardSimStep,
+                            waiterPaymentOrder.total,
                           )}
                         </button>
                       </div>
@@ -1087,7 +1135,7 @@ export function SalesOrderDialogs({
                                 <button
                                   type="button"
                                   onClick={() => {
-                                    navigator.clipboard.writeText(
+                                    void navigator.clipboard.writeText(
                                       String(waiterPaymentOrder.total),
                                     );
                                     toast.success(
@@ -1115,7 +1163,7 @@ export function SalesOrderDialogs({
                                 <button
                                   type="button"
                                   onClick={() => {
-                                    navigator.clipboard.writeText(
+                                    void navigator.clipboard.writeText(
                                       waiterYapeQr?.phoneClean || "954316272",
                                     );
                                     toast.success("Número de celular copiado.");
@@ -1141,17 +1189,18 @@ export function SalesOrderDialogs({
 
                           {/* Campo Opcional Código de Operación */}
                           <div className="bg-white border border-purple-200 rounded-xl p-3 flex flex-col gap-1.5 text-left shadow-2xs">
-                            <label className="text-[11px] font-bold text-purple-950 block">
+                            <label htmlFor="waiter-yape-op-code" className="text-[11px] font-bold text-purple-950 block">
                               Código de Operación / Aprobación (Opcional):
                             </label>
                             <Input
+                              id="waiter-yape-op-code"
                               type="text"
                               maxLength={8}
                               placeholder="Ej: 123456 (del comprobante Yape)"
                               value={yapeOperationCode}
                               onChange={(e) =>
                                 setYapeOperationCode(
-                                  e.target.value.replace(/\D/g, ""),
+                                  e.target.value.replaceAll(/\D/g, ""),
                                 )
                               }
                               className="bg-purple-50/40 text-xs h-9 rounded-lg font-mono font-bold border-purple-200"
@@ -1238,7 +1287,7 @@ export function SalesOrderDialogs({
                                       htmlFor="waiter-camera-input-replace"
                                       className="text-[10px] text-purple-700 font-bold hover:underline cursor-pointer"
                                     >
-                                      Cambiar foto
+                                      <span>Cambiar foto</span>
                                       <input
                                         id="waiter-camera-input-replace"
                                         type="file"
@@ -1310,7 +1359,7 @@ export function SalesOrderDialogs({
                             <button
                               type="button"
                               disabled={processingWaiterPayment}
-                              onClick={executeWaiterPayment}
+                              onClick={() => void executeWaiterPayment()}
                               className="w-full py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs cursor-pointer transition-all mt-1 bg-gradient-to-r from-purple-700 to-indigo-700 hover:from-purple-800 hover:to-indigo-800 text-white"
                             >
                               {processingWaiterPayment ? (
@@ -1329,11 +1378,12 @@ export function SalesOrderDialogs({
                   {/* MODO 3: EFECTIVO CON VUELTO RÁPIDO */}
                   {waiterPaymentMethod === "efectivo" && (
                     <div className="bg-emerald-50/70 border border-emerald-200 p-4 rounded-2xl flex flex-col gap-3">
-                      <label className="text-xs font-bold text-emerald-950 block">
+                      <label htmlFor="waiter-amount-given" className="text-xs font-bold text-emerald-950 block">
                         Monto entregado por el comensal:
                       </label>
                       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                         <Input
+                          id="waiter-amount-given"
                           type="number"
                           step="any"
                           placeholder={`Ej: ${waiterPaymentOrder.total}`}
@@ -1562,7 +1612,7 @@ export function SalesOrderDialogs({
                                             <button
                                               type="button"
                                               onClick={() => {
-                                                navigator.clipboard.writeText(
+                                                void navigator.clipboard.writeText(
                                                   waiterPartYapeQr.phoneClean,
                                                 );
                                                 toast.success(
@@ -1707,19 +1757,7 @@ export function SalesOrderDialogs({
                             <span>
                               Suma: <strong>S/ {covered.toFixed(2)}</strong>
                             </span>
-                            {isExact ? (
-                              <Badge className="bg-emerald-600 text-white font-bold text-[10px]">
-                                ✓ 100% Cubierto
-                              </Badge>
-                            ) : difference > 0 ? (
-                              <Badge className="bg-amber-600 text-white font-bold text-[10px]">
-                                Falta: S/ {difference.toFixed(2)}
-                              </Badge>
-                            ) : (
-                              <Badge className="bg-rose-600 text-white font-bold text-[10px]">
-                                Excede: S/ {Math.abs(difference).toFixed(2)}
-                              </Badge>
-                            )}
+                            {renderWaiterMixedBadge(isExact, difference)}
                           </div>
                         );
                       })()}
@@ -1740,7 +1778,7 @@ export function SalesOrderDialogs({
                 </Button>
                 <Button
                   size="sm"
-                  onClick={executeWaiterPayment}
+                  onClick={() => void executeWaiterPayment()}
                   disabled={processingWaiterPayment}
                   className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs h-10 rounded-xl px-5 flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
                 >
@@ -1761,6 +1799,31 @@ export function SalesOrderDialogs({
           )}
         </DialogContent>
       </Dialog>
+  );
+}
+
+function NewCustomerDialog({
+  controller,
+}: Readonly<{ controller: SalesManagementController }>) {
+  const {
+    newCustomerModalOpen,
+    setNewCustomerModalOpen,
+    newCustomerType,
+    setNewCustomerType,
+    newCustomerDoc,
+    setNewCustomerDoc,
+    newCustomerName,
+    setNewCustomerName,
+    newCustomerLastName,
+    setNewCustomerLastName,
+    newCustomerPhone,
+    setNewCustomerPhone,
+    savingCustomer,
+    lookingUpDoc,
+    lookupIdentityDocument,
+    registerNewCustomer,
+  } = controller;
+  return (
       <Dialog
         open={newCustomerModalOpen}
         onOpenChange={setNewCustomerModalOpen}
@@ -1775,9 +1838,9 @@ export function SalesOrderDialogs({
 
           <div className="flex flex-col gap-3 mt-2">
             <div>
-              <label className="text-xs font-bold text-slate-700 block mb-1">
+              <span className="text-xs font-bold text-slate-700 block mb-1">
                 Tipo de Persona:
-              </label>
+              </span>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
@@ -1805,13 +1868,14 @@ export function SalesOrderDialogs({
             </div>
 
             <div>
-              <label className="text-xs font-bold text-slate-700 block mb-1">
+              <label htmlFor="new-customer-doc" className="text-xs font-bold text-slate-700 block mb-1">
                 {newCustomerType === "Natural"
                   ? "DNI (8 dígitos):"
                   : "RUC (11 dígitos):"}
               </label>
               <div className="flex gap-1.5">
                 <Input
+                  id="new-customer-doc"
                   placeholder={
                     newCustomerType === "Natural"
                       ? "Ej: 47829103"
@@ -1828,7 +1892,7 @@ export function SalesOrderDialogs({
                   size="sm"
                   disabled={lookingUpDoc}
                   onClick={() =>
-                    lookupIdentityDocument(
+                    void lookupIdentityDocument(
                       newCustomerType === "Natural" ? "dni" : "ruc",
                       newCustomerDoc,
                       "nuevo_cliente",
@@ -1848,10 +1912,11 @@ export function SalesOrderDialogs({
             </div>
 
             <div>
-              <label className="text-xs font-bold text-slate-700 block mb-1">
+              <label htmlFor="new-customer-name" className="text-xs font-bold text-slate-700 block mb-1">
                 {newCustomerType === "Natural" ? "Nombres:" : "Razón Social:"}
               </label>
               <Input
+                id="new-customer-name"
                 placeholder={
                   newCustomerType === "Natural"
                     ? "Ej: Juan Carlos"
@@ -1865,10 +1930,11 @@ export function SalesOrderDialogs({
 
             {newCustomerType === "Natural" && (
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">
+                <label htmlFor="new-customer-lastname" className="text-xs font-bold text-slate-700 block mb-1">
                   Apellidos:
                 </label>
                 <Input
+                  id="new-customer-lastname"
                   placeholder="Ej: Pérez Rodríguez"
                   value={newCustomerLastName}
                   onChange={(e) => setNewCustomerLastName(sanitizePersonName(e.target.value))}
@@ -1878,10 +1944,11 @@ export function SalesOrderDialogs({
             )}
 
             <div>
-              <label className="text-xs font-bold text-slate-700 block mb-1">
+              <label htmlFor="new-customer-phone" className="text-xs font-bold text-slate-700 block mb-1">
                 Teléfono / Celular (Opcional):
               </label>
               <Input
+                id="new-customer-phone"
                 placeholder="Ej: 987654321"
                 value={newCustomerPhone}
                 type="tel"
@@ -1901,7 +1968,7 @@ export function SalesOrderDialogs({
               </Button>
               <Button
                 size="sm"
-                onClick={registerNewCustomer}
+                onClick={() => void registerNewCustomer()}
                 disabled={savingCustomer}
                 className="bg-red-700 hover:bg-red-800 text-white font-bold text-xs h-9 rounded-xl flex items-center gap-1.5 cursor-pointer shadow-xs"
               >
@@ -1921,6 +1988,29 @@ export function SalesOrderDialogs({
           </div>
         </DialogContent>
       </Dialog>
+  );
+}
+
+function NotesAndDrinkDialogs({
+  controller,
+}: Readonly<{ controller: SalesManagementController }>) {
+  const {
+    setOrderItems,
+    notesModalOpen,
+    setNotesModalOpen,
+    noteIndex,
+    noteText,
+    setNoteText,
+    drinkTempModalOpen,
+    setDrinkTempModalOpen,
+    pendingDrinkProduct,
+    setPendingDrinkProduct,
+    drinkExtraNotes,
+    setDrinkExtraNotes,
+    confirmDrinkTemperature,
+  } = controller;
+  return (
+    <>
       <Dialog open={notesModalOpen} onOpenChange={setNotesModalOpen}>
         <DialogContent className="w-[90vw] sm:max-w-sm rounded-2xl p-4 bg-white">
           <DialogHeader>
@@ -2079,6 +2169,31 @@ export function SalesOrderDialogs({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+    </>
+  );
+}
+
+function TicketAndCancelDialogs({
+  controller,
+}: Readonly<{ controller: SalesManagementController }>) {
+  const {
+    restaurantConfig,
+    cancelModalOpen,
+    setCancelModalOpen,
+    orderToCancel,
+    cancelReason,
+    setCancelReason,
+    cancelUser,
+    setCancelUser,
+    cancellingOrder,
+    ticketModalOpen,
+    setTicketModalOpen,
+    issuedVoucher,
+    issuedVoucherItems,
+    executeCancellation,
+  } = controller;
+  return (
+    <>
       <Dialog open={ticketModalOpen} onOpenChange={setTicketModalOpen}>
         <DialogContent className="w-[95vw] sm:max-w-sm max-h-[90vh] overflow-y-auto rounded-2xl p-4 bg-white print:p-0 print:border-none print:shadow-none print:max-w-none">
           <DialogHeader className="pb-2 border-b border-slate-200 no-print">
@@ -2370,7 +2485,7 @@ export function SalesOrderDialogs({
             </Button>
             <Button
               size="sm"
-              onClick={executeCancellation}
+              onClick={() => void executeCancellation()}
               disabled={cancellingOrder || !cancelReason.trim()}
               className="bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold rounded-xl flex items-center gap-1 cursor-pointer"
             >

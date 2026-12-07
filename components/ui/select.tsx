@@ -1,6 +1,7 @@
 "use client"
 
-import { SearchableSelect, optionText } from "@/components/ui/searchable-select"
+import { optionText } from "@/components/ui/searchable-select"
+import { Typeahead } from "@/components/shared/Typeahead"
 import * as React from "react"
 import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { cn } from "cn"
@@ -25,7 +26,10 @@ function Select<Value, Multiple extends boolean | undefined = false>(props: Sele
   }); }
   visit(props.children);
   if (options.filter(o=>o.value!=='').length <= 5 || props.multiple) return <SelectPrimitive.Root {...props} value={activeValue} onValueChange={handleChange}/>;
-  return <SearchableSelect options={options} value={activeValue === undefined ? undefined : activeValue === null ? null : String(activeValue)} defaultValue={props.defaultValue==null?undefined:String(props.defaultValue)} name={props.name} id={trigger.id??props.id} disabled={props.disabled || trigger.disabled} required={props.required} className={typeof trigger.className==='string'?trigger.className:undefined} placeholder={placeholder} ariaLabel={trigger['aria-label']} ariaLabelledby={trigger['aria-labelledby']} onValueChange={(v,details)=>handleChange(options.find(o=>o.value===v)!.original as never, details as unknown as SelectPrimitive.Root.ChangeEventDetails)}/>;
+  return <>
+    <Typeahead items={options} value={activeValue==null?"":String(activeValue)} id={trigger.id??props.id} disabled={props.disabled || trigger.disabled} clearable={false} className={typeof trigger.className==='string'?trigger.className:'w-full'} placeholder={placeholder??'Seleccionar…'} ariaLabel={trigger['aria-label']} ariaLabelledby={trigger['aria-labelledby']} onValueChange={v=>{const option=options.find(o=>o.value===v);if(option)handleChange(option.original as never, undefined as unknown as SelectPrimitive.Root.ChangeEventDetails);}}/>
+    {props.name && <input type="hidden" name={props.name} value={activeValue==null?"":String(activeValue)} required={props.required}/>}
+  </>;
 }
 
 function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {

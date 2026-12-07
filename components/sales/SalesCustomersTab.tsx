@@ -30,15 +30,12 @@ export function SalesCustomersTab({
     setCustomerTypeFilter,
     customerContactFilter,
     setCustomerContactFilter,
-    customerDoc,
-    setCustomerDoc,
     filteredCustomers,
     customerColumns,
   } = controller;
+  if (activeTab !== "customers") return null;
   return (
-    <>
-      {activeTab === "customers" && (
-        <main className="flex-1 w-full min-w-0 p-3 sm:p-6 flex flex-col gap-5">
+    <main className="flex-1 w-full min-w-0 p-3 sm:p-6 flex flex-col gap-5">
           {filtersOpen && (
             <AdvancedFilterBar
               search={customerSearch}
@@ -64,9 +61,13 @@ export function SalesCustomersTab({
               resultCount={filteredCustomers.length}
               itemLabel={`de ${customers.length} clientes`}
             >
-              <label className="flex min-w-[145px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              <label
+                htmlFor="customer-doc-filter"
+                className="flex min-w-[145px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground"
+              >
                 Documento
                 <NativeSelect
+                  id="customer-doc-filter"
                   value={customerDocumentFilter}
                   onChange={(e) =>
                     setCustomerDocumentFilter(
@@ -80,9 +81,13 @@ export function SalesCustomersTab({
                   <NativeSelectOption value="ruc">RUC</NativeSelectOption>
                 </NativeSelect>
               </label>
-              <label className="flex min-w-[145px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              <label
+                htmlFor="customer-type-filter"
+                className="flex min-w-[145px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground"
+              >
                 Tipo
                 <NativeSelect
+                  id="customer-type-filter"
                   value={customerTypeFilter}
                   onChange={(e) =>
                     setCustomerTypeFilter(
@@ -100,9 +105,13 @@ export function SalesCustomersTab({
                   </NativeSelectOption>
                 </NativeSelect>
               </label>
-              <label className="flex min-w-[145px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              <label
+                htmlFor="customer-contact-filter"
+                className="flex min-w-[145px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground"
+              >
                 Contacto
                 <NativeSelect
+                  id="customer-contact-filter"
                   value={customerContactFilter}
                   onChange={(e) =>
                     setCustomerContactFilter(
@@ -144,7 +153,5 @@ export function SalesCustomersTab({
             />
           </Card>
         </main>
-      )}
-    </>
   );
 }

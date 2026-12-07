@@ -31,6 +31,8 @@ export interface TypeaheadProps<T extends string = string> {
   onValueChange: (value: T | "") => void;
   placeholder?: string;
   ariaLabel?: string;
+  ariaLabelledby?: string;
+  id?: string;
   disabled?: boolean;
   /** Shows the clear button when there is a selection. Default: true. */
   clearable?: boolean;
@@ -54,6 +56,8 @@ export function Typeahead<T extends string = string>({
   onValueChange,
   placeholder = "Seleccione…",
   ariaLabel,
+  ariaLabelledby,
+  id,
   disabled = false,
   clearable = true,
   emptyText = "Sin resultados",
@@ -76,8 +80,11 @@ export function Typeahead<T extends string = string>({
       disabled={disabled}
     >
       <ComboboxInput
+        id={id}
+        disabled={disabled}
         placeholder={placeholder}
         aria-label={ariaLabel}
+        aria-labelledby={ariaLabelledby}
         showClear={clearable && selected !== null}
         className={cn(
           "h-9 w-64 rounded-lg border-slate-200 bg-white text-xs shadow-none dark:border-slate-700 dark:bg-slate-900",

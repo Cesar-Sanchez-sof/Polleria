@@ -2,16 +2,16 @@
   "generatedAt": null,
   "models": {
     "gemini-erp": {
-      "correct": 1365,
-      "total": 1400,
-      "rate": 0.975,
-      "generatedAt": "2026-12-03T21:56:23-05:00"
+      "correct": 340,
+      "total": 350,
+      "rate": 0.9714,
+      "generatedAt": "2026-12-05T20:05:25.648827-05:00"
     },
     "groq-erp": {
-      "correct": 37,
-      "total": 40,
-      "rate": 0.925,
-      "generatedAt": "2026-12-03T22:17:16.174037-05:00"
+      "correct": 46,
+      "total": 50,
+      "rate": 0.92,
+      "generatedAt": "2026-12-07T14:06:31.783787-05:00"
     }
   }
 }

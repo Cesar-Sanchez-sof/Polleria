@@ -28,11 +28,9 @@ export function SalesTablesTab({
   const {
     activeTab,
     setActiveTab,
-    tables,
     summary,
     tableFilter,
     setTableFilter,
-    tableNote,
     setViewOrderModal,
     cashSessionState,
     cashChecked,
@@ -45,9 +43,8 @@ export function SalesTablesTab({
     goToCounterPayment,
     openWaiterPayment,
   } = controller;
+  if (activeTab !== "tables") return null;
   return (
-    <>
-      {activeTab === "tables" && (
         <main
           data-testid="sales-tables-main"
           data-cash-checked={cashChecked ? "true" : "false"}
@@ -187,20 +184,20 @@ export function SalesTablesTab({
                         {hasOrder &&
                           order?.tableNotes?.includes("Mesas unidas:") && (
                             <Badge className="bg-amber-100 text-amber-900 border-amber-300 text-[10px] font-bold">
-                              {order.tableNotes
-                                .match(/\[Mesas unidas:\s*([0-9,\s]+)\]/i)?.[0]
-                                .replace("[", "")
-                                .replace("]", "")}
+                              {/\[Mesas unidas:\s*([^\]]+)\]/i
+                                .exec(order.tableNotes)?.[0]
+                                ?.replaceAll("[", "")
+                                .replaceAll("]", "") ?? "Mesas unidas"}
                             </Badge>
                           )}
                         {hasOrder &&
                           (order?.isAnnexed ||
                             order?.tableNotes?.includes("Anexa a Mesa")) && (
                             <Badge className="bg-purple-100 text-purple-900 border-purple-300 text-[10px] font-bold">
-                              {order.tableNotes
-                                .match(/\[Anexa a Mesa\s*[0-9]+\]/i)?.[0]
-                                .replace("[", "")
-                                .replace("]", "") || "Mesa Anexa"}
+                              {/\[Anexa a Mesa\s*\d+\]/i
+                                .exec(order.tableNotes)?.[0]
+                                ?.replaceAll("[", "")
+                                .replaceAll("]", "") ?? "Mesa Anexa"}
                             </Badge>
                           )}
                       </div>
@@ -257,6 +254,7 @@ export function SalesTablesTab({
                             <div className="flex items-center gap-1">
                               {order.status === "Received" && (
                                 <button
+                                  type="button"
                                   onClick={() =>
                                     changeKitchenStatus(order.id, "Preparing")
                                   }
@@ -268,6 +266,7 @@ export function SalesTablesTab({
                               )}
                               {order.status === "Preparing" && (
                                 <button
+                                  type="button"
                                   onClick={() =>
                                     changeKitchenStatus(order.id, "Served")
                                   }
@@ -294,9 +293,9 @@ export function SalesTablesTab({
 
                           {/* Detalle rápido de platos */}
                           <div className="bg-slate-50 rounded-xl p-2.5 max-h-36 overflow-y-auto border border-slate-100 flex flex-col gap-1">
-                            {order.items.map((item, idx) => (
+                            {order.items.map((item) => (
                               <div
-                                key={idx}
+                                key={`${order.id}-${item.productId ?? item.name}-${item.quantity}`}
                                 className="flex items-center justify-between text-xs text-slate-700 py-0.5 border-b border-slate-200/50 last:border-none"
                               >
                                 <span className="line-clamp-1 flex-1 pr-1">
@@ -328,9 +327,10 @@ export function SalesTablesTab({
                           </div>
                         </div>
                       ) : (
-                        <div
+                        <button
+                          type="button"
                           onClick={() => openTakeTableOrder(table)}
-                          className="py-8 flex flex-col items-center justify-center gap-2 text-slate-400 hover:text-emerald-700 transition-colors cursor-pointer"
+                          className="w-full py-8 flex flex-col items-center justify-center gap-2 text-slate-400 hover:text-emerald-700 transition-colors cursor-pointer"
                         >
                           <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
                             <Plus className="w-6 h-6" />
@@ -341,7 +341,7 @@ export function SalesTablesTab({
                           <span className="text-[11px] text-slate-400">
                             Toca para tomar comanda
                           </span>
-                        </div>
+                        </button>
                       )}
                     </div>
                   </div>
@@ -491,7 +491,5 @@ export function SalesTablesTab({
             })}
           </div>
         </main>
-      )}
-    </>
   );
 }

@@ -9,6 +9,7 @@ import {
 } from "@/lib/http/errors";
 
 export type PersonTypeValue = "Natural" | "Legal";
+export type RawPersonTypeInput = "Natural" | "Legal" | "Juridico";
 
 export function normalizePersonType(value: unknown): PersonTypeValue {
   if (value === "Legal" || value === "Juridico") return "Legal";
@@ -35,8 +36,8 @@ export interface CreateCustomerInput {
   lastName?: string;
   last_name?: string;
   phone?: string;
-  personType?: "Natural" | "Legal" | "Juridico";
-  person_type?: "Natural" | "Legal" | "Juridico";
+  personType?: RawPersonTypeInput;
+  person_type?: RawPersonTypeInput;
 }
 
 /**
@@ -130,7 +131,8 @@ export async function createCustomer(data: CreateCustomerInput | null): Promise<
   if (!firstName) {
     throw new ValidationError("El nombre o razón social es obligatorio.");
   }
-  if (personType === "Natural" && (!PERSON_NAME_PATTERN.test(firstName) || (String(lastName ?? "").trim() && !PERSON_NAME_PATTERN.test(String(lastName).trim())))) {
+  const trimmedLastName = typeof lastName === "string" ? lastName.trim() : "";
+  if (personType === "Natural" && (!PERSON_NAME_PATTERN.test(firstName) || (trimmedLastName && !PERSON_NAME_PATTERN.test(trimmedLastName)))) {
     throw new ValidationError("Los nombres y apellidos solo admiten letras, espacios, apóstrofo y guion.");
   }
 
@@ -194,8 +196,8 @@ export async function findOrCreateCustomerForSale(customerInput?: {
   document_number?: string;
   firstName?: string;
   name?: string;
-  personType?: "Natural" | "Legal" | "Juridico";
-  person_type?: "Natural" | "Legal" | "Juridico";
+  personType?: RawPersonTypeInput;
+  person_type?: RawPersonTypeInput;
   phone?: string;
 }): Promise<{ id: number; name: string; document: string; personType: PersonTypeValue }> {
   const customerDoc = (customerInput?.documentNumber ?? customerInput?.document_number)?.trim() || "00000000";
