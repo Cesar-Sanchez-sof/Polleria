@@ -202,7 +202,7 @@ export function SalesKitchenTab({
 
                 return (
                   <Card
-                    key={`delivery-${order.type}-${order.orderId}`}
+                    key={`delivery-${order.type}-${order.orderId}-${order.identifier}`}
                     className={`rounded-2xl border transition-all overflow-hidden flex flex-col ${
                       isReady && !isDelivered
                         ? "border-purple-400 bg-white shadow-md ring-2 ring-purple-500/20"

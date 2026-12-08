@@ -416,7 +416,7 @@ export function SalesCashierTab({
                       const isSelected = orderToCharge?.id === c.orderId;
                       return (
                         <div
-                          key={c.orderId}
+                          key={`${c.orderId}-${c.identifier}`}
                           data-testid={`cuenta-pendiente-${c.identifier.toLowerCase().replace(/\s+/g, "-")}`}
                           onClick={() => {
                             selectCounterOrder(c.orderObj, c.identifier);

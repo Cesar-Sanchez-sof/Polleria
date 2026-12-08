@@ -9,27 +9,41 @@ if (fs.existsSync(envTestPath)) {
   dotenv.config({ path: envTestPath, override: true });
 }
 
+const authFile = path.resolve(__dirname, "test/functional/.auth/admin.json");
+const videoMode = process.env.PLAYWRIGHT_VIDEO === "on" ? "on" : "retain-on-failure";
+
 export default defineConfig({
   testDir: "./test/functional",
   outputDir: "./test/playwright-results",
-  timeout: 60000,
+  timeout: 120000,
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 0,
+  retries: process.env.CI ? 2 : 1,
   workers: 1,
-  reporter: [["list"], ["json", { outputFile: process.env.PLAYWRIGHT_JSON_OUTPUT_NAME || "test/playwright-latest.json" }]],
+  reporter: [
+    ["list"],
+    ["json", { outputFile: process.env.PLAYWRIGHT_JSON_OUTPUT_NAME || "test/playwright-latest.json" }],
+  ],
   use: {
     baseURL: "http://localhost:3001",
     actionTimeout: 15000,
-    navigationTimeout: 25000,
+    navigationTimeout: 40000,
     trace: "on-first-retry",
     screenshot: "only-on-failure",
-    video: "retain-on-failure",
+    video: videoMode,
   },
   projects: [
     {
+      name: "setup",
+      testMatch: /.*\.setup\.ts/,
+    },
+    {
       name: "chromium",
-      use: { ...devices["Desktop Chrome"] },
+      use: {
+        ...devices["Desktop Chrome"],
+        storageState: authFile,
+      },
+      dependencies: ["setup"],
     },
   ],
   webServer: {

@@ -3,8 +3,10 @@ import { createApiHandler } from "@/lib/http/route-handler";
 import {
   getOrderById,
   updateOrder,
+  updateOrderStatus,
   cancelOrder,
   type UpdateOrderInput,
+  type UpdateOrderStatusInput,
 } from "@/lib/services/sales/orders.service";
 
 export const dynamic = "force-dynamic";
@@ -49,6 +51,17 @@ export const PUT = createApiHandler<UpdateOrderInput, { id: string }>({
     const rawBody = body !== undefined ? body : await req.json().catch(() => ({}));
     const updated = await updateOrder(id, rawBody);
     return NextResponse.json(updated);
+  },
+});
+
+export const PATCH = createApiHandler<UpdateOrderStatusInput, { id: string }>({
+  permission: ["pedidos.editar", "cocina.editar", "ventas.crear"],
+  handler: async ({ params, body, req }) => {
+    const resolvedParams = await (params instanceof Promise ? params : Promise.resolve(params));
+    const id = Number(resolvedParams?.id);
+    const rawBody = body !== undefined ? body : await req.json().catch(() => ({}));
+    const result = await updateOrderStatus(id, rawBody);
+    return NextResponse.json(result);
   },
 });
 

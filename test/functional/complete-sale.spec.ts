@@ -1,24 +1,12 @@
 import { test, expect } from "@playwright/test";
+import { ensureAuthenticated } from "./helpers/e2e";
 
 test.describe("Escenario 1: Flujo de Venta Completo", () => {
   test("debe iniciar sesión, abrir mesa 1, agregar producto, enviar a cocina, cobrar en caja y verificar asiento contable", async ({
     page,
   }) => {
-    // 1. Iniciar sesión con credenciales de administrador
-    await page.goto("/login");
-    await page.locator("input#usuario").fill("admin");
-    await page.locator("input#password").fill("Password123!");
-    await page.locator("button[type='submit']").click();
-
-    // Confirmar la sesión antes de continuar por el flujo real.
-    await page.waitForURL((url) => !url.pathname.includes("/login") && !url.pathname.includes("/security/login"), {
-      timeout: 15000,
-    });
-    await expect(page.locator("body")).not.toContainText(/credenciales inválidas|usuario o contraseña incorrectos/i);
-
-    // 2. Verificar el tablero y entrar al salón.
-    await expect(page.locator("body")).not.toContainText(/Error interno del servidor/i);
-    await page.goto("/sales?tab=tables");
+    // 1. Verificar sesión autenticada y entrar al salón
+    await ensureAuthenticated(page, "/sales?tab=tables");
 
     // Esperar a que el salón cargue y el estado de la caja se haya verificado contra la API
     const tablesMain = page.locator('[data-testid="sales-tables-main"]');
@@ -82,6 +70,7 @@ test.describe("Escenario 1: Flujo de Venta Completo", () => {
 
     // 5. Ir a Caja -> Cobrar en Efectivo -> Emitir Boleta
     await page.goto("/sales?tab=cashier");
+    await expect(page.getByText("TURNO ABIERTO")).toBeVisible({ timeout: 20000 });
 
     // Seleccionar la cuenta de Mesa 1 en la lista de cuentas pendientes
     const pendingAccount = page.locator('[data-testid="cuenta-pendiente-mesa-1"]').or(
@@ -107,7 +96,7 @@ test.describe("Escenario 1: Flujo de Venta Completo", () => {
     await expect(amountInput).toBeVisible();
     const amountDue = Number((await amountInput.getAttribute("placeholder"))?.replace(/^Ej:\s*/, ""));
     expect(amountDue).toBeGreaterThan(0);
-    await amountInput.fill(String(amountDue));
+    await amountInput.fill((Math.ceil(amountDue * 100) / 100).toFixed(2));
 
     // Emitir Comprobante y Cobrar en Ventanilla con data-testid
     const emitButton = page.locator('[data-testid="cobrar-emitir-btn"]');
