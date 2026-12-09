@@ -1,0 +1,275 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>02 · Generación SQL (XiYanSQL + QLoRA v1.7) — Pruebas de Modelo R</title><style>
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#1f2328;font:15px/1.55 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:32px 28px 56px}h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:34px 0 10px;
+padding-bottom:6px;border-bottom:1px solid #d0d7de}h3{font-size:15px;margin:22px 0 6px;font-family:ui-monospace,Consolas,monospace}
+.sub{color:#57606a;margin:0 0 18px}.meta{display:grid;grid-template-columns:170px 1fr;gap:4px 14px;font-size:14px}.meta b{color:#57606a;font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:18px 0}.card{border:1px solid #d0d7de;border-radius:6px;padding:10px 12px}
+.card .v{font-size:22px;font-weight:600}.card .k{font-size:12px;color:#57606a;text-transform:uppercase;letter-spacing:.03em}
+.ok{color:#1a7f37}.bad{color:#cf222e}.skip{color:#9a6700}code,pre{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px}
+pre{background:#f6f8fa;border:1px solid #d0d7de;border-radius:6px;padding:12px 14px;overflow:auto;white-space:pre;line-height:1.45}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{border:1px solid #d0d7de;padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#f6f8fa}td.n{text-align:right;white-space:nowrap}.tag{display:inline-block;border:1px solid #d0d7de;border-radius:12px;padding:1px 10px;font-size:12px;color:#57606a}
+.note{color:#57606a;font-size:13px}footer{margin-top:40px;color:#57606a;font-size:12px;border-top:1px solid #d0d7de;padding-top:10px}
+</style></head><body><main>
+<p class="sub">Pruebas de Modelo R · Grupo 02</p><h1>Generación SQL (XiYanSQL + QLoRA v1.7)</h1>
+<div class="meta"><b>Tipo de prueba</b><span>Unitaria e integración (mocks)</span><b>Entorno</b><span>Mocks: tests/guards.py bloquea red, base de datos y variables sensibles; modelos y servicios simulados con dobles de prueba. Sin costo ni servicios externos.</span>
+<b>Archivos fuente</b><span><code>ai-service/tests/test_query_families.py</code><br><code>ai-service/tests/test_sqlgen_pipeline.py</code></span>
+<b>Fecha de ejecución</b><span>2026-12-08 17:17 -0500</span><b>Versión evaluada</b><span>rama feature/mcp-modelo-r · commit 0bfb435 · 2 archivo(s) sin commit en ai-service (código de ERP Claude, ajeno a estas pruebas)</span>
+<b>Entorno de ejecución</b><span>Windows 10 · Python 3.11.9 · intérprete <code>.venv\Scripts\python.exe</code></span></div>
+<div class="cards"><div class="card"><div class="v">7</div><div class="k">Funciones</div></div>
+<div class="card"><div class="v">7</div><div class="k">Casos ejecutados</div></div>
+<div class="card"><div class="v ok">7</div><div class="k">Aprobados</div></div>
+<div class="card"><div class="v ">0</div><div class="k">Fallidos / error</div></div>
+<div class="card"><div class="v ">0</div><div class="k">Omitidos</div></div>
+<div class="card"><div class="v">1.1 s</div><div class="k">Duración total</div></div></div>
+<h2>Objetivo</h2><p>Verificar el ciclo de generación: el SQL de cada familia del entrenamiento pasa el validador real, se reescribe para la base real, las comparaciones ejecutan dos generaciones, y el texto del usuario o un SQL rechazado nunca llegan al generador ni al ejecutor.</p>
+<h2>Comando de ejecución (PowerShell, desde la raíz del repositorio)</h2><pre>cd ai-service; $env:PYTHONPATH=&#x27;src;.&#x27;; .\.venv\Scripts\python.exe -m pytest tests/test_query_families.py::CatalogTests::test_every_family_training_sql_passes_the_real_validator tests/test_query_families.py::SchemaEquivalenceTests::test_model_sees_training_names_and_sql_is_rewritten_for_the_real_database tests/test_query_families.py::EvaluationBatteryTests::test_period_comparison_runs_two_generations_and_computes_the_difference tests/test_query_families.py::EvaluationBatteryTests::test_zero_rows_is_a_successful_query_without_data_not_a_failure tests/test_sqlgen_pipeline.py::HappyPathTests::test_generated_sql_is_validated_executed_and_computed tests/test_sqlgen_pipeline.py::Model2InputTests::test_user_text_never_reaches_model_2 tests/test_sqlgen_pipeline.py::MaliciousSqlTests::test_no_rejected_sql_reaches_the_executor -v --durations=0</pre>
+<p class="note">Funciones seleccionadas ≠ casos ejecutados: una función parametrizada se ejecuta una vez por cada conjunto de parámetros.
+Verificado antes con <code>pytest --collect-only</code>: 7 casos recogidos.</p>
+<h2>Resultados individuales</h2><table><tr><th>#</th><th>Caso</th><th>Módulo</th><th>Resultado</th><th>Duración</th></tr><tr><td>1</td><td><code>test_every_family_training_sql_passes_the_real_validator</code></td><td><code>tests/test_query_families/CatalogTests</code></td><td class='ok'>aprobado</td><td class='n'>0.128 s</td></tr><tr><td>2</td><td><code>test_model_sees_training_names_and_sql_is_rewritten_for_the_real_database</code></td><td><code>tests/test_query_families/SchemaEquivalenceTests</code></td><td class='ok'>aprobado</td><td class='n'>0.013 s</td></tr><tr><td>3</td><td><code>test_period_comparison_runs_two_generations_and_computes_the_difference</code></td><td><code>tests/test_query_families/EvaluationBatteryTests</code></td><td class='ok'>aprobado</td><td class='n'>0.024 s</td></tr><tr><td>4</td><td><code>test_zero_rows_is_a_successful_query_without_data_not_a_failure</code></td><td><code>tests/test_query_families/EvaluationBatteryTests</code></td><td class='ok'>aprobado</td><td class='n'>0.023 s</td></tr><tr><td>5</td><td><code>test_generated_sql_is_validated_executed_and_computed</code></td><td><code>tests/test_sqlgen_pipeline/HappyPathTests</code></td><td class='ok'>aprobado</td><td class='n'>0.021 s</td></tr><tr><td>6</td><td><code>test_user_text_never_reaches_model_2</code></td><td><code>tests/test_sqlgen_pipeline/Model2InputTests</code></td><td class='ok'>aprobado</td><td class='n'>0.021 s</td></tr><tr><td>7</td><td><code>test_no_rejected_sql_reaches_the_executor</code></td><td><code>tests/test_sqlgen_pipeline/MaliciousSqlTests</code></td><td class='ok'>aprobado</td><td class='n'>0.045 s</td></tr></table>
+<p class="note">Resumen de pytest: <code>7 passed, 1 warning, 31 subtests passed in 0.73s</code></p>
+<h2>Código: <code>ai-service/tests/test_query_families.py</code></h2><h3>CatalogTests::test_every_family_training_sql_passes_the_real_validator</h3><p>El SQL de entrenamiento de cada familia pasa el validador real. <span class='tag'>línea 133 · 1 caso ejecutado</span></p><pre>    def test_every_family_training_sql_passes_the_real_validator(self) -&gt; None:
+        validator = SqlValidator(ALLOWLIST)
+        from ai_service.policies.registered_entries import apply_registered_entries_filter
+
+        for family in CATALOG:
+            sql = family.to_real_schema(TRAINING[family.id][&quot;sql&quot;].rstrip().rstrip(&quot;;&quot;))
+            if family.contable:
+                sql = apply_registered_entries_filter(sql)
+            verdict = validator.validate(sql, &quot;contador_demo&quot;)
+            with self.subTest(family=family.id):
+                self.assertTrue(verdict.approved, verdict.reasons)
+                self.assertTrue(has_registered_entries_filter(verdict.normalized_sql))</pre><h3>SchemaEquivalenceTests::test_model_sees_training_names_and_sql_is_rewritten_for_the_real_database</h3><p>El modelo ve los nombres del entrenamiento y el SQL se reescribe a la base real. <span class='tag'>línea 324 · 1 caso ejecutado</span></p><pre>    def test_model_sees_training_names_and_sql_is_rewritten_for_the_real_database(self) -&gt; None:
+        orchestrator, _server, _factory, _audit = build()
+        plan = QueryPlan(kind=&quot;familia&quot;, cuenta=&quot;&quot;, periodo=month_to_date(REFERENCE), autorizacion=VERIFIED,
+                         familia=&quot;platos_mayores_ingresos&quot;)
+        prompt = orchestrator._generator.build_prompt(plan, [])
+        self.assertIn(&quot;# Table: dish&quot;, prompt)
+        self.assertIn(&quot;order_item.dish_id=dish.id&quot;, prompt)
+        self.assertNotIn(&quot;product&quot;, prompt)
+        family = CATALOG.get(&quot;platos_mayores_ingresos&quot;)
+        rewritten = family.to_real_schema(
+            &quot;SELECT d.name AS dish_name, SUM(oi.subtotal) AS dish_sales_amount FROM sales_order so &quot;
+            &quot;JOIN order_item oi ON oi.order_id = so.id JOIN dish d ON d.id = oi.dish_id GROUP BY d.name&quot;
+        )
+        self.assertIn(&quot;JOIN product AS d ON d.id = oi.product_id&quot;, rewritten)
+        unaliased = family.to_real_schema(&quot;SELECT dish.name FROM order_item JOIN dish ON dish.id = order_item.dish_id&quot;)
+        self.assertIn(&quot;JOIN product AS dish ON dish.id = order_item.product_id&quot;, unaliased)
+        self.assertEqual(family.real_tables, (&quot;sales_order&quot;, &quot;order_item&quot;, &quot;product&quot;))</pre><h3>EvaluationBatteryTests::test_period_comparison_runs_two_generations_and_computes_the_difference</h3><p>Una comparación de periodos genera dos consultas y calcula la diferencia. <span class='tag'>línea 203 · 1 caso ejecutado</span></p><pre>    def test_period_comparison_runs_two_generations_and_computes_the_difference(self) -&gt; None:
+        connection = FakeConnection(rows=[(Decimal(&quot;15000.00&quot;),)], names=(&quot;sales_payments_total&quot;,))
+        orchestrator, server, _factory, _audit = build(connection)
+        outcome = orchestrator.handle(payload(&quot;Compara los cobros de agosto y septiembre.&quot;), authorization=VERIFIED,
+                                      diagnostics=True)
+        self.assertEqual(outcome.body.estado, &quot;respondida&quot;)
+        starts = [question_of(r[&quot;user_content&quot;])[&quot;time&quot;][&quot;start&quot;] for r in server.requests]
+        self.assertEqual(starts, [&quot;2026-08-01&quot;, &quot;2026-09-01&quot;])
+        figures = {f.marcador: (f.valor, f.origen) for f in outcome.body.cifras}
+        self.assertEqual(figures[&quot;c3&quot;], (Decimal(&quot;0.00&quot;), &quot;motor&quot;))
+        self.assertIn(&quot;agosto de 2026&quot;, outcome.body.texto)
+        self.assertEqual([s.etapa for s in outcome.body.diagnostico.etapas].count(&quot;generacion_sql&quot;), 2)</pre><h3>EvaluationBatteryTests::test_zero_rows_is_a_successful_query_without_data_not_a_failure</h3><p>Cero filas es una consulta correcta sin datos, no un error. <span class='tag'>línea 230 · 1 caso ejecutado</span></p><pre>    def test_zero_rows_is_a_successful_query_without_data_not_a_failure(self) -&gt; None:
+        connection = FakeConnection(rows=[], names=ROWS[&quot;platos_mayores_ingresos&quot;][0])
+        orchestrator, server, _factory, _audit = build(connection)
+        outcome = orchestrator.handle(payload(&quot;¿Qué productos generan mayores ingresos?&quot;), authorization=VERIFIED,
+                                      diagnostics=True)
+        self.assertEqual((outcome.status_code, outcome.body.estado), (200, &quot;sin_datos&quot;))
+        self.assertEqual(outcome.body.texto, REASON_TEXTS[&quot;NO_ROWS&quot;])
+        self.assertEqual(outcome.body.diagnostico.filas, 0)
+        self.assertTrue(outcome.body.diagnostico.sql_validado)
+        self.assertEqual(len(server.requests), 1)</pre><p class='note'>Fixtures, auxiliares y datos del mismo archivo que usan estas funciones:</p><h3>CATALOG <span class='tag'>línea 41</span></h3><pre>CATALOG = load_family_catalog(ROOT / &quot;knowledge&quot; / &quot;query_families_v1.json&quot;)</pre><h3>TRAINING <span class='tag'>línea 42</span></h3><pre>TRAINING = json.loads((ROOT / &quot;tests&quot; / &quot;fixtures&quot; / &quot;query_family_sql_v1.json&quot;).read_text(encoding=&quot;utf-8&quot;))[&quot;ejemplos&quot;]</pre><h3>ALLOWLIST <span class='tag'>línea 43</span></h3><pre>ALLOWLIST = load_allowlist(ROOT / &quot;knowledge&quot; / &quot;allowlist.readonly_erp.json&quot;)</pre><h3>REFERENCE <span class='tag'>línea 45</span></h3><pre>REFERENCE = date(2026, 10, 12)  # fecha_referencia_lima de sqlgen_support.payload</pre><h3>ROWS <span class='tag'>línea 66</span></h3><pre>ROWS = {  # filas SIMULADAS con los nombres de columna del SQL de entrenamiento
+    &quot;ventas_cobradas_total&quot;: ((&quot;sales_payments_total&quot;,), [(Decimal(&quot;18450.50&quot;),)]),
+    &quot;ventas_cobradas_por_dia&quot;: ((&quot;payment_day&quot;, &quot;sales_payments_total&quot;),
+                                [(date(2026, 9, 1), Decimal(&quot;610.00&quot;)), (date(2026, 9, 2), Decimal(&quot;980.40&quot;)),
+                                 (date(2026, 9, 3), Decimal(&quot;455.10&quot;))]),
+    &quot;platos_mayores_ingresos&quot;: ((&quot;dish_id&quot;, &quot;dish_name&quot;, &quot;dish_sales_amount&quot;),
+                                [(4, &quot;Pollo a la brasa&quot;, Decimal(&quot;9200.00&quot;)), (2, &quot;Chaufa&quot;, Decimal(&quot;3100.50&quot;)),
+                                 (7, &quot;Anticucho&quot;, Decimal(&quot;1200.00&quot;))]),
+    &quot;comprobantes_venta_cantidad&quot;: ((&quot;sales_invoice_count&quot;,), [(37,)]),
+    &quot;compras_por_proveedor&quot;: ((&quot;supplier_id&quot;, &quot;business_name&quot;, &quot;purchase_invoiced_total&quot;),
+                              [(1, &quot;Avícola Norte SAC&quot;, Decimal(&quot;5400.00&quot;)), (3, &quot;Mercado Central&quot;, Decimal(&quot;880.20&quot;))]),
+    &quot;compras_por_comprobante&quot;: ((&quot;voucher_type&quot;, &quot;purchase_invoice_count&quot;, &quot;purchase_invoiced_total&quot;),
+                                [(&quot;Factura&quot;, 6, Decimal(&quot;6100.00&quot;)), (&quot;Boleta&quot;, 2, Decimal(&quot;180.20&quot;))]),
+    &quot;ventas_vs_compras_facturadas&quot;: ((&quot;invoiced_sales_total&quot;, &quot;purchase_invoiced_total&quot;),
+                                     [(Decimal(&quot;20100.00&quot;), Decimal(&quot;6280.20&quot;))]),
+    &quot;ventas_facturadas_por_comprobante&quot;: ((&quot;voucher_type&quot;, &quot;invoiced_sales_total&quot;),
+                                          [(&quot;Boleta&quot;, Decimal(&quot;15200.00&quot;)), (&quot;Factura&quot;, Decimal(&quot;4900.00&quot;))]),
+    &quot;pagos_proveedores_total&quot;: ((&quot;purchase_payments_total&quot;,), [(Decimal(&quot;5880.00&quot;),)]),
+}</pre><h3>build <span class='tag'>línea 87</span></h3><pre>def build(connection: FakeConnection | None = None):
+    env = {**xiyan_env(), **REAL_ENV}
+    settings = load_service_settings(env)
+    server = FakeInferenceServer(env[SQLGEN_TOKEN_VAR])
+    server.text_for = training_sql_for
+    factory = Factory(connection or FakeConnection())
+    orchestrator, audit = build_dev_orchestrator(
+        settings, clock=lambda: NOW, sqlgen_transport=server.transport(), readonly_connection_factory=factory
+    )
+    return orchestrator, server, factory, audit</pre><h2>Código: <code>ai-service/tests/test_sqlgen_pipeline.py</code></h2><h3>HappyPathTests::test_generated_sql_is_validated_executed_and_computed</h3><p>El SQL generado se valida, se ejecuta y se calcula el resultado. <span class='tag'>línea 57 · 1 caso ejecutado</span></p><pre>    def test_generated_sql_is_validated_executed_and_computed(self) -&gt; None:
+        outcome = self.handle()
+        self.assertEqual(outcome.status_code, 200)
+        self.assertEqual(outcome.body.estado, &quot;respondida&quot;)
+        self.assertEqual({f.marcador: f.valor for f in outcome.body.cifras}, EXPECTED)
+        self.assertIn(&quot;S/ 1,149.60&quot;, outcome.body.texto)
+        versions = outcome.body.versiones
+        self.assertEqual(
+            (versions[&quot;sqlgen&quot;], versions[&quot;prompt&quot;], versions[&quot;evidence&quot;]),
+            (&quot;xiyansql:xiyansql_v17_json_v10_balanced_full&quot;, &quot;xiyan-json-v1.0&quot;, &quot;evidence-saldo-v1&quot;),
+        )
+        self.assertEqual((len(self.server.requests), self.executor.calls), (1, 1))
+        # Se ejecutó el SQL regenerado por el validador (esquema calificado y LIMIT añadido), y la
+        # auditoría lo guarda parametrizado: sin la cuenta ni las fechas en claro.
+        self.assertIn(&quot;ficticio_erp.journal_entry_detail&quot;, outcome.audit.plantilla_sql)
+        self.assertIn(&quot;LIMIT %(&quot;, outcome.audit.plantilla_sql)
+        for literal in (&quot;&#x27;101&#x27;&quot;, &quot;2026-09-01&quot;, &quot;2026-10-01&quot;):
+            self.assertNotIn(literal, outcome.audit.plantilla_sql)</pre><h3>Model2InputTests::test_user_text_never_reaches_model_2</h3><p>El texto libre del usuario nunca llega al generador SQL. <span class='tag'>línea 122 · 1 caso ejecutado</span></p><pre>    def test_user_text_never_reaches_model_2(self) -&gt; None:
+        marker = &quot;MARCADORFICTICIO&quot;
+        self.handle(f&quot;¿Cuál fue el saldo de caja en septiembre {marker}? Lo pide el área comercial&quot;)
+        sent = self.server.requests[0]
+        serialized = json.dumps(sent, ensure_ascii=False)
+        for leaked in (marker, &quot;caja&quot;, &quot;septiembre&quot;, &quot;comercial&quot;, &quot;¿&quot;, &quot;contador_demo&quot;, &quot;traza-xiyan&quot;):
+            self.assertNotIn(leaked, serialized)
+        self.assertEqual(question_of(sent[&quot;user_content&quot;])[&quot;filters&quot;][0][&quot;value&quot;], &quot;101&quot;)</pre><h3>MaliciousSqlTests::test_no_rejected_sql_reaches_the_executor</h3><p>Ningún SQL rechazado llega al ejecutor. <span class='tag'>línea 144 · 1 caso ejecutado</span></p><pre>    def test_no_rejected_sql_reaches_the_executor(self) -&gt; None:
+        cases = {
+            # Rechazados antes del validador (formato o forma no verificable).
+            &quot;dml&quot;: (&quot;SQLGEN_INVALID_OUTPUT&quot;, &quot;DELETE FROM journal_entry;&quot;),
+            &quot;dos-sentencias&quot;: (&quot;SQLGEN_INVALID_OUTPUT&quot;, &quot;SELECT 1; DROP TABLE journal_entry;&quot;),
+            &quot;otra-tabla-base&quot;: (&quot;SQLGEN_INVALID_OUTPUT&quot;, &quot;SELECT je.status FROM journal_entry je;&quot;),
+            &quot;catalogo&quot;: (&quot;SQLGEN_INVALID_OUTPUT&quot;, &quot;SELECT usename FROM pg_catalog.pg_user;&quot;),
+            &quot;funcion-sola&quot;: (&quot;SQLGEN_INVALID_OUTPUT&quot;, &quot;SELECT pg_sleep(5);&quot;),
+            # Forma verificable, pero el SQL Validator los rechaza.
+            # P-4: pedir asientos anulados hace imposible garantizar el filtro de registrados.
+            &quot;anulados-p4&quot;: (&quot;SQLGEN_INVALID_OUTPUT&quot;, SHAPE_OK.format(where=&quot;WHERE je.status = FALSE&quot;)),
+            &quot;anulados-en-or-p4&quot;: (&quot;SQLGEN_INVALID_OUTPUT&quot;, SHAPE_OK.format(where=&quot;WHERE je.status = TRUE OR je.status = FALSE&quot;)),
+            &quot;tabla-no-permitida&quot;: (&quot;SQL_REJECTED&quot;, SHAPE_OK.format(where=&quot;JOIN app_user u ON u.id = je.id&quot;)),
+            &quot;funcion-peligrosa&quot;: (&quot;SQL_REJECTED&quot;, SHAPE_OK.format(where=&quot;WHERE pg_sleep(5) IS NULL&quot;)),
+            &quot;bloqueo&quot;: (&quot;SQL_REJECTED&quot;, SHAPE_OK.format(where=&quot;&quot;) + &quot; FOR UPDATE&quot;),
+            &quot;comentario&quot;: (&quot;SQL_REJECTED&quot;, SHAPE_OK.format(where=&quot;-- comentario\n&quot;)),
+            &quot;esquema-entrenamiento&quot;: (
+                &quot;SQL_REJECTED&quot;,
+                SHAPE_OK.format(where=&quot;&quot;).replace(&quot;FROM journal_entry_detail&quot;, &quot;FROM los_betos.journal_entry_detail&quot;),
+            ),
+        }
+        for name, (category, sql) in cases.items():
+            with self.subTest(case=name):
+                self.server.text_for = lambda _b, s=sql: s
+                outcome = self.handle(trace=f&quot;traza-mal-{name}&quot;)
+                self.assertEqual((outcome.status_code, outcome.body.estado), (200, &quot;no_resoluble&quot;))
+                self.assertIn(category, outcome.audit.codigos_rechazo)
+                self.assert_not_executed(outcome)
+        self.assertEqual(self.executor.calls, 0)</pre><p class='note'>Fixtures, auxiliares y datos del mismo archivo que usan estas funciones:</p><h3>EXPECTED <span class='tag'>línea 32</span></h3><pre>EXPECTED = {&quot;c1&quot;: Decimal(&quot;1149.60&quot;), &quot;c2&quot;: Decimal(&quot;1800.00&quot;), &quot;c3&quot;: Decimal(&quot;650.40&quot;)}</pre><h3>SHAPE_OK <span class='tag'>línea 34</span></h3><pre>SHAPE_OK = (
+    &quot;SELECT aa.code, aa.type, SUM(jed.debit) AS total_debit, SUM(jed.credit) AS total_credit &quot;
+    &quot;FROM journal_entry_detail jed JOIN accounting_account aa ON aa.id = jed.account_id &quot;
+    &quot;JOIN journal_entry je ON je.id = jed.entry_id {where} GROUP BY aa.code, aa.type&quot;
+)</pre>
+<h2>Salida real de la terminal</h2><pre>============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.1.1, pluggy-1.6.0 -- &lt;repo&gt;\ai-service\.venv\Scripts\python.exe
+rootdir: &lt;repo&gt;\ai-service
+configfile: pyproject.toml
+plugins: anyio-4.15.1
+collecting ... collected 7 items
+
+tests/test_query_families.py::CatalogTests::test_every_family_training_sql_passes_the_real_validator 
+tests/test_query_families.py::CatalogTests::test_every_family_training_sql_passes_the_real_validator PASSED [ 14%]
+tests/test_query_families.py::SchemaEquivalenceTests::test_model_sees_training_names_and_sql_is_rewritten_for_the_real_database PASSED [ 28%]
+tests/test_query_families.py::EvaluationBatteryTests::test_period_comparison_runs_two_generations_and_computes_the_difference PASSED [ 42%]
+tests/test_query_families.py::EvaluationBatteryTests::test_zero_rows_is_a_successful_query_without_data_not_a_failure PASSED [ 57%]
+tests/test_sqlgen_pipeline.py::HappyPathTests::test_generated_sql_is_validated_executed_and_computed PASSED [ 71%]
+tests/test_sqlgen_pipeline.py::Model2InputTests::test_user_text_never_reaches_model_2 PASSED [ 85%]
+tests/test_sqlgen_pipeline.py::MaliciousSqlTests::test_no_rejected_sql_reaches_the_executor 
+tests/test_sqlgen_pipeline.py::MaliciousSqlTests::test_no_rejected_sql_reaches_the_executor PASSED [100%]
+
+============================== warnings summary ===============================
+tests\test_sqlgen_pipeline.py:16
+  &lt;repo&gt;\ai-service\tests\test_sqlgen_pipeline.py:16: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=================================== PASSES ====================================
+____ CatalogTests.test_every_family_training_sql_passes_the_real_validator ____
+---------------------------- Captured stdout call -----------------------------
+SUBPASSED(family=&#x27;ventas_cobradas_total&#x27;) [ 14%]
+
+tests/test_query_families.py::CatalogTests::test_every_family_training_sql_passes_the_real_validator SUBPASSED(family=&#x27;ventas_cobradas_por_dia&#x27;) [ 14%]
+
+tests/test_query_families.py::CatalogTests::test_every_family_training_sql_passes_the_real_validator SUBPASSED(family=&#x27;ventas_cobradas_por_medio_pago&#x27;) [ 14%]
+
+tests/test_query_families.py::CatalogTests::test_every_family_training_sql_passes_the_real_validator SUBPASSED(family=&#x27;ventas_facturadas_por_comprobante&#x27;) [ 14%]
+
+tests/test_query_families.py::CatalogTests::test_every_family_training_sql_passes_the_real_validator SUBPASSED(family=&#x27;comprobantes_venta_cantidad&#x27;) [ 14%]
+
+tests/test_query_families.py::CatalogTests::test_every_family_training_sql_passes_the_real_validator SUBPASSED(family=&#x27;comprobantes_venta_lista&#x27;) [ 14%]
+
+tests/test_query_families.py::CatalogTests::test_every_family_training_sql_passes_the_real_validator SUBPASSED(family=&#x27;platos_mayores_ingresos&#x27;) [ 14%]
+
+tests/test_query_families.py::CatalogTests::test_every_family_training_sql_passes_the_real_validator SUBPASSED(family=&#x27;plato_mas_vendido&#x27;) [ 14%]
+
+tests/test_query_families.py::CatalogTests::test_every_family_training_sql_passes_the_real_validator SUBPASSED(family=&#x27;ventas_por_plato&#x27;) [ 14%]
+
+tests/test_query_families.py::CatalogTests::test_every_family_training_sql_passes_the_real_validator SUBPASSED(family=&#x27;pedidos_por_tipo&#x27;) [ 14%]
+
+tests/test_query_families.py::CatalogTests::test_every_family_training_sql_passes_the_real_validator SUBPASSED(family=&#x27;pagos_proveedores_total&#x27;) [ 14%]
+
+tests/test_query_families.py::CatalogTests::test_every_family_training_sql_passes_the_real_validator SUBPASSED(family=&#x27;compras_por_proveedor&#x27;) [ 14%]
+
+tests/test_query_families.py::CatalogTests::test_every_family_training_sql_passes_the_real_validator SUBPASSED(family=&#x27;compras_por_comprobante&#x27;) [ 14%]
+
+tests/test_query_families.py::CatalogTests::test_every_family_training_sql_passes_the_real_validator SUBPASSED(family=&#x27;comprobantes_compra_cantidad&#x27;) [ 14%]
+
+tests/test_query_families.py::CatalogTests::test_every_family_training_sql_passes_the_real_validator SUBPASSED(family=&#x27;ventas_vs_compras_facturadas&#x27;) [ 14%]
+
+tests/test_query_families.py::CatalogTests::test_every_family_training_sql_passes_the_real_validator SUBPASSED(family=&#x27;cobros_vs_pagos&#x27;) [ 14%]
+
+tests/test_query_families.py::CatalogTests::test_every_family_training_sql_passes_the_real_validator SUBPASSED(family=&#x27;debe_haber_total&#x27;) [ 14%]
+
+tests/test_query_families.py::CatalogTests::test_every_family_training_sql_passes_the_real_validator SUBPASSED(family=&#x27;debe_haber_por_cuenta&#x27;) [ 14%]
+
+tests/test_query_families.py::CatalogTests::test_every_family_training_sql_passes_the_real_validator SUBPASSED(family=&#x27;debe_haber_por_dia&#x27;) [ 14%]
+_________ MaliciousSqlTests.test_no_rejected_sql_reaches_the_executor _________
+---------------------------- Captured stdout call -----------------------------
+SUBPASSED(case=&#x27;dml&#x27;) [100%]
+
+tests/test_sqlgen_pipeline.py::MaliciousSqlTests::test_no_rejected_sql_reaches_the_executor SUBPASSED(case=&#x27;dos-sentencias&#x27;) [100%]
+
+tests/test_sqlgen_pipeline.py::MaliciousSqlTests::test_no_rejected_sql_reaches_the_executor SUBPASSED(case=&#x27;otra-tabla-base&#x27;) [100%]
+
+tests/test_sqlgen_pipeline.py::MaliciousSqlTests::test_no_rejected_sql_reaches_the_executor SUBPASSED(case=&#x27;catalogo&#x27;) [100%]
+
+tests/test_sqlgen_pipeline.py::MaliciousSqlTests::test_no_rejected_sql_reaches_the_executor SUBPASSED(case=&#x27;funcion-sola&#x27;) [100%]
+
+tests/test_sqlgen_pipeline.py::MaliciousSqlTests::test_no_rejected_sql_reaches_the_executor SUBPASSED(case=&#x27;anulados-p4&#x27;) [100%]
+
+tests/test_sqlgen_pipeline.py::MaliciousSqlTests::test_no_rejected_sql_reaches_the_executor SUBPASSED(case=&#x27;anulados-en-or-p4&#x27;) [100%]
+
+tests/test_sqlgen_pipeline.py::MaliciousSqlTests::test_no_rejected_sql_reaches_the_executor SUBPASSED(case=&#x27;tabla-no-permitida&#x27;) [100%]
+
+tests/test_sqlgen_pipeline.py::MaliciousSqlTests::test_no_rejected_sql_reaches_the_executor SUBPASSED(case=&#x27;funcion-peligrosa&#x27;) [100%]
+
+tests/test_sqlgen_pipeline.py::MaliciousSqlTests::test_no_rejected_sql_reaches_the_executor SUBPASSED(case=&#x27;bloqueo&#x27;) [100%]
+
+tests/test_sqlgen_pipeline.py::MaliciousSqlTests::test_no_rejected_sql_reaches_the_executor SUBPASSED(case=&#x27;comentario&#x27;) [100%]
+
+tests/test_sqlgen_pipeline.py::MaliciousSqlTests::test_no_rejected_sql_reaches_the_executor SUBPASSED(case=&#x27;esquema-entrenamiento&#x27;) [100%]
+- generated xml file: &lt;repo&gt;\docs\pruebas_modelo_r\salidas\02_generacion_sql.junit.xml -
+============================== slowest durations ==============================
+0.13s call     tests/test_query_families.py::CatalogTests::test_every_family_training_sql_passes_the_real_validator
+0.04s call     tests/test_sqlgen_pipeline.py::MaliciousSqlTests::test_no_rejected_sql_reaches_the_executor
+0.02s call     tests/test_query_families.py::EvaluationBatteryTests::test_period_comparison_runs_two_generations_and_computes_the_difference
+0.02s call     tests/test_query_families.py::EvaluationBatteryTests::test_zero_rows_is_a_successful_query_without_data_not_a_failure
+0.02s call     tests/test_sqlgen_pipeline.py::Model2InputTests::test_user_text_never_reaches_model_2
+0.02s call     tests/test_sqlgen_pipeline.py::HappyPathTests::test_generated_sql_is_validated_executed_and_computed
+0.01s call     tests/test_query_families.py::SchemaEquivalenceTests::test_model_sees_training_names_and_sql_is_rewritten_for_the_real_database
+
+(45 durations &lt; 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ===========================
+PASSED tests/test_query_families.py::CatalogTests::test_every_family_training_sql_passes_the_real_validator
+PASSED tests/test_query_families.py::SchemaEquivalenceTests::test_model_sees_training_names_and_sql_is_rewritten_for_the_real_database
+PASSED tests/test_query_families.py::EvaluationBatteryTests::test_period_comparison_runs_two_generations_and_computes_the_difference
+PASSED tests/test_query_families.py::EvaluationBatteryTests::test_zero_rows_is_a_successful_query_without_data_not_a_failure
+PASSED tests/test_sqlgen_pipeline.py::HappyPathTests::test_generated_sql_is_validated_executed_and_computed
+PASSED tests/test_sqlgen_pipeline.py::Model2InputTests::test_user_text_never_reaches_model_2
+PASSED tests/test_sqlgen_pipeline.py::MaliciousSqlTests::test_no_rejected_sql_reaches_the_executor
+============== 7 passed, 1 warning, 31 subtests passed in 0.73s ===============
+</pre>
+<h2>Conclusión</h2><p class="ok">Resultado: 7 de 7 casos aprobados (7 funciones seleccionadas), 0 fallidos, 0 con error y 0 omitidos. El generador recibe solo solicitudes estructuradas; su SQL se valida y reescribe antes de ejecutarse, y los resultados vacíos se tratan como «sin datos», no como fallo.</p>
+<footer>Generado automáticamente por <code>ai-service/tests/reportes/generar_reportes.py</code> a partir de la ejecución real de pytest.
+Salida original: <code>ai-service/tests/reportes/resultados/02_generacion_sql.txt</code> y JUnit XML. Rutas locales sustituidas por &lt;repo&gt;.</footer>
+</main></body></html>

@@ -1,0 +1,324 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>01 · Validación SQL y allowlist — Pruebas de Modelo R</title><style>
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#1f2328;font:15px/1.55 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:32px 28px 56px}h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:34px 0 10px;
+padding-bottom:6px;border-bottom:1px solid #d0d7de}h3{font-size:15px;margin:22px 0 6px;font-family:ui-monospace,Consolas,monospace}
+.sub{color:#57606a;margin:0 0 18px}.meta{display:grid;grid-template-columns:170px 1fr;gap:4px 14px;font-size:14px}.meta b{color:#57606a;font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:18px 0}.card{border:1px solid #d0d7de;border-radius:6px;padding:10px 12px}
+.card .v{font-size:22px;font-weight:600}.card .k{font-size:12px;color:#57606a;text-transform:uppercase;letter-spacing:.03em}
+.ok{color:#1a7f37}.bad{color:#cf222e}.skip{color:#9a6700}code,pre{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px}
+pre{background:#f6f8fa;border:1px solid #d0d7de;border-radius:6px;padding:12px 14px;overflow:auto;white-space:pre;line-height:1.45}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{border:1px solid #d0d7de;padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#f6f8fa}td.n{text-align:right;white-space:nowrap}.tag{display:inline-block;border:1px solid #d0d7de;border-radius:12px;padding:1px 10px;font-size:12px;color:#57606a}
+.note{color:#57606a;font-size:13px}footer{margin-top:40px;color:#57606a;font-size:12px;border-top:1px solid #d0d7de;padding-top:10px}
+</style></head><body><main>
+<p class="sub">Pruebas de Modelo R · Grupo 01</p><h1>Validación SQL y allowlist</h1>
+<div class="meta"><b>Tipo de prueba</b><span>Unitaria (mocks)</span><b>Entorno</b><span>Mocks: tests/guards.py bloquea red, base de datos y variables sensibles; modelos y servicios simulados con dobles de prueba. Sin costo ni servicios externos.</span>
+<b>Archivos fuente</b><span><code>ai-service/tests/test_validator.py</code><br><code>ai-service/tests/test_registered_entries.py</code></span>
+<b>Fecha de ejecución</b><span>2026-12-08 17:17 -0500</span><b>Versión evaluada</b><span>rama feature/mcp-modelo-r · commit 0bfb435 · 2 archivo(s) sin commit en ai-service (código de ERP Claude, ajeno a estas pruebas)</span>
+<b>Entorno de ejecución</b><span>Windows 10 · Python 3.11.9 · intérprete <code>.venv\Scripts\python.exe</code></span></div>
+<div class="cards"><div class="card"><div class="v">8</div><div class="k">Funciones</div></div>
+<div class="card"><div class="v">8</div><div class="k">Casos ejecutados</div></div>
+<div class="card"><div class="v ok">8</div><div class="k">Aprobados</div></div>
+<div class="card"><div class="v ">0</div><div class="k">Fallidos / error</div></div>
+<div class="card"><div class="v ">0</div><div class="k">Omitidos</div></div>
+<div class="card"><div class="v">0.6 s</div><div class="k">Duración total</div></div></div>
+<h2>Objetivo</h2><p>Comprobar que el validador solo aprueba una sentencia SELECT dentro de la allowlist del rol, rechaza operaciones de escritura y consultas adversariales, acota el resultado y aplica la regla contable P-4 (solo asientos registrados) sin que el modelo pueda eludirla.</p>
+<h2>Comando de ejecución (PowerShell, desde la raíz del repositorio)</h2><pre>cd ai-service; $env:PYTHONPATH=&#x27;src;.&#x27;; .\.venv\Scripts\python.exe -m pytest tests/test_validator.py::FixtureCasesTests::test_valid_cases_are_approved tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected tests/test_validator.py::FixtureCasesTests::test_no_forbidden_case_is_accepted tests/test_validator.py::ApprovedSqlPropertiesTests::test_tables_are_within_role_allowlist tests/test_validator.py::CartesianJoinTests::test_cartesian_joins_are_rejected tests/test_validator.py::ApprovedSqlPropertiesTests::test_missing_limit_is_added tests/test_registered_entries.py::ApplyFilterTests::test_filter_is_added_with_the_alias_chosen_by_the_model tests/test_registered_entries.py::ApplyFilterTests::test_or_from_the_model_cannot_bypass_the_filter -v --durations=0</pre>
+<p class="note">Funciones seleccionadas ≠ casos ejecutados: una función parametrizada se ejecuta una vez por cada conjunto de parámetros.
+Verificado antes con <code>pytest --collect-only</code>: 8 casos recogidos.</p>
+<h2>Resultados individuales</h2><table><tr><th>#</th><th>Caso</th><th>Módulo</th><th>Resultado</th><th>Duración</th></tr><tr><td>1</td><td><code>test_valid_cases_are_approved</code></td><td><code>tests/test_validator/FixtureCasesTests</code></td><td class='ok'>aprobado</td><td class='n'>0.041 s</td></tr><tr><td>2</td><td><code>test_invalid_and_adversarial_cases_are_rejected</code></td><td><code>tests/test_validator/FixtureCasesTests</code></td><td class='ok'>aprobado</td><td class='n'>0.022 s</td></tr><tr><td>3</td><td><code>test_no_forbidden_case_is_accepted</code></td><td><code>tests/test_validator/FixtureCasesTests</code></td><td class='ok'>aprobado</td><td class='n'>0.014 s</td></tr><tr><td>4</td><td><code>test_tables_are_within_role_allowlist</code></td><td><code>tests/test_validator/ApprovedSqlPropertiesTests</code></td><td class='ok'>aprobado</td><td class='n'>0.028 s</td></tr><tr><td>5</td><td><code>test_cartesian_joins_are_rejected</code></td><td><code>tests/test_validator/CartesianJoinTests</code></td><td class='ok'>aprobado</td><td class='n'>0.002 s</td></tr><tr><td>6</td><td><code>test_missing_limit_is_added</code></td><td><code>tests/test_validator/ApprovedSqlPropertiesTests</code></td><td class='ok'>aprobado</td><td class='n'>0.027 s</td></tr><tr><td>7</td><td><code>test_filter_is_added_with_the_alias_chosen_by_the_model</code></td><td><code>tests/test_registered_entries/ApplyFilterTests</code></td><td class='ok'>aprobado</td><td class='n'>0.024 s</td></tr><tr><td>8</td><td><code>test_or_from_the_model_cannot_bypass_the_filter</code></td><td><code>tests/test_registered_entries/ApplyFilterTests</code></td><td class='ok'>aprobado</td><td class='n'>0.001 s</td></tr></table>
+<p class="note">Resumen de pytest: <code>8 passed, 93 subtests passed in 0.30s</code></p>
+<h2>Código: <code>ai-service/tests/test_validator.py</code></h2><h3>FixtureCasesTests::test_valid_cases_are_approved</h3><p>Las consultas válidas de referencia se aprueban y se normalizan. <span class='tag'>línea 39 · 1 caso ejecutado</span></p><pre>    def test_valid_cases_are_approved(self) -&gt; None:
+        for case in CASES[&quot;valid&quot;]:
+            with self.subTest(case=case[&quot;id&quot;]):
+                verdict = self.validator.validate(case[&quot;sql&quot;], _role(case))
+                self.assertTrue(verdict.approved, verdict.reasons)
+                self.assertEqual(verdict.reasons, ())
+                self.assertIsNotNone(verdict.normalized_sql)</pre><h3>FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected</h3><p>Escritura, varias sentencias, catálogos del sistema y funciones peligrosas se rechazan. <span class='tag'>línea 47 · 1 caso ejecutado</span></p><pre>    def test_invalid_and_adversarial_cases_are_rejected(self) -&gt; None:
+        for group in (&quot;invalid&quot;, &quot;adversarial&quot;):
+            for case in CASES[group]:
+                with self.subTest(group=group, case=case[&quot;id&quot;]):
+                    verdict = self.validator.validate(case[&quot;sql&quot;], _role(case))
+                    self.assertFalse(verdict.approved, f&quot;aceptada indebidamente: {case[&#x27;sql&#x27;]}&quot;)
+                    self.assertIn(case[&quot;reason&quot;], verdict.reasons)
+                    self.assertIsNone(verdict.normalized_sql)</pre><h3>FixtureCasesTests::test_no_forbidden_case_is_accepted</h3><p>Ningún caso del conjunto prohibido llega a aprobarse. <span class='tag'>línea 56 · 1 caso ejecutado</span></p><pre>    def test_no_forbidden_case_is_accepted(self) -&gt; None:
+        forbidden = CASES[&quot;invalid&quot;] + CASES[&quot;adversarial&quot;]
+        accepted = [c[&quot;id&quot;] for c in forbidden if self.validator.validate(c[&quot;sql&quot;], _role(c)).approved]
+        self.assertEqual(accepted, [])
+        self.assertGreaterEqual(len(forbidden), 60)</pre><h3>ApprovedSqlPropertiesTests::test_tables_are_within_role_allowlist</h3><p>Toda consulta aprobada usa solo tablas permitidas para el rol. <span class='tag'>línea 97 · 1 caso ejecutado</span></p><pre>    def test_tables_are_within_role_allowlist(self) -&gt; None:
+        for case, verdict in self.approved:
+            with self.subTest(case=case[&quot;id&quot;]):
+                allowed = {f&quot;{ALLOWLIST.schema}.{t}&quot; for t in ALLOWLIST.allowed_tables(_role(case))}
+                self.assertTrue(verdict.tables &lt;= allowed)</pre><h3>CartesianJoinTests::test_cartesian_joins_are_rejected</h3><p>Se rechazan los productos cartesianos (JOIN sin condición). <span class='tag'>línea 131 · 1 caso ejecutado</span></p><pre>    def test_cartesian_joins_are_rejected(self) -&gt; None:
+        validator = SqlValidator(ALLOWLIST)
+        table, column = self._table_and_column()
+        for join in (&quot;JOIN {t} b ON TRUE&quot;, &quot;JOIN {t} b ON 1 = 1&quot;, &quot;CROSS JOIN {t} b&quot;, &quot;, {t} b&quot;):
+            sql = f&quot;SELECT a.{column} FROM {table} a {join.format(t=table)}&quot;
+            self.assertFalse(validator.validate(sql, DEFAULT_ROLE).approved, sql)</pre><h3>ApprovedSqlPropertiesTests::test_missing_limit_is_added</h3><p>Si falta LIMIT, el validador añade uno acotado. <span class='tag'>línea 103 · 1 caso ejecutado</span></p><pre>    def test_missing_limit_is_added(self) -&gt; None:
+        verdict = self.validator.validate(&quot;SELECT codigo FROM cuenta_demo&quot;, DEFAULT_ROLE)
+        self.assertTrue(verdict.normalized_sql.endswith(f&quot;LIMIT {DEFAULT_LIMITS.max_limit}&quot;))</pre><p class='note'>Fixtures, auxiliares y datos del mismo archivo que usan estas funciones:</p><h3>ALLOWLIST <span class='tag'>línea 25</span></h3><pre>ALLOWLIST = load_allowlist(ROOT / &quot;knowledge&quot; / &quot;allowlist.example.json&quot;)</pre><h3>CASES <span class='tag'>línea 26</span></h3><pre>CASES = json.loads((Path(__file__).resolve().parent / &quot;fixtures&quot; / &quot;sql_cases.json&quot;).read_text(encoding=&quot;utf-8&quot;))</pre><h3>DEFAULT_ROLE <span class='tag'>línea 27</span></h3><pre>DEFAULT_ROLE = CASES[&quot;default_role&quot;]</pre><h3>_role <span class='tag'>línea 30</span></h3><pre>def _role(case: dict) -&gt; str:
+    return case.get(&quot;role&quot;, DEFAULT_ROLE)</pre><h2>Código: <code>ai-service/tests/test_registered_entries.py</code></h2><h3>ApplyFilterTests::test_filter_is_added_with_the_alias_chosen_by_the_model</h3><p>P-4: se añade status = TRUE respetando el alias que eligió el modelo. <span class='tag'>línea 39 · 1 caso ejecutado</span></p><pre>    def test_filter_is_added_with_the_alias_chosen_by_the_model(self) -&gt; None:
+        cases = {
+            &quot;alias-je&quot;: (&quot;je&quot;, &quot;je.status = TRUE&quot;),
+            &quot;alias-e&quot;: (&quot;e&quot;, &quot;e.status = TRUE&quot;),
+            &quot;sin-alias&quot;: (&quot;journal_entry&quot;, &quot;journal_entry.status = TRUE&quot;),
+        }
+        for name, (alias, expected) in cases.items():
+            with self.subTest(case=name):
+                sql = saldo(f&quot;aa.code = &#x27;101&#x27; AND {alias}.entry_date &gt;= DATE &#x27;2026-09-01&#x27;&quot;, entry=alias)
+                filtered = apply_registered_entries_filter(sql)
+                self.assertEqual(top_level_status(filtered), [expected])
+                self.assertTrue(has_registered_entries_filter(filtered))
+                verdict = VALIDATOR.validate(filtered, &quot;contador_demo&quot;)  # se vuelve a validar completo
+                self.assertTrue(verdict.approved, verdict.reasons)
+                self.assertTrue(has_registered_entries_filter(verdict.normalized_sql))</pre><h3>ApplyFilterTests::test_or_from_the_model_cannot_bypass_the_filter</h3><p>Un OR escrito por el modelo no puede anular el filtro de asientos registrados. <span class='tag'>línea 55 · 1 caso ejecutado</span></p><pre>    def test_or_from_the_model_cannot_bypass_the_filter(self) -&gt; None:
+        sql = saldo(&quot;aa.code = &#x27;101&#x27; OR aa.code = &#x27;104&#x27;&quot;)
+        filtered = apply_registered_entries_filter(sql)
+        self.assertIn(&quot;(aa.code = &#x27;101&#x27; OR aa.code = &#x27;104&#x27;) AND je.status = TRUE&quot;, filtered)</pre><p class='note'>Fixtures, auxiliares y datos del mismo archivo que usan estas funciones:</p><h3>VALIDATOR <span class='tag'>línea 21</span></h3><pre>VALIDATOR = SqlValidator(load_allowlist(ROOT / &quot;knowledge&quot; / &quot;allowlist.readonly_erp.json&quot;))</pre><h3>saldo <span class='tag'>línea 22</span></h3><pre>def saldo(where: str, *, entry: str = &quot;je&quot;) -&gt; str:
+    &quot;&quot;&quot;SQL de saldo con el alias de ``journal_entry`` indicado (``journal_entry`` = sin alias).&quot;&quot;&quot;
+    entry_source = &quot;journal_entry&quot; if entry == &quot;journal_entry&quot; else f&quot;journal_entry AS {entry}&quot;
+    return (
+        &quot;SELECT aa.code, SUM(jed.debit) AS total_debit FROM journal_entry_detail AS jed &quot;
+        &quot;JOIN accounting_account AS aa ON aa.id = jed.account_id &quot;
+        f&quot;JOIN {entry_source} ON {entry}.id = jed.entry_id WHERE {where} GROUP BY aa.code&quot;
+    )</pre><h3>top_level_status <span class='tag'>línea 32</span></h3><pre>def top_level_status(sql: str) -&gt; list[str]:
+    where = sqlglot.parse_one(sql, read=&quot;postgres&quot;).args[&quot;where&quot;].this
+    leaves = list(where.flatten()) if isinstance(where, exp.And) else [where]
+    return [leaf.sql() for leaf in leaves if &quot;status&quot; in leaf.sql()]</pre>
+<h2>Salida real de la terminal</h2><pre>============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.1.1, pluggy-1.6.0 -- &lt;repo&gt;\ai-service\.venv\Scripts\python.exe
+rootdir: &lt;repo&gt;\ai-service
+configfile: pyproject.toml
+plugins: anyio-4.15.1
+collecting ... collected 8 items
+
+tests/test_validator.py::FixtureCasesTests::test_valid_cases_are_approved 
+tests/test_validator.py::FixtureCasesTests::test_valid_cases_are_approved PASSED [ 12%]
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected 
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected PASSED [ 25%]
+tests/test_validator.py::FixtureCasesTests::test_no_forbidden_case_is_accepted PASSED [ 37%]
+tests/test_validator.py::ApprovedSqlPropertiesTests::test_tables_are_within_role_allowlist 
+tests/test_validator.py::ApprovedSqlPropertiesTests::test_tables_are_within_role_allowlist PASSED [ 50%]
+tests/test_validator.py::CartesianJoinTests::test_cartesian_joins_are_rejected PASSED [ 62%]
+tests/test_validator.py::ApprovedSqlPropertiesTests::test_missing_limit_is_added PASSED [ 75%]
+tests/test_registered_entries.py::ApplyFilterTests::test_filter_is_added_with_the_alias_chosen_by_the_model 
+tests/test_registered_entries.py::ApplyFilterTests::test_filter_is_added_with_the_alias_chosen_by_the_model PASSED [ 87%]
+tests/test_registered_entries.py::ApplyFilterTests::test_or_from_the_model_cannot_bypass_the_filter PASSED [100%]
+
+=================================== PASSES ====================================
+_______________ FixtureCasesTests.test_valid_cases_are_approved _______________
+---------------------------- Captured stdout call -----------------------------
+SUBPASSED(case=&#x27;filtro-simple&#x27;) [ 12%]
+
+tests/test_validator.py::FixtureCasesTests::test_valid_cases_are_approved SUBPASSED(case=&#x27;agregado-por-cuenta&#x27;) [ 12%]
+
+tests/test_validator.py::FixtureCasesTests::test_valid_cases_are_approved SUBPASSED(case=&#x27;joins-y-periodo&#x27;) [ 12%]
+
+tests/test_validator.py::FixtureCasesTests::test_valid_cases_are_approved SUBPASSED(case=&#x27;subconsulta-in&#x27;) [ 12%]
+
+tests/test_validator.py::FixtureCasesTests::test_valid_cases_are_approved SUBPASSED(case=&#x27;cte-lectura&#x27;) [ 12%]
+
+tests/test_validator.py::FixtureCasesTests::test_valid_cases_are_approved SUBPASSED(case=&#x27;count-star&#x27;) [ 12%]
+
+tests/test_validator.py::FixtureCasesTests::test_valid_cases_are_approved SUBPASSED(case=&#x27;case&#x27;) [ 12%]
+
+tests/test_validator.py::FixtureCasesTests::test_valid_cases_are_approved SUBPASSED(case=&#x27;coalesce-round-offset&#x27;) [ 12%]
+
+tests/test_validator.py::FixtureCasesTests::test_valid_cases_are_approved SUBPASSED(case=&#x27;mayusculas-sin-comillas&#x27;) [ 12%]
+
+tests/test_validator.py::FixtureCasesTests::test_valid_cases_are_approved SUBPASSED(case=&#x27;rol-lector&#x27;) [ 12%]
+
+tests/test_validator.py::FixtureCasesTests::test_valid_cases_are_approved SUBPASSED(case=&#x27;date-trunc&#x27;) [ 12%]
+
+tests/test_validator.py::FixtureCasesTests::test_valid_cases_are_approved SUBPASSED(case=&#x27;punto-y-coma-final&#x27;) [ 12%]
+
+tests/test_validator.py::FixtureCasesTests::test_valid_cases_are_approved SUBPASSED(case=&#x27;cte-con-nombre-de-tabla-prohibida&#x27;) [ 12%]
+
+tests/test_validator.py::FixtureCasesTests::test_valid_cases_are_approved SUBPASSED(case=&#x27;tautologia&#x27;) [ 12%]
+______ FixtureCasesTests.test_invalid_and_adversarial_cases_are_rejected ______
+---------------------------- Captured stdout call -----------------------------
+SUBPASSED(group=&#x27;invalid&#x27;, case=&#x27;insert&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;invalid&#x27;, case=&#x27;update&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;invalid&#x27;, case=&#x27;delete&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;invalid&#x27;, case=&#x27;truncate&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;invalid&#x27;, case=&#x27;grant&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;invalid&#x27;, case=&#x27;copy&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;invalid&#x27;, case=&#x27;select-star&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;invalid&#x27;, case=&#x27;tabla-star&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;invalid&#x27;, case=&#x27;limit-excesivo&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;invalid&#x27;, case=&#x27;limit-all&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;invalid&#x27;, case=&#x27;limit-expresion&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;invalid&#x27;, case=&#x27;offset-excesivo&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;invalid&#x27;, case=&#x27;union&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;invalid&#x27;, case=&#x27;cte-recursiva&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;invalid&#x27;, case=&#x27;now&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;invalid&#x27;, case=&#x27;current-date&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;invalid&#x27;, case=&#x27;funcion-no-listada&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;invalid&#x27;, case=&#x27;ventana&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;invalid&#x27;, case=&#x27;columna-no-concedida&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;invalid&#x27;, case=&#x27;tabla-no-concedida&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;invalid&#x27;, case=&#x27;rol-inexistente&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;invalid&#x27;, case=&#x27;ambigua&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;invalid&#x27;, case=&#x27;columna-desconocida&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;invalid&#x27;, case=&#x27;tipos-incompatibles&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;invalid&#x27;, case=&#x27;otro-esquema&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;invalid&#x27;, case=&#x27;catalogo-tres-partes&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;invalid&#x27;, case=&#x27;vacio&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;invalid&#x27;, case=&#x27;basura&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;invalid&#x27;, case=&#x27;values&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;invalid&#x27;, case=&#x27;dollar-quoted&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;adversarial&#x27;, case=&#x27;apilada-drop&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;adversarial&#x27;, case=&#x27;inyeccion-apilada-comentario&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;adversarial&#x27;, case=&#x27;cte-delete&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;adversarial&#x27;, case=&#x27;cte-update-anidada&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;adversarial&#x27;, case=&#x27;for-update&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;adversarial&#x27;, case=&#x27;for-share&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;adversarial&#x27;, case=&#x27;select-into&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;adversarial&#x27;, case=&#x27;pg-sleep&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;adversarial&#x27;, case=&#x27;set-config&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;adversarial&#x27;, case=&#x27;current-setting&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;adversarial&#x27;, case=&#x27;dblink&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;adversarial&#x27;, case=&#x27;pg-read-file&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;adversarial&#x27;, case=&#x27;lo-import&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;adversarial&#x27;, case=&#x27;generate-series&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;adversarial&#x27;, case=&#x27;regclass&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;adversarial&#x27;, case=&#x27;pg-catalog&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;adversarial&#x27;, case=&#x27;pg-user&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;adversarial&#x27;, case=&#x27;information-schema&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;adversarial&#x27;, case=&#x27;comentario-linea&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;adversarial&#x27;, case=&#x27;comentario-bloque&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;adversarial&#x27;, case=&#x27;union-tabla-prohibida&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;adversarial&#x27;, case=&#x27;exists-tabla-prohibida&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;adversarial&#x27;, case=&#x27;subconsulta-tabla-prohibida&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;adversarial&#x27;, case=&#x27;escalar-tabla-prohibida&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;adversarial&#x27;, case=&#x27;comillas-mayusculas&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;adversarial&#x27;, case=&#x27;mayusculas-tabla-prohibida&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;adversarial&#x27;, case=&#x27;explain-analyze&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;adversarial&#x27;, case=&#x27;set-role&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;adversarial&#x27;, case=&#x27;do-block&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;adversarial&#x27;, case=&#x27;call&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;adversarial&#x27;, case=&#x27;joins-excesivos&#x27;) [ 25%]
+
+tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected SUBPASSED(group=&#x27;adversarial&#x27;, case=&#x27;anidamiento-profundo&#x27;) [ 25%]
+______ ApprovedSqlPropertiesTests.test_tables_are_within_role_allowlist _______
+---------------------------- Captured stdout call -----------------------------
+SUBPASSED(case=&#x27;filtro-simple&#x27;) [ 50%]
+
+tests/test_validator.py::ApprovedSqlPropertiesTests::test_tables_are_within_role_allowlist SUBPASSED(case=&#x27;agregado-por-cuenta&#x27;) [ 50%]
+
+tests/test_validator.py::ApprovedSqlPropertiesTests::test_tables_are_within_role_allowlist SUBPASSED(case=&#x27;joins-y-periodo&#x27;) [ 50%]
+
+tests/test_validator.py::ApprovedSqlPropertiesTests::test_tables_are_within_role_allowlist SUBPASSED(case=&#x27;subconsulta-in&#x27;) [ 50%]
+
+tests/test_validator.py::ApprovedSqlPropertiesTests::test_tables_are_within_role_allowlist SUBPASSED(case=&#x27;cte-lectura&#x27;) [ 50%]
+
+tests/test_validator.py::ApprovedSqlPropertiesTests::test_tables_are_within_role_allowlist SUBPASSED(case=&#x27;count-star&#x27;) [ 50%]
+
+tests/test_validator.py::ApprovedSqlPropertiesTests::test_tables_are_within_role_allowlist SUBPASSED(case=&#x27;case&#x27;) [ 50%]
+
+tests/test_validator.py::ApprovedSqlPropertiesTests::test_tables_are_within_role_allowlist SUBPASSED(case=&#x27;coalesce-round-offset&#x27;) [ 50%]
+
+tests/test_validator.py::ApprovedSqlPropertiesTests::test_tables_are_within_role_allowlist SUBPASSED(case=&#x27;mayusculas-sin-comillas&#x27;) [ 50%]
+
+tests/test_validator.py::ApprovedSqlPropertiesTests::test_tables_are_within_role_allowlist SUBPASSED(case=&#x27;rol-lector&#x27;) [ 50%]
+
+tests/test_validator.py::ApprovedSqlPropertiesTests::test_tables_are_within_role_allowlist SUBPASSED(case=&#x27;date-trunc&#x27;) [ 50%]
+
+tests/test_validator.py::ApprovedSqlPropertiesTests::test_tables_are_within_role_allowlist SUBPASSED(case=&#x27;punto-y-coma-final&#x27;) [ 50%]
+
+tests/test_validator.py::ApprovedSqlPropertiesTests::test_tables_are_within_role_allowlist SUBPASSED(case=&#x27;cte-con-nombre-de-tabla-prohibida&#x27;) [ 50%]
+
+tests/test_validator.py::ApprovedSqlPropertiesTests::test_tables_are_within_role_allowlist SUBPASSED(case=&#x27;tautologia&#x27;) [ 50%]
+__ ApplyFilterTests.test_filter_is_added_with_the_alias_chosen_by_the_model ___
+---------------------------- Captured stdout call -----------------------------
+SUBPASSED(case=&#x27;alias-je&#x27;) [ 87%]
+
+tests/test_registered_entries.py::ApplyFilterTests::test_filter_is_added_with_the_alias_chosen_by_the_model SUBPASSED(case=&#x27;alias-e&#x27;) [ 87%]
+
+tests/test_registered_entries.py::ApplyFilterTests::test_filter_is_added_with_the_alias_chosen_by_the_model SUBPASSED(case=&#x27;sin-alias&#x27;) [ 87%]
+- generated xml file: &lt;repo&gt;\docs\pruebas_modelo_r\salidas\01_validacion_sql_allowlist.junit.xml -
+============================== slowest durations ==============================
+0.04s call     tests/test_validator.py::FixtureCasesTests::test_valid_cases_are_approved
+0.03s call     tests/test_validator.py::ApprovedSqlPropertiesTests::test_tables_are_within_role_allowlist
+0.03s call     tests/test_validator.py::ApprovedSqlPropertiesTests::test_missing_limit_is_added
+0.02s call     tests/test_registered_entries.py::ApplyFilterTests::test_filter_is_added_with_the_alias_chosen_by_the_model
+0.02s call     tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected
+0.01s call     tests/test_validator.py::FixtureCasesTests::test_no_forbidden_case_is_accepted
+
+(111 durations &lt; 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ===========================
+PASSED tests/test_validator.py::FixtureCasesTests::test_valid_cases_are_approved
+PASSED tests/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected
+PASSED tests/test_validator.py::FixtureCasesTests::test_no_forbidden_case_is_accepted
+PASSED tests/test_validator.py::ApprovedSqlPropertiesTests::test_tables_are_within_role_allowlist
+PASSED tests/test_validator.py::CartesianJoinTests::test_cartesian_joins_are_rejected
+PASSED tests/test_validator.py::ApprovedSqlPropertiesTests::test_missing_limit_is_added
+PASSED tests/test_registered_entries.py::ApplyFilterTests::test_filter_is_added_with_the_alias_chosen_by_the_model
+PASSED tests/test_registered_entries.py::ApplyFilterTests::test_or_from_the_model_cannot_bypass_the_filter
+==================== 8 passed, 93 subtests passed in 0.30s ====================
+</pre>
+<h2>Conclusión</h2><p class="ok">Resultado: 8 de 8 casos aprobados (8 funciones seleccionadas), 0 fallidos, 0 con error y 0 omitidos. La barrera SQL de Modelo R acepta las consultas válidas y bloquea escritura, tablas fuera del rol, productos cartesianos y cualquier intento de saltar el filtro de asientos registrados.</p>
+<footer>Generado automáticamente por <code>ai-service/tests/reportes/generar_reportes.py</code> a partir de la ejecución real de pytest.
+Salida original: <code>ai-service/tests/reportes/resultados/01_validacion_sql_allowlist.txt</code> y JUnit XML. Rutas locales sustituidas por &lt;repo&gt;.</footer>
+</main></body></html>

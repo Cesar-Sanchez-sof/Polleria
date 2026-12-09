@@ -1,0 +1,53 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.1.1, pluggy-1.6.0 -- <repo>\ai-service\.venv\Scripts\python.exe
+rootdir: <repo>\ai-service
+configfile: pyproject.toml
+plugins: anyio-4.15.1
+collecting ... collected 7 items
+
+tests/test_pipeline_security.py::GatewayBlocksSensitiveDataTests::test_sensitive_message_with_failed_prefilter PASSED [ 14%]
+tests/test_pipeline_security.py::ProviderDetectsSensitiveDataTests::test_incident_at_explanation_stage_returns_no_figures PASSED [ 28%]
+tests/test_http_api.py::HostTests::test_untrusted_host_headers_are_rejected 
+tests/test_http_api.py::HostTests::test_untrusted_host_headers_are_rejected PASSED [ 42%]
+tests/test_http_api.py::LeakageTests::test_sensitive_question_is_blocked_and_not_leaked PASSED [ 57%]
+tests/test_safety.py::DisposableConfigTests::test_forbidden_variables_cannot_be_the_source 
+tests/test_safety.py::DisposableConfigTests::test_forbidden_variables_cannot_be_the_source PASSED [ 71%]
+tests/test_safety.py::DisposableConfigTests::test_module_does_not_import_database_drivers PASSED [ 85%]
+tests/test_isolation_guards.py::IsolationGuardTests::test_caught_network_access_still_fails PASSED [100%]
+
+============================== warnings summary ===============================
+tests\test_http_api.py:17
+  <repo>\ai-service\tests\test_http_api.py:17: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=================================== PASSES ====================================
+_____________ HostTests.test_untrusted_host_headers_are_rejected ______________
+---------------------------- Captured stdout call -----------------------------
+SUBPASSED(host='http://evil.example') [ 42%]
+
+tests/test_http_api.py::HostTests::test_untrusted_host_headers_are_rejected SUBPASSED(host='http://localhost') [ 42%]
+
+tests/test_http_api.py::HostTests::test_untrusted_host_headers_are_rejected SUBPASSED(host='http://0.0.0.0') [ 42%]
+_____ DisposableConfigTests.test_forbidden_variables_cannot_be_the_source _____
+---------------------------- Captured stdout call -----------------------------
+SUBPASSED(name='DATABASE_URL') [ 71%]
+
+tests/test_safety.py::DisposableConfigTests::test_forbidden_variables_cannot_be_the_source SUBPASSED(name='DATABASE_URL_READONLY') [ 71%]
+- generated xml file: <repo>\docs\pruebas_modelo_r\salidas\10_seguridad.junit.xml -
+============================== slowest durations ==============================
+0.05s call     tests/test_pipeline_security.py::ProviderDetectsSensitiveDataTests::test_incident_at_explanation_stage_returns_no_figures
+0.04s call     tests/test_http_api.py::HostTests::test_untrusted_host_headers_are_rejected
+0.03s call     tests/test_pipeline_security.py::GatewayBlocksSensitiveDataTests::test_sensitive_message_with_failed_prefilter
+0.03s call     tests/test_http_api.py::LeakageTests::test_sensitive_question_is_blocked_and_not_leaked
+
+(22 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ===========================
+PASSED tests/test_pipeline_security.py::GatewayBlocksSensitiveDataTests::test_sensitive_message_with_failed_prefilter
+PASSED tests/test_pipeline_security.py::ProviderDetectsSensitiveDataTests::test_incident_at_explanation_stage_returns_no_figures
+PASSED tests/test_http_api.py::HostTests::test_untrusted_host_headers_are_rejected
+PASSED tests/test_http_api.py::LeakageTests::test_sensitive_question_is_blocked_and_not_leaked
+PASSED tests/test_safety.py::DisposableConfigTests::test_forbidden_variables_cannot_be_the_source
+PASSED tests/test_safety.py::DisposableConfigTests::test_module_does_not_import_database_drivers
+PASSED tests/test_isolation_guards.py::IsolationGuardTests::test_caught_network_access_still_fails
+=============== 7 passed, 1 warning, 5 subtests passed in 0.60s ===============

@@ -1,0 +1,35 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.1.1, pluggy-1.6.0 -- <repo>\ai-service\.venv\Scripts\python.exe
+rootdir: <repo>\ai-service
+configfile: pyproject.toml
+plugins: anyio-4.15.1
+collecting ... collected 8 items
+
+tests/test_robust.py::test_issued_invoices_rule PASSED                   [ 12%]
+tests/test_robust.py::test_ties_rewrite_keeps_all_tied_groups PASSED     [ 25%]
+tests/test_robust.py::test_left_join_condition_goes_in_on_clause PASSED  [ 37%]
+tests/test_definiciones_negocio.py::test_realized_sales_replace_a_contradicting_status_filter PASSED [ 50%]
+tests/test_definiciones_negocio.py::HierarchyRouteTest::test_consolidated_balance_includes_divisionarias PASSED [ 62%]
+tests/test_definiciones_negocio.py::ForecastTest::test_forecast_is_declined_without_calling_any_model PASSED [ 75%]
+tests/test_integral_projection.py::test_money_question_drops_identifier_and_count PASSED [ 87%]
+tests/test_semantic_repair.py::FanoutTest::test_sum_of_one_side_after_joining_many PASSED [100%]
+
+=================================== PASSES ====================================
+- generated xml file: <repo>\docs\pruebas_modelo_r\salidas\06_correccion_semantica_reglas.junit.xml -
+============================== slowest durations ==============================
+0.03s call     tests/test_definiciones_negocio.py::HierarchyRouteTest::test_consolidated_balance_includes_divisionarias
+0.02s call     tests/test_robust.py::test_issued_invoices_rule
+0.01s call     tests/test_robust.py::test_ties_rewrite_keeps_all_tied_groups
+0.01s call     tests/test_definiciones_negocio.py::test_realized_sales_replace_a_contradicting_status_filter
+
+(20 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ===========================
+PASSED tests/test_robust.py::test_issued_invoices_rule
+PASSED tests/test_robust.py::test_ties_rewrite_keeps_all_tied_groups
+PASSED tests/test_robust.py::test_left_join_condition_goes_in_on_clause
+PASSED tests/test_definiciones_negocio.py::test_realized_sales_replace_a_contradicting_status_filter
+PASSED tests/test_definiciones_negocio.py::HierarchyRouteTest::test_consolidated_balance_includes_divisionarias
+PASSED tests/test_definiciones_negocio.py::ForecastTest::test_forecast_is_declined_without_calling_any_model
+PASSED tests/test_integral_projection.py::test_money_question_drops_identifier_and_count
+PASSED tests/test_semantic_repair.py::FanoutTest::test_sum_of_one_side_after_joining_many
+============================== 8 passed in 0.34s ==============================
