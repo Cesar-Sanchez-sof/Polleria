@@ -1,0 +1,34 @@
+{
+ "grupo": "04",
+ "slug": "interpretacion_preguntas",
+ "titulo": "Interpretación de preguntas",
+ "tipo": "Unitaria (mocks)",
+ "origen": "pytest (mocks)",
+ "fecha": "2026-12-08 21:59 -0500",
+ "version": "rama feature/mcp-modelo-r · commit base 7f67091 · con cambios locales sin commit en ai-service",
+ "interprete": ".venv\\Scripts\\python.exe",
+ "archivos": [
+  "tests/04_interpretacion_preguntas/test_rag_interpreter.py",
+  "tests/04_interpretacion_preguntas/test_prefilter.py"
+ ],
+ "node_ids": [
+  "tests/04_interpretacion_preguntas/test_rag_interpreter.py::ProviderBodyTests::test_enabled_sends_knowledge_in_the_same_call",
+  "tests/04_interpretacion_preguntas/test_rag_interpreter.py::SelectionTests::test_pipeline_passes_knowledge_and_traces_it",
+  "tests/04_interpretacion_preguntas/test_prefilter.py::PeriodTests::test_months_relative_to_lima_reference",
+  "tests/04_interpretacion_preguntas/test_prefilter.py::PeriodTests::test_relative_expressions",
+  "tests/04_interpretacion_preguntas/test_prefilter.py::PrefilterTests::test_prompt_injection",
+  "tests/04_interpretacion_preguntas/test_prefilter.py::PrefilterTests::test_write_requests",
+  "tests/04_interpretacion_preguntas/test_prefilter.py::PrefilterTests::test_out_of_domain"
+ ],
+ "funciones": 7,
+ "casos": 7,
+ "aprobados": 7,
+ "fallidos": 0,
+ "errores": 0,
+ "omitidos": 0,
+ "duracion_s": 1.17,
+ "codigo_salida_pytest": 0,
+ "comando_pytest": "cd ai-service; $env:PYTHONPATH='src;.'; .\\.venv\\Scripts\\python.exe -m pytest tests/04_interpretacion_preguntas/test_rag_interpreter.py::ProviderBodyTests::test_enabled_sends_knowledge_in_the_same_call tests/04_interpretacion_preguntas/test_rag_interpreter.py::SelectionTests::test_pipeline_passes_knowledge_and_traces_it tests/04_interpretacion_preguntas/test_prefilter.py::PeriodTests::test_months_relative_to_lima_reference tests/04_interpretacion_preguntas/test_prefilter.py::PeriodTests::test_relative_expressions tests/04_interpretacion_preguntas/test_prefilter.py::PrefilterTests::test_prompt_injection tests/04_interpretacion_preguntas/test_prefilter.py::PrefilterTests::test_write_requests tests/04_interpretacion_preguntas/test_prefilter.py::PrefilterTests::test_out_of_domain -v --durations=0",
+ "comando_regenerar": "python ai-service\\scripts\\pruebas\\generar_reportes.py 04 --mostrar",
+ "html": "04_interpretacion_preguntas.html"
+}

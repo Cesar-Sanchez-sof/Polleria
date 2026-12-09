@@ -1,0 +1,37 @@
+{
+ "grupo": "06",
+ "slug": "correccion_semantica_reglas",
+ "titulo": "Corrección semántica y reglas de negocio",
+ "tipo": "Unitaria (mocks)",
+ "origen": "pytest (mocks)",
+ "fecha": "2026-12-08 21:59 -0500",
+ "version": "rama feature/mcp-modelo-r · commit base 7f67091 · con cambios locales sin commit en ai-service",
+ "interprete": ".venv\\Scripts\\python.exe",
+ "archivos": [
+  "tests/06_correccion_semantica_reglas/test_robust.py",
+  "tests/06_correccion_semantica_reglas/test_definiciones_negocio.py",
+  "tests/06_correccion_semantica_reglas/test_integral_projection.py",
+  "tests/06_correccion_semantica_reglas/test_semantic_repair.py"
+ ],
+ "node_ids": [
+  "tests/06_correccion_semantica_reglas/test_robust.py::test_issued_invoices_rule",
+  "tests/06_correccion_semantica_reglas/test_robust.py::test_ties_rewrite_keeps_all_tied_groups",
+  "tests/06_correccion_semantica_reglas/test_robust.py::test_left_join_condition_goes_in_on_clause",
+  "tests/06_correccion_semantica_reglas/test_definiciones_negocio.py::test_realized_sales_replace_a_contradicting_status_filter",
+  "tests/06_correccion_semantica_reglas/test_definiciones_negocio.py::HierarchyRouteTest::test_consolidated_balance_includes_divisionarias",
+  "tests/06_correccion_semantica_reglas/test_definiciones_negocio.py::ForecastTest::test_forecast_is_declined_without_calling_any_model",
+  "tests/06_correccion_semantica_reglas/test_integral_projection.py::test_money_question_drops_identifier_and_count",
+  "tests/06_correccion_semantica_reglas/test_semantic_repair.py::FanoutTest::test_sum_of_one_side_after_joining_many"
+ ],
+ "funciones": 8,
+ "casos": 8,
+ "aprobados": 8,
+ "fallidos": 0,
+ "errores": 0,
+ "omitidos": 0,
+ "duracion_s": 0.83,
+ "codigo_salida_pytest": 0,
+ "comando_pytest": "cd ai-service; $env:PYTHONPATH='src;.'; .\\.venv\\Scripts\\python.exe -m pytest tests/06_correccion_semantica_reglas/test_robust.py::test_issued_invoices_rule tests/06_correccion_semantica_reglas/test_robust.py::test_ties_rewrite_keeps_all_tied_groups tests/06_correccion_semantica_reglas/test_robust.py::test_left_join_condition_goes_in_on_clause tests/06_correccion_semantica_reglas/test_definiciones_negocio.py::test_realized_sales_replace_a_contradicting_status_filter tests/06_correccion_semantica_reglas/test_definiciones_negocio.py::HierarchyRouteTest::test_consolidated_balance_includes_divisionarias tests/06_correccion_semantica_reglas/test_definiciones_negocio.py::ForecastTest::test_forecast_is_declined_without_calling_any_model tests/06_correccion_semantica_reglas/test_integral_projection.py::test_money_question_drops_identifier_and_count tests/06_correccion_semantica_reglas/test_semantic_repair.py::FanoutTest::test_sum_of_one_side_after_joining_many -v --durations=0",
+ "comando_regenerar": "python ai-service\\scripts\\pruebas\\generar_reportes.py 06 --mostrar",
+ "html": "06_correccion_semantica_reglas.html"
+}

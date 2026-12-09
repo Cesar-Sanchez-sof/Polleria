@@ -1,0 +1,36 @@
+{
+ "grupo": "10",
+ "slug": "seguridad",
+ "titulo": "Seguridad",
+ "tipo": "Seguridad (mocks)",
+ "origen": "pytest (mocks)",
+ "fecha": "2026-12-08 21:59 -0500",
+ "version": "rama feature/mcp-modelo-r · commit base 7f67091 · con cambios locales sin commit en ai-service",
+ "interprete": ".venv\\Scripts\\python.exe",
+ "archivos": [
+  "tests/10_seguridad/test_pipeline_security.py",
+  "tests/07_integracion_pipeline/test_http_api.py",
+  "tests/10_seguridad/test_safety.py",
+  "tests/10_seguridad/test_isolation_guards.py"
+ ],
+ "node_ids": [
+  "tests/10_seguridad/test_pipeline_security.py::GatewayBlocksSensitiveDataTests::test_sensitive_message_with_failed_prefilter",
+  "tests/10_seguridad/test_pipeline_security.py::ProviderDetectsSensitiveDataTests::test_incident_at_explanation_stage_returns_no_figures",
+  "tests/07_integracion_pipeline/test_http_api.py::HostTests::test_untrusted_host_headers_are_rejected",
+  "tests/07_integracion_pipeline/test_http_api.py::LeakageTests::test_sensitive_question_is_blocked_and_not_leaked",
+  "tests/10_seguridad/test_safety.py::DisposableConfigTests::test_forbidden_variables_cannot_be_the_source",
+  "tests/10_seguridad/test_safety.py::DisposableConfigTests::test_module_does_not_import_database_drivers",
+  "tests/10_seguridad/test_isolation_guards.py::IsolationGuardTests::test_caught_network_access_still_fails"
+ ],
+ "funciones": 7,
+ "casos": 7,
+ "aprobados": 7,
+ "fallidos": 0,
+ "errores": 0,
+ "omitidos": 0,
+ "duracion_s": 1.66,
+ "codigo_salida_pytest": 0,
+ "comando_pytest": "cd ai-service; $env:PYTHONPATH='src;.'; .\\.venv\\Scripts\\python.exe -m pytest tests/10_seguridad/test_pipeline_security.py::GatewayBlocksSensitiveDataTests::test_sensitive_message_with_failed_prefilter tests/10_seguridad/test_pipeline_security.py::ProviderDetectsSensitiveDataTests::test_incident_at_explanation_stage_returns_no_figures tests/07_integracion_pipeline/test_http_api.py::HostTests::test_untrusted_host_headers_are_rejected tests/07_integracion_pipeline/test_http_api.py::LeakageTests::test_sensitive_question_is_blocked_and_not_leaked tests/10_seguridad/test_safety.py::DisposableConfigTests::test_forbidden_variables_cannot_be_the_source tests/10_seguridad/test_safety.py::DisposableConfigTests::test_module_does_not_import_database_drivers tests/10_seguridad/test_isolation_guards.py::IsolationGuardTests::test_caught_network_access_still_fails -v --durations=0",
+ "comando_regenerar": "python ai-service\\scripts\\pruebas\\generar_reportes.py 10 --mostrar",
+ "html": "10_seguridad.html"
+}

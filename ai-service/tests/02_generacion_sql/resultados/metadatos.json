@@ -1,0 +1,34 @@
+{
+ "grupo": "02",
+ "slug": "generacion_sql",
+ "titulo": "Generación SQL (XiYanSQL + QLoRA v1.7)",
+ "tipo": "Unitaria e integración (mocks)",
+ "origen": "pytest (mocks)",
+ "fecha": "2026-12-08 21:59 -0500",
+ "version": "rama feature/mcp-modelo-r · commit base 7f67091 · con cambios locales sin commit en ai-service",
+ "interprete": ".venv\\Scripts\\python.exe",
+ "archivos": [
+  "tests/02_generacion_sql/test_query_families.py",
+  "tests/02_generacion_sql/test_sqlgen_pipeline.py"
+ ],
+ "node_ids": [
+  "tests/02_generacion_sql/test_query_families.py::CatalogTests::test_every_family_training_sql_passes_the_real_validator",
+  "tests/02_generacion_sql/test_query_families.py::SchemaEquivalenceTests::test_model_sees_training_names_and_sql_is_rewritten_for_the_real_database",
+  "tests/02_generacion_sql/test_query_families.py::EvaluationBatteryTests::test_period_comparison_runs_two_generations_and_computes_the_difference",
+  "tests/02_generacion_sql/test_query_families.py::EvaluationBatteryTests::test_zero_rows_is_a_successful_query_without_data_not_a_failure",
+  "tests/02_generacion_sql/test_sqlgen_pipeline.py::HappyPathTests::test_generated_sql_is_validated_executed_and_computed",
+  "tests/02_generacion_sql/test_sqlgen_pipeline.py::Model2InputTests::test_user_text_never_reaches_model_2",
+  "tests/02_generacion_sql/test_sqlgen_pipeline.py::MaliciousSqlTests::test_no_rejected_sql_reaches_the_executor"
+ ],
+ "funciones": 7,
+ "casos": 7,
+ "aprobados": 7,
+ "fallidos": 0,
+ "errores": 0,
+ "omitidos": 0,
+ "duracion_s": 1.27,
+ "codigo_salida_pytest": 0,
+ "comando_pytest": "cd ai-service; $env:PYTHONPATH='src;.'; .\\.venv\\Scripts\\python.exe -m pytest tests/02_generacion_sql/test_query_families.py::CatalogTests::test_every_family_training_sql_passes_the_real_validator tests/02_generacion_sql/test_query_families.py::SchemaEquivalenceTests::test_model_sees_training_names_and_sql_is_rewritten_for_the_real_database tests/02_generacion_sql/test_query_families.py::EvaluationBatteryTests::test_period_comparison_runs_two_generations_and_computes_the_difference tests/02_generacion_sql/test_query_families.py::EvaluationBatteryTests::test_zero_rows_is_a_successful_query_without_data_not_a_failure tests/02_generacion_sql/test_sqlgen_pipeline.py::HappyPathTests::test_generated_sql_is_validated_executed_and_computed tests/02_generacion_sql/test_sqlgen_pipeline.py::Model2InputTests::test_user_text_never_reaches_model_2 tests/02_generacion_sql/test_sqlgen_pipeline.py::MaliciousSqlTests::test_no_rejected_sql_reaches_the_executor -v --durations=0",
+ "comando_regenerar": "python ai-service\\scripts\\pruebas\\generar_reportes.py 02 --mostrar",
+ "html": "02_generacion_sql.html"
+}

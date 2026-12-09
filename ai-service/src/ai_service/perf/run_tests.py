@@ -60,10 +60,10 @@ def main() -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     tests_dir = SERVICE_ROOT / "tests"
-    for path in (str(SERVICE_ROOT / "src"), str(SERVICE_ROOT), str(tests_dir)):
+    for path in (str(SERVICE_ROOT / "src"), str(SERVICE_ROOT), str(tests_dir)):  # conftest.py añade las subcarpetas
         if path not in sys.path:
             sys.path.insert(0, path)
-    files = [str(tests_dir / name) for name in TEST_FILES]
+    files = [str(next(tests_dir.rglob(name))) for name in TEST_FILES]  # pruebas organizadas en carpetas
     summary = _Summary()
     print(f"[TEST] Ejecutando {len(files)} archivos de prueba relacionados (sin red, sin modelos, sin base de datos)")
     started = time.perf_counter()

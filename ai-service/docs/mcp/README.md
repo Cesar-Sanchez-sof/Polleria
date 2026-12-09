@@ -153,7 +153,7 @@ Revocación y vida útil:
 ## Pruebas
 
 ```powershell
-.venv-mcp\Scripts\python.exe -m pytest tests\test_mcp_server.py tests\test_mcp_http.py tests\test_mcp_auth.py tests\test_mcp_identidad_neon.py tests\test_mcp_public.py -q   # MCP (sin red)
+.venv-mcp\Scripts\python.exe -m pytest tests\11_mcp\test_mcp_server.py tests\complementarias\mcp\test_mcp_http.py tests\11_mcp\test_mcp_auth.py tests\complementarias\mcp\test_mcp_identidad_neon.py tests\11_mcp\test_mcp_public.py -q   # MCP (sin red)
 .venv\Scripts\python.exe -m pytest tests -q                          # regresión + canal MCP de FastAPI (test_mcp_channel.py)
 ```
 
