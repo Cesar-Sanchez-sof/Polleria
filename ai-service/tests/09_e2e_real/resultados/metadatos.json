@@ -1,0 +1,22 @@
+{
+ "grupo": "09",
+ "slug": "e2e_real",
+ "titulo": "End-to-End real",
+ "tipo": "End-to-End (servicios reales, sin mocks)",
+ "origen": "script externo con servicios reales",
+ "fecha": "2026-12-08 22:50 -0500",
+ "version": "commit base aef515f · perfil final · adaptador xiyansql_v17_json_v10_balanced_full",
+ "base_de_datos": "réplica congelada 127.0.0.1:5455/erp_congelada (0ab3f2b2…)",
+ "abortado": false,
+ "casos": 10,
+ "aprobados": 9,
+ "fallidos": 1,
+ "omitidos": 0,
+ "errores": 0,
+ "funciones": 10,
+ "duracion_s": 102.52,
+ "costo_estimado_usd": 0.0072,
+ "comando_regenerar": "python ai-service\\tests\\09_e2e_real\\ejecutar_e2e_real.py",
+ "comando_pytest": "(no aplica: evaluador con servicios reales, fuera de pytest)",
+ "html": "09_e2e_real.html"
+}

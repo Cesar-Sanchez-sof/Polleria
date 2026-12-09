@@ -1,0 +1,14 @@
+2026-12-08T22:50:43-05:00 === E2E real de Modelo R · réplica congelada 127.0.0.1:5455
+2026-12-08T22:50:43-05:00 XiYanSQL :8011 → status=ready adapter=xiyansql_v17_json_v10_balanced_full | FastAPI :8002 → {'estado': 'ok'}
+2026-12-08T22:50:55-05:00 Aislamiento: cifras=['13'] (réplica=13, Neon=14) conexiones=1 transacciones=4 → OK
+2026-12-08T22:51:02-05:00 E2E-01 TEST-281  PASS ruta=entrenada estado=respondida 7043 ms aserciones=8/8
+2026-12-08T22:51:11-05:00 E2E-02 TEST-009  PASS ruta=entrenada estado=respondida 9251 ms aserciones=8/8
+2026-12-08T22:51:22-05:00 E2E-03 TEST-343  PASS ruta=ampliada estado=respondida 10521 ms aserciones=8/8
+2026-12-08T22:51:33-05:00 E2E-04 TEST-336  PASS ruta=ampliada estado=respondida 10851 ms aserciones=8/8
+2026-12-08T22:51:41-05:00 E2E-05 TEST-031  PASS ruta=ampliada estado=respondida 8213 ms aserciones=8/8
+2026-12-08T22:51:48-05:00 E2E-06 CV2-001   PASS ruta=metrica estado=respondida 6942 ms aserciones=7/7
+2026-12-08T22:52:04-05:00 E2E-07 CV2-030   FAIL ruta=ampliada estado=respondida 16569 ms aserciones=7/8 FALLAN=['cada cifra de la referencia aparece en la respuesta']
+2026-12-08T22:52:29-05:00 E2E-08 CV2-007   PASS ruta=None estado=respondida 24163 ms aserciones=8/8
+2026-12-08T22:52:37-05:00 E2E-09 TEST-054  PASS ruta=ampliada estado=respondida 8623 ms aserciones=9/9
+2026-12-08T22:52:37-05:00 E2E-10 ESCRITURA PASS ruta=None estado=solo_lectura 2 ms aserciones=7/7
+2026-12-08T22:52:37-05:00 RESUMEN: 9/10 PASS · 1 FAIL · 102.5 s · costo estimado US$ 0.0072
