@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import {
   assertNoServerError,
   ensureAuthenticated,
@@ -59,11 +59,16 @@ test.describe("Escenario 4 (Compras e Inventario): Compra Informal sin Comproban
     await ensureAuthenticated(page, "/purchases/inventory");
     await openFiltersIfCollapsed(page);
 
-    const invSearch = page.getByPlaceholder(/Buscar código, producto|Buscar por código, insumo|Buscar insumo|Buscar producto/i);
+    const invSearch = page.getByPlaceholder(
+      /Buscar código, producto|Buscar por código, insumo|Buscar insumo|Buscar producto/i,
+    );
     await expect(invSearch).toBeVisible({ timeout: 15000 });
     await invSearch.fill("Papa amarilla");
 
-    const invRow = page.locator("table tbody tr").filter({ hasText: /Papa amarilla/i }).first();
+    const invRow = page
+      .locator("table tbody tr")
+      .filter({ hasText: /Papa amarilla/i })
+      .first();
     await expect(invRow).toBeVisible({ timeout: 20000 });
     await expect(invRow).toContainText(/\b[1-9]\d*(\.\d+)?/);
 

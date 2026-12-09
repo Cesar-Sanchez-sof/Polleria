@@ -223,7 +223,7 @@ export default function AccountsPage() {
               resultCount={rows.length}
               itemLabel={`de ${accounts.length} cuentas`}
             >
-              <label className="flex min-w-[160px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              <label className="flex min-w-40 flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                 Tipo
                 <Select
                   value={typeFilter}
@@ -253,7 +253,7 @@ export default function AccountsPage() {
                   </SelectContent>
                 </Select>
               </label>
-              <label className="flex min-w-[160px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              <label className="flex min-w-40 flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                 Estado
                 <Select
                   value={statusFilter}

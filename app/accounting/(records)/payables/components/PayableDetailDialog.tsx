@@ -301,7 +301,7 @@ export function PayableDetailDialog({
                               <td className="py-1 font-mono font-medium text-foreground">
                                 {detail.account.code} - {detail.account.name}
                               </td>
-                              <td className="py-1 text-muted-foreground truncate max-w-[200px]">
+                              <td className="py-1 text-muted-foreground truncate max-w-50">
                                 {detail.description || "—"}
                               </td>
                               <td className="py-1 text-right font-mono font-semibold text-foreground">

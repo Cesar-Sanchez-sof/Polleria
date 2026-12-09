@@ -109,7 +109,7 @@ export function PayablePaymentDialog({
             </div>
             <div className="flex justify-between items-center text-xs text-muted-foreground">
               <span>Proveedor:</span>
-              <span className="font-medium text-foreground text-right truncate max-w-[220px]">
+              <span className="font-medium text-foreground text-right truncate max-w-55">
                 {invoice.supplier.businessName}
               </span>
             </div>

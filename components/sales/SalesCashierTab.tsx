@@ -381,7 +381,7 @@ export function SalesCashierTab({
         >
           <label
             htmlFor="cashier-origin-filter"
-            className="flex min-w-[145px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground"
+            className="flex min-w-36.25 flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground"
           >
             Origen
             <NativeSelect
@@ -416,7 +416,7 @@ export function SalesCashierTab({
                   : "No hay cuentas que coincidan con los filtros."}
               </div>
             ) : (
-              <div className="flex flex-col gap-2 max-h-[460px] overflow-y-auto pr-1">
+              <div className="flex flex-col gap-2 max-h-115 overflow-y-auto pr-1">
                 {filteredCounterPayments.map((c) => {
                   const isSelected = orderToCharge?.id === c.orderId;
                   return (
@@ -1004,7 +1004,7 @@ export function SalesCashierTab({
 
                 {/* Modo Tarjeta POS Físico en Ventanilla / Caja */}
                 {paymentMethod === "pos" && (
-                  <div className="bg-gradient-to-br from-blue-50 to-indigo-50/70 border border-blue-200 p-4 rounded-2xl flex flex-col items-center text-center gap-3 shadow-xs">
+                  <div className="bg-linear-to-br from-blue-50 to-indigo-50/70 border border-blue-200 p-4 rounded-2xl flex flex-col items-center text-center gap-3 shadow-xs">
                     <div className="flex items-center gap-2">
                       <div className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-xs">
                         <CreditCard className="w-5 h-5" />
@@ -1052,7 +1052,7 @@ export function SalesCashierTab({
                     </div>
 
                     {/* Listado dinámico de partes de pago */}
-                    <div className="flex flex-col gap-2.5 max-h-[58vh] sm:max-h-[500px] overflow-y-auto pr-1">
+                    <div className="flex flex-col gap-2.5 max-h-[58vh] sm:max-h-125 overflow-y-auto pr-1">
                       {paymentParts.map((part, index) => {
                         const selectedPaymentType = paymentTypes.find(
                           (t) => t.id === part.paymentTypeId,
@@ -1098,7 +1098,7 @@ export function SalesCashierTab({
                               </span>
 
                               {/* Selector de método de pago */}
-                              <div className="flex-1 min-w-[130px]">
+                              <div className="flex-1 min-w-32.5">
                                 <AdaptiveSelect
                                   value={part.paymentTypeId}
                                   onChange={(e) =>
@@ -1197,7 +1197,7 @@ export function SalesCashierTab({
 
                             {/* Helper para Yape: QR Oficial / Adaptado para esta parte */}
                             {isYape && partAmountNum > 0 && partYapeQr && (
-                              <div className="p-3 bg-gradient-to-br from-purple-50 to-indigo-50/70 border border-purple-200 rounded-xl flex flex-col sm:flex-row items-center sm:items-start gap-3.5 pt-2.5 text-center sm:text-left shadow-2xs">
+                              <div className="p-3 bg-linear-to-br from-purple-50 to-indigo-50/70 border border-purple-200 rounded-xl flex flex-col sm:flex-row items-center sm:items-start gap-3.5 pt-2.5 text-center sm:text-left shadow-2xs">
                                 <div className="p-1.5 bg-white border border-purple-300 rounded-xl shadow-xs shrink-0 flex flex-col items-center">
                                   {}
                                   <img

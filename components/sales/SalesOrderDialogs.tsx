@@ -684,7 +684,7 @@ function WaiterPaymentDialog({ controller }: Readonly<{ controller: SalesManagem
               {/* ========================================================= */}
               <div className="md:col-span-5 flex flex-col gap-3.5">
                 {/* Tarjeta de Importe Total */}
-                <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white p-4 rounded-2xl text-center shadow-md border border-slate-700/60 relative overflow-hidden">
+                <div className="bg-linear-to-br from-slate-900 via-slate-800 to-slate-900 text-white p-4 rounded-2xl text-center shadow-md border border-slate-700/60 relative overflow-hidden">
                   <div className="absolute right-2 top-2 opacity-10">
                     <Receipt className="w-20 h-20 text-emerald-400" />
                   </div>
@@ -961,9 +961,9 @@ function WaiterPaymentDialog({ controller }: Readonly<{ controller: SalesManagem
 
                 {/* MODO 1: TERMINAL POS VIRTUAL */}
                 {waiterPaymentMethod === "pos" && (
-                  <div className="bg-gradient-to-br from-blue-50/80 to-indigo-50/60 border border-blue-200 p-4 rounded-2xl flex flex-col items-center text-center gap-3.5 shadow-xs">
+                  <div className="bg-linear-to-br from-blue-50/80 to-indigo-50/60 border border-blue-200 p-4 rounded-2xl flex flex-col items-center text-center gap-3.5 shadow-xs">
                     {/* Tarjeta Visual de Lectura */}
-                    <div className="w-full max-w-sm bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 text-white rounded-2xl p-4 shadow-lg border border-slate-700/60 relative overflow-hidden text-left">
+                    <div className="w-full max-w-sm bg-linear-to-r from-slate-900 via-blue-950 to-slate-900 text-white rounded-2xl p-4 shadow-lg border border-slate-700/60 relative overflow-hidden text-left">
                       <div className="absolute right-3 top-3 opacity-20">
                         <CreditCard className="w-20 h-20" />
                       </div>
@@ -1260,7 +1260,7 @@ function WaiterPaymentDialog({ controller }: Readonly<{ controller: SalesManagem
                             type="button"
                             disabled={processingWaiterPayment}
                             onClick={() => void executeWaiterPayment()}
-                            className="w-full py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs cursor-pointer transition-all mt-1 bg-gradient-to-r from-purple-700 to-indigo-700 hover:from-purple-800 hover:to-indigo-800 text-white"
+                            className="w-full py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs cursor-pointer transition-all mt-1 bg-linear-to-r from-purple-700 to-indigo-700 hover:from-purple-800 hover:to-indigo-800 text-white"
                           >
                             {processingWaiterPayment ? (
                               <RefreshCw className="w-4 h-4 animate-spin" />
@@ -1342,7 +1342,7 @@ function WaiterPaymentDialog({ controller }: Readonly<{ controller: SalesManagem
                       </span>
                     </div>
 
-                    <div className="flex flex-col gap-2.5 max-h-[58vh] sm:max-h-[500px] overflow-y-auto pr-1">
+                    <div className="flex flex-col gap-2.5 max-h-[58vh] sm:max-h-125 overflow-y-auto pr-1">
                       {waiterPaymentParts.map((part, index) => {
                         const selectedPaymentType = paymentTypes.find(
                           (t) => t.id === part.paymentTypeId,
@@ -1442,7 +1442,7 @@ function WaiterPaymentDialog({ controller }: Readonly<{ controller: SalesManagem
 
                             {/* QR Yape Oficial adaptado para esta parte */}
                             {isYape && partAmountNum > 0 && waiterPartYapeQr && (
-                              <div className="p-3 bg-gradient-to-br from-purple-50 to-indigo-50/70 border border-purple-200 rounded-xl flex flex-col sm:flex-row items-center sm:items-start gap-3 text-center sm:text-left mt-1.5 shadow-2xs">
+                              <div className="p-3 bg-linear-to-br from-purple-50 to-indigo-50/70 border border-purple-200 rounded-xl flex flex-col sm:flex-row items-center sm:items-start gap-3 text-center sm:text-left mt-1.5 shadow-2xs">
                                 <div className="p-1.5 bg-white border border-purple-200 rounded-xl shadow-xs shrink-0 flex flex-col items-center">
                                   {}
                                   <img

@@ -31,10 +31,10 @@ export async function loginAsAdmin(page: Page): Promise<void> {
 
   await page.waitForURL(
     (url) => !url.pathname.includes("/login") && !url.pathname.includes("/security/login"),
-    { timeout: 90000, waitUntil: "domcontentloaded" }
+    { timeout: 90000, waitUntil: "domcontentloaded" },
   );
   await expect(page.locator("body")).not.toContainText(
-    /credenciales inválidas|usuario o contraseña incorrectos/i
+    /credenciales inválidas|usuario o contraseña incorrectos/i,
   );
   await assertNoServerError(page);
 }
@@ -62,10 +62,7 @@ export async function openFiltersIfCollapsed(page: Page): Promise<void> {
 }
 
 /** Selecciona una opción en un `AdaptiveSelect` (combobox buscable o select nativo). */
-export async function selectAdaptiveOption(
-  container: Locator,
-  matcher: RegExp
-): Promise<void> {
+export async function selectAdaptiveOption(container: Locator, matcher: RegExp): Promise<void> {
   const combo = container.locator("button[role='combobox']").first();
   if (await combo.isVisible().catch(() => false)) {
     await combo.click();
@@ -79,9 +76,7 @@ export async function selectAdaptiveOption(
   const targetValue = await nativeSelect.evaluate((el, patternSrc) => {
     const sel = el as HTMLSelectElement;
     const regex = new RegExp(patternSrc, "i");
-    const found = Array.from(sel.options).find(
-      (o) => o.value && regex.test(o.text)
-    );
+    const found = Array.from(sel.options).find((o) => o.value && regex.test(o.text));
     return found?.value || sel.options[1]?.value || sel.options[0]?.value || "";
   }, matcher.source);
   expect(targetValue).not.toBe("");

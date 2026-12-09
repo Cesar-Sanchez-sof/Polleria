@@ -179,7 +179,7 @@ function UpdatesPanel({ title, updates }: Readonly<{ title: string; updates: Upd
               aria-hidden
             />
             {index < updates.length - 1 ? (
-              <span className="absolute bottom-0 left-[3px] top-4 w-px bg-white/15" aria-hidden />
+              <span className="absolute bottom-0 left-0.75 top-4 w-px bg-white/15" aria-hidden />
             ) : null}
             <time
               dateTime={update.date}

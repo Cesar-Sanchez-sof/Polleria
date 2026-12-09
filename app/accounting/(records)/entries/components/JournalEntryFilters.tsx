@@ -79,7 +79,7 @@ export function JournalEntryFilters({
       hasActiveFilters={hasFilters}
       onClear={onClear}
     >
-      <label className="flex min-w-[145px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+      <label className="flex min-w-36.25 flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
         Desde
         <Input
           id="filter-from"
@@ -90,7 +90,7 @@ export function JournalEntryFilters({
           className="h-9 w-full rounded-lg bg-background text-xs font-normal normal-case tracking-normal"
         />
       </label>
-      <label className="flex min-w-[145px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+      <label className="flex min-w-36.25 flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
         Hasta
         <Input
           id="filter-to"
@@ -101,7 +101,7 @@ export function JournalEntryFilters({
           className="h-9 w-full rounded-lg bg-background text-xs font-normal normal-case tracking-normal"
         />
       </label>
-      <label className="flex min-w-[180px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+      <label className="flex min-w-45 flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
         Diario
         <Select
           value={journal}
@@ -120,7 +120,7 @@ export function JournalEntryFilters({
           </SelectContent>
         </Select>
       </label>
-      <label className="flex min-w-[140px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+      <label className="flex min-w-35 flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
         Estado
         <Select
           id="statusFilter"

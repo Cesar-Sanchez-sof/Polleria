@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import {
   assertNoServerError,
   ensureAuthenticated,
@@ -20,7 +20,7 @@ test.describe("Escenario 8 (Recursos Humanos): Permisos, Planilla, Boleta y Asie
     const now = new Date();
     const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
     const candidateDays = [21, 22, 23, 24, 25, 26, 27, 28, 19, 18, 17, 16, 15].map(
-      (d) => `${currentMonth}-${String(d).padStart(2, "0")}`
+      (d) => `${currentMonth}-${String(d).padStart(2, "0")}`,
     );
 
     // 1. Ir a Vacaciones y permisos y registrar una solicitud pendiente
@@ -49,7 +49,9 @@ test.describe("Escenario 8 (Recursos Humanos): Permisos, Planilla, Boleta y Asie
         .first();
       await expect(employeeOption).toBeVisible({ timeout: 15000 });
       await employeeOption.click();
-      await expect(employeeInput).toHaveValue(/Carmen Torres|Rosa Quispe|Mariela Vega|Pedro Castillo/i);
+      await expect(employeeInput).toHaveValue(
+        /Carmen Torres|Rosa Quispe|Mariela Vega|Pedro Castillo/i,
+      );
     } else if (await employeeCombo.isVisible().catch(() => false)) {
       await employeeCombo.click();
       const employeeOption = page
@@ -57,13 +59,15 @@ test.describe("Escenario 8 (Recursos Humanos): Permisos, Planilla, Boleta y Asie
         .first();
       await expect(employeeOption).toBeVisible({ timeout: 15000 });
       await employeeOption.click();
-      await expect(employeeCombo).not.toContainText(/Selecciona un trabajador|Administrador del Sistema/i);
+      await expect(employeeCombo).not.toContainText(
+        /Selecciona un trabajador|Administrador del Sistema/i,
+      );
     } else {
       const nativeEmp = leaveDialog.locator("select#employee");
       const targetVal = await nativeEmp.evaluate((sel) => {
         const select = sel as HTMLSelectElement;
         const opt = Array.from(select.options).find((o) =>
-          /Carmen Torres|Rosa Quispe|Mariela Vega|Pedro Castillo/i.test(o.text)
+          /Carmen Torres|Rosa Quispe|Mariela Vega|Pedro Castillo/i.test(o.text),
         );
         return opt?.value || "";
       });
@@ -78,7 +82,10 @@ test.describe("Escenario 8 (Recursos Humanos): Permisos, Planilla, Boleta y Asie
       await expect(async () => {
         await typeInput.click();
         await typeInput.fill("Permiso personal");
-        await page.getByRole("option", { name: /Permiso personal/i }).first().click({ timeout: 5000 });
+        await page
+          .getByRole("option", { name: /Permiso personal/i })
+          .first()
+          .click({ timeout: 5000 });
       }).toPass({ timeout: 30000 });
     } else if (await typeCombo.isVisible().catch(() => false)) {
       await typeCombo.click();
@@ -134,7 +141,9 @@ test.describe("Escenario 8 (Recursos Humanos): Permisos, Planilla, Boleta y Asie
     await expect(leaveRow).toBeVisible({ timeout: 20000 });
     await leaveRow.getByRole("button", { name: /^Aprobar$/i }).click();
 
-    const reviewDialog = page.locator("div[role='dialog']").filter({ hasText: /Aprobar solicitud/i });
+    const reviewDialog = page
+      .locator("div[role='dialog']")
+      .filter({ hasText: /Aprobar solicitud/i });
     await expect(reviewDialog).toBeVisible({ timeout: 10000 });
     await reviewDialog.locator("#r-note").fill("Aprobado en prueba E2E");
     await reviewDialog.getByRole("button", { name: /^Aprobar$/i }).click();

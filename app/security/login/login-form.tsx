@@ -82,7 +82,7 @@ export function LoginForm({ brand, logoUrl }: Readonly<LoginBranding>) {
       {/* =================================================================== */}
       {/* COLUMNA IZQUIERDA: 100% PRIVADA - SOLO LOGO Y MARCA */}
       {/* =================================================================== */}
-      <section className="hidden lg:flex lg:col-span-6 xl:col-span-6 2xl:col-span-5 flex-col justify-between p-8 xl:p-14 bg-gradient-to-b from-zinc-950 via-zinc-900 to-neutral-950 text-white relative overflow-hidden border-r border-zinc-800">
+      <section className="hidden lg:flex lg:col-span-6 xl:col-span-6 2xl:col-span-5 flex-col justify-between p-8 xl:p-14 bg-linear-to-b from-zinc-950 via-zinc-900 to-neutral-950 text-white relative overflow-hidden border-r border-zinc-800">
         {/* Resplandores cálidos de fondo */}
         <div className="absolute -top-24 -left-24 w-96 h-96 bg-red-600/15 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-10 right-0 w-96 h-96 bg-amber-500/15 rounded-full blur-3xl pointer-events-none" />

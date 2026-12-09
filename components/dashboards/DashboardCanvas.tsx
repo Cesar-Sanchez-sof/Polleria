@@ -312,7 +312,7 @@ export function DashboardCanvas({ dashboard, isShareMode = false }: DashboardCan
             <div
               ref={containerRef}
               className={cn(
-                "w-full min-h-[500px] origin-top-left rounded-xl transition-all",
+                "w-full min-h-125 origin-top-left rounded-xl transition-all",
                 isGridVisible && "bg-grid-active",
               )}
               style={{

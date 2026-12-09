@@ -777,7 +777,7 @@ const VALID_ORDER_STATUSES = ["Received", "Preparing", "Ready", "Served", "Cance
  */
 export async function updateOrderStatus(
   id: number,
-  input: UpdateOrderStatusInput
+  input: UpdateOrderStatusInput,
 ): Promise<{ message: string }> {
   if (!id || Number.isNaN(id)) {
     throw new ValidationError("ID de pedido inválido.");
@@ -788,7 +788,7 @@ export async function updateOrderStatus(
 
   if (!VALID_ORDER_STATUSES.includes(newStatus)) {
     throw new ValidationError(
-      `Estado inválido. Los estados permitidos son: ${VALID_ORDER_STATUSES.join(", ")}.`
+      `Estado inválido. Los estados permitidos son: ${VALID_ORDER_STATUSES.join(", ")}.`,
     );
   }
 
@@ -829,9 +829,7 @@ export async function updateOrderStatus(
 
     if (newStatus === "Cancelled" && order.status !== "Cancelled") {
       const user =
-        typeof input?.user === "string" && input.user.trim()
-          ? input.user.trim()
-          : "Personal";
+        typeof input?.user === "string" && input.user.trim() ? input.user.trim() : "Personal";
       const cancelTag = `[CANCELADO por ${user}: ${cleanReason}]`;
 
       for (const pm of order.tables) {
@@ -871,7 +869,7 @@ export async function updateOrderStatus(
         await restoreProductStock(
           tx,
           { productId: d.productId, quantity: d.quantity },
-          `Devolución por cancelación del pedido ${order.code}`
+          `Devolución por cancelación del pedido ${order.code}`,
         );
       }
     }

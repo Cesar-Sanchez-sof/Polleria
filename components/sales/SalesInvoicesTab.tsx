@@ -114,7 +114,7 @@ export function SalesInvoicesTab({
         >
           <label
             htmlFor="inv-date-filter"
-            className="flex min-w-[145px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground"
+            className="flex min-w-36.25 flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground"
           >
             Fecha
             <NativeSelect
@@ -129,7 +129,7 @@ export function SalesInvoicesTab({
           </label>
           <label
             htmlFor="inv-type-filter"
-            className="flex min-w-[145px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground"
+            className="flex min-w-36.25 flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground"
           >
             Comprobante
             <NativeSelect
@@ -146,7 +146,7 @@ export function SalesInvoicesTab({
           </label>
           <label
             htmlFor="inv-payment-filter"
-            className="flex min-w-[150px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground"
+            className="flex min-w-37.5 flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground"
           >
             Pago
             <NativeSelect
@@ -165,7 +165,7 @@ export function SalesInvoicesTab({
           </label>
           <label
             htmlFor="inv-origin-filter"
-            className="flex min-w-[150px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground"
+            className="flex min-w-37.5 flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground"
           >
             Origen
             <NativeSelect
@@ -184,7 +184,7 @@ export function SalesInvoicesTab({
           </label>
           <label
             htmlFor="inv-customer-filter"
-            className="flex min-w-[170px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground"
+            className="flex min-w-42.5 flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground"
           >
             Cliente
             <NativeSelect

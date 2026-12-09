@@ -25,7 +25,11 @@ export async function restockDishesForE2E(): Promise<void> {
   const prisma = new PrismaClient({ log: ["error"] });
   try {
     await prisma.product.updateMany({
-      where: { name: { in: DISHES_TO_RESTOCK }, type: "FinishedProduct", currentStock: { lt: MIN_STOCK } },
+      where: {
+        name: { in: DISHES_TO_RESTOCK },
+        type: "FinishedProduct",
+        currentStock: { lt: MIN_STOCK },
+      },
       data: { currentStock: MIN_STOCK },
     });
   } finally {

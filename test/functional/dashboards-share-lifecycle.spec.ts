@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import {
   assertNoServerError,
   ensureAuthenticated,
@@ -39,7 +39,9 @@ test.describe("Escenario 10 (Tableros BI): Ciclo de Vida de Enlaces Compartidos 
     await selectAdaptiveOption(dashDialog, new RegExp(sectionName, "i"));
 
     const publishToggle = dashDialog
-      .locator("xpath=.//p[contains(., 'quedará guardado como borrador')]/../following-sibling::button[1]")
+      .locator(
+        "xpath=.//p[contains(., 'quedará guardado como borrador')]/../following-sibling::button[1]",
+      )
       .first();
     const toggleClass = (await publishToggle.getAttribute("class")) || "";
     if (!toggleClass.includes("bg-primary")) {
@@ -99,8 +101,6 @@ test.describe("Escenario 10 (Tableros BI): Ciclo de Vida de Enlaces Compartidos 
     await expect(page.getByRole("heading", { name: /Enlace no disponible/i })).toBeVisible({
       timeout: 15000,
     });
-    await expect(page.locator("body")).toContainText(
-      /no existe, ha expirado o ha sido revocado/i
-    );
+    await expect(page.locator("body")).toContainText(/no existe, ha expirado o ha sido revocado/i);
   });
 });

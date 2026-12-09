@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import {
   assertNoServerError,
   ensureAuthenticated,
@@ -45,9 +45,7 @@ test.describe("Escenario 9 (Tableros BI): Secciones, Tableros, Constructor de Wi
     });
     await expect(dashboardDialog).toBeVisible({ timeout: 10000 });
 
-    await dashboardDialog
-      .getByPlaceholder(/KPIs de Ventas Diarias/i)
-      .fill(dashboardName);
+    await dashboardDialog.getByPlaceholder(/KPIs de Ventas Diarias/i).fill(dashboardName);
 
     await selectAdaptiveOption(dashboardDialog, new RegExp(sectionName, "i"));
 
@@ -68,7 +66,9 @@ test.describe("Escenario 9 (Tableros BI): Secciones, Tableros, Constructor de Wi
 
     // Activar switch "Publicado"
     const publishToggle = dashboardDialog
-      .locator("xpath=.//p[contains(., 'quedará guardado como borrador')]/../following-sibling::button[1]")
+      .locator(
+        "xpath=.//p[contains(., 'quedará guardado como borrador')]/../following-sibling::button[1]",
+      )
       .first();
     const toggleClass = (await publishToggle.getAttribute("class")) || "";
     if (!toggleClass.includes("bg-primary")) {
@@ -79,23 +79,29 @@ test.describe("Escenario 9 (Tableros BI): Secciones, Tableros, Constructor de Wi
     await expect(dashboardDialog).not.toBeVisible({ timeout: 15000 });
 
     await page.getByPlaceholder(/Buscar tablero por nombre/i).fill(dashboardName);
-    const dashboardRow = page
-      .locator("table tbody tr")
-      .filter({ hasText: dashboardName })
-      .first();
+    const dashboardRow = page.locator("table tbody tr").filter({ hasText: dashboardName }).first();
     await expect(dashboardRow).toBeVisible({ timeout: 15000 });
     await expect(dashboardRow).toContainText(sectionName);
 
     // 3. Abrir vista del tablero y entrar al constructor (/dashboards/[id]/edit)
     await dashboardRow.getByRole("link", { name: /^Ver$/i }).click();
-    await page.waitForURL(/\/dashboards\/[^/]+$/, { timeout: 45000, waitUntil: "domcontentloaded" });
+    await page.waitForURL(/\/dashboards\/[^/]+$/, {
+      timeout: 45000,
+      waitUntil: "domcontentloaded",
+    });
     await expect(page.getByRole("heading", { name: dashboardName })).toBeVisible({
       timeout: 15000,
     });
     await expect(page.locator("body")).toContainText(/Publicado/i);
 
-    await page.getByRole("link", { name: /Editar diseño|Configurar Widgets/i }).first().click();
-    await page.waitForURL(/\/dashboards\/[^/]+\/edit$/, { timeout: 45000, waitUntil: "domcontentloaded" });
+    await page
+      .getByRole("link", { name: /Editar diseño|Configurar Widgets/i })
+      .first()
+      .click();
+    await page.waitForURL(/\/dashboards\/[^/]+\/edit$/, {
+      timeout: 45000,
+      waitUntil: "domcontentloaded",
+    });
 
     // 4. Insertar widget de texto en el lienzo y seleccionarlo
     const insertTextBtn = page.getByRole("button", { name: /Insertar Texto/i });

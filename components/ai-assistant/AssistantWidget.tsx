@@ -482,7 +482,7 @@ function CalculationDetail({ detalle }: Readonly<{ detalle: ReplyDetail }>) {
       <CollapsibleTrigger className="group/detail flex items-center gap-1 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded">
         Ver detalles del cálculo
         <ChevronDown
-          className="size-3.5 transition-transform group-data-[panel-open]/detail:rotate-180"
+          className="size-3.5 transition-transform group-data-panel-open/detail:rotate-180"
           aria-hidden
         />
       </CollapsibleTrigger>
@@ -538,7 +538,7 @@ function TechnicalTrace({ trace }: Readonly<{ trace: Diagnostic }>) {
       <CollapsibleTrigger className="group/trace flex items-center gap-1 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded">
         Ver traza técnica
         <ChevronDown
-          className="size-3.5 transition-transform group-data-[panel-open]/trace:rotate-180"
+          className="size-3.5 transition-transform group-data-panel-open/trace:rotate-180"
           aria-hidden
         />
       </CollapsibleTrigger>
@@ -698,7 +698,7 @@ function ExecutedQuery({ sql }: Readonly<{ sql: string }>) {
       <CollapsibleTrigger className="group/sql flex items-center gap-1 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded">
         Ver consulta ejecutada (solo lectura)
         <ChevronDown
-          className="size-3.5 transition-transform group-data-[panel-open]/sql:rotate-180"
+          className="size-3.5 transition-transform group-data-panel-open/sql:rotate-180"
           aria-hidden
         />
       </CollapsibleTrigger>

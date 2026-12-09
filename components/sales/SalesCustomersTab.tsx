@@ -55,7 +55,7 @@ export function SalesCustomersTab({
         >
           <label
             htmlFor="customer-doc-filter"
-            className="flex min-w-[145px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground"
+            className="flex min-w-36.25 flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground"
           >
             Documento
             <NativeSelect
@@ -73,7 +73,7 @@ export function SalesCustomersTab({
           </label>
           <label
             htmlFor="customer-type-filter"
-            className="flex min-w-[145px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground"
+            className="flex min-w-36.25 flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground"
           >
             Tipo
             <NativeSelect
@@ -89,7 +89,7 @@ export function SalesCustomersTab({
           </label>
           <label
             htmlFor="customer-contact-filter"
-            className="flex min-w-[145px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground"
+            className="flex min-w-36.25 flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground"
           >
             Contacto
             <NativeSelect

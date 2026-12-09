@@ -37,26 +37,28 @@ const {
       inMemoryRestaurantConfig = { ...data, createdAt: new Date(), updatedAt: new Date() };
       return { ...inMemoryRestaurantConfig };
     }),
-    upsert: vi.fn(async ({
-      where,
-      update,
-      create,
-    }: {
-      where: { id: string };
-      update: MockRecord;
-      create: MockRecord;
-    }) => {
-      if (inMemoryRestaurantConfig && inMemoryRestaurantConfig.id === where.id) {
-        inMemoryRestaurantConfig = {
-          ...inMemoryRestaurantConfig,
-          ...update,
-          updatedAt: new Date(),
-        };
-      } else {
-        inMemoryRestaurantConfig = { ...create, createdAt: new Date(), updatedAt: new Date() };
-      }
-      return { ...inMemoryRestaurantConfig };
-    }),
+    upsert: vi.fn(
+      async ({
+        where,
+        update,
+        create,
+      }: {
+        where: { id: string };
+        update: MockRecord;
+        create: MockRecord;
+      }) => {
+        if (inMemoryRestaurantConfig && inMemoryRestaurantConfig.id === where.id) {
+          inMemoryRestaurantConfig = {
+            ...inMemoryRestaurantConfig,
+            ...update,
+            updatedAt: new Date(),
+          };
+        } else {
+          inMemoryRestaurantConfig = { ...create, createdAt: new Date(), updatedAt: new Date() };
+        }
+        return { ...inMemoryRestaurantConfig };
+      },
+    ),
   };
 
   const auditLogMock = {

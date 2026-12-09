@@ -1,5 +1,11 @@
+import {
+  type Customer,
+  type PaymentType,
+  Prisma,
+  type SalesInvoice,
+  type SalesOrder,
+} from "@prisma/client";
 import crypto from "crypto";
-import { Prisma, type Customer, type PaymentType, type SalesInvoice, type SalesOrder } from "@prisma/client";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as preferencePOST } from "@/app/api/payments/mercadopago/preference/route";
@@ -570,15 +576,17 @@ describe("Módulo de Mercado Pago - Pruebas Unitarias y de Integración", () => 
       });
 
       it("debe generar la preferencia con URLs de pago y QR para una orden válida", async () => {
-        vi.spyOn(prisma.salesOrder, "findUnique").mockResolvedValue(salesOrderFixture({
-          id: 42,
-          code: "PED-042",
-          status: "Received",
-          tables: [],
-          items: [
-            { id: 1, quantity: 1, unitPrice: 65.0, subtotal: 65.0, product: { name: "1 Pollo" } },
-          ],
-        }));
+        vi.spyOn(prisma.salesOrder, "findUnique").mockResolvedValue(
+          salesOrderFixture({
+            id: 42,
+            code: "PED-042",
+            status: "Received",
+            tables: [],
+            items: [
+              { id: 1, quantity: 1, unitPrice: 65.0, subtotal: 65.0, product: { name: "1 Pollo" } },
+            ],
+          }),
+        );
 
         global.fetch = vi.fn().mockResolvedValue(
           fetchResponse({
@@ -620,16 +628,18 @@ describe("Módulo de Mercado Pago - Pruebas Unitarias y de Integración", () => 
 
       it("debe generar el QR de Yape con el monto total exacto de la comanda", async () => {
         delete process.env.MERCADO_PAGO_ACCESS_TOKEN;
-        vi.spyOn(prisma.salesOrder, "findUnique").mockResolvedValue(salesOrderFixture({
-          id: 42,
-          code: "PED-042",
-          status: "Pending",
-          tables: [],
-          items: [
-            { dish: { name: "1/4 Pollo" }, quantity: 1, unitPrice: 25.0, subtotal: 25.0 },
-            { dish: { name: "Chicha Morada" }, quantity: 2, unitPrice: 10.0, subtotal: 20.0 },
-          ],
-        }));
+        vi.spyOn(prisma.salesOrder, "findUnique").mockResolvedValue(
+          salesOrderFixture({
+            id: 42,
+            code: "PED-042",
+            status: "Pending",
+            tables: [],
+            items: [
+              { dish: { name: "1/4 Pollo" }, quantity: 1, unitPrice: 25.0, subtotal: 25.0 },
+              { dish: { name: "Chicha Morada" }, quantity: 2, unitPrice: 10.0, subtotal: 20.0 },
+            ],
+          }),
+        );
 
         const req = new NextRequest("http://localhost:3000/api/payments/mercadopago/yape", {
           method: "POST",
@@ -661,21 +671,25 @@ describe("Módulo de Mercado Pago - Pruebas Unitarias y de Integración", () => 
       });
 
       it("debe responder inmediatamente si la comanda ya está cerrada", async () => {
-        vi.spyOn(prisma.salesOrder, "findUnique").mockResolvedValue(salesOrderFixture({
-          id: 50,
-          code: "PED-050",
-          status: "Closed",
-          tables: [],
-          items: [],
-        }));
+        vi.spyOn(prisma.salesOrder, "findUnique").mockResolvedValue(
+          salesOrderFixture({
+            id: 50,
+            code: "PED-050",
+            status: "Closed",
+            tables: [],
+            items: [],
+          }),
+        );
 
-        vi.spyOn(prisma.salesInvoice, "findFirst").mockResolvedValue(salesInvoiceFixture({
-          id: 301,
-          voucherType: "Boleta",
-          series: "B001",
-          number: 89,
-          totalAmount: new Prisma.Decimal(95),
-        }));
+        vi.spyOn(prisma.salesInvoice, "findFirst").mockResolvedValue(
+          salesInvoiceFixture({
+            id: 301,
+            voucherType: "Boleta",
+            series: "B001",
+            number: 89,
+            totalAmount: new Prisma.Decimal(95),
+          }),
+        );
 
         const req = new NextRequest(
           "http://localhost:3000/api/payments/mercadopago/status?orderId=50",

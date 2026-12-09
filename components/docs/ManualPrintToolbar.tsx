@@ -240,7 +240,7 @@ export function ManualPrintHeader({
         </div>
 
         {/* Bloque principal del título del manual */}
-        <div className="bg-gradient-to-r from-[#fff8f6] via-white to-[#fffbeb] px-5 py-4">
+        <div className="bg-linear-to-r from-[#fff8f6] via-white to-[#fffbeb] px-5 py-4">
           <p className="text-[9.5px] font-bold uppercase tracking-[0.18em] text-[#b45309]">
             Manual Corporativo de Operaciones
           </p>

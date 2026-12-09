@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import {
   assertNoServerError,
   ensureAuthenticated,
@@ -25,7 +25,9 @@ test.describe("Escenario 7 (Recursos Humanos): Contratación, Contratos, Asisten
     await ensureAuthenticated(page, "/hr/employees");
     await page.getByRole("button", { name: /Contratar personal/i }).click();
 
-    const hireDialog = page.locator("div[role='dialog']").filter({ hasText: /Contratar personal/i });
+    const hireDialog = page
+      .locator("div[role='dialog']")
+      .filter({ hasText: /Contratar personal/i });
     await expect(hireDialog).toBeVisible({ timeout: 15000 });
 
     // Paso 1 del wizard: Datos personales
@@ -76,7 +78,10 @@ test.describe("Escenario 7 (Recursos Humanos): Contratación, Contratos, Asisten
     // 3. Verificar contrato vigente en /hr/contracts
     await ensureAuthenticated(page, "/hr/contracts");
     await openFiltersIfCollapsed(page);
-    await page.getByPlaceholder(/Buscar/i).first().fill(dni);
+    await page
+      .getByPlaceholder(/Buscar/i)
+      .first()
+      .fill(dni);
     const contractRow = page.locator("table tbody tr").filter({ hasText: lastName }).first();
     await expect(contractRow).toBeVisible({ timeout: 20000 });
     await expect(contractRow).toContainText(/Mozo/i);
@@ -87,7 +92,9 @@ test.describe("Escenario 7 (Recursos Humanos): Contratación, Contratos, Asisten
     await expect(attendanceRow).toBeVisible({ timeout: 20000 });
 
     await attendanceRow.getByRole("button", { name: /Corregir/i }).click();
-    const corrDialog = page.locator("div[role='dialog']").filter({ hasText: /Corregir asistencia/i });
+    const corrDialog = page
+      .locator("div[role='dialog']")
+      .filter({ hasText: /Corregir asistencia/i });
     await expect(corrDialog).toBeVisible({ timeout: 10000 });
 
     const limaNow = new Date(Date.now() - 5 * 3600_000);
@@ -120,7 +127,10 @@ test.describe("Escenario 7 (Recursos Humanos): Contratación, Contratos, Asisten
 
     // 5. Consultar al trabajador en Directorio de Personal (/hr/directory) y abrir su ficha
     await ensureAuthenticated(page, "/hr/directory");
-    await page.getByPlaceholder(/Buscar/i).first().fill(dni);
+    await page
+      .getByPlaceholder(/Buscar/i)
+      .first()
+      .fill(dni);
     await expect(page.locator("body")).toContainText(lastName, { timeout: 15000 });
 
     await ensureAuthenticated(page, "/hr/employees");
@@ -130,7 +140,10 @@ test.describe("Escenario 7 (Recursos Humanos): Contratación, Contratos, Asisten
     await expect(empRowForFicha).toBeVisible({ timeout: 15000 });
     await empRowForFicha.getByRole("link", { name: /Ver ficha/i }).click();
 
-    await page.waitForURL(/\/hr\/employees\/\d+/, { timeout: 45000, waitUntil: "domcontentloaded" });
+    await page.waitForURL(/\/hr\/employees\/\d+/, {
+      timeout: 45000,
+      waitUntil: "domcontentloaded",
+    });
     await assertNoServerError(page);
     await expect(page.locator("body")).toContainText(dni, { timeout: 15000 });
     await expect(page.locator("body")).toContainText(lastName);

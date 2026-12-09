@@ -19,25 +19,27 @@ const {
       inMemoryAreas.push(...data);
       return { count: data.length };
     }),
-    upsert: vi.fn(async ({
-      where,
-      create,
-      update,
-    }: {
-      where: { id: string };
-      create: MockRecord;
-      update: MockRecord;
-    }) => {
-      const idx = inMemoryAreas.findIndex((a) => a.id === where.id);
-      if (idx >= 0) {
-        inMemoryAreas[idx] = { ...inMemoryAreas[idx], ...update };
-        return inMemoryAreas[idx];
-      } else {
-        const created = { ...create };
-        inMemoryAreas.push(created);
-        return created;
-      }
-    }),
+    upsert: vi.fn(
+      async ({
+        where,
+        create,
+        update,
+      }: {
+        where: { id: string };
+        create: MockRecord;
+        update: MockRecord;
+      }) => {
+        const idx = inMemoryAreas.findIndex((a) => a.id === where.id);
+        if (idx >= 0) {
+          inMemoryAreas[idx] = { ...inMemoryAreas[idx], ...update };
+          return inMemoryAreas[idx];
+        } else {
+          const created = { ...create };
+          inMemoryAreas.push(created);
+          return created;
+        }
+      },
+    ),
     delete: vi.fn(async ({ where }: { where: { id: string } }) => {
       const idx = inMemoryAreas.findIndex((a) => a.id === where.id);
       if (idx >= 0) {

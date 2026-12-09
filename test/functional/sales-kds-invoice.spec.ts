@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { assertNoServerError, ensureAuthenticated, openFiltersIfCollapsed } from "./helpers/e2e";
 
 /**
@@ -41,7 +41,9 @@ test.describe("Escenario 2 (Ventas): Salón con Unión de Mesas, KDS, Bebidas y 
       const cancelOrderBtn = page.getByRole("button", { name: /Cancelar Comanda/i }).first();
       if (await cancelOrderBtn.isVisible().catch(() => false)) {
         await cancelOrderBtn.click();
-        const cancelDialog = page.locator("div[role='dialog']").filter({ hasText: /Cancelar Comanda/i });
+        const cancelDialog = page
+          .locator("div[role='dialog']")
+          .filter({ hasText: /Cancelar Comanda/i });
         await expect(cancelDialog).toBeVisible({ timeout: 10000 });
         await cancelDialog.getByRole("button", { name: /\+\s*Pedido duplicado/i }).click();
         await cancelDialog.getByRole("button", { name: /Confirmar Cancelación/i }).click();
@@ -76,7 +78,9 @@ test.describe("Escenario 2 (Ventas): Salón con Unión de Mesas, KDS, Bebidas y 
     await drinkCard.click();
 
     // Seleccionar temperatura en el diálogo de bebida ("HELADA")
-    const drinkTempDialog = page.locator("div[role='dialog']").filter({ hasText: /¿Cómo desea la bebida\?/i });
+    const drinkTempDialog = page
+      .locator("div[role='dialog']")
+      .filter({ hasText: /¿Cómo desea la bebida\?/i });
     await expect(drinkTempDialog).toBeVisible({ timeout: 10000 });
     await drinkTempDialog.getByRole("button", { name: /HELADA/i }).click();
     await expect(drinkTempDialog).not.toBeVisible({ timeout: 10000 });
@@ -114,7 +118,9 @@ test.describe("Escenario 2 (Ventas): Salón con Unión de Mesas, KDS, Bebidas y 
     const kdsRow = page
       .locator("table tbody tr")
       .filter({
-        has: page.locator("td", { hasText: new RegExp(`^\\s*Mesa\\s+${mainTableNumber}\\s*$`, "i") }),
+        has: page.locator("td", {
+          hasText: new RegExp(`^\\s*Mesa\\s+${mainTableNumber}\\s*$`, "i"),
+        }),
       })
       .first();
     await expect(kdsRow).toBeVisible({ timeout: 30000 });
@@ -134,7 +140,9 @@ test.describe("Escenario 2 (Ventas): Salón con Unión de Mesas, KDS, Bebidas y 
     const drinkCardGroup = page
       .locator("div")
       .filter({
-        has: page.locator("span", { hasText: new RegExp(`^\\s*Mesa\\s+${mainTableNumber}\\s*$`, "i") }),
+        has: page.locator("span", {
+          hasText: new RegExp(`^\\s*Mesa\\s+${mainTableNumber}\\s*$`, "i"),
+        }),
       })
       .filter({ hasText: new RegExp(drinkName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i") })
       .filter({ has: page.getByRole("button", { name: /Entregar Todo|Entregar/i }) })
@@ -145,9 +153,14 @@ test.describe("Escenario 2 (Ventas): Salón con Unión de Mesas, KDS, Bebidas y 
     if (await deliverAllBtn.isVisible().catch(() => false)) {
       await deliverAllBtn.click();
     } else {
-      await drinkCardGroup.getByRole("button", { name: /^Entregar$/i }).first().click();
+      await drinkCardGroup
+        .getByRole("button", { name: /^Entregar$/i })
+        .first()
+        .click();
     }
-    await expect(page.locator("body")).toContainText(/entregad|Todo Entregado/i, { timeout: 15000 });
+    await expect(page.locator("body")).toContainText(/entregad|Todo Entregado/i, {
+      timeout: 15000,
+    });
 
     // 6. Ir a Ventanilla, seleccionar la mesa, elegir Factura + RUC + Yape QR y emitir
     await ensureAuthenticated(page, "/sales?tab=cashier");
@@ -155,7 +168,11 @@ test.describe("Escenario 2 (Ventas): Salón con Unión de Mesas, KDS, Bebidas y 
 
     const pendingAccount = page
       .locator(`[data-testid="cuenta-pendiente-mesa-${mainTableNumber}"]`)
-      .or(page.locator("div.cursor-pointer").filter({ hasText: new RegExp(`Mesa\\s+${mainTableNumber}\\b`) }))
+      .or(
+        page
+          .locator("div.cursor-pointer")
+          .filter({ hasText: new RegExp(`Mesa\\s+${mainTableNumber}\\b`) }),
+      )
       .first();
     await expect(pendingAccount).toBeVisible({ timeout: 20000 });
     await pendingAccount.click();
@@ -192,11 +209,15 @@ test.describe("Escenario 2 (Ventas): Salón con Unión de Mesas, KDS, Bebidas y 
     await ensureAuthenticated(page, "/sales?tab=tables");
     await assertNoServerError(page);
     await expect(
-      page.locator(`[data-testid="mesa-${mainTableNumber}"]`).getByRole("button", { name: /Tomar Pedido/i })
+      page
+        .locator(`[data-testid="mesa-${mainTableNumber}"]`)
+        .getByRole("button", { name: /Tomar Pedido/i }),
     ).toBeVisible({ timeout: 15000 });
     if (annexedTableNumber !== null) {
       await expect(
-        page.locator(`[data-testid="mesa-${annexedTableNumber}"]`).getByRole("button", { name: /Tomar Pedido/i })
+        page
+          .locator(`[data-testid="mesa-${annexedTableNumber}"]`)
+          .getByRole("button", { name: /Tomar Pedido/i }),
       ).toBeVisible({ timeout: 15000 });
     }
   });

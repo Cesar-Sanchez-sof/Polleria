@@ -37,25 +37,27 @@ const {
   };
 
   const salesInvoiceMock = {
-    findFirst: vi.fn(async ({
-      where,
-      orderBy,
-    }: {
-      where?: { voucherType?: string; series?: string };
-      orderBy?: { number?: "asc" | "desc" };
-    }) => {
-      let filtered = [...invoices];
-      if (where?.voucherType) {
-        filtered = filtered.filter((i) => i.voucherType === where.voucherType);
-      }
-      if (where?.series) {
-        filtered = filtered.filter((i) => i.series === where.series);
-      }
-      if (orderBy?.number === "desc") {
-        filtered.sort((a, b) => Number(b.number) - Number(a.number));
-      }
-      return filtered[0] || null;
-    }),
+    findFirst: vi.fn(
+      async ({
+        where,
+        orderBy,
+      }: {
+        where?: { voucherType?: string; series?: string };
+        orderBy?: { number?: "asc" | "desc" };
+      }) => {
+        let filtered = [...invoices];
+        if (where?.voucherType) {
+          filtered = filtered.filter((i) => i.voucherType === where.voucherType);
+        }
+        if (where?.series) {
+          filtered = filtered.filter((i) => i.series === where.series);
+        }
+        if (orderBy?.number === "desc") {
+          filtered.sort((a, b) => Number(b.number) - Number(a.number));
+        }
+        return filtered[0] || null;
+      },
+    ),
     create: vi.fn(async ({ data }: { data: MockRecord }) => {
       const created = {
         ...data,

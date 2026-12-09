@@ -112,10 +112,10 @@ describe("notifyCashDrawer", () => {
         return socket;
       }),
     });
-    const connectSpy = vi.spyOn(net, "createConnection").mockImplementation((() => {
+    const connectSpy = vi.spyOn(net, "createConnection").mockImplementation(() => {
       setImmediate(() => mockSocket.emit("connect"));
       return mockSocket;
-    }));
+    });
 
     m.getPrinterConfig.mockResolvedValue({
       paperWidth: "80mm",

@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { assertNoServerError, ensureAuthenticated, openFiltersIfCollapsed } from "./helpers/e2e";
 
 /**
@@ -42,7 +42,7 @@ test.describe("Escenario 5 (Contabilidad): Amortización de Cuentas por Pagar y 
     const voucherLabel = voucherMatch![0];
 
     const balanceMatches = [...rowText.matchAll(/S\/\s*([\d,]+\.\d{2})/g)].map((m) =>
-      Number(m[1].replace(/,/g, ""))
+      Number(m[1].replace(/,/g, "")),
     );
     expect(balanceMatches.length).toBeGreaterThanOrEqual(3);
     const previousPending = balanceMatches[2];
@@ -68,9 +68,7 @@ test.describe("Escenario 5 (Contabilidad): Amortización de Cuentas por Pagar y 
 
     const paymentTypeTrigger = payDialog.locator("#paymentType");
     await paymentTypeTrigger.click();
-    const transferOption = page
-      .getByRole("option", { name: /Transferencia|Efectivo/i })
-      .first();
+    const transferOption = page.getByRole("option", { name: /Transferencia|Efectivo/i }).first();
     await expect(transferOption).toBeVisible({ timeout: 10000 });
     await transferOption.click();
 

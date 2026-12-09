@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import {
   assertNoServerError,
   ensureAuthenticated,
@@ -32,7 +32,9 @@ test.describe("Escenario 6 (Contabilidad): Asiento Manual, Libro Mayor y Balance
     const currentYear = String(now.getFullYear());
     const currentMonthPad = String(now.getMonth() + 1).padStart(2, "0");
     await expect(
-      page.getByText(new RegExp(`Año fiscal ${currentYear}|No hay períodos|No hay periodos`, "i")).first()
+      page
+        .getByText(new RegExp(`Año fiscal ${currentYear}|No hay períodos|No hay periodos`, "i"))
+        .first(),
     ).toBeVisible({ timeout: 20000 });
 
     const monthShort = [
@@ -54,7 +56,7 @@ test.describe("Escenario 6 (Contabilidad): Asiento Manual, Libro Mayor y Balance
       .filter({
         hasText: new RegExp(
           `${currentMonthPad}/${currentYear}|${currentYear}-${currentMonthPad}|${monthShort}.*${currentYear}`,
-          "i"
+          "i",
         ),
       })
       .first()
