@@ -736,6 +736,153 @@ export async function cancelOrder(
   return { message: `Pedido ${order.code} cancelado exitosamente.` };
 }
 
+export interface UpdateOrderStatusInput {
+  status?: string;
+  reason?: string;
+  user?: string;
+}
+
+const ORDER_STATUS_ALIASES: Record<string, string> = {
+  Recibido: "Received",
+  Preparando: "Preparing",
+  "Listo para servir": "Ready",
+  Listo: "Ready",
+  Servido: "Served",
+  Cancelado: "Cancelled",
+  Received: "Received",
+  Preparing: "Preparing",
+  Ready: "Ready",
+  Served: "Served",
+  Cancelled: "Cancelled",
+};
+
+const VALID_ORDER_STATUSES = ["Received", "Preparing", "Ready", "Served", "Cancelled"];
+
+/**
+ * Actualiza el estado operativo de un pedido (Received -> Preparing -> Ready -> Served / Cancelled).
+ */
+export async function updateOrderStatus(
+  id: number,
+  input: UpdateOrderStatusInput
+): Promise<{ message: string }> {
+  if (!id || Number.isNaN(id)) {
+    throw new ValidationError("ID de pedido inválido.");
+  }
+
+  const rawStatus = typeof input?.status === "string" ? input.status.trim() : "";
+  const newStatus = ORDER_STATUS_ALIASES[rawStatus] ?? rawStatus;
+
+  if (!VALID_ORDER_STATUSES.includes(newStatus)) {
+    throw new ValidationError(
+      `Estado inválido. Los estados permitidos son: ${VALID_ORDER_STATUSES.join(", ")}.`
+    );
+  }
+
+  const order = await prisma.salesOrder.findUnique({
+    where: { id },
+    include: { tables: true },
+  });
+  if (!order) {
+    throw new NotFoundError("Pedido no encontrado.");
+  }
+
+  if (order.status === "Closed") {
+    throw new ValidationError("No se puede alterar el estado de un pedido ya cerrado.");
+  }
+
+  const cleanReason = typeof input?.reason === "string" ? input.reason.trim() : "";
+  if (newStatus === "Cancelled") {
+    if (order.status === "Cancelled") {
+      throw new ValidationError("El pedido ya se encuentra cancelado.");
+    }
+    if (!cleanReason) {
+      throw new ValidationError("Debe indicar el motivo de la cancelación.");
+    }
+  }
+
+  await prisma.$transaction(async (tx) => {
+    await tx.salesOrder.update({
+      where: { id },
+      data: { status: newStatus },
+    });
+
+    if (newStatus === "Served") {
+      await tx.orderItem.updateMany({
+        where: { orderId: id },
+        data: { itemStatus: "Served" },
+      });
+    }
+
+    if (newStatus === "Cancelled" && order.status !== "Cancelled") {
+      const user =
+        typeof input?.user === "string" && input.user.trim()
+          ? input.user.trim()
+          : "Personal";
+      const cancelTag = `[CANCELADO por ${user}: ${cleanReason}]`;
+
+      for (const pm of order.tables) {
+        await tx.diningTable.update({
+          where: { id: pm.tableId },
+          data: { active: true },
+        });
+
+        if (pm.notes) {
+          const match = pm.notes.match(/\[Mesas unidas:\s*([0-9,\s]+)\]/i);
+          if (match?.[1]) {
+            const tableNumbers = match[1]
+              .split(",")
+              .map((n) => Number(n.trim()))
+              .filter((n) => !Number.isNaN(n));
+            if (tableNumbers.length > 0) {
+              await tx.diningTable.updateMany({
+                where: { number: { in: tableNumbers } },
+                data: { active: true },
+              });
+            }
+          }
+        }
+
+        const currentNote = pm.notes || "";
+        const newNote = `${currentNote.slice(0, 45)} ${cancelTag}`.trim().slice(0, 100);
+        await tx.orderTable.update({
+          where: { id: pm.id },
+          data: { notes: newNote },
+        });
+      }
+
+      const details = await tx.orderItem.findMany({
+        where: { orderId: id },
+      });
+      for (const d of details) {
+        await restoreProductStock(
+          tx,
+          { productId: d.productId, quantity: d.quantity },
+          `Devolución por cancelación del pedido ${order.code}`
+        );
+      }
+    }
+  });
+
+  try {
+    broadcastRealtimeEvent("ORDER_STATUS_CHANGED", {
+      orderId: id,
+      newStatus,
+      previousStatus: order.status,
+    });
+
+    if (newStatus === "Cancelled" || newStatus === "Ready" || newStatus === "Served") {
+      broadcastRealtimeEvent("TABLE_UPDATED", {
+        orderId: id,
+        reason: newStatus,
+      });
+    }
+  } catch (rtErr) {
+    console.warn("[orders.service] Error al emitir evento en tiempo real:", rtErr);
+  }
+
+  return { message: `Estado del pedido actualizado a ${newStatus}.` };
+}
+
 /**
  * Lista las bebidas activas para despacho en barra organizadas por salón y mesa.
  */

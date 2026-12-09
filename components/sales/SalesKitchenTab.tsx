@@ -266,7 +266,7 @@ export function SalesKitchenTab({
 
                 return (
                   <Card
-                    key={`delivery-${order.type}-${order.orderId}`}
+                    key={`delivery-${order.type}-${order.orderId}-${order.identifier}`}
                     className={`rounded-2xl border transition-all overflow-hidden flex flex-col ${getKitchenCardStyle(isReady, isDelivered)}`}
                   >
                     {/* Header de la Tarjeta */}

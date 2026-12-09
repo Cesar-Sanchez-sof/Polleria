@@ -456,7 +456,7 @@ export function SalesCashierTab({
                       return (
                         <button
                           type="button"
-                          key={c.orderId}
+                          key={`${c.orderId}-${c.identifier}`}
                           data-testid={`cuenta-pendiente-${c.identifier.toLowerCase().replaceAll(/\s+/g, "-")}`}
                           onClick={() => {
                             selectCounterOrder(c.orderObj, c.identifier);
