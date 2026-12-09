@@ -76,7 +76,7 @@ export async function lookupDocument(documentNumber: string): Promise<LookupDocu
 
     clearTimeout(timeoutId);
   } catch (err: unknown) {
-    if (err instanceof Error && err.name === "AbortError") {
+    if (typeof err === "object" && err !== null && "name" in err && err.name === "AbortError") {
       return {
         success: false,
         error: "La consulta tardó demasiado. Intenta de nuevo.",
