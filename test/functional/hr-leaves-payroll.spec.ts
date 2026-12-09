@@ -39,8 +39,18 @@ test.describe("Escenario 8 (Recursos Humanos): Permisos, Planilla, Boleta y Asie
       })
       .toBeGreaterThan(2);
 
+    const employeeInput = leaveDialog.locator("input#employee");
     const employeeCombo = leaveDialog.locator("button#employee");
-    if (await employeeCombo.isVisible().catch(() => false)) {
+    if (await employeeInput.isVisible().catch(() => false)) {
+      await employeeInput.click();
+      await employeeInput.fill("Carmen");
+      const employeeOption = page
+        .getByRole("option", { name: /Carmen Torres|Rosa Quispe|Mariela Vega|Pedro Castillo/i })
+        .first();
+      await expect(employeeOption).toBeVisible({ timeout: 15000 });
+      await employeeOption.click();
+      await expect(employeeInput).toHaveValue(/Carmen Torres|Rosa Quispe|Mariela Vega|Pedro Castillo/i);
+    } else if (await employeeCombo.isVisible().catch(() => false)) {
       await employeeCombo.click();
       const employeeOption = page
         .getByRole("option", { name: /Carmen Torres|Rosa Quispe|Mariela Vega|Pedro Castillo/i })
@@ -61,8 +71,15 @@ test.describe("Escenario 8 (Recursos Humanos): Permisos, Planilla, Boleta y Asie
       await nativeEmp.selectOption(targetVal);
     }
 
+    const typeInput = leaveDialog.locator("input#l-type");
     const typeCombo = leaveDialog.locator("button#l-type");
-    if (await typeCombo.isVisible().catch(() => false)) {
+    if (await typeInput.isVisible().catch(() => false)) {
+      await typeInput.click();
+      await typeInput.fill("Permiso personal");
+      const permisoOption = page.getByRole("option", { name: /Permiso personal/i }).first();
+      await expect(permisoOption).toBeVisible({ timeout: 10000 });
+      await permisoOption.click();
+    } else if (await typeCombo.isVisible().catch(() => false)) {
       await typeCombo.click();
       const permisoOption = page.getByRole("option", { name: /Permiso personal/i }).first();
       await expect(permisoOption).toBeVisible({ timeout: 10000 });
@@ -120,7 +137,7 @@ test.describe("Escenario 8 (Recursos Humanos): Permisos, Planilla, Boleta y Asie
     await expect(reviewDialog).toBeVisible({ timeout: 10000 });
     await reviewDialog.locator("#r-note").fill("Aprobado en prueba E2E");
     await reviewDialog.getByRole("button", { name: /^Aprobar$/i }).click();
-    await expect(reviewDialog).not.toBeVisible({ timeout: 15000 });
+    await expect(reviewDialog).not.toBeVisible({ timeout: 30000 });
 
     // Cambiar filtro a Aprobadas y verificar que figura aprobada
     await openFiltersIfCollapsed(page);

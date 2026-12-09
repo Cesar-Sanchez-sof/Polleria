@@ -72,3 +72,7 @@ npx playwright test test/functional/hr-employee-attendance.spec.ts
 npx playwright test test/functional/hr-employee-attendance.spec.ts --headed
 $env:PLAYWRIGHT_VIDEO="on"; npx playwright test test/functional/hr-employee-attendance.spec.ts
 ```
+
+## Notas de estabilidad
+
+* "Confirmar contratación" crea contrato, horario y turnos de 2 semanas; contra la BD remota puede tardar más de 20 s, por lo que se espera hasta 60 s el cierre del diálogo.

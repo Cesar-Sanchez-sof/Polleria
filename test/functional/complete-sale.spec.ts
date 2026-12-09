@@ -105,7 +105,7 @@ test.describe("Escenario 1: Flujo de Venta Completo", () => {
 
     // La emisión del comprobante aparece solo después de que registerSale confirma el cobro.
     const voucherDialog = page.locator("div[role='dialog']").filter({ hasText: /Boleta|Factura/i });
-    await expect(voucherDialog).toBeVisible({ timeout: 20000 });
+    await expect(voucherDialog).toBeVisible({ timeout: 60000 });
     await expect(voucherDialog).toContainText(/B\d{3}-\d+|F\d{3}-\d+/i);
 
     // 6. Ir a Contabilidad -> Libro Diario y verificar que el asiento de la venta se registró

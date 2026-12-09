@@ -11,6 +11,7 @@ test.describe("Escenario 2 (Ventas): Salón con Unión de Mesas, KDS, Bebidas y 
   test("debe unir mesas, enviar plato y bebida, avanzar KDS, entregar bebida, cobrar Factura con Yape y liberar mesas", async ({
     page,
   }) => {
+    test.setTimeout(180000);
     // 1. Entrar al salón de ventas con sesión autenticada
     await ensureAuthenticated(page, "/sales?tab=tables");
 
@@ -31,11 +32,22 @@ test.describe("Escenario 2 (Ventas): Salón con Unión de Mesas, KDS, Bebidas y 
       await expect(tablesMain).toHaveAttribute("data-cash-opened", "true", { timeout: 20000 });
     }
 
-    // 2. Localizar una mesa libre (priorizando Mesa 2..12) y abrir comanda
+    // 2. Localizar una mesa libre (si todas estuvieran ocupadas por corridas previas, liberar una)
     const freeTableCard = page
       .locator('[data-testid^="mesa-"]')
       .filter({ has: page.getByRole("button", { name: /Tomar Pedido/i }) })
       .first();
+    if (!(await freeTableCard.isVisible().catch(() => false))) {
+      const cancelOrderBtn = page.getByRole("button", { name: /Cancelar Comanda/i }).first();
+      if (await cancelOrderBtn.isVisible().catch(() => false)) {
+        await cancelOrderBtn.click();
+        const cancelDialog = page.locator("div[role='dialog']").filter({ hasText: /Cancelar Comanda/i });
+        await expect(cancelDialog).toBeVisible({ timeout: 10000 });
+        await cancelDialog.getByRole("button", { name: /\+\s*Pedido duplicado/i }).click();
+        await cancelDialog.getByRole("button", { name: /Confirmar Cancelación/i }).click();
+        await expect(cancelDialog).not.toBeVisible({ timeout: 15000 });
+      }
+    }
     await expect(freeTableCard).toBeVisible({ timeout: 20000 });
 
     const mainTestId = await freeTableCard.getAttribute("data-testid");
@@ -83,7 +95,7 @@ test.describe("Escenario 2 (Ventas): Salón con Unión de Mesas, KDS, Bebidas y 
     const sendBtn = orderDialog.locator('[data-testid="enviar-cocina-btn"]');
     await expect(sendBtn).toBeEnabled({ timeout: 10000 });
     await sendBtn.click();
-    await expect(orderDialog).not.toBeVisible({ timeout: 15000 });
+    await expect(orderDialog).not.toBeVisible({ timeout: 25000 });
 
     // Confirmar en Salón que la mesa principal (y anexa si aplicó) pasaron a ocupadas
     const mainCardAfter = page.locator(`[data-testid="mesa-${mainTableNumber}"]`);
@@ -95,7 +107,7 @@ test.describe("Escenario 2 (Ventas): Salón con Unión de Mesas, KDS, Bebidas y 
 
     // 4. Ir a Flujo de Cocina (KDS) y avanzar el pedido: Recibido -> Preparando -> Listo para servir
     await ensureAuthenticated(page, "/sales/kitchen/kds");
-    await expect(page.getByRole("heading", { name: /Lista de pedidos en preparación/i })).toBeVisible({
+    await expect(page.getByRole("heading", { name: /Lista de pedidos/i })).toBeVisible({
       timeout: 30000,
     });
 
@@ -161,7 +173,7 @@ test.describe("Escenario 2 (Ventas): Salón con Unión de Mesas, KDS, Bebidas y 
 
     // 7. Validar diálogo del comprobante emitido (F001-...) y cerrar modal
     const voucherDialog = page.locator("div[role='dialog']").filter({ hasText: /Factura/i });
-    await expect(voucherDialog).toBeVisible({ timeout: 20000 });
+    await expect(voucherDialog).toBeVisible({ timeout: 30000 });
     const voucherText = await voucherDialog.innerText();
     const voucherMatch = voucherText.match(/F\d{3}-\d+/i);
     expect(voucherMatch).not.toBeNull();

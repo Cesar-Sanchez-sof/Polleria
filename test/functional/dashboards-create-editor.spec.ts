@@ -88,14 +88,14 @@ test.describe("Escenario 9 (Tableros BI): Secciones, Tableros, Constructor de Wi
 
     // 3. Abrir vista del tablero y entrar al constructor (/dashboards/[id]/edit)
     await dashboardRow.getByRole("link", { name: /^Ver$/i }).click();
-    await page.waitForURL(/\/dashboards\/[^/]+$/, { timeout: 20000 });
+    await page.waitForURL(/\/dashboards\/[^/]+$/, { timeout: 45000, waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { name: dashboardName })).toBeVisible({
       timeout: 15000,
     });
     await expect(page.locator("body")).toContainText(/Publicado/i);
 
     await page.getByRole("link", { name: /Editar diseño|Configurar Widgets/i }).first().click();
-    await page.waitForURL(/\/dashboards\/[^/]+\/edit$/, { timeout: 20000 });
+    await page.waitForURL(/\/dashboards\/[^/]+\/edit$/, { timeout: 45000, waitUntil: "domcontentloaded" });
 
     // 4. Insertar widget de texto en el lienzo y seleccionarlo
     const insertTextBtn = page.getByRole("button", { name: /Insertar Texto/i });
@@ -137,7 +137,8 @@ test.describe("Escenario 9 (Tableros BI): Secciones, Tableros, Constructor de Wi
     // 6. Guardar diseño y comprobar persistencia tras recarga
     await page.getByRole("button", { name: /Guardar Diseño/i }).click();
     await page.waitForURL((url) => /\/dashboards\/[^/]+$/.test(url.pathname), {
-      timeout: 25000,
+      timeout: 45000,
+      waitUntil: "domcontentloaded",
     });
 
     await expect(page.locator("body")).toContainText(bannerText, { timeout: 15000 });

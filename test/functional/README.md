@@ -38,3 +38,11 @@ Cada prueba y la base común de autenticación cuentan con su propio archivo `.m
 ### Módulo 5 · Tableros BI
 * [`E2E-TABLEROS-01` — Secciones, Tablero Publicado con Permisos, Constructor de Widgets y Persistencia](./docs/tableros/E2E-TABLEROS-01-create-editor.md) ([`dashboards-create-editor.spec.ts`](./dashboards-create-editor.spec.ts))
 * [`E2E-TABLEROS-02` — Ciclo de Vida Completo de Enlaces Compartidos (`/share/[uuid]`)](./docs/tableros/E2E-TABLEROS-02-share-lifecycle.md) ([`dashboards-share-lifecycle.spec.ts`](./dashboards-share-lifecycle.spec.ts))
+
+---
+
+## Notas de estabilidad (BD de pruebas remota en Neon)
+
+* **Timeouts de transacciones Prisma:** el valor por defecto de Prisma (5 s) provoca `P2028` con la latencia de Neon. `playwright.config.ts` fija `PRISMA_TX_TIMEOUT_MS=45000` y `PRISMA_TX_MAX_WAIT_MS=15000` solo para el servidor dev de E2E (`lib/prisma.ts` los lee; sin las variables se conserva el valor de Prisma, por lo que producción no cambia).
+* **Navegación en dev:** Next compila cada ruta bajo demanda; los `waitForURL` usan `waitUntil: "domcontentloaded"` y 45 s para no depender del evento `load`.
+* **Datos acumulados:** la BD de pruebas no se limpia entre corridas; las pruebas generan datos únicos (`uniqueTag`) y no deben asumir tablas vacías ni posiciones fijas en listados paginados.

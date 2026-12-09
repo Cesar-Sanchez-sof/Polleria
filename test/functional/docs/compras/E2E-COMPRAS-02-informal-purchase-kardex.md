@@ -71,3 +71,8 @@ npx playwright test test/functional/informal-purchase-kardex.spec.ts
 npx playwright test test/functional/informal-purchase-kardex.spec.ts --headed
 $env:PLAYWRIGHT_VIDEO="on"; npx playwright test test/functional/informal-purchase-kardex.spec.ts
 ```
+
+## Notas de estabilidad
+
+* El listado de compras sin comprobante se ordena por `date desc, id desc`. La fecha no incluye hora y la tabla pagina de a 15, por lo que, con datos acumulados de corridas previas, sin el desempate por `id` la compra recién creada podía caer en la página 2.
+* El Server Action `registerPurchaseWithoutVoucher` devuelve números planos (no `Decimal` de Prisma) para poder serializarse hacia el cliente.

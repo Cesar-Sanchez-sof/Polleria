@@ -11,12 +11,13 @@ test.describe("Escenario 5 (Contabilidad): Amortización de Cuentas por Pagar y 
   test("debe consultar detalle de factura por pagar, registrar abono parcial, actualizar saldo y generar asiento contable", async ({
     page,
   }) => {
+    test.setTimeout(240000);
     const paymentAmount = 10;
 
     // 1. Entrar a Cuentas por Pagar y verificar KPIs de cartera
     await ensureAuthenticated(page, "/accounting/payables");
-    await expect(page.getByText(/Deuda Pendiente \(Cta\. 42\)/i)).toBeVisible({ timeout: 20000 });
-    await expect(page.getByText(/Total Amortizado/i)).toBeVisible({ timeout: 20000 });
+    await expect(page.getByText(/Deuda Pendiente \(Cta\. 42\)/i)).toBeVisible({ timeout: 60000 });
+    await expect(page.getByText(/Total Amortizado/i)).toBeVisible({ timeout: 30000 });
 
     // 2. Abrir filtros y localizar una factura con saldo pendiente (preferentemente Parcial o Pendiente)
     await openFiltersIfCollapsed(page);
@@ -34,7 +35,7 @@ test.describe("Escenario 5 (Contabilidad): Amortización de Cuentas por Pagar y 
       await page.getByRole("tab", { name: /^Todos/i }).click();
     }
 
-    await expect(payableRow).toBeVisible({ timeout: 20000 });
+    await expect(payableRow).toBeVisible({ timeout: 45000 });
     const rowText = await payableRow.innerText();
     const voucherMatch = rowText.match(/[FB]\d{3}-\d+/i);
     expect(voucherMatch).not.toBeNull();
@@ -79,7 +80,7 @@ test.describe("Escenario 5 (Contabilidad): Amortización de Cuentas por Pagar y 
     const confirmBtn = payDialog.getByRole("button", { name: /Confirmar Pago/i });
     await expect(confirmBtn).toBeEnabled({ timeout: 10000 });
     await confirmBtn.click();
-    await expect(payDialog).not.toBeVisible({ timeout: 20000 });
+    await expect(payDialog).not.toBeVisible({ timeout: 60000 });
 
     // 5. Recargar Cuentas por Pagar y verificar que el saldo pendiente disminuyó en S/ 10.00
     await page.reload();
@@ -90,7 +91,7 @@ test.describe("Escenario 5 (Contabilidad): Amortización de Cuentas por Pagar y 
     await searchInput.fill(voucherLabel);
 
     const updatedRow = page.locator("table tbody tr").filter({ hasText: voucherLabel }).first();
-    await expect(updatedRow).toBeVisible({ timeout: 20000 });
+    await expect(updatedRow).toBeVisible({ timeout: 45000 });
     const expectedPending = (previousPending - paymentAmount).toFixed(2);
     await expect(updatedRow).toContainText(expectedPending, { timeout: 15000 });
 
@@ -102,7 +103,7 @@ test.describe("Escenario 5 (Contabilidad): Amortización de Cuentas por Pagar y 
     await entriesSearch.fill(voucherLabel);
 
     const entryRow = page.locator("table tbody tr").filter({ hasText: voucherLabel }).first();
-    await expect(entryRow).toBeVisible({ timeout: 20000 });
+    await expect(entryRow).toBeVisible({ timeout: 45000 });
     await expect(page.locator("table tbody")).toContainText(/10\.00/);
   });
 });

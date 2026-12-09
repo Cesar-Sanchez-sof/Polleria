@@ -24,14 +24,14 @@ export async function assertNoServerError(page: Page): Promise<void> {
 
 /** Ejecuta el inicio de sesión por formulario UI con credenciales de administrador. */
 export async function loginAsAdmin(page: Page): Promise<void> {
-  await page.goto("/login");
+  await page.goto("/login", { waitUntil: "load", timeout: 60000 });
   await page.locator("input#usuario").fill(ADMIN_CREDENTIALS.username);
   await page.locator("input#password").fill(ADMIN_CREDENTIALS.password);
   await page.locator("button[type='submit']").click();
 
   await page.waitForURL(
     (url) => !url.pathname.includes("/login") && !url.pathname.includes("/security/login"),
-    { timeout: 15000 }
+    { timeout: 90000, waitUntil: "domcontentloaded" }
   );
   await expect(page.locator("body")).not.toContainText(
     /credenciales inválidas|usuario o contraseña incorrectos/i
@@ -44,10 +44,10 @@ export async function loginAsAdmin(page: Page): Promise<void> {
  * (p. ej. ejecución aislada sin setup), inicia sesión automáticamente y reintenta.
  */
 export async function ensureAuthenticated(page: Page, targetPath = "/"): Promise<void> {
-  await page.goto(targetPath);
+  await page.goto(targetPath, { waitUntil: "domcontentloaded" });
   if (page.url().includes("/login") || page.url().includes("/security/login")) {
     await loginAsAdmin(page);
-    await page.goto(targetPath);
+    await page.goto(targetPath, { waitUntil: "domcontentloaded" });
   }
   await assertNoServerError(page);
 }
@@ -55,7 +55,7 @@ export async function ensureAuthenticated(page: Page, targetPath = "/"): Promise
 /** Expande el panel de filtros avanzados si está colapsado. */
 export async function openFiltersIfCollapsed(page: Page): Promise<void> {
   const filtersToggle = page.getByRole("button", { name: /Activar filtros|Ocultar filtros/i });
-  await expect(filtersToggle).toBeVisible({ timeout: 20000 });
+  await expect(filtersToggle).toBeVisible({ timeout: 45000 });
   if ((await filtersToggle.getAttribute("aria-expanded")) !== "true") {
     await filtersToggle.click();
   }

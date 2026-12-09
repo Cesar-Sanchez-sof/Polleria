@@ -172,7 +172,12 @@ export async function registerPurchaseWithoutVoucher(data: PurchaseWithoutVouche
       }),
     },
   });
-  return registered;
+  // Server Action: el cliente no puede recibir objetos Decimal de Prisma; se devuelven números planos.
+  return {
+    ...registered,
+    quantity: Number(registered.quantity),
+    amountPaid: Number(registered.amountPaid),
+  };
 }
 
 export async function annulInformalPurchase(
@@ -291,7 +296,7 @@ export async function getPurchasesWithoutVoucher() {
         employee: true,
         annulledBy: true,
       },
-      orderBy: { date: "desc" },
+      orderBy: [{ date: "desc" }, { id: "desc" }],
     });
 
     return list.map((p) => {

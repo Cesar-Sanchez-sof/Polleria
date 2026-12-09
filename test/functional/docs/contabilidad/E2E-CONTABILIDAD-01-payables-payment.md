@@ -69,3 +69,8 @@ npx playwright test test/functional/accounting-payables-payment.spec.ts
 npx playwright test test/functional/accounting-payables-payment.spec.ts --headed
 $env:PLAYWRIGHT_VIDEO="on"; npx playwright test test/functional/accounting-payables-payment.spec.ts
 ```
+
+## Notas de estabilidad
+
+* Tras el escenario anterior, el servidor dev compila en frío `/accounting/payables` y `/accounting/entries`, y la carga de KPIs depende de la BD remota; por eso las esperas iniciales (KPIs, fila de factura, cierre del modal de pago, asiento en Libro Diario) son de 45–60 s y el test fija `test.setTimeout(240000)`.
+* El helper `openFiltersIfCollapsed` espera hasta 45 s el botón de filtros por el mismo motivo.

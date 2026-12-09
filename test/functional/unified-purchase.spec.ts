@@ -57,7 +57,8 @@ test.describe("Escenario 2: Flujo de Compra Unificada", () => {
 
     // Esperar a que se procese y redirija a la lista de compras
     await page.waitForURL((url) => url.pathname.includes("/purchases/list") && !url.search.includes("tab=add"), {
-      timeout: 20000,
+      timeout: 45000,
+      waitUntil: "domcontentloaded",
     });
 
     // 7. Ir a Kardex e Inventario -> Verificar que el stock aumentó

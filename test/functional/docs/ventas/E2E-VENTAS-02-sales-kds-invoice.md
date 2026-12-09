@@ -32,7 +32,7 @@ Validar el flujo operativo multi-estación completo de una orden mixta (plato de
 | Ruta | Propósito en la prueba | Selectores / Controles principales |
 | :--- | :--- | :--- |
 | `/sales?tab=tables` | Selección de mesa libre, unión y estado ocupado/libre | `[data-testid^="mesa-"]`, `Tomar Pedido`, `+\s*Mesa\s+\d+`, `[data-testid="enviar-cocina-btn"]` |
-| `/sales/kitchen/kds` | Avance de preparación en KDS | Heading `Lista de pedidos en preparación`, `Avanzar → Preparando`, `Avanzar → Listo para servir` |
+| `/sales/kitchen/kds` | Avance de preparación en KDS | Heading `Lista de pedidos`, `Avanzar → Preparando`, `Avanzar → Listo para servir` |
 | `/sales?tab=drinks` | Despacho de bebida por mozo | Tarjeta por `Mesa <N>` y nombre de bebida, `Entregar Todo` / `Entregar` |
 | `/sales?tab=cashier` | Emisión de Factura con Yape QR | `^Factura$`, placeholder `Ej: 20601234567`, `Yape QR`, `[data-testid="cobrar-emitir-btn"]` |
 | `/sales?tab=invoices` | Auditoría en historial de comprobantes | `openFiltersIfCollapsed`, input `Buscar comprobante, cliente` |
@@ -50,7 +50,7 @@ Validar el flujo operativo multi-estación completo de una orden mixta (plato de
    * Si existe un botón de mesa adicional libre (`+ Mesa <N>`), guarda `annexedTableNumber` y hace clic para anexarla a la orden.
    * Pulsa `[data-testid="enviar-cocina-btn"]`, espera el cierre de `Comanda` y confirma en el salón que la mesa principal (y la anexa si aplicó) pasaron a estado ocupado (`Ocupada` / `+ Adicionar` / `Cobrar` / `Anexa`).
 3. **Avance de estados en KDS (`/sales/kitchen/kds`):**
-   * Localiza la fila `Mesa <mainTableNumber>` en la tabla KDS (`Lista de pedidos en preparación`).
+   * Localiza la fila `Mesa <mainTableNumber>` en la tabla KDS (`Lista de pedidos`).
    * Pulsa `Avanzar → Preparando` y verifica transición a estado `preparando`.
    * Pulsa `Avanzar → Listo para servir` y verifica transición a `listo para servir` / `Esperando al mozo`.
 4. **Despacho de bebidas (`/sales?tab=drinks`):**

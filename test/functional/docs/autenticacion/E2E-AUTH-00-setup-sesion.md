@@ -59,3 +59,7 @@ Todas las specs de los 5 módulos reutilizan funciones comunes para evitar dupli
 npx playwright test --project=setup
 npx playwright test --project=setup --headed
 ```
+
+## Notas de estabilidad
+
+* En el arranque en frío del servidor dev, Next compila `/login` y la ruta de destino; el setup puede tardar 25–55 s. Por eso `loginAsAdmin` espera hasta 90 s la redirección post-login y el setup fija `setup.setTimeout(180000)`.

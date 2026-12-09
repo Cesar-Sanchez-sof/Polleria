@@ -64,7 +64,7 @@ test.describe("Escenario 7 (Recursos Humanos): Contratación, Contratos, Asisten
     const confirmHireBtn = hireDialog.getByRole("button", { name: /Confirmar contratación/i });
     await expect(confirmHireBtn).toBeVisible({ timeout: 10000 });
     await confirmHireBtn.click();
-    await expect(hireDialog).not.toBeVisible({ timeout: 20000 });
+    await expect(hireDialog).not.toBeVisible({ timeout: 60000 });
 
     // 2. Verificar que el nuevo trabajador aparece en Empleados usando los filtros
     await openFiltersIfCollapsed(page);
@@ -130,7 +130,7 @@ test.describe("Escenario 7 (Recursos Humanos): Contratación, Contratos, Asisten
     await expect(empRowForFicha).toBeVisible({ timeout: 15000 });
     await empRowForFicha.getByRole("link", { name: /Ver ficha/i }).click();
 
-    await page.waitForURL(/\/hr\/employees\/\d+/, { timeout: 15000 });
+    await page.waitForURL(/\/hr\/employees\/\d+/, { timeout: 45000, waitUntil: "domcontentloaded" });
     await assertNoServerError(page);
     await expect(page.locator("body")).toContainText(dni, { timeout: 15000 });
     await expect(page.locator("body")).toContainText(lastName);

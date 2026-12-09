@@ -9,6 +9,11 @@ if (fs.existsSync(envTestPath)) {
   dotenv.config({ path: envTestPath, override: true });
 }
 
+// La BD de pruebas es remota (Neon): ampliar timeouts de transacciones interactivas de Prisma
+// para el servidor dev que levanta Playwright (el valor por defecto de 5s genera P2028).
+process.env.PRISMA_TX_TIMEOUT_MS ||= "45000";
+process.env.PRISMA_TX_MAX_WAIT_MS ||= "15000";
+
 const authFile = path.resolve(__dirname, "test/functional/.auth/admin.json");
 const videoMode = process.env.PLAYWRIGHT_VIDEO === "on" ? "on" : "retain-on-failure";
 

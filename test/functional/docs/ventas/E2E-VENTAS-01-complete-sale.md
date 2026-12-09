@@ -75,3 +75,7 @@ npx playwright test test/functional/complete-sale.spec.ts
 npx playwright test test/functional/complete-sale.spec.ts --headed
 $env:PLAYWRIGHT_VIDEO="on"; npx playwright test test/functional/complete-sale.spec.ts
 ```
+
+## Notas de estabilidad
+
+* La emisión del comprobante solo aparece cuando `registerSale` confirma el cobro (transacción de hasta 30 s contra la BD remota, más lenta con `--headed`), por lo que el diálogo de Boleta/Factura se espera hasta 60 s.
