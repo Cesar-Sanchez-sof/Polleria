@@ -38,7 +38,6 @@ export function SalesCashDialogs({
   controller,
 }: Readonly<{ controller: SalesManagementController }>) {
   const {
-    tables,
     cashSessionState,
     openCashModal,
     setOpenCashModal,

@@ -107,6 +107,39 @@ describe("DiningTablesService (Dominio de Mesas)", () => {
         inactive: 0,
       });
     });
+
+    it("entrega a cobro S/ 1,379.70 para 32 líneas repetidas de la Mesa 1", async () => {
+      const items = [1, ...Array.from({ length: 31 }, () => 2)].map((quantity, index) => ({
+        id: index + 1,
+        productId: 7,
+        quantity,
+        billedQuantity: 0,
+        unitPrice: 21.9,
+        subtotal: quantity * 21.9,
+        itemStatus: "Pending",
+        notes: null,
+        product: { name: "1/4 Pollo a la Brasa" },
+      }));
+      m.diningTableFindMany.mockResolvedValueOnce([{
+        id: 1,
+        number: 1,
+        capacity: 2,
+        active: true,
+        orders: [{ id: 1, notes: null, order: {
+          id: 23029459,
+          code: "PED-23029459",
+          orderType: "Mesa",
+          orderedAt: new Date("2026-12-05T23:13:00Z"),
+          status: "Received",
+          items,
+        } }],
+      }]);
+
+      const result = await listDiningTables();
+      expect(result.data[0].activeOrder?.items).toHaveLength(32);
+      expect(result.data[0].activeOrder?.total).toBe(1379.7);
+      expect(result.data[0].activeOrder?.remainingTotal).toBe(1379.7);
+    });
   });
 
   describe("listBasicDiningTables", () => {

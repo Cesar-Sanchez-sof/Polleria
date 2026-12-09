@@ -98,6 +98,7 @@ vi.mock("@/lib/realtime/event-emitter", () => ({
 
 vi.mock("@/lib/services/settings/restaurant-config.service", () => ({
   getPrinterConfig: m.getPrinterConfig,
+  getRestaurantInfo: vi.fn().mockResolvedValue({ commercialName: "El Buen Sabor", ruc: "20608976543", address: "Lima", ticketFooter: "Gracias" }),
 }));
 
 vi.mock("@/lib/services/integrations/mercadopago.service", async (importOriginal) => {
@@ -115,12 +116,14 @@ vi.mock("@/lib/services/integrations/mercadopago.service", async (importOriginal
 import { GET as getCustomers, POST as postCustomer } from "@/app/api/customers/route";
 import { POST as postSale } from "@/app/api/sales/route";
 import { GET as getVoucherById } from "@/app/api/sales/voucher/[id]/route";
+import { createVoucherAccessToken, readVoucherAccessToken } from "@/lib/services/sales/voucher-access-token";
 import { POST as postPreference } from "@/app/api/payments/mercadopago/preference/route";
 import { POST as postWebhook } from "@/app/api/webhooks/mercadopago/route";
 import { POST as postRealtime } from "@/app/api/realtime/route";
 
 describe("Characterization: Sales, Customers, Payments & Realtime Domain Handlers", () => {
   beforeEach(() => {
+    vi.stubEnv("SESSION_SECRET", "test-secret-for-voucher-access-1234567890");
     vi.clearAllMocks();
     m.getPrinterConfig.mockResolvedValue({
       ticketWidth: "80mm",
@@ -305,6 +308,8 @@ describe("Characterization: Sales, Customers, Payments & Realtime Domain Handler
       expect(json.invoice.fullCode).toBe("B001-00000001");
       expect(json.invoice.total).toBe(70.0);
       expect(json.invoice.change).toBe(30.0);
+      expect(json.invoice.s3Url).toBeUndefined();
+      expect(readVoucherAccessToken(json.invoice.voucherUrl.split("/").at(-1) ?? "", 1)).toBe(201);
       expect(m.postSaleJournalEntries).toHaveBeenCalled();
       expect(m.broadcastRealtimeEvent).toHaveBeenCalledWith("PAYMENT_RECEIVED", expect.anything());
     });
@@ -392,16 +397,55 @@ describe("Characterization: Sales, Customers, Payments & Realtime Domain Handler
       });
       m.getVoucherPresignedUrl.mockResolvedValueOnce("https://s3.presigned.url");
 
-      const req = new NextRequest("http://localhost:3000/api/sales/voucher/201?format=json");
+      const token = createVoucherAccessToken(201, 1);
+      const req = new NextRequest(`http://localhost:3000/api/sales/voucher/${token}?format=json`);
       const res = await getVoucherById(req, {
-        params: Promise.resolve({ id: "201" }),
+        params: Promise.resolve({ id: token }),
       });
       const json = await res.json();
 
       expect(res.status).toBe(200);
       expect(json.invoiceCode).toBe("B001-000001");
       expect(json.total).toBe(70.0);
-      expect(json.downloadUrl).toBe("https://s3.presigned.url");
+      expect(json.downloadUrl).toBe(`/api/sales/voucher/${token}?download=1`);
+      expect(json.s3Url).toBeUndefined();
+    });
+
+    it("GET /api/sales/voucher/[id] muestra un PDF aunque el S3 antiguo apunte a JSON", async () => {
+      m.salesInvoiceFindUnique.mockResolvedValueOnce({
+        id: 201,
+        voucherType: "Boleta",
+        series: "B001",
+        number: 1,
+        createdAt: new Date("2026-12-07T23:13:00-05:00"),
+        subtotal: 1169.24,
+        igv: 210.46,
+        totalAmount: 1379.7,
+        s3Url: "/storage/comprobantes/boletas/2026/12/07/B001-000001.pdf",
+        customer: { firstName: "Cliente", lastName: "General", documentNumber: "00000000" },
+        items: [
+          { id: 1, name: "1/4 Pollo a la Brasa", quantity: 1, subtotal: 21.9 },
+          ...Array.from({ length: 31 }, (_, index) => ({ id: index + 2, name: "1/4 Pollo a la Brasa", quantity: 2, subtotal: 43.8 })),
+        ],
+        payments: [{ paymentType: { name: "Efectivo" } }],
+      });
+
+      const token = createVoucherAccessToken(201, 1);
+      const req = new NextRequest(`http://localhost:3000/api/sales/voucher/${token}`);
+      const res = await getVoucherById(req, { params: Promise.resolve({ id: token }) });
+
+      expect(res.status).toBe(200);
+      expect(res.headers.get("content-type")).toBe("application/pdf");
+      expect(res.headers.get("content-disposition")).toContain("inline");
+      expect(Buffer.from(await res.arrayBuffer()).subarray(0, 5).toString()).toBe("%PDF-");
+      expect(m.getVoucherPresignedUrl).not.toHaveBeenCalled();
+    });
+
+    it("no permite consultar un comprobante cambiando el número de la URL", async () => {
+      const req = new NextRequest("http://localhost:3000/api/sales/voucher/145");
+      const res = await getVoucherById(req, { params: Promise.resolve({ id: "145" }) });
+      expect(res.status).toBe(404);
+      expect(m.salesInvoiceFindUnique).not.toHaveBeenCalled();
     });
   });
 

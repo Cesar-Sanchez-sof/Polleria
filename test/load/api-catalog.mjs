@@ -39,7 +39,7 @@ export const API_CATALOG = [
   { route: "/api/cash-sessions/movements", domain: "sales", methods: ["GET", "POST"], safety: "read", samplePath: ({ ids }) => ids.cashSession ? `/api/cash-sessions/movements?sessionId=${ids.cashSession}` : "" },
   { route: "/api/customers", domain: "sales", methods: ["GET", "POST"], safety: "read", samplePath: () => "/api/customers" },
   { route: "/api/orders", domain: "sales", methods: ["GET", "POST"], safety: "read", samplePath: () => "/api/orders" },
-  { route: "/api/orders/[id]", domain: "sales", methods: ["GET", "PUT", "DELETE"], safety: "read", samplePath: ({ ids }) => ids.order ? `/api/orders/${ids.order}` : "" },
+  { route: "/api/orders/[id]", domain: "sales", methods: ["GET", "PUT", "PATCH", "DELETE"], safety: "read", samplePath: ({ ids }) => ids.order ? `/api/orders/${ids.order}` : "" },
   { route: "/api/orders/drinks", domain: "sales", methods: ["GET", "PATCH"], safety: "read", samplePath: () => "/api/orders/drinks" },
   { route: "/api/payment-methods", domain: "sales", methods: ["GET"], safety: "read", samplePath: () => "/api/payment-methods" },
   { route: "/api/payments/mercadopago/preference", domain: "sales", methods: ["POST"], safety: "external-heavy" },

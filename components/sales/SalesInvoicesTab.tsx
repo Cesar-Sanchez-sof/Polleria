@@ -43,17 +43,14 @@ export function SalesInvoicesTab({
     setVoucherOriginFilter,
     voucherCustomerFilter,
     setVoucherCustomerFilter,
-    voucherType,
-    setVoucherType,
     filteredSaleVouchers,
     voucherCustomerOptions,
     voucherPaymentOptions,
     voucherOriginOptions,
     voucherColumns,
   } = controller;
+  if (activeTab !== "invoices") return null;
   return (
-    <>
-      {activeTab === "invoices" && (
         <main className="flex-1 w-full min-w-0 p-3 sm:p-6 flex flex-col gap-5">
           {/* Tarjetas KPI de Resumen de Ventas Diarias */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
@@ -130,9 +127,10 @@ export function SalesInvoicesTab({
               resultCount={filteredSaleVouchers.length}
               itemLabel={`de ${saleVouchers.length} comprobantes`}
             >
-              <label className="flex min-w-[145px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              <label htmlFor="inv-date-filter" className="flex min-w-[145px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                 Fecha
                 <NativeSelect
+                  id="inv-date-filter"
                   value={salesDateFilter}
                   onChange={(e) => setSalesDateFilter(e.target.value)}
                   className="h-9 rounded-lg text-xs"
@@ -143,9 +141,10 @@ export function SalesInvoicesTab({
                   </NativeSelectOption>
                 </NativeSelect>
               </label>
-              <label className="flex min-w-[145px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              <label htmlFor="inv-type-filter" className="flex min-w-[145px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                 Comprobante
                 <NativeSelect
+                  id="inv-type-filter"
                   value={voucherTypeFilter}
                   onChange={(e) =>
                     setVoucherTypeFilter(
@@ -162,9 +161,10 @@ export function SalesInvoicesTab({
                   <NativeSelectOption value="Ticket">Ticket</NativeSelectOption>
                 </NativeSelect>
               </label>
-              <label className="flex min-w-[150px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              <label htmlFor="inv-payment-filter" className="flex min-w-[150px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                 Pago
                 <NativeSelect
+                  id="inv-payment-filter"
                   value={voucherPaymentFilter}
                   onChange={(e) => setVoucherPaymentFilter(e.target.value)}
                   className="h-9 rounded-lg text-xs"
@@ -179,9 +179,10 @@ export function SalesInvoicesTab({
                   ))}
                 </NativeSelect>
               </label>
-              <label className="flex min-w-[150px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              <label htmlFor="inv-origin-filter" className="flex min-w-[150px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                 Origen
                 <NativeSelect
+                  id="inv-origin-filter"
                   value={voucherOriginFilter}
                   onChange={(e) => setVoucherOriginFilter(e.target.value)}
                   className="h-9 rounded-lg text-xs"
@@ -196,9 +197,10 @@ export function SalesInvoicesTab({
                   ))}
                 </NativeSelect>
               </label>
-              <label className="flex min-w-[170px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              <label htmlFor="inv-customer-filter" className="flex min-w-[170px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                 Cliente
                 <NativeSelect
+                  id="inv-customer-filter"
                   value={voucherCustomerFilter}
                   onChange={(e) => setVoucherCustomerFilter(e.target.value)}
                   className="h-9 rounded-lg text-xs"
@@ -231,7 +233,5 @@ export function SalesInvoicesTab({
             }}
           />
         </main>
-      )}
-    </>
   );
 }

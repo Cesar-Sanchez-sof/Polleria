@@ -126,7 +126,7 @@ async function buildOpenApiSpec(): Promise<OpenAPIV3.Document> {
 
 export const GET = async () => {
   if (process.env.NODE_ENV !== 'production') {
-    return NextResponse.json(await buildOpenApiSpec());
+    return NextResponse.json(await buildOpenApiSpec(), { headers: { 'Cache-Control': 'no-store' } });
   }
   if (!cachedSpecPromise) {
     cachedSpecPromise = buildOpenApiSpec().catch((err) => {
@@ -134,5 +134,5 @@ export const GET = async () => {
       throw err;
     });
   }
-  return NextResponse.json(await cachedSpecPromise);
+  return NextResponse.json(await cachedSpecPromise, { headers: { 'Cache-Control': 'no-store' } });
 };

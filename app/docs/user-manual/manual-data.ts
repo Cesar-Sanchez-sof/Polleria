@@ -262,7 +262,7 @@ export const USER_MANUAL_SECTIONS: readonly ManualSection[] = [
       },
       {
         title: "Consultar facturas y hacer arqueo de cierre",
-        description: "En 'Facturas de Venta' descarga XML/PDF/CDR SUNAT. Al finalizar el turno, registra ingresos/egresos manuales y realiza el conteo por denominación para cerrar caja.",
+        description: "En 'Boletas y facturas' descarga XML/PDF/CDR SUNAT. Al finalizar el turno, registra ingresos/egresos manuales y realiza el conteo por denominación para cerrar caja.",
         where: "/sales?tab=invoices y /sales?tab=cashier",
         actionPermission: "caja.editar",
       },

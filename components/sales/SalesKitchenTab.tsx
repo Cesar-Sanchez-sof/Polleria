@@ -26,6 +26,71 @@ import {
 
 import type { SalesManagementController } from "@/components/sales/useSalesManagement";
 
+function getKitchenCardStyle(isReady: boolean, isDelivered: boolean): string {
+  if (isReady && !isDelivered) {
+    return "border-purple-400 bg-white shadow-md ring-2 ring-purple-500/20";
+  }
+  if (isDelivered) {
+    return "border-slate-200 bg-slate-50/70 opacity-80";
+  }
+  return "border-slate-200 bg-white shadow-xs";
+}
+
+function getKitchenHeaderStyle(isReady: boolean, isDelivered: boolean): string {
+  if (isReady && !isDelivered) {
+    return "bg-purple-50/70 border-purple-100";
+  }
+  if (isDelivered) {
+    return "bg-slate-100/70 border-slate-200";
+  }
+  return "bg-slate-50 border-slate-200";
+}
+
+function getDeliverButtonStyle(isDelivered: boolean, isReady: boolean): string {
+  if (isDelivered) {
+    return "bg-slate-200 hover:bg-slate-300 text-slate-700";
+  }
+  if (isReady) {
+    return "bg-purple-600 hover:bg-purple-700 text-white shadow-xs";
+  }
+  return "bg-slate-800 hover:bg-slate-900 text-white";
+}
+
+function renderKitchenBadge(
+  isDelivered: boolean,
+  isReady: boolean,
+  kitchenStatus: string,
+) {
+  if (isDelivered) {
+    return (
+      <Badge className="bg-slate-200 text-slate-800 hover:bg-slate-200 font-bold text-[10px] flex items-center gap-1">
+        <Check className="w-3 h-3 text-slate-600" />
+        Entregado
+      </Badge>
+    );
+  }
+  if (isReady) {
+    return (
+      <Badge className="bg-purple-600 text-white hover:bg-purple-700 font-bold text-[10px] animate-pulse flex items-center gap-1">
+        <Flame className="w-3 h-3" />
+        LISTO PARA SERVIR
+      </Badge>
+    );
+  }
+  if (kitchenStatus === "Preparing") {
+    return (
+      <Badge className="bg-amber-100 text-amber-800 border-amber-200 hover:bg-amber-100 font-bold text-[10px]">
+        En Cocina
+      </Badge>
+    );
+  }
+  return (
+    <Badge className="bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-100 font-bold text-[10px]">
+      Recibido
+    </Badge>
+  );
+}
+
 export function SalesKitchenTab({
   controller,
 }: Readonly<{ controller: SalesManagementController }>) {
@@ -45,9 +110,8 @@ export function SalesKitchenTab({
     goToCounterPayment,
     openWaiterPayment,
   } = controller;
+  if (activeTab !== "kitchen") return null;
   return (
-    <>
-      {activeTab === "kitchen" && (
         <main className="flex-1 w-full min-w-0 p-3 sm:p-6 flex flex-col gap-5">
           {/* Tarjetas resumen de estado de entrega */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
@@ -203,23 +267,11 @@ export function SalesKitchenTab({
                 return (
                   <Card
                     key={`delivery-${order.type}-${order.orderId}-${order.identifier}`}
-                    className={`rounded-2xl border transition-all overflow-hidden flex flex-col ${
-                      isReady && !isDelivered
-                        ? "border-purple-400 bg-white shadow-md ring-2 ring-purple-500/20"
-                        : isDelivered
-                          ? "border-slate-200 bg-slate-50/70 opacity-80"
-                          : "border-slate-200 bg-white shadow-xs"
-                    }`}
+                    className={`rounded-2xl border transition-all overflow-hidden flex flex-col ${getKitchenCardStyle(isReady, isDelivered)}`}
                   >
                     {/* Header de la Tarjeta */}
                     <div
-                      className={`p-3.5 border-b flex items-center justify-between ${
-                        isReady && !isDelivered
-                          ? "bg-purple-50/70 border-purple-100"
-                          : isDelivered
-                            ? "bg-slate-100/70 border-slate-200"
-                            : "bg-slate-50 border-slate-200"
-                      }`}
+                      className={`p-3.5 border-b flex items-center justify-between ${getKitchenHeaderStyle(isReady, isDelivered)}`}
                     >
                       <div className="flex items-center gap-2">
                         {order.type === "Mesa" ? (
@@ -242,25 +294,7 @@ export function SalesKitchenTab({
                       </div>
 
                       {/* Estado Cocina Badge */}
-                      {isDelivered ? (
-                        <Badge className="bg-slate-200 text-slate-800 hover:bg-slate-200 font-bold text-[10px] flex items-center gap-1">
-                          <Check className="w-3 h-3 text-slate-600" />
-                          Entregado
-                        </Badge>
-                      ) : isReady ? (
-                        <Badge className="bg-purple-600 text-white hover:bg-purple-700 font-bold text-[10px] animate-pulse flex items-center gap-1">
-                          <Flame className="w-3 h-3" />
-                          LISTO PARA SERVIR
-                        </Badge>
-                      ) : order.kitchenStatus === "Preparing" ? (
-                        <Badge className="bg-amber-100 text-amber-800 border-amber-200 hover:bg-amber-100 font-bold text-[10px]">
-                          En Cocina
-                        </Badge>
-                      ) : (
-                        <Badge className="bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-100 font-bold text-[10px]">
-                          Recibido
-                        </Badge>
-                      )}
+                      {renderKitchenBadge(isDelivered, isReady, order.kitchenStatus)}
                     </div>
 
                     {/* Información Destino / Cliente */}
@@ -299,9 +333,9 @@ export function SalesKitchenTab({
                     {/* Lista de Platos de la Comanda */}
                     <div className="p-4 flex-1 flex flex-col gap-2">
                       <div className="space-y-1.5">
-                        {order.items.map((item, idx) => (
+                        {order.items.map((item) => (
                           <div
-                            key={`item-${order.orderId}-${idx}`}
+                            key={`item-${order.orderId}-${item.id ?? item.productId ?? item.name ?? item.productName}`}
                             className="flex items-start justify-between text-xs py-1 px-2 rounded-lg bg-slate-50 border border-slate-100"
                           >
                             <div className="flex-1 pr-2">
@@ -353,13 +387,7 @@ export function SalesKitchenTab({
                             )
                           }
                           size="sm"
-                          className={`w-full font-bold text-xs h-9 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer col-span-2 ${
-                            isDelivered
-                              ? "bg-slate-200 hover:bg-slate-300 text-slate-700"
-                              : isReady
-                                ? "bg-purple-600 hover:bg-purple-700 text-white shadow-xs"
-                                : "bg-slate-800 hover:bg-slate-900 text-white"
-                          }`}
+                          className={`w-full font-bold text-xs h-9 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer col-span-2 ${getDeliverButtonStyle(isDelivered, isReady)}`}
                         >
                           {isDelivered ? (
                             <>
@@ -405,7 +433,5 @@ export function SalesKitchenTab({
             </div>
           )}
         </main>
-      )}
-    </>
   );
 }

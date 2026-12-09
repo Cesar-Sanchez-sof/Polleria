@@ -1,15 +1,14 @@
 import type { OpenAPIV3 } from 'openapi-types';
 
 /**
- * Base OpenAPI definition used by swagger-jsdoc.
- * Adjust the `info` section as needed for your project.
+ * Metadatos y esquemas compartidos de la especificación OpenAPI.
  */
 export const swaggerDefinition: OpenAPIV3.Document = {
   openapi: '3.0.3',
   info: {
-    title: 'Polleria API',
-    version: '1.0.0',
-    description: 'Documentación automática de todos los endpoints de la aplicación Polleria',
+    title: 'Los Betos · API del restaurante',
+    version: '0.1.0',
+    description: 'Contratos HTTP del ERP: ventas, cocina, inventario, compras, contabilidad, personal, seguridad e integraciones. Cada operación incluye sus permisos y casos de uso.',
   },
   paths: {},
   servers: [{ url: '/' }],
@@ -34,6 +33,7 @@ export const swaggerDefinition: OpenAPIV3.Document = {
     { name: 'Cash', description: 'Sesiones de caja chica, movimientos, aperturas y cierres.' },
     { name: 'Audit', description: 'Auditoría de seguridad y trazabilidad de eventos del sistema.' },
     { name: 'Assistant', description: 'Asistente financiero con inteligencia artificial.' },
+    { name: 'AgentEvaluations', description: 'Ejecuciones y resultados de evaluación de agentes.' },
     { name: 'PLE', description: 'Libros electrónicos SUNAT (PLE) y simulación SIRE.' },
     { name: 'FacturacionElectronica', description: 'Emisión serverless de comprobantes UBL 2.1 hacia SUNAT Beta y almacenamiento S3.' },
     { name: 'Realtime', description: 'Flujo de eventos en tiempo real vía Server-Sent Events.' },

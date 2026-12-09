@@ -22,6 +22,19 @@ import { formatCurrency } from "@/lib/services/sales/tables.service";
 
 import type { SalesManagementController } from "@/components/sales/useSalesManagement";
 
+const PAYMENT_KITCHEN_BADGE_STYLES: Record<string, string> = {
+  Served: "bg-cyan-100 text-cyan-800",
+  Ready: "bg-purple-100 text-purple-800",
+  Preparing: "bg-amber-100 text-amber-800",
+};
+
+const PAYMENT_KITCHEN_LABELS: Record<string, string> = {
+  Served: "Servido",
+  Ready: "Listo para servir",
+  Preparing: "Preparando",
+  Received: "Recibido",
+};
+
 export function SalesPaymentsTab({
   controller,
 }: Readonly<{ controller: SalesManagementController }>) {
@@ -33,9 +46,8 @@ export function SalesPaymentsTab({
     goToCounterPayment,
     openWaiterPayment,
   } = controller;
+  if (activeTab !== "payments") return null;
   return (
-    <>
-      {activeTab === "payments" && (
         <main className="flex-1 w-full min-w-0 p-3 sm:p-6 flex flex-col gap-5">
           {/* Banner de Resumen de Cuentas por Cobrar */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -96,24 +108,12 @@ export function SalesPaymentsTab({
                         </span>
                         <Badge
                           className={`text-[10px] font-bold border-none ${
-                            charge.kitchenStatus === "Served"
-                              ? "bg-cyan-100 text-cyan-800"
-                              : charge.kitchenStatus === "Ready"
-                                ? "bg-purple-100 text-purple-800"
-                                : charge.kitchenStatus === "Preparing"
-                                  ? "bg-amber-100 text-amber-800"
-                                  : "bg-blue-100 text-blue-800"
+                            PAYMENT_KITCHEN_BADGE_STYLES[charge.kitchenStatus] ??
+                            "bg-blue-100 text-blue-800"
                           }`}
                         >
-                          {charge.kitchenStatus === "Served"
-                            ? "Servido"
-                            : charge.kitchenStatus === "Ready"
-                              ? "Listo para servir"
-                              : charge.kitchenStatus === "Preparing"
-                                ? "Preparando"
-                                : charge.kitchenStatus === "Received"
-                                  ? "Recibido"
-                                  : charge.kitchenStatus}
+                          {PAYMENT_KITCHEN_LABELS[charge.kitchenStatus] ??
+                            charge.kitchenStatus}
                         </Badge>
                       </div>
 
@@ -132,8 +132,8 @@ export function SalesPaymentsTab({
 
                       {/* Ítems pedidos */}
                       <div className="bg-white p-2.5 rounded-lg border border-slate-200/80 max-h-24 overflow-y-auto text-xs text-slate-700 flex flex-col gap-1">
-                        {charge.items.map((it, idx) => (
-                          <div key={idx} className="flex justify-between">
+                        {charge.items.map((it) => (
+                          <div key={`${charge.orderId}-${it.productId ?? it.name}-${it.quantity}`} className="flex justify-between">
                             <span className="line-clamp-1">
                               {it.quantity}x {it.name}
                             </span>
@@ -193,7 +193,5 @@ export function SalesPaymentsTab({
             )}
           </Card>
         </main>
-      )}
-    </>
   );
 }

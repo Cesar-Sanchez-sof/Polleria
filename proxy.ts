@@ -36,6 +36,23 @@ export async function proxy(request: NextRequest) {
   const rawCookie = request.cookies.get(SESSION_COOKIE)?.value;
   const session = await verifySession(rawCookie);
 
+  // Los archivos antiguos de comprobantes estaban en public/. Nunca servirlos
+  // directamente: el PDF autenticado se obtiene mediante /api/sales/voucher/{token}.
+  let storagePath = pathname;
+  try {
+    storagePath = decodeURIComponent(decodeURIComponent(pathname));
+  } catch {
+    // Una ruta mal codificada tampoco debe abrir archivos estáticos.
+  }
+  if (/^\/(?:storage\/comprobantes|api\/storage)\/(?:boletas|facturas|tickets)(?:\/|$)/i.test(storagePath)) {
+    return applySecurityHeaders(NextResponse.json({ error: "No encontrado" }, { status: 404 }));
+  }
+
+  // Las imágenes públicas de storage conservan su ruta existente.
+  if (pathname.startsWith("/api/storage/")) {
+    return applySecurityHeaders(NextResponse.next());
+  }
+
 
   // Recursos estáticos públicos e imágenes de marca
   if (
@@ -88,6 +105,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|images|Los_Betos_Logo.jpg|balance.png|estado_resultados.png|libro_mayor.png|restauranteCaja.html|restauranteCocina.html|api/auth/login|api/auth/recuperar|api/branding|api/webhooks|api/storage).*)",
+    "/((?!_next/static|_next/image|favicon.ico|images|Los_Betos_Logo.jpg|balance.png|estado_resultados.png|libro_mayor.png|restauranteCaja.html|restauranteCocina.html|api/auth/login|api/auth/recuperar|api/branding|api/webhooks).*)",
   ],
 };

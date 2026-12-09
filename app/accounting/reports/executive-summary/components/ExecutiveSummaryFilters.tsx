@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
@@ -8,15 +7,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { CalendarRange, Printer } from "lucide-react";
 
 interface Props {
   year: number;
   years: number[];
   onYear: (value: number) => void;
-  onReset: () => void;
-  onPrint: () => void;
-  isCustomYear: boolean;
   currentYear: number;
 }
 
@@ -27,18 +22,15 @@ export function ExecutiveSummaryFilters({
   year,
   years,
   onYear,
-  onReset,
-  onPrint,
-  isCustomYear,
   currentYear,
 }: Readonly<Props>) {
   return (
     <div className="flex flex-col gap-2 print:hidden">
-      <div className="flex flex-wrap items-center gap-3 bg-slate-50/70 dark:bg-slate-800/75 rounded-lg px-3 py-2.5">
+      <div className="flex flex-wrap items-center gap-3 rounded-lg bg-slate-50/70 px-3 py-2.5 dark:border dark:border-slate-700 dark:bg-slate-800/75">
         <div className="flex flex-row items-center gap-2">
           <label
             htmlFor="executive-summary-year"
-            className="text-[11px] font-bold uppercase tracking-wider text-slate-500"
+            className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300"
           >
             Ejercicio
           </label>
@@ -50,7 +42,7 @@ export function ExecutiveSummaryFilters({
           >
             <SelectTrigger
               id="executive-summary-year"
-              className="h-9 w-32 rounded-lg border-slate-200 bg-white text-xs shadow-none"
+              className="h-9 w-40 rounded-lg border-slate-200 bg-white text-xs shadow-none dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
             >
               <SelectValue placeholder="Año" />
             </SelectTrigger>
@@ -67,33 +59,10 @@ export function ExecutiveSummaryFilters({
           </Select>
         </div>
 
-        <span className="text-[11px] text-slate-400 max-w-md">
+        <span className="max-w-md text-[11px] text-slate-400 dark:text-slate-300">
           Consolida efectivo, rentabilidad, balance, rendimiento y posición del año calendario
           seleccionado.
         </span>
-
-        <div className="ml-auto flex items-center gap-2">
-          <Button
-            variant="outline"
-            type="button"
-            onClick={onReset}
-            disabled={!isCustomYear}
-            title="Usar el año en curso"
-            className="inline-flex items-center gap-1.5 px-3 py-2 bg-red-800 hover:bg-red-900 text-white hover:text-white rounded-lg text-xs font-semibold border-slate-200 shadow-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed h-9"
-          >
-            <CalendarRange className="w-4 h-4" />
-            Este año
-          </Button>
-          <Button
-            variant="outline"
-            type="button"
-            onClick={onPrint}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border-slate-200 bg-white text-slate-700 hover:bg-slate-50 shadow-none cursor-pointer h-9"
-          >
-            <Printer className="w-4 h-4" />
-            Imprimir
-          </Button>
-        </div>
       </div>
     </div>
   );

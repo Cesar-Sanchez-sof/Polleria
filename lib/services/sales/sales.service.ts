@@ -1,16 +1,16 @@
 import { prisma } from "@/lib/prisma";
-import { calculateDailySalesSummary } from "@/lib/utils/sales-helpers";
+import { calculateChangeAmount, calculateDailySalesSummary } from "@/lib/utils/sales-helpers";
 import { postSaleJournalEntries } from "@/lib/services/accounting/accounting-posting.service";
 import {
   uploadVoucherToS3,
   buildVoucherS3Key,
   getS3Config,
-  getVoucherPresignedUrl,
 } from "@/lib/services/integrations/s3-storage.service";
 import { broadcastRealtimeEvent } from "@/lib/realtime/event-emitter";
 import { formatDateToIso } from "@/lib/dates";
 import { ClosedPeriodError } from "@/lib/accounting/closing";
-import { getPrinterConfig } from "@/lib/services/settings/restaurant-config.service";
+import { getPrinterConfig, getRestaurantInfo } from "@/lib/services/settings/restaurant-config.service";
+import { createVoucherPdf } from "@/lib/services/sales/voucher-pdf";
 import { isValidVoucherSeries, formatVoucherCode } from "@/lib/utils/series-validation";
 import {
   findOrCreateCustomerForSale,
@@ -142,6 +142,10 @@ export async function registerSale(body: RegisterSaleInput): Promise<RegisterSal
   const voucherType = body.voucherType ?? body.voucher_type;
   const customerInput = body.customer;
   const amountReceived = body.amountReceived ?? body.received_amount;
+  const receivedAmount = amountReceived === undefined ? undefined : Math.round(Number(amountReceived) * 100) / 100;
+  if (receivedAmount !== undefined && (!Number.isFinite(receivedAmount) || receivedAmount < 0)) {
+    throw new ValidationError("El monto recibido no es válido.");
+  }
   const gateway = body.gateway;
 
   if (!orderId || Number.isNaN(orderId)) {
@@ -256,10 +260,9 @@ export async function registerSale(body: RegisterSaleInput): Promise<RegisterSal
     }
   }
 
-  if (!isSplitPayment && paymentType?.name === "Efectivo" && amountReceived) {
-    if (amountReceived < roundedTotal) {
-      throw new ValidationError(`El monto recibido (S/ ${amountReceived.toFixed(2)}) es menor al total a pagar (S/ ${roundedTotal.toFixed(2)}).`);
-    }
+  if (!isSplitPayment && paymentType?.name === "Efectivo" && receivedAmount !== undefined) {
+    const cashValidation = calculateChangeAmount(roundedTotal, receivedAmount);
+    if (!cashValidation.isValid) throw new ValidationError(cashValidation.error ?? "Monto recibido insuficiente.");
   }
 
   // Resolver o registrar cliente
@@ -540,6 +543,28 @@ export async function registerSale(body: RegisterSaleInput): Promise<RegisterSal
   const yapeProofUrl: string | null = null;
 
   try {
+    const restaurant = await getRestaurantInfo();
+    const pdf = await createVoucherPdf({
+      restaurant: {
+        name: restaurant.commercialName || restaurant.name,
+        ruc: restaurant.ruc,
+        address: restaurant.address,
+        footer: restaurant.ticketFooter || "Gracias por su preferencia",
+      },
+      voucherType: docType,
+      code: fullCode,
+      issuedAt: now,
+      customer: { name: customerName, documentNumber: customerDoc },
+      items: selectedItems.map(({ item, quantity, subtotal }) => ({
+        name: item.product.name,
+        quantity,
+        subtotal,
+      })),
+      subtotal: taxableSubtotal,
+      igv: calculatedIgv,
+      total: roundedTotal,
+      paymentMethod: paymentMethodName,
+    });
     const s3Res: any = await uploadVoucherToS3({
       voucherId: transaction.invoice.id,
       voucherType: docType as "Boleta" | "Factura",
@@ -547,7 +572,7 @@ export async function registerSale(body: RegisterSaleInput): Promise<RegisterSal
       number: sequentialNumber,
       format: "pdf",
       date: transaction.invoice.issuedAt ? new Date(transaction.invoice.issuedAt) : now,
-    });
+    }, pdf);
 
     const publicUrl = typeof s3Res === "string" ? s3Res : s3Res?.publicUrl || s3Res?.url;
     if (publicUrl && !yapeProofUrl) {
@@ -565,7 +590,7 @@ export async function registerSale(body: RegisterSaleInput): Promise<RegisterSal
 
   const primaryTableOrder = order.tables.find((t) => !t.notes?.includes("[Anexa a Mesa")) ?? order.tables[0];
   const associatedTable = primaryTableOrder?.table ?? null;
-  const change = amountReceived ? Math.max(0, Math.round((amountReceived - roundedTotal) * 100) / 100) : 0;
+  const change = receivedAmount === undefined ? 0 : Math.max(0, Math.round((receivedAmount - roundedTotal) * 100) / 100);
 
 
   const safeIssuedAt = (transaction.invoice.createdAt || now).toISOString();
@@ -607,7 +632,7 @@ export async function registerSale(body: RegisterSaleInput): Promise<RegisterSal
       igv: calculatedIgv,
       total: roundedTotal,
       paymentMethod: paymentMethodName,
-      amountReceived: amountReceived ?? roundedTotal,
+      amountReceived: receivedAmount ?? roundedTotal,
       change,
       customer: {
         id: customerId,
@@ -779,17 +804,54 @@ export async function listSalesVouchers(filters?: {
   };
 }
 
+/** Genera el PDF desde los datos persistidos para que también funcionen comprobantes anteriores. */
+export async function getVoucherPdfById(voucherId: number): Promise<Uint8Array> {
+  if (!Number.isSafeInteger(voucherId) || voucherId <= 0) {
+    throw new ValidationError("ID de comprobante inválido.");
+  }
+
+  const invoice = await prisma.salesInvoice.findUnique({
+    where: { id: voucherId },
+    include: {
+      customer: true,
+      items: { orderBy: { id: "asc" } },
+      payments: { include: { paymentType: true } },
+    },
+  });
+  if (!invoice) throw new NotFoundError("Comprobante no encontrado.");
+
+  const restaurant = await getRestaurantInfo();
+  return createVoucherPdf({
+    restaurant: {
+      name: restaurant.commercialName || restaurant.name,
+      ruc: restaurant.ruc,
+      address: restaurant.address,
+      footer: restaurant.ticketFooter || "Gracias por su preferencia",
+    },
+    voucherType: invoice.voucherType,
+    code: formatVoucherCode(invoice.series, invoice.number),
+    issuedAt: invoice.createdAt,
+    customer: {
+      name: `${invoice.customer.firstName} ${invoice.customer.lastName || ""}`.trim(),
+      documentNumber: invoice.customer.documentNumber,
+    },
+    items: invoice.items.map((item) => ({
+      name: item.name,
+      quantity: item.quantity,
+      subtotal: Number(item.subtotal),
+    })),
+    subtotal: Number(invoice.subtotal),
+    igv: Number(invoice.igv),
+    total: Number(invoice.totalAmount),
+    paymentMethod: invoice.payments.map((payment) => payment.paymentType.name).join(" + ") || "Sin especificar",
+  });
+}
+
 /**
  * Consulta el detalle y URL de descarga de un comprobante almacenado en S3.
  */
-export async function getVoucherDetailsById(
-  voucherId: number,
-  format?: string | null
-): Promise<{
-  id: number;
+export async function getVoucherDetailsById(voucherId: number): Promise<{
   invoiceCode: string;
-  s3Url: string | null;
-  downloadUrl: string | null;
   issuedAt: Date;
   total: any;
 }> {
@@ -808,16 +870,8 @@ export async function getVoucherDetailsById(
     throw new NotFoundError("Comprobante no encontrado.");
   }
 
-  let downloadUrl: string | null = null;
-  if (invoice.s3Url) {
-    downloadUrl = await getVoucherPresignedUrl(invoice.s3Url, 3600);
-  }
-
   return {
-    id: invoice.id,
     invoiceCode: `${invoice.series}-${String(invoice.number).padStart(6, "0")}`,
-    s3Url: invoice.s3Url,
-    downloadUrl: downloadUrl || invoice.s3Url,
     issuedAt: invoice.issuedAt,
     total: invoice.totalAmount,
   };

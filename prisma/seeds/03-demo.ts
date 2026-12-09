@@ -281,6 +281,53 @@ export async function seedDemo(prisma: PrismaClient): Promise<void> {
   }
   console.log(`✔ ${SALES.length} ventas (boletas y facturas) con sus pagos, ${days.length} sesiones de caja (hoy abierta), kardex y asientos contables.`);
 
+  // ───────────────────────── Cobertura mensual 2026 (periodos, caja y asientos) ─────────────────────────
+  const accCash = await prisma.accountingAccount.findFirst({ where: { id: 10 } }) ?? await prisma.accountingAccount.findFirst();
+  const accPayable = await prisma.accountingAccount.findFirst({ where: { id: 28 } }) ?? await prisma.accountingAccount.findFirst({ skip: 1 });
+  const cashReg = await prisma.cashRegister.findFirst();
+  const adminUsr = await prisma.user.findFirst();
+  for (let m = 1; m <= 12; m++) {
+    const mm = String(m).padStart(2, "0");
+    const lastDay = new Date(Date.UTC(2026, m, 0)).getUTCDate();
+    const start = new Date(`2026-${mm}-01T00:00:00.000Z`);
+    const end = new Date(`2026-${mm}-${String(lastDay).padStart(2, "0")}T23:59:59.999Z`);
+    let period = await prisma.accountingPeriod.findFirst({ where: { startDate: { gte: start, lte: end } } });
+    if (!period) {
+      period = await prisma.accountingPeriod.create({ data: { startDate: start, endDate: end, status: "OPEN" } });
+    }
+    if (cashReg && adminUsr) {
+      const hasSession = await prisma.cashSession.findFirst({ where: { openedAt: { gte: start, lte: end } } });
+      if (!hasSession) {
+        await prisma.cashSession.create({
+          data: {
+            cashRegisterId: cashReg.id, openedById: adminUsr.id, closedById: adminUsr.id,
+            openedAt: new Date(`2026-${mm}-15T13:00:00.000Z`), closedAt: new Date(`2026-${mm}-15T23:00:00.000Z`),
+            initialAmount: 100, salesCash: 350, salesOther: 150, totalSales: 500,
+            expectedAmount: 450, countedAmount: 450, difference: 0, status: "CLOSED",
+          },
+        });
+      }
+    }
+    if (accCash && accPayable) {
+      const hasEntry = await prisma.journalEntry.findFirst({ where: { entryDate: { gte: start, lte: end } } });
+      if (!hasEntry) {
+        await prisma.journalEntry.create({
+          data: {
+            entryDate: new Date(`2026-${mm}-16T12:00:00.000Z`), periodId: period.id,
+            description: `Asiento operativo mensual ${mm}/2026`, book: "Diario", responsible: "Administracion",
+            status: true, code: `MISC/2026/${mm}/0001`, observation: "Movimiento mensual",
+            entryDetails: {
+              create: [
+                { accountId: accPayable.id, description: "Registro de gasto/costo mensual", debit: 100, credit: 0 },
+                { accountId: accCash.id, description: "Salida de caja / bancos", debit: 0, credit: 100 },
+              ],
+            },
+          },
+        });
+      }
+    }
+  }
+
   // ───────────────────────── RR. HH. ─────────────────────────
   console.log("… RR. HH.: contratos, horarios, asistencia, vacaciones, seguros, adelantos y planilla");
   const hr = spawnSync("npx", ["tsx", "prisma/seed-hr-demo.ts", "--with-payroll"], { stdio: "inherit", shell: true });

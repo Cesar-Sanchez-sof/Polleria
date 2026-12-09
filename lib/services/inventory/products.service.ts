@@ -135,6 +135,9 @@ export async function createProductService(input: CreateProductInput) {
   if (!name) {
     throw new ValidationError("El nombre del producto es obligatorio.");
   }
+  if (!/\p{L}/u.test(name)) {
+    throw new ValidationError("El nombre del producto debe contener al menos una letra.");
+  }
 
   if (sellable && (price === null || Number.isNaN(price) || price <= 0)) {
     throw new ValidationError("El precio de venta debe ser un monto mayor a 0.");
@@ -195,8 +198,13 @@ export async function updateProductService(id: number, input: UpdateProductInput
   const rawRecipe = input.recipe ?? input.ingredients;
   const recipe = Array.isArray(rawRecipe) ? rawRecipe : undefined;
 
-  if (name !== undefined && !name) {
-    throw new ValidationError("El nombre no puede estar vacío.");
+  if (name !== undefined) {
+    if (!name) {
+      throw new ValidationError("El nombre no puede estar vacío.");
+    }
+    if (!/\p{L}/u.test(name)) {
+      throw new ValidationError("El nombre del producto debe contener al menos una letra.");
+    }
   }
   if (price !== undefined && (Number.isNaN(price) || price <= 0)) {
     throw new ValidationError("El precio debe ser un número mayor a 0.");

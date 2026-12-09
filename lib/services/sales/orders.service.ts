@@ -7,6 +7,7 @@ import {
 } from "@/lib/services/inventory/product-stock.service";
 import { isBeverage } from "@/lib/utils/product-category";
 import { broadcastRealtimeEvent } from "@/lib/realtime/event-emitter";
+import { logAudit } from "@/lib/services/security/audit.service";
 import {
   ValidationError,
   ConflictError,
@@ -154,8 +155,8 @@ export function mapOrderResponse(p: {
     itemStatus: d.itemStatus,
     notes: d.notes ?? "",
   }));
-  const total = items.reduce((acc, it) => acc + it.subtotal, 0);
-  const remainingTotal = items.reduce((acc, it) => acc + it.remainingQuantity * it.unitPrice, 0);
+  const total = Math.round(items.reduce((acc, it) => acc + it.subtotal, 0) * 100) / 100;
+  const remainingTotal = Math.round(items.reduce((acc, it) => acc + it.remainingQuantity * it.unitPrice, 0) * 100) / 100;
 
   return {
     id: p.id,
@@ -626,7 +627,10 @@ export async function updateOrder(
 /**
  * Cancela un pedido en curso, revierte su stock y libera la mesa.
  */
-export async function cancelOrder(id: number): Promise<{ message: string }> {
+export async function cancelOrder(
+  id: number,
+  context?: { reason?: string; responsible?: string; actor?: { userId: number; username: string } }
+): Promise<{ message: string }> {
   if (!id || Number.isNaN(id)) {
     throw new ValidationError("ID de pedido inválido.");
   }
@@ -692,6 +696,21 @@ export async function cancelOrder(id: number): Promise<{ message: string }> {
         );
       }
     }
+
+    await logAudit({
+      actor: context?.actor ?? null,
+      action: "STATUS_CHANGE",
+      module: "Ventas",
+      entity: "SalesOrder",
+      entityId: id,
+      description: `Cancelación de comanda ${order.code}: ${context?.reason || "Sin motivo especificado"}`,
+      details: {
+        reason: context?.reason || null,
+        responsible: context?.responsible || null,
+        previousStatus: order.status,
+        newStatus: "Cancelled",
+      },
+    }, tx);
   });
 
   try {

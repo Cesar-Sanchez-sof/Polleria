@@ -80,7 +80,7 @@ type TabType =
   | "customers"
   | "invoices";
 
-const SALES_TABS: TabType[] = [
+const SALES_TABS = new Set<TabType>([
   "tables",
   "drinks",
   "kitchen",
@@ -88,7 +88,126 @@ const SALES_TABS: TabType[] = [
   "cashier",
   "customers",
   "invoices",
-];
+]);
+
+const KITCHEN_STATUS_LABELS: Record<string, string> = {
+  Preparing: "Preparando",
+  Served: "Servido",
+};
+
+const GATEWAY_PROVIDERS: Record<string, string> = {
+  yape: "yape_directo",
+  pos: "pos_fisico",
+};
+
+const GATEWAY_MODES: Record<string, string> = {
+  pos: "tap_to_pay",
+  yape: "qr",
+};
+
+function buildPaymentGateway(method: string) {
+  return {
+    provider: GATEWAY_PROVIDERS[method] ?? "efectivo",
+    mode: GATEWAY_MODES[method] ?? "manual",
+  };
+}
+
+function resolvePaymentTypeId(
+  paymentTypes: Array<{ id: number; name: string }>,
+  method: string,
+): number {
+  const found = paymentTypes.find((t) => {
+    const n = t.name.toLowerCase();
+    if (method === "efectivo") return n.includes("efectivo");
+    if (method === "yape") return n.includes("yape");
+    if (method === "pos") return n.includes("pos") || n.includes("tarjeta");
+    return false;
+  });
+  return found?.id || (paymentTypes[0]?.id ?? 1);
+}
+
+function validateMixedPaymentParts(
+  parts: Array<{ paymentTypeId: number; amount: string }>,
+  expectedTotal: number,
+):
+  | { ok: true; payments: Array<{ paymentTypeId: number; amount: number }> }
+  | { ok: false; error: string } {
+  const valid = parts
+    .map((p) => ({
+      paymentTypeId: p.paymentTypeId,
+      amount: Math.round((Number(p.amount) || 0) * 100) / 100,
+    }))
+    .filter((p) => p.amount > 0);
+
+  if (valid.length < 2) {
+    return {
+      ok: false,
+      error:
+        "Para pagar en partes debe ingresar al menos 2 formas de pago con montos mayores a S/ 0.",
+    };
+  }
+  const sum =
+    Math.round(valid.reduce((acc, p) => acc + p.amount, 0) * 100) / 100;
+  if (Math.abs(sum - expectedTotal) > 0.05) {
+    return {
+      ok: false,
+      error: `La suma de las partes (S/ ${sum.toFixed(2)}) debe coincidir con el total de la cuenta (S/ ${expectedTotal.toFixed(2)}).`,
+    };
+  }
+  return { ok: true, payments: valid };
+}
+
+function buildOrderSuccessMessage(
+  isTakeaway: boolean,
+  tableNumber: number | undefined,
+  additionalCount: number,
+): string {
+  if (isTakeaway) return "Pedido para llevar registrado con éxito.";
+  if (additionalCount > 0) {
+    return `Mesa ${tableNumber} ocupada con ${additionalCount} mesa(s) unida(s). Comanda enviada a cocina.`;
+  }
+  return `Mesa ${tableNumber} ocupada. Comanda enviada a cocina.`;
+}
+
+function validateWaiterCustomerInput(
+  voucherType: "Boleta" | "Factura",
+  doc: string,
+  name: string,
+): string | null {
+  const docClean = doc.trim();
+  if (voucherType === "Factura") {
+    if (!/^\d{11}$/.test(docClean)) {
+      return "Para emitir Factura en mesa debe ingresar un RUC válido de 11 dígitos.";
+    }
+    if (!name.trim()) {
+      return "Debe ingresar la Razón Social del cliente para emitir Factura.";
+    }
+    return null;
+  }
+  if (docClean.length > 0 && !/^\d{8}$/.test(docClean)) {
+    return "El DNI debe tener exactamente 8 dígitos numéricos (o déjelo en blanco para Clientes Varios).";
+  }
+  return null;
+}
+
+function validateCounterCustomerInput(
+  voucherType: "Boleta" | "Factura",
+  doc: string,
+): string | null {
+  const trimmed = doc.trim();
+  if (trimmed) {
+    const personType = voucherType === "Factura" ? "Legal" : "Natural";
+    const docValidation = validateCustomerDocument(personType, trimmed);
+    if (!docValidation.isValid) {
+      return docValidation.error || "Documento de cliente no válido.";
+    }
+    return null;
+  }
+  if (voucherType === "Factura") {
+    return "Para emitir Factura es obligatorio ingresar un RUC válido de 11 dígitos.";
+  }
+  return null;
+}
 
 function keyedVoucherItems(items: IssuedVoucher["items"]) {
   const occurrences = new Map<string, number>();
@@ -128,7 +247,7 @@ export function useSalesManagement() {
   // Sincronizar pestaña activa con parámetro de URL (?tab=...)
   useEffect(() => {
     const tabParam = searchParams.get("tab") as TabType | null;
-    if (tabParam && SALES_TABS.includes(tabParam)) {
+    if (tabParam && SALES_TABS.has(tabParam)) {
       setActiveTab(tabParam);
     }
   }, [searchParams]);
@@ -358,7 +477,7 @@ export function useSalesManagement() {
   const [cancellingOrder, setCancellingOrder] = useState<boolean>(false);
 
   // ---------------------------------------------------------------------------
-  // ESTADO MODAL VISTA DETALLADA DE COMANDA (CONSULTA DE CONSUMO EN TODO MOMENTO)
+  // ESTADO MODAL VISTA DETALLADA DE COMANDA (CONSULTA DE CONSUMO EN CUALQUIER MOMENTO)
   // ---------------------------------------------------------------------------
   const [viewOrderModal, setViewOrderModal] = useState<{
     open: boolean;
@@ -616,11 +735,11 @@ export function useSalesManagement() {
   }, [amountGiven, counterPaymentTotal]);
 
   // Cálculos para cobro móvil del Mozo
-  const waiterPaymentTotal = waiterPaymentOrder ? waiterPaymentOrder.total : 0;
+  const waiterPaymentTotal = waiterPaymentOrder ? Math.round(waiterPaymentOrder.total * 100) / 100 : 0;
   const waiterChangeDue = useMemo(() => {
     const given = Number(waiterAmountGiven);
-    if (!given || given < waiterPaymentTotal) return 0;
-    return Math.round((given - waiterPaymentTotal) * 100) / 100;
+    if (!given) return 0;
+    return calculateChangeAmount(waiterPaymentTotal, given).changeGiven;
   }, [waiterAmountGiven, waiterPaymentTotal]);
 
   // Códigos QR Oficiales / Estándar Yape
@@ -1193,11 +1312,11 @@ export function useSalesManagement() {
           })),
         });
         toast.success(
-          isTakeaway
-            ? "Pedido para llevar registrado con éxito."
-            : additionalTables.length > 0
-              ? `Mesa ${selectedTable?.number} ocupada con ${additionalTables.length} mesa(s) unida(s). Comanda enviada a cocina.`
-              : `Mesa ${selectedTable?.number} ocupada. Comanda enviada a cocina.`,
+          buildOrderSuccessMessage(
+            isTakeaway,
+            selectedTable?.number,
+            additionalTables.length,
+          ),
         );
       }
 
@@ -1216,12 +1335,7 @@ export function useSalesManagement() {
   ) => {
     try {
       await updateOrderStatus(orderIdParam, newStatus);
-      const statusLabel =
-        newStatus === "Preparing"
-          ? "Preparando"
-          : newStatus === "Served"
-            ? "Servido"
-            : newStatus;
+      const statusLabel = KITCHEN_STATUS_LABELS[newStatus] ?? newStatus;
       toast.success(`Pedido actualizado a estado: ${statusLabel}`);
       await loadData();
     } catch (err: any) {
@@ -1335,11 +1449,10 @@ export function useSalesManagement() {
       0,
       Math.round((accountTotal - othersSum) * 100) / 100,
     );
+    const remainingText = remaining > 0 ? String(remaining) : "";
     fnSet((prev) =>
       prev.map((p) =>
-        p.id === partId
-          ? { ...p, amount: remaining > 0 ? String(remaining) : "" }
-          : p,
+        p.id === partId ? { ...p, amount: remainingText } : p,
       ),
     );
   };
@@ -1396,24 +1509,13 @@ export function useSalesManagement() {
       return;
     }
 
-    // Validar documento si se ingresó
-    if (customerDoc.trim()) {
-      const personType = voucherType === "Factura" ? "Legal" : "Natural";
-      const docValidation = validateCustomerDocument(
-        personType,
-        customerDoc.trim(),
-      );
-      if (!docValidation.isValid) {
-        toast.error(docValidation.error || "Documento de cliente no válido.");
-        return;
-      }
-    } else if (voucherType === "Factura") {
-      toast.error(
-        "Para emitir Factura es obligatorio ingresar un RUC válido de 11 dígitos.",
-      );
+    const docError = validateCounterCustomerInput(voucherType, customerDoc);
+    if (docError) {
+      toast.error(docError);
       return;
     }
 
+    const isFactura = voucherType === "Factura";
     const salePayload: any = {
       orderId: orderToCharge.id,
       orderItems: selectedCounterItems.flatMap((item) =>
@@ -1422,62 +1524,29 @@ export function useSalesManagement() {
           : [{ orderItemId: item.id, quantity: item.quantity }],
       ),
       cashSessionId: cashSessionState.activeSession?.id,
-      voucherType: voucherType,
+      voucherType,
       customer: {
-        documentNumber:
-          customerDoc.trim() ||
-          (voucherType === "Factura" ? undefined : "00000000"),
+        documentNumber: customerDoc.trim() || (isFactura ? undefined : "00000000"),
         firstName:
-          customerName.trim() ||
-          (voucherType === "Factura" ? "EMPRESA S.A.C." : "CLIENTES VARIOS"),
-        personType: voucherType === "Factura" ? "Legal" : "Natural",
+          customerName.trim() || (isFactura ? "EMPRESA S.A.C." : "CLIENTES VARIOS"),
+        personType: isFactura ? "Legal" : "Natural",
         phone: customerPhone.trim() || undefined,
       },
     };
 
     if (paymentMethod === "mixto") {
-      const isListValid = paymentParts
-        .map((p) => ({
-          paymentTypeId: p.paymentTypeId,
-          amount: Math.round((Number(p.amount) || 0) * 100) / 100,
-        }))
-        .filter((p) => p.amount > 0);
-
-      if (isListValid.length < 2) {
-        toast.error(
-          "Para pagar en partes debe ingresar al menos 2 formas de pago con montos mayores a S/ 0.",
-        );
+      const mixed = validateMixedPaymentParts(paymentParts, counterPaymentTotal);
+      if (!mixed.ok) {
+        toast.error(mixed.error);
         return;
       }
-
-      const partsSum =
-        Math.round(isListValid.reduce((sum, p) => sum + p.amount, 0) * 100) /
-        100;
-
-      if (Math.abs(partsSum - counterPaymentTotal) > 0.05) {
-        toast.error(
-          `La suma de las partes (S/ ${partsSum.toFixed(2)}) debe coincidir con el total de la cuenta (S/ ${counterPaymentTotal.toFixed(2)}).`,
-        );
-        return;
-      }
-
-      salePayload.payments = isListValid;
+      salePayload.payments = mixed.payments;
       salePayload.amountReceived = counterPaymentTotal;
       if (counterYapeProofImage) {
         salePayload.yapeProofImage = counterYapeProofImage;
       }
     } else {
-      const tpObj = paymentTypes.find((t) => {
-        const n = t.name.toLowerCase();
-        if (paymentMethod === "efectivo") return n.includes("efectivo");
-        if (paymentMethod === "yape") return n.includes("yape");
-        if (paymentMethod === "pos")
-          return n.includes("pos") || n.includes("tarjeta");
-        return false;
-      });
-
-      const paymentTypeId = tpObj?.id || (paymentTypes[0]?.id ?? 1);
-
+      const paymentTypeId = resolvePaymentTypeId(paymentTypes, paymentMethod);
       if (paymentMethod === "efectivo" && amountGiven) {
         const changeValidation = calculateChangeAmount(
           counterPaymentTotal,
@@ -1499,20 +1568,7 @@ export function useSalesManagement() {
       if (paymentMethod === "yape" && counterYapeProofImage) {
         salePayload.yapeProofImage = counterYapeProofImage;
       }
-      salePayload.gateway = {
-        provider:
-          paymentMethod === "yape"
-            ? "yape_directo"
-            : paymentMethod === "pos"
-              ? "pos_fisico"
-              : "efectivo",
-        mode:
-          paymentMethod === "pos"
-            ? "tap_to_pay"
-            : paymentMethod === "yape"
-              ? "qr"
-              : "manual",
-      };
+      salePayload.gateway = buildPaymentGateway(paymentMethod);
     }
 
     try {
@@ -1582,7 +1638,7 @@ export function useSalesManagement() {
   // ACCIONES COBRO MÓVIL / MOZO (CELULAR / TAP TO PAY / YAPE / EFECTIVO / PARTES)
   // ---------------------------------------------------------------------------
   const openWaiterPayment = (order: OrderSummary) => {
-    setWaiterPaymentOrder(order);
+    setWaiterPaymentOrder({ ...order, total: Math.round(order.total * 100) / 100 });
     setWaiterPaymentMethod("pos");
     setWaiterAmountGiven("");
     setTapToPayDetected(false);
@@ -1626,95 +1682,54 @@ export function useSalesManagement() {
   const executeWaiterPayment = async () => {
     if (!waiterPaymentOrder) return;
 
-    if (waiterVoucherType === "Factura") {
-      const docClean = waiterCustomerDoc.trim();
-      if (docClean.length !== 11 || !/^\d{11}$/.test(docClean)) {
-        toast.error(
-          "Para emitir Factura en mesa debe ingresar un RUC válido de 11 dígitos.",
-        );
-        return;
-      }
-      if (!waiterCustomerName.trim()) {
-        toast.error(
-          "Debe ingresar la Razón Social del cliente para emitir Factura.",
-        );
-        return;
-      }
-    } else if (waiterVoucherType === "Boleta") {
-      const docClean = waiterCustomerDoc.trim();
-      if (
-        docClean.length > 0 &&
-        (docClean.length !== 8 || !/^\d{8}$/.test(docClean))
-      ) {
-        toast.error(
-          "El DNI debe tener exactamente 8 dígitos numéricos (o déjelo en blanco para Clientes Varios).",
-        );
-        return;
-      }
+    const waiterDocError = validateWaiterCustomerInput(
+      waiterVoucherType,
+      waiterCustomerDoc,
+      waiterCustomerName,
+    );
+    if (waiterDocError) {
+      toast.error(waiterDocError);
+      return;
     }
 
+    const isWaiterFactura = waiterVoucherType === "Factura";
     const waiterCustomerData = {
       documentNumber:
         waiterCustomerDoc.trim() ||
-        (waiterVoucherType === "Factura" ? "20000000001" : "00000000"),
+        (isWaiterFactura ? "20000000001" : "00000000"),
       firstName:
         waiterCustomerName.trim() ||
-        (waiterVoucherType === "Factura"
-          ? "EMPRESA S.A.C."
-          : "CLIENTES VARIOS"),
-      personType: (waiterVoucherType === "Factura" ? "Legal" : "Natural") as
-        "Legal" | "Natural",
+        (isWaiterFactura ? "EMPRESA S.A.C." : "CLIENTES VARIOS"),
+      personType: (isWaiterFactura ? "Legal" : "Natural") as
+        | "Legal"
+        | "Natural",
     };
 
     let waiterSalePayload: any;
 
     if (waiterPaymentMethod === "mixto") {
-      const isListValid = waiterPaymentParts
-        .map((p) => ({
-          paymentTypeId: p.paymentTypeId,
-          amount: Math.round((Number(p.amount) || 0) * 100) / 100,
-        }))
-        .filter((p) => p.amount > 0);
-
-      if (isListValid.length < 2) {
-        toast.error(
-          "Para pagar en partes debe ingresar al menos 2 formas de pago con montos mayores a S/ 0.",
-        );
+      const mixed = validateMixedPaymentParts(
+        waiterPaymentParts,
+        waiterPaymentTotal,
+      );
+      if (!mixed.ok) {
+        toast.error(mixed.error);
         return;
       }
-
-      const partsSum =
-        Math.round(isListValid.reduce((sum, p) => sum + p.amount, 0) * 100) /
-        100;
-
-      if (Math.abs(partsSum - waiterPaymentTotal) > 0.05) {
-        toast.error(
-          `La suma de las partes (S/ ${partsSum.toFixed(2)}) debe coincidir con el total de la cuenta (S/ ${waiterPaymentTotal.toFixed(2)}).`,
-        );
-        return;
-      }
-
       waiterSalePayload = {
         orderId: waiterPaymentOrder.id,
         cashSessionId: cashSessionState.activeSession?.id,
         voucherType: waiterVoucherType,
         customer: waiterCustomerData,
-        payments: isListValid,
+        payments: mixed.payments,
         amountReceived: waiterPaymentTotal,
         yapeProofImage: waiterYapeProofImage || undefined,
       };
     } else {
-      const tpObj = paymentTypes.find((t) => {
-        const n = t.name.toLowerCase();
-        if (waiterPaymentMethod === "efectivo") return n.includes("efectivo");
-        if (waiterPaymentMethod === "yape") return n.includes("yape");
-        if (waiterPaymentMethod === "pos")
-          return n.includes("pos") || n.includes("tarjeta");
-        return false;
-      });
-
-      const paymentTypeId = tpObj?.id || (paymentTypes[0]?.id ?? 1);
-
+      const paymentTypeId = resolvePaymentTypeId(
+        paymentTypes,
+        waiterPaymentMethod,
+      );
       if (waiterPaymentMethod === "efectivo" && waiterAmountGiven) {
         const changeValidation = calculateChangeAmount(
           waiterPaymentTotal,
@@ -1729,7 +1744,7 @@ export function useSalesManagement() {
       waiterSalePayload = {
         orderId: waiterPaymentOrder.id,
         cashSessionId: cashSessionState.activeSession?.id,
-        paymentTypeId: paymentTypeId,
+        paymentTypeId,
         voucherType: waiterVoucherType,
         customer: waiterCustomerData,
         amountReceived:
@@ -1740,20 +1755,7 @@ export function useSalesManagement() {
           waiterPaymentMethod === "yape" && waiterYapeProofImage
             ? waiterYapeProofImage
             : undefined,
-        gateway: {
-          provider:
-            waiterPaymentMethod === "yape"
-              ? "yape_directo"
-              : waiterPaymentMethod === "pos"
-                ? "pos_fisico"
-                : "efectivo",
-          mode:
-            waiterPaymentMethod === "pos"
-              ? "tap_to_pay"
-              : waiterPaymentMethod === "yape"
-                ? "qr"
-                : "manual",
-        },
+        gateway: buildPaymentGateway(waiterPaymentMethod),
       };
     }
 
@@ -2061,7 +2063,7 @@ export function useSalesManagement() {
     : [
         {
           value: "cashier",
-          label: `Ventanilla${orderToCharge ? ` (${paymentSource})` : ""}`,
+          label: orderToCharge ? `Ventanilla (${paymentSource})` : "Ventanilla",
           tone: "brand",
           icon: <CircleDollarSign />,
         },
@@ -2077,7 +2079,7 @@ export function useSalesManagement() {
           label: (
             <>
               <span className="sm:hidden">Ventas</span>
-              <span className="hidden sm:inline">Facturas de Venta</span>
+              <span className="hidden sm:inline">Boletas y facturas</span>
             </>
           ),
           count: saleVouchers.length,
@@ -2165,14 +2167,14 @@ export function useSalesManagement() {
         new Set(
           saleVouchers.map((voucher) => voucher.paymentMethod).filter(Boolean),
         ),
-      ).sort(),
+      ).sort((a, b) => a.localeCompare(b, "es")),
     [saleVouchers],
   );
   const voucherOriginOptions = useMemo(
     () =>
       Array.from(
         new Set(saleVouchers.map((voucher) => voucher.origin).filter(Boolean)),
-      ).sort(),
+      ).sort((a, b) => a.localeCompare(b, "es")),
     [saleVouchers],
   );
 
@@ -2274,12 +2276,12 @@ export function useSalesManagement() {
               },
             },
             {
-              key: "s3",
-              label: "S3",
+              key: "pdf",
+              label: "PDF",
               icon: <FileText />,
               tone: "blue",
-              hidden: !comp.s3Url,
-              href: `/api/sales/voucher/${comp.id}`,
+              hidden: !comp.voucherUrl,
+              href: comp.voucherUrl,
             },
           ]}
         />

@@ -46,6 +46,7 @@ next-env.d.ts
 
 # local storage
 /public/storage/
+/storage/private/
 
 # AI tools & agents
 .agents/

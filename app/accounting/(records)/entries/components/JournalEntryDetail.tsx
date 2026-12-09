@@ -168,7 +168,7 @@ export function JournalEntryDetail({
               <div className="overflow-x-auto rounded-lg border border-slate-200">
                 <Table className="w-full text-left border-collapse min-w-160">
                   <TableHeader>
-                    <TableRow className="bg-slate-50/75 hover:bg-slate-50/75 text-slate-900 dark:bg-slate-800/75">
+                    <TableRow className="bg-slate-50/75 hover:bg-slate-50/75 text-slate-900 dark:bg-slate-800/75 dark:hover:bg-slate-700/70">
                       <TableHead className="py-2.5 px-3 font-bold uppercase tracking-wider text-slate-500 text-[11px]">Cuenta contable</TableHead>
                       <TableHead className="py-2.5 px-3 font-bold uppercase tracking-wider text-slate-500 text-[11px]">Descripción</TableHead>
                       <TableHead className="py-2.5 px-3 font-bold uppercase tracking-wider text-slate-500 text-[11px] text-right">Debe</TableHead>
@@ -177,7 +177,7 @@ export function JournalEntryDetail({
                   </TableHeader>
                   <TableBody className="divide-y divide-slate-100 text-sm text-slate-900">
                     {detail.lines.map((line) => (
-                      <TableRow key={line.id} className="hover:bg-slate-50/60 border-b border-slate-100">
+                      <TableRow key={line.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/70 border-b border-slate-100">
                         <TableCell className="py-2.5 px-3 align-top">
                           <span className="font-bold text-red-700 tabular-nums">{line.accountCode}</span>
                           <span className="block text-xs text-slate-600">{line.accountName}</span>

@@ -43,6 +43,301 @@ import { INITIAL_DENOMINATIONS } from "@/lib/services/sales/cash-register.servic
 import { generateDynamicYapeQR } from "@/lib/utils/yape-qr";
 import type { SalesManagementController } from "@/components/sales/useSalesManagement";
 
+function getCashStatusMeta(cashChecked: boolean, isOpened: boolean) {
+  if (!cashChecked) {
+    return {
+      cardClass: "bg-slate-50 border-slate-200 shadow-xs",
+      iconBg: "bg-slate-400 text-white shadow-sm",
+      badgeClass:
+        "bg-slate-500 hover:bg-slate-500 text-white text-[11px] font-bold",
+      badgeText: "VERIFICANDO...",
+    };
+  }
+  if (isOpened) {
+    return {
+      cardClass:
+        "bg-gradient-to-r from-emerald-50/70 via-white to-slate-50 border-emerald-200 dark:from-emerald-800/70 dark:via-slate-800 dark:to-slate-900 shadow-xs",
+      iconBg: "bg-emerald-600 text-white shadow-sm",
+      badgeClass:
+        "bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold",
+      badgeText: "TURNO ABIERTO",
+    };
+  }
+  return {
+    cardClass:
+      "bg-gradient-to-r from-amber-50/80 via-white to-red-50/40 border-amber-300 shadow-xs",
+    iconBg: "bg-amber-500 text-white shadow-sm",
+    badgeClass:
+      "bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold",
+    badgeText: "TURNO CERRADO",
+  };
+}
+
+function renderCashStatusIcon(cashChecked: boolean, isOpened: boolean) {
+  if (!cashChecked) return <Loader2 className="w-5 h-5 animate-spin" />;
+  if (isOpened) return <Unlock className="w-5 h-5" />;
+  return <Lock className="w-5 h-5" />;
+}
+
+function getCashSubtitle(
+  cashChecked: boolean,
+  isOpened: boolean,
+  openedAt?: string,
+): string {
+  if (!cashChecked) return "Comprobando si el turno de caja está abierto...";
+  if (isOpened) {
+    const timeStr = new Date(openedAt || Date.now()).toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    return `Turno iniciado a las ${timeStr} • Listo para emisión de Boletas y Facturas.`;
+  }
+  return "La caja se encuentra cerrada. Debe realizar la apertura de turno antes de cobrar comandas.";
+}
+
+function getMixedProgressClass(isExact: boolean, difference: number): string {
+  if (isExact) return "bg-emerald-500";
+  if (difference > 0) return "bg-amber-500";
+  return "bg-rose-500";
+}
+
+function renderMixedDifferenceStatus(isExact: boolean, difference: number) {
+  if (isExact) {
+    return (
+      <div className="flex items-center gap-1.5 text-emerald-700 font-bold">
+        <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+        <span>
+          ¡Excelente! Cuenta 100% cubierta con las partes indicadas.
+        </span>
+      </div>
+    );
+  }
+  if (difference > 0) {
+    return (
+      <div className="flex items-center gap-1.5 text-amber-800 font-bold">
+        <AlertCircle className="w-4 h-4 text-amber-600" />
+        <span>Falta cubrir: S/ {difference.toFixed(2)}</span>
+      </div>
+    );
+  }
+  return (
+    <div className="flex items-center gap-1.5 text-rose-700 font-bold">
+      <AlertCircle className="w-4 h-4 text-rose-600" />
+      <span>
+        Las partes exceden el total por: S/ {Math.abs(difference).toFixed(2)}
+      </span>
+    </div>
+  );
+}
+
+function CashSessionBanner({
+  controller,
+}: Readonly<{ controller: SalesManagementController }>) {
+  const {
+    cashSessionState,
+    cashChecked,
+    setOpenCashModal,
+    setCloseCashModal,
+    setInitialCashInput,
+    setOpenNotesInput,
+    setCountedCashInput,
+    setCloseNotesInput,
+    setOpenDenominations,
+    setCloseDenominations,
+    setExpenseModalOpen,
+    setExpenseAmount,
+    setExpenseReason,
+  } = controller;
+  const meta = getCashStatusMeta(cashChecked, cashSessionState.isOpened);
+  const activeSession = cashSessionState.activeSession;
+
+  return (
+    <>
+      <Card className={`p-4 rounded-2xl border transition-all ${meta.cardClass}`}>
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-start sm:items-center gap-3">
+            <div className={`p-2.5 rounded-xl flex items-center justify-center ${meta.iconBg}`}>
+              {renderCashStatusIcon(cashChecked, cashSessionState.isOpened)}
+            </div>
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-sm font-extrabold text-slate-800">
+                  {cashSessionState.register?.name || "Caja Principal - Salón"}
+                </span>
+                <Badge className={meta.badgeClass}>{meta.badgeText}</Badge>
+                {activeSession && (
+                  <span className="text-xs text-slate-500 font-medium">
+                    Cajero:{" "}
+                    <strong className="text-slate-700">
+                      {activeSession.openedBy || "Cajero Principal"}
+                    </strong>
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-slate-500 mt-0.5">
+                {getCashSubtitle(
+                  cashChecked,
+                  cashSessionState.isOpened,
+                  activeSession?.openedAt,
+                )}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3 flex-wrap justify-end">
+            {cashSessionState.isOpened && activeSession && (
+              <div className="hidden sm:flex items-center gap-3 px-3 py-1.5 bg-white rounded-xl border border-slate-200 text-xs shadow-2xs">
+                <div>
+                  <div className="text-[10px] text-slate-400 font-bold uppercase">
+                    Fondo Apertura
+                  </div>
+                  <div className="font-extrabold text-slate-700">
+                    {formatCurrency(activeSession.initialAmount)}
+                  </div>
+                </div>
+                <div className="h-6 w-px bg-slate-200" />
+                <div>
+                  <div className="text-[10px] text-slate-400 font-bold uppercase">
+                    Ventas Efectivo
+                  </div>
+                  <div className="font-extrabold text-emerald-600">
+                    +{formatCurrency(activeSession.salesCash)}
+                  </div>
+                </div>
+                {Number(activeSession.totalExpenses) > 0 && (
+                  <>
+                    <div className="h-6 w-px bg-slate-200" />
+                    <div>
+                      <div className="text-[10px] text-rose-500 font-bold uppercase">
+                        Salidas Emerg.
+                      </div>
+                      <div className="font-extrabold text-rose-600">
+                        -{formatCurrency(activeSession.totalExpenses)}
+                      </div>
+                    </div>
+                  </>
+                )}
+                <div className="h-6 w-px bg-slate-200" />
+                <div>
+                  <div className="text-[10px] text-slate-400 font-bold uppercase">
+                    Digital (Yape/POS)
+                  </div>
+                  <div className="font-extrabold text-blue-600">
+                    {formatCurrency(activeSession.salesOther)}
+                  </div>
+                </div>
+                <div className="h-6 w-px bg-slate-200" />
+                <div>
+                  <div className="text-[10px] text-slate-400 font-bold uppercase">
+                    Efectivo en Gaveta
+                  </div>
+                  <div className="font-extrabold text-red-700">
+                    {formatCurrency(activeSession.expectedAmount)}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {cashChecked &&
+              (cashSessionState.isOpened ? (
+                <div className="flex items-center gap-2">
+                  <Button
+                    onClick={() => {
+                      setExpenseAmount("");
+                      setExpenseReason("");
+                      setExpenseModalOpen(true);
+                    }}
+                    variant="outline"
+                    className="border-amber-300 hover:bg-amber-50 text-amber-800 font-bold text-xs rounded-xl flex items-center gap-1.5 shadow-xs cursor-pointer"
+                  >
+                    <ArrowDownCircle className="w-3.5 h-3.5 text-amber-600" />
+                    <span>Salida de Emergencia</span>
+                  </Button>
+                  <Button
+                    onClick={() => {
+                      setCountedCashInput("");
+                      setCloseNotesInput("");
+                      setCloseDenominations(INITIAL_DENOMINATIONS);
+                      setCloseCashModal(true);
+                    }}
+                    variant="outline"
+                    className="border-red-300 hover:bg-red-50 text-red-700 dark:text-red-300 font-bold text-xs rounded-xl flex items-center gap-1.5 shadow-xs cursor-pointer"
+                  >
+                    <Lock className="w-3.5 h-3.5" />
+                    <span>Cerrar / Arqueo de Caja</span>
+                  </Button>
+                </div>
+              ) : (
+                <Button
+                  onClick={() => {
+                    setInitialCashInput("0.00");
+                    setOpenNotesInput("");
+                    setOpenDenominations(INITIAL_DENOMINATIONS);
+                    setOpenCashModal(true);
+                  }}
+                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl flex items-center gap-1.5 shadow-xs cursor-pointer"
+                >
+                  <Unlock className="w-3.5 h-3.5" />
+                  <span>Abrir Turno de Caja</span>
+                </Button>
+              ))}
+          </div>
+        </div>
+      </Card>
+
+      {cashSessionState.isOpened &&
+        activeSession?.movements &&
+        activeSession.movements.length > 0 && (
+          <Card className="bg-amber-50/50 border border-amber-200/80 rounded-2xl p-4 shadow-xs">
+            <div className="flex items-center justify-between pb-2 mb-2 border-b border-amber-200/80">
+              <div className="flex items-center gap-2">
+                <ArrowDownCircle className="w-4 h-4 text-amber-700" />
+                <span className="text-xs font-bold text-amber-950">
+                  Salidas de Emergencia y Egresos de Caja (
+                  {activeSession.movements.length})
+                </span>
+              </div>
+              <span className="text-xs font-black text-rose-700">
+                Total Retirado: -S/ {activeSession.totalExpenses.toFixed(2)}
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+              {activeSession.movements.map((movement) => (
+                <div
+                  key={`mov-${movement.id}`}
+                  className="p-2.5 rounded-xl bg-white border border-amber-200 text-xs flex flex-col justify-between shadow-2xs"
+                >
+                  <div>
+                    <div className="flex items-center justify-between font-bold">
+                      <span className="text-rose-700 font-extrabold">
+                        -S/ {movement.amount.toFixed(2)}
+                      </span>
+                      <span className="text-[10px] text-slate-400 font-normal">
+                        {new Date(movement.createdAt).toLocaleTimeString([], {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-700 mt-1 font-medium">
+                      {movement.reason}
+                    </p>
+                  </div>
+                  <div className="mt-2 pt-1 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400">
+                    <span className="text-emerald-700 font-semibold">
+                      Asiento Contable ✔
+                    </span>
+                    <span>Caja Chica</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Card>
+        )}
+    </>
+  );
+}
+
 export function SalesCashierTab({
   controller,
 }: Readonly<{ controller: SalesManagementController }>) {
@@ -59,7 +354,6 @@ export function SalesCashierTab({
     setYapeOperationCode,
     counterYapeProofImage,
     setCounterYapeProofImage,
-    tableNote,
     setViewOrderModal,
     orderToCharge,
     invoiceQuantities,
@@ -78,19 +372,6 @@ export function SalesCashierTab({
     customerName,
     setCustomerName,
     processingSale,
-    cashSessionState,
-    cashChecked,
-    setOpenCashModal,
-    setCloseCashModal,
-    setInitialCashInput,
-    setOpenNotesInput,
-    setCountedCashInput,
-    setCloseNotesInput,
-    setOpenDenominations,
-    setCloseDenominations,
-    setExpenseModalOpen,
-    setExpenseAmount,
-    setExpenseReason,
     lookingUpDoc,
     lookupIdentityDocument,
     counterPaymentTotal,
@@ -107,254 +388,11 @@ export function SalesCashierTab({
     selectCounterOrder,
     executeCounterPayment,
   } = controller;
+  if (activeTab !== "cashier") return null;
   return (
-    <>
-      {activeTab === "cashier" && (
         <main className="flex-1 w-full min-w-0 p-3 sm:p-6 flex flex-col gap-5">
           {/* BANNER DE CONTROL DE APERTURA / CIERRE DE CAJA */}
-          <Card
-            className={`p-4 rounded-2xl border transition-all ${
-              !cashChecked
-                ? "bg-slate-50 border-slate-200 shadow-xs"
-                : cashSessionState.isOpened
-                  ? "bg-gradient-to-r from-emerald-50/70 via-white to-slate-50 border-emerald-200 dark:from-emerald-800/70 dark:via-slate-800 dark:to-slate-900 shadow-xs"
-                  : "bg-gradient-to-r from-amber-50/80 via-white to-red-50/40 border-amber-300 shadow-xs"
-            }`}
-          >
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div className="flex items-start sm:items-center gap-3">
-                <div
-                  className={`p-2.5 rounded-xl flex items-center justify-center ${
-                    !cashChecked
-                      ? "bg-slate-400 text-white shadow-sm"
-                      : cashSessionState.isOpened
-                        ? "bg-emerald-600 text-white shadow-sm"
-                        : "bg-amber-500 text-white shadow-sm"
-                  }`}
-                >
-                  {!cashChecked ? (
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                  ) : cashSessionState.isOpened ? (
-                    <Unlock className="w-5 h-5" />
-                  ) : (
-                    <Lock className="w-5 h-5" />
-                  )}
-                </div>
-                <div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-sm font-extrabold text-slate-800">
-                      {cashSessionState.register?.name ||
-                        "Caja Principal - Salón"}
-                    </span>
-                    <Badge
-                      className={
-                        !cashChecked
-                          ? "bg-slate-500 hover:bg-slate-500 text-white text-[11px] font-bold"
-                          : cashSessionState.isOpened
-                            ? "bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold"
-                            : "bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold"
-                      }
-                    >
-                      {!cashChecked
-                        ? "VERIFICANDO..."
-                        : cashSessionState.isOpened
-                          ? "TURNO ABIERTO"
-                          : "TURNO CERRADO"}
-                    </Badge>
-                    {cashSessionState.activeSession && (
-                      <span className="text-xs text-slate-500 font-medium">
-                        Cajero:{" "}
-                        <strong className="text-slate-700">
-                          {cashSessionState.activeSession.openedBy ||
-                            "Cajero Principal"}
-                        </strong>
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    {!cashChecked
-                      ? "Comprobando si el turno de caja está abierto..."
-                      : cashSessionState.isOpened
-                        ? `Turno iniciado a las ${new Date(
-                            cashSessionState.activeSession?.openedAt ||
-                              Date.now(),
-                          ).toLocaleTimeString([], {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })} • Listo para emisión de Boletas y Facturas.`
-                        : "La caja se encuentra cerrada. Debe realizar la apertura de turno antes de cobrar comandas."}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3 flex-wrap justify-end">
-                {cashSessionState.isOpened &&
-                  cashSessionState.activeSession && (
-                    <div className="hidden sm:flex items-center gap-3 px-3 py-1.5 bg-white rounded-xl border border-slate-200 text-xs shadow-2xs">
-                      <div>
-                        <div className="text-[10px] text-slate-400 font-bold uppercase">
-                          Fondo Apertura
-                        </div>
-                        <div className="font-extrabold text-slate-700">
-                          {formatCurrency(
-                            cashSessionState.activeSession.initialAmount,
-                          )}
-                        </div>
-                      </div>
-                      <div className="h-6 w-px bg-slate-200" />
-                      <div>
-                        <div className="text-[10px] text-slate-400 font-bold uppercase">
-                          Ventas Efectivo
-                        </div>
-                        <div className="font-extrabold text-emerald-600">
-                          +
-                          {formatCurrency(
-                            cashSessionState.activeSession.salesCash,
-                          )}
-                        </div>
-                      </div>
-                      {Number(cashSessionState.activeSession.totalExpenses) >
-                        0 && (
-                        <>
-                          <div className="h-6 w-px bg-slate-200" />
-                          <div>
-                            <div className="text-[10px] text-rose-500 font-bold uppercase">
-                              Salidas Emerg.
-                            </div>
-                            <div className="font-extrabold text-rose-600">
-                              -
-                              {formatCurrency(
-                                cashSessionState.activeSession.totalExpenses,
-                              )}
-                            </div>
-                          </div>
-                        </>
-                      )}
-                      <div className="h-6 w-px bg-slate-200" />
-                      <div>
-                        <div className="text-[10px] text-slate-400 font-bold uppercase">
-                          Digital (Yape/POS)
-                        </div>
-                        <div className="font-extrabold text-blue-600">
-                          {formatCurrency(
-                            cashSessionState.activeSession.salesOther,
-                          )}
-                        </div>
-                      </div>
-                      <div className="h-6 w-px bg-slate-200" />
-                      <div>
-                        <div className="text-[10px] text-slate-400 font-bold uppercase">
-                          Efectivo en Gaveta
-                        </div>
-                        <div className="font-extrabold text-red-700">
-                          {formatCurrency(
-                            cashSessionState.activeSession.expectedAmount,
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                {!cashChecked ? null : cashSessionState.isOpened ? (
-                  <div className="flex items-center gap-2">
-                    <Button
-                      onClick={() => {
-                        setExpenseAmount("");
-                        setExpenseReason("");
-                        setExpenseModalOpen(true);
-                      }}
-                      variant="outline"
-                      className="border-amber-300 hover:bg-amber-50 text-amber-800 font-bold text-xs rounded-xl flex items-center gap-1.5 shadow-xs cursor-pointer"
-                    >
-                      <ArrowDownCircle className="w-3.5 h-3.5 text-amber-600" />
-                      <span>Salida de Emergencia</span>
-                    </Button>
-                    <Button
-                      onClick={() => {
-                        setCountedCashInput("");
-                        setCloseNotesInput("");
-                        setCloseDenominations(INITIAL_DENOMINATIONS);
-                        setCloseCashModal(true);
-                      }}
-                      variant="outline"
-                      className="border-red-300 hover:bg-red-50 text-red-700 dark:text-red-300 font-bold text-xs rounded-xl flex items-center gap-1.5 shadow-xs cursor-pointer"
-                    >
-                      <Lock className="w-3.5 h-3.5" />
-                      <span>Cerrar / Arqueo de Caja</span>
-                    </Button>
-                  </div>
-                ) : (
-                  <Button
-                    onClick={() => {
-                      setInitialCashInput("0.00");
-                      setOpenNotesInput("");
-                      setOpenDenominations(INITIAL_DENOMINATIONS);
-                      setOpenCashModal(true);
-                    }}
-                    className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl flex items-center gap-1.5 shadow-xs cursor-pointer"
-                  >
-                    <Unlock className="w-3.5 h-3.5" />
-                    <span>Abrir Turno de Caja</span>
-                  </Button>
-                )}
-              </div>
-            </div>
-          </Card>
-
-          {/* Tarjeta de Salidas y Movimientos de Emergencia de la Caja */}
-          {cashSessionState.isOpened &&
-            cashSessionState.activeSession?.movements &&
-            cashSessionState.activeSession.movements.length > 0 && (
-              <Card className="bg-amber-50/50 border border-amber-200/80 rounded-2xl p-4 shadow-xs">
-                <div className="flex items-center justify-between pb-2 mb-2 border-b border-amber-200/80">
-                  <div className="flex items-center gap-2">
-                    <ArrowDownCircle className="w-4 h-4 text-amber-700" />
-                    <span className="text-xs font-bold text-amber-950">
-                      Salidas de Emergencia y Egresos de Caja (
-                      {cashSessionState.activeSession.movements.length})
-                    </span>
-                  </div>
-                  <span className="text-xs font-black text-rose-700">
-                    Total Retirado: -S/{" "}
-                    {cashSessionState.activeSession.totalExpenses.toFixed(2)}
-                  </span>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
-                  {cashSessionState.activeSession.movements.map((movement) => (
-                    <div
-                      key={`mov-${movement.id}`}
-                      className="p-2.5 rounded-xl bg-white border border-amber-200 text-xs flex flex-col justify-between shadow-2xs"
-                    >
-                      <div>
-                        <div className="flex items-center justify-between font-bold">
-                          <span className="text-rose-700 font-extrabold">
-                            -S/ {movement.amount.toFixed(2)}
-                          </span>
-                          <span className="text-[10px] text-slate-400 font-normal">
-                            {new Date(movement.createdAt).toLocaleTimeString(
-                              [],
-                              {
-                                hour: "2-digit",
-                                minute: "2-digit",
-                              },
-                            )}
-                          </span>
-                        </div>
-                        <p className="text-[11px] text-slate-700 mt-1 font-medium">
-                          {movement.reason}
-                        </p>
-                      </div>
-                      <div className="mt-2 pt-1 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400">
-                        <span className="text-emerald-700 font-semibold">
-                          Asiento Contable ✔
-                        </span>
-                        <span>Caja Chica</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </Card>
-            )}
+          <CashSessionBanner controller={controller} />
 
           {filtersOpen && (
             <AdvancedFilterBar
@@ -372,9 +410,10 @@ export function SalesCashierTab({
               resultCount={filteredCounterPayments.length}
               itemLabel={`de ${uncollectedPayments.length} cuentas`}
             >
-              <label className="flex min-w-[145px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              <label htmlFor="cashier-origin-filter" className="flex min-w-[145px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                 Origen
                 <NativeSelect
+                  id="cashier-origin-filter"
                   value={counterTypeFilter}
                   onChange={(e) =>
                     setCounterTypeFilter(
@@ -415,13 +454,14 @@ export function SalesCashierTab({
                     {filteredCounterPayments.map((c) => {
                       const isSelected = orderToCharge?.id === c.orderId;
                       return (
-                        <div
+                        <button
+                          type="button"
                           key={`${c.orderId}-${c.identifier}`}
-                          data-testid={`cuenta-pendiente-${c.identifier.toLowerCase().replace(/\s+/g, "-")}`}
+                          data-testid={`cuenta-pendiente-${c.identifier.toLowerCase().replaceAll(/\s+/g, "-")}`}
                           onClick={() => {
                             selectCounterOrder(c.orderObj, c.identifier);
                           }}
-                          className={`p-3 rounded-xl border text-xs cursor-pointer transition-all ${
+                          className={`w-full text-left p-3 rounded-xl border text-xs cursor-pointer transition-all ${
                             isSelected
                               ? "bg-red-50/80 border-red-500 ring-2 ring-red-500/20 shadow-xs"
                               : "bg-slate-50 border-slate-200 hover:border-slate-300 hover:bg-slate-100/70"
@@ -447,9 +487,9 @@ export function SalesCashierTab({
 
                           {/* Vista previa de lo ordenado para control de caja */}
                           <div className="bg-white/80 p-2 rounded-lg border border-slate-200/60 flex flex-col gap-1">
-                            {c.items.map((it, idx) => (
+                            {c.items.map((it, index) => (
                               <div
-                                key={idx}
+                                key={`${c.orderId}-${it.id ?? `row-${index}`}`}
                                 className="flex justify-between items-center text-[11px]"
                               >
                                 <span className="truncate pr-2">
@@ -469,7 +509,7 @@ export function SalesCashierTab({
                               </div>
                             ))}
                           </div>
-                        </div>
+                        </button>
                       );
                     })}
                   </div>
@@ -550,9 +590,9 @@ export function SalesCashierTab({
                         </div>
                       </div>
                       <div className="flex flex-col gap-1 max-h-44 overflow-y-auto pr-1">
-                        {orderToCharge.items.map((it, idx) => (
+                        {orderToCharge.items.map((it, index) => (
                           <div
-                            key={idx}
+                            key={`${orderToCharge.id}-${it.id ?? `row-${index}`}`}
                             className="flex justify-between py-1.5 border-b border-slate-200/50 last:border-none text-slate-700"
                           >
                             <div className="flex flex-col min-w-0 pr-2">
@@ -629,9 +669,9 @@ export function SalesCashierTab({
 
                     {/* Tipo de Comprobante Fiscal */}
                     <div>
-                      <label className="text-xs font-bold text-slate-700 block mb-1.5">
+                      <span className="text-xs font-bold text-slate-700 block mb-1.5">
                         Tipo de Comprobante:
-                      </label>
+                      </span>
                       <div className="grid grid-cols-2 gap-2">
                         {(["Boleta", "Factura"] as const).map((type) => (
                           <button
@@ -641,7 +681,7 @@ export function SalesCashierTab({
                               setVoucherType(type);
                               if (
                                 type === "Factura" &&
-                                (!customerDoc || customerDoc.length !== 11)
+                                customerDoc?.length !== 11
                               ) {
                                 setCustomerDoc("20601234567");
                                 setCustomerName("EMPRESA GASTRONÓMICA S.A.C.");
@@ -663,7 +703,7 @@ export function SalesCashierTab({
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
                       <div>
                         <div className="flex items-center justify-between mb-1">
-                          <label className="text-[11px] font-bold text-slate-700 block">
+                          <label htmlFor="cashier-customer-doc" className="text-[11px] font-bold text-slate-700 block">
                             {voucherType === "Factura"
                               ? "RUC del Cliente (11 dígitos):"
                               : "DNI del Cliente (8 dígitos):"}
@@ -676,6 +716,7 @@ export function SalesCashierTab({
                         </div>
                         <div className="flex gap-1.5">
                           <Input
+                            id="cashier-customer-doc"
                             maxLength={voucherType === "Factura" ? 11 : 8}
                             placeholder={
                               voucherType === "Factura"
@@ -684,18 +725,18 @@ export function SalesCashierTab({
                             }
                             value={customerDoc}
                             onChange={(e) => {
-                              const val = e.target.value.replace(/\D/g, "");
+                              const val = e.target.value.replaceAll(/\D/g, "");
                               setCustomerDoc(val);
                               if (
                                 voucherType === "Factura" &&
                                 val.length === 11
                               ) {
-                                lookupIdentityDocument("ruc", val, "caja");
+                                void lookupIdentityDocument("ruc", val, "caja");
                               } else if (
                                 voucherType === "Boleta" &&
                                 val.length === 8
                               ) {
-                                lookupIdentityDocument("dni", val, "caja");
+                                void lookupIdentityDocument("dni", val, "caja");
                               }
                             }}
                             className="bg-white text-xs h-9 rounded-lg font-mono font-medium"
@@ -705,7 +746,7 @@ export function SalesCashierTab({
                             size="sm"
                             disabled={lookingUpDoc || !customerDoc.trim()}
                             onClick={() =>
-                              lookupIdentityDocument(
+                              void lookupIdentityDocument(
                                 voucherType === "Factura" ? "ruc" : "dni",
                                 customerDoc,
                                 "caja",
@@ -727,12 +768,13 @@ export function SalesCashierTab({
                       </div>
 
                       <div>
-                        <label className="text-[11px] font-bold text-slate-700 block mb-1">
+                        <label htmlFor="cashier-customer-name" className="text-[11px] font-bold text-slate-700 block mb-1">
                           {voucherType === "Factura"
                             ? "Razón Social:"
                             : "Nombre del Cliente:"}
                         </label>
                         <Input
+                          id="cashier-customer-name"
                           placeholder={
                             voucherType === "Factura"
                               ? "EMPRESA S.A.C."
@@ -747,9 +789,9 @@ export function SalesCashierTab({
 
                     {/* Selección de Método de Pago */}
                     <div>
-                      <label className="text-xs font-bold text-slate-700 block mb-1.5">
+                      <span className="text-xs font-bold text-slate-700 block mb-1.5">
                         Método de Pago:
-                      </label>
+                      </span>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                         <button
                           type="button"
@@ -809,11 +851,12 @@ export function SalesCashierTab({
                     {paymentMethod === "efectivo" && (
                       <div className="bg-emerald-50/70 p-3.5 rounded-xl border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
-                          <label className="text-xs font-bold text-emerald-900 block mb-1">
+                          <label htmlFor="cashier-amount-given" className="text-xs font-bold text-emerald-900 block mb-1">
                             Monto Entregado por el Cliente:
                           </label>
                           <div className="flex items-center gap-2">
                             <Input
+                              id="cashier-amount-given"
                               type="number"
                               step="any"
                               placeholder={`Ej: ${counterPaymentTotal}`}
@@ -898,7 +941,7 @@ export function SalesCashierTab({
                                     <button
                                       type="button"
                                       onClick={() => {
-                                        navigator.clipboard.writeText(
+                                        void navigator.clipboard.writeText(
                                           counterYapeQr.phoneClean,
                                         );
                                         toast.success(
@@ -936,17 +979,18 @@ export function SalesCashierTab({
                               )}
 
                               <div>
-                                <label className="text-[10.5px] font-bold text-slate-600 block mb-0.5">
+                                <label htmlFor="cashier-yape-op-code" className="text-[10.5px] font-bold text-slate-600 block mb-0.5">
                                   Código de Operación (Opcional):
                                 </label>
                                 <Input
+                                  id="cashier-yape-op-code"
                                   type="text"
                                   maxLength={8}
                                   placeholder="Ej: 123456 (4 u 8 dígitos del comprobante)"
                                   value={yapeOperationCode}
                                   onChange={(e) =>
                                     setYapeOperationCode(
-                                      e.target.value.replace(/\D/g, ""),
+                                      e.target.value.replaceAll(/\D/g, ""),
                                     )
                                   }
                                   className="bg-white text-xs h-8 rounded-lg font-mono font-bold"
@@ -1312,7 +1356,7 @@ export function SalesCashierTab({
                                             <button
                                               type="button"
                                               onClick={() => {
-                                                navigator.clipboard.writeText(
+                                                void navigator.clipboard.writeText(
                                                   partYapeQr.phoneClean,
                                                 );
                                                 toast.success(
@@ -1486,13 +1530,7 @@ export function SalesCashierTab({
                                 </div>
                                 <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex">
                                   <div
-                                    className={`h-full transition-all duration-300 ${
-                                      isExact
-                                        ? "bg-emerald-500"
-                                        : difference > 0
-                                          ? "bg-amber-500"
-                                          : "bg-rose-500"
-                                    }`}
+                                    className={`h-full transition-all duration-300 ${getMixedProgressClass(isExact, difference)}`}
                                     style={{
                                       width: `${Math.min(100, percent)}%`,
                                     }}
@@ -1501,30 +1539,7 @@ export function SalesCashierTab({
                               </div>
 
                               <div className="flex items-center justify-between pt-1 border-t border-slate-100">
-                                {isExact ? (
-                                  <div className="flex items-center gap-1.5 text-emerald-700 font-bold">
-                                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                                    <span>
-                                      ¡Excelente! Cuenta 100% cubierta con las
-                                      partes indicadas.
-                                    </span>
-                                  </div>
-                                ) : difference > 0 ? (
-                                  <div className="flex items-center gap-1.5 text-amber-800 font-bold">
-                                    <AlertCircle className="w-4 h-4 text-amber-600" />
-                                    <span>
-                                      Falta cubrir: S/ {difference.toFixed(2)}
-                                    </span>
-                                  </div>
-                                ) : (
-                                  <div className="flex items-center gap-1.5 text-rose-700 font-bold">
-                                    <AlertCircle className="w-4 h-4 text-rose-600" />
-                                    <span>
-                                      Las partes exceden el total por: S/{" "}
-                                      {Math.abs(difference).toFixed(2)}
-                                    </span>
-                                  </div>
-                                )}
+                                {renderMixedDifferenceStatus(isExact, difference)}
 
                                 {isExact ? (
                                   <Badge className="bg-emerald-600 text-white font-bold text-[10px]">
@@ -1570,7 +1585,7 @@ export function SalesCashierTab({
                     {/* Botón de Confirmación y Cierre de Venta */}
                     <Button
                       data-testid="cobrar-emitir-btn"
-                      onClick={executeCounterPayment}
+                      onClick={() => void executeCounterPayment()}
                       disabled={processingSale}
                       className="w-full bg-red-700 hover:bg-red-800 text-white font-bold text-sm h-11 rounded-xl flex items-center justify-center gap-2 shadow-md cursor-pointer"
                     >
@@ -1592,7 +1607,5 @@ export function SalesCashierTab({
             </div>
           </div>
         </main>
-      )}
-    </>
   );
 }
