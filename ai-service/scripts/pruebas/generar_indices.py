@@ -30,12 +30,22 @@ PENDIENTES = {
                      "referencias Gold verificables, sin modificar el pipeline. Requiere XiYanSQL, FastAPI y la réplica encendidos "
                      "y consume la API de OpenAI (≈ US$ 0,01).",
                      "Cuando se ejecute, sus evidencias se guardarán en `resultados/` con `origen: script externo con servicios reales`."]},
-    "12": {"slug": "evaluacion_agentica_langsmith", "titulo": "Evaluación agéntica con LangSmith", "tipo": "Evaluación agéntica",
-           "estado": "**No implementada.** Solo planificación: no hay código ni resultados.",
-           "texto": ["Objetivo previsto: trazar y evaluar con LangSmith el flujo agéntico (interpretación → generación SQL → "
-                     "validación → explicación) con conjuntos de evaluación y métricas por etapa.",
-                     "No existe integración con LangSmith en el repositorio; esta carpeta no contiene resultados para no "
-                     "aparentar una ejecución."]},
+    "12": {"slug": "evaluacion_agentica_langsmith", "titulo": "Evaluación agéntica con LangSmith",
+           "tipo": "Evaluación agéntica (SDK LangSmith, evaluadores deterministas, sin LLM-as-a-judge)",
+           "estado": "Implementada; **pendiente de ejecución real**. No hay resultados todavía.",
+           "texto": ["Evaluador: [`ejecutar_langsmith.py`](ejecutar_langsmith.py) (opcional, desactivado por defecto). Reutiliza el "
+                     "evaluador del [grupo 09](../09_e2e_real/README.md) con 5 de sus 10 escenarios (E2E-01, 06, 07, 08 y 10; `--escenarios=` permite cambiarlos) sobre la réplica congelada 5455.",
+                     "Dataset subido a LangSmith: [`dataset_langsmith.json`](dataset_langsmith.json) (preguntas y expectativas de "
+                     "comportamiento; sin Gold, SQL ni cifras). La Gold y los resultados detallados permanecen en el equipo.",
+                     "Métricas: exactitud, interpretación, enrutamiento, validación SQL, seguridad, fidelidad, aserciones E2E y "
+                     "latencia. Tokens y costo real: el servicio no los expone (se registran como «no disponible»; costo estimado aparte).",
+                     "Trazas: capturadas (escenario, llamada HTTP, verificación Gold local) y etapas reconstruidas del diagnóstico "
+                     "del servicio, marcadas con su origen.",
+                     "Entorno aislado: `ai-service/.venv-langsmith` (langsmith, httpx, psycopg 3.3.6). `LANGSMITH_API_KEY` solo en "
+                     "el entorno local; nunca en el repositorio.",
+                     "Ejecutar (servicios del grupo 09 en marcha): `$env:PYTHONPATH='ai-service/src'; "
+                     "ai-service\\.venv-langsmith\\Scripts\\python.exe ai-service\\tests\\12_evaluacion_agentica_langsmith\\ejecutar_langsmith.py --ejecutar`",
+                     "El reporte HTML se genera únicamente después de una ejecución real."]},
 }
 
 
@@ -109,6 +119,34 @@ def main() -> int:
                       "No se ejecuta con pytest: su nombre no empieza por `test_`."]
             (d / "README.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
             overview.append((n, "End-to-End real", f"{n}_{slug}/README.md", f"{n}_{slug}/resultados/{m['html']}",
+                             f"{m['aprobados']}/{m['casos']} aprobados · {m['fecha'][:10]}"))
+            continue
+        if not g and n == "12" and meta(n, slug):
+            m = meta(n, slug)
+            link_exp = f"[{m['experimento']}]({m['url_experimento']})" if m.get("url_experimento") else f"`{m['experimento']}`"
+            lines = [f"# {n} · {PENDIENTES[n]['titulo']}", "", f"- **Tipo:** {m['tipo']}", f"- **Experimento LangSmith:** {link_exp}",
+                     "- **Evaluador:** [`ejecutar_langsmith.py`](ejecutar_langsmith.py) · dataset: [`dataset_langsmith.json`](dataset_langsmith.json)",
+                     "", "## Resultado de la última ejecución", "",
+                     f"[`resultados/{m['html']}`](resultados/{m['html']}) · {m['fecha']} · {m['version']}", "",
+                     "| Escenarios | Aprobados | Fallidos | Duración | Costo estimado |", "|---|---|---|---|---|",
+                     f"| {m['casos']} | {m['aprobados']} | {m['fallidos']} | {m['duracion_s']} s | US$ {m['costo_estimado_usd']} |", "",
+                     "| Métrica | Valor |", "|---|---|"] + [f"| {k} | {v} |" for k, v in (m.get("metricas") or {}).items()] + [
+                     "", "Evidencias: [`salida_terminal.txt`](resultados/salida_terminal.txt) · "
+                     "[`langsmith_resultados.json`](resultados/langsmith_resultados.json) · [`metadatos.json`](resultados/metadatos.json)",
+                     "", "## Análisis", "",
+                     "Resultado, fallo de E2E-07 (error real de interpretación) y fidelidad 60 % (falsos positivos del evaluador por "
+                     "fechas y constantes documentadas): [`ANALISIS.md`](ANALISIS.md).", "",
+                     "## Trazas", "",
+                     "- **Capturadas en vivo** (`origen: capturada`): escenario, `consulta_modelo_r_http` y `verificacion_gold_local`, con tiempos reales.",
+                     "- **Reconstruidas del diagnóstico** (`origen: diagnostico_del_servicio`): etapas del pipeline con estado, código y ms, sin marcas de tiempo inventadas.",
+                     "- Tokens y costo real: no expuestos por el servicio; costo estimado aparte.", "",
+                     "## Reproducir", "",
+                     "Dependencias del entorno aislado `ai-service/.venv-langsmith`: [`requirements-langsmith.txt`](requirements-langsmith.txt) "
+                     "(langsmith 0.16.10, httpx 0.29.0, psycopg 3.3.6, sqlglot 30.22.0). `LANGSMITH_API_KEY` solo en la sesión local. "
+                     "Servicios: los del [grupo 09](../09_e2e_real/README.md) con FastAPI apuntando a la réplica 5455.", "",
+                     "Ejecutar: " + PENDIENTES[n]["texto"][5]]
+            (d / "README.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+            overview.append((n, PENDIENTES[n]["titulo"], f"{n}_{slug}/README.md", f"{n}_{slug}/resultados/{m['html']}",
                              f"{m['aprobados']}/{m['casos']} aprobados · {m['fecha'][:10]}"))
             continue
         if not g:

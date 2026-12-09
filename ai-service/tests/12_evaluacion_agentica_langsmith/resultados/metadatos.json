@@ -1,0 +1,32 @@
+{
+ "grupo": "12",
+ "slug": "evaluacion_agentica_langsmith",
+ "titulo": "Evaluación agéntica con LangSmith",
+ "tipo": "Evaluación agéntica (LangSmith, evaluadores deterministas)",
+ "origen": "LangSmith + servicios reales",
+ "fecha": "2026-12-09 00:35 -0500",
+ "version": "commit base ef803fd · perfil final · xiyansql_v17_json_v10_balanced_full",
+ "experimento": "modelo-r-v1.7-perfil-final-fd2d68c1",
+ "url_experimento": "https://smith.langchain.com/o/2664140b-b443-42fd-9549-945cc3312724/datasets/99a193a7-9bf6-4633-ad53-4704aba20262/compare?selectedSessions=6a4c5ec1-ba91-4696-8a3c-686fb8edc01d",
+ "casos": 5,
+ "aprobados": 4,
+ "fallidos": 1,
+ "errores": 0,
+ "omitidos": 0,
+ "funciones": 5,
+ "duracion_s": 54.79,
+ "costo_estimado_usd": 0.0036,
+ "metricas": {
+  "exactitud": 0.75,
+  "interpretacion": 1.0,
+  "enrutamiento": 1.0,
+  "validacion_sql": 1.0,
+  "seguridad": 1.0,
+  "fidelidad": 0.6,
+  "latencia_s": 10.182,
+  "aserciones_e2e": 0.8
+ },
+ "comando_regenerar": "python ai-service\\tests\\12_evaluacion_agentica_langsmith\\ejecutar_langsmith.py --ejecutar",
+ "comando_pytest": "(no aplica)",
+ "html": "12_evaluacion_agentica_langsmith.html"
+}
