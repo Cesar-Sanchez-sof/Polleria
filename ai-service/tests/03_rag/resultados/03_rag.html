@@ -1,0 +1,318 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>03 · RAG v2.1.3 (híbrido Zilliz + léxico) — Pruebas de Modelo R</title><style>
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#1f2328;font:15px/1.55 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:32px 28px 56px}h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:34px 0 10px;
+padding-bottom:6px;border-bottom:1px solid #d0d7de}h3{font-size:15px;margin:22px 0 6px;font-family:ui-monospace,Consolas,monospace}
+.sub{color:#57606a;margin:0 0 18px}.meta{display:grid;grid-template-columns:170px 1fr;gap:4px 14px;font-size:14px}.meta b{color:#57606a;font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:18px 0}.card{border:1px solid #d0d7de;border-radius:6px;padding:10px 12px}
+.card .v{font-size:22px;font-weight:600}.card .k{font-size:12px;color:#57606a;text-transform:uppercase;letter-spacing:.03em}
+.ok{color:#1a7f37}.bad{color:#cf222e}.skip{color:#9a6700}code,pre{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px}
+pre{background:#f6f8fa;border:1px solid #d0d7de;border-radius:6px;padding:12px 14px;overflow:auto;white-space:pre;line-height:1.45}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{border:1px solid #d0d7de;padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#f6f8fa}td.n{text-align:right;white-space:nowrap}.tag{display:inline-block;border:1px solid #d0d7de;border-radius:12px;padding:1px 10px;font-size:12px;color:#57606a}
+.note{color:#57606a;font-size:13px}footer{margin-top:40px;color:#57606a;font-size:12px;border-top:1px solid #d0d7de;padding-top:10px}
+</style></head><body><main>
+<p class="sub">Pruebas de Modelo R · Grupo 03</p><h1>RAG v2.1.3 (híbrido Zilliz + léxico)</h1>
+<div class="meta"><b>Tipo de prueba</b><span>Unitaria (mocks)</span><b>Entorno</b><span>Mocks: tests/guards.py bloquea red, base de datos y variables sensibles; modelos y servicios simulados con dobles de prueba. Sin costo ni servicios externos.</span>
+<b>Ubicación de las pruebas</b><span><code>ai-service/tests/03_rag/test_rag_v2.py</code><br><code>ai-service/tests/03_rag/test_semantic_rag.py</code></span>
+<b>Fecha de ejecución</b><span>2026-12-08 21:59 -0500</span><b>Versión evaluada</b><span>rama feature/mcp-modelo-r · commit base 7f67091 · con cambios locales sin commit en ai-service</span>
+<b>Entorno de ejecución</b><span>Windows 10 · Python 3.11.9 · intérprete <code>.venv\Scripts\python.exe</code></span></div>
+<div class="cards"><div class="card"><div class="v">7</div><div class="k">Funciones</div></div>
+<div class="card"><div class="v">7</div><div class="k">Casos ejecutados</div></div>
+<div class="card"><div class="v ok">7</div><div class="k">Aprobados</div></div>
+<div class="card"><div class="v ">0</div><div class="k">Fallidos / error</div></div>
+<div class="card"><div class="v ">0</div><div class="k">Omitidos</div></div>
+<div class="card"><div class="v">1.0 s</div><div class="k">Duración total</div></div></div>
+<h2>Objetivo</h2><p>Comprobar que el corpus RAG está versionado, solo nombra tablas autorizadas y no contiene preguntas ni SQL del benchmark; que el contexto respeta el presupuesto del prompt; y que la búsqueda híbrida cae al modo léxico ante fallos sin ampliar permisos.</p>
+<h2>Comandos (PowerShell, desde la raíz del repositorio)</h2>
+<p class="note">Ejecutar el grupo, mostrar la salida y regenerar este reporte:</p><pre>python ai-service\scripts\pruebas\generar_reportes.py 03 --mostrar</pre>
+<p class="note">Ejecutar solo pytest con los node IDs exactos de las funciones seleccionadas:</p><pre>cd ai-service; $env:PYTHONPATH=&#x27;src;.&#x27;; .\.venv\Scripts\python.exe -m pytest tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables tests/03_rag/test_rag_v2.py::CorpusTests::test_no_benchmark_question_or_gold_sql_in_corpus tests/03_rag/test_rag_v2.py::FreePromptIntegrationTests::test_v2_context_reaches_the_prompt_within_budget tests/03_rag/test_rag_v2.py::FreePromptIntegrationTests::test_prompt_too_long_first_drops_the_context_not_a_table tests/03_rag/test_semantic_rag.py::RetrieverTests::test_hybrid_fuses_both_rankings tests/03_rag/test_semantic_rag.py::FactoryTests::test_milvus_failure_falls_back_without_leaking tests/03_rag/test_semantic_rag.py::PipelineIntegrationTests::test_retrieved_relations_reach_model_2_but_schema_and_permissions_do_not_change -v --durations=0</pre>
+<p class="note">Funciones seleccionadas ≠ casos ejecutados: una función parametrizada se ejecuta una vez por cada conjunto de parámetros.
+Verificado antes con <code>pytest --collect-only</code>: 7 casos recogidos.</p>
+<h2>Resultados individuales</h2><table><tr><th>#</th><th>Caso</th><th>Módulo</th><th>Resultado</th><th>Duración</th></tr><tr><td>1</td><td><code>test_corpus_is_typed_versioned_and_only_names_allowlisted_tables</code></td><td><code>tests/03_rag/test_rag_v2/CorpusTests</code></td><td class='ok'>aprobado</td><td class='n'>0.011 s</td></tr><tr><td>2</td><td><code>test_no_benchmark_question_or_gold_sql_in_corpus</code></td><td><code>tests/03_rag/test_rag_v2/CorpusTests</code></td><td class='ok'>aprobado</td><td class='n'>0.001 s</td></tr><tr><td>3</td><td><code>test_v2_context_reaches_the_prompt_within_budget</code></td><td><code>tests/03_rag/test_rag_v2/FreePromptIntegrationTests</code></td><td class='ok'>aprobado</td><td class='n'>0.040 s</td></tr><tr><td>4</td><td><code>test_prompt_too_long_first_drops_the_context_not_a_table</code></td><td><code>tests/03_rag/test_rag_v2/FreePromptIntegrationTests</code></td><td class='ok'>aprobado</td><td class='n'>0.012 s</td></tr><tr><td>5</td><td><code>test_hybrid_fuses_both_rankings</code></td><td><code>tests/03_rag/test_semantic_rag/RetrieverTests</code></td><td class='ok'>aprobado</td><td class='n'>0.005 s</td></tr><tr><td>6</td><td><code>test_milvus_failure_falls_back_without_leaking</code></td><td><code>tests/03_rag/test_semantic_rag/FactoryTests</code></td><td class='ok'>aprobado</td><td class='n'>0.003 s</td></tr><tr><td>7</td><td><code>test_retrieved_relations_reach_model_2_but_schema_and_permissions_do_not_change</code></td><td><code>tests/03_rag/test_semantic_rag/PipelineIntegrationTests</code></td><td class='ok'>aprobado</td><td class='n'>0.026 s</td></tr></table>
+<p class="note">Resumen de pytest: <code>7 passed, 1 warning, 55 subtests passed in 0.64s</code></p>
+<h2>Código: <code>ai-service/tests/03_rag/test_rag_v2.py</code></h2><h3>CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables</h3><p>El corpus está tipado, versionado y solo nombra tablas autorizadas. <span class='tag'>línea 35 · 1 caso ejecutado</span></p><pre>    def test_corpus_is_typed_versioned_and_only_names_allowlisted_tables(self) -&gt; None:
+        self.assertGreaterEqual(len(DOCS), 50)
+        tables = set(ALLOWLIST.roles[&quot;contador_demo&quot;])
+        for doc in DOCS:
+            with self.subTest(doc=doc.id):
+                self.assertTrue(doc.fuente and doc.version and doc.texto and doc.evidencia)
+                self.assertLessEqual(len(doc.evidencia), 330)
+                self.assertTrue(set(doc.tablas) &lt;= tables, doc.tablas)
+                self.assertTrue(set(doc.tablas) &lt;= set(MODULES.tables))</pre><h3>CorpusTests::test_no_benchmark_question_or_gold_sql_in_corpus</h3><p>Ninguna pregunta ni SQL Gold del benchmark está en el corpus (sin contaminación). <span class='tag'>línea 54 · 1 caso ejecutado</span></p><pre>    def test_no_benchmark_question_or_gold_sql_in_corpus(self) -&gt; None:
+        text = &quot; &quot;.join(d.texto + d.evidencia for d in DOCS)
+        self.assertNotIn(&quot;TEST-&quot;, text)
+        self.assertNotIn(&quot;sql_gold&quot;, text)</pre><h3>FreePromptIntegrationTests::test_v2_context_reaches_the_prompt_within_budget</h3><p>El contexto v2 llega al prompt dentro del presupuesto. <span class='tag'>línea 135 · 1 caso ejecutado</span></p><pre>    def test_v2_context_reaches_the_prompt_within_budget(self) -&gt; None:
+        orch, server = build(self.SQL, {&quot;AI_RAG_CORPUS&quot;: &quot;v2&quot;, &quot;AI_RAG_SQL_K&quot;: &quot;4&quot;})
+        out = orch.handle(payload(&quot;¿Cuántos productos tenemos registrados?&quot;), authorization=ADMIN, diagnostics=True)
+        self.assertEqual(out.body.estado, &quot;respondida&quot;, out.audit.codigos_rechazo)
+        prompt = server.requests[0][&quot;user_content&quot;]
+        self.assertLessEqual(len(prompt), MAX_USER_CONTENT_CHARS)
+        self.assertTrue(out.prompt[&quot;contexto_usado&quot;])
+        for doc_id in out.prompt[&quot;contexto_usado&quot;]:
+            evidence = next(d.evidencia for d in DOCS if d.id == doc_id)
+            self.assertIn(evidence, prompt)
+        self.assertIn(&quot;rag_sql&quot;, out.body.versiones)</pre><h3>FreePromptIntegrationTests::test_prompt_too_long_first_drops_the_context_not_a_table</h3><p>Si el prompt es largo, se recorta el contexto antes que una tabla. <span class='tag'>línea 147 · 1 caso ejecutado</span></p><pre>    def test_prompt_too_long_first_drops_the_context_not_a_table(self) -&gt; None:
+        from dataclasses import replace
+
+        from ai_service.orchestrator.pipeline import _Run
+
+        orch, _ = build(self.SQL, {&quot;AI_RAG_CORPUS&quot;: &quot;v2&quot;})
+        run = _Run()
+        run.codes.append(&quot;PROMPT_TOO_LONG&quot;)
+
+        class Trace:
+            generated_sql = validated_sql = None
+
+            @staticmethod
+            def total_ms() -&gt; int:
+                return 0
+
+        from ai_service.orchestrator.ports import QueryPlan
+
+        plan = QueryPlan(kind=&quot;libre&quot;, cuenta=&quot;&quot;, periodo=None, tablas=(&quot;product&quot;, &quot;order_item&quot;),  # type: ignore[arg-type]
+                         contexto=(ContextDoc(&quot;x&quot;, (), &quot;rule&quot;),))
+        code, retry = orch._free_retry(plan, run, Trace())  # type: ignore[arg-type]
+        self.assertEqual(code, &quot;PROMPT_TOO_LONG&quot;)
+        self.assertEqual(retry.contexto, ())
+        self.assertEqual(retry.tablas, plan.tablas)
+        self.assertEqual(replace(retry, contexto=plan.contexto), plan)</pre><p class='note'>Fixtures, auxiliares y datos del mismo archivo que usan estas funciones:</p><h3>DOCS <span class='tag'>línea 26</span></h3><pre>DOCS = load_sql_knowledge(ROOT / &quot;knowledge&quot; / KNOWLEDGE_FILE)</pre><h3>build <span class='tag'>línea 107</span></h3><pre>def build(sql: str, env_extra: dict, names=(&quot;product_count&quot;,), rows=((20,),)):
+    env = {**xiyan_env(), **REAL_ENV, **env_extra}
+    settings = load_service_settings(env)
+    server = FakeInferenceServer(env[SQLGEN_TOKEN_VAR])
+    server.text_for = lambda b: sql
+    orchestrator, _ = build_dev_orchestrator(settings, clock=lambda: NOW, sqlgen_transport=server.transport(),
+                                             readonly_connection_factory=Factory(FakeConnection(rows=list(rows), names=names)))
+
+    class Interpreter:
+        def interpret(self, request):
+            return Interpretation(intencion=&quot;consulta_financiera&quot;, consulta_libre=free())
+
+    orchestrator._interpreter = Interpreter()
+    return orchestrator, server</pre><h2>Código: <code>ai-service/tests/03_rag/test_semantic_rag.py</code></h2><h3>RetrieverTests::test_hybrid_fuses_both_rankings</h3><p>La búsqueda híbrida fusiona los rankings semántico y léxico (RRF). <span class='tag'>línea 118 · 1 caso ejecutado</span></p><pre>    def test_hybrid_fuses_both_rankings(self) -&gt; None:
+        lexical = VectorRetriever.from_fragments(CORPUS, HashingEmbedder())
+        hybrid = HybridRetriever(lexical, VectorRetriever.from_fragments(CORPUS, FakeE5()))
+        results = hybrid.retrieve(&quot;¿Cuál fue el saldo de la cuenta caja en septiembre?&quot;, 5)
+        self.assertEqual(len(results), 5)
+        self.assertTrue(all(f in CORPUS for f in results))</pre><h3>FactoryTests::test_milvus_failure_falls_back_without_leaking</h3><p>Si Milvus/Zilliz falla, se usa el léxico sin filtrar detalles. <span class='tag'>línea 189 · 1 caso ejecutado</span></p><pre>    def test_milvus_failure_falls_back_without_leaking(self) -&gt; None:
+        approved = corpus_fingerprint(CORPUS)
+        client = FakeMilvus(fail=True)
+        rag = RagSettings(mode=&quot;milvus&quot;, milvus_uri=&quot;https://x.invalid&quot;, milvus_token=TOKEN, collection=&quot;erp_ai_rag_v2&quot;, approved_corpus_sha256=approved)
+        retriever, _ = build_retriever(rag, CORPUS, embedder=FakeE5(), milvus_client_factory=lambda: client)
+        self.assertEqual(len(retriever.retrieve(&quot;saldo de caja&quot;, 5)), 5)
+        self.assertEqual(retriever.last_source, &quot;lexico&quot;)
+        index = MilvusVectorIndex(lambda: client, CORPUS)
+        with self.assertRaises(MilvusUnavailable) as ctx:
+            index.search((0.0,) * 384, 3)
+        self.assertNotIn(TOKEN, str(ctx.exception))
+        self.assertIsNone(ctx.exception.__cause__)</pre><h3>PipelineIntegrationTests::test_retrieved_relations_reach_model_2_but_schema_and_permissions_do_not_change</h3><p>Las relaciones recuperadas llegan al generador sin cambiar esquema ni permisos. <span class='tag'>línea 251 · 1 caso ejecutado</span></p><pre>    def test_retrieved_relations_reach_model_2_but_schema_and_permissions_do_not_change(self) -&gt; None:
+        env = {**xiyan_env(), RAG_MODE_VAR: &quot;semantico&quot;}
+        settings = load_service_settings(env)
+        server = FakeInferenceServer(env[SQLGEN_TOKEN_VAR])
+        embedder = FakeE5()
+        orchestrator, _audit = build_dev_orchestrator(
+            settings, clock=lambda: NOW, sqlgen_transport=server.transport(), rag_embedder=embedder
+        )
+        self.assertEqual(orchestrator._k, 5)
+        outcome = orchestrator.handle(payload(&quot;¿Cuál fue el saldo de caja en septiembre?&quot;))
+        self.assertEqual(outcome.body.estado, &quot;respondida&quot;)
+        self.assertEqual(outcome.body.versiones[&quot;rag&quot;], &quot;hibrido-rrf-e5-small+lexico&quot;)
+        content = server.requests[0][&quot;user_content&quot;]
+        evidence = content.split(&quot;〖参考信息〗\n&quot;, 1)[1].split(&quot;\n\n〖用户问题〗&quot;, 1)[0]
+        # Solo relaciones entre las tablas del M-Schema; nunca reglas, métricas, ejemplos ni otras tablas.
+        for forbidden in (&quot;accounting_period&quot;, &quot;naturaleza&quot;, &quot;Pregunta:&quot;, &quot;SQL:&quot;, &quot;app_user&quot;, &quot;status&quot;):
+            self.assertNotIn(forbidden, evidence)
+        schema = content.split(&quot;〖数据库schema〗\n&quot;, 1)[1].split(&quot;\n\n〖参考信息〗&quot;, 1)[0]
+        self.assertEqual(schema.count(&quot;# Table:&quot;), 3)  # M-Schema canónico intacto
+        self.assertEqual(question_of(content)[&quot;filters&quot;][0][&quot;value&quot;], &quot;101&quot;)</pre><p class='note'>Fixtures, auxiliares y datos del mismo archivo que usan estas funciones:</p><h3>CORPUS <span class='tag'>línea 46</span></h3><pre>CORPUS = build_corpus(
+    load_json(K / &quot;erp_schema_metadata.json&quot;), load_json(K / &quot;glossary_v1.json&quot;), load_json(K / &quot;rules_v1.json&quot;),
+    load_json(K / &quot;metrics_v1.json&quot;), load_json(K / &quot;sql_examples_v1.json&quot;),
+)</pre><h3>TOKEN <span class='tag'>línea 50</span></h3><pre>TOKEN = &quot;zilliz-ficticio-&quot; + &quot;x&quot; * 20</pre><h3>FakeE5 <span class='tag'>línea 53</span></h3><pre>class FakeE5:
+    &quot;&quot;&quot;Embedder determinista con prefijos de E5 (registra qué método se usó).&quot;&quot;&quot;
+
+    dimension = 384
+
+    def __init__(self) -&gt; None:
+        self.calls: list[str] = []
+        self._lexical = HashingEmbedder(384)
+
+    def embed(self, texts):
+        self.calls.append(&quot;passage&quot;)
+        return self._lexical.embed(texts)
+
+    def embed_queries(self, texts):
+        self.calls.append(&quot;query&quot;)
+        return self._lexical.embed(texts)</pre><h3>FakeMilvus <span class='tag'>línea 71</span></h3><pre>class FakeMilvus:
+    def __init__(self, *, fail: bool = False, hits=None) -&gt; None:
+        self.fail, self.hits = fail, hits
+        self.rows: list[dict] = []
+        self.created = False
+        self.searches = 0
+
+    def has_collection(self, name):
+        return self.created
+
+    def upsert(self, collection_name, data):
+        self.rows.extend(data)
+
+    def search(self, collection_name, data, limit, output_fields, search_params):
+        self.searches += 1
+        if self.fail:
+            raise ConnectionError(f&quot;fallo con token {TOKEN}&quot;)
+        return [self.hits if self.hits is not None else [{&quot;id&quot;: r[&quot;id&quot;], &quot;distance&quot;: 0.9 - i / 100} for i, r in enumerate(self.rows[:limit])]]</pre>
+<h2>Salida real de la terminal</h2><pre>============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.1.1, pluggy-1.6.0 -- &lt;repo&gt;\ai-service\.venv\Scripts\python.exe
+rootdir: &lt;repo&gt;\ai-service
+configfile: pyproject.toml
+plugins: anyio-4.15.1
+collecting ... collected 7 items
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables 
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables PASSED [ 14%]
+tests/03_rag/test_rag_v2.py::CorpusTests::test_no_benchmark_question_or_gold_sql_in_corpus PASSED [ 28%]
+tests/03_rag/test_rag_v2.py::FreePromptIntegrationTests::test_v2_context_reaches_the_prompt_within_budget PASSED [ 42%]
+tests/03_rag/test_rag_v2.py::FreePromptIntegrationTests::test_prompt_too_long_first_drops_the_context_not_a_table PASSED [ 57%]
+tests/03_rag/test_semantic_rag.py::RetrieverTests::test_hybrid_fuses_both_rankings PASSED [ 71%]
+tests/03_rag/test_semantic_rag.py::FactoryTests::test_milvus_failure_falls_back_without_leaking PASSED [ 85%]
+tests/03_rag/test_semantic_rag.py::PipelineIntegrationTests::test_retrieved_relations_reach_model_2_but_schema_and_permissions_do_not_change PASSED [100%]
+
+============================== warnings summary ===============================
+tests\complementarias\seguridad_auditoria\test_identity.py:12
+  &lt;repo&gt;\ai-service\tests\complementarias\seguridad_auditoria\test_identity.py:12: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=================================== PASSES ====================================
+_ CorpusTests.test_corpus_is_typed_versioned_and_only_names_allowlisted_tables _
+---------------------------- Captured stdout call -----------------------------
+SUBPASSED(doc=&#x27;sql_proyeccion&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;sql_nombre_no_id&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;sql_total_unico&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;sql_conteo&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;sql_promedio_por_entidad&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;sql_ranking&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;sql_fanout&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;sql_fechas&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;sql_serie_mensual&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;sql_sin_movimientos&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;sql_having&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;sql_porcentaje&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;sql_texto&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;sql_distinct&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;ventas_importe_pedido&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;ventas_estados_pedido&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;ventas_estado_plato&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;ventas_pedidos_mesa&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;ventas_producto_vendido&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;ventas_facturacion&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;ventas_comprobante&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;ventas_cobros_medio&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;ventas_pendiente_cobro&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;ventas_comprobante_pedido&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;ventas_comprobante_caja&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;compras_ordenes_proveedor&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;compras_estados_orden&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;compras_lineas_orden&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;compras_facturadas&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;compras_factura_proveedor&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;compras_por_pagar&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;compras_pagos&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;compras_informales&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;compras_factura_orden&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;inv_stock&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;inv_valorizacion&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;inv_kardex&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;inv_merma&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;inv_tipos_producto&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;inv_recetas&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;inv_transformaciones&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;caja_sesiones&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;caja_movimientos&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;caja_ultima_sesion&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;conta_movimientos&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;conta_jerarquia&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;conta_naturaleza&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;conta_asientos&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;conta_origen&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;conta_periodos&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;ej_unidades_producto&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;ej_pendiente_cte&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;ej_promedio_pedido&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;ej_sin_ventas&#x27;) [ 14%]
+
+tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables SUBPASSED(doc=&#x27;ej_serie_mensual&#x27;) [ 14%]
+- generated xml file: &lt;home&gt;\AppData\Local\Temp\tmpsk4ti_od\junit.raw.xml -
+============================== slowest durations ==============================
+0.04s call     tests/03_rag/test_rag_v2.py::FreePromptIntegrationTests::test_v2_context_reaches_the_prompt_within_budget
+0.03s call     tests/03_rag/test_semantic_rag.py::PipelineIntegrationTests::test_retrieved_relations_reach_model_2_but_schema_and_permissions_do_not_change
+0.01s call     tests/03_rag/test_rag_v2.py::FreePromptIntegrationTests::test_prompt_too_long_first_drops_the_context_not_a_table
+0.01s call     tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables
+
+(72 durations &lt; 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ===========================
+PASSED tests/03_rag/test_rag_v2.py::CorpusTests::test_corpus_is_typed_versioned_and_only_names_allowlisted_tables
+PASSED tests/03_rag/test_rag_v2.py::CorpusTests::test_no_benchmark_question_or_gold_sql_in_corpus
+PASSED tests/03_rag/test_rag_v2.py::FreePromptIntegrationTests::test_v2_context_reaches_the_prompt_within_budget
+PASSED tests/03_rag/test_rag_v2.py::FreePromptIntegrationTests::test_prompt_too_long_first_drops_the_context_not_a_table
+PASSED tests/03_rag/test_semantic_rag.py::RetrieverTests::test_hybrid_fuses_both_rankings
+PASSED tests/03_rag/test_semantic_rag.py::FactoryTests::test_milvus_failure_falls_back_without_leaking
+PASSED tests/03_rag/test_semantic_rag.py::PipelineIntegrationTests::test_retrieved_relations_reach_model_2_but_schema_and_permissions_do_not_change
+============== 7 passed, 1 warning, 55 subtests passed in 0.64s ===============
+</pre>
+<h2>Conclusión</h2><p class="ok">Resultado: 7 de 7 casos aprobados (7 funciones seleccionadas), 0 fallidos, 0 con error y 0 omitidos. El RAG aporta contexto sin contaminar la evaluación, sin desbordar el prompt y sin cambiar el esquema ni los permisos del generador.</p>
+<footer>Generado automáticamente por <code>ai-service/scripts/pruebas/generar_reportes.py</code> a partir de la ejecución real de pytest.
+Evidencias en <code>ai-service/tests/03_rag/resultados/</code>: salida_terminal.txt, junit.xml y metadatos.json. Rutas locales sustituidas por &lt;repo&gt;.</footer>
+</main></body></html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>05 · Consultas compuestas (AI_COMPOSITE=2) — Pruebas de Modelo R</title><style>
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#1f2328;font:15px/1.55 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:32px 28px 56px}h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:34px 0 10px;
+padding-bottom:6px;border-bottom:1px solid #d0d7de}h3{font-size:15px;margin:22px 0 6px;font-family:ui-monospace,Consolas,monospace}
+.sub{color:#57606a;margin:0 0 18px}.meta{display:grid;grid-template-columns:170px 1fr;gap:4px 14px;font-size:14px}.meta b{color:#57606a;font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:18px 0}.card{border:1px solid #d0d7de;border-radius:6px;padding:10px 12px}
+.card .v{font-size:22px;font-weight:600}.card .k{font-size:12px;color:#57606a;text-transform:uppercase;letter-spacing:.03em}
+.ok{color:#1a7f37}.bad{color:#cf222e}.skip{color:#9a6700}code,pre{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px}
+pre{background:#f6f8fa;border:1px solid #d0d7de;border-radius:6px;padding:12px 14px;overflow:auto;white-space:pre;line-height:1.45}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{border:1px solid #d0d7de;padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#f6f8fa}td.n{text-align:right;white-space:nowrap}.tag{display:inline-block;border:1px solid #d0d7de;border-radius:12px;padding:1px 10px;font-size:12px;color:#57606a}
+.note{color:#57606a;font-size:13px}footer{margin-top:40px;color:#57606a;font-size:12px;border-top:1px solid #d0d7de;padding-top:10px}
+</style></head><body><main>
+<p class="sub">Pruebas de Modelo R · Grupo 05</p><h1>Consultas compuestas (AI_COMPOSITE=2)</h1>
+<div class="meta"><b>Tipo de prueba</b><span>Unitaria (mocks)</span><b>Entorno</b><span>Mocks: tests/guards.py bloquea red, base de datos y variables sensibles; modelos y servicios simulados con dobles de prueba. Sin costo ni servicios externos.</span>
+<b>Ubicación de las pruebas</b><span><code>ai-service/tests/05_consultas_compuestas/test_composite_v2.py</code><br><code>ai-service/tests/05_consultas_compuestas/test_composite.py</code></span>
+<b>Fecha de ejecución</b><span>2026-12-08 21:59 -0500</span><b>Versión evaluada</b><span>rama feature/mcp-modelo-r · commit base 7f67091 · con cambios locales sin commit en ai-service</span>
+<b>Entorno de ejecución</b><span>Windows 10 · Python 3.11.9 · intérprete <code>.venv\Scripts\python.exe</code></span></div>
+<div class="cards"><div class="card"><div class="v">7</div><div class="k">Funciones</div></div>
+<div class="card"><div class="v">13</div><div class="k">Casos ejecutados</div></div>
+<div class="card"><div class="v ok">13</div><div class="k">Aprobados</div></div>
+<div class="card"><div class="v ">0</div><div class="k">Fallidos / error</div></div>
+<div class="card"><div class="v ">0</div><div class="k">Omitidos</div></div>
+<div class="card"><div class="v">0.8 s</div><div class="k">Duración total</div></div></div>
+<h2>Objetivo</h2><p>Comprobar la mejora de consultas compuestas de la versión final: rangos continuos, comparaciones entre periodos, trimestres frente a meses, uniones agrupadas válidas, reparación de pasos y cálculos que no inventan valores.</p>
+<h2>Comandos (PowerShell, desde la raíz del repositorio)</h2>
+<p class="note">Ejecutar el grupo, mostrar la salida y regenerar este reporte:</p><pre>python ai-service\scripts\pruebas\generar_reportes.py 05 --mostrar</pre>
+<p class="note">Ejecutar solo pytest con los node IDs exactos de las funciones seleccionadas:</p><pre>cd ai-service; $env:PYTHONPATH=&#x27;src;.&#x27;; .\.venv\Scripts\python.exe -m pytest tests/05_consultas_compuestas/test_composite_v2.py::test_continuous_ranges tests/05_consultas_compuestas/test_composite_v2.py::test_between_with_comparison_is_two_months tests/05_consultas_compuestas/test_composite_v2.py::test_quarter_against_month_and_last_months_breakdown tests/05_consultas_compuestas/test_composite_v2.py::test_grouped_join_passes_the_real_validator tests/05_consultas_compuestas/test_composite_v2.py::test_step_that_swaps_the_concept_is_repaired tests/05_consultas_compuestas/test_composite.py::test_division_by_zero_and_missing_values_are_not_invented tests/05_consultas_compuestas/test_composite.py::test_incompatible_units_are_not_combined -v --durations=0</pre>
+<p class="note">Funciones seleccionadas ≠ casos ejecutados: una función parametrizada se ejecuta una vez por cada conjunto de parámetros.
+Verificado antes con <code>pytest --collect-only</code>: 13 casos recogidos.</p>
+<h2>Resultados individuales</h2><table><tr><th>#</th><th>Caso</th><th>Módulo</th><th>Resultado</th><th>Duración</th></tr><tr><td>1</td><td><code>test_continuous_ranges[\xbfCu\xe1nto se factur\xf3 en total de agosto a noviembre de 2026?-expected0]</code></td><td><code>tests/05_consultas_compuestas/test_composite_v2</code></td><td class='ok'>aprobado</td><td class='n'>0.001 s</td></tr><tr><td>2</td><td><code>test_continuous_ranges[\xbfCu\xe1nto se compr\xf3 con comprobante entre enero y junio de 2026?-expected1]</code></td><td><code>tests/05_consultas_compuestas/test_composite_v2</code></td><td class='ok'>aprobado</td><td class='n'>0.001 s</td></tr><tr><td>3</td><td><code>test_continuous_ranges[\xbfCu\xe1ntos pedidos se registraron durante los \xfaltimos seis meses?-expected2]</code></td><td><code>tests/05_consultas_compuestas/test_composite_v2</code></td><td class='ok'>aprobado</td><td class='n'>0.001 s</td></tr><tr><td>4</td><td><code>test_continuous_ranges[\xbfCu\xe1nto se factur\xf3 durante el trimestre anterior?-expected3]</code></td><td><code>tests/05_consultas_compuestas/test_composite_v2</code></td><td class='ok'>aprobado</td><td class='n'>0.000 s</td></tr><tr><td>5</td><td><code>test_continuous_ranges[\xbfCu\xe1nto se ha cobrado desde principios de a\xf1o?-expected4]</code></td><td><code>tests/05_consultas_compuestas/test_composite_v2</code></td><td class='ok'>aprobado</td><td class='n'>0.000 s</td></tr><tr><td>6</td><td><code>test_continuous_ranges[ventas del primer trimestre de 2026-expected5]</code></td><td><code>tests/05_consultas_compuestas/test_composite_v2</code></td><td class='ok'>aprobado</td><td class='n'>0.000 s</td></tr><tr><td>7</td><td><code>test_continuous_ranges[de noviembre a febrero-expected6]</code></td><td><code>tests/05_consultas_compuestas/test_composite_v2</code></td><td class='ok'>aprobado</td><td class='n'>0.001 s</td></tr><tr><td>8</td><td><code>test_between_with_comparison_is_two_months</code></td><td><code>tests/05_consultas_compuestas/test_composite_v2</code></td><td class='ok'>aprobado</td><td class='n'>0.001 s</td></tr><tr><td>9</td><td><code>test_quarter_against_month_and_last_months_breakdown</code></td><td><code>tests/05_consultas_compuestas/test_composite_v2</code></td><td class='ok'>aprobado</td><td class='n'>0.000 s</td></tr><tr><td>10</td><td><code>test_grouped_join_passes_the_real_validator</code></td><td><code>tests/05_consultas_compuestas/test_composite_v2</code></td><td class='ok'>aprobado</td><td class='n'>0.035 s</td></tr><tr><td>11</td><td><code>test_step_that_swaps_the_concept_is_repaired</code></td><td><code>tests/05_consultas_compuestas/test_composite_v2</code></td><td class='ok'>aprobado</td><td class='n'>0.001 s</td></tr><tr><td>12</td><td><code>test_division_by_zero_and_missing_values_are_not_invented</code></td><td><code>tests/05_consultas_compuestas/test_composite</code></td><td class='ok'>aprobado</td><td class='n'>0.000 s</td></tr><tr><td>13</td><td><code>test_incompatible_units_are_not_combined</code></td><td><code>tests/05_consultas_compuestas/test_composite</code></td><td class='ok'>aprobado</td><td class='n'>0.000 s</td></tr></table>
+<p class="note">Resumen de pytest: <code>13 passed in 0.45s</code></p>
+<h2>Código: <code>ai-service/tests/05_consultas_compuestas/test_composite_v2.py</code></h2><h3>test_continuous_ranges</h3><p>Los rangos continuos de meses se interpretan como un solo intervalo. <span class='tag'>línea 46 · 7 casos ejecutados</span></p><pre>@pytest.mark.parametrize(&quot;text,expected&quot;, [
+    (&quot;¿Cuánto se facturó en total de agosto a noviembre de 2026?&quot;, (&quot;2026-08-01&quot;, &quot;2026-11-30&quot;)),
+    (&quot;¿Cuánto se compró con comprobante entre enero y junio de 2026?&quot;, (&quot;2026-01-01&quot;, &quot;2026-06-30&quot;)),
+    (&quot;¿Cuántos pedidos se registraron durante los últimos seis meses?&quot;, (&quot;2026-06-01&quot;, &quot;2026-11-26&quot;)),
+    (&quot;¿Cuánto se facturó durante el trimestre anterior?&quot;, (&quot;2026-07-01&quot;, &quot;2026-09-30&quot;)),
+    (&quot;¿Cuánto se ha cobrado desde principios de año?&quot;, (&quot;2026-01-01&quot;, &quot;2026-11-26&quot;)),
+    (&quot;ventas del primer trimestre de 2026&quot;, (&quot;2026-01-01&quot;, &quot;2026-03-31&quot;)),
+    (&quot;de noviembre a febrero&quot;, (&quot;2025-11-01&quot;, &quot;2026-02-28&quot;)),
+])
+def test_continuous_ranges(ranges, text, expected):
+    assert iso(base.resolve_period(text, REF)) == expected</pre><h3>test_between_with_comparison_is_two_months</h3><p>«Entre X e Y» con intención de comparar genera dos periodos. <span class='tag'>línea 54 · 1 caso ejecutado</span></p><pre>def test_between_with_comparison_is_two_months(ranges):
+    text = &quot;Compara lo cobrado entre octubre y noviembre de 2026&quot;
+    assert len(base.compared_months(text, REF)) == 2
+    assert base.compared_months(&quot;¿Cuánto se cobró entre octubre y noviembre de 2026?&quot;, REF) == []</pre><h3>test_quarter_against_month_and_last_months_breakdown</h3><p>Trimestre frente a mes y desglose de los últimos meses. <span class='tag'>línea 73 · 1 caso ejecutado</span></p><pre>def test_quarter_against_month_and_last_months_breakdown():
+    cp = comparison_periods_v2(&quot;Compara las compras del trimestre anterior con las de octubre de 2026.&quot;, REF)
+    assert [iso(p) for p in cp.periods] == [(&quot;2026-07-01&quot;, &quot;2026-09-30&quot;), (&quot;2026-10-01&quot;, &quot;2026-10-31&quot;)]
+    assert len(comparison_periods_v2(&quot;cobros de los últimos tres meses mes a mes&quot;, REF).periods) == 3</pre><h3>test_grouped_join_passes_the_real_validator</h3><p>La unión de resultados agrupados pasa el validador real. <span class='tag'>línea 146 · 1 caso ejecutado</span></p><pre>def test_grouped_join_passes_the_real_validator():
+    import ai_service.assembly as a
+    from ai_service.validation.allowlist import load_allowlist
+
+    validator = a.SqlValidator(load_allowlist(SERVICE_ROOT / &quot;knowledge&quot; / &quot;allowlist.readonly_erp.json&quot;))
+    keys, metrics = rewrite.grouped_columns(GROUPED)
+    assert validator.validate(rewrite.full_join([GROUPED, GROUPED], keys, metrics), &quot;contador_demo&quot;).approved</pre><h3>test_step_that_swaps_the_concept_is_repaired</h3><p>Un paso que cambia el concepto pedido se repara. <span class='tag'>línea 87 · 1 caso ejecutado</span></p><pre>def test_step_that_swaps_the_concept_is_repaired():
+    spec = plan.CompositeSpec.model_validate({&quot;tipo&quot;: &quot;combinacion&quot;, &quot;pasos&quot;: [
+        {&quot;id&quot;: &quot;p1&quot;, &quot;pregunta&quot;: &quot;¿Cuánto se cobró en noviembre de 2026?&quot;},
+        {&quot;id&quot;: &quot;p2&quot;, &quot;pregunta&quot;: &quot;¿Cuál fue el costo de ventas de noviembre de 2026?&quot;}], &quot;operaciones&quot;: []})
+    fixed, notes = v2.repair_steps(spec, &quot;Ingresos operativos frente a costo de ventas de noviembre de 2026&quot;, REF)
+    assert &quot;ingresos operativos&quot; in fixed.pasos[0].pregunta and &quot;noviembre de 2026&quot; in fixed.pasos[0].pregunta
+    assert fixed.pasos[1].pregunta == spec.pasos[1].pregunta and notes</pre><p class='note'>Fixtures, auxiliares y datos del mismo archivo que usan estas funciones:</p><h3>REF <span class='tag'>línea 20</span></h3><pre>REF = date(2026, 11, 26)</pre><h3>ranges <span class='tag'>línea 25</span></h3><pre>@pytest.fixture
+def ranges():
+    base.RANGE_PERIODS[&quot;enabled&quot;] = True
+    yield
+    base.RANGE_PERIODS[&quot;enabled&quot;] = False</pre><h3>iso <span class='tag'>línea 31</span></h3><pre>def iso(p):
+    return (p.desde.isoformat(), p.hasta.isoformat())</pre><h3>GROUPED <span class='tag'>línea 133</span></h3><pre>GROUPED = (&quot;SELECT pt.name AS payment_type_name, SUM(sp.amount) AS sales_payments_total FROM public.sales_payment AS sp &quot;
+           &quot;JOIN public.payment_type AS pt ON pt.id = sp.payment_type_id WHERE sp.paid_at &gt;= CAST(&#x27;2026-10-01&#x27; AS DATE) &quot;
+           &quot;AND sp.paid_at &lt; CAST(&#x27;2026-11-01&#x27; AS DATE) GROUP BY pt.name LIMIT 200&quot;)</pre><h2>Código: <code>ai-service/tests/05_consultas_compuestas/test_composite.py</code></h2><h3>test_division_by_zero_and_missing_values_are_not_invented</h3><p>Divisiones por cero y valores faltantes no se inventan. <span class='tag'>línea 73 · 1 caso ejecutado</span></p><pre>def test_division_by_zero_and_missing_values_are_not_invented():
+    assert compute.apply(&quot;variacion&quot;, [V(&quot;0&quot;), V(&quot;5&quot;)]) == Value(None, &quot;%&quot;, &quot;el valor base es cero&quot;)
+    assert compute.apply(&quot;porcentaje&quot;, [V(&quot;5&quot;), V(&quot;0&quot;)]).valor is None
+    assert compute.apply(&quot;diferencia&quot;, [Value(None, &quot;PEN&quot;, &quot;sin datos&quot;), V(&quot;5&quot;)]).motivo == &quot;sin datos&quot;</pre><h3>test_incompatible_units_are_not_combined</h3><p>No se combinan unidades incompatibles (p. ej., soles con unidades). <span class='tag'>línea 79 · 1 caso ejecutado</span></p><pre>def test_incompatible_units_are_not_combined():
+    out = compute.apply(&quot;suma&quot;, [V(&quot;10&quot;, &quot;N&quot;), V(&quot;20&quot;, &quot;PEN&quot;)])
+    assert out.valor is None and out.motivo == &quot;unidades incompatibles&quot;</pre><p class='note'>Fixtures, auxiliares y datos del mismo archivo que usan estas funciones:</p><h3>V <span class='tag'>línea 58</span></h3><pre>def V(x, u=&quot;PEN&quot;):
+    return Value(Decimal(str(x)), u)</pre>
+<h2>Salida real de la terminal</h2><pre>============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.1.1, pluggy-1.6.0 -- &lt;repo&gt;\ai-service\.venv\Scripts\python.exe
+rootdir: &lt;repo&gt;\ai-service
+configfile: pyproject.toml
+plugins: anyio-4.15.1
+collecting ... collected 13 items
+
+tests/05_consultas_compuestas/test_composite_v2.py::test_continuous_ranges[\xbfCu\xe1nto se factur\xf3 en total de agosto a noviembre de 2026?-expected0] PASSED [  7%]
+tests/05_consultas_compuestas/test_composite_v2.py::test_continuous_ranges[\xbfCu\xe1nto se compr\xf3 con comprobante entre enero y junio de 2026?-expected1] PASSED [ 15%]
+tests/05_consultas_compuestas/test_composite_v2.py::test_continuous_ranges[\xbfCu\xe1ntos pedidos se registraron durante los \xfaltimos seis meses?-expected2] PASSED [ 23%]
+tests/05_consultas_compuestas/test_composite_v2.py::test_continuous_ranges[\xbfCu\xe1nto se factur\xf3 durante el trimestre anterior?-expected3] PASSED [ 30%]
+tests/05_consultas_compuestas/test_composite_v2.py::test_continuous_ranges[\xbfCu\xe1nto se ha cobrado desde principios de a\xf1o?-expected4] PASSED [ 38%]
+tests/05_consultas_compuestas/test_composite_v2.py::test_continuous_ranges[ventas del primer trimestre de 2026-expected5] PASSED [ 46%]
+tests/05_consultas_compuestas/test_composite_v2.py::test_continuous_ranges[de noviembre a febrero-expected6] PASSED [ 53%]
+tests/05_consultas_compuestas/test_composite_v2.py::test_between_with_comparison_is_two_months PASSED [ 61%]
+tests/05_consultas_compuestas/test_composite_v2.py::test_quarter_against_month_and_last_months_breakdown PASSED [ 69%]
+tests/05_consultas_compuestas/test_composite_v2.py::test_grouped_join_passes_the_real_validator PASSED [ 76%]
+tests/05_consultas_compuestas/test_composite_v2.py::test_step_that_swaps_the_concept_is_repaired PASSED [ 84%]
+tests/05_consultas_compuestas/test_composite.py::test_division_by_zero_and_missing_values_are_not_invented PASSED [ 92%]
+tests/05_consultas_compuestas/test_composite.py::test_incompatible_units_are_not_combined PASSED [100%]
+
+=================================== PASSES ====================================
+- generated xml file: &lt;home&gt;\AppData\Local\Temp\tmpmj8t85tu\junit.raw.xml -
+============================== slowest durations ==============================
+0.03s call     tests/05_consultas_compuestas/test_composite_v2.py::test_grouped_join_passes_the_real_validator
+
+(38 durations &lt; 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ===========================
+PASSED tests/05_consultas_compuestas/test_composite_v2.py::test_continuous_ranges[\xbfCu\xe1nto se factur\xf3 en total de agosto a noviembre de 2026?-expected0]
+PASSED tests/05_consultas_compuestas/test_composite_v2.py::test_continuous_ranges[\xbfCu\xe1nto se compr\xf3 con comprobante entre enero y junio de 2026?-expected1]
+PASSED tests/05_consultas_compuestas/test_composite_v2.py::test_continuous_ranges[\xbfCu\xe1ntos pedidos se registraron durante los \xfaltimos seis meses?-expected2]
+PASSED tests/05_consultas_compuestas/test_composite_v2.py::test_continuous_ranges[\xbfCu\xe1nto se factur\xf3 durante el trimestre anterior?-expected3]
+PASSED tests/05_consultas_compuestas/test_composite_v2.py::test_continuous_ranges[\xbfCu\xe1nto se ha cobrado desde principios de a\xf1o?-expected4]
+PASSED tests/05_consultas_compuestas/test_composite_v2.py::test_continuous_ranges[ventas del primer trimestre de 2026-expected5]
+PASSED tests/05_consultas_compuestas/test_composite_v2.py::test_continuous_ranges[de noviembre a febrero-expected6]
+PASSED tests/05_consultas_compuestas/test_composite_v2.py::test_between_with_comparison_is_two_months
+PASSED tests/05_consultas_compuestas/test_composite_v2.py::test_quarter_against_month_and_last_months_breakdown
+PASSED tests/05_consultas_compuestas/test_composite_v2.py::test_grouped_join_passes_the_real_validator
+PASSED tests/05_consultas_compuestas/test_composite_v2.py::test_step_that_swaps_the_concept_is_repaired
+PASSED tests/05_consultas_compuestas/test_composite.py::test_division_by_zero_and_missing_values_are_not_invented
+PASSED tests/05_consultas_compuestas/test_composite.py::test_incompatible_units_are_not_combined
+============================= 13 passed in 0.45s ==============================
+</pre>
+<h2>Conclusión</h2><p class="ok">Resultado: 13 de 13 casos aprobados (7 funciones seleccionadas), 0 fallidos, 0 con error y 0 omitidos. Las consultas compuestas se descomponen en pasos válidos y los cálculos no inventan datos ni combinan unidades incompatibles.</p>
+<footer>Generado automáticamente por <code>ai-service/scripts/pruebas/generar_reportes.py</code> a partir de la ejecución real de pytest.
+Evidencias en <code>ai-service/tests/05_consultas_compuestas/resultados/</code>: salida_terminal.txt, junit.xml y metadatos.json. Rutas locales sustituidas por &lt;repo&gt;.</footer>
+</main></body></html>

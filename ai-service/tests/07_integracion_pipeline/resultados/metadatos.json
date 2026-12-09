@@ -1,0 +1,35 @@
+{
+ "grupo": "07",
+ "slug": "integracion_pipeline",
+ "titulo": "Integración del pipeline",
+ "tipo": "Integración (mocks)",
+ "origen": "pytest (mocks)",
+ "fecha": "2026-12-08 21:59 -0500",
+ "version": "rama feature/mcp-modelo-r · commit base 7f67091 · con cambios locales sin commit en ai-service",
+ "interprete": ".venv\\Scripts\\python.exe",
+ "archivos": [
+  "tests/07_integracion_pipeline/test_full_flow.py",
+  "tests/07_integracion_pipeline/test_http_api.py",
+  "tests/07_integracion_pipeline/test_postgres_executor.py"
+ ],
+ "node_ids": [
+  "tests/07_integracion_pipeline/test_full_flow.py::SaldoFixtureExecutorTests::test_voided_entries_are_excluded_p4",
+  "tests/07_integracion_pipeline/test_full_flow.py::FullFlowTests::test_complete_flow_with_xiyan_real_sql",
+  "tests/07_integracion_pipeline/test_full_flow.py::SaldoFixtureExecutorTests::test_unsupported_or_unknown_queries_never_invent_results",
+  "tests/07_integracion_pipeline/test_http_api.py::QueryTests::test_valid_query_returns_ct_b_response",
+  "tests/07_integracion_pipeline/test_http_api.py::AuthenticationTests::test_missing_or_wrong_token_never_reaches_the_orchestrator",
+  "tests/07_integracion_pipeline/test_postgres_executor.py::ExecutionTests::test_read_only_session_and_exact_statements",
+  "tests/07_integracion_pipeline/test_postgres_executor.py::PipelineTests::test_real_mode_requires_verified_identity"
+ ],
+ "funciones": 7,
+ "casos": 7,
+ "aprobados": 7,
+ "fallidos": 0,
+ "errores": 0,
+ "omitidos": 0,
+ "duracion_s": 1.41,
+ "codigo_salida_pytest": 0,
+ "comando_pytest": "cd ai-service; $env:PYTHONPATH='src;.'; .\\.venv\\Scripts\\python.exe -m pytest tests/07_integracion_pipeline/test_full_flow.py::SaldoFixtureExecutorTests::test_voided_entries_are_excluded_p4 tests/07_integracion_pipeline/test_full_flow.py::FullFlowTests::test_complete_flow_with_xiyan_real_sql tests/07_integracion_pipeline/test_full_flow.py::SaldoFixtureExecutorTests::test_unsupported_or_unknown_queries_never_invent_results tests/07_integracion_pipeline/test_http_api.py::QueryTests::test_valid_query_returns_ct_b_response tests/07_integracion_pipeline/test_http_api.py::AuthenticationTests::test_missing_or_wrong_token_never_reaches_the_orchestrator tests/07_integracion_pipeline/test_postgres_executor.py::ExecutionTests::test_read_only_session_and_exact_statements tests/07_integracion_pipeline/test_postgres_executor.py::PipelineTests::test_real_mode_requires_verified_identity -v --durations=0",
+ "comando_regenerar": "python ai-service\\scripts\\pruebas\\generar_reportes.py 07 --mostrar",
+ "html": "07_integracion_pipeline.html"
+}

@@ -1,0 +1,35 @@
+{
+ "grupo": "01",
+ "slug": "validacion_sql_allowlist",
+ "titulo": "Validación SQL y allowlist",
+ "tipo": "Unitaria (mocks)",
+ "origen": "pytest (mocks)",
+ "fecha": "2026-12-08 21:59 -0500",
+ "version": "rama feature/mcp-modelo-r · commit base 7f67091 · con cambios locales sin commit en ai-service",
+ "interprete": ".venv\\Scripts\\python.exe",
+ "archivos": [
+  "tests/01_validacion_sql_allowlist/test_validator.py",
+  "tests/01_validacion_sql_allowlist/test_registered_entries.py"
+ ],
+ "node_ids": [
+  "tests/01_validacion_sql_allowlist/test_validator.py::FixtureCasesTests::test_valid_cases_are_approved",
+  "tests/01_validacion_sql_allowlist/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected",
+  "tests/01_validacion_sql_allowlist/test_validator.py::FixtureCasesTests::test_no_forbidden_case_is_accepted",
+  "tests/01_validacion_sql_allowlist/test_validator.py::ApprovedSqlPropertiesTests::test_tables_are_within_role_allowlist",
+  "tests/01_validacion_sql_allowlist/test_validator.py::CartesianJoinTests::test_cartesian_joins_are_rejected",
+  "tests/01_validacion_sql_allowlist/test_validator.py::ApprovedSqlPropertiesTests::test_missing_limit_is_added",
+  "tests/01_validacion_sql_allowlist/test_registered_entries.py::ApplyFilterTests::test_filter_is_added_with_the_alias_chosen_by_the_model",
+  "tests/01_validacion_sql_allowlist/test_registered_entries.py::ApplyFilterTests::test_or_from_the_model_cannot_bypass_the_filter"
+ ],
+ "funciones": 8,
+ "casos": 8,
+ "aprobados": 8,
+ "fallidos": 0,
+ "errores": 0,
+ "omitidos": 0,
+ "duracion_s": 0.63,
+ "codigo_salida_pytest": 0,
+ "comando_pytest": "cd ai-service; $env:PYTHONPATH='src;.'; .\\.venv\\Scripts\\python.exe -m pytest tests/01_validacion_sql_allowlist/test_validator.py::FixtureCasesTests::test_valid_cases_are_approved tests/01_validacion_sql_allowlist/test_validator.py::FixtureCasesTests::test_invalid_and_adversarial_cases_are_rejected tests/01_validacion_sql_allowlist/test_validator.py::FixtureCasesTests::test_no_forbidden_case_is_accepted tests/01_validacion_sql_allowlist/test_validator.py::ApprovedSqlPropertiesTests::test_tables_are_within_role_allowlist tests/01_validacion_sql_allowlist/test_validator.py::CartesianJoinTests::test_cartesian_joins_are_rejected tests/01_validacion_sql_allowlist/test_validator.py::ApprovedSqlPropertiesTests::test_missing_limit_is_added tests/01_validacion_sql_allowlist/test_registered_entries.py::ApplyFilterTests::test_filter_is_added_with_the_alias_chosen_by_the_model tests/01_validacion_sql_allowlist/test_registered_entries.py::ApplyFilterTests::test_or_from_the_model_cannot_bypass_the_filter -v --durations=0",
+ "comando_regenerar": "python ai-service\\scripts\\pruebas\\generar_reportes.py 01 --mostrar",
+ "html": "01_validacion_sql_allowlist.html"
+}
