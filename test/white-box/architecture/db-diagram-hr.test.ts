@@ -58,10 +58,10 @@ function scalarFields(name: string): string[] {
 
 function diagramFields(name: string): string[] {
   const block = diagram.match(
-    new RegExp(`id: '${name}', label:[\\s\\S]*?[\r\n]+[\t ]*\],[\r\n]+[\t ]*\},`),
+    new RegExp(`id: ["']${name}["'],\\s*label:[\\s\\S]*?[\r\n]+[\t ]*\],[\r\n]+[\t ]*\},`),
   );
   if (!block) throw new Error(`Falta la entidad ${name} en el diagrama`);
-  return [...block[0].matchAll(/name: '(\w+)'/g)].map((m) => m[1]);
+  return [...block[0].matchAll(/name: ["'](\w+)["']/g)].map((m) => m[1]);
 }
 
 describe("diagrama de BD: tablas de Recursos Humanos", () => {
@@ -71,7 +71,9 @@ describe("diagrama de BD: tablas de Recursos Humanos", () => {
 
   it("cada llave foránea de RR. HH. tiene su relación dibujada", () => {
     const drawn = new Set(
-      [...diagram.matchAll(/child: '(\w+)', fk: '(\w+)'/g)].map((m) => `${m[1]}.${m[2]}`),
+      [...diagram.matchAll(/child:\s*["'](\w+)["'],\s*fk:\s*["'](\w+)["']/g)].map(
+        (m) => `${m[1]}.${m[2]}`,
+      ),
     );
     const missing: string[] = [];
     for (const model of HR_MODELS) {
@@ -84,14 +86,16 @@ describe("diagrama de BD: tablas de Recursos Humanos", () => {
 
   it("los asientos de planilla (JournalEntry.payrollPeriodId) y adelantos están conectados", () => {
     expect(diagram).toMatch(
-      /child: 'JournalEntry', fk: 'payrollPeriodId', parent: 'PayrollPeriod'/,
+      /child:\s*["']JournalEntry["'],\s*fk:\s*["']payrollPeriodId["'],\s*parent:\s*["']PayrollPeriod["']/,
     );
-    expect(diagram).toMatch(/child: 'SalaryAdvance', fk: 'journalEntryId', parent: 'JournalEntry'/);
+    expect(diagram).toMatch(
+      /child:\s*["']SalaryAdvance["'],\s*fk:\s*["']journalEntryId["'],\s*parent:\s*["']JournalEntry["']/,
+    );
   });
 
   it("ninguna entidad aparece dos veces en el diseño de columnas", () => {
     const layout = diagram.match(/const MODULE_LAYOUT[\s\S]*?\n\};/)![0];
-    const names = [...layout.matchAll(/'(\w+)'/g)]
+    const names = [...layout.matchAll(/["'](\w+)["']/g)]
       .map((m) => m[1])
       .filter((n) => !n.startsWith("_"));
     expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual([]);
