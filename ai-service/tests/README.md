@@ -23,7 +23,7 @@ tests/
 | 06 | Corrección semántica y reglas de negocio | [README](06_correccion_semantica_reglas/README.md) | [06_correccion_semantica_reglas.html](06_correccion_semantica_reglas/resultados/06_correccion_semantica_reglas.html) | 8/8 aprobados · 2026-12-08 |
 | 07 | Integración del pipeline | [README](07_integracion_pipeline/README.md) | [07_integracion_pipeline.html](07_integracion_pipeline/resultados/07_integracion_pipeline.html) | 7/7 aprobados · 2026-12-08 |
 | 08 | End-to-End simulado | [README](08_e2e_simulado/README.md) | [08_e2e_simulado.html](08_e2e_simulado/resultados/08_e2e_simulado.html) | 7/7 aprobados · 2026-12-08 |
-| 09 | End-to-End real | [README](09_e2e_real/README.md) | — | Diseñado; pendiente de ejecución |
+| 09 | End-to-End real | [README](09_e2e_real/README.md) | [09_e2e_real.html](09_e2e_real/resultados/09_e2e_real.html) | 9/10 aprobados · 2026-12-08 |
 | 10 | Seguridad | [README](10_seguridad/README.md) | [10_seguridad.html](10_seguridad/resultados/10_seguridad.html) | 7/7 aprobados · 2026-12-08 |
 | 11 | MCP de Modelo R (OAuth, claves demo e identidad) | [README](11_mcp/README.md) | [11_mcp.html](11_mcp/resultados/11_mcp.html) | 8/8 aprobados · 2026-12-08 |
 | 12 | Evaluación agéntica con LangSmith | [README](12_evaluacion_agentica_langsmith/README.md) | — | No implementada |
