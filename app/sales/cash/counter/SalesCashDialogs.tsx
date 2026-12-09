@@ -11,13 +11,13 @@ import {
   ShieldCheck,
   Unlock,
 } from "lucide-react";
-import { DenominationsCounter } from "@/components/restaurant/DenominationsCounter";
+import type { SalesManagementController } from "@/app/sales/_shared/useSalesManagement";
 import {
   CashClosingDetails,
   cashDifferenceAuditLabel,
   cashDifferenceTextColor,
-} from "@/components/sales/CashClosingDetails";
-import type { SalesManagementController } from "@/components/sales/useSalesManagement";
+} from "@/app/sales/cash/counter/CashClosingDetails";
+import { DenominationsCounter } from "@/components/restaurant/DenominationsCounter";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {

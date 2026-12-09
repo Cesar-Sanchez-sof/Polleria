@@ -12,15 +12,13 @@ import {
   Users,
   XCircle,
 } from "lucide-react";
-import type { SalesManagementController } from "@/components/sales/useSalesManagement";
+import type { SalesManagementController } from "@/app/sales/_shared/useSalesManagement";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { formatCurrency } from "@/lib/services/sales/tables.service";
 
-export function SalesTablesTab({
-  controller,
-}: Readonly<{ controller: SalesManagementController }>) {
+export function TablesTab({ controller }: Readonly<{ controller: SalesManagementController }>) {
   const {
     activeTab,
     setActiveTab,

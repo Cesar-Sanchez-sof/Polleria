@@ -259,7 +259,7 @@ describe("E1: Historial, Toolbar y Store del Editor de Dashboards", () => {
       expect(useDashboardEditorStore.getState().isDirty).toBe(false);
 
       // Acción 1: agregar widget -> pasa a sin guardar
-      const wId = store.addWidget({ title: "Visual 1" });
+      store.addWidget({ title: "Visual 1" });
       expect(useDashboardEditorStore.getState().isDirty).toBe(true);
 
       // Simula guardado exitoso

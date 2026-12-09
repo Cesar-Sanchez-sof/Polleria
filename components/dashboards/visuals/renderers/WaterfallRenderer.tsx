@@ -30,7 +30,7 @@ export function WaterfallRenderer({ data, format, fieldLabelsMap }: VisualRender
         <XAxis dataKey="category" tick={{ fontSize: 11 }} />
         <YAxis tick={{ fontSize: 11 }} />
         <Tooltip
-          formatter={(_: unknown, __: unknown, item: any) => [
+          formatter={(_: unknown, __: unknown, item: { payload?: { displayValue?: number } }) => [
             (item?.payload?.displayValue ?? 0).toLocaleString("es-PE"),
             getMetricFriendlyLabel(metricKey, fieldLabelsMap),
           ]}

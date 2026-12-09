@@ -41,8 +41,8 @@ export default function AccountingPeriodsPage() {
 
   // El mes y año mostrados siempre corresponden al mes actual (no editables)
   const now = new Date();
-  const [month, setMonth] = useState<string>(String(now.getMonth() + 1));
-  const [year, setYear] = useState<string>(String(now.getFullYear()));
+  const month = String(now.getMonth() + 1);
+  const year = String(now.getFullYear());
   const [creating, setCreating] = useState(false);
   const [newOpen, setNewOpen] = useState(false);
   // Año fiscal por defecto: todos los registrados (la lista se agrupa igual por año).

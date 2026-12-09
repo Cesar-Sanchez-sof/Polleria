@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { AdaptiveSelect } from "@/components/ui/searchable-select";
+import { errorMessage } from "@/lib/utils/error-message";
 
 const FLAT = { enableGradient: false, enableHover: false } as const;
 
@@ -66,10 +67,6 @@ export default function TablesManagementPage() {
   );
   const [selectedAreaId, setSelectedAreaId] = useState<string>("todos");
 
-  // Modal Confirmar Desactivación
-  const [deactivateModalOpen, setDeactivateModalOpen] = useState(false);
-  const [tableToDeactivate, setTableToDeactivate] = useState<TableData | null>(null);
-
   const loadTables = useCallback(async () => {
     setLoading(true);
     try {
@@ -86,8 +83,8 @@ export default function TablesManagementPage() {
         const jsonAreas = await resAreas.json();
         setAreas(jsonAreas.data || []);
       }
-    } catch (err: any) {
-      toast.error(err.message || "Error al cargar las mesas del restaurante.");
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "Error al cargar las mesas del restaurante."));
     } finally {
       setLoading(false);
     }
@@ -162,8 +159,8 @@ export default function TablesManagementPage() {
       );
       setModalOpen(false);
       void loadTables();
-    } catch (err: any) {
-      toast.error(err.message || "No se pudo guardar la mesa.");
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "No se pudo guardar la mesa."));
     } finally {
       setSaving(false);
     }
@@ -193,26 +190,8 @@ export default function TablesManagementPage() {
           : `Mesa #${table.number} desactivada.`,
       );
       void loadTables();
-    } catch (err: any) {
-      toast.error(err.message || "Error al cambiar estado.");
-    }
-  };
-
-  const handleConfirmDeactivate = async () => {
-    if (!tableToDeactivate) return;
-    try {
-      const res = await fetch(`/api/tables/${tableToDeactivate.id}`, {
-        method: "DELETE",
-      });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || "Error al desactivar mesa.");
-
-      toast.success(`Mesa #${tableToDeactivate.number} desactivada del salón.`);
-      setDeactivateModalOpen(false);
-      setTableToDeactivate(null);
-      void loadTables();
-    } catch (err: any) {
-      toast.error(err.message || "No se pudo desactivar la mesa.");
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "Error al cambiar estado."));
     }
   };
 
@@ -363,7 +342,6 @@ export default function TablesManagementPage() {
             {filteredTables.map((t) => {
               const isOccupied = t.active && t.occupied;
               const isAvailable = t.active && !t.occupied;
-              const isInactive = !t.active;
 
               return (
                 <Card

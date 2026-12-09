@@ -1,15 +1,13 @@
 "use client";
 
 import { Users } from "lucide-react";
-import type { SalesManagementController } from "@/components/sales/useSalesManagement";
+import type { SalesManagementController } from "@/app/sales/_shared/useSalesManagement";
 import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
 import { DataTable } from "@/components/shared/DataTable";
 import { Card } from "@/components/ui/card";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
-export function SalesCustomersTab({
-  controller,
-}: Readonly<{ controller: SalesManagementController }>) {
+export function CustomersTab({ controller }: Readonly<{ controller: SalesManagementController }>) {
   const {
     activeTab,
     filtersOpen,

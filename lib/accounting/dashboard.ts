@@ -398,15 +398,6 @@ function sumByPrefix(accounts: AccountMovement[], prefix: string): number {
   );
 }
 
-/** Suma `signedBalance` de las cuentas de un tipo dado. */
-function sumByType(accounts: AccountMovement[], types: string[]): number {
-  return round2(
-    accounts
-      .filter((a) => types.includes(a.type))
-      .reduce((acc, a) => acc + signedBalance(a.type, a.debit, a.credit), 0),
-  );
-}
-
 /**
  * Calcula ingresos, gastos y utilidad con las mismas líneas PCGE que el
  * Estado de Resultados. Las cuentas 60, 62, 63, etc. no integran directamente

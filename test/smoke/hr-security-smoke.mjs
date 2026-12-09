@@ -743,7 +743,6 @@ async function main() {
     );
     const line = period.lines?.find((l) => l.employee_name || l.employee_id);
     if (line) {
-      const pension = line.onp ?? line.pension_deduction;
       check(
         "Líneas con ONP/AFP, EsSalud y neto",
         line.net_pay !== undefined && line.essalud !== undefined,

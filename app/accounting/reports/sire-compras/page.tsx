@@ -66,7 +66,9 @@ export default function SirePurchasesPage() {
   const [progress, setProgress] = useState<string | null>(null);
   const [pendingTicket, setPendingTicket] = useState<string | null>(null);
   const [result, setResult] = useState<Ready | null>(null);
-  const [localPurchases, setLocalPurchases] = useState<any[]>([]);
+  const [localPurchases, setLocalPurchases] = useState<
+    Array<{ supplierDocument: string; series: string; number: string }>
+  >([]);
   const [reconciliation, setReconciliation] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [kind, setKind] = useState<Kind>("facturas-boletas");

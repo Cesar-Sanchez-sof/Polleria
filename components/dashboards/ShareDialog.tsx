@@ -25,14 +25,6 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-interface DashboardAccessEntry {
-  type: "role" | "user";
-  id: number;
-  name: string;
-  canView: boolean;
-  canEdit: boolean;
-}
-
 interface AccessList {
   roles: {
     id: string;

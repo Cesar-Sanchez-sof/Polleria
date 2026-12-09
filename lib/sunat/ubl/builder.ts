@@ -268,7 +268,6 @@ export function buildLiquidacionCompraUbl21Xml(data: SunatLiquidacionCompraData)
   const igvFormatted = data.igv.toFixed(2);
   const totalFormatted = data.total.toFixed(2);
   const totalPagarFormatted = data.totalPagar.toFixed(2);
-  const retencionMonto = data.retencionRentaMonto ? data.retencionRentaMonto.toFixed(2) : "0.00";
 
   const doc = create({ version: "1.0", encoding: "ISO-8859-1", standalone: false })
     .ele("Invoice", {

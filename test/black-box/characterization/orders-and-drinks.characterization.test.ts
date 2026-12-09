@@ -86,26 +86,27 @@ import { GET as getOrders, POST as postOrders } from "@/app/api/orders/route";
 describe("Characterization: Orders & Drinks Domain Handlers", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    m.transaction.mockImplementation(async (cb: (tx: any) => Promise<any>) =>
-      cb({
-        salesOrder: {
-          create: m.salesOrderCreate,
-          update: m.salesOrderUpdate,
-          findUnique: m.salesOrderFindUnique,
-        },
-        diningTable: {
-          findUnique: m.diningTableFindUnique,
-          update: m.diningTableUpdate,
-        },
-        orderTable: {
-          create: m.orderTableCreate,
-          findFirst: m.orderTableFindFirst,
-          deleteMany: m.orderTableDeleteMany,
-        },
-        orderItem: {
-          create: m.orderItemCreate,
-        },
-      }),
+    m.transaction.mockImplementation(
+      async (cb: (tx: Record<string, unknown>) => Promise<unknown>) =>
+        cb({
+          salesOrder: {
+            create: m.salesOrderCreate,
+            update: m.salesOrderUpdate,
+            findUnique: m.salesOrderFindUnique,
+          },
+          diningTable: {
+            findUnique: m.diningTableFindUnique,
+            update: m.diningTableUpdate,
+          },
+          orderTable: {
+            create: m.orderTableCreate,
+            findFirst: m.orderTableFindFirst,
+            deleteMany: m.orderTableDeleteMany,
+          },
+          orderItem: {
+            create: m.orderItemCreate,
+          },
+        }),
     );
   });
 
@@ -180,12 +181,13 @@ describe("Characterization: Orders & Drinks Domain Handlers", () => {
           [2, 1],
         ]),
       );
-      m.transaction.mockImplementationOnce(async (cb: (tx: any) => Promise<any>) =>
-        cb({
-          salesOrder: { update: m.salesOrderUpdate },
-          orderItem: { updateMany: m.orderItemUpdateMany },
-          auditLog: { create: m.auditLogCreate },
-        }),
+      m.transaction.mockImplementationOnce(
+        async (cb: (tx: Record<string, unknown>) => Promise<unknown>) =>
+          cb({
+            salesOrder: { update: m.salesOrderUpdate },
+            orderItem: { updateMany: m.orderItemUpdateMany },
+            auditLog: { create: m.auditLogCreate },
+          }),
       );
 
       const req = new NextRequest("http://localhost:3000/api/orders/71", {

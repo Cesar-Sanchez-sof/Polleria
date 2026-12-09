@@ -1,6 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 import fs from "fs";
 import path from "path";
+import { errorMessage } from "@/lib/utils/error-message";
 
 const prisma = new PrismaClient();
 
@@ -23,7 +24,7 @@ async function backup() {
 
   for (const { table_name } of tables) {
     try {
-      const rows: any[] = await prisma.$queryRawUnsafe(`SELECT * FROM "${table_name}"`);
+      const rows: unknown[] = await prisma.$queryRawUnsafe(`SELECT * FROM "${table_name}"`);
       fs.writeFileSync(
         path.join(backupDir, `${table_name}.json`),
         JSON.stringify(
@@ -35,8 +36,8 @@ async function backup() {
       );
       summary[table_name] = rows.length;
       console.log(`✔ Tabla '${table_name}': ${rows.length} filas respaldadas.`);
-    } catch (err: any) {
-      console.error(`❌ Error en tabla '${table_name}':`, err.message);
+    } catch (err: unknown) {
+      console.error(`❌ Error en tabla '${table_name}':`, errorMessage(err, "Error desconocido"));
     }
   }
 

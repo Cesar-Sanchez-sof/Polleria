@@ -1,10 +1,9 @@
 "use client";
 
+import type { SalesManagementController } from "@/app/sales/_shared/useSalesManagement";
 import { DrinksDispatchBoard } from "@/components/restaurant/DrinksDispatchBoard";
 
-import type { SalesManagementController } from "@/components/sales/useSalesManagement";
-
-export function SalesDrinksTab({
+export function DrinksDispatchTab({
   controller,
 }: Readonly<{ controller: SalesManagementController }>) {
   const { activeTab } = controller;

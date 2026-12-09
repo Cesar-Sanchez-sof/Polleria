@@ -18,6 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { setSupplierStatus } from "@/lib/services/purchases/supplier";
+import { errorMessage } from "@/lib/utils/error-message";
 import { SupplierDialog } from "./SupplierDialog";
 
 export interface Supplier {
@@ -134,8 +135,8 @@ export function SuppliersTable({ initialSuppliers }: SuppliersTableProps) {
         prev.map((p) => (p.id === supplier.id ? { ...p, active: newStatus } : p)),
       );
       toast.success(`Proveedor ${newStatus ? "activado" : "desactivado"} exitosamente`);
-    } catch (err: any) {
-      toast.error(err.message || "Error al cambiar estado");
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "Error al cambiar estado"));
     }
   };
 

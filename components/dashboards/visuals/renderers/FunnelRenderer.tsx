@@ -18,7 +18,7 @@ export function FunnelRenderer({ data, palette, fieldLabelsMap }: VisualRenderer
     <ResponsiveContainer width="100%" height="100%">
       <FunnelChart>
         <Tooltip
-          formatter={(val: any) => [
+          formatter={(val: unknown) => [
             Number(val).toLocaleString("es-PE"),
             getMetricFriendlyLabel(metricKey, fieldLabelsMap),
           ]}

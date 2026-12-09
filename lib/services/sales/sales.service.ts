@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client";
 import { ClosedPeriodError } from "@/lib/accounting/closing";
 import { formatDateToIso } from "@/lib/dates";
 import { ConflictError, NotFoundError, ValidationError } from "@/lib/http/route-handler";
@@ -96,8 +97,8 @@ export interface SaleInvoiceDto {
 function mapOrderItemsToInvoiceItems(
   items: Array<{
     quantity: number;
-    unitPrice: any;
-    subtotal: any;
+    unitPrice: Prisma.Decimal | number;
+    subtotal: Prisma.Decimal | number;
     notes: string | null;
     product: { name: string };
   }> = [],
@@ -125,7 +126,7 @@ export interface RegisterSaleResult {
     subtotal: number;
     notes: string;
   }>;
-  printData?: any;
+  printData?: unknown;
 }
 
 export function calculateRoundedSaleTotal(subtotals: number[]): number {
@@ -152,7 +153,6 @@ export async function registerSale(body: RegisterSaleInput): Promise<RegisterSal
   if (receivedAmount !== undefined && (!Number.isFinite(receivedAmount) || receivedAmount < 0)) {
     throw new ValidationError("El monto recibido no es válido.");
   }
-  const gateway = body.gateway;
 
   if (!orderId || Number.isNaN(orderId)) {
     throw new ValidationError("ID de pedido inválido.");
@@ -326,7 +326,7 @@ export async function registerSale(body: RegisterSaleInput): Promise<RegisterSal
     currentSessionId = explicitSessionId;
   } else {
     try {
-      const activeSess = await (prisma as any).cashSession?.findFirst?.({
+      const activeSess = await prisma.cashSession.findFirst({
         where: { status: "OPEN" },
         orderBy: { id: "desc" },
         select: { id: true },
@@ -344,7 +344,7 @@ export async function registerSale(body: RegisterSaleInput): Promise<RegisterSal
 
   const initialS3Key = buildVoucherS3Key({
     voucherId: 0,
-    voucherType: docType as any,
+    voucherType: docType,
     serie: series,
     number: sequentialNumber,
     date: new Date(),
@@ -436,7 +436,7 @@ export async function registerSale(body: RegisterSaleInput): Promise<RegisterSal
               : [];
           });
 
-      const invoiceData: any = {
+      const invoiceData: Prisma.SalesInvoiceUncheckedCreateInput = {
         orderId: order.id,
         customerId,
         voucherType: docType,
@@ -530,7 +530,7 @@ export async function registerSale(body: RegisterSaleInput): Promise<RegisterSal
             }
           }
 
-          await (tx as any).cashSession.update({
+          await tx.cashSession.update({
             where: { id: currentSessionId },
             data: {
               salesCash: { increment: Math.round(cashIncrement * 100) / 100 },
@@ -548,7 +548,7 @@ export async function registerSale(body: RegisterSaleInput): Promise<RegisterSal
 
       let journalEntryIds: number[] = [];
       try {
-        journalEntryIds = await postSaleJournalEntries(tx as any, {
+        journalEntryIds = await postSaleJournalEntries(tx, {
           salesInvoiceId: invoice.id,
           orderId: order.id,
           voucherCode: fullCode,
@@ -562,7 +562,7 @@ export async function registerSale(body: RegisterSaleInput): Promise<RegisterSal
             : undefined,
           responsible: "Caja",
         });
-      } catch (acctError: any) {
+      } catch (acctError: unknown) {
         if (acctError instanceof ClosedPeriodError) {
           throw new ValidationError(acctError.message);
         }
@@ -604,7 +604,7 @@ export async function registerSale(body: RegisterSaleInput): Promise<RegisterSal
       total: roundedTotal,
       paymentMethod: paymentMethodName,
     });
-    const s3Res: any = await uploadVoucherToS3(
+    const s3Res = await uploadVoucherToS3(
       {
         voucherId: transaction.invoice.id,
         voucherType: docType as "Boleta" | "Factura",
@@ -616,7 +616,7 @@ export async function registerSale(body: RegisterSaleInput): Promise<RegisterSal
       pdf,
     );
 
-    const publicUrl = typeof s3Res === "string" ? s3Res : s3Res?.publicUrl || s3Res?.url;
+    const publicUrl = s3Res?.publicUrl;
     if (publicUrl && !yapeProofUrl) {
       finalS3Url = publicUrl;
       if (publicUrl !== initialS3Url) {
@@ -708,7 +708,7 @@ export async function registerSale(body: RegisterSaleInput): Promise<RegisterSal
 export async function listSalesVouchers(filters?: {
   date?: string | null;
   customerId?: string | number | null;
-}): Promise<{ data: any[]; dailySummary: any }> {
+}) {
   const dateParam = filters?.date;
   const whereClause: Record<string, unknown> = {};
 
@@ -802,7 +802,7 @@ export async function listSalesVouchers(filters?: {
         c.s3Url ||
         `/storage/comprobantes/${buildVoucherS3Key({
           voucherId: c.id,
-          voucherType: c.voucherType as any,
+          voucherType: c.voucherType as "Boleta" | "Factura" | "Ticket",
           serie: c.series,
           number: c.number,
           date: c.createdAt,
@@ -909,7 +909,7 @@ export async function getVoucherPdfById(voucherId: number): Promise<Uint8Array> 
 export async function getVoucherDetailsById(voucherId: number): Promise<{
   invoiceCode: string;
   issuedAt: Date;
-  total: any;
+  total: Prisma.Decimal;
 }> {
   if (!voucherId || Number.isNaN(voucherId)) {
     throw new ValidationError("ID de comprobante inválido.");

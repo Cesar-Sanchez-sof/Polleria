@@ -25,6 +25,7 @@ import {
   updateOrderStatus,
 } from "@/lib/services/sales/tables.service";
 import { isBeverage } from "@/lib/utils/product-category";
+import styles from "./KitchenBoard.module.css";
 
 type KitchenFilter = "todos" | "Received" | "Preparing" | "Ready" | "Served";
 type KitchenStatus = "Received" | "Preparing" | "Ready" | "Served";
@@ -309,10 +310,9 @@ export function KitchenBoard({
                   return (
                     <tr
                       key={order.id}
-                      className={`transition-colors hover:bg-slate-50 dark:text-slate-100 dark:hover:bg-slate-800 ${
-                        order.status === "Received"
-                          ? "bg-blue-50/20 dark:bg-blue-950/30"
-                          : "dark:bg-slate-900"
+                      data-status={order.status}
+                      className={`${styles.orderRow} transition-colors hover:bg-slate-50 dark:text-slate-100 ${
+                        order.status === "Received" ? "bg-blue-50/20" : ""
                       }`}
                     >
                       <td className="px-4 py-3 font-mono text-sm font-bold text-red-700 dark:text-rose-300">

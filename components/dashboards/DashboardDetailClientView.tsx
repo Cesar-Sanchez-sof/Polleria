@@ -1,5 +1,6 @@
 "use client";
 
+import type { DashboardSection } from "@prisma/client";
 import { BarChart3, LayoutDashboard, Sliders } from "lucide-react";
 import Link from "next/link";
 import React, { useState } from "react";
@@ -11,12 +12,16 @@ import { WidgetRenderer } from "@/components/dashboards/WidgetRenderer";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import type {
+  DashboardWithSection,
+  DashboardWithWidgetsAndSection,
+} from "@/lib/services/settings/dashboard.service";
 import { cn } from "@/lib/utils";
 
 interface DashboardDetailClientViewProps {
-  sections: any[];
-  dashboards: any[];
-  dashboard: any;
+  sections: DashboardSection[];
+  dashboards: DashboardWithSection[];
+  dashboard: DashboardWithWidgetsAndSection;
   canEdit: boolean;
 }
 
@@ -132,7 +137,7 @@ export function DashboardDetailClientView({
                 gridAutoRows: "80px",
               }}
             >
-              {widgets.map((widget: any) => {
+              {widgets.map((widget) => {
                 const colStart = (widget.x ?? 0) + 1;
                 const colSpan = widget.w ?? 4;
                 const rowStart = (widget.y ?? 0) + 1;

@@ -1,16 +1,14 @@
 "use client";
 
 import { Banknote, CreditCard, QrCode, Receipt, TrendingUp } from "lucide-react";
-import type { SalesManagementController } from "@/components/sales/useSalesManagement";
+import type { SalesManagementController } from "@/app/sales/_shared/useSalesManagement";
 import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
 import { DataTable } from "@/components/shared/DataTable";
 import { StatCard } from "@/components/shared/StatCard";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { formatCurrency } from "@/lib/services/sales/tables.service";
 
-export function SalesInvoicesTab({
-  controller,
-}: Readonly<{ controller: SalesManagementController }>) {
+export function InvoicesTab({ controller }: Readonly<{ controller: SalesManagementController }>) {
   const {
     activeTab,
     filtersOpen,

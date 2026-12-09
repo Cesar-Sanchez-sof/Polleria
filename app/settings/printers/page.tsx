@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import type { PrinterConfig } from "@/lib/services/settings/restaurant-config.service";
+import { errorMessage } from "@/lib/utils/error-message";
 import { isValidVoucherSeries } from "@/lib/utils/series-validation";
 
 export default function RestaurantPrintersSettingsPage() {
@@ -66,8 +67,8 @@ export default function RestaurantPrintersSettingsPage() {
       if (json.data) {
         setConfig(json.data);
       }
-    } catch (err: any) {
-      toast.error(err.message || "Error al cargar configuración de impresoras.");
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "Error al cargar configuración de impresoras."));
     } finally {
       setLoading(false);
     }
@@ -104,8 +105,8 @@ export default function RestaurantPrintersSettingsPage() {
         throw new Error(errJson.error || "Error al guardar la configuración de impresoras.");
       }
       toast.success("¡Configuración de comprobantes e impresoras actualizada!");
-    } catch (err: any) {
-      toast.error(err.message || "No se pudo guardar la configuración.");
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "No se pudo guardar la configuración."));
     } finally {
       setSaving(false);
     }

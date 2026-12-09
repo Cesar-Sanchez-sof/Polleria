@@ -27,6 +27,7 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { executeTransformation } from "@/lib/services/purchases/transformation";
+import { errorMessage } from "@/lib/utils/error-message";
 import { RecipeProductItem, TransformationRecipeItem } from "./RecipeDialog";
 
 interface TransformationFormProps {
@@ -132,8 +133,8 @@ export function TransformationForm({
       router.refresh();
       setQuantity(1);
       setNotes("");
-    } catch (err: any) {
-      toast.error(err.message || "Error al ejecutar transformación");
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "Error al ejecutar transformación"));
     } finally {
       setLoading(false);
     }

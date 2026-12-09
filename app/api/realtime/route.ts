@@ -115,7 +115,7 @@ export async function POST(request: NextRequest) {
       },
       { status: 200 },
     );
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("[api/realtime] Error al emitir evento:", error);
     return Response.json({ error: "No se pudo emitir el evento en tiempo real." }, { status: 500 });
   }

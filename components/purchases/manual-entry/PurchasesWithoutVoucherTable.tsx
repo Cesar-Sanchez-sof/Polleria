@@ -31,6 +31,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { annulInformalPurchase } from "@/lib/services/purchases/purchase-without-voucher";
 import { EXPENSE_CATEGORY_LABELS } from "@/lib/services/purchases/purchase-without-voucher.constants";
+import { errorMessage } from "@/lib/utils/error-message";
 
 export interface InformalPurchaseItem {
   id: number;
@@ -173,8 +174,8 @@ export function PurchasesWithoutVoucherTable({ purchases }: PurchasesWithoutVouc
       setPurchaseToAnnul(null);
       setAnnulReason("");
       router.refresh();
-    } catch (err: any) {
-      toast.error(err.message || "Error al anular compra menor");
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "Error al anular compra menor"));
     } finally {
       setAnnulLoading(false);
     }

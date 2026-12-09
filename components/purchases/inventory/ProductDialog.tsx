@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 import { createProduct, ProductInput } from "@/lib/services/purchases/product";
+import { errorMessage } from "@/lib/utils/error-message";
 
 const SUPPLY_TYPE_LABELS: Record<ProductType, string> = {
   [ProductType.RawMaterial]: "Materia Prima",
@@ -37,7 +38,7 @@ const AFFECTATION_LABELS: Record<AffectationIgv, string> = {
 interface ProductDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSuccess: (createdProduct: any) => void;
+  onSuccess: (createdProduct: Awaited<ReturnType<typeof createProduct>>) => void;
   prefilledName?: string;
   prefilledType?: ProductType;
   prefilledAffectationIgv?: AffectationIgv | null;
@@ -92,8 +93,8 @@ export function ProductDialog({
       toast.success("Producto creado exitosamente");
       onSuccess(created);
       onOpenChange(false);
-    } catch (err: any) {
-      toast.error(err.message || "Error al crear producto");
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "Error al crear producto"));
     } finally {
       setLoading(false);
     }

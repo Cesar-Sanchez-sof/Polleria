@@ -24,12 +24,12 @@ import { resolveDashboardImageUrl } from "@/lib/dashboards/image-utils";
 import { type CatalogField, useDashboardCatalog } from "@/lib/hooks/use-visual-data";
 import { useDashboardEditorStore } from "@/lib/store/dashboard-editor-store";
 import { cn } from "@/lib/utils";
+import { errorMessage } from "@/lib/utils/error-message";
 import { FormatTab } from "./FormatTab";
 import { VisualTab } from "./VisualTab";
 
 export function PropertiesPanel() {
-  const { widgets, selectedWidgetId, changeWidgetDataset, updateWidgetConfig } =
-    useDashboardEditorStore();
+  const { widgets, selectedWidgetId, changeWidgetDataset } = useDashboardEditorStore();
   const { catalog, isLoading: isCatalogLoading } = useDashboardCatalog();
   const [activeTab, setActiveTab] = useState<"visual" | "format">("visual");
 
@@ -635,7 +635,7 @@ function StaticWidgetEditor({
             className="w-full my-2"
             style={{
               borderTopWidth: `${thickness}px`,
-              borderTopStyle: lineStyle as any,
+              borderTopStyle: lineStyle as React.CSSProperties["borderTopStyle"],
               borderTopColor: color,
             }}
           />
@@ -669,8 +669,8 @@ function StaticWidgetEditor({
         } else {
           toast.error(res.error || "Error al subir la imagen");
         }
-      } catch (err: any) {
-        toast.error(err.message || "Error al conectar con S3");
+      } catch (err: unknown) {
+        toast.error(errorMessage(err, "Error al conectar con S3"));
       } finally {
         setIsUploading(false);
         if (fileInputRef.current) fileInputRef.current.value = "";

@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/utils/error-message";
 /**
  * Servicio de exportación a XLSX para el Módulo Contable.
  * Genera reportes oficiales de Libro Diario, Contabilidad Caja y Asientos Contables.
@@ -99,8 +100,8 @@ export async function exportJournalEntriesToExcel(options: ExportAccountingOptio
     XLSX.writeFile(workbook, finalFileName);
 
     toast.success(`Archivo "${finalFileName}" exportado exitosamente.`);
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("[accounting-export] Error al exportar XLSX:", error);
-    toast.error(error.message || "Error al generar el archivo Excel.");
+    toast.error(errorMessage(error, "Error al generar el archivo Excel."));
   }
 }

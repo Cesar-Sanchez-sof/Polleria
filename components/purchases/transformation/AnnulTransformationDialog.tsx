@@ -16,6 +16,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { annulTransformation } from "@/lib/services/purchases/transformation";
+import { errorMessage } from "@/lib/utils/error-message";
 import { TransformationDetailRecord } from "./TransformationDetailDialog";
 
 interface AnnulTransformationDialogProps {
@@ -61,9 +62,9 @@ export function AnnulTransformationDialog({
       } else {
         router.refresh();
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Error al anular transformación:", error);
-      toast.error(error?.message || "Error al anular la transformación");
+      toast.error(errorMessage(error, "Error al anular la transformación"));
     } finally {
       setIsSubmitting(false);
     }

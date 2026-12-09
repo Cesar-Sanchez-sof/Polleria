@@ -75,8 +75,8 @@ export async function lookupDocument(documentNumber: string): Promise<LookupDocu
     });
 
     clearTimeout(timeoutId);
-  } catch (err: any) {
-    if (err?.name === "AbortError") {
+  } catch (err: unknown) {
+    if (err instanceof Error && err.name === "AbortError") {
       return {
         success: false,
         error: "La consulta tardó demasiado. Intenta de nuevo.",
@@ -109,7 +109,11 @@ export async function lookupDocument(documentNumber: string): Promise<LookupDocu
     };
   }
 
-  let json: any;
+  let json: {
+    success?: boolean;
+    message?: string;
+    data?: Record<string, string | undefined>;
+  };
   try {
     json = await response.json();
   } catch {

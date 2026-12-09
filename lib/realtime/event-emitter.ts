@@ -17,7 +17,7 @@ export type RealtimeEventType =
   | "MERCADO_PAGO_APPROVED"
   | "PING";
 
-export interface RealtimeEvent<T = any> {
+export interface RealtimeEvent<T = Record<string, unknown>> {
   id?: string;
   type: RealtimeEventType;
   payload: T;
@@ -81,7 +81,11 @@ class RealtimeHub {
   /**
    * Emite un evento a todos los clientes SSE y listeners registrados.
    */
-  public broadcast<T = any>(type: RealtimeEventType, payload: T, id?: string): RealtimeEvent<T> {
+  public broadcast<T extends Record<string, unknown>>(
+    type: RealtimeEventType,
+    payload: T,
+    id?: string,
+  ): RealtimeEvent<T> {
     const event: RealtimeEvent<T> = {
       id: id || `evt_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
       type,
@@ -147,7 +151,7 @@ export const realtimeHub = globalHub;
 /**
  * Función utilitaria para emitir eventos en tiempo real desde cualquier endpoint o servicio.
  */
-export function broadcastRealtimeEvent<T = any>(
+export function broadcastRealtimeEvent<T extends Record<string, unknown>>(
   type: RealtimeEventType,
   payload: T,
   id?: string,

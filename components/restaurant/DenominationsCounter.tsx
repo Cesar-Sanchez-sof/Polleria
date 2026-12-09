@@ -15,11 +15,7 @@ interface DenominationsCounterProps {
   compact?: boolean;
 }
 
-export function DenominationsCounter({
-  value,
-  onChange,
-  compact = false,
-}: DenominationsCounterProps) {
+export function DenominationsCounter({ value, onChange }: DenominationsCounterProps) {
   const updateBill = (key: keyof CashDenominations["bills"], qtyStr: string) => {
     const count = Math.max(0, parseInt(qtyStr, 10) || 0);
     const updated: CashDenominations = {

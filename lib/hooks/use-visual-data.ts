@@ -260,16 +260,6 @@ export function useVisualData(
       ? `/api/dashboards/${shareDashboardId}/widgets/${widgetId}/data`
       : null;
 
-  // La clave de SWR usa el payload con el filtro ya resuelto
-  // En modo share: clave GET simple; en modo normal: clave [url, config]
-  const key = hasEmptyDateRange
-    ? null
-    : isShareMode && shareEndpointUrl
-      ? shareEndpointUrl
-      : isValid
-        ? (["/api/dashboards/query", resolvedConfig] as [string, WidgetDataConfig])
-        : null;
-
   // SWR en modo share (GET sin body)
   const {
     data: shareData,

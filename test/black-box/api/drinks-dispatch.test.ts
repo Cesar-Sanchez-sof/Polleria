@@ -134,7 +134,7 @@ describe("Módulo de Despacho de Bebidas por Mozo y Exclusión de Cocina", () =>
         },
       ];
 
-      (prisma.salesOrder.findMany as any).mockResolvedValue(mockOrders);
+      vi.mocked(prisma.salesOrder.findMany).mockResolvedValue(mockOrders as never);
 
       const req = new NextRequest("http://localhost:3000/api/orders/drinks");
       const res = await getDrinks(req);
@@ -151,10 +151,10 @@ describe("Módulo de Despacho de Bebidas por Mozo y Exclusión de Cocina", () =>
     });
 
     it("PATCH debe cambiar el estado de la bebida a 'Delivered' (Entregado)", async () => {
-      (prisma.orderItem.update as any).mockResolvedValue({
+      vi.mocked(prisma.orderItem.update).mockResolvedValue({
         id: 102,
         itemStatus: "Delivered",
-      });
+      } as never);
 
       const req = new NextRequest("http://localhost:3000/api/orders/drinks", {
         method: "PATCH",
@@ -174,12 +174,12 @@ describe("Módulo de Despacho de Bebidas por Mozo y Exclusión de Cocina", () =>
     });
 
     it("PATCH debe permitir marcar todas las bebidas de una comanda a la vez", async () => {
-      (prisma.orderItem.findMany as any).mockResolvedValue([
+      vi.mocked(prisma.orderItem.findMany).mockResolvedValue([
         { id: 201, product: { name: "1/4 Pollo a la Brasa" } },
         { id: 202, product: { name: "Inca Kola 1.5L" } },
         { id: 203, product: { name: "Jarra de Chicha 1L" } },
-      ]);
-      (prisma.orderItem.updateMany as any).mockResolvedValue({ count: 2 });
+      ] as never);
+      vi.mocked(prisma.orderItem.updateMany).mockResolvedValue({ count: 2 });
 
       const req = new NextRequest("http://localhost:3000/api/orders/drinks", {
         method: "PATCH",

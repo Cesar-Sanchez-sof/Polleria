@@ -20,6 +20,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { registerPurchaseWithoutVoucher } from "@/lib/services/purchases/purchase-without-voucher";
 import { EXPENSE_CATEGORY_LABELS } from "@/lib/services/purchases/purchase-without-voucher.constants";
+import { errorMessage } from "@/lib/utils/error-message";
 
 interface Product {
   id: number;
@@ -138,8 +139,8 @@ export function PurchaseWithoutVoucherForm({
       setAmountPaid("");
       setInformalPlaceOrVendor("");
       setReason("");
-    } catch (err: any) {
-      toast.error(err.message || "Error al registrar la compra menor");
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "Error al registrar la compra menor"));
     } finally {
       setLoading(false);
     }

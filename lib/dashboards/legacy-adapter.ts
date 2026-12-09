@@ -6,7 +6,6 @@
  * fechas calculadas en zona horaria America/Lima.
  */
 
-import { getLimaCurrentMonthRange, getLimaTodayRange } from "./date-utils";
 import { createDefaultWidgetConfig, type WidgetConfig, widgetConfigSchema } from "./widget-schema";
 
 export interface LegacyWidgetInput {
@@ -46,7 +45,7 @@ export function createUnconfiguredWidgetConfig(title = "Visual sin configurar"):
  */
 export function adaptLegacyWidget(
   widget: LegacyWidgetInput,
-  refDate: Date = new Date(),
+  _refDate: Date = new Date(),
 ): WidgetConfig {
   // 1. Si ya tiene un config válido con el esquema Zod moderno, conservarlo
   if (widget.config) {
@@ -81,8 +80,6 @@ export function adaptLegacyWidget(
 
   const title = (widget.title || "").trim();
   const metricKey = (widget.metricKey || "").trim();
-  const todayRange = getLimaTodayRange(refDate);
-  const monthRange = getLimaCurrentMonthRange(refDate);
 
   // 1. Ventas -> card, ventas, total sum, dateRange thisMonth en 'fecha'
   if (

@@ -104,8 +104,8 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ ke
           },
         });
       }
-    } catch (s3Err: any) {
-      console.warn(`[api/storage] Error al descargar de S3 key="${key}":`, s3Err?.message);
+    } catch (s3Err: unknown) {
+      console.warn(`[api/storage] Error al descargar de S3 key="${key}":`, s3Err);
     }
   }
 

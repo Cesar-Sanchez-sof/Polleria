@@ -2,6 +2,7 @@ import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import * as fs from "fs";
 import * as path from "path";
+import { errorMessage } from "@/lib/utils/error-message";
 
 /**
  * Servicio de Almacenamiento S3 (Compatible con Neon Object Storage / AWS S3 / Cloudflare R2).
@@ -220,7 +221,7 @@ export async function uploadVoucherToS3(
       message: `Comprobante archivado en bucket S3 '${bucket}/${s3Key}'.`,
       timeMs: Date.now() - startedAt,
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.warn("[uploadVoucherToS3] Error al subir a S3 remoto:", error);
     return {
       voucherId: meta.voucherId,
@@ -228,7 +229,7 @@ export async function uploadVoucherToS3(
       publicUrl: localUrl,
       bucket,
       status: "guardado",
-      message: `Comprobante archivado localmente (${error.message || "S3 remoto no disponible"}).`,
+      message: `Comprobante archivado localmente (${errorMessage(error, "S3 remoto no disponible")}).`,
       timeMs: Date.now() - startedAt,
     };
   }
@@ -337,7 +338,7 @@ export async function uploadVouchersBatch(
         try {
           result = await uploadVoucherToS3(item.meta, item.content);
           if (result.status !== "error") break;
-        } catch (err: any) {
+        } catch (err: unknown) {
           attempt++;
           if (attempt > maxRetries) {
             result = {
@@ -346,7 +347,7 @@ export async function uploadVouchersBatch(
               publicUrl: "",
               bucket: getBucketName(),
               status: "error",
-              message: `Fallo tras ${maxRetries} reintentos: ${err.message}`,
+              message: `Fallo tras ${maxRetries} reintentos: ${errorMessage(err, "Error de S3")}`,
             };
           } else {
             // Breve espera exponencial antes de reintentar
@@ -447,7 +448,6 @@ export interface PaymentProofUploadResult {
  * Guarda también copia física local para fallback y tolerancia a fallos.
  */
 export async function uploadPaymentProofToS3({
-  orderId,
   serie,
   number,
   imageBase64,
@@ -548,7 +548,7 @@ export async function uploadPaymentProofToS3({
       status: "guardado",
       message: `Comprobante de Yape archivado en S3 '${bucket}/${s3Key}'.`,
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.warn(
       "[uploadPaymentProofToS3] Error al subir a S3 remoto, usando fallback local:",
       error,
@@ -558,7 +558,7 @@ export async function uploadPaymentProofToS3({
       publicUrl: localUrl,
       bucket,
       status: "guardado",
-      message: `Comprobante de Yape archivado localmente (${error.message || "S3 no disponible"}).`,
+      message: `Comprobante de Yape archivado localmente (${errorMessage(error, "S3 no disponible")}).`,
     };
   }
 }
@@ -653,7 +653,7 @@ export async function uploadYapeQrToS3({
       s3Key,
       publicUrl: remoteUrl,
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.warn("[uploadYapeQrToS3] Error al subir a S3 remoto, usando fallback local:", error);
     return {
       s3Key,

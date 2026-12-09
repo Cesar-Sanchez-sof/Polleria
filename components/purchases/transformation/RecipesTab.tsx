@@ -30,6 +30,7 @@ import {
   deleteTransformationRecipe,
   toggleTransformationRecipe,
 } from "@/lib/services/purchases/transformation";
+import { errorMessage } from "@/lib/utils/error-message";
 import { RecipeDialog, RecipeProductItem, TransformationRecipeItem } from "./RecipeDialog";
 
 interface RecipesTabProps {
@@ -63,8 +64,8 @@ export function RecipesTab({ recipes, products }: RecipesTabProps) {
       await toggleTransformationRecipe(recipe.productId, !recipe.active);
       toast.success(`Receta ${!recipe.active ? "activada" : "desactivada"} exitosamente`);
       router.refresh();
-    } catch (err: any) {
-      toast.error(err.message || "Error al cambiar estado de la receta");
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "Error al cambiar estado de la receta"));
     } finally {
       setTogglingId(null);
     }
@@ -78,8 +79,8 @@ export function RecipesTab({ recipes, products }: RecipesTabProps) {
       toast.success("Receta eliminada exitosamente");
       setRecipeToDelete(null);
       router.refresh();
-    } catch (err: any) {
-      toast.error(err.message || "Error al eliminar la receta");
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "Error al eliminar la receta"));
     } finally {
       setDeleting(false);
     }

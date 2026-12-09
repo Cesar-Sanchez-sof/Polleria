@@ -2,9 +2,9 @@
 
 import { Receipt, ShoppingBag, Utensils } from "lucide-react";
 import { Suspense } from "react";
-import { SalesDialogs } from "@/components/sales/SalesDialogs";
-import { SalesTabs } from "@/components/sales/SalesTabs";
-import { useSalesManagement } from "@/components/sales/useSalesManagement";
+import { SalesDialogs } from "@/app/sales/_shared/SalesDialogs";
+import { SalesTabs } from "@/app/sales/_shared/SalesTabs";
+import { useSalesManagement } from "@/app/sales/_shared/useSalesManagement";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { SegmentedTabs } from "@/components/shared/SegmentedTabs";
 import { Button } from "@/components/ui/button";

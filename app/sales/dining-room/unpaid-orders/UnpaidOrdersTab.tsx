@@ -10,7 +10,7 @@ import {
   Utensils,
   XCircle,
 } from "lucide-react";
-import type { SalesManagementController } from "@/components/sales/useSalesManagement";
+import type { SalesManagementController } from "@/app/sales/_shared/useSalesManagement";
 import { StatCard } from "@/components/shared/StatCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -30,7 +30,7 @@ const PAYMENT_KITCHEN_LABELS: Record<string, string> = {
   Received: "Recibido",
 };
 
-export function SalesPaymentsTab({
+export function UnpaidOrdersTab({
   controller,
 }: Readonly<{ controller: SalesManagementController }>) {
   const {

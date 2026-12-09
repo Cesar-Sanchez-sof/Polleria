@@ -159,7 +159,7 @@ export function WidgetRenderer({
             textAlign: align,
             fontFamily: getFontFamilyCss(fontFamily),
             letterSpacing: getLetterSpacingCss(letterSpacing),
-            textTransform: textTransform as any,
+            textTransform: textTransform as React.CSSProperties["textTransform"],
             color: color || undefined,
             width: "100%",
             padding: `${paddingV}px ${paddingH}px`,
@@ -214,7 +214,7 @@ export function WidgetRenderer({
           className="w-full"
           style={{
             borderTopWidth: `${thickness}px`,
-            borderTopStyle: lineStyle as any,
+            borderTopStyle: lineStyle as React.CSSProperties["borderTopStyle"],
             borderTopColor: color,
           }}
         />

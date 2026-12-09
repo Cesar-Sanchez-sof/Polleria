@@ -182,8 +182,6 @@ export function DashboardKpis({ kpis }: Readonly<DashboardKpisProps>) {
     };
 
     const Icon = config.icon;
-    const isExpenseCard = kpi.key === "expenses";
-    const isDebtCard = kpi.key === "por_pagar";
 
     return (
       <div

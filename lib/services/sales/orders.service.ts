@@ -219,7 +219,7 @@ export async function createOrder(data: CreateOrderInput): Promise<{
   }
 
   // Validar que exista una sesión de caja abierta antes de registrar pedidos
-  const activeCashSession = await (prisma as any).cashSession
+  const activeCashSession = await prisma.cashSession
     .findFirst({
       where: { status: "OPEN" },
     })
@@ -939,7 +939,7 @@ export async function listDrinksDispatch(filters?: {
     }
 
     for (const item of order.items) {
-      if (isBeverage(item.product.name, (item.product as any).description)) {
+      if (isBeverage(item.product.name, item.product.description)) {
         const isDelivered = item.itemStatus === "Delivered" || item.itemStatus === "Served";
 
         if (filterStatus === "Pending" && isDelivered) continue;
@@ -1022,7 +1022,7 @@ export async function updateDrinkItemStatus(data: UpdateDrinkStatusInput): Promi
     });
 
     const drinkItemIds = orderItems
-      .filter((it) => isBeverage(it.product.name, (it.product as any).description))
+      .filter((it) => isBeverage(it.product.name, it.product.description))
       .map((it) => it.id);
 
     if (drinkItemIds.length === 0) {

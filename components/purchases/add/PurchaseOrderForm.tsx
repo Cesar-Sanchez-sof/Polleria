@@ -41,6 +41,7 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { registerUnifiedPurchaseAction } from "@/lib/services/purchases/purchase-order";
+import { errorMessage } from "@/lib/utils/error-message";
 import { ProductItem, ProductSearchSelect } from "./ProductSearchSelect";
 import { SupplierSearchSelect } from "./SupplierSearchSelect";
 
@@ -144,7 +145,7 @@ export function PurchaseOrderForm({
   );
 
   // Supplier Creation Handler
-  const handleSupplierCreated = (created: any) => {
+  const handleSupplierCreated = (created?: Supplier) => {
     if (created) {
       setSuppliers((prev) => [created, ...prev]);
       setSupplierId(created.id);
@@ -152,7 +153,7 @@ export function PurchaseOrderForm({
   };
 
   // Product Creation Handler
-  const handleProductCreated = (created: any) => {
+  const handleProductCreated = (created: ProductItem) => {
     if (created) {
       setProducts((prev) => [created, ...prev]);
       if (targetLineIndex !== null) {
@@ -199,7 +200,7 @@ export function PurchaseOrderForm({
   const handleLineValueChange = (
     index: number,
     field: "quantity" | "unitPrice" | "affectationIgv",
-    val: any,
+    val: number | "" | AffectationIgv,
   ) => {
     setLines((prev) => {
       const copy = [...prev];
@@ -310,8 +311,8 @@ export function PurchaseOrderForm({
       toast.success("Compra registrada exitosamente");
       router.push("/purchases/list");
       router.refresh();
-    } catch (err: any) {
-      toast.error(err.message || "Error al registrar la compra");
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "Error al registrar la compra"));
     } finally {
       setLoading(false);
     }

@@ -28,8 +28,16 @@ interface ShareLinksTableProps {
   availableDashboards: Array<{ id: string; name: string }>;
 }
 
+type ShareLinkRow = Omit<DashboardShareWithDetails, "dashboard" | "createdBy"> & {
+  dashboard: {
+    name: string;
+    section: Pick<DashboardShareWithDetails["dashboard"]["section"], "name"> | null;
+  };
+  createdBy: DashboardShareWithDetails["createdBy"];
+};
+
 export function ShareLinksTable({ initialLinks, availableDashboards }: ShareLinksTableProps) {
-  const [links, setLinks] = useState<DashboardShareWithDetails[]>(initialLinks);
+  const [links, setLinks] = useState<ShareLinkRow[]>(initialLinks);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [searchQuery, setSearchQuery] = useState("");
   const [pageSize, setPageSize] = useState(10);
@@ -44,7 +52,7 @@ export function ShareLinksTable({ initialLinks, availableDashboards }: ShareLink
 
   // Modal Editar Enlace
   const [editDialogOpen, setEditDialogOpen] = useState(false);
-  const [editingLink, setEditingLink] = useState<DashboardShareWithDetails | null>(null);
+  const [editingLink, setEditingLink] = useState<ShareLinkRow | null>(null);
   const [editLinkName, setEditLinkName] = useState("");
 
   // Filtrado
@@ -127,12 +135,12 @@ export function ShareLinksTable({ initialLinks, availableDashboards }: ShareLink
       const res = await createShareLinkAction(newDashboardId, newLinkName.trim(), 1);
       if (res.success && res.data) {
         const matchingDash = availableDashboards.find((d) => d.id === newDashboardId);
-        const newItem: DashboardShareWithDetails = {
+        const newItem: ShareLinkRow = {
           ...res.data,
           dashboard: {
             name: matchingDash?.name || "Tablero",
             section: null,
-          } as any,
+          },
           createdBy: {
             id: 1,
             username: "admin",
@@ -150,7 +158,7 @@ export function ShareLinksTable({ initialLinks, availableDashboards }: ShareLink
   };
 
   // Abrir Modal de Edición
-  const openEditModal = (link: DashboardShareWithDetails) => {
+  const openEditModal = (link: ShareLinkRow) => {
     setEditingLink(link);
     setEditLinkName(link.name);
     setEditDialogOpen(true);
@@ -182,7 +190,7 @@ export function ShareLinksTable({ initialLinks, availableDashboards }: ShareLink
             1,
           );
           if (res.success && res.data) {
-            const newItem: DashboardShareWithDetails = {
+            const newItem: ShareLinkRow = {
               ...res.data,
               dashboard: original.dashboard,
               createdBy: original.createdBy,

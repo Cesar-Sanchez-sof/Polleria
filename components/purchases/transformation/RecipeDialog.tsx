@@ -29,6 +29,7 @@ import {
   createTransformationRecipe,
   updateTransformationRecipe,
 } from "@/lib/services/purchases/transformation";
+import { errorMessage } from "@/lib/utils/error-message";
 
 export interface RecipeProductItem {
   id: number;
@@ -178,14 +179,14 @@ export function RecipeDialog({
       onOpenChange(false);
       if (onSuccess) onSuccess();
       router.refresh();
-    } catch (err: any) {
-      toast.error(err.message || "Error al guardar receta");
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "Error al guardar receta"));
     } finally {
       setLoading(false);
     }
   };
 
-  const handleCreatedProduct = (created: any) => {
+  const handleCreatedProduct = (created: RecipeProductItem) => {
     if (!created) return;
     setProductsList((prev) => [...prev, created]);
     if (createTarget === "ingredient") {

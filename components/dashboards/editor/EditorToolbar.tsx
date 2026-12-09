@@ -42,6 +42,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { useVisualData } from "@/lib/hooks/use-visual-data";
 import { useDashboardEditorStore } from "@/lib/store/dashboard-editor-store";
 import { cn } from "@/lib/utils";
+import { errorMessage } from "@/lib/utils/error-message";
 import { DynamicVisual } from "../visuals/DynamicVisual";
 
 interface EditorToolbarProps {
@@ -222,8 +223,8 @@ function InsertImageDialog({
       } else {
         toast.error(res.error || "Error al subir la imagen");
       }
-    } catch (err: any) {
-      toast.error(err.message || "Error al conectar con S3");
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "Error al conectar con S3"));
     } finally {
       setIsUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = "";

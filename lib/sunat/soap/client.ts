@@ -159,7 +159,7 @@ export async function sendBillToSunat(
   const endpoint = config.endpointUrl || DEFAULT_SUNAT_BETA_ENDPOINT;
 
   // 1. Empaquetar XML en ZIP en memoria
-  const { zipBuffer, base64Zip } = packageXmlToZipInMemory(fileName, xmlSigned);
+  const { base64Zip } = packageXmlToZipInMemory(fileName, xmlSigned);
 
   // 2. Construir Envelope SOAP
   const soapEnvelope = buildSendBillSoapEnvelope(config, fileName, base64Zip);

@@ -65,7 +65,6 @@ function salesInvoiceFixture(overrides: Partial<SalesInvoice>): SalesInvoice {
     status: "Issued",
     s3Url: null,
     cashSessionId: null,
-    publicId: "test-invoice",
     ...overrides,
   };
 }
@@ -297,8 +296,8 @@ describe("Módulo de Mercado Pago - Pruebas Unitarias y de Integración", () => 
       delete process.env.MERCADO_PAGO_ACCESS_TOKEN;
 
       const payment = await getMercadoPagoPayment("12345");
-      expect(payment.status).toBe("approved");
-      expect(payment.status_detail).toBe("simulated_without_token");
+      expect(payment?.status).toBe("approved");
+      expect(payment?.status_detail).toBe("simulated_without_token");
     });
 
     it("debe consultar a api.mercadopago.com/v1/payments si el token existe", async () => {

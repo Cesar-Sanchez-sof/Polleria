@@ -22,6 +22,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { registerPurchasePayment } from "@/lib/services/purchases/invoices";
+import { errorMessage } from "@/lib/utils/error-message";
 import type { PaymentType, PurchaseInvoice } from "./PurchasesTable";
 
 interface RegisterPaymentDialogProps {
@@ -90,8 +91,8 @@ export function RegisterPaymentDialog({
       toast.success("Pago registrado exitosamente");
       onOpenChange(false);
       router.refresh();
-    } catch (err: any) {
-      toast.error(err.message || "Error al registrar el pago");
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "Error al registrar el pago"));
     } finally {
       setLoading(false);
     }

@@ -15,7 +15,7 @@ import {
   User,
   Users,
 } from "lucide-react";
-import type { SalesManagementController } from "@/components/sales/useSalesManagement";
+import type { SalesManagementController } from "@/app/sales/_shared/useSalesManagement";
 import { StatCard } from "@/components/shared/StatCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -83,7 +83,7 @@ function renderKitchenBadge(isDelivered: boolean, isReady: boolean, kitchenStatu
   );
 }
 
-export function SalesKitchenTab({
+export function ReadyOrdersTab({
   controller,
 }: Readonly<{ controller: SalesManagementController }>) {
   const {

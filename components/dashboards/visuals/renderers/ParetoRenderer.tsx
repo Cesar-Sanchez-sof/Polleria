@@ -43,7 +43,7 @@ export function ParetoRenderer({ data, format, palette, fieldLabelsMap }: Visual
           label={{ value: "% Acumulado", angle: 90, position: "insideRight", fontSize: 10 }}
         />
         <Tooltip
-          formatter={(val: any, name: any) => [
+          formatter={(val: unknown, name: unknown) => [
             name === "% Acumulado" ? `${val}%` : Number(val).toLocaleString("es-PE"),
             name === "% Acumulado"
               ? "% Acumulado"

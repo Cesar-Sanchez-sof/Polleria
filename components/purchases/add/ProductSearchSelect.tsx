@@ -106,7 +106,7 @@ export function ProductSearchSelect({
           }));
           setServerResults(formatted);
         }
-      } catch (err) {
+      } catch {
         // Fallback to local
       } finally {
         if (isMounted) setLoading(false);

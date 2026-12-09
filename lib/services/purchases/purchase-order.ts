@@ -4,6 +4,7 @@ import { AffectationIgv, InventoryMovementType, PurchaseOrderStatus } from "@pri
 import { requirePermission } from "@/lib/auth/permissions";
 import { prisma } from "@/lib/prisma";
 import { postPurchaseJournalEntries } from "@/lib/services/accounting/accounting-posting.service";
+import { errorMessage } from "@/lib/utils/error-message";
 import { getOrCreateActiveEmployee } from "./employee-helper";
 import { auditPurchase, plain, sessionEmployeeId } from "./purchase-audit";
 
@@ -395,12 +396,12 @@ export async function registerUnifiedPurchase(data: UnifiedPurchaseInput) {
 
 export async function registerUnifiedPurchaseAction(data: UnifiedPurchaseInput) {
   // Ensure permission check is performed at the action level
-  const session = await requirePermission("compras.crear");
+  await requirePermission("compras.crear");
   try {
     const registered = await registerUnifiedPurchase(data);
     return { success: true as const, data: registered };
-  } catch (err: any) {
-    return { success: false as const, error: err?.message || "Error al registrar compra" };
+  } catch (err: unknown) {
+    return { success: false as const, error: errorMessage(err, "Error al registrar compra") };
   }
 }
 

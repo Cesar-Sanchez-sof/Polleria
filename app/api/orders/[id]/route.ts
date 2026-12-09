@@ -6,6 +6,7 @@ import {
   type UpdateOrderInput,
   updateOrder,
 } from "@/lib/services/sales/orders.service";
+import { errorMessage } from "@/lib/utils/error-message";
 
 export const dynamic = "force-dynamic";
 
@@ -39,9 +40,12 @@ export const GET = createApiHandler<unknown, { id: string }>({
     try {
       const order = await getOrderById(id);
       return NextResponse.json(order);
-    } catch (err: any) {
-      const status = err.name === "NotFoundError" ? 404 : 400;
-      return NextResponse.json({ error: err.message }, { status });
+    } catch (err: unknown) {
+      const status = err instanceof Error && err.name === "NotFoundError" ? 404 : 400;
+      return NextResponse.json(
+        { error: errorMessage(err, "No se pudo obtener el pedido") },
+        { status },
+      );
     }
   },
 });

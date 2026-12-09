@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 import { registerInventoryAdjustment } from "@/lib/services/purchases/product";
+import { errorMessage } from "@/lib/utils/error-message";
 
 interface Product {
   id: number;
@@ -35,7 +36,9 @@ interface AdjustmentDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   product: Product | null;
-  onSuccess: (updatedProduct: any) => void;
+  onSuccess: (
+    updatedProduct: Awaited<ReturnType<typeof registerInventoryAdjustment>>["product"],
+  ) => void;
 }
 
 export function AdjustmentDialog({
@@ -83,8 +86,8 @@ export function AdjustmentDialog({
       );
       onSuccess(updatedProduct);
       onOpenChange(false);
-    } catch (err: any) {
-      toast.error(err.message || "Error al registrar ajuste");
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "Error al registrar ajuste"));
     } finally {
       setLoading(false);
     }

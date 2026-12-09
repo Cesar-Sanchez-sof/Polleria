@@ -205,7 +205,6 @@ export default function DailyBookPage() {
     ? "La fecha inicial no puede ser posterior a la fecha final."
     : error;
   const isLoading = loading && !invalidRange;
-  const displayedTotal = invalidRange ? 0 : total;
 
   const fromShown = total === 0 ? 0 : (Math.min(page, totalPages) - 1) * pageSize + 1;
   const toShown = total === 0 ? 0 : Math.min(fromShown + rows.length - 1, total);

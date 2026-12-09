@@ -1,4 +1,5 @@
 import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { errorMessage } from "@/lib/utils/error-message";
 
 export interface SunatS3UploadResult {
   xmlUrl: string;
@@ -95,7 +96,7 @@ export async function uploadSunatFilesToS3(
 
   // MODO SERVERLESS REAL: Envío en memoria con PutObjectCommand y fallback seguro
   try {
-    const uploadPromises: Promise<any>[] = [];
+    const uploadPromises: Promise<unknown>[] = [];
 
     // 1. Subir XML Firmado en memoria (Buffer UTF-8)
     uploadPromises.push(
@@ -133,9 +134,9 @@ export async function uploadSunatFilesToS3(
       bucket,
       isSimulated: false,
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.warn(
-      `[SUNAT S3 Storage] Aviso al subir a S3 remoto: ${error?.message || error}. Utilizando URL de resguardo.`,
+      `[SUNAT S3 Storage] Aviso al subir a S3 remoto: ${errorMessage(error, "Error de S3")}. Utilizando URL de resguardo.`,
     );
     return {
       xmlUrl: `${baseUrl}/${xmlKey}`,

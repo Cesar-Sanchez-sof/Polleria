@@ -71,7 +71,6 @@ export function DashboardCanvas({ dashboard, isShareMode = false }: DashboardCan
     addWidget,
     removeWidget,
     selectWidget,
-    updateWidgetLayout,
     commitLayoutChange,
     toggleLockWidget,
     isGridVisible,

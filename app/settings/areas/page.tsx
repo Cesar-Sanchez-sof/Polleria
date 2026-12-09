@@ -18,6 +18,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { errorMessage } from "@/lib/utils/error-message";
 
 interface AreaTable {
   id: number;
@@ -69,8 +70,8 @@ export default function RestaurantAreasPage() {
       const json = await res.json();
       setAreas(json.data || []);
       setAllTables(json.allTables || []);
-    } catch (err: any) {
-      toast.error(err.message || "Error al cargar salones y áreas.");
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "Error al cargar salones y áreas."));
     } finally {
       setLoading(false);
     }
@@ -132,8 +133,8 @@ export default function RestaurantAreasPage() {
       toast.success(editingArea ? "Salón actualizado con éxito." : "Nuevo salón registrado.");
       setModalOpen(false);
       await loadAreas();
-    } catch (err: any) {
-      toast.error(err.message || "Error al guardar salón.");
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "Error al guardar salón."));
     } finally {
       setSaving(false);
     }
@@ -149,8 +150,8 @@ export default function RestaurantAreasPage() {
       if (!res.ok) throw new Error("Error al eliminar el salón.");
       toast.success(`Salón "${areaName}" eliminado.`);
       await loadAreas();
-    } catch (err: any) {
-      toast.error(err.message || "No se pudo eliminar el salón.");
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "No se pudo eliminar el salón."));
     }
   };
 
@@ -188,8 +189,8 @@ export default function RestaurantAreasPage() {
       toast.success(`Mesas actualizadas para ${areaToAssign.name}.`);
       setAssignModalOpen(false);
       await loadAreas();
-    } catch (err: any) {
-      toast.error(err.message || "Error al guardar asignación de mesas.");
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "Error al guardar asignación de mesas."));
     } finally {
       setSavingAssign(false);
     }

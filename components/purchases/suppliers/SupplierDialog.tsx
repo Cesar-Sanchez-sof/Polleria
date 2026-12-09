@@ -28,6 +28,7 @@ import {
   SupplierInput,
   updateSupplier,
 } from "@/lib/services/purchases/supplier";
+import { errorMessage } from "@/lib/utils/error-message";
 
 interface Supplier {
   id: number;
@@ -169,8 +170,8 @@ export function SupplierDialog({
         onSuccess(res.data as unknown as Supplier);
       }
       onOpenChange(false);
-    } catch (err: any) {
-      toast.error(err.message || "Error al guardar proveedor");
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "Error al guardar proveedor"));
     } finally {
       setLoading(false);
     }

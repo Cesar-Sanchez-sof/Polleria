@@ -1,0 +1,4 @@
+:global(.dark) .productPreview {
+  background-color: var(--muted);
+  border-color: var(--border);
+}

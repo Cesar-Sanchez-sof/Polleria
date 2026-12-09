@@ -781,7 +781,7 @@ export default function ProductsCatalogPage() {
                 <NativeSelectOption value="disponible">Disponible</NativeSelectOption>
               </NativeSelect>
             </label>
-            <label className="flex min-w-[145px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            <label className="flex min-w-36.25 flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
               Receta
               <NativeSelect
                 value={recipeFilter}
@@ -805,7 +805,7 @@ export default function ProductsCatalogPage() {
                 <NativeSelectOption value="RawMaterial">Materia prima</NativeSelectOption>
               </NativeSelect>
             </label>
-            <label className="flex min-w-[105px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            <label className="flex min-w-26.25 flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
               Precio desde
               <Input
                 type="number"
@@ -817,7 +817,7 @@ export default function ProductsCatalogPage() {
                 className="h-9 rounded-lg text-xs"
               />
             </label>
-            <label className="flex min-w-[105px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            <label className="flex min-w-26.25 flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
               Precio hasta
               <Input
                 type="number"
@@ -829,7 +829,7 @@ export default function ProductsCatalogPage() {
                 className="h-9 rounded-lg text-xs"
               />
             </label>
-            <label className="flex min-w-[105px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            <label className="flex min-w-26.25 flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
               Stock desde
               <Input
                 type="number"
@@ -841,7 +841,7 @@ export default function ProductsCatalogPage() {
                 className="h-9 rounded-lg text-xs"
               />
             </label>
-            <label className="flex min-w-[105px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            <label className="flex min-w-26.25 flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
               Stock hasta
               <Input
                 type="number"
@@ -853,7 +853,7 @@ export default function ProductsCatalogPage() {
                 className="h-9 rounded-lg text-xs"
               />
             </label>
-            <label className="flex min-w-[105px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            <label className="flex min-w-26.25 flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
               Costo desde
               <Input
                 type="number"
@@ -865,7 +865,7 @@ export default function ProductsCatalogPage() {
                 className="h-9 rounded-lg text-xs"
               />
             </label>
-            <label className="flex min-w-[105px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            <label className="flex min-w-26.25 flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
               Costo hasta
               <Input
                 type="number"
@@ -1088,7 +1088,7 @@ export default function ProductsCatalogPage() {
                         className="flex flex-col sm:flex-row sm:items-center gap-2 p-2.5 rounded-xl bg-background border border-border"
                       >
                         {/* Selector de Insumo */}
-                        <div className="flex-1 min-w-[200px]">
+                        <div className="flex-1 min-w-50">
                           <label
                             htmlFor={`recipe-ingredient-${item.key}`}
                             className="text-[10px] font-bold text-muted-foreground block mb-0.5"

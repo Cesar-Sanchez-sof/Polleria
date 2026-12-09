@@ -42,6 +42,7 @@ import {
   updateProductMinimum,
   updateProductUnit,
 } from "@/lib/services/purchases/product";
+import { errorMessage } from "@/lib/utils/error-message";
 import { AdjustmentDialog } from "./AdjustmentDialog";
 import { ProductDialog } from "./ProductDialog";
 
@@ -49,7 +50,7 @@ interface Product {
   id: number;
   name: string;
   type: ProductType;
-  affectationIgv?: AffectationIgv;
+  affectationIgv?: AffectationIgv | null;
   unitOfMeasure: string;
   currentStock: number | string;
   minimumStock: number | string;
@@ -235,8 +236,8 @@ export function InventoryTable({ initialProducts }: InventoryTableProps) {
       await setProductStatus(item.id, newStatus);
       setProducts((prev) => prev.map((s) => (s.id === item.id ? { ...s, active: newStatus } : s)));
       toast.success(`Insumo ${newStatus ? "activado" : "desactivado"} exitosamente`);
-    } catch (err: any) {
-      toast.error(err.message || "Error al cambiar estado del insumo");
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "Error al cambiar estado del insumo"));
     }
   };
 
@@ -269,8 +270,8 @@ export function InventoryTable({ initialProducts }: InventoryTableProps) {
         ),
       );
       toast.success("Stock mínimo actualizado");
-    } catch (err: any) {
-      toast.error(err.message || "Error al actualizar stock mínimo");
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "Error al actualizar stock mínimo"));
     } finally {
       setSavingId(null);
       setEditingId(null);
@@ -300,8 +301,8 @@ export function InventoryTable({ initialProducts }: InventoryTableProps) {
         prev.map((s) => (s.id === productId ? { ...s, unitOfMeasure: updated.unitOfMeasure } : s)),
       );
       toast.success("Unidad actualizada exitosamente");
-    } catch (err: any) {
-      toast.error(err.message || "Error al actualizar unidad de medida");
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "Error al actualizar unidad de medida"));
     } finally {
       setSavingUnitId(null);
       setPendingUnitChange(null);

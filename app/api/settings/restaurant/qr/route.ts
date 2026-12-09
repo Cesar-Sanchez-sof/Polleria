@@ -1,5 +1,5 @@
 import fs from "fs";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import path from "path";
 import { authorize } from "@/lib/auth/permissions";
 import { getVoucherPresignedUrl } from "@/lib/services/integrations/s3-storage.service";
@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
  *       - Settings
  *     summary: Obtener y visualizar la imagen oficial del QR de Yape del restaurante
  */
-export async function GET(request: NextRequest) {
+export async function GET() {
   const auth = await authorize(["configuracion.ver", "ventas.ver", "pedidos.ver"]);
   if (!auth.ok) return auth.response;
   try {
@@ -79,7 +79,7 @@ export async function GET(request: NextRequest) {
       { error: "Código QR no encontrado en almacenamiento." },
       { status: 404 },
     );
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("[api/settings/restaurant/qr] Error al recuperar QR:", error);
     return NextResponse.json({ error: "Error interno al recuperar código QR." }, { status: 500 });
   }

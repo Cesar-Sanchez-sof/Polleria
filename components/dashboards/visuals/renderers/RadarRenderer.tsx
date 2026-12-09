@@ -24,7 +24,7 @@ export function RadarRenderer({ data, format, palette, fieldLabelsMap }: VisualR
         <PolarAngleAxis dataKey={axisKey} tick={{ fontSize: 10 }} />
         <PolarRadiusAxis tick={{ fontSize: 9 }} />
         <Tooltip
-          formatter={(val: any, name: any) => [
+          formatter={(val: unknown, name: unknown) => [
             Number(val).toLocaleString("es-PE"),
             getMetricFriendlyLabel(String(name), fieldLabelsMap),
           ]}
