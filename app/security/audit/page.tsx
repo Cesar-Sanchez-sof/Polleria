@@ -1,16 +1,22 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
 import { Eye, ShieldCheck } from "lucide-react";
-import { ModuleHeader } from "@/components/shared/ModuleHeader";
+import { useCallback, useEffect, useState } from "react";
 import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
+import { DataTable, type DataTableColumn } from "@/components/shared/DataTable";
+import { ModuleHeader } from "@/components/shared/ModuleHeader";
+import { RowActions } from "@/components/shared/RowActions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { DataTable, type DataTableColumn } from "@/components/shared/DataTable";
-import { RowActions } from "@/components/shared/RowActions";
 
 interface AuditRow {
   id: number;
@@ -74,7 +80,6 @@ export default function AuditPage() {
   }, [applied, page]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- carga de datos remotos
     load();
   }, [load]);
 
@@ -94,8 +99,18 @@ export default function AuditPage() {
   }
 
   const columns: DataTableColumn<AuditRow>[] = [
-    { key: "date", header: "Fecha", width: "w-28", cell: (r) => new Date(r.date).toLocaleDateString("es-PE", { timeZone: "America/Lima" }) },
-    { key: "time", header: "Hora", width: "w-28", cell: (r) => new Date(r.date).toLocaleTimeString("es-PE", { timeZone: "America/Lima" }) },
+    {
+      key: "date",
+      header: "Fecha",
+      width: "w-28",
+      cell: (r) => new Date(r.date).toLocaleDateString("es-PE", { timeZone: "America/Lima" }),
+    },
+    {
+      key: "time",
+      header: "Hora",
+      width: "w-28",
+      cell: (r) => new Date(r.date).toLocaleTimeString("es-PE", { timeZone: "America/Lima" }),
+    },
     { key: "user", header: "Usuario", cell: (r) => r.user },
     {
       key: "action",
@@ -103,7 +118,11 @@ export default function AuditPage() {
       cell: (r) => <Badge variant="outline">{ACTION_LABEL[r.action] ?? r.action}</Badge>,
     },
     { key: "module", header: "Módulo", cell: (r) => r.module },
-    { key: "entity", header: "Entidad", cell: (r) => `${r.entity}${r.entityId ? ` #${r.entityId}` : ""}` },
+    {
+      key: "entity",
+      header: "Entidad",
+      cell: (r) => `${r.entity}${r.entityId ? ` #${r.entityId}` : ""}`,
+    },
     { key: "description", header: "Detalle", width: "min-w-[240px]", cell: (r) => r.description },
     {
       key: "actions",
@@ -112,7 +131,15 @@ export default function AuditPage() {
       cell: (r) =>
         r.details != null ? (
           <RowActions
-            actions={[{ key: "changes", label: "Ver cambios", icon: <Eye />, tone: "blue", onClick: () => setDetail(r) }]}
+            actions={[
+              {
+                key: "changes",
+                label: "Ver cambios",
+                icon: <Eye />,
+                tone: "blue",
+                onClick: () => setDetail(r),
+              },
+            ]}
           />
         ) : null,
     },
@@ -127,8 +154,7 @@ export default function AuditPage() {
         enableFilter
         filterOpen={filtersOpen}
         onFilterToggle={() => setFiltersOpen((open) => !open)}
-      >
-      </ModuleHeader>
+      ></ModuleHeader>
       <main className="relative flex-1 w-full min-w-0 p-3 sm:p-4 md:p-6 flex flex-col gap-4">
         {filtersOpen && (
           <form onSubmit={search}>
@@ -145,16 +171,35 @@ export default function AuditPage() {
               }
               hasActiveFilters={Object.values(applied).some(Boolean)}
               onClear={clear}
-              actions={
-                <Button type="submit">
-                  Filtrar
-                </Button>
-              }
+              actions={<Button type="submit">Filtrar</Button>}
             >
-              <Input type="date" className="w-36" aria-label="Desde" value={filters.from} onChange={change("from")} />
-              <Input type="date" className="w-36" aria-label="Hasta" value={filters.to} onChange={change("to")} />
-              <Input className="w-32" placeholder="Usuario" aria-label="Usuario" value={filters.user} onChange={change("user")} />
-              <NativeSelect className="w-44" aria-label="Acción" value={filters.action} onChange={change("action")}>
+              <Input
+                type="date"
+                className="w-36"
+                aria-label="Desde"
+                value={filters.from}
+                onChange={change("from")}
+              />
+              <Input
+                type="date"
+                className="w-36"
+                aria-label="Hasta"
+                value={filters.to}
+                onChange={change("to")}
+              />
+              <Input
+                className="w-32"
+                placeholder="Usuario"
+                aria-label="Usuario"
+                value={filters.user}
+                onChange={change("user")}
+              />
+              <NativeSelect
+                className="w-44"
+                aria-label="Acción"
+                value={filters.action}
+                onChange={change("action")}
+              >
                 <option value="">Todas las acciones</option>
                 {(data?.actions ?? Object.keys(ACTION_LABEL)).map((a) => (
                   <option key={a} value={a}>
@@ -162,7 +207,12 @@ export default function AuditPage() {
                   </option>
                 ))}
               </NativeSelect>
-              <NativeSelect className="w-44" aria-label="Módulo" value={filters.module} onChange={change("module")}>
+              <NativeSelect
+                className="w-44"
+                aria-label="Módulo"
+                value={filters.module}
+                onChange={change("module")}
+              >
                 <option value="">Todos los módulos</option>
                 {(data?.modules ?? []).map((m) => (
                   <option key={m} value={m}>
@@ -190,10 +240,18 @@ export default function AuditPage() {
                   {data.total} registro(s) — página {data.page} de {data.totalPages}
                 </span>
                 <div className="flex gap-2">
-                  <Button variant="outline" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+                  <Button
+                    variant="outline"
+                    disabled={page <= 1}
+                    onClick={() => setPage((p) => p - 1)}
+                  >
                     Anterior
                   </Button>
-                  <Button variant="outline" disabled={page >= data.totalPages} onClick={() => setPage((p) => p + 1)}>
+                  <Button
+                    variant="outline"
+                    disabled={page >= data.totalPages}
+                    onClick={() => setPage((p) => p + 1)}
+                  >
                     Siguiente
                   </Button>
                 </div>
@@ -210,8 +268,10 @@ export default function AuditPage() {
             </DialogHeader>
             <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-md bg-muted p-3 text-xs">
               {JSON.stringify(detail?.details, null, 2)}
-              {detail?.ip ? `
-IP: ${detail.ip}` : ""}
+              {detail?.ip
+                ? `
+IP: ${detail.ip}`
+                : ""}
             </pre>
           </DialogContent>
         </Dialog>

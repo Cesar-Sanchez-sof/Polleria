@@ -1,8 +1,8 @@
 import { Prisma } from "@prisma/client";
+import { invalidateAuthCache } from "@/lib/auth/auth-cache";
+import { PERMISSION_MODULES, VALID_CODES } from "@/lib/auth/permissions-catalog";
 import { prisma } from "@/lib/prisma";
 import { UserError } from "@/lib/services/security/users.service";
-import { VALID_CODES, PERMISSION_MODULES } from "@/lib/auth/permissions-catalog";
-import { invalidateAuthCache } from "@/lib/auth/auth-cache";
 
 export interface RoleManagementDto {
   role_id: number;
@@ -67,47 +67,71 @@ function map(r: RoleWithRelations): RoleManagementDto {
 function normalize(d: RoleData) {
   const name = typeof d.name === "string" ? d.name.trim().replace(/\s+/g, " ").toUpperCase() : "";
   if (!RE_NAME.test(name)) {
-    throw new UserError("El nombre del rol debe tener de 3 a 50 caracteres (letras, números, espacio, _ -)");
+    throw new UserError(
+      "El nombre del rol debe tener de 3 a 50 caracteres (letras, números, espacio, _ -)",
+    );
   }
   const description = typeof d.description === "string" ? d.description.trim() : "";
-  if (description.length > 150) throw new UserError("La descripción no puede superar 150 caracteres");
-  if (!Array.isArray(d.permissions)) throw new UserError("Los permisos deben enviarse como una lista");
+  if (description.length > 150)
+    throw new UserError("La descripción no puede superar 150 caracteres");
+  if (!Array.isArray(d.permissions))
+    throw new UserError("Los permisos deben enviarse como una lista");
 
   const permissions = new Set<string>();
   for (const c of d.permissions) {
-    if (typeof c !== "string" || !VALID_CODES.has(c)) throw new UserError(`Permiso desconocido: ${String(c)}`);
+    if (typeof c !== "string" || !VALID_CODES.has(c))
+      throw new UserError(`Permiso desconocido: ${String(c)}`);
     permissions.add(c);
   }
   // Quien puede crear/editar/eliminar en un módulo necesita poder verlo.
   for (const m of PERMISSION_MODULES) {
-    if (m.actions.some((a) => a !== "ver" && permissions.has(`${m.code}.${a}`))) permissions.add(`${m.code}.ver`);
+    if (m.actions.some((a) => a !== "ver" && permissions.has(`${m.code}.${a}`)))
+      permissions.add(`${m.code}.ver`);
   }
   let dashboards: DashboardAccessEntry[] | undefined;
   if (d.dashboards !== undefined) {
-    if (!Array.isArray(d.dashboards)) throw new UserError("El acceso a tableros debe enviarse como una lista");
+    if (!Array.isArray(d.dashboards))
+      throw new UserError("El acceso a tableros debe enviarse como una lista");
     const seen = new Map<string, DashboardAccessEntry>();
     for (const e of d.dashboards) {
-      if (!e || typeof e.dashboard_id !== "string" || !e.dashboard_id) throw new UserError("Tablero inválido en el acceso del rol");
+      if (!e || typeof e.dashboard_id !== "string" || !e.dashboard_id)
+        throw new UserError("Tablero inválido en el acceso del rol");
       const can_edit = e.can_edit === true;
       const can_view = can_edit || e.can_view === true; // editar implica ver
       if (can_view) seen.set(e.dashboard_id, { dashboard_id: e.dashboard_id, can_view, can_edit });
     }
     dashboards = [...seen.values()];
   }
-  return { name, description: description || null, active: d.active !== false, permissions: [...permissions], dashboards };
+  return {
+    name,
+    description: description || null,
+    active: d.active !== false,
+    permissions: [...permissions],
+    dashboards,
+  };
 }
 
 /** Reemplaza el acceso del rol a tableros por el conjunto indicado. */
-async function assignDashboardAccess(tx: Prisma.TransactionClient, roleId: number, entries: DashboardAccessEntry[]) {
+async function assignDashboardAccess(
+  tx: Prisma.TransactionClient,
+  roleId: number,
+  entries: DashboardAccessEntry[],
+) {
   const ids = entries.map((e) => e.dashboard_id);
   if (ids.length) {
     const found = await tx.dashboard.count({ where: { id: { in: ids } } });
-    if (found !== ids.length) throw new UserError("Alguno de los tableros seleccionados ya no existe", 400);
+    if (found !== ids.length)
+      throw new UserError("Alguno de los tableros seleccionados ya no existe", 400);
   }
   await tx.dashboardRoleAccess.deleteMany({ where: { roleId } });
   if (entries.length) {
     await tx.dashboardRoleAccess.createMany({
-      data: entries.map((e) => ({ roleId, dashboardId: e.dashboard_id, canView: e.can_view, canEdit: e.can_edit })),
+      data: entries.map((e) => ({
+        roleId,
+        dashboardId: e.dashboard_id,
+        canView: e.can_view,
+        canEdit: e.can_edit,
+      })),
     });
   }
 }
@@ -129,9 +153,15 @@ function translateError(e: unknown): never {
 }
 
 async function assignPermissions(tx: Prisma.TransactionClient, roleId: number, codes: string[]) {
-  const rows = await tx.permission.findMany({ where: { code: { in: codes } }, select: { id: true } });
+  const rows = await tx.permission.findMany({
+    where: { code: { in: codes } },
+    select: { id: true },
+  });
   if (rows.length !== codes.length) {
-    throw new UserError("El catálogo de permisos no está sincronizado. Ejecuta el seed (npm run db:seed)", 500);
+    throw new UserError(
+      "El catálogo de permisos no está sincronizado. Ejecuta el seed (npm run db:seed)",
+      500,
+    );
   }
   await tx.rolePermission.deleteMany({ where: { roleId } });
   if (rows.length) {
@@ -140,7 +170,10 @@ async function assignPermissions(tx: Prisma.TransactionClient, roleId: number, c
 }
 
 export async function listManagementRoles(): Promise<RoleManagementDto[]> {
-  const roles = await prisma.role.findMany({ include: INCLUDE_ROLE, orderBy: [{ isSystem: "desc" }, { name: "asc" }] });
+  const roles = await prisma.role.findMany({
+    include: INCLUDE_ROLE,
+    orderBy: [{ isSystem: "desc" }, { name: "asc" }],
+  });
   return roles.map(map);
 }
 
@@ -193,7 +226,10 @@ export async function updateRole(id: number, data: RoleData): Promise<RoleManage
           409,
         );
       }
-      await tx.role.update({ where: { id }, data: { name: n.name, description: n.description, active: n.active } });
+      await tx.role.update({
+        where: { id },
+        data: { name: n.name, description: n.description, active: n.active },
+      });
       await assignPermissions(tx, id, n.permissions);
       if (n.dashboards) await assignDashboardAccess(tx, id, n.dashboards);
     });
@@ -223,7 +259,10 @@ export async function deleteRole(id: number): Promise<RoleManagementDto> {
 export async function verifyAssignableRole(roleId: unknown, isSuperuser: boolean): Promise<void> {
   const id = Number(roleId);
   if (!Number.isInteger(id) || id <= 0) throw new UserError("Selecciona un rol");
-  const role = await prisma.role.findUnique({ where: { id }, select: { active: true, isSystem: true } });
+  const role = await prisma.role.findUnique({
+    where: { id },
+    select: { active: true, isSystem: true },
+  });
   if (!role || !role.active) throw new UserError("El rol seleccionado no existe o está inactivo");
   if (role.isSystem && !isSuperuser) {
     throw new UserError("Solo un administrador puede asignar un rol de sistema", 403);
@@ -233,6 +272,10 @@ export async function verifyAssignableRole(roleId: unknown, isSuperuser: boolean
 /** Solo un administrador puede modificar a otro administrador (evita tomar su cuenta). */
 export async function verifyModifiableUser(userId: number, isSuperuser: boolean): Promise<void> {
   if (isSuperuser) return;
-  const u = await prisma.user.findUnique({ where: { id: userId }, select: { role: { select: { isSystem: true } } } });
-  if (u?.role.isSystem) throw new UserError("Solo un administrador puede modificar a un administrador", 403);
+  const u = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { role: { select: { isSystem: true } } },
+  });
+  if (u?.role.isSystem)
+    throw new UserError("Solo un administrador puede modificar a un administrador", 403);
 }

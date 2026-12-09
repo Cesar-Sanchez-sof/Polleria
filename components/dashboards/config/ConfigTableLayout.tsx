@@ -1,16 +1,16 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
 import {
-  Search,
-  X,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Edit,
   Copy,
+  Edit,
+  Search,
   Trash2,
+  X,
 } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -51,10 +51,7 @@ export function ConfigTableLayout({
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (
-        actionsRef.current &&
-        !actionsRef.current.contains(event.target as Node)
-      ) {
+      if (actionsRef.current && !actionsRef.current.contains(event.target as Node)) {
         setActionsOpen(false);
       }
     }
@@ -87,7 +84,9 @@ export function ConfigTableLayout({
                 onClick={onClearSelection}
                 className="h-8 gap-1.5 text-xs font-semibold bg-primary/10 text-primary hover:bg-primary/20 border border-primary/20"
               >
-                <span>{selectedCount} {selectedCount === 1 ? "seleccionado" : "selecciones"}</span>
+                <span>
+                  {selectedCount} {selectedCount === 1 ? "seleccionado" : "selecciones"}
+                </span>
                 <X className="size-3.5 ml-1" />
               </Button>
 
@@ -176,17 +175,13 @@ export function ConfigTableLayout({
           )}
 
           {/* Botón Principal (Nuevo) */}
-          <div className="flex items-center gap-2">
-            {primaryAction}
-          </div>
+          <div className="flex items-center gap-2">{primaryAction}</div>
         </div>
 
         {/* ==================================================================== */}
         {/* Contenedor de la Tabla */}
         {/* ==================================================================== */}
-        <div className="flex-1 overflow-auto">
-          {children}
-        </div>
+        <div className="flex-1 overflow-auto">{children}</div>
 
         {/* ==================================================================== */}
         {/* Paginación Inferior (3 Zonas: Izquierda, Centro, Derecha) */}

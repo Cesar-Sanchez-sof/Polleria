@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import {
   AlertCircle,
   Check,
@@ -12,21 +11,16 @@ import {
   ServerCog,
   Terminal,
 } from "lucide-react";
-import { ModuleHeader } from "@/components/shared/ModuleHeader";
+import { useState } from "react";
 import {
   ManualPrintButton,
   ManualPrintFooter,
   ManualPrintHeader,
   ManualPrintPageStyle,
 } from "@/components/docs/ManualPrintToolbar";
+import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   DEPLOYMENT_ENV_VARS,
   DEPLOYMENT_SECTIONS,
@@ -58,10 +52,7 @@ export default function DeploymentManualPage() {
     try {
       await navigator.clipboard.writeText(text);
       setCopiedId(id);
-      setTimeout(
-        () => setCopiedId((prev) => (prev === id ? null : prev)),
-        2000,
-      );
+      setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 2000);
     } catch {
       /* portapapeles no disponible */
     }
@@ -75,9 +66,7 @@ export default function DeploymentManualPage() {
         subtitle="Guía técnica de entorno, variables, base de datos, servicios cloud y pipeline CI/CD."
         icon={ServerCog}
         iconClassName="bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300"
-        primaryButton={
-          <ManualPrintButton documentTitle="Manual_de_Despliegue_Polleria_ERP" />
-        }
+        primaryButton={<ManualPrintButton documentTitle="Manual_de_Despliegue_Polleria_ERP" />}
       />
 
       <div className="mx-auto max-w-7xl space-y-8 px-4 py-6 sm:px-6 print:max-w-none print:space-y-5 print:px-0 print:py-0">
@@ -115,12 +104,8 @@ export default function DeploymentManualPage() {
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Runtime Web/API
                 </p>
-                <p className="text-sm font-bold text-foreground">
-                  Next.js 16.4 · Node.js 24
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  Despliegue recomendado en Vercel
-                </p>
+                <p className="text-sm font-bold text-foreground">Next.js 16.4 · Node.js 24</p>
+                <p className="text-xs text-muted-foreground">Despliegue recomendado en Vercel</p>
               </div>
             </CardContent>
           </Card>
@@ -134,12 +119,8 @@ export default function DeploymentManualPage() {
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Persistencia
                 </p>
-                <p className="text-sm font-bold text-foreground">
-                  PostgreSQL (Neon) + Prisma 6
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  Zona horaria America/Lima (UTC-5)
-                </p>
+                <p className="text-sm font-bold text-foreground">PostgreSQL (Neon) + Prisma 6</p>
+                <p className="text-xs text-muted-foreground">Zona horaria America/Lima (UTC-5)</p>
               </div>
             </CardContent>
           </Card>
@@ -153,9 +134,7 @@ export default function DeploymentManualPage() {
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   CI/CD GitHub
                 </p>
-                <p className="text-sm font-bold text-foreground">
-                  develop → main
-                </p>
+                <p className="text-sm font-bold text-foreground">develop → main</p>
                 <p className="text-xs text-muted-foreground">
                   Vitest, Build, ESLint y Playwright E2E
                 </p>
@@ -250,8 +229,8 @@ export default function DeploymentManualPage() {
                   </CardTitle>
                 </div>
                 <CardDescription>
-                  Configura estas variables en tu servidor o en Vercel/Render.
-                  Nunca subas secretos reales al repositorio.
+                  Configura estas variables en tu servidor o en Vercel/Render. Nunca subas secretos
+                  reales al repositorio.
                 </CardDescription>
               </div>
 
@@ -282,23 +261,16 @@ export default function DeploymentManualPage() {
                     <th className="px-4 py-3 font-semibold">Variable(s)</th>
                     <th className="px-4 py-3 font-semibold">Servicio</th>
                     <th className="px-4 py-3 font-semibold">Requerida</th>
-                    <th className="px-4 py-3 font-semibold">
-                      Descripción y ejemplo
-                    </th>
+                    <th className="px-4 py-3 font-semibold">Descripción y ejemplo</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
                   {filteredVars.map((env) => (
-                    <tr
-                      key={env.name}
-                      className="manual-print-avoid-break hover:bg-muted/20"
-                    >
+                    <tr key={env.name} className="manual-print-avoid-break hover:bg-muted/20">
                       <td className="px-4 py-3 font-mono text-xs font-semibold text-foreground print:break-all">
                         {env.name}
                       </td>
-                      <td className="px-4 py-3 text-xs text-muted-foreground">
-                        {env.service}
-                      </td>
+                      <td className="px-4 py-3 text-xs text-muted-foreground">{env.service}</td>
                       <td className="px-4 py-3">
                         {env.required ? (
                           <Badge variant="default" className="text-[10px]">
@@ -332,13 +304,10 @@ export default function DeploymentManualPage() {
           <CardHeader className="manual-print-avoid-break border-b border-border/70 bg-muted/20 print:bg-[#fff8f6] print:border-[#f0e2de]">
             <div className="flex items-center gap-2">
               <AlertCircle className="h-4 w-4 text-rose-500" />
-              <CardTitle className="text-lg">
-                Solución de Problemas en Despliegue
-              </CardTitle>
+              <CardTitle className="text-lg">Solución de Problemas en Despliegue</CardTitle>
             </div>
             <CardDescription>
-              Incidentes comunes al levantar la aplicación o ejecutar el
-              pipeline.
+              Incidentes comunes al levantar la aplicación o ejecutar el pipeline.
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4 p-6 md:grid-cols-2">
@@ -347,12 +316,9 @@ export default function DeploymentManualPage() {
                 key={item.symptom}
                 className="manual-print-avoid-break rounded-xl border border-border bg-muted/20 p-4 space-y-1.5 print:border-slate-300 print:bg-slate-50"
               >
-                <p className="text-sm font-bold text-foreground">
-                  {item.symptom}
-                </p>
+                <p className="text-sm font-bold text-foreground">{item.symptom}</p>
                 <p className="text-xs text-muted-foreground">
-                  <span className="font-semibold text-foreground">Causa:</span>{" "}
-                  {item.cause}
+                  <span className="font-semibold text-foreground">Causa:</span> {item.cause}
                 </p>
                 <p className="text-xs text-muted-foreground">
                   <span className="font-semibold text-emerald-700 dark:text-emerald-400">

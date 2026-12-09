@@ -9,7 +9,9 @@ const catalog = JSON.parse(
 
 describe("módulos consultables por el asistente", () => {
   it("coinciden con el catálogo de ai-service (mismos módulos y permisos)", () => {
-    const fromCatalog = Object.fromEntries(Object.entries(catalog.modulos).map(([id, m]) => [id, m.permisos]));
+    const fromCatalog = Object.fromEntries(
+      Object.entries(catalog.modulos).map(([id, m]) => [id, m.permisos]),
+    );
     expect(ASSISTANT_MODULES).toEqual(fromCatalog);
   });
 
@@ -17,6 +19,9 @@ describe("módulos consultables por el asistente", () => {
     expect(allowedModules({ superuser: true, codes: [] })).toEqual(Object.keys(ASSISTANT_MODULES));
     expect(allowedModules({ superuser: false, codes: [] })).toEqual([]);
     expect(allowedModules({ superuser: false, codes: ["caja.ver"] })).toEqual(["ventas", "caja"]);
-    expect(allowedModules({ superuser: false, codes: ["compras.ver"] })).toEqual(["compras", "proveedores"]);
+    expect(allowedModules({ superuser: false, codes: ["compras.ver"] })).toEqual([
+      "compras",
+      "proveedores",
+    ]);
   });
 });

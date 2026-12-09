@@ -1,20 +1,21 @@
+import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import * as fs from "fs";
 import * as path from "path";
-import { S3Client, PutObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { errorMessage } from "@/lib/utils/error-message";
 
 /**
  * Servicio de Almacenamiento S3 (Compatible con Neon Object Storage / AWS S3 / Cloudflare R2).
- * 
+ *
  * Bucket configurado: "comprobantes"
- * 
+ *
  * Organización dinámica de carpetas:
  * {tipo_comprobante}/{anio}/{mes}/{dia}/{serie}-{numero}.{ext}
  * Ejemplo:
  * - boletas/2026/09/29/B001-000001.pdf
  * - facturas/2026/09/29/F001-000001.pdf
  * - tickets/2026/09/29/T001-000001.pdf
- * 
+ *
  * Concurrencia de alto rendimiento:
  * - Soporta el procesamiento de 20 subidas simultáneas a la vez mediante un pool de workers.
  * - Incluye reintentos exponenciales automáticos para asegurar integridad en horas punta.
@@ -68,20 +69,11 @@ export function getS3Config() {
     process.env.NEON_S3_ENDPOINT ||
     "https://s3.neon.tech";
 
-  const accessKey =
-    process.env.AWS_ACCESS_KEY_ID ||
-    process.env.S3_ACCESS_KEY_ID ||
-    null;
+  const accessKey = process.env.AWS_ACCESS_KEY_ID || process.env.S3_ACCESS_KEY_ID || null;
 
-  const secretKey =
-    process.env.AWS_SECRET_ACCESS_KEY ||
-    process.env.S3_SECRET_ACCESS_KEY ||
-    null;
+  const secretKey = process.env.AWS_SECRET_ACCESS_KEY || process.env.S3_SECRET_ACCESS_KEY || null;
 
-  const region =
-    process.env.AWS_REGION ||
-    process.env.S3_REGION ||
-    "us-east-1";
+  const region = process.env.AWS_REGION || process.env.S3_REGION || "us-east-1";
 
   return { bucket, endpoint, accessKey, secretKey, region };
 }
@@ -120,14 +112,14 @@ export function buildVoucherS3Key(meta: VoucherFileMetadata): string {
  */
 export async function uploadVoucherToS3(
   meta: VoucherFileMetadata,
-  binaryContent?: Buffer | Uint8Array | string
+  binaryContent?: Buffer | Uint8Array | string,
 ): Promise<S3UploadResult> {
   const startedAt = Date.now();
   const { bucket, endpoint, accessKey, secretKey } = getS3Config();
 
   const s3Key = buildVoucherS3Key(meta);
   const publicUrl = `${endpoint}/${bucket}/${s3Key}`;
-  const localUrl = `/storage/comprobantes/${s3Key}`;
+  const localUrl = `private://comprobantes/${s3Key}`;
 
   const restaurant = await import("@/lib/services/settings/restaurant-config.service")
     .then((m) => m.getRestaurantInfo())
@@ -143,20 +135,29 @@ export async function uploadVoucherToS3(
           serie: meta.serie,
           number: meta.number,
           date: meta.date || new Date(),
-          issuer: restaurant?.name || restaurant?.commercialName || "POLLERÍA & BRASAS EL BUEN SABOR S.A.C.",
+          issuer:
+            restaurant?.name ||
+            restaurant?.commercialName ||
+            "POLLERÍA & BRASAS EL BUEN SABOR S.A.C.",
           commercialName: restaurant?.commercialName || restaurant?.name || "",
           ruc: restaurant?.ruc || "20608976543",
         },
         null,
-        2
-      )
+        2,
+      ),
     );
 
-  // 1. Guardar físicamente una copia local en disco (public/storage/comprobantes/...)
+  // 1. Guardar copia fuera de public/ para que no se pueda adivinar la URL.
   try {
-    const localDir = path.join(process.cwd(), "public", "storage", "comprobantes", path.dirname(s3Key));
+    const localDir = path.join(
+      process.cwd(),
+      "storage",
+      "private",
+      "comprobantes",
+      path.dirname(s3Key),
+    );
     fs.mkdirSync(localDir, { recursive: true });
-    const localFilePath = path.join(process.cwd(), "public", "storage", "comprobantes", s3Key);
+    const localFilePath = path.join(process.cwd(), "storage", "private", "comprobantes", s3Key);
     fs.writeFileSync(localFilePath, body);
   } catch (fsErr) {
     console.warn("[uploadVoucherToS3] Aviso al persistir copia local:", fsErr);
@@ -165,10 +166,10 @@ export async function uploadVoucherToS3(
   // MODO 1: Sin credenciales remotas configuradas
   const hasValidRemoteCreds = Boolean(
     accessKey &&
-    secretKey &&
-    !accessKey.includes("TU_KEY") &&
-    endpoint &&
-    endpoint.startsWith("http")
+      secretKey &&
+      !accessKey.includes("TU_KEY") &&
+      endpoint &&
+      endpoint.startsWith("http"),
   );
 
   if (!hasValidRemoteCreds) {
@@ -189,8 +190,8 @@ export async function uploadVoucherToS3(
       meta.format === "xml"
         ? "application/xml"
         : meta.format === "json"
-        ? "application/json"
-        : "application/pdf";
+          ? "application/json"
+          : "application/pdf";
 
     const s3 = new S3Client({
       endpoint,
@@ -208,7 +209,7 @@ export async function uploadVoucherToS3(
         Key: s3Key,
         Body: body,
         ContentType: contentType,
-      })
+      }),
     );
 
     return {
@@ -220,7 +221,7 @@ export async function uploadVoucherToS3(
       message: `Comprobante archivado en bucket S3 '${bucket}/${s3Key}'.`,
       timeMs: Date.now() - startedAt,
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.warn("[uploadVoucherToS3] Error al subir a S3 remoto:", error);
     return {
       voucherId: meta.voucherId,
@@ -228,7 +229,7 @@ export async function uploadVoucherToS3(
       publicUrl: localUrl,
       bucket,
       status: "guardado",
-      message: `Comprobante archivado localmente (${error.message || "S3 remoto no disponible"}).`,
+      message: `Comprobante archivado localmente (${errorMessage(error, "S3 remoto no disponible")}).`,
       timeMs: Date.now() - startedAt,
     };
   }
@@ -241,7 +242,7 @@ export async function uploadVoucherToS3(
 export async function uploadDashboardImage(
   filename: string,
   buffer: Buffer,
-  contentType: string = "image/png"
+  contentType: string = "image/png",
 ): Promise<{ publicUrl: string; s3Key: string }> {
   const { bucket, endpoint, accessKey, secretKey, region } = getS3Config();
 
@@ -253,7 +254,13 @@ export async function uploadDashboardImage(
 
   // 1. Guardar físicamente una copia local en disco
   try {
-    const localDir = path.join(process.cwd(), "public", "storage", "comprobantes", path.dirname(s3Key));
+    const localDir = path.join(
+      process.cwd(),
+      "public",
+      "storage",
+      "comprobantes",
+      path.dirname(s3Key),
+    );
     fs.mkdirSync(localDir, { recursive: true });
     const localFilePath = path.join(process.cwd(), "public", "storage", "comprobantes", s3Key);
     fs.writeFileSync(localFilePath, buffer);
@@ -264,10 +271,10 @@ export async function uploadDashboardImage(
   // 2. Si hay credenciales de S3 válidas, subir a S3 remoto
   const hasValidRemoteCreds = Boolean(
     accessKey &&
-    secretKey &&
-    !accessKey.includes("TU_KEY") &&
-    endpoint &&
-    endpoint.startsWith("http")
+      secretKey &&
+      !accessKey.includes("TU_KEY") &&
+      endpoint &&
+      endpoint.startsWith("http"),
   );
 
   if (hasValidRemoteCreds) {
@@ -288,7 +295,7 @@ export async function uploadDashboardImage(
           Key: s3Key,
           Body: buffer,
           ContentType: contentType,
-        })
+        }),
       );
 
       return { publicUrl, s3Key };
@@ -303,13 +310,13 @@ export async function uploadDashboardImage(
 
 /**
  * Procesa y sube un lote de comprobantes con control de concurrencia.
- * 
+ *
  * Por defecto soporta 20 subidas en simultáneo a la vez (maxConcurrency = 20),
  * evitando saturación y garantizando un alto throughput en momentos de alta demanda.
  */
 export async function uploadVouchersBatch(
   items: S3BatchItem[],
-  options: { maxConcurrency?: number; retries?: number } = {}
+  options: { maxConcurrency?: number; retries?: number } = {},
 ): Promise<S3BatchSummary> {
   const totalStartedAt = Date.now();
   const concurrencyLimit = Math.max(1, options.maxConcurrency ?? 20);
@@ -331,7 +338,7 @@ export async function uploadVouchersBatch(
         try {
           result = await uploadVoucherToS3(item.meta, item.content);
           if (result.status !== "error") break;
-        } catch (err: any) {
+        } catch (err: unknown) {
           attempt++;
           if (attempt > maxRetries) {
             result = {
@@ -340,7 +347,7 @@ export async function uploadVouchersBatch(
               publicUrl: "",
               bucket: getBucketName(),
               status: "error",
-              message: `Fallo tras ${maxRetries} reintentos: ${err.message}`,
+              message: `Fallo tras ${maxRetries} reintentos: ${errorMessage(err, "Error de S3")}`,
             };
           } else {
             // Breve espera exponencial antes de reintentar
@@ -378,7 +385,7 @@ export async function uploadVouchersBatch(
  */
 export async function getVoucherPresignedUrl(
   s3KeyOrUrl: string,
-  expiresInSeconds = 3600
+  expiresInSeconds = 3600,
 ): Promise<string | null> {
   const { bucket, endpoint, accessKey, secretKey, region } = getS3Config();
 
@@ -441,7 +448,6 @@ export interface PaymentProofUploadResult {
  * Guarda también copia física local para fallback y tolerancia a fallos.
  */
 export async function uploadPaymentProofToS3({
-  orderId,
   serie,
   number,
   imageBase64,
@@ -478,7 +484,13 @@ export async function uploadPaymentProofToS3({
 
   // 1. Guardar copia local en disco
   try {
-    const localDir = path.join(process.cwd(), "public", "storage", "comprobantes", path.dirname(s3Key));
+    const localDir = path.join(
+      process.cwd(),
+      "public",
+      "storage",
+      "comprobantes",
+      path.dirname(s3Key),
+    );
     fs.mkdirSync(localDir, { recursive: true });
     const localFilePath = path.join(process.cwd(), "public", "storage", "comprobantes", s3Key);
     fs.writeFileSync(localFilePath, buffer);
@@ -489,10 +501,10 @@ export async function uploadPaymentProofToS3({
   // 2. Si hay credenciales de S3 remoto (AWS S3)
   const hasValidRemoteCreds = Boolean(
     accessKey &&
-    secretKey &&
-    !accessKey.includes("TU_KEY") &&
-    endpoint &&
-    endpoint.startsWith("http")
+      secretKey &&
+      !accessKey.includes("TU_KEY") &&
+      endpoint &&
+      endpoint.startsWith("http"),
   );
 
   if (!hasValidRemoteCreds) {
@@ -522,7 +534,7 @@ export async function uploadPaymentProofToS3({
         Key: s3Key,
         Body: buffer,
         ContentType: `image/${ext === "jpg" ? "jpeg" : ext}`,
-      })
+      }),
     );
 
     const cleanEndpoint = endpoint.replace(/\/+$/, "");
@@ -536,19 +548,20 @@ export async function uploadPaymentProofToS3({
       status: "guardado",
       message: `Comprobante de Yape archivado en S3 '${bucket}/${s3Key}'.`,
     };
-  } catch (error: any) {
-    console.warn("[uploadPaymentProofToS3] Error al subir a S3 remoto, usando fallback local:", error);
+  } catch (error: unknown) {
+    console.warn(
+      "[uploadPaymentProofToS3] Error al subir a S3 remoto, usando fallback local:",
+      error,
+    );
     return {
       s3Key,
       publicUrl: localUrl,
       bucket,
       status: "guardado",
-      message: `Comprobante de Yape archivado localmente (${error.message || "S3 no disponible"}).`,
+      message: `Comprobante de Yape archivado localmente (${errorMessage(error, "S3 no disponible")}).`,
     };
   }
 }
-
-
 
 /**
  * Sube la imagen del QR de Yape del restaurante a S3 (o almacenamiento local)
@@ -582,7 +595,13 @@ export async function uploadYapeQrToS3({
 
   // 1. Guardar copia local en disco
   try {
-    const localDir = path.join(process.cwd(), "public", "storage", "comprobantes", path.dirname(s3Key));
+    const localDir = path.join(
+      process.cwd(),
+      "public",
+      "storage",
+      "comprobantes",
+      path.dirname(s3Key),
+    );
     fs.mkdirSync(localDir, { recursive: true });
     const localFilePath = path.join(process.cwd(), "public", "storage", "comprobantes", s3Key);
     fs.writeFileSync(localFilePath, buffer);
@@ -593,10 +612,10 @@ export async function uploadYapeQrToS3({
   // 2. Si hay credenciales de S3 remoto
   const hasValidRemoteCreds = Boolean(
     accessKey &&
-    secretKey &&
-    !accessKey.includes("TU_KEY") &&
-    endpoint &&
-    endpoint.startsWith("http")
+      secretKey &&
+      !accessKey.includes("TU_KEY") &&
+      endpoint &&
+      endpoint.startsWith("http"),
   );
 
   if (!hasValidRemoteCreds) {
@@ -623,7 +642,7 @@ export async function uploadYapeQrToS3({
         Key: s3Key,
         Body: buffer,
         ContentType: `image/${ext === "jpg" ? "jpeg" : ext}`,
-      })
+      }),
     );
 
     const cleanEndpoint = endpoint.replace(/\/+$/, "");
@@ -634,7 +653,7 @@ export async function uploadYapeQrToS3({
       s3Key,
       publicUrl: remoteUrl,
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.warn("[uploadYapeQrToS3] Error al subir a S3 remoto, usando fallback local:", error);
     return {
       s3Key,

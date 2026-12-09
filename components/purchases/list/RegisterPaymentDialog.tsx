@@ -1,15 +1,17 @@
 "use client";
 
-import React, { useState } from "react";
+import { CreditCard, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import React, { useState } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogFooter,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -19,10 +21,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { CreditCard, Loader2 } from "lucide-react";
-import { toast } from "sonner";
 import { registerPurchasePayment } from "@/lib/services/purchases/invoices";
-import type { PurchaseInvoice, PaymentType } from "./PurchasesTable";
+import { errorMessage } from "@/lib/utils/error-message";
+import type { PaymentType, PurchaseInvoice } from "./PurchasesTable";
 
 interface RegisterPaymentDialogProps {
   open: boolean;
@@ -90,8 +91,8 @@ export function RegisterPaymentDialog({
       toast.success("Pago registrado exitosamente");
       onOpenChange(false);
       router.refresh();
-    } catch (err: any) {
-      toast.error(err.message || "Error al registrar el pago");
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "Error al registrar el pago"));
     } finally {
       setLoading(false);
     }
@@ -108,7 +109,6 @@ export function RegisterPaymentDialog({
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-5 py-2">
-
           {/* Info Card */}
           <div className="rounded-lg border-2 bg-muted/50 p-4 space-y-2 text-sm">
             <div className="flex justify-between">

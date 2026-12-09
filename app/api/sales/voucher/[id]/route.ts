@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-import { createApiHandler } from "@/lib/http/route-handler";
-import { getVoucherDetailsById } from "@/lib/services/sales/sales.service";
+import { createApiHandler, NotFoundError } from "@/lib/http/route-handler";
+import { getVoucherDetailsById, getVoucherPdfById } from "@/lib/services/sales/sales.service";
+import { readVoucherAccessToken } from "@/lib/services/sales/voucher-access-token";
 
 export const dynamic = "force-dynamic";
 
@@ -10,34 +11,36 @@ export const dynamic = "force-dynamic";
  *   get:
  *     tags:
  *       - Sales
- *     summary: Consultar y descargar o visualizar el comprobante almacenado en S3
+ *     summary: Consultar o visualizar el PDF del comprobante
+ *     description: El parámetro id es un token opaco entregado por la API de ventas, vinculado al usuario autenticado.
  */
 
 export const GET = createApiHandler<unknown, { id: string }>({
   permission: "ventas.ver",
-  handler: async ({ params, searchParams, req }) => {
-    const voucherId = Number(params?.id);
+  handler: async ({ params, searchParams, session }) => {
+    const voucherId = readVoucherAccessToken(params?.id || "", session!.userId);
+    if (!voucherId) throw new NotFoundError("Comprobante no encontrado.");
     const format = searchParams.get("format");
-    const details = await getVoucherDetailsById(voucherId, format);
 
     if (format === "json") {
-      return NextResponse.json(details);
+      const details = await getVoucherDetailsById(voucherId);
+      return NextResponse.json(
+        {
+          ...details,
+          downloadUrl: `/api/sales/voucher/${params.id}?download=1`,
+        },
+        { headers: { "Cache-Control": "private, no-store" } },
+      );
     }
 
-    if (details.downloadUrl) {
-      return NextResponse.redirect(details.downloadUrl, 302);
-    }
-
-    if (details.s3Url) {
-      if (details.s3Url.startsWith("/")) {
-        return NextResponse.redirect(new URL(details.s3Url, req.url), 302);
-      }
-      return NextResponse.redirect(details.s3Url, 302);
-    }
-
-    return NextResponse.json(
-      { error: "El comprobante no tiene una ubicación S3 registrada aún." },
-      { status: 404 }
-    );
+    const pdf = await getVoucherPdfById(voucherId);
+    const disposition = searchParams.get("download") === "1" ? "attachment" : "inline";
+    return new NextResponse(Buffer.from(pdf), {
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": `${disposition}; filename="comprobante.pdf"`,
+        "Cache-Control": "private, no-store",
+      },
+    });
   },
 });

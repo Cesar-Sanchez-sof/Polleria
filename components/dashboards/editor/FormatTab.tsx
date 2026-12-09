@@ -1,26 +1,22 @@
 "use client";
 
-import { AdaptiveSelect } from "@/components/ui/searchable-select";
+import { Plus, Trash2 } from "lucide-react";
 import React, { useState } from "react";
 import { HexColorPicker } from "react-colorful";
-import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
-import { Button } from "@/components/ui/button";
 import {
   Accordion,
+  AccordionContent,
   AccordionItem,
   AccordionTrigger,
-  AccordionContent,
 } from "@/components/ui/accordion";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import { Plus, Trash2 } from "lucide-react";
-import { DEFAULT_PALETTES, type ConditionalColorRule } from "@/lib/dashboards/widget-schema";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { AdaptiveSelect } from "@/components/ui/searchable-select";
+import { Switch } from "@/components/ui/switch";
 import { getVisualRegistryEntry } from "@/lib/dashboards/visual-registry";
+import { type ConditionalColorRule, DEFAULT_PALETTES } from "@/lib/dashboards/widget-schema";
 import { useDashboardEditorStore } from "@/lib/store/dashboard-editor-store";
 
 export function FormatTab({ widgetId }: { widgetId: string }) {
@@ -124,7 +120,10 @@ export function FormatTab({ widgetId }: { widgetId: string }) {
         </AccordionItem>
 
         {/* SECCIÓN 2: PALETA DE COLORES */}
-        <AccordionItem value="colors" className="border border-border/80 rounded-lg bg-card/60 px-3">
+        <AccordionItem
+          value="colors"
+          className="border border-border/80 rounded-lg bg-card/60 px-3"
+        >
           <AccordionTrigger className="text-xs font-semibold py-2.5 hover:no-underline">
             Colores y Paleta
           </AccordionTrigger>
@@ -172,7 +171,9 @@ export function FormatTab({ widgetId }: { widgetId: string }) {
             <ColorPickerPopover
               currentColor={formatConfig.colors?.series?.[0] || "#ef4444"}
               onColorChange={(newColor) => {
-                const currentSeries = [...(formatConfig.colors?.series || DEFAULT_PALETTES.polleria)];
+                const currentSeries = [
+                  ...(formatConfig.colors?.series || DEFAULT_PALETTES.polleria),
+                ];
                 currentSeries[0] = newColor;
                 updateWidgetFormat(widgetId, {
                   colors: {
@@ -187,7 +188,10 @@ export function FormatTab({ widgetId }: { widgetId: string }) {
 
         {/* SECCIÓN 3: CONFIGURACIÓN ESPECÍFICA DE GRÁFICO (formatCaps.chartSpecific) */}
         {caps.chartSpecific === "bar" && (
-          <AccordionItem value="chartSpecific" className="border border-border/80 rounded-lg bg-card/60 px-3">
+          <AccordionItem
+            value="chartSpecific"
+            className="border border-border/80 rounded-lg bg-card/60 px-3"
+          >
             <AccordionTrigger className="text-xs font-semibold py-2.5 hover:no-underline">
               Formato de Barras
             </AccordionTrigger>
@@ -221,7 +225,9 @@ export function FormatTab({ widgetId }: { widgetId: string }) {
 
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <Label className="text-[11px] text-muted-foreground">Radio de Esquinas (px)</Label>
+                  <Label className="text-[11px] text-muted-foreground">
+                    Radio de Esquinas (px)
+                  </Label>
                   <span className="text-[10px] font-mono font-medium">
                     {formatConfig.chartSpecific?.bar?.borderRadius ?? 0} px
                   </span>
@@ -250,7 +256,10 @@ export function FormatTab({ widgetId }: { widgetId: string }) {
         )}
 
         {caps.chartSpecific === "lineArea" && (
-          <AccordionItem value="chartSpecific" className="border border-border/80 rounded-lg bg-card/60 px-3">
+          <AccordionItem
+            value="chartSpecific"
+            className="border border-border/80 rounded-lg bg-card/60 px-3"
+          >
             <AccordionTrigger className="text-xs font-semibold py-2.5 hover:no-underline">
               Formato de Línea y Área
             </AccordionTrigger>
@@ -321,7 +330,8 @@ export function FormatTab({ widgetId }: { widgetId: string }) {
                             ...formatConfig.chartSpecific,
                             lineArea: {
                               strokeWidth: formatConfig.chartSpecific?.lineArea?.strokeWidth ?? 2,
-                              curveType: formatConfig.chartSpecific?.lineArea?.curveType ?? "monotone",
+                              curveType:
+                                formatConfig.chartSpecific?.lineArea?.curveType ?? "monotone",
                               showDots: checked,
                               fillOpacity: formatConfig.chartSpecific?.lineArea?.fillOpacity ?? 20,
                             },
@@ -335,7 +345,9 @@ export function FormatTab({ widgetId }: { widgetId: string }) {
 
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <Label className="text-[11px] text-muted-foreground">Opacidad de Relleno (%)</Label>
+                  <Label className="text-[11px] text-muted-foreground">
+                    Opacidad de Relleno (%)
+                  </Label>
                   <span className="text-[10px] font-mono font-medium">
                     {formatConfig.chartSpecific?.lineArea?.fillOpacity ?? 20}%
                   </span>
@@ -366,7 +378,10 @@ export function FormatTab({ widgetId }: { widgetId: string }) {
         )}
 
         {caps.chartSpecific === "donut" && (
-          <AccordionItem value="chartSpecific" className="border border-border/80 rounded-lg bg-card/60 px-3">
+          <AccordionItem
+            value="chartSpecific"
+            className="border border-border/80 rounded-lg bg-card/60 px-3"
+          >
             <AccordionTrigger className="text-xs font-semibold py-2.5 hover:no-underline">
               Formato de Anillo
             </AccordionTrigger>
@@ -426,7 +441,10 @@ export function FormatTab({ widgetId }: { widgetId: string }) {
 
         {/* SECCIÓN 4: ETIQUETAS DE DATOS */}
         {options.dataLabels && caps.dataLabelPositions.length > 0 && (
-          <AccordionItem value="labels" className="border border-border/80 rounded-lg bg-card/60 px-3">
+          <AccordionItem
+            value="labels"
+            className="border border-border/80 rounded-lg bg-card/60 px-3"
+          >
             <AccordionTrigger className="text-xs font-semibold py-2.5 hover:no-underline">
               Etiquetas de Datos
             </AccordionTrigger>
@@ -461,10 +479,10 @@ export function FormatTab({ widgetId }: { widgetId: string }) {
                           {pos === "top"
                             ? "Arriba (Top)"
                             : pos === "center"
-                            ? "Centro (Center)"
-                            : pos === "bottom"
-                            ? "Abajo (Bottom)"
-                            : "Fuera (Outside)"}
+                              ? "Centro (Center)"
+                              : pos === "bottom"
+                                ? "Abajo (Bottom)"
+                                : "Fuera (Outside)"}
                         </option>
                       ))}
                     </AdaptiveSelect>
@@ -479,7 +497,10 @@ export function FormatTab({ widgetId }: { widgetId: string }) {
                       value={formatConfig.dataLabels?.fontSize || 11}
                       onChange={(e) =>
                         updateWidgetFormat(widgetId, {
-                          dataLabels: { ...formatConfig.dataLabels, fontSize: Number(e.target.value) },
+                          dataLabels: {
+                            ...formatConfig.dataLabels,
+                            fontSize: Number(e.target.value),
+                          },
                         })
                       }
                       className="h-7 text-xs"
@@ -493,7 +514,10 @@ export function FormatTab({ widgetId }: { widgetId: string }) {
 
         {/* SECCIÓN 5: LEYENDA */}
         {options.legend && (
-          <AccordionItem value="legend" className="border border-border/80 rounded-lg bg-card/60 px-3">
+          <AccordionItem
+            value="legend"
+            className="border border-border/80 rounded-lg bg-card/60 px-3"
+          >
             <AccordionTrigger className="text-xs font-semibold py-2.5 hover:no-underline">
               Leyenda
             </AccordionTrigger>
@@ -538,7 +562,10 @@ export function FormatTab({ widgetId }: { widgetId: string }) {
 
         {/* SECCIÓN 6: EJES Y ESCALA (formatCaps) */}
         {(options.axes || caps.yAxisRange || caps.labelRotation) && (
-          <AccordionItem value="axes" className="border border-border/80 rounded-lg bg-card/60 px-3">
+          <AccordionItem
+            value="axes"
+            className="border border-border/80 rounded-lg bg-card/60 px-3"
+          >
             <AccordionTrigger className="text-xs font-semibold py-2.5 hover:no-underline">
               Ejes y Escala
             </AccordionTrigger>
@@ -619,7 +646,9 @@ export function FormatTab({ widgetId }: { widgetId: string }) {
               {/* Rotación de etiquetas de eje X */}
               {caps.labelRotation && (
                 <div className="space-y-1 pt-1">
-                  <Label className="text-[11px] text-muted-foreground">Rotación de etiquetas (Eje X)</Label>
+                  <Label className="text-[11px] text-muted-foreground">
+                    Rotación de etiquetas (Eje X)
+                  </Label>
                   <AdaptiveSelect
                     value={formatConfig.axes?.labelRotation ?? 0}
                     onChange={(e) =>
@@ -678,7 +707,10 @@ export function FormatTab({ widgetId }: { widgetId: string }) {
 
         {/* SECCIÓN 7: LÍNEA DE REFERENCIA (formatCaps.referenceLine) */}
         {caps.referenceLine && (
-          <AccordionItem value="referenceLine" className="border border-border/80 rounded-lg bg-card/60 px-3">
+          <AccordionItem
+            value="referenceLine"
+            className="border border-border/80 rounded-lg bg-card/60 px-3"
+          >
             <AccordionTrigger className="text-xs font-semibold py-2.5 hover:no-underline">
               Línea de Referencia
             </AccordionTrigger>
@@ -768,7 +800,10 @@ export function FormatTab({ widgetId }: { widgetId: string }) {
 
         {/* SECCIÓN 8: COLORES CONDICIONALES (formatCaps.conditionalColors) */}
         {caps.conditionalColors && (
-          <AccordionItem value="conditionalColors" className="border border-border/80 rounded-lg bg-card/60 px-3">
+          <AccordionItem
+            value="conditionalColors"
+            className="border border-border/80 rounded-lg bg-card/60 px-3"
+          >
             <AccordionTrigger className="text-xs font-semibold py-2.5 hover:no-underline">
               Colores Condicionales
             </AccordionTrigger>
@@ -820,7 +855,7 @@ export function FormatTab({ widgetId }: { widgetId: string }) {
                           size="icon-xs"
                           onClick={() => {
                             const filtered = (formatConfig.conditionalColors || []).filter(
-                              (_, rIdx) => rIdx !== idx
+                              (_, rIdx) => rIdx !== idx,
                             );
                             updateWidgetFormat(widgetId, {
                               conditionalColors: filtered,
@@ -921,7 +956,10 @@ export function FormatTab({ widgetId }: { widgetId: string }) {
 
         {/* SECCIÓN 9: FORMATO NUMÉRICO */}
         {options.numberFormat && (
-          <AccordionItem value="numberFormat" className="border border-border/80 rounded-lg bg-card/60 px-3">
+          <AccordionItem
+            value="numberFormat"
+            className="border border-border/80 rounded-lg bg-card/60 px-3"
+          >
             <AccordionTrigger className="text-xs font-semibold py-2.5 hover:no-underline">
               Formato de Números
             </AccordionTrigger>
@@ -986,7 +1024,10 @@ export function FormatTab({ widgetId }: { widgetId: string }) {
         )}
 
         {/* SECCIÓN 10: FONDO Y BORDE */}
-        <AccordionItem value="border" className="border border-border/80 rounded-lg bg-card/60 px-3">
+        <AccordionItem
+          value="border"
+          className="border border-border/80 rounded-lg bg-card/60 px-3"
+        >
           <AccordionTrigger className="text-xs font-semibold py-2.5 hover:no-underline">
             Fondo y Borde
           </AccordionTrigger>
@@ -1052,7 +1093,9 @@ export function FormatTab({ widgetId }: { widgetId: string }) {
                       }
                       className="size-7 rounded border border-input cursor-pointer"
                     />
-                    <span className="text-[10px] font-mono">{formatConfig.border?.color || "#e2e8f0"}</span>
+                    <span className="text-[10px] font-mono">
+                      {formatConfig.border?.color || "#e2e8f0"}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -1078,7 +1121,10 @@ function ColorPickerPopover({
       <span className="text-[11px] text-muted-foreground">Color de serie principal</span>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger className="flex items-center gap-1.5 px-2 py-1 rounded border border-input bg-background hover:bg-muted/40 cursor-pointer">
-          <div className="size-4 rounded-full border border-border" style={{ backgroundColor: currentColor }} />
+          <div
+            className="size-4 rounded-full border border-border"
+            style={{ backgroundColor: currentColor }}
+          />
           <span className="text-[10px] font-mono">{currentColor}</span>
         </PopoverTrigger>
         <PopoverContent align="end" className="w-auto p-3">

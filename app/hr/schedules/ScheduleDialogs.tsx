@@ -1,7 +1,7 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
 import { CalendarClock, Edit2, Trash2, UserPlus } from "lucide-react";
+import { FormEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { AppButton } from "@/components/shared/AppButton";
 import { Tag } from "@/components/shared/TagCell";
@@ -16,9 +16,9 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { formatLongCap } from "./dates";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { useShiftTemplates } from "../_components/useShiftTemplates";
+import { formatLongCap } from "./dates";
 
 export interface ScheduleRow {
   shift_id: number;
@@ -28,7 +28,13 @@ export interface ScheduleRow {
   end_time: string;
   overnight: boolean;
   hours: number;
-  employees: Array<{ employee_id: number; full_name: string; dni: string; position: string | null; active: boolean }>;
+  employees: Array<{
+    employee_id: number;
+    full_name: string;
+    dni: string;
+    position: string | null;
+    active: boolean;
+  }>;
 }
 
 interface EmployeeOption {
@@ -39,7 +45,11 @@ interface EmployeeOption {
   active: boolean;
 }
 
-async function send(url: string, method: string, body?: unknown): Promise<{ error: string | null; data: unknown }> {
+async function send(
+  url: string,
+  method: string,
+  body?: unknown,
+): Promise<{ error: string | null; data: unknown }> {
   try {
     const res = await fetch(url, {
       method,
@@ -47,7 +57,10 @@ async function send(url: string, method: string, body?: unknown): Promise<{ erro
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     const data = await res.json().catch(() => ({}));
-    return { error: res.ok ? null : ((data as { error?: string }).error ?? "No se pudo guardar"), data };
+    return {
+      error: res.ok ? null : ((data as { error?: string }).error ?? "No se pudo guardar"),
+      data,
+    };
   } catch {
     return { error: "No se pudo conectar con el servidor", data: null };
   }
@@ -106,10 +119,15 @@ export function ScheduleDetailDialog({
               ) : (
                 <ul className="divide-y rounded-xl border">
                   {schedule.employees.map((e) => (
-                    <li key={e.employee_id} className="flex items-center justify-between gap-2 px-3 py-2 text-sm">
+                    <li
+                      key={e.employee_id}
+                      className="flex items-center justify-between gap-2 px-3 py-2 text-sm"
+                    >
                       <span>
                         <span className="font-semibold">{e.full_name}</span>
-                        <span className="block text-xs text-muted-foreground">{e.position ?? "Sin cargo"}</span>
+                        <span className="block text-xs text-muted-foreground">
+                          {e.position ?? "Sin cargo"}
+                        </span>
                       </span>
                       <span className="font-mono text-xs text-muted-foreground">{e.dni}</span>
                     </li>
@@ -119,7 +137,12 @@ export function ScheduleDetailDialog({
             </div>
             <DialogFooter className="gap-2 sm:justify-between">
               {canDelete ? (
-                <AppButton variant="danger" size="sm" icon={<Trash2 />} onClick={() => onDelete(schedule)}>
+                <AppButton
+                  variant="danger"
+                  size="sm"
+                  icon={<Trash2 />}
+                  onClick={() => onDelete(schedule)}
+                >
                   Eliminar
                 </AppButton>
               ) : (
@@ -128,7 +151,12 @@ export function ScheduleDetailDialog({
               <div className="flex flex-wrap gap-2">
                 {canEdit && (
                   <>
-                    <AppButton variant="secondary" size="sm" icon={<Edit2 />} onClick={() => onEdit(schedule)}>
+                    <AppButton
+                      variant="secondary"
+                      size="sm"
+                      icon={<Edit2 />}
+                      onClick={() => onEdit(schedule)}
+                    >
                       Editar
                     </AppButton>
                     <AppButton size="sm" icon={<UserPlus />} onClick={() => onAssign(schedule)}>
@@ -172,11 +200,15 @@ export function ScheduleForm({
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
 
   // Reinicia los campos al abrir el formulario para otro horario o fecha.
-  const formKey = open ? `${schedule?.shift_id ?? "nuevo"}-${defaultDate}-${templates.length}` : null;
+  const formKey = open
+    ? `${schedule?.shift_id ?? "nuevo"}-${defaultDate}-${templates.length}`
+    : null;
   if (formKey !== loadedFor) {
     setLoadedFor(formKey);
     setError(null);
-    const match = templates.find((t) => t.name.toLowerCase() === (schedule?.name ?? "").toLowerCase());
+    const match = templates.find(
+      (t) => t.name.toLowerCase() === (schedule?.name ?? "").toLowerCase(),
+    );
     const first = templates.find((t) => t.active);
     if (schedule) {
       setTemplateId(match ? String(match.id) : "");
@@ -208,7 +240,12 @@ export function ScheduleForm({
     e.preventDefault();
     setError(null);
     setSaving(true);
-    const data = { ...Object.fromEntries(new FormData(e.currentTarget)), name, start_time: start, end_time: end };
+    const data = {
+      ...Object.fromEntries(new FormData(e.currentTarget)),
+      name,
+      start_time: start,
+      end_time: end,
+    };
     const { error: err } = await send(
       editing ? `/api/schedules/${schedule.shift_id}` : "/api/schedules",
       editing ? "PUT" : "POST",
@@ -229,14 +266,24 @@ export function ScheduleForm({
         <DialogHeader>
           <DialogTitle>{editing ? "Editar Horario" : "Nuevo Horario"}</DialogTitle>
           <DialogDescription>
-            Elige un turno base (los mismos que se pactan en los contratos) o crea un horario eventual. Si la hora de fin es menor
-            que la de inicio, el turno termina al día siguiente.
+            Elige un turno base (los mismos que se pactan en los contratos) o crea un horario
+            eventual. Si la hora de fin es menor que la de inicio, el turno termina al día
+            siguiente.
           </DialogDescription>
         </DialogHeader>
-        <form key={schedule?.shift_id ?? `nuevo-${defaultDate}`} onSubmit={submit} className="grid grid-cols-2 gap-4 py-2">
+        <form
+          key={schedule?.shift_id ?? `nuevo-${defaultDate}`}
+          onSubmit={submit}
+          className="grid grid-cols-2 gap-4 py-2"
+        >
           <div className="col-span-2 flex flex-col gap-1.5">
             <Label htmlFor="template">Turno</Label>
-            <NativeSelect id="template" className="w-full" value={templateId} onChange={(e) => chooseTemplate(e.target.value)}>
+            <NativeSelect
+              id="template"
+              className="w-full"
+              value={templateId}
+              onChange={(e) => chooseTemplate(e.target.value)}
+            >
               {templates
                 .filter((t) => t.active || String(t.id) === templateId)
                 .map((t) => (
@@ -244,11 +291,14 @@ export function ScheduleForm({
                     {t.name} ({t.start_time}–{t.end_time})
                   </NativeSelectOption>
                 ))}
-              <NativeSelectOption value="">Horario eventual (no pactado en contratos)</NativeSelectOption>
+              <NativeSelectOption value="">
+                Horario eventual (no pactado en contratos)
+              </NativeSelectOption>
             </NativeSelect>
             {!fromTemplate && (
               <p className="text-[11px] text-amber-700 dark:text-amber-300">
-                Un horario eventual sirve para eventos o refuerzos puntuales: no aparece en el horario pactado de los contratos.
+                Un horario eventual sirve para eventos o refuerzos puntuales: no aparece en el
+                horario pactado de los contratos.
               </p>
             )}
           </div>
@@ -257,26 +307,53 @@ export function ScheduleForm({
               <Label htmlFor="name">
                 Nombre del horario <span className="text-red-500">*</span>
               </Label>
-              <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={30} placeholder="Evento privado" />
+              <Input
+                id="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+                maxLength={30}
+                placeholder="Evento privado"
+              />
             </div>
           )}
           <div className="col-span-2 flex flex-col gap-1.5">
             <Label htmlFor="date">
               Fecha <span className="text-red-500">*</span>
             </Label>
-            <Input id="date" name="date" type="date" defaultValue={schedule?.date ?? defaultDate} required />
+            <Input
+              id="date"
+              name="date"
+              type="date"
+              defaultValue={schedule?.date ?? defaultDate}
+              required
+            />
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="start_time">
               Hora de inicio <span className="text-red-500">*</span>
             </Label>
-            <Input id="start_time" type="time" value={start} onChange={(e) => setStart(e.target.value)} disabled={fromTemplate} required />
+            <Input
+              id="start_time"
+              type="time"
+              value={start}
+              onChange={(e) => setStart(e.target.value)}
+              disabled={fromTemplate}
+              required
+            />
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="end_time">
               Hora de fin <span className="text-red-500">*</span>
             </Label>
-            <Input id="end_time" type="time" value={end} onChange={(e) => setEnd(e.target.value)} disabled={fromTemplate} required />
+            <Input
+              id="end_time"
+              type="time"
+              value={end}
+              onChange={(e) => setEnd(e.target.value)}
+              disabled={fromTemplate}
+              required
+            />
           </div>
           {error && (
             <p role="alert" className="col-span-2 text-sm font-medium text-rose-600">
@@ -319,11 +396,11 @@ export function AssignEmployeesDialog({
   useEffect(() => {
     if (!schedule) return;
     let cancelled = false;
-    /* eslint-disable react-hooks/set-state-in-effect -- reinicia el diálogo al abrirlo con otro horario */
+
     setSelected(new Set(schedule.employees.map((e) => e.employee_id)));
     setFilter("");
     setError(null);
-    /* eslint-enable react-hooks/set-state-in-effect */
+
     fetch("/api/employees")
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((rows: EmployeeOption[]) => !cancelled && setOptions(rows.filter((o) => o.active)))
@@ -345,7 +422,9 @@ export function AssignEmployeesDialog({
   async function save() {
     if (!schedule) return;
     setSaving(true);
-    const { error: err } = await send(`/api/schedules/${schedule.shift_id}/employees`, "PUT", { employee_ids: [...selected] });
+    const { error: err } = await send(`/api/schedules/${schedule.shift_id}/employees`, "PUT", {
+      employee_ids: [...selected],
+    });
     setSaving(false);
     if (err) {
       setError(err);
@@ -356,7 +435,9 @@ export function AssignEmployeesDialog({
   }
 
   const q = filter.trim().toLowerCase();
-  const visible = options.filter((o) => !q || o.full_name.toLowerCase().includes(q) || o.dni.includes(q));
+  const visible = options.filter(
+    (o) => !q || o.full_name.toLowerCase().includes(q) || o.dni.includes(q),
+  );
 
   return (
     <Dialog open={schedule !== null} onOpenChange={(o) => !o && onClose()}>
@@ -364,8 +445,8 @@ export function AssignEmployeesDialog({
         <DialogHeader>
           <DialogTitle>Personal del turno {schedule?.name}</DialogTitle>
           <DialogDescription>
-            {schedule && formatLongCap(schedule.date)} · {schedule?.start_time}–
-            {schedule?.end_time}. Un empleado puede tener varios horarios, pero no dos que se crucen.
+            {schedule && formatLongCap(schedule.date)} · {schedule?.start_time}–{schedule?.end_time}
+            . Un empleado puede tener varios horarios, pero no dos que se crucen.
           </DialogDescription>
         </DialogHeader>
         <Input
@@ -376,14 +457,19 @@ export function AssignEmployeesDialog({
           className="h-10 rounded-xl text-xs"
         />
         <ul className="max-h-72 divide-y overflow-y-auto rounded-xl border">
-                    {visible.map((o) => {
+          {visible.map((o) => {
             const others = sameDay.filter(
-              (d) => d.shift_id !== schedule?.shift_id && d.employees.some((e) => e.employee_id === o.employee_id),
+              (d) =>
+                d.shift_id !== schedule?.shift_id &&
+                d.employees.some((e) => e.employee_id === o.employee_id),
             );
             return (
               <li key={o.employee_id}>
                 <label className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-slate-900">
-                  <Checkbox checked={selected.has(o.employee_id)} onCheckedChange={(v) => toggle(o.employee_id, v === true)} />
+                  <Checkbox
+                    checked={selected.has(o.employee_id)}
+                    onCheckedChange={(v) => toggle(o.employee_id, v === true)}
+                  />
                   <span className="flex-1">
                     <span className="font-semibold">{o.full_name}</span>
                     <span className="block text-xs text-muted-foreground">
@@ -399,7 +485,9 @@ export function AssignEmployeesDialog({
               </li>
             );
           })}
-          {visible.length === 0 && <li className="px-3 py-6 text-center text-sm text-muted-foreground">Sin empleados</li>}
+          {visible.length === 0 && (
+            <li className="px-3 py-6 text-center text-sm text-muted-foreground">Sin empleados</li>
+          )}
         </ul>
         {error && (
           <p role="alert" className="text-sm font-medium text-rose-600">
@@ -453,8 +541,10 @@ export function DeleteScheduleDialog({
             <Trash2 className="h-5 w-5 text-rose-600" /> Eliminar horario
           </DialogTitle>
           <DialogDescription>
-            Se eliminará «{schedule?.name}» del {schedule && formatLongCap(schedule.date).toLowerCase()}.
-            {schedule && schedule.employees.length > 0 &&
+            Se eliminará «{schedule?.name}» del{" "}
+            {schedule && formatLongCap(schedule.date).toLowerCase()}.
+            {schedule &&
+              schedule.employees.length > 0 &&
               ` Sus ${schedule.employees.length} empleado(s) quedarán sin horario.`}
           </DialogDescription>
         </DialogHeader>

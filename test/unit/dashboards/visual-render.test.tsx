@@ -1,16 +1,17 @@
 // @vitest-environment jsdom
-import React from "react";
-import { describe, it, expect, vi, beforeAll } from "vitest";
+
 import { render } from "@testing-library/react";
-import { VISUAL_REGISTRY } from "@/lib/dashboards/visual-registry";
-import { VISUAL_RENDERERS } from "@/components/dashboards/visuals/renderers";
+import React from "react";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { DynamicVisual } from "@/components/dashboards/visuals/DynamicVisual";
+import { VISUAL_RENDERERS } from "@/components/dashboards/visuals/renderers";
+import { VISUAL_REGISTRY } from "@/lib/dashboards/visual-registry";
 import {
-  widgetConfigSchema,
   createDefaultWidgetConfig,
   type VisualType,
   type WidgetConfig,
   type WidgetDataConfig,
+  widgetConfigSchema,
 } from "@/lib/dashboards/widget-schema";
 import { validateQueryConfigWhitelist } from "@/lib/services/settings/dashboard-query.service";
 
@@ -395,7 +396,7 @@ describe("Ronda D1 - Item 1: Render Real de TODOS los tipos del Registro", () =>
       const renderer = VISUAL_RENDERERS[entry.id as keyof typeof VISUAL_RENDERERS];
       expect(
         renderer,
-        `El tipo visible '${entry.id}' debe tener un renderer asignado en VISUAL_RENDERERS`
+        `El tipo visible '${entry.id}' debe tener un renderer asignado en VISUAL_RENDERERS`,
       ).toBeDefined();
     }
   });
@@ -410,7 +411,10 @@ describe("Ronda D1 - Item 1: Render Real de TODOS los tipos del Registro", () =>
 
           // 1. Validación de esquema Zod
           const zodParse = widgetConfigSchema.safeParse(config);
-          expect(zodParse.success, `Zod schema falló para '${entry.id}': ${JSON.stringify(zodParse.error)}`).toBe(true);
+          expect(
+            zodParse.success,
+            `Zod schema falló para '${entry.id}': ${JSON.stringify(zodParse.error)}`,
+          ).toBe(true);
 
           // 2. Validación de whitelist del servicio (sin DB)
           expect(() => validateQueryConfigWhitelist(config.data)).not.toThrow();

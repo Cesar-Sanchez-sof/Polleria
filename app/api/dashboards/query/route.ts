@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
-import { createApiHandler } from "@/lib/http/route-handler";
-import { ValidationError } from "@/lib/http/errors";
 import { widgetDataConfigSchema } from "@/lib/dashboards/widget-schema";
+import { ValidationError } from "@/lib/http/errors";
+import { createApiHandler } from "@/lib/http/route-handler";
 import { executeDashboardQueryService } from "@/lib/services/settings/dashboard-query.service";
 
 export const dynamic = "force-dynamic";
 
 /**
  * POST /api/dashboards/query
- * 
+ *
  * Endpoint genérico para ejecutar consultas analíticas estilo Power BI
  * basadas en la capa semántica de datos.
  * Exige permiso base 'tableros.ver', y evalúa el permiso específico del dataset (ej. 'asientos.ver' para contabilidad).
@@ -24,7 +24,8 @@ export const POST = createApiHandler({
 
     const parseResult = widgetDataConfigSchema.safeParse(rawBody);
     if (!parseResult.success) {
-      const firstError = parseResult.error.issues[0]?.message || "Configuración de consulta inválida.";
+      const firstError =
+        parseResult.error.issues[0]?.message || "Configuración de consulta inválida.";
       throw new ValidationError(`Error de validación: ${firstError}`);
     }
 

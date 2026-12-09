@@ -4,27 +4,28 @@
  * Talks to `GET /api/income-statement`. The server-side orchestrator that queries Prisma lives in
  * `income-statement.service.ts` (server only): never import that one from a component.
  */
-import { getJson, ApiError } from "@/lib/services/http";
-import { formatPen } from "@/lib/services/accounting/balance-sheet.service";
-import type { IncomeStatementResult } from "@/lib/accounting/income-statement";
 
-export { ApiError, formatPen };
+import type { IncomeStatementResult } from "@/lib/accounting/income-statement";
+import { formatPen } from "@/lib/services/accounting/balance-sheet.service";
+import { ApiError, getJson } from "@/lib/services/http";
+
 export type {
-  IncomeStatementResult,
-  OperatingIncome,
-  SalesCosts,
-  GrossProfit,
-  OperatingExpenses,
-  OperatingProfit,
-  OtherRevenuesAndExpenses,
   ExchangeDifferenceNet,
-  FinancialIncome,
   FinancialExpenses,
-  ResultBeforeTaxes,
+  FinancialIncome,
+  GrossProfit,
+  IncomeStatementResult,
   IncomeTaxExpense,
   NetProfit,
+  OperatingExpenses,
+  OperatingIncome,
+  OperatingProfit,
+  OtherRevenuesAndExpenses,
   PeriodRange,
+  ResultBeforeTaxes,
+  SalesCosts,
 } from "@/lib/accounting/income-statement";
+export { ApiError, formatPen };
 
 const BASE_URL = "/api/income-statement";
 
@@ -50,7 +51,7 @@ export function buildIncomeStatementQuery(period: IncomeStatementPeriod = {}): s
  *         o falla la consulta (500).
  */
 export async function getIncomeStatement(
-  period: IncomeStatementPeriod = {}
+  period: IncomeStatementPeriod = {},
 ): Promise<IncomeStatementResult> {
   const query = buildIncomeStatementQuery(period);
   return getJson<IncomeStatementResult>(query ? `${BASE_URL}?${query}` : BASE_URL);

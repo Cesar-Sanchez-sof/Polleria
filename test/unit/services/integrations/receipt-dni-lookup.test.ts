@@ -1,6 +1,6 @@
-import { describe, it, expect } from "vitest";
-import { validateCustomerDocument } from "@/lib/utils/sales-helpers";
+import { describe, expect, it } from "vitest";
 import { lookupIdentityDocument } from "@/lib/services/integrations/document-lookup.service";
+import { validateCustomerDocument } from "@/lib/utils/sales-helpers";
 
 describe("Módulo de Boleta con DNI, Consulta RENIEC y Fallback a Clientes Varios", () => {
   describe("1. Reglas de Validación de Documento de Cliente", () => {
@@ -71,7 +71,8 @@ describe("Módulo de Boleta con DNI, Consulta RENIEC y Fallback a Clientes Vario
       const voucherType = "Boleta" as string;
 
       const finalDoc = inputDoc.trim() || (voucherType === "Factura" ? undefined : "00000000");
-      const finalName = inputName.trim() || (voucherType === "Factura" ? "EMPRESA S.A.C." : "CLIENTES VARIOS");
+      const finalName =
+        inputName.trim() || (voucherType === "Factura" ? "EMPRESA S.A.C." : "CLIENTES VARIOS");
 
       expect(finalDoc).toBe("00000000");
       expect(finalName).toBe("CLIENTES VARIOS");
@@ -83,7 +84,8 @@ describe("Módulo de Boleta con DNI, Consulta RENIEC y Fallback a Clientes Vario
       const voucherType = "Boleta" as string;
 
       const finalDoc = inputDoc.trim() || (voucherType === "Factura" ? undefined : "00000000");
-      const finalName = inputName.trim() || (voucherType === "Factura" ? "EMPRESA S.A.C." : "CLIENTES VARIOS");
+      const finalName =
+        inputName.trim() || (voucherType === "Factura" ? "EMPRESA S.A.C." : "CLIENTES VARIOS");
 
       expect(finalDoc).toBe("47829103");
       expect(finalName).toBe("JUAN CARLOS PÉREZ RODRÍGUEZ");

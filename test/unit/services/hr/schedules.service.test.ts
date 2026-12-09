@@ -28,7 +28,11 @@ vi.mock("@/lib/prisma", () => {
     },
     employee: { findMany: m.employeeFindMany },
     shiftTemplate: { findFirst: m.templateFindFirst },
-    employeeShift: { findMany: m.linkFindMany, deleteMany: m.linkDeleteMany, createMany: m.linkCreateMany },
+    employeeShift: {
+      findMany: m.linkFindMany,
+      deleteMany: m.linkDeleteMany,
+      createMany: m.linkCreateMany,
+    },
     $transaction: (fn: (tx: unknown) => unknown) => fn(db),
   };
   return { prisma: db };
@@ -43,7 +47,12 @@ import {
   updateSchedule,
 } from "@/lib/services/hr/schedules.service";
 
-const valid = { name: " Turno  mañana ", date: "2026-11-02", start_time: "08:00", end_time: "16:30" };
+const valid = {
+  name: " Turno  mañana ",
+  date: "2026-11-02",
+  start_time: "08:00",
+  end_time: "16:30",
+};
 
 const row = {
   id: 3,
@@ -131,7 +140,13 @@ describe("shiftHours", () => {
 describe("createSchedule / updateSchedule / deleteSchedule", () => {
   it("devuelve el horario con sus empleados y marca los nocturnos", async () => {
     const s = await createSchedule(valid);
-    expect(s).toMatchObject({ shift_id: 3, start_time: "08:00", end_time: "16:30", overnight: false, hours: 8.5 });
+    expect(s).toMatchObject({
+      shift_id: 3,
+      start_time: "08:00",
+      end_time: "16:30",
+      overnight: false,
+      hours: 8.5,
+    });
     expect(s.employees[0].full_name).toBe("Ana Pérez");
     expect(s.employees[0].position).toBe("Mesera"); // cargo del contrato vigente
   });
@@ -150,10 +165,18 @@ describe("createSchedule / updateSchedule / deleteSchedule", () => {
   });
 
   it("un horario con el nombre de un turno base debe tener sus mismas horas", async () => {
-    m.templateFindFirst.mockResolvedValue({ name: "Turno mañana", startTime: new Date("1970-01-01T08:00:00Z"), endTime: new Date("1970-01-01T15:00:00Z") });
+    m.templateFindFirst.mockResolvedValue({
+      name: "Turno mañana",
+      startTime: new Date("1970-01-01T08:00:00Z"),
+      endTime: new Date("1970-01-01T15:00:00Z"),
+    });
     await expect(createSchedule(valid)).rejects.toThrow("es un turno base de 08:00–15:00");
     expect(m.shiftCreate).not.toHaveBeenCalled();
-    m.templateFindFirst.mockResolvedValue({ name: "Turno mañana", startTime: new Date("1970-01-01T08:00:00Z"), endTime: new Date("1970-01-01T16:30:00Z") });
+    m.templateFindFirst.mockResolvedValue({
+      name: "Turno mañana",
+      startTime: new Date("1970-01-01T08:00:00Z"),
+      endTime: new Date("1970-01-01T16:30:00Z"),
+    });
     await expect(createSchedule(valid)).resolves.toBeDefined();
   });
 
@@ -166,13 +189,20 @@ describe("createSchedule / updateSchedule / deleteSchedule", () => {
 describe("setScheduleEmployees", () => {
   it("quita solo las asignaciones de este horario y agrega las nuevas sin tocar los demás", async () => {
     await setScheduleEmployees(3, [1, 1]);
-    expect(m.linkDeleteMany).toHaveBeenCalledWith({ where: { shiftId: 3, employeeId: { notIn: [1] } } });
-    expect(m.linkCreateMany).toHaveBeenCalledWith({ data: [{ employeeId: 1, shiftId: 3 }], skipDuplicates: true });
+    expect(m.linkDeleteMany).toHaveBeenCalledWith({
+      where: { shiftId: 3, employeeId: { notIn: [1] } },
+    });
+    expect(m.linkCreateMany).toHaveBeenCalledWith({
+      data: [{ employeeId: 1, shiftId: 3 }],
+      skipDuplicates: true,
+    });
   });
 
   it("una lista vacía deja el horario sin empleados", async () => {
     await setScheduleEmployees(3, []);
-    expect(m.linkDeleteMany).toHaveBeenCalledWith({ where: { shiftId: 3, employeeId: { notIn: [] } } });
+    expect(m.linkDeleteMany).toHaveBeenCalledWith({
+      where: { shiftId: 3, employeeId: { notIn: [] } },
+    });
     expect(m.linkCreateMany).not.toHaveBeenCalled();
   });
 
@@ -187,7 +217,9 @@ describe("setScheduleEmployees", () => {
 
   it("rechaza asignar a alguien a dos horarios que se cruzan", async () => {
     m.shiftFindMany.mockResolvedValue([other("Preparación", "2026-11-02", "15:00", "09:00")]);
-    await expect(setScheduleEmployees(3, [1])).rejects.toThrow(/Ana Pérez ya está asignado a «Preparación»/);
+    await expect(setScheduleEmployees(3, [1])).rejects.toThrow(
+      /Ana Pérez ya está asignado a «Preparación»/,
+    );
     expect(m.linkCreateMany).not.toHaveBeenCalled();
   });
 
@@ -206,7 +238,9 @@ describe("setScheduleEmployees", () => {
 
   it("no programa a quien no tiene contrato vigente ese día", async () => {
     m.employeeFindMany.mockResolvedValue([assignable({ contracts: [] })]);
-    await expect(setScheduleEmployees(3, [1])).rejects.toThrow("no tiene contrato vigente el 2026-11-02");
+    await expect(setScheduleEmployees(3, [1])).rejects.toThrow(
+      "no tiene contrato vigente el 2026-11-02",
+    );
     expect(m.linkCreateMany).not.toHaveBeenCalled();
   });
 

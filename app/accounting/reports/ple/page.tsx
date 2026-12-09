@@ -1,21 +1,35 @@
 "use client";
 
+import {
+  AlertTriangle,
+  BookOpenCheck,
+  Download,
+  FileText,
+  FlaskConical,
+  Loader2,
+  Sheet,
+} from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { AlertTriangle, BookOpenCheck, Download, FileText, FlaskConical, Loader2, Sheet } from "lucide-react";
+import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { BOOK_FORMATS, type PleBookId } from "@/lib/ple/constants";
 import {
   downloadPle,
   getPlePreview,
-  simulateSireTest,
   type PleDownloadFormat,
   type PlePreview,
   type SireTestResult,
+  simulateSireTest,
 } from "@/lib/services/accounting/ple-client.service";
 
 interface BookEntry {
@@ -26,32 +40,98 @@ interface BookEntry {
 }
 
 const BOOKS: readonly BookEntry[] = [
-  { id: "sales-register", format: "14.1", label: "Registro de Ventas", description: "Registro de Ventas e Ingresos" },
-  { id: "purchases-register", format: "8.1", label: "Registro de Compras", description: "Compras con y sin derecho a crédito fiscal" },
-  { id: "cash-book", format: "1.1", label: "Libro Caja y Bancos - efectivo", description: "Movimientos de las cuentas 101 a 103" },
-  { id: "general-journal", format: "5.1", label: "Libro Diario", description: "Todos los asientos del mes" },
-  { id: "chart-of-accounts", format: "5.3", label: "Detalle del Plan Contable", description: "Cuentas utilizadas en el Diario" },
-  { id: "general-ledger", format: "6.1", label: "Libro Mayor", description: "Movimientos agrupados por cuenta" },
+  {
+    id: "sales-register",
+    format: "14.1",
+    label: "Registro de Ventas",
+    description: "Registro de Ventas e Ingresos",
+  },
+  {
+    id: "purchases-register",
+    format: "8.1",
+    label: "Registro de Compras",
+    description: "Compras con y sin derecho a crédito fiscal",
+  },
+  {
+    id: "cash-book",
+    format: "1.1",
+    label: "Libro Caja y Bancos - efectivo",
+    description: "Movimientos de las cuentas 101 a 103",
+  },
+  {
+    id: "general-journal",
+    format: "5.1",
+    label: "Libro Diario",
+    description: "Todos los asientos del mes",
+  },
+  {
+    id: "chart-of-accounts",
+    format: "5.3",
+    label: "Detalle del Plan Contable",
+    description: "Cuentas utilizadas en el Diario",
+  },
+  {
+    id: "general-ledger",
+    format: "6.1",
+    label: "Libro Mayor",
+    description: "Movimientos agrupados por cuenta",
+  },
 ];
 
 /** Formats of the SUNAT catalog whose layout is not implemented yet (shown disabled). */
 const PENDING_BOOKS: readonly BookEntry[] = [
-  { format: "1.2", label: "Libro Caja y Bancos - cuenta corriente", description: "Movimientos de las cuentas corrientes" },
-  { format: "4.1", label: "Libro de Retenciones (inc. e y f, art. 34 LIR)", description: "Retenciones de rentas de quinta categoría" },
-  { format: "5.2", label: "Libro Diario Simplificado", description: "Diario en formato simplificado" },
-  { format: "3.17", label: "Estado de Situación Financiera", description: "Balance de situación financiera" },
-  { format: "3.1", label: "Estado de Situación Financiera - PCGE 2019 (comparativo)", description: "Formato comparativo PCGE 2019" },
-  { format: "3.20", label: "Estado de Resultados - PCGE 2019 (comparativo)", description: "Formato 3.20 comparativo PCGE 2019" },
-  { format: "13.1", label: "Registro de Inventario Permanente Valorizado", description: "Inventario permanente valorizado" },
+  {
+    format: "1.2",
+    label: "Libro Caja y Bancos - cuenta corriente",
+    description: "Movimientos de las cuentas corrientes",
+  },
+  {
+    format: "4.1",
+    label: "Libro de Retenciones (inc. e y f, art. 34 LIR)",
+    description: "Retenciones de rentas de quinta categoría",
+  },
+  {
+    format: "5.2",
+    label: "Libro Diario Simplificado",
+    description: "Diario en formato simplificado",
+  },
+  {
+    format: "3.17",
+    label: "Estado de Situación Financiera",
+    description: "Balance de situación financiera",
+  },
+  {
+    format: "3.1",
+    label: "Estado de Situación Financiera - PCGE 2019 (comparativo)",
+    description: "Formato comparativo PCGE 2019",
+  },
+  {
+    format: "3.20",
+    label: "Estado de Resultados - PCGE 2019 (comparativo)",
+    description: "Formato 3.20 comparativo PCGE 2019",
+  },
+  {
+    format: "13.1",
+    label: "Registro de Inventario Permanente Valorizado",
+    description: "Inventario permanente valorizado",
+  },
 ];
 
-const ALL_BOOKS = [...BOOKS, ...PENDING_BOOKS].sort((a, b) =>
-  a.label.localeCompare(b.label, "es")
-);
+const ALL_BOOKS = [...BOOKS, ...PENDING_BOOKS].sort((a, b) => a.label.localeCompare(b.label, "es"));
 
 const MONTHS = [
-  "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
-  "Julio", "Agosto", "Setiembre", "Octubre", "Noviembre", "Diciembre",
+  "Enero",
+  "Febrero",
+  "Marzo",
+  "Abril",
+  "Mayo",
+  "Junio",
+  "Julio",
+  "Agosto",
+  "Setiembre",
+  "Octubre",
+  "Noviembre",
+  "Diciembre",
 ];
 
 function formatTotal(value: number): string {
@@ -147,30 +227,60 @@ export default function PleBooksPage() {
         icon={BookOpenCheck}
         iconClassName="bg-blue-100 text-blue-700"
       >
-          <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              <span id="ple-year-label">Año</span>
-              <Select value={String(year)} onValueChange={(value) => { setYear(Number(value)); setPreview(null); setSireTest(null); }}>
-                <SelectTrigger size="sm" aria-labelledby="ple-year-label" className="w-auto bg-white text-sm font-normal normal-case text-slate-800">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {years.map((value) => <SelectItem key={value} value={String(value)}>{value}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              <span id="ple-month-label">Mes</span>
-              <Select value={String(month)} onValueChange={(value) => { setMonth(Number(value)); setPreview(null); setSireTest(null); }}>
-                <SelectTrigger size="sm" aria-labelledby="ple-month-label" className="w-auto bg-white text-sm font-normal normal-case text-slate-800">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {MONTHS.map((name, index) => <SelectItem key={name} value={String(index + 1)}>{name}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <span id="ple-year-label">Año</span>
+            <Select
+              value={String(year)}
+              onValueChange={(value) => {
+                setYear(Number(value));
+                setPreview(null);
+                setSireTest(null);
+              }}
+            >
+              <SelectTrigger
+                size="sm"
+                aria-labelledby="ple-year-label"
+                className="w-auto bg-white text-sm font-normal normal-case text-slate-800"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {years.map((value) => (
+                  <SelectItem key={value} value={String(value)}>
+                    {value}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
+          <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <span id="ple-month-label">Mes</span>
+            <Select
+              value={String(month)}
+              onValueChange={(value) => {
+                setMonth(Number(value));
+                setPreview(null);
+                setSireTest(null);
+              }}
+            >
+              <SelectTrigger
+                size="sm"
+                aria-labelledby="ple-month-label"
+                className="w-auto bg-white text-sm font-normal normal-case text-slate-800"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {MONTHS.map((name, index) => (
+                  <SelectItem key={name} value={String(index + 1)}>
+                    {name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
       </ModuleHeader>
 
       <main className="w-full space-y-4 p-4 sm:p-6">
@@ -186,37 +296,41 @@ export default function PleBooksPage() {
             const bookId = book.id;
             const available = bookId !== undefined;
             return (
-            <Card
-              key={book.format}
-              className={`flex min-h-28 items-center justify-between gap-3 p-4 ${
-                active === bookId ? "border-blue-200 bg-blue-50/60 dark:bg-slate-800/60" : ""
-              } ${available ? "" : "opacity-60"}`}
-            >
-              <div className="flex min-w-0 items-center gap-3">
-                <FileText className={`h-4 w-4 shrink-0 ${available ? "text-slate-400" : "text-slate-300"}`} />
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-slate-800 dark:text-slate-100">
-                    {book.label}
-                  </p>
-                  <p className="truncate text-xs text-slate-500">{book.description}</p>
-                </div>
-              </div>
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={!available || loading !== null}
-                onClick={available ? () => validate(bookId) : undefined}
-                title={available ? undefined : "Disponible próximamente"}
-                aria-label={available ? `Validar y generar PLE ${BOOK_FORMATS[bookId]}` : undefined}
+              <Card
+                key={book.format}
+                className={`flex min-h-28 items-center justify-between gap-3 p-4 ${
+                  active === bookId ? "border-blue-200 bg-blue-50/60 dark:bg-slate-800/60" : ""
+                } ${available ? "" : "opacity-60"}`}
               >
-                {available && loading === bookId ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  `PLE ${book.format}`
-                )}
-              </Button>
-            </Card>
-          );
+                <div className="flex min-w-0 items-center gap-3">
+                  <FileText
+                    className={`h-4 w-4 shrink-0 ${available ? "text-slate-400" : "text-slate-300"}`}
+                  />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-slate-800 dark:text-slate-100">
+                      {book.label}
+                    </p>
+                    <p className="truncate text-xs text-slate-500">{book.description}</p>
+                  </div>
+                </div>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={!available || loading !== null}
+                  onClick={available ? () => validate(bookId) : undefined}
+                  title={available ? undefined : "Disponible próximamente"}
+                  aria-label={
+                    available ? `Validar y generar PLE ${BOOK_FORMATS[bookId]}` : undefined
+                  }
+                >
+                  {available && loading === bookId ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    `PLE ${book.format}`
+                  )}
+                </Button>
+              </Card>
+            );
           })}
         </div>
 
@@ -248,7 +362,11 @@ export default function PleBooksPage() {
                     <Tooltip>
                       <TooltipTrigger
                         render={
-                          <Button variant="outline" onClick={testSire} disabled={testingSire || downloading !== null} />
+                          <Button
+                            variant="outline"
+                            onClick={testSire}
+                            disabled={testingSire || downloading !== null}
+                          />
                         }
                       >
                         {testingSire ? (
@@ -258,23 +376,36 @@ export default function PleBooksPage() {
                         )}
                         Probar SIRE
                       </TooltipTrigger>
-                      <TooltipContent side="bottom" align="end" className="max-w-sm flex-col items-start gap-1.5 p-3 text-xs leading-snug">
-                        <p className="font-semibold">Prueba local de SIRE (no envía nada a SUNAT)</p>
+                      <TooltipContent
+                        side="bottom"
+                        align="end"
+                        className="max-w-sm flex-col items-start gap-1.5 p-3 text-xs leading-snug"
+                      >
+                        <p className="font-semibold">
+                          Prueba local de SIRE (no envía nada a SUNAT)
+                        </p>
                         <ul className="list-disc space-y-1 pl-4">
                           <li>
-                            Toma el libro que estás viendo y su periodo: el Registro de Ventas (RVIE) o el de Compras (RCE),
-                            con los mismos datos y validaciones del PLE.
-                          </li>
-                          <li>Revisa cada registro y reporta los errores y advertencias que SUNAT rechazaría.</li>
-                          <li>
-                            Devuelve un ticket de prueba (LOCAL-RVIE/RCE-AAAAMM-OK o -ERR), la cantidad de registros, los
-                            totales y si la validación fue aprobada o rechazada.
+                            Toma el libro que estás viendo y su periodo: el Registro de Ventas
+                            (RVIE) o el de Compras (RCE), con los mismos datos y validaciones del
+                            PLE.
                           </li>
                           <li>
-                            Es 100 % local: no se comunica con SUNAT, no usa credenciales ni guarda nada, y no descarga
-                            ningún archivo.
+                            Revisa cada registro y reporta los errores y advertencias que SUNAT
+                            rechazaría.
                           </li>
-                          <li>Requiere el RUC de 11 dígitos configurado en los datos de la empresa.</li>
+                          <li>
+                            Devuelve un ticket de prueba (LOCAL-RVIE/RCE-AAAAMM-OK o -ERR), la
+                            cantidad de registros, los totales y si la validación fue aprobada o
+                            rechazada.
+                          </li>
+                          <li>
+                            Es 100 % local: no se comunica con SUNAT, no usa credenciales ni guarda
+                            nada, y no descarga ningún archivo.
+                          </li>
+                          <li>
+                            Requiere el RUC de 11 dígitos configurado en los datos de la empresa.
+                          </li>
                         </ul>
                       </TooltipContent>
                     </Tooltip>
@@ -296,7 +427,9 @@ export default function PleBooksPage() {
                 <Button
                   onClick={() => download("txt")}
                   disabled={preview.hasErrors || downloading !== null}
-                  title={preview.hasErrors ? "Corrige los errores para descargar el TXT" : undefined}
+                  title={
+                    preview.hasErrors ? "Corrige los errores para descargar el TXT" : undefined
+                  }
                 >
                   {downloading === "txt" ? (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -332,7 +465,9 @@ export default function PleBooksPage() {
 function SireTestCard({ result }: Readonly<{ result: SireTestResult }>) {
   const accepted = result.status === "validated";
   return (
-    <div className={`rounded-lg border p-3 text-sm ${accepted ? "border-emerald-200 bg-emerald-50" : "border-red-200 bg-red-50"}`}>
+    <div
+      className={`rounded-lg border p-3 text-sm ${accepted ? "border-emerald-200 bg-emerald-50" : "border-red-200 bg-red-50"}`}
+    >
       <p className={accepted ? "font-semibold text-emerald-800" : "font-semibold text-red-800"}>
         SIRE {result.register}: {accepted ? "validación local aprobada" : "prueba local rechazada"}
       </p>
@@ -398,7 +533,10 @@ function PreviewTable({ preview }: Readonly<{ preview: PlePreview }>) {
           </thead>
           <tbody>
             {preview.rows.map((row, rowIndex) => (
-              <tr key={rowKeys[rowIndex]} className="odd:bg-white even:bg-slate-50/60 dark:odd:bg-transparent">
+              <tr
+                key={rowKeys[rowIndex]}
+                className="odd:bg-white even:bg-slate-50/60 dark:odd:bg-transparent"
+              >
                 <td className="px-2 py-1 text-right text-slate-400">{rowIndex + 1}</td>
                 {row.map((cell, cellIndex) => (
                   <td

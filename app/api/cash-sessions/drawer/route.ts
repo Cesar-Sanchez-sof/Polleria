@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { createApiHandler } from "@/lib/http/route-handler";
+import {
+  recentDrawerEvents,
+  resolveDrawerTarget,
+} from "@/lib/services/integrations/cash-drawer.service";
 import { openDrawerNoSale } from "@/lib/services/sales/cash-sessions.service";
-import { recentDrawerEvents, resolveDrawerTarget } from "@/lib/services/integrations/cash-drawer.service";
 
 export const dynamic = "force-dynamic";
 

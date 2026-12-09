@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useMemo } from "react";
+import { Building2, Check, Plus, Search } from "lucide-react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
-import { Search, Plus, Check, Building2 } from "lucide-react";
 
 export interface SupplierItem {
   id: number;

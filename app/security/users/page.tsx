@@ -1,18 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Pencil, Users } from "lucide-react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { usePermissions } from "@/components/personalized/PermissionsProvider";
+import { AdvancedFilterBar, normalizeFilterText } from "@/components/shared/AdvancedFilterBar";
 import { DataTable, type DataTableColumn } from "@/components/shared/DataTable";
+import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { RowActions } from "@/components/shared/RowActions";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Tag } from "@/components/shared/TagCell";
-import { ModuleHeader } from "@/components/shared/ModuleHeader";
-import { AdvancedFilterBar, normalizeFilterText } from "@/components/shared/AdvancedFilterBar";
-import { Pencil, Users } from "lucide-react";
-import { UserForm, type Role, type UserRow } from "./UserForm";
-import { usePermissions } from "@/components/personalized/PermissionsProvider";
+import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+import { type Role, UserForm, type UserRow } from "./UserForm";
 
 export default function UsersPage() {
   const [users, setUsers] = useState<UserRow[]>([]);
@@ -29,7 +29,11 @@ export default function UsersPage() {
 
   const load = useCallback(async () => {
     try {
-      const [u, r, me] = await Promise.all([fetch("/api/users"), fetch("/api/roles"), fetch("/api/auth/me")]);
+      const [u, r, me] = await Promise.all([
+        fetch("/api/users"),
+        fetch("/api/roles"),
+        fetch("/api/auth/me"),
+      ]);
       if (!u.ok || !r.ok) throw new Error();
       setUsers(await u.json());
       setRoles(await r.json());
@@ -47,7 +51,6 @@ export default function UsersPage() {
   }, []);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- carga inicial de datos remotos
     load();
   }, [load]);
 
@@ -57,7 +60,8 @@ export default function UsersPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ active }),
     });
-    if (!res.ok) setError((await res.json().catch(() => ({}))).error ?? "No se pudo cambiar el estado");
+    if (!res.ok)
+      setError((await res.json().catch(() => ({}))).error ?? "No se pudo cambiar el estado");
     else setError(null);
     await load();
   }
@@ -81,7 +85,7 @@ export default function UsersPage() {
         user.username,
         user.email ?? "",
         user.role.name,
-      ].some((value) => normalizeFilterText(value).includes(query))
+      ].some((value) => normalizeFilterText(value).includes(query)),
     );
   }, [users, search]);
 
@@ -109,7 +113,13 @@ export default function UsersPage() {
         </div>
       ),
     },
-    { key: "username", header: "Usuario", sortable: true, sortValue: (u) => u.username, cell: (u) => u.username },
+    {
+      key: "username",
+      header: "Usuario",
+      sortable: true,
+      sortValue: (u) => u.username,
+      cell: (u) => u.username,
+    },
     { key: "email", header: "Correo", cell: (u) => u.email ?? "—" },
     {
       key: "role",
@@ -145,7 +155,16 @@ export default function UsersPage() {
       align: "right",
       cell: (u) => (
         <RowActions
-          actions={[{ key: "edit", label: "Editar", icon: <Pencil />, tone: "amber", hidden: !can("usuarios.editar"), onClick: () => abrir(u) }]}
+          actions={[
+            {
+              key: "edit",
+              label: "Editar",
+              icon: <Pencil />,
+              tone: "amber",
+              hidden: !can("usuarios.editar"),
+              onClick: () => abrir(u),
+            },
+          ]}
         />
       ),
     },
@@ -153,64 +172,73 @@ export default function UsersPage() {
 
   return (
     <>
-<ModuleHeader
-  title="Usuarios"
-  subtitle="Registro, edición y activación de usuarios del sistema."
-  icon={Users}
-  enableFilter
-  filterOpen={filtersOpen}
-  onFilterToggle={() => setFiltersOpen((open) => !open)}
-  enableAddNew={can("usuarios.crear")}
-  addNewLabel="Nuevo usuario"
-  onAddNew={() => abrir(null)}
->
-    <div className="flex gap-2">
-    {can("roles.ver") && (
-      <Button variant="outline" nativeButton={false} render={<Link href="/security/roles" />}>Roles y permisos</Button>
-    )}
-  </div>
-</ModuleHeader>
+      <ModuleHeader
+        title="Usuarios"
+        subtitle="Registro, edición y activación de usuarios del sistema."
+        icon={Users}
+        enableFilter
+        filterOpen={filtersOpen}
+        onFilterToggle={() => setFiltersOpen((open) => !open)}
+        enableAddNew={can("usuarios.crear")}
+        addNewLabel="Nuevo usuario"
+        onAddNew={() => abrir(null)}
+      >
+        <div className="flex gap-2">
+          {can("roles.ver") && (
+            <Button variant="outline" nativeButton={false} render={<Link href="/security/roles" />}>
+              Roles y permisos
+            </Button>
+          )}
+        </div>
+      </ModuleHeader>
       <main className="relative flex-1 w-full min-w-0 p-3 sm:p-4 md:p-6 flex flex-col gap-4">
+        {error && (
+          <p role="alert" className="mb-4 text-sm text-destructive">
+            {error}
+          </p>
+        )}
 
-      {error && (
-        <p role="alert" className="mb-4 text-sm text-destructive">
-          {error}
-        </p>
-      )}
+        {filtersOpen && (
+          <AdvancedFilterBar
+            search={search}
+            onSearchChange={setSearch}
+            searchPlaceholder="Buscar usuario, nombre, documento, correo o rol..."
+            activeFilterCount={0}
+            hasActiveFilters={Boolean(search.trim())}
+            onClear={() => setSearch("")}
+            resultCount={filteredUsers.length}
+            itemLabel="usuarios"
+          />
+        )}
 
-      {filtersOpen && (
-        <AdvancedFilterBar
-          search={search}
-          onSearchChange={setSearch}
-          searchPlaceholder="Buscar usuario, nombre, documento, correo o rol..."
-          activeFilterCount={0}
-          hasActiveFilters={Boolean(search.trim())}
-          onClear={() => setSearch("")}
-          resultCount={filteredUsers.length}
-          itemLabel="usuarios"
+        <DataTable
+          columns={columns}
+          rows={filteredUsers}
+          rowKey={(u) => u.user_id}
+          loading={loading}
+          loadingMode="auto"
+          emptyState={{ title: "No hay usuarios registrados." }}
         />
-      )}
 
-      <DataTable
-        columns={columns}
-        rows={filteredUsers}
-        rowKey={(u) => u.user_id}
-        loading={loading}
-        loadingMode="auto"
-        emptyState={{ title: "No hay usuarios registrados." }}
-      />
-
-      <UserForm
-        open={formOpen}
-        user={editing}
-        roles={roles}
-        roleLock={editing === null ? null : !isAdmin ? "Solo un administrador puede cambiar el rol de un usuario." : editing.user_id === yo ? "No puedes cambiar tu propio rol." : null}
-        onClose={() => setFormOpen(false)}
-        onSaved={() => {
-          setFormOpen(false);
-          load();
-        }}
-      />
+        <UserForm
+          open={formOpen}
+          user={editing}
+          roles={roles}
+          roleLock={
+            editing === null
+              ? null
+              : !isAdmin
+                ? "Solo un administrador puede cambiar el rol de un usuario."
+                : editing.user_id === yo
+                  ? "No puedes cambiar tu propio rol."
+                  : null
+          }
+          onClose={() => setFormOpen(false)}
+          onSaved={() => {
+            setFormOpen(false);
+            load();
+          }}
+        />
       </main>
     </>
   );

@@ -7,7 +7,7 @@ export function field(
   label: string,
   kind: FieldKind,
   maxLength: number,
-  required = false
+  required = false,
 ): FieldDef {
   return { index, key, label, kind, maxLength, required };
 }

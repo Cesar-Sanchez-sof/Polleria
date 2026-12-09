@@ -1,25 +1,25 @@
 import { NextRequest, NextResponse } from "next/server";
-import { authorize } from "@/lib/auth/permissions";
 import { currentSession } from "@/lib/auth/current-session";
+import { authorize } from "@/lib/auth/permissions";
 import { unauthorized } from "@/lib/auth/responses";
 import type { SessionPayload } from "@/lib/auth/session";
 
 import {
-  DomainError,
-  NotFoundError,
   ConflictError,
-  ValidationError,
-  UnauthorizedError,
+  DomainError,
   ForbiddenError,
+  NotFoundError,
+  UnauthorizedError,
+  ValidationError,
 } from "./errors";
 
 export {
-  DomainError,
-  NotFoundError,
   ConflictError,
-  ValidationError,
-  UnauthorizedError,
+  DomainError,
   ForbiddenError,
+  NotFoundError,
+  UnauthorizedError,
+  ValidationError,
 };
 
 export interface HandlerContext<TBody = unknown, TParams = Record<string, string | string[]>> {
@@ -54,11 +54,11 @@ export interface NextRouteHandler<TParams = Record<string, string | string[]>> {
  * Centraliza autorización RBAC, parseo/validación de entrada y mapeo de errores.
  */
 export function createApiHandler<TBody = unknown, TParams = Record<string, string | string[]>>(
-  config: RouteHandlerConfig<TBody, TParams>
+  config: RouteHandlerConfig<TBody, TParams>,
 ): NextRouteHandler<TParams> {
   const handlerFn = async (
     req?: NextRequest,
-    context?: { params?: Promise<TParams> | TParams }
+    context?: { params?: Promise<TParams> | TParams },
   ): Promise<Response> => {
     try {
       const safeReq = req || (new NextRequest("http://localhost") as unknown as NextRequest);
@@ -96,7 +96,8 @@ export function createApiHandler<TBody = unknown, TParams = Record<string, strin
                 parsedBody = config.schema.parse(raw);
               }
             } catch (err: unknown) {
-              const errorMessage = err instanceof Error ? err.message : "Datos de solicitud inválidos.";
+              const errorMessage =
+                err instanceof Error ? err.message : "Datos de solicitud inválidos.";
               const details =
                 err && typeof err === "object" && ("issues" in err || "errors" in err)
                   ? (err as { issues?: unknown; errors?: unknown }).issues ||
@@ -145,15 +146,20 @@ export function createApiHandler<TBody = unknown, TParams = Record<string, strin
             error: error.message,
             ...(error.details !== undefined ? { details: error.details } : {}),
           },
-          { status: error.statusCode }
+          { status: error.statusCode },
         );
       }
 
       // Errores conocidos de violación de restricciones únicas (Prisma P2002)
-      if (typeof error === "object" && error !== null && "code" in error && error.code === "P2002") {
+      if (
+        typeof error === "object" &&
+        error !== null &&
+        "code" in error &&
+        error.code === "P2002"
+      ) {
         return NextResponse.json(
           { error: "Conflicto: Ya existe un registro con los mismos datos únicos." },
-          { status: 409 }
+          { status: 409 },
         );
       }
 
@@ -161,7 +167,7 @@ export function createApiHandler<TBody = unknown, TParams = Record<string, strin
       console.error("[createApiHandler Unhandled Error]:", error);
       return NextResponse.json(
         { error: "Ha ocurrido un error interno en el servidor." },
-        { status: 500 }
+        { status: 500 },
       );
     }
   };

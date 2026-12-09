@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { createApiHandler, UnauthorizedError, ValidationError } from "@/lib/http/route-handler";
 import type { SessionPayload } from "@/lib/auth/session";
+import { createApiHandler, UnauthorizedError, ValidationError } from "@/lib/http/route-handler";
 import {
   cancelAgentEvaluation,
   getAgentEvaluation,
@@ -61,7 +61,10 @@ export const GET = createApiHandler({
 export const DELETE = createApiHandler({
   permission: "evaluaciones.editar",
   handler: async ({ searchParams, session }) =>
-    NextResponse.json(await cancelAgentEvaluation(requireSession(session), readRunId(searchParams)), {
-      headers: { "Cache-Control": "no-store" },
-    }),
+    NextResponse.json(
+      await cancelAgentEvaluation(requireSession(session), readRunId(searchParams)),
+      {
+        headers: { "Cache-Control": "no-store" },
+      },
+    ),
 });

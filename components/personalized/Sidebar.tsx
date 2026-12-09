@@ -1,21 +1,48 @@
 "use client";
-import React, { useEffect, useState } from "react";
 import {
-  Component, User, LogOut, X, Menu, ChevronDown, Ticket, ChefHat, ShoppingCart,
-  FileText, BarChart3, Calculator, UtensilsCrossed, Wallet, ShieldCheck, Settings, BookOpen, Briefcase, LayoutDashboard, Users, Clock,
-  HeartHandshake, CalendarClock, type LucideIcon,
+  BarChart3,
+  BookOpen,
+  Briefcase,
+  Calculator,
+  CalendarClock,
+  ChefHat,
+  ChevronDown,
+  Clock,
+  Component,
+  FileText,
+  HeartHandshake,
+  LayoutDashboard,
+  LogOut,
+  type LucideIcon,
+  Menu,
+  Settings,
   Settings2,
+  ShieldCheck,
+  ShoppingCart,
   Terminal,
+  Ticket,
+  User,
+  Users,
+  UtensilsCrossed,
+  Wallet,
+  X,
 } from "lucide-react";
 import Link from "next/link";
-
 import { usePathname, useSearchParams } from "next/navigation";
-import { ThemeToggle } from "@/components/theme-toggle";
+import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { usePermissions } from "@/components/personalized/PermissionsProvider";
-import { SECTIONS, linkPermission } from "@/lib/auth/route-permissions";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { linkPermission, SECTIONS } from "@/lib/auth/route-permissions";
 
 /** Enlace del menú: no se muestra si el usuario no tiene el permiso "ver" de esa pantalla. */
 function NavLink({ href, ...props }: React.ComponentProps<typeof Link>) {
@@ -43,15 +70,15 @@ interface NavSection {
 }
 
 const SUBGROUP_ICONS: Record<string, LucideIcon> = {
-  "Configuración": Settings2,
-  "Salón": UtensilsCrossed,
-  "Cocina": ChefHat,
-  "Caja": Wallet,
-  "Registros": FileText,
-  "Reportes": BarChart3,
-  "Personal": Users,
-  "Jornada": Clock,
-  "Remuneraciones": HeartHandshake,
+  Configuración: Settings2,
+  Salón: UtensilsCrossed,
+  Cocina: ChefHat,
+  Caja: Wallet,
+  Registros: FileText,
+  Reportes: BarChart3,
+  Personal: Users,
+  Jornada: Clock,
+  Remuneraciones: HeartHandshake,
 };
 
 const NAV_SECTIONS: NavSection[] = [
@@ -62,27 +89,78 @@ const NAV_SECTIONS: NavSection[] = [
     permissions: "tableros",
     items: [
       { label: "Mis tableros", href: "/dashboards", path: "dashboards" },
-      { group: "Configuración", label: "Secciones", href: "/dashboards/config/secciones", path: "dashboards-secciones" },
-      { group: "Configuración", label: "Tableros", href: "/dashboards/config/tableros", path: "dashboards-config" },
-      { group: "Configuración", label: "Compartir enlaces", href: "/dashboards/config/enlaces", path: "dashboards-enlaces" },
+      {
+        group: "Configuración",
+        label: "Secciones",
+        href: "/dashboards/config/secciones",
+        path: "dashboards-secciones",
+      },
+      {
+        group: "Configuración",
+        label: "Tableros",
+        href: "/dashboards/config/tableros",
+        path: "dashboards-config",
+      },
+      {
+        group: "Configuración",
+        label: "Compartir enlaces",
+        href: "/dashboards/config/enlaces",
+        path: "dashboards-enlaces",
+      },
     ],
   },
   {
-    key: "ventas", label: "VENTAS", icon: Ticket, permissions: "restaurant",
+    key: "ventas",
+    label: "VENTAS",
+    icon: Ticket,
+    permissions: "restaurant",
     items: [
-      { group: "Salón", label: "Salón de mesas", href: "/sales?tab=tables", path: "ordenes-de-venta" },
-      { group: "Salón", label: "Despacho de Bebidas", href: "/sales?tab=drinks", path: "despacho-bebidas" },
+      {
+        group: "Salón",
+        label: "Salón de mesas",
+        href: "/sales?tab=tables",
+        path: "ordenes-de-venta",
+      },
+      {
+        group: "Salón",
+        label: "Despacho de Bebidas",
+        href: "/sales?tab=drinks",
+        path: "despacho-bebidas",
+      },
       { group: "Salón", label: "Pedidos Listos", href: "/sales?tab=kitchen", path: "kitchen" },
-      { group: "Salón", label: "Pedidos no cobrados", href: "/sales?tab=payments", path: "cobros-pendientes" },
-      { group: "Cocina", label: "Flujo de Cocina (KDS)", href: "/sales/kitchen/kds", path: "cocina-kds" },
-      { group: "Cocina", label: "Productos en carta", href: "/sales/kitchen/products", path: "productos-carta" },
+      {
+        group: "Salón",
+        label: "Pedidos no cobrados",
+        href: "/sales?tab=payments",
+        path: "cobros-pendientes",
+      },
+      {
+        group: "Cocina",
+        label: "Flujo de Cocina (KDS)",
+        href: "/sales/kitchen/kds",
+        path: "cocina-kds",
+      },
+      {
+        group: "Cocina",
+        label: "Productos en carta",
+        href: "/sales/kitchen/products",
+        path: "productos-carta",
+      },
       { group: "Caja", label: "Ventanilla", href: "/sales?tab=cashier", path: "caja-ventanilla" },
       { group: "Caja", label: "Clientes", href: "/sales?tab=customers", path: "clientes" },
-      { group: "Caja", label: "Facturas de Venta", href: "/sales?tab=invoices", path: "facturas-de-venta" },
+      {
+        group: "Caja",
+        label: "Boletas y facturas",
+        href: "/sales?tab=invoices",
+        path: "facturas-de-venta",
+      },
     ],
   },
   {
-    key: "compras", label: "COMPRAS E INVENTARIO", icon: ShoppingCart, permissions: "purchases",
+    key: "compras",
+    label: "COMPRAS E INVENTARIO",
+    icon: ShoppingCart,
+    permissions: "purchases",
     items: [
       { label: "Dashboard", href: "/purchases/dashboard", path: "dashboard-compras" },
       { label: "Compras", href: "/purchases/list", path: "list" },
@@ -93,38 +171,127 @@ const NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
-    key: "contabilidad", label: "CONTABILIDAD", icon: Calculator, permissions: "accounting",
+    key: "contabilidad",
+    label: "CONTABILIDAD",
+    icon: Calculator,
+    permissions: "accounting",
     items: [
-      { group: "Registros", label: "Asientos Contables", href: "/accounting/entries", path: "asientos-contables" },
-      { group: "Registros", label: "Cuentas por Pagar", href: "/accounting/payables", path: "cuentas-por-pagar" },
-      { group: "Registros", label: "Cuentas Contables", href: "/accounting/accounts", path: "cuentas-contables" },
-      { group: "Registros", label: "Periodos Contables", href: "/accounting/periods", path: "periodos-contables" },
-      { group: "Reportes", label: "Balance de Comprobación", href: "/accounting/reports/trial-balance", path: "balance-de-comprobacion" },
-      { group: "Reportes", label: "Balance General", href: "/accounting/reports/balance", path: "balance-general" },
-      { group: "Reportes", label: "Dashboard Contable", href: "/accounting/reports/dashboard", path: "dashboard-contable" },
-      { group: "Reportes", label: "Estado de Resultados", href: "/accounting/reports/income-statement", path: "estado-de-resultados" },
-      { group: "Reportes", label: "Flujo de Efectivo", href: "/accounting/reports/cash-flow", path: "flujo-de-efectivo" },
-      { group: "Reportes", label: "Libro Mayor", href: "/accounting/reports/ledger", path: "libro-mayor" },
-      { group: "Reportes", label: "Libros SUNAT (PLE)", href: "/accounting/reports/ple", path: "libros-sunat-ple" },
-      { group: "Reportes", label: "Resumen Ejecutivo", href: "/accounting/reports/executive-summary", path: "resumen-ejecutivo" },
-      { group: "Reportes", label: "SIRE · Comprobantes de compras", href: "/accounting/reports/sire-compras", path: "sire-comprobantes-compras" },
+      {
+        group: "Registros",
+        label: "Asientos Contables",
+        href: "/accounting/entries",
+        path: "asientos-contables",
+      },
+      {
+        group: "Registros",
+        label: "Cuentas por Pagar",
+        href: "/accounting/payables",
+        path: "cuentas-por-pagar",
+      },
+      {
+        group: "Registros",
+        label: "Cuentas Contables",
+        href: "/accounting/accounts",
+        path: "cuentas-contables",
+      },
+      {
+        group: "Registros",
+        label: "Periodos Contables",
+        href: "/accounting/periods",
+        path: "periodos-contables",
+      },
+      {
+        group: "Reportes",
+        label: "Balance de Comprobación",
+        href: "/accounting/reports/trial-balance",
+        path: "balance-de-comprobacion",
+      },
+      {
+        group: "Reportes",
+        label: "Balance General",
+        href: "/accounting/reports/balance",
+        path: "balance-general",
+      },
+      {
+        group: "Reportes",
+        label: "Dashboard Contable",
+        href: "/accounting/reports/dashboard",
+        path: "dashboard-contable",
+      },
+      {
+        group: "Reportes",
+        label: "Estado de Resultados",
+        href: "/accounting/reports/income-statement",
+        path: "estado-de-resultados",
+      },
+      {
+        group: "Reportes",
+        label: "Flujo de Efectivo",
+        href: "/accounting/reports/cash-flow",
+        path: "flujo-de-efectivo",
+      },
+      {
+        group: "Reportes",
+        label: "Libro Mayor",
+        href: "/accounting/reports/ledger",
+        path: "libro-mayor",
+      },
+      {
+        group: "Reportes",
+        label: "Libros SUNAT (PLE)",
+        href: "/accounting/reports/ple",
+        path: "libros-sunat-ple",
+      },
+      {
+        group: "Reportes",
+        label: "Resumen Ejecutivo",
+        href: "/accounting/reports/executive-summary",
+        path: "resumen-ejecutivo",
+      },
+      {
+        group: "Reportes",
+        label: "SIRE · Comprobantes de compras",
+        href: "/accounting/reports/sire-compras",
+        path: "sire-comprobantes-compras",
+      },
     ],
   },
-    {
-    key: "rrhh", label: "RECURSOS HUMANOS", icon: Briefcase, permissions: "hr",
+  {
+    key: "rrhh",
+    label: "RECURSOS HUMANOS",
+    icon: Briefcase,
+    permissions: "hr",
     items: [
-      { group: "Personal", label: "Directorio de Personal", href: "/hr/directory", path: "directorio-personal" },
+      {
+        group: "Personal",
+        label: "Directorio de Personal",
+        href: "/hr/directory",
+        path: "directorio-personal",
+      },
       { group: "Personal", label: "Empleados", href: "/hr/employees", path: "empleados" },
       { group: "Personal", label: "Contratos", href: "/hr/contracts", path: "contratos" },
       { group: "Jornada", label: "Horarios Laborales", href: "/hr/schedules", path: "horarios" },
       { group: "Jornada", label: "Asistencia", href: "/hr/attendance", path: "asistencia" },
       { group: "Jornada", label: "Vacaciones y Permisos", href: "/hr/leaves", path: "vacaciones" },
-      { group: "Remuneraciones", label: "Planilla de Sueldos", href: "/hr/payroll", path: "planilla" },
-      { group: "Remuneraciones", label: "Seguros y Adelantos", href: "/hr/benefits", path: "beneficios" },
+      {
+        group: "Remuneraciones",
+        label: "Planilla de Sueldos",
+        href: "/hr/payroll",
+        path: "planilla",
+      },
+      {
+        group: "Remuneraciones",
+        label: "Seguros y Adelantos",
+        href: "/hr/benefits",
+        path: "beneficios",
+      },
     ],
   },
   {
-    key: "seguridad", label: "SEGURIDAD", icon: ShieldCheck, permissions: "security",
+    key: "seguridad",
+    label: "SEGURIDAD",
+    icon: ShieldCheck,
+    permissions: "security",
     items: [
       { label: "Usuarios", href: "/security/users", path: "users" },
       { label: "Roles y Permisos", href: "/security/roles", path: "roles" },
@@ -132,9 +299,16 @@ const NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
-    key: "configuracion", label: "CONFIGURACIÓN", icon: Settings, permissions: "settings",
+    key: "configuracion",
+    label: "CONFIGURACIÓN",
+    icon: Settings,
+    permissions: "settings",
     items: [
-      { label: "Comprobantes e Impresión", href: "/settings/printers", path: "impresoras-comanderas" },
+      {
+        label: "Comprobantes e Impresión",
+        href: "/settings/printers",
+        path: "impresoras-comanderas",
+      },
       { label: "Datos de la empresa", href: "/settings/business", path: "datos-empresa" },
       { label: "Desarrollador", href: "/settings/developer", path: "desarrollador" },
       { label: "Guía Contable", href: "/settings/accounting-guide", path: "guide-contable" },
@@ -144,7 +318,10 @@ const NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
-    key: "documentacion", label: "DOCUMENTACIÓN", icon: BookOpen, permissions: "documentation",
+    key: "documentacion",
+    label: "DOCUMENTACIÓN",
+    icon: BookOpen,
+    permissions: "documentation",
     items: [
       { label: "Changelog", href: "/docs/changelog", path: "changelog" },
       { label: "Arquitectura", href: "/docs/architecture", path: "architecture" },
@@ -157,10 +334,11 @@ const NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
-    key: "agentEvaluations", label: "EVALUACIÓN DE AGENTES", icon: Terminal, permissions: "agentEvaluations",
-    items: [
-      { label: "Consola de pruebas", href: "/agents/evaluation", path: "agent-evaluation" },
-    ],
+    key: "agentEvaluations",
+    label: "EVALUACIÓN DE AGENTES",
+    icon: Terminal,
+    permissions: "agentEvaluations",
+    items: [{ label: "Consola de pruebas", href: "/agents/evaluation", path: "agent-evaluation" }],
   },
 ];
 
@@ -177,7 +355,11 @@ function groupItems(items: NavItem[]): Array<{ group?: string; items: NavItem[] 
 
 type SearchParamsReader = Pick<URLSearchParams, "get">;
 
-function hasMatchingQuery(hrefQuery: string, hrefPath: string, searchParams: SearchParamsReader): boolean {
+function hasMatchingQuery(
+  hrefQuery: string,
+  hrefPath: string,
+  searchParams: SearchParamsReader,
+): boolean {
   const wanted = new URLSearchParams(hrefQuery);
   for (const [key, value] of wanted.entries()) {
     const current = searchParams.get(key);
@@ -190,14 +372,19 @@ function hasMatchingQuery(hrefQuery: string, hrefPath: string, searchParams: Sea
   return true;
 }
 
-function isNavItemActive(href: string, pathname: string | null, searchParams: SearchParamsReader): boolean {
+function isNavItemActive(
+  href: string,
+  pathname: string | null,
+  searchParams: SearchParamsReader,
+): boolean {
   if (!pathname || href === "#") return false;
   const [hrefPath, hrefQuery = ""] = href.split("?");
   const cleanHref = hrefPath || "/";
   if (cleanHref === "/") return pathname === "/";
 
   const exactOnly = Boolean(hrefQuery) || cleanHref === "/sales" || cleanHref === "/dashboards";
-  const pathMatches = pathname === cleanHref || (!exactOnly && pathname.startsWith(`${cleanHref}/`));
+  const pathMatches =
+    pathname === cleanHref || (!exactOnly && pathname.startsWith(`${cleanHref}/`));
   if (!pathMatches) return false;
   if (hrefQuery) return hasMatchingQuery(hrefQuery, cleanHref, searchParams);
   if (cleanHref === "/sales") {
@@ -278,14 +465,19 @@ export default function Sidebar({ mobileOpen: controlledOpen, onCloseMobile }: S
       if (!raw) return;
       sessionStorage.removeItem("attendance-login");
       const a = JSON.parse(raw) as { status: string; message: string };
-      if (a.status === "marked") toast.success(a.message, { description: "Asistencia registrada al iniciar sesión" });
+      if (a.status === "marked")
+        toast.success(a.message, { description: "Asistencia registrada al iniciar sesión" });
       else toast.info(a.message);
     } catch {
       /* sin almacenamiento */
     }
   }, []);
 
-  const [exitPrompt, setExitPrompt] = useState<{ check_in: string; expected_end: string | null; minutes_to_end: number | null } | null>(null);
+  const [exitPrompt, setExitPrompt] = useState<{
+    check_in: string;
+    expected_end: string | null;
+    minutes_to_end: number | null;
+  } | null>(null);
   const [loggingOut, setLoggingOut] = useState(false);
 
   async function logout(markExit: boolean) {
@@ -346,10 +538,13 @@ export default function Sidebar({ mobileOpen: controlledOpen, onCloseMobile }: S
       const item = sec.items.find((it) => isNavItemActive(it.href, pathname, searchParams));
       if (!item) continue;
       const keys = [sec.key, ...(item.group ? [`${sec.key}:${item.group}`] : [])];
-      setOpenSections((prev) => (keys.every((k) => prev[k]) ? prev : { ...prev, ...Object.fromEntries(keys.map((k) => [k, true])) }));
+      setOpenSections((prev) =>
+        keys.every((k) => prev[k])
+          ? prev
+          : { ...prev, ...Object.fromEntries(keys.map((k) => [k, true])) },
+      );
       break;
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname, searchParams]);
 
   // La pantalla de login se muestra sin menú lateral.
@@ -375,8 +570,9 @@ export default function Sidebar({ mobileOpen: controlledOpen, onCloseMobile }: S
         />
       )}
       <aside
-        className={`fixed left-0 top-0 h-screen w-64 bg-surface z-50 flex flex-col justify-between p-space-md shadow-[0_1px_8px_rgba(0,0,0,0.04)] border-r border-surface-container-high transition-transform duration-300 md:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
-          }`}
+        className={`fixed left-0 top-0 h-screen w-64 bg-surface z-50 flex flex-col justify-between p-space-md shadow-[0_1px_8px_rgba(0,0,0,0.04)] border-r border-surface-container-high transition-transform duration-300 md:translate-x-0 ${
+          mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
+        }`}
       >
         <div className="flex flex-col gap-space-sm overflow-y-auto">
           {/* Header */}
@@ -431,94 +627,98 @@ export default function Sidebar({ mobileOpen: controlledOpen, onCloseMobile }: S
               </div>
             ) : (
               NAV_SECTIONS.map((section) => {
-              if (section.permissions && !canAny(SECTIONS[section.permissions])) return null;
-              const Icon = section.icon;
-              const open = isSectionOpen(section.key);
-              const hasActive = section.items.some((item) => isNavItemActive(item.href, pathname, searchParams));
-              return (
-                <div key={section.key} className="flex flex-col gap-0.5">
-                  <button
-                    type="button"
-                    onClick={() => toggleSection(section.key)}
-                    aria-expanded={open}
-                    className={`w-full flex items-center gap-space-sm px-space-md py-1.5 text-left rounded-lg transition-colors cursor-pointer group select-none hover:bg-surface-container/60 ${hasActive && !open ? "bg-primary/5" : ""}`}
-                  >
-                    <Icon
-                      className={`block w-4 h-4 shrink-0 transition-colors ${hasActive ? "text-primary" : "text-on-surface-variant group-hover:text-primary"}`}
-                    />
-                    <span
-                      className={`flex-1 font-label text-[11px] leading-4 font-bold tracking-wider transition-colors group-hover:text-primary ${hasActive ? "text-primary" : "text-on-surface"}`}
+                if (section.permissions && !canAny(SECTIONS[section.permissions])) return null;
+                const Icon = section.icon;
+                const open = isSectionOpen(section.key);
+                const hasActive = section.items.some((item) =>
+                  isNavItemActive(item.href, pathname, searchParams),
+                );
+                return (
+                  <div key={section.key} className="flex flex-col gap-0.5">
+                    <button
+                      type="button"
+                      onClick={() => toggleSection(section.key)}
+                      aria-expanded={open}
+                      className={`w-full flex items-center gap-space-sm px-space-md py-1.5 text-left rounded-lg transition-colors cursor-pointer group select-none hover:bg-surface-container/60 ${hasActive && !open ? "bg-primary/5" : ""}`}
                     >
-                      {section.label}
-                    </span>
-                    <ChevronDown
-                      className={`block w-3.5 h-3.5 shrink-0 text-muted-foreground transition-transform duration-200 ${open ? "rotate-0" : "-rotate-90"}`}
-                    />
-                  </button>
-                  {open && (
-                    <div className="flex flex-col ml-[1.15rem] pl-2 gap-0.5 border-l border-surface-container-high">
-                      {groupItems(section.items).map(({ group, items }) => {
-                        const visible = items.filter((item) => {
-                          if (!section.permissions) return true;
-                          const permission = linkPermission(item.href);
-                          // Denegado por defecto: un enlace sin permiso asignado no se muestra.
-                          return permission !== null && can(permission);
-                        });
-                        if (visible.length === 0) return null;
-                        const links = visible.map((item) => (
-                          <NavLink
-                            key={item.href}
-                            className={getLinkClass(item.href)}
-                            data-path={item.path}
-                            href={item.href}
-                            target="_top"
-                            onClick={handleLinkClick}
-                          >
-                            {item.label}
-                          </NavLink>
-                        ));
-                        if (!group) return <React.Fragment key="_">{links}</React.Fragment>;
-
-                        const subKey = `${section.key}:${group}`;
-                        const SubIcon = SUBGROUP_ICONS[group];
-                        const subOpen = isSectionOpen(subKey);
-                        const subActive = visible.some((item) => isNavItemActive(item.href, pathname, searchParams));
-                        return (
-                          <div key={subKey} className="flex flex-col gap-0.5">
-                            <button
-                              type="button"
-                              onClick={() => toggleSection(subKey)}
-                              aria-expanded={subOpen}
-                              className={`w-full flex items-center gap-space-sm px-space-sm py-1 text-left rounded-lg transition-colors cursor-pointer group select-none hover:bg-surface-container/60 ${subActive && !subOpen ? "bg-primary/5" : ""}`}
+                      <Icon
+                        className={`block w-4 h-4 shrink-0 transition-colors ${hasActive ? "text-primary" : "text-on-surface-variant group-hover:text-primary"}`}
+                      />
+                      <span
+                        className={`flex-1 font-label text-[11px] leading-4 font-bold tracking-wider transition-colors group-hover:text-primary ${hasActive ? "text-primary" : "text-on-surface"}`}
+                      >
+                        {section.label}
+                      </span>
+                      <ChevronDown
+                        className={`block w-3.5 h-3.5 shrink-0 text-muted-foreground transition-transform duration-200 ${open ? "rotate-0" : "-rotate-90"}`}
+                      />
+                    </button>
+                    {open && (
+                      <div className="flex flex-col ml-[1.15rem] pl-2 gap-0.5 border-l border-surface-container-high">
+                        {groupItems(section.items).map(({ group, items }) => {
+                          const visible = items.filter((item) => {
+                            if (!section.permissions) return true;
+                            const permission = linkPermission(item.href);
+                            // Denegado por defecto: un enlace sin permiso asignado no se muestra.
+                            return permission !== null && can(permission);
+                          });
+                          if (visible.length === 0) return null;
+                          const links = visible.map((item) => (
+                            <NavLink
+                              key={item.href}
+                              className={getLinkClass(item.href)}
+                              data-path={item.path}
+                              href={item.href}
+                              target="_top"
+                              onClick={handleLinkClick}
                             >
-                              {SubIcon && (
-                                <SubIcon
-                                  className={`block w-3.5 h-3.5 shrink-0 transition-colors ${subActive ? "text-primary" : "text-on-surface-variant group-hover:text-primary"}`}
-                                />
-                              )}
-                              <span
-                                className={`flex-1 font-label text-[11px] leading-4 font-bold tracking-wider transition-colors group-hover:text-primary ${subActive ? "text-primary" : "text-on-surface"}`}
+                              {item.label}
+                            </NavLink>
+                          ));
+                          if (!group) return <React.Fragment key="_">{links}</React.Fragment>;
+
+                          const subKey = `${section.key}:${group}`;
+                          const SubIcon = SUBGROUP_ICONS[group];
+                          const subOpen = isSectionOpen(subKey);
+                          const subActive = visible.some((item) =>
+                            isNavItemActive(item.href, pathname, searchParams),
+                          );
+                          return (
+                            <div key={subKey} className="flex flex-col gap-0.5">
+                              <button
+                                type="button"
+                                onClick={() => toggleSection(subKey)}
+                                aria-expanded={subOpen}
+                                className={`w-full flex items-center gap-space-sm px-space-sm py-1 text-left rounded-lg transition-colors cursor-pointer group select-none hover:bg-surface-container/60 ${subActive && !subOpen ? "bg-primary/5" : ""}`}
                               >
-                                {group.toUpperCase()}
-                              </span>
-                              <ChevronDown
-                                className={`block w-3 h-3 shrink-0 text-muted-foreground transition-transform duration-200 ${subOpen ? "rotate-0" : "-rotate-90"}`}
-                              />
-                            </button>
-                            {subOpen && (
-                              <div className="flex flex-col ml-[0.9rem] pl-2 gap-0.5 border-l border-surface-container-high">
-                                {links}
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              );
-            })
-          )}
+                                {SubIcon && (
+                                  <SubIcon
+                                    className={`block w-3.5 h-3.5 shrink-0 transition-colors ${subActive ? "text-primary" : "text-on-surface-variant group-hover:text-primary"}`}
+                                  />
+                                )}
+                                <span
+                                  className={`flex-1 font-label text-[11px] leading-4 font-bold tracking-wider transition-colors group-hover:text-primary ${subActive ? "text-primary" : "text-on-surface"}`}
+                                >
+                                  {group.toUpperCase()}
+                                </span>
+                                <ChevronDown
+                                  className={`block w-3 h-3 shrink-0 text-muted-foreground transition-transform duration-200 ${subOpen ? "rotate-0" : "-rotate-90"}`}
+                                />
+                              </button>
+                              {subOpen && (
+                                <div className="flex flex-col ml-[0.9rem] pl-2 gap-0.5 border-l border-surface-container-high">
+                                  {links}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })
+            )}
           </nav>
         </div>
 
@@ -549,13 +749,19 @@ export default function Sidebar({ mobileOpen: controlledOpen, onCloseMobile }: S
         </div>
       </aside>
 
-      <Dialog open={exitPrompt !== null} onOpenChange={(o) => !o && !loggingOut && setExitPrompt(null)}>
+      <Dialog
+        open={exitPrompt !== null}
+        onOpenChange={(o) => !o && !loggingOut && setExitPrompt(null)}
+      >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>¿Registrar tu salida?</DialogTitle>
             <DialogDescription>
               Marcaste tu entrada a las {exitPrompt?.check_in}
-              {exitPrompt?.expected_end ? ` y tu turno termina a las ${exitPrompt.expected_end}` : ""}.
+              {exitPrompt?.expected_end
+                ? ` y tu turno termina a las ${exitPrompt.expected_end}`
+                : ""}
+              .
               {exitPrompt?.minutes_to_end != null && exitPrompt.minutes_to_end > 30
                 ? " Si solo cambias de usuario o sales un momento, cierra la sesión sin marcar la salida."
                 : " Si terminaste tu jornada, registra tu salida al cerrar la sesión."}

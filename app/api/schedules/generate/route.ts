@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readJson, errorResponse } from "@/lib/auth/responses";
 import { authorize } from "@/lib/auth/permissions";
-import { generateWeekFromContracts } from "@/lib/services/hr/schedules.service";
+import { errorResponse, readJson } from "@/lib/auth/responses";
 import { auditHr, badRequest } from "@/lib/services/hr/route-helpers";
+import { generateWeekFromContracts } from "@/lib/services/hr/schedules.service";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +30,13 @@ export async function POST(request: NextRequest) {
       entity: "Semana",
       entityId: result.from,
       description: `Programó la semana del ${result.from} al ${result.to} desde los contratos (${result.assignments} asignaciones)`,
-      details: { after: { shifts_created: result.shifts_created, assignments: result.assignments, skipped: result.skipped.length } },
+      details: {
+        after: {
+          shifts_created: result.shifts_created,
+          assignments: result.assignments,
+          skipped: result.skipped.length,
+        },
+      },
     });
     return NextResponse.json(result);
   } catch (e) {

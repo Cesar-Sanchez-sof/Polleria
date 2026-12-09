@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { createApiHandler } from "@/lib/http/route-handler";
 import {
-  registerSale,
   listSalesVouchers,
   type RegisterSaleInput,
+  registerSale,
 } from "@/lib/services/sales/sales.service";
+import { createVoucherAccessToken } from "@/lib/services/sales/voucher-access-token";
 
 export const dynamic = "force-dynamic";
 
@@ -24,19 +25,35 @@ export const dynamic = "force-dynamic";
 // Nota de diseño: La resolución dinámica de series y correlativos delega a getPrinterConfig() dentro de sales.service
 export const POST = createApiHandler<RegisterSaleInput>({
   permission: "ventas.crear",
-  handler: async ({ body, req }) => {
+  handler: async ({ body, req, session }) => {
     const rawBody = body !== undefined ? body : await req.json().catch(() => null);
     const result = await registerSale(rawBody);
-    return NextResponse.json(result, { status: 201 });
+    const { s3Url: _s3Url, ...invoice } = result.invoice;
+    return NextResponse.json(
+      {
+        ...result,
+        invoice: {
+          ...invoice,
+          voucherUrl: `/api/sales/voucher/${createVoucherAccessToken(invoice.id, session!.userId)}`,
+        },
+      },
+      { status: 201 },
+    );
   },
 });
 
 export const GET = createApiHandler({
   permission: "ventas.ver",
-  handler: async ({ searchParams }) => {
+  handler: async ({ searchParams, session }) => {
     const dateParam = searchParams.get("date") ?? searchParams.get("fecha");
     const customerIdParam = searchParams.get("customerId") ?? searchParams.get("clienteId");
     const result = await listSalesVouchers({ date: dateParam, customerId: customerIdParam });
-    return NextResponse.json(result);
+    return NextResponse.json({
+      ...result,
+      data: result.data.map(({ s3Url: _s3Url, ...voucher }) => ({
+        ...voucher,
+        voucherUrl: `/api/sales/voucher/${createVoucherAccessToken(voucher.id, session!.userId)}`,
+      })),
+    });
   },
 });

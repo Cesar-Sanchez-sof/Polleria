@@ -82,9 +82,17 @@ const COLORS: readonly ColorMeaning[] = [
 const FLOW = [
   { label: "Recibido", chip: "border-blue-200 bg-blue-50 text-blue-800", dot: "bg-blue-600" },
   { label: "Preparando", chip: "border-amber-200 bg-amber-50 text-amber-800", dot: "bg-amber-500" },
-  { label: "Listo para servir", chip: "border-purple-200 bg-purple-50 text-purple-800", dot: "bg-purple-600" },
+  {
+    label: "Listo para servir",
+    chip: "border-purple-200 bg-purple-50 text-purple-800",
+    dot: "bg-purple-600",
+  },
   { label: "Servido", chip: "border-cyan-200 bg-cyan-50 text-cyan-800", dot: "bg-cyan-600" },
-  { label: "Cobrado", chip: "border-emerald-200 bg-emerald-50 text-emerald-800", dot: "bg-emerald-600" },
+  {
+    label: "Cobrado",
+    chip: "border-emerald-200 bg-emerald-50 text-emerald-800",
+    dot: "bg-emerald-600",
+  },
 ] as const;
 
 export default function ColorsPage() {
@@ -94,7 +102,10 @@ export default function ColorsPage() {
       category="Fundamentos"
       description="Qué significa cada color en el ERP. Úsalos siempre con el mismo sentido para que el personal reconozca un estado a simple vista."
     >
-      <Section title="Significado de los colores" description="Rojo, verde, azul, amarillo, morado y cyan: cada uno comunica una cosa distinta.">
+      <Section
+        title="Significado de los colores"
+        description="Rojo, verde, azul, amarillo, morado y cyan: cada uno comunica una cosa distinta."
+      >
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {COLORS.map((color) => (
             <Panel key={color.name}>
@@ -105,7 +116,9 @@ export default function ColorsPage() {
                   <p className="text-xs text-muted-foreground">{color.meaning}</p>
                 </div>
               </div>
-              <span className={`mb-3 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${color.chip}`}>
+              <span
+                className={`mb-3 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${color.chip}`}
+              >
                 <span className={`size-1.5 rounded-full ${color.solid}`} />
                 {color.name}
               </span>
@@ -119,11 +132,16 @@ export default function ColorsPage() {
         </div>
       </Section>
 
-      <Section title="Ejemplo: recorrido de una comanda" description="Los colores siguen el avance del pedido, de la cocina a la mesa y al cobro.">
+      <Section
+        title="Ejemplo: recorrido de una comanda"
+        description="Los colores siguen el avance del pedido, de la cocina a la mesa y al cobro."
+      >
         <div className="flex flex-wrap items-center gap-2">
           {FLOW.map((step, index) => (
             <div key={step.label} className="flex items-center gap-2">
-              <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${step.chip}`}>
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${step.chip}`}
+              >
                 <span className={`size-2 rounded-full ${step.dot}`} />
                 {step.label}
               </span>

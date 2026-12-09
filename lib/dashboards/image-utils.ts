@@ -4,7 +4,7 @@
 
 /**
  * Resuelve y normaliza URLs de imágenes para widgets de dashboard.
- * 
+ *
  * Si la URL apunta a un bucket de S3 remoto (Neon Object Storage o AWS S3 privado)
  * que rechaza peticiones anónimas directas del navegador, la redirige a través
  * del endpoint local `/api/storage/...` que sirve el archivo de forma transparente

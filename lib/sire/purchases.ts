@@ -34,7 +34,7 @@ export class SireError extends Error {
     readonly status: number,
     message: string,
     /** `credentials` = SUNAT rechazó las credenciales (la ruta frena reintentos para no bloquear la clave SOL). */
-    readonly kind: "credentials" | "other" = "other"
+    readonly kind: "credentials" | "other" = "other",
   ) {
     super(message);
     this.name = "SireError";
@@ -42,8 +42,10 @@ export class SireError extends Error {
 }
 
 export const SIRE_MESSAGES = {
-  credentials: "SUNAT rechazó las credenciales. Verifica RUC, usuario SOL, clave SOL y las credenciales de API. Evita reintentar muchas veces: SUNAT puede bloquear la clave SOL.",
-  proposalDenied: "SUNAT no entregó la propuesta de ese periodo (las credenciales fueron aceptadas). Prueba con un periodo ya cerrado o verifica que tu RUC tenga acceso a SIRE Compras.",
+  credentials:
+    "SUNAT rechazó las credenciales. Verifica RUC, usuario SOL, clave SOL y las credenciales de API. Evita reintentar muchas veces: SUNAT puede bloquear la clave SOL.",
+  proposalDenied:
+    "SUNAT no entregó la propuesta de ese periodo (las credenciales fueron aceptadas). Prueba con un periodo ya cerrado o verifica que tu RUC tenga acceso a SIRE Compras.",
   unavailable: "SUNAT no está disponible en este momento. Inténtalo de nuevo en unos minutos.",
   timeout: "SUNAT tardó demasiado en responder. Inténtalo de nuevo.",
   noProposal: "SUNAT no tiene comprobantes de compra para ese periodo.",
@@ -77,33 +79,53 @@ function text(value: unknown): string | null {
 }
 
 /** Valida el cuerpo de la petición. Los mensajes nombran el campo, nunca repiten su valor. */
-export function parseSireQuery(input: unknown): { ok: true; value: SireQuery } | { ok: false; error: string } {
-  if (typeof input !== "object" || input === null || Array.isArray(input)) return { ok: false, error: "Solicitud no válida." };
+export function parseSireQuery(
+  input: unknown,
+): { ok: true; value: SireQuery } | { ok: false; error: string } {
+  if (typeof input !== "object" || input === null || Array.isArray(input))
+    return { ok: false, error: "Solicitud no válida." };
   const body = input as Record<string, unknown>;
-  const allowed = new Set(["ruc", "usuarioSol", "claveSol", "clientId", "clientSecret", "anio", "mes", "ticket"]);
-  if (Object.keys(body).some((key) => !allowed.has(key))) return { ok: false, error: "Solicitud no válida." };
+  const allowed = new Set([
+    "ruc",
+    "usuarioSol",
+    "claveSol",
+    "clientId",
+    "clientSecret",
+    "anio",
+    "mes",
+    "ticket",
+  ]);
+  if (Object.keys(body).some((key) => !allowed.has(key)))
+    return { ok: false, error: "Solicitud no válida." };
 
   const ruc = text(body.ruc);
   if (!ruc || !/^\d{11}$/.test(ruc)) return { ok: false, error: "El RUC debe tener 11 dígitos." };
   const solUser = text(body.usuarioSol);
-  if (!solUser || !/^[A-Za-z0-9]{1,20}$/.test(solUser)) return { ok: false, error: "El usuario SOL solo admite letras y números." };
+  if (!solUser || !/^[A-Za-z0-9]{1,20}$/.test(solUser))
+    return { ok: false, error: "El usuario SOL solo admite letras y números." };
   // La clave se usa tal cual (sin recortar espacios): es un secreto, no un texto.
   const solPassword = typeof body.claveSol === "string" ? body.claveSol : null;
-  if (!solPassword || solPassword.length > 64 || !PRINTABLE.test(solPassword)) return { ok: false, error: "Ingresa la clave SOL." };
+  if (!solPassword || solPassword.length > 64 || !PRINTABLE.test(solPassword))
+    return { ok: false, error: "Ingresa la clave SOL." };
   const clientId = text(body.clientId);
-  if (!clientId || !/^[A-Za-z0-9-]{8,64}$/.test(clientId)) return { ok: false, error: "El Client ID de la API de SUNAT no es válido." };
+  if (!clientId || !/^[A-Za-z0-9-]{8,64}$/.test(clientId))
+    return { ok: false, error: "El Client ID de la API de SUNAT no es válido." };
   const clientSecret = typeof body.clientSecret === "string" ? body.clientSecret.trim() : null;
-  if (!clientSecret || clientSecret.length > 128 || !/^[\x21-\x7e]+$/.test(clientSecret)) return { ok: false, error: "El Client Secret de la API de SUNAT no es válido." };
+  if (!clientSecret || clientSecret.length > 128 || !/^[\x21-\x7e]+$/.test(clientSecret))
+    return { ok: false, error: "El Client Secret de la API de SUNAT no es válido." };
 
   const year = Number(body.anio);
   const month = Number(body.mes);
-  if (!Number.isInteger(year) || year < 2020 || year > 2100) return { ok: false, error: "El año debe estar entre 2020 y 2100." };
-  if (!Number.isInteger(month) || month < 1 || month > 12) return { ok: false, error: "El mes debe estar entre 1 y 12." };
+  if (!Number.isInteger(year) || year < 2020 || year > 2100)
+    return { ok: false, error: "El año debe estar entre 2020 y 2100." };
+  if (!Number.isInteger(month) || month < 1 || month > 12)
+    return { ok: false, error: "El mes debe estar entre 1 y 12." };
 
   let ticket: string | null = null;
   if (body.ticket !== undefined && body.ticket !== null && body.ticket !== "") {
     ticket = text(body.ticket);
-    if (!ticket || !/^[A-Za-z0-9-]{4,40}$/.test(ticket)) return { ok: false, error: "El ticket no es válido." };
+    if (!ticket || !/^[A-Za-z0-9-]{4,40}$/.test(ticket))
+      return { ok: false, error: "El ticket no es válido." };
   }
 
   return {
@@ -174,7 +196,12 @@ export const defaultSireDeps = (): SireDeps => ({
 
 async function call(url: string, init: RequestInit, deps: SireDeps): Promise<Response> {
   try {
-    return await deps.fetchFn(url, { ...init, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+    return await deps.fetchFn(url, {
+      ...init,
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
   } catch (exc) {
     const name = exc instanceof Error ? exc.name : "";
     throw name === "TimeoutError" || name === "AbortError"
@@ -186,7 +213,9 @@ async function call(url: string, init: RequestInit, deps: SireDeps): Promise<Res
 async function jsonBody(response: Response): Promise<Record<string, unknown> | null> {
   try {
     const data: unknown = await response.json();
-    return typeof data === "object" && data !== null && !Array.isArray(data) ? (data as Record<string, unknown>) : null;
+    return typeof data === "object" && data !== null && !Array.isArray(data)
+      ? (data as Record<string, unknown>)
+      : null;
   } catch {
     return null;
   }
@@ -207,13 +236,15 @@ function failFrom(response: Response): SireError {
     .clone()
     .json()
     .then((body: unknown) => {
-      const data = typeof body === "object" && body !== null ? (body as Record<string, unknown>) : {};
+      const data =
+        typeof body === "object" && body !== null ? (body as Record<string, unknown>) : {};
       console.warn(`[sire] detalle: cod=${str(data.cod)} msg=${str(data.msg).slice(0, 200)}`);
     })
     .catch(() => undefined);
   // El token ya fue aceptado: un 401/403 aquí no son credenciales inválidas (periodo no disponible o sin acceso a
   // la propuesta), así que no se marca como "credentials" para no activar la pausa de reintentos.
-  if (response.status === 401 || response.status === 403) return new SireError(403, SIRE_MESSAGES.proposalDenied);
+  if (response.status === 401 || response.status === 403)
+    return new SireError(403, SIRE_MESSAGES.proposalDenied);
   if (response.status === 404) return new SireError(404, SIRE_MESSAGES.noProposal);
   return new SireError(502, SIRE_MESSAGES.unavailable);
 }
@@ -233,38 +264,49 @@ export async function requestToken(credentials: SireCredentials, deps: SireDeps)
         password: credentials.solPassword,
       }),
     },
-    deps
+    deps,
   );
   // 400/401: credenciales o usuario SOL inválidos (SUNAT usa 400 con `invalid_grant`).
   if (response.status === 400 || response.status === 401 || response.status === 403) {
     // Diagnóstico solo en el log del servidor: el código de error de OAuth (`invalid_client`: Client ID/secret,
     // `invalid_grant`: usuario o clave SOL) no contiene datos sensibles. Nunca se muestra en pantalla.
     const detail = await jsonBody(response);
-    console.warn(`[sire] token rechazado: http=${response.status} error=${str(detail?.error) || "?"}`);
+    console.warn(
+      `[sire] token rechazado: http=${response.status} error=${str(detail?.error) || "?"}`,
+    );
     throw new SireError(401, SIRE_MESSAGES.credentials, "credentials");
   }
   if (!response.ok) throw new SireError(502, SIRE_MESSAGES.unavailable);
   const data = await jsonBody(response);
   const token = data?.access_token;
-  if (typeof token !== "string" || token.length < 10) throw new SireError(502, SIRE_MESSAGES.unavailable);
+  if (typeof token !== "string" || token.length < 10)
+    throw new SireError(502, SIRE_MESSAGES.unavailable);
   return token;
 }
 
-const bearer = (token: string): Record<string, string> => ({ Authorization: `Bearer ${token}`, Accept: "application/json" });
+const bearer = (token: string): Record<string, string> => ({
+  Authorization: `Bearer ${token}`,
+  Accept: "application/json",
+});
 
 /** Pide a SUNAT que genere el archivo de la propuesta del periodo y devuelve el ticket. */
-export async function requestProposalTicket(token: string, period: string, deps: SireDeps): Promise<string> {
+export async function requestProposalTicket(
+  token: string,
+  period: string,
+  deps: SireDeps,
+): Promise<string> {
   const query = new URLSearchParams({ codTipoArchivo: "0", codOrigenEnvio: "2" });
   const response = await call(
     `${SIRE_API_HOST}${PROPOSAL_PATH}/${period}/exportacioncomprobantepropuesta?${query}`,
     { method: "GET", headers: bearer(token) },
-    deps
+    deps,
   );
   if (!response.ok) throw failFrom(response);
   const data = await jsonBody(response);
   const ticket = data?.numTicket ?? data?.ticket;
   const value = typeof ticket === "number" ? String(ticket) : ticket;
-  if (typeof value !== "string" || !/^[A-Za-z0-9-]{4,40}$/.test(value)) throw new SireError(502, SIRE_MESSAGES.unavailable);
+  if (typeof value !== "string" || !/^[A-Za-z0-9-]{4,40}$/.test(value))
+    throw new SireError(502, SIRE_MESSAGES.unavailable);
   return value;
 }
 
@@ -274,17 +316,41 @@ interface TicketFile {
   processCode: string;
 }
 
-type TicketState = { state: "pending" } | { state: "failed" } | { state: "ready"; file: TicketFile };
+type TicketState =
+  | { state: "pending" }
+  | { state: "failed" }
+  | { state: "ready"; file: TicketFile };
 
-const str = (value: unknown): string => (typeof value === "string" ? value : typeof value === "number" ? String(value) : "");
+const str = (value: unknown): string =>
+  typeof value === "string" ? value : typeof value === "number" ? String(value) : "";
 
-export async function checkTicket(token: string, period: string, ticket: string, deps: SireDeps): Promise<TicketState> {
-  const query = new URLSearchParams({ perIni: period, perFin: period, page: "1", perPage: "20", numTicket: ticket });
-  const response = await call(`${SIRE_API_HOST}${MASSIVE_PATH}/consultaestadotickets?${query}`, { method: "GET", headers: bearer(token) }, deps);
+export async function checkTicket(
+  token: string,
+  period: string,
+  ticket: string,
+  deps: SireDeps,
+): Promise<TicketState> {
+  const query = new URLSearchParams({
+    perIni: period,
+    perFin: period,
+    page: "1",
+    perPage: "20",
+    numTicket: ticket,
+  });
+  const response = await call(
+    `${SIRE_API_HOST}${MASSIVE_PATH}/consultaestadotickets?${query}`,
+    { method: "GET", headers: bearer(token) },
+    deps,
+  );
   if (!response.ok) throw failFrom(response);
   const data = await jsonBody(response);
   const records = Array.isArray(data?.registros) ? (data.registros as unknown[]) : [];
-  const record = records.find((r): r is Record<string, unknown> => typeof r === "object" && r !== null && str((r as Record<string, unknown>).numTicket) === ticket);
+  const record = records.find(
+    (r): r is Record<string, unknown> =>
+      typeof r === "object" &&
+      r !== null &&
+      str((r as Record<string, unknown>).numTicket) === ticket,
+  );
   if (!record) return { state: "pending" }; // aún no figura en la lista de procesos
 
   const description = str(record.desEstadoProceso).toLowerCase();
@@ -293,7 +359,9 @@ export async function checkTicket(token: string, period: string, ticket: string,
   if (code !== "06" && !description.includes("terminado")) return { state: "pending" };
 
   const files = Array.isArray(record.archivoReporte) ? (record.archivoReporte as unknown[]) : [];
-  const first = files.find((f): f is Record<string, unknown> => typeof f === "object" && f !== null);
+  const first = files.find(
+    (f): f is Record<string, unknown> => typeof f === "object" && f !== null,
+  );
   const name = str(first?.nomArchivoReporte);
   if (!first || !name) return { state: "failed" };
   // SUNAT escribe `codTipoAchivoReporte` (sin la "r"); se aceptan ambas formas.
@@ -301,7 +369,13 @@ export async function checkTicket(token: string, period: string, ticket: string,
   return { state: "ready", file: { name, type, processCode: str(record.codProceso) || "10" } };
 }
 
-export async function downloadReport(token: string, period: string, ticket: string, file: TicketFile, deps: SireDeps): Promise<Buffer> {
+export async function downloadReport(
+  token: string,
+  period: string,
+  ticket: string,
+  file: TicketFile,
+  deps: SireDeps,
+): Promise<Buffer> {
   const query = new URLSearchParams({
     nomArchivoReporte: file.name,
     codTipoArchivoReporte: file.type,
@@ -310,12 +384,18 @@ export async function downloadReport(token: string, period: string, ticket: stri
     numTicket: ticket,
     codLibro: RCE_BOOK_CODE,
   });
-  const response = await call(`${SIRE_API_HOST}${MASSIVE_PATH}/archivoreporte?${query}`, { method: "GET", headers: { Authorization: `Bearer ${token}` } }, deps);
+  const response = await call(
+    `${SIRE_API_HOST}${MASSIVE_PATH}/archivoreporte?${query}`,
+    { method: "GET", headers: { Authorization: `Bearer ${token}` } },
+    deps,
+  );
   if (!response.ok) throw failFrom(response);
   const declared = Number(response.headers.get("content-length"));
-  if (Number.isFinite(declared) && declared > MAX_DOWNLOAD_BYTES) throw new SireError(502, SIRE_MESSAGES.badFile);
+  if (Number.isFinite(declared) && declared > MAX_DOWNLOAD_BYTES)
+    throw new SireError(502, SIRE_MESSAGES.badFile);
   const bytes = Buffer.from(await response.arrayBuffer());
-  if (bytes.length === 0 || bytes.length > MAX_DOWNLOAD_BYTES) throw new SireError(502, SIRE_MESSAGES.badFile);
+  if (bytes.length === 0 || bytes.length > MAX_DOWNLOAD_BYTES)
+    throw new SireError(502, SIRE_MESSAGES.badFile);
   return bytes;
 }
 
@@ -346,12 +426,16 @@ function splitLine(line: string, delimiter: string): string[] {
   for (let i = 0; i < line.length; i++) {
     const char = line[i];
     if (quoted) {
-      if (char === '"' && line[i + 1] === '"') { current += '"'; i++; }
-      else if (char === '"') quoted = false;
+      if (char === '"' && line[i + 1] === '"') {
+        current += '"';
+        i++;
+      } else if (char === '"') quoted = false;
       else current += char;
     } else if (char === '"') quoted = true;
-    else if (char === delimiter) { cells.push(current.trim()); current = ""; }
-    else current += char;
+    else if (char === delimiter) {
+      cells.push(current.trim());
+      current = "";
+    } else current += char;
   }
   cells.push(current.trim());
   return cells;
@@ -359,7 +443,11 @@ function splitLine(line: string, delimiter: string): string[] {
 
 /** `Fecha de Emisión` -> `fechadeemision` (sin tildes, espacios ni signos). */
 const normalize = (header: string): string =>
-  header.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  header
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
 
 const DOCUMENT_TYPES: Readonly<Record<string, string>> = Object.freeze({
   "01": "Factura",
@@ -393,21 +481,33 @@ function find(headers: string[], names: string[], from = 0): number {
  * (tipo, serie, número y total).
  */
 export function parseProposal(content: string): SirePurchaseDocument[] | null {
-  const lines = content.replace(/^﻿/, "").split(/\r?\n/).filter((line) => line.trim() !== "");
+  const lines = content
+    .replace(/^﻿/, "")
+    .split(/\r?\n/)
+    .filter((line) => line.trim() !== "");
   if (lines.length === 0) return [];
   const delimiter = lines[0].includes("|") ? "|" : ",";
   const headers = splitLine(lines[0], delimiter).map(normalize);
 
   const type = find(headers, ["tipocpdoc", "tipodecomprobante", "tipocp"]);
   const series = find(headers, ["seriedelcdp", "serie", "seriedelcomprobante"]);
-  const number = find(headers, ["nrocpodocnroinicialrango", "numero", "nrocp", "nrodelcomprobante"]);
+  const number = find(headers, [
+    "nrocpodocnroinicialrango",
+    "numero",
+    "nrocp",
+    "nrodelcomprobante",
+  ]);
   const total = find(headers, ["totalcp", "total", "importetotal"]);
   if (type < 0 || series < 0 || number < 0 || total < 0) return null;
 
   const car = find(headers, ["carsunat", "car"]);
   const issue = find(headers, ["fechadeemision", "fechaemision"]);
   const due = find(headers, ["fechavctopago", "fechadevencimiento", "fechavcto"]);
-  const supplierDoc = find(headers, ["nrodocidentidad", "numdocidentidad", "nrodedocumentodeidentidad"]);
+  const supplierDoc = find(headers, [
+    "nrodocidentidad",
+    "numdocidentidad",
+    "nrodedocumentodeidentidad",
+  ]);
   // La primera columna de razón social es la del contribuyente; la del proveedor viene después del documento.
   const supplierName =
     supplierDoc >= 0
@@ -415,13 +515,15 @@ export function parseProposal(content: string): SirePurchaseDocument[] | null {
       : headers.map((h) => h.includes("razonsocial")).lastIndexOf(true);
   const currency = find(headers, ["moneda"]);
   const rate = find(headers, ["tipodecambio", "tipocambio"]);
-  const bases = ["bigravadodg", "bigravadodgng", "bigravadodng"].map((name) => find(headers, [name]));
+  const bases = ["bigravadodg", "bigravadodgng", "bigravadodng"].map((name) =>
+    find(headers, [name]),
+  );
   const igvs = ["igvipmdg", "igvipmdgng", "igvipmdng"].map((name) => find(headers, [name]));
 
   const documents: SirePurchaseDocument[] = [];
   for (const line of lines.slice(1)) {
     const cells = splitLine(line, delimiter);
-    const at = (index: number): string => (index >= 0 ? cells[index] ?? "" : "");
+    const at = (index: number): string => (index >= 0 ? (cells[index] ?? "") : "");
     const typeCode = at(type).padStart(2, "0");
     if (!/^\d{2}$/.test(typeCode)) continue; // línea de totales u otra fila sin comprobante
     const rateText = at(rate);
@@ -451,20 +553,34 @@ const cents = (value: number): number => Math.round(value * 100) / 100;
 export function totalsByCurrency(documents: SirePurchaseDocument[]): SireCurrencyTotal[] {
   const map = new Map<string, SireCurrencyTotal>();
   for (const doc of documents) {
-    const row = map.get(doc.currency) ?? { currency: doc.currency, count: 0, taxableBase: 0, igv: 0, total: 0 };
+    const row = map.get(doc.currency) ?? {
+      currency: doc.currency,
+      count: 0,
+      taxableBase: 0,
+      igv: 0,
+      total: 0,
+    };
     row.count += 1;
     row.taxableBase += doc.taxableBase;
     row.igv += doc.igv;
     row.total += doc.total;
     map.set(doc.currency, row);
   }
-  return [...map.values()].map((row) => ({ ...row, taxableBase: cents(row.taxableBase), igv: cents(row.igv), total: cents(row.total) }));
+  return [...map.values()].map((row) => ({
+    ...row,
+    taxableBase: cents(row.taxableBase),
+    igv: cents(row.igv),
+    total: cents(row.total),
+  }));
 }
 
 // ------------------------------------------------------------------------------------------- orquestación
 
 /** Consulta completa: token -> ticket (nuevo o previo) -> espera -> descarga -> lectura. */
-export async function consultPurchases(query: SireQuery, deps: SireDeps = defaultSireDeps()): Promise<SireOutcome> {
+export async function consultPurchases(
+  query: SireQuery,
+  deps: SireDeps = defaultSireDeps(),
+): Promise<SireOutcome> {
   const token = await requestToken(query.credentials, deps);
   const ticket = query.ticket ?? (await requestProposalTicket(token, query.period, deps));
 
@@ -486,7 +602,8 @@ export async function consultPurchases(query: SireQuery, deps: SireDeps = defaul
         totals: totalsByCurrency(all),
       };
     }
-    if (deps.now() + POLL_INTERVAL_MS >= deadline) return { status: "pending", period: query.period, ticket };
+    if (deps.now() + POLL_INTERVAL_MS >= deadline)
+      return { status: "pending", period: query.period, ticket };
     await deps.sleep(POLL_INTERVAL_MS);
   }
 }
@@ -497,7 +614,10 @@ export async function consultPurchases(query: SireQuery, deps: SireDeps = defaul
  * Límite por usuario (en memoria, por instancia: tope aproximado en serverless). Además, tras un rechazo de
  * credenciales se frena al usuario un rato: SUNAT bloquea la clave SOL con varios intentos fallidos seguidos.
  */
-export function createSireGuard(options: { max: number; windowMs: number; lockMs: number }, now: () => number = Date.now) {
+export function createSireGuard(
+  options: { max: number; windowMs: number; lockMs: number },
+  now: () => number = Date.now,
+) {
   const hits = new Map<number, number[]>();
   const locked = new Map<number, number>();
   return {

@@ -1,11 +1,11 @@
-import React from "react";
 import { LayoutDashboard } from "lucide-react";
+import React from "react";
+import { PurchasesDashboard } from "@/components/purchases/dashboard/PurchasesDashboard";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { getPurchaseVouchers } from "@/lib/services/purchases/invoices";
-import { getSuppliers } from "@/lib/services/purchases/supplier";
 import { getProducts } from "@/lib/services/purchases/product";
+import { getSuppliers } from "@/lib/services/purchases/supplier";
 import { getTransformations } from "@/lib/services/purchases/transformation";
-import { PurchasesDashboard } from "@/components/purchases/dashboard/PurchasesDashboard";
 
 export const dynamic = "force-dynamic";
 

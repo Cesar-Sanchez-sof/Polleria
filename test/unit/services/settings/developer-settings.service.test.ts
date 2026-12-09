@@ -8,19 +8,26 @@ const m = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/prisma", () => ({
-  prisma: { developerSetting: { findMany: m.findMany, findUnique: m.findUnique, upsert: m.upsert } },
+  prisma: {
+    developerSetting: { findMany: m.findMany, findUnique: m.findUnique, upsert: m.upsert },
+  },
 }));
 vi.mock("@/lib/services/security/audit.service", () => ({ logAudit: m.logAudit }));
 
-import { ALL_FLAGS_OFF, DEVELOPER_SETTING_KEYS, DEVELOPER_SETTINGS, isDeveloperSettingKey } from "@/lib/developer-settings/catalog";
+import {
+  ALL_FLAGS_OFF,
+  DEVELOPER_SETTING_KEYS,
+  DEVELOPER_SETTINGS,
+  isDeveloperSettingKey,
+} from "@/lib/developer-settings/catalog";
 import {
   clearDeveloperFlagsCache,
   FLAGS_TTL_MS,
+  getAssistantModelSettings,
   getDeveloperFlags,
   listDeveloperSettings,
   setDeveloperSetting,
   setDeveloperSettingValue,
-  getAssistantModelSettings,
 } from "@/lib/services/settings/developer-settings.service";
 
 beforeEach(() => {
@@ -41,9 +48,17 @@ describe("catálogo de interruptores", () => {
   });
 
   it("marca como sensibles las barreras de seguridad y la salida de audio a un tercero", () => {
-    const sensitive = DEVELOPER_SETTINGS.filter((s) => "sensitive" in s && s.sensitive).map((s) => s.key);
+    const sensitive = DEVELOPER_SETTINGS.filter((s) => "sensitive" in s && s.sensitive).map(
+      (s) => s.key,
+    );
     expect(sensitive).toEqual(
-      expect.arrayContaining(["assistant.eval", "assistant.allow_production_eval", "assistant.real_data", "assistant.diagnostics", "assistant.voice"]),
+      expect.arrayContaining([
+        "assistant.eval",
+        "assistant.allow_production_eval",
+        "assistant.real_data",
+        "assistant.diagnostics",
+        "assistant.voice",
+      ]),
     );
   });
 
@@ -92,9 +107,14 @@ describe("setDeveloperSetting", () => {
   it("guarda el estado con quien lo cambió, invalida el caché y audita antes/después", async () => {
     m.findUnique.mockResolvedValue({ enabled: false });
     await getDeveloperFlags();
-    m.findMany.mockResolvedValue([{ key: "assistant.voice", enabled: true, updatedBy: "andy", updatedAt: new Date() }]);
+    m.findMany.mockResolvedValue([
+      { key: "assistant.voice", enabled: true, updatedBy: "andy", updatedAt: new Date() },
+    ]);
 
-    await setDeveloperSetting("assistant.voice", true, { actor: { userId: 3, username: "andy" }, ipAddress: "10.0.0.1" });
+    await setDeveloperSetting("assistant.voice", true, {
+      actor: { userId: 3, username: "andy" },
+      ipAddress: "10.0.0.1",
+    });
 
     expect(m.upsert).toHaveBeenCalledWith({
       where: { key: "assistant.voice" },
@@ -117,7 +137,9 @@ describe("setDeveloperSetting", () => {
   it("un fallo de auditoría no deshace el cambio", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     m.logAudit.mockRejectedValueOnce(new Error("auditoría caída"));
-    await expect(setDeveloperSetting("assistant.demo", true, { actor: null })).resolves.toBeDefined();
+    await expect(
+      setDeveloperSetting("assistant.demo", true, { actor: null }),
+    ).resolves.toBeDefined();
     expect(m.upsert).toHaveBeenCalled();
     warn.mockRestore();
   });
@@ -126,34 +148,68 @@ describe("setDeveloperSetting", () => {
 describe("selección de modelos del asistente", () => {
   it("solo expone Gemini Flash 3.5–3.8 y GPT OSS 120B", async () => {
     const list = await listDeveloperSettings();
-    expect(list.find((setting) => setting.key === "assistant.gemini_model")?.options?.map((option) => option.value)).toEqual([
-      "gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.7-flash", "gemini-3.8-flash",
+    expect(
+      list
+        .find((setting) => setting.key === "assistant.gemini_model")
+        ?.options?.map((option) => option.value),
+    ).toEqual([
+      "gemini-3.5-flash-lite",
+      "gemini-3.6-flash",
+      "gemini-3.7-flash",
+      "gemini-3.8-flash",
     ]);
-    expect(list.find((setting) => setting.key === "assistant.groq_model")?.options?.map((option) => option.value)).toEqual([
-      "openai/gpt-oss-120b",
-    ]);
+    expect(
+      list
+        .find((setting) => setting.key === "assistant.groq_model")
+        ?.options?.map((option) => option.value),
+    ).toEqual(["openai/gpt-oss-120b"]);
   });
 
   it("persiste el modelo permitido y rechaza cualquier valor fuera del catálogo", async () => {
-    m.findMany.mockResolvedValue([{ key: "assistant.gemini_model", value: "gemini-3.8-flash", updatedAt: new Date(), updatedBy: "admin", enabled: false }]);
-    await expect(getAssistantModelSettings()).resolves.toEqual({ geminiModel: "gemini-3.8-flash", groqModel: "openai/gpt-oss-120b" });
+    m.findMany.mockResolvedValue([
+      {
+        key: "assistant.gemini_model",
+        value: "gemini-3.8-flash",
+        updatedAt: new Date(),
+        updatedBy: "admin",
+        enabled: false,
+      },
+    ]);
+    await expect(getAssistantModelSettings()).resolves.toEqual({
+      geminiModel: "gemini-3.8-flash",
+      groqModel: "openai/gpt-oss-120b",
+    });
     await setDeveloperSettingValue("assistant.gemini_model", "gemini-3.7-flash", { actor: null });
-    expect(m.upsert).toHaveBeenCalledWith(expect.objectContaining({
-      where: { key: "assistant.gemini_model" }, create: expect.objectContaining({ value: "gemini-3.7-flash" }),
-    }));
-    await expect(setDeveloperSettingValue("assistant.gemini_model", "gemini-4-pro", { actor: null })).rejects.toThrow();
+    expect(m.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { key: "assistant.gemini_model" },
+        create: expect.objectContaining({ value: "gemini-3.7-flash" }),
+      }),
+    );
+    await expect(
+      setDeveloperSettingValue("assistant.gemini_model", "gemini-4-pro", { actor: null }),
+    ).rejects.toThrow();
   });
 });
 
 describe("listDeveloperSettings", () => {
   it("lista todo el catálogo, con las filas guardadas aplicadas", async () => {
     const updatedAt = new Date("2026-11-02T15:00:00Z");
-    m.findMany.mockResolvedValue([{ key: "assistant.voice", enabled: true, updatedBy: "andy", updatedAt }]);
+    m.findMany.mockResolvedValue([
+      { key: "assistant.voice", enabled: true, updatedBy: "andy", updatedAt },
+    ]);
     const list = await listDeveloperSettings();
     expect(list.map((s) => s.key)).toEqual([...DEVELOPER_SETTING_KEYS]);
     expect(list.find((s) => s.key === "assistant.voice")).toMatchObject({
-      enabled: true, sensitive: true, updatedBy: "andy", updatedAt: updatedAt.toISOString(),
+      enabled: true,
+      sensitive: true,
+      updatedBy: "andy",
+      updatedAt: updatedAt.toISOString(),
     });
-    expect(list.find((s) => s.key === "assistant.demo")).toMatchObject({ enabled: false, updatedBy: null, updatedAt: null });
+    expect(list.find((s) => s.key === "assistant.demo")).toMatchObject({
+      enabled: false,
+      updatedBy: null,
+      updatedAt: null,
+    });
   });
 });

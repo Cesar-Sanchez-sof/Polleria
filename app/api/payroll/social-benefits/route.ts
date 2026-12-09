@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { errorResponse } from "@/lib/auth/responses";
 import { authorize } from "@/lib/auth/permissions";
+import { errorResponse } from "@/lib/auth/responses";
 import { listSocialBenefits } from "@/lib/services/hr/social-benefits.service";
 
 export const dynamic = "force-dynamic";
@@ -46,7 +46,9 @@ export async function GET(request: NextRequest) {
     const auth = await authorize("planilla.ver");
     if (!auth.ok) return auth.response;
     const sp = new URL(request.url).searchParams;
-    return NextResponse.json(await listSocialBenefits(sp.get("type"), sp.get("year"), sp.get("half")));
+    return NextResponse.json(
+      await listSocialBenefits(sp.get("type"), sp.get("year"), sp.get("half")),
+    );
   } catch (e) {
     return errorResponse(e);
   }

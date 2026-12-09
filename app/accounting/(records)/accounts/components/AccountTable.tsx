@@ -96,7 +96,7 @@ export function AccountTable({
       >
         <Table className="w-full min-w-max text-left border-collapse">
           <TableHeader>
-            <TableRow className="text-slate-900 text-xs font-semibold bg-slate-50/75 dark:bg-slate-800/75 hover:bg-slate-50/75">
+            <TableRow className="text-slate-900 text-xs font-semibold bg-slate-50/75 dark:bg-slate-800/75 hover:bg-slate-50/75 dark:hover:bg-slate-700/70">
               <TableHead className="py-3 px-3 font-bold uppercase tracking-wider text-slate-500 text-[11px] w-24">
                 Código
               </TableHead>
@@ -203,10 +203,7 @@ export function AccountTable({
                     </TableCell>
 
                     <TableCell className="py-2.5 px-3">
-                      <span
-                        className="flex items-center gap-1"
-                        style={{ marginLeft: depth * 18 }}
-                      >
+                      <span className="flex items-center gap-1" style={{ marginLeft: depth * 18 }}>
                         {hasChildren ? (
                           <button
                             type="button"
@@ -231,9 +228,7 @@ export function AccountTable({
                         )}
                         <span
                           className={
-                            depth === 0
-                              ? "font-semibold text-slate-900"
-                              : "text-slate-700"
+                            depth === 0 ? "font-semibold text-slate-900" : "text-slate-700"
                           }
                         >
                           {account.name}
@@ -299,7 +294,11 @@ export function AccountTable({
                           variant="ghost"
                           size="icon"
                           type="button"
-                          title={account.active ? `Desactivar ${account.code}` : `Activar ${account.code}`}
+                          title={
+                            account.active
+                              ? `Desactivar ${account.code}`
+                              : `Activar ${account.code}`
+                          }
                           aria-label={
                             account.active
                               ? `Desactivar la cuenta ${account.name}`

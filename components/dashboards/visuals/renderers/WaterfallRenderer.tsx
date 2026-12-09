@@ -1,22 +1,18 @@
 import React from "react";
 import {
-  ResponsiveContainer,
-  BarChart,
   Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ResponsiveContainer,
+  Tooltip,
   XAxis,
   YAxis,
-  CartesianGrid,
-  Tooltip,
-  Cell,
 } from "recharts";
 import { calculateWaterfallData } from "@/lib/dashboards/client-calculations";
-import { type VisualRendererProps, getMetricFriendlyLabel } from "./renderer-types";
+import { getMetricFriendlyLabel, type VisualRendererProps } from "./renderer-types";
 
-export function WaterfallRenderer({
-  data,
-  format,
-  fieldLabelsMap,
-}: VisualRendererProps) {
+export function WaterfallRenderer({ data, format, fieldLabelsMap }: VisualRendererProps) {
   const rows = data.rows;
   const axisKey = data.meta.axis || "axis";
   const metrics = data.meta.metrics;
@@ -34,7 +30,7 @@ export function WaterfallRenderer({
         <XAxis dataKey="category" tick={{ fontSize: 11 }} />
         <YAxis tick={{ fontSize: 11 }} />
         <Tooltip
-          formatter={(_: unknown, __: unknown, item: any) => [
+          formatter={(_: unknown, __: unknown, item: { payload?: { displayValue?: number } }) => [
             (item?.payload?.displayValue ?? 0).toLocaleString("es-PE"),
             getMetricFriendlyLabel(metricKey, fieldLabelsMap),
           ]}
@@ -46,13 +42,7 @@ export function WaterfallRenderer({
           {waterfallData.map((entry, index) => (
             <Cell
               key={`cell-${index}`}
-              fill={
-                entry.isTotal
-                  ? totColor
-                  : entry.type === "positive"
-                    ? posColor
-                    : negColor
-              }
+              fill={entry.isTotal ? totColor : entry.type === "positive" ? posColor : negColor}
             />
           ))}
         </Bar>

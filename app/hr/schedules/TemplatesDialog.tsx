@@ -1,14 +1,20 @@
 "use client";
 
-import { useState } from "react";
 import { Edit2, Layers, Plus, Power } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { AppButton } from "@/components/shared/AppButton";
 import { RowActions } from "@/components/shared/RowActions";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { ShiftTemplateDto } from "@/lib/services/hr/shift-templates.service";
 import { useShiftTemplates } from "../_components/useShiftTemplates";
 import { api } from "../_lib/hr-client";
@@ -17,7 +23,15 @@ import { api } from "../_lib/hr-client";
  * Turnos base: los bloques horarios con los que se pacta el horario en cada contrato
  * y con los que se programa la semana.
  */
-export function TemplatesDialog({ open, onClose, canEdit }: { open: boolean; onClose: () => void; canEdit: boolean }) {
+export function TemplatesDialog({
+  open,
+  onClose,
+  canEdit,
+}: {
+  open: boolean;
+  onClose: () => void;
+  canEdit: boolean;
+}) {
   const { templates, reload } = useShiftTemplates(open);
   const [editing, setEditing] = useState<ShiftTemplateDto | "new" | null>(null);
   const [name, setName] = useState("");
@@ -68,27 +82,46 @@ export function TemplatesDialog({ open, onClose, canEdit }: { open: boolean; onC
             <Layers className="h-5 w-5 text-primary" /> Turnos base
           </DialogTitle>
           <DialogDescription>
-            Bloques de horario con los que se pacta la jornada de cada contrato. Un turno que usan contratos vigentes no cambia de horas: crea uno nuevo
-            y registra una adenda.
+            Bloques de horario con los que se pacta la jornada de cada contrato. Un turno que usan
+            contratos vigentes no cambia de horas: crea uno nuevo y registra una adenda.
           </DialogDescription>
         </DialogHeader>
         <ul className="flex flex-col gap-2">
           {templates.map((t) => (
-            <li key={t.id} className="flex items-center justify-between gap-2 rounded-xl border p-3">
+            <li
+              key={t.id}
+              className="flex items-center justify-between gap-2 rounded-xl border p-3"
+            >
               <div>
                 <p className="text-sm font-semibold">{t.name}</p>
                 <p className="font-mono text-xs text-muted-foreground">
-                  {t.start_time}–{t.end_time} · {t.hours} h{t.overnight ? " · termina al día siguiente" : ""} · {t.contracts_in_use} contrato(s)
+                  {t.start_time}–{t.end_time} · {t.hours} h
+                  {t.overnight ? " · termina al día siguiente" : ""} · {t.contracts_in_use}{" "}
+                  contrato(s)
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                <StatusBadge tone={t.active ? "success" : "neutral"}>{t.active ? "Activo" : "Inactivo"}</StatusBadge>
+                <StatusBadge tone={t.active ? "success" : "neutral"}>
+                  {t.active ? "Activo" : "Inactivo"}
+                </StatusBadge>
                 {canEdit && (
                   <RowActions
                     size="sm"
                     actions={[
-                      { key: "edit", label: "Editar", icon: <Edit2 />, tone: "amber", onClick: () => edit(t) },
-                      { key: "toggle", label: t.active ? "Desactivar" : "Activar", icon: <Power />, tone: t.active ? "rose" : "emerald", onClick: () => toggle(t) },
+                      {
+                        key: "edit",
+                        label: "Editar",
+                        icon: <Edit2 />,
+                        tone: "amber",
+                        onClick: () => edit(t),
+                      },
+                      {
+                        key: "toggle",
+                        label: t.active ? "Desactivar" : "Activar",
+                        icon: <Power />,
+                        tone: t.active ? "rose" : "emerald",
+                        onClick: () => toggle(t),
+                      },
                     ]}
                   />
                 )}
@@ -105,19 +138,40 @@ export function TemplatesDialog({ open, onClose, canEdit }: { open: boolean; onC
           <div className="grid grid-cols-3 gap-3 rounded-xl border p-3">
             <div className="col-span-3 flex flex-col gap-1.5 sm:col-span-1">
               <Label htmlFor="tpl-name">Nombre</Label>
-              <Input id="tpl-name" maxLength={30} value={name} onChange={(e) => setName(e.target.value)} placeholder="Mañana" />
+              <Input
+                id="tpl-name"
+                maxLength={30}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Mañana"
+              />
             </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="tpl-start">Inicio</Label>
-              <Input id="tpl-start" type="time" value={start} onChange={(e) => setStart(e.target.value)} />
+              <Input
+                id="tpl-start"
+                type="time"
+                value={start}
+                onChange={(e) => setStart(e.target.value)}
+              />
             </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="tpl-end">Fin</Label>
-              <Input id="tpl-end" type="time" value={end} onChange={(e) => setEnd(e.target.value)} />
+              <Input
+                id="tpl-end"
+                type="time"
+                value={end}
+                onChange={(e) => setEnd(e.target.value)}
+              />
             </div>
             {error && <p className="col-span-3 text-sm font-medium text-rose-600">{error}</p>}
             <div className="col-span-3 flex justify-end gap-2">
-              <AppButton size="sm" variant="secondary" onClick={() => setEditing(null)} disabled={saving}>
+              <AppButton
+                size="sm"
+                variant="secondary"
+                onClick={() => setEditing(null)}
+                disabled={saving}
+              >
                 Cancelar
               </AppButton>
               <AppButton size="sm" loading={saving} onClick={save}>

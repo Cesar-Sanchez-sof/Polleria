@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
+import { createApiHandler, ValidationError } from "@/lib/http/route-handler";
 import {
+  type DiningArea,
+  deleteDiningArea,
   listEnrichedDiningAreas,
   saveDiningArea,
   updateDiningAreaTableNumbers,
-  deleteDiningArea,
-  type DiningArea,
 } from "@/lib/services/settings/restaurant-config.service";
-import { createApiHandler, ValidationError } from "@/lib/http/route-handler";
 
 export const dynamic = "force-dynamic";
 
@@ -60,7 +60,7 @@ export const POST = createApiHandler<Partial<DiningArea>>({
     const updatedList = await saveDiningArea(newArea);
     return NextResponse.json(
       { message: "Salón / Área registrado con éxito.", data: updatedList },
-      { status: 201 }
+      { status: 201 },
     );
   },
 });
@@ -85,10 +85,7 @@ export const PUT = createApiHandler<Partial<DiningArea>>({
         throw new ValidationError("La distribución contiene números de mesa inválidos.");
       }
 
-      const data = await updateDiningAreaTableNumbers(
-        body.id,
-        body.tableNumbers,
-      );
+      const data = await updateDiningAreaTableNumbers(body.id, body.tableNumbers);
       return NextResponse.json({
         message: "Distribución de mesas actualizada con éxito.",
         data,

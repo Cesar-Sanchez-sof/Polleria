@@ -1,15 +1,17 @@
 "use client";
 
+import { AffectationIgv, ProductType } from "@prisma/client";
 import React, { useState } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogFooter,
-  DialogDescription,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -19,10 +21,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { createProduct, ProductInput } from "@/lib/services/purchases/product";
-import { ProductType, AffectationIgv } from "@prisma/client";
-import { toast } from "sonner";
 import { Spinner } from "@/components/ui/spinner";
+import { createProduct, ProductInput } from "@/lib/services/purchases/product";
+import { errorMessage } from "@/lib/utils/error-message";
 
 const SUPPLY_TYPE_LABELS: Record<ProductType, string> = {
   [ProductType.RawMaterial]: "Materia Prima",
@@ -37,7 +38,7 @@ const AFFECTATION_LABELS: Record<AffectationIgv, string> = {
 interface ProductDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSuccess: (createdProduct: any) => void;
+  onSuccess: (createdProduct: Awaited<ReturnType<typeof createProduct>>) => void;
   prefilledName?: string;
   prefilledType?: ProductType;
   prefilledAffectationIgv?: AffectationIgv | null;
@@ -53,9 +54,7 @@ export function ProductDialog({
   prefilledAffectationIgv,
   showAffectationIgv = false,
 }: ProductDialogProps) {
-  const defaultAffectation = showAffectationIgv
-    ? (prefilledAffectationIgv ?? null)
-    : null;
+  const defaultAffectation = showAffectationIgv ? (prefilledAffectationIgv ?? null) : null;
 
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState<ProductInput>({
@@ -94,8 +93,8 @@ export function ProductDialog({
       toast.success("Producto creado exitosamente");
       onSuccess(created);
       onOpenChange(false);
-    } catch (err: any) {
-      toast.error(err.message || "Error al crear producto");
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "Error al crear producto"));
     } finally {
       setLoading(false);
     }
@@ -150,9 +149,7 @@ export function ProductDialog({
                 </SelectTrigger>
                 <SelectContent className="w-(--anchor-width)">
                   <SelectItem value={ProductType.RawMaterial}>Materia Prima</SelectItem>
-                  <SelectItem value={ProductType.FinishedProduct}>
-                    Producto Terminado
-                  </SelectItem>
+                  <SelectItem value={ProductType.FinishedProduct}>Producto Terminado</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -183,9 +180,7 @@ export function ProductDialog({
                   </SelectTrigger>
                   <SelectContent className="w-(--anchor-width)">
                     <SelectItem value={ProductType.RawMaterial}>Materia Prima</SelectItem>
-                    <SelectItem value={ProductType.FinishedProduct}>
-                      Producto Terminado
-                    </SelectItem>
+                    <SelectItem value={ProductType.FinishedProduct}>Producto Terminado</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -264,11 +259,14 @@ export function ProductDialog({
                   <Input
                     id="price"
                     type="number"
-                    step="0.10"
+                    step="0.01"
                     min="0.01"
                     value={formData.price ?? ""}
                     onChange={(e) =>
-                      setFormData({ ...formData, price: e.target.value === "" ? null : parseFloat(e.target.value) })
+                      setFormData({
+                        ...formData,
+                        price: e.target.value === "" ? null : parseFloat(e.target.value),
+                      })
                     }
                     required
                   />

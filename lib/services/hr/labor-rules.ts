@@ -9,7 +9,12 @@
  * D. U. 044-2019 (Vida Ley desde el primer día).
  */
 
-export type ContractTypeCode = "Indeterminado" | "PlazoFijo" | "TiempoParcial" | "Practicas" | "LocacionServicios";
+export type ContractTypeCode =
+  | "Indeterminado"
+  | "PlazoFijo"
+  | "TiempoParcial"
+  | "Practicas"
+  | "LocacionServicios";
 export type LaborRegimeCode = "General" | "Pequena" | "Micro";
 export type PensionSystemCode = "ONP" | "AFP" | "Ninguno";
 export type LeaveTypeCode =
@@ -21,7 +26,13 @@ export type LeaveTypeCode =
   | "PermisoPersonal"
   | "LicenciaSinGoce";
 export type InsuranceTypeCode = "EsSalud" | "EPS" | "SCTR" | "VidaLey" | "SeguroPrivado";
-export type AdvanceStatusCode = "Pendiente" | "Aprobado" | "Rechazado" | "Pagado" | "Liquidado" | "Anulado";
+export type AdvanceStatusCode =
+  | "Pendiente"
+  | "Aprobado"
+  | "Rechazado"
+  | "Pagado"
+  | "Liquidado"
+  | "Anulado";
 export type RequestStatusCode = "Pendiente" | "Aprobada" | "Rechazada" | "Anulada";
 
 export const CONTRACT_TYPE_LABEL: Record<ContractTypeCode, string> = {
@@ -128,7 +139,9 @@ export function addDaysIso(iso: string, days: number): string {
 export function addMonthsIso(iso: string, months: number): string {
   const [y, m, d] = iso.split("-").map(Number);
   const target = new Date(Date.UTC(y, m - 1 + months, 1));
-  const lastDay = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+  const lastDay = new Date(
+    Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0),
+  ).getUTCDate();
   target.setUTCDate(Math.min(d, lastDay));
   return target.toISOString().slice(0, 10);
 }
@@ -162,7 +175,15 @@ export function trialEndFor(startDate: string): string {
 // Horario pactado
 // ---------------------------------------------------------------------------
 
-export const WEEKDAY_LABEL = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"] as const;
+export const WEEKDAY_LABEL = [
+  "Lunes",
+  "Martes",
+  "Miércoles",
+  "Jueves",
+  "Viernes",
+  "Sábado",
+  "Domingo",
+] as const;
 
 export interface TemplateTimes {
   id: number;
@@ -216,7 +237,8 @@ export function evaluateSchedule(
     if (!Number.isInteger(day.weekday) || day.weekday < 0 || day.weekday > 6) {
       throw new Error("Día de la semana inválido en el horario");
     }
-    if (seen.has(day.weekday)) throw new Error(`${WEEKDAY_LABEL[day.weekday]} está repetido en el horario`);
+    if (seen.has(day.weekday))
+      throw new Error(`${WEEKDAY_LABEL[day.weekday]} está repetido en el horario`);
     seen.add(day.weekday);
 
     const windows = [...new Set(day.template_ids)].map((id) => {
@@ -227,7 +249,9 @@ export function evaluateSchedule(
     windows.sort((a, b) => a.from - b.from);
     for (let i = 1; i < windows.length; i++) {
       if (windows[i].from < windows[i - 1].to) {
-        throw new Error(`${WEEKDAY_LABEL[day.weekday]}: «${windows[i - 1].name}» y «${windows[i].name}» se cruzan`);
+        throw new Error(
+          `${WEEKDAY_LABEL[day.weekday]}: «${windows[i - 1].name}» y «${windows[i].name}» se cruzan`,
+        );
       }
     }
     daily[day.weekday] = round2(windows.reduce((sum, w) => sum + (w.to - w.from) / 60, 0));
@@ -242,7 +266,9 @@ export function evaluateSchedule(
     throw new Error("El horario debe dejar al menos un día de descanso semanal obligatorio (24 h)");
   }
   if (weekly > MAX_WEEKLY_HOURS) {
-    throw new Error(`La jornada semanal (${weekly} h) supera el máximo legal de ${MAX_WEEKLY_HOURS} h`);
+    throw new Error(
+      `La jornada semanal (${weekly} h) supera el máximo legal de ${MAX_WEEKLY_HOURS} h`,
+    );
   }
   if (type === "TiempoParcial" && weekly / workingDays >= PART_TIME_MAX_DAILY_AVG_HOURS) {
     throw new Error(
@@ -252,13 +278,19 @@ export function evaluateSchedule(
   }
   if (type === "Practicas") {
     const over = daily.findIndex((h) => h > INTERN_MAX_DAILY_HOURS);
-    if (over >= 0) throw new Error(`Prácticas: ${WEEKDAY_LABEL[over]} supera las ${INTERN_MAX_DAILY_HOURS} h diarias`);
+    if (over >= 0)
+      throw new Error(
+        `Prácticas: ${WEEKDAY_LABEL[over]} supera las ${INTERN_MAX_DAILY_HOURS} h diarias`,
+      );
     if (weekly > INTERN_MAX_WEEKLY_HOURS) {
-      throw new Error(`Prácticas: la jornada semanal (${weekly} h) supera las ${INTERN_MAX_WEEKLY_HOURS} h`);
+      throw new Error(
+        `Prácticas: la jornada semanal (${weekly} h) supera las ${INTERN_MAX_WEEKLY_HOURS} h`,
+      );
     }
   }
   daily.forEach((h, i) => {
-    if (h > 8) warnings.push(`${WEEKDAY_LABEL[i]} tiene ${h} h: compénsalo para no pasar de 48 h semanales`);
+    if (h > 8)
+      warnings.push(`${WEEKDAY_LABEL[i]} tiene ${h} h: compénsalo para no pasar de 48 h semanales`);
   });
   return { weekly_hours: weekly, working_days: workingDays, daily_hours: daily, warnings };
 }
@@ -308,8 +340,13 @@ export function vacationBalance(params: {
 export type VacationCheck = { ok: true; isAdvance: boolean } | { ok: false; error: string };
 
 /** ¿Se pueden pedir `days` días de vacaciones con este saldo? (`allowAdvance` = el trabajador acepta el adelanto). */
-export function checkVacationRequest(balance: VacationBalance, days: number, allowAdvance: boolean): VacationCheck {
-  if (balance.annual_days === 0) return { ok: false, error: "Este tipo de contrato no genera derecho a vacaciones" };
+export function checkVacationRequest(
+  balance: VacationBalance,
+  days: number,
+  allowAdvance: boolean,
+): VacationCheck {
+  if (balance.annual_days === 0)
+    return { ok: false, error: "Este tipo de contrato no genera derecho a vacaciones" };
   if (days <= balance.available_days) return { ok: true, isAdvance: false };
   if (days > balance.max_with_advance) {
     return {
@@ -389,7 +426,9 @@ export function evaluateDay(params: {
   onLeave: boolean;
   now: Date;
 }): DayEvaluation {
-  const windows = params.shifts.map((s) => shiftWindow(s.start_time, s.end_time)).sort((a, b) => a.from - b.from);
+  const windows = params.shifts
+    .map((s) => shiftWindow(s.start_time, s.end_time))
+    .sort((a, b) => a.from - b.from);
   const scheduled = windows.reduce((sum, w) => sum + (w.to - w.from), 0);
   const first = windows[0]?.from ?? null;
   const last = windows.length ? Math.max(...windows.map((w) => w.to)) : null;

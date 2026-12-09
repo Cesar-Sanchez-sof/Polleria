@@ -1,15 +1,15 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { FileText, Plus, Receipt } from "lucide-react";
-import { SegmentedTabs, type SegmentedTabItem } from "@/components/shared/SegmentedTabs";
+import { useRouter } from "next/navigation";
+import { type SegmentedTabItem, SegmentedTabs } from "@/components/shared/SegmentedTabs";
 
 export type PurchasesViewKey = "list" | "add" | "informal";
 
 const ITEMS: SegmentedTabItem<PurchasesViewKey>[] = [
-  { value: "list", label: "Compras registradas", icon: <FileText />, tone: "brand" },
-  { value: "add", label: "Añadir compra", icon: <Plus />, tone: "brand" },
-  { value: "informal", label: "Sin comprobante", icon: <Receipt />, tone: "brand" },
+  { value: "list", label: "Listar", icon: <FileText />, tone: "brand" },
+  { value: "add", label: "Añadir con comprobante", icon: <Plus />, tone: "brand" },
+  { value: "informal", label: "Añadir sin comprobante", icon: <Receipt />, tone: "brand" },
 ];
 
 /** View switcher of the purchases module: keeps the active view in the `?tab=` query parameter. */

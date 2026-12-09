@@ -1,15 +1,14 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { NextRequest } from "next/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { parseUtcDate } from "@/lib/dates";
 
-const { accountFindManyMock, accountFindUniqueMock, detailAggregateMock, detailFindManyMock } = vi.hoisted(
-  () => ({
+const { accountFindManyMock, accountFindUniqueMock, detailAggregateMock, detailFindManyMock } =
+  vi.hoisted(() => ({
     accountFindManyMock: vi.fn(),
     accountFindUniqueMock: vi.fn(),
     detailAggregateMock: vi.fn(),
     detailFindManyMock: vi.fn(),
-  })
-);
+  }));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
@@ -135,12 +134,8 @@ describe("GET /api/general-ledger (libro mayor)", () => {
 
     expect(detailFindManyMock).toHaveBeenCalledWith(
       expect.objectContaining({
-        orderBy: [
-          { entry: { entryDate: "asc" } },
-          { entry: { id: "asc" } },
-          { id: "asc" },
-        ],
-      })
+        orderBy: [{ entry: { entryDate: "asc" } }, { entry: { id: "asc" } }, { id: "asc" }],
+      }),
     );
   });
 
@@ -170,7 +165,7 @@ describe("GET /api/general-ledger (libro mayor)", () => {
     const body = await (await GET(createRequest("?codigo=101"))).json();
 
     expect(
-      body.movements.map((m: { debit: number; credit: number }) => [m.debit, m.credit])
+      body.movements.map((m: { debit: number; credit: number }) => [m.debit, m.credit]),
     ).toEqual([
       [118, 0],
       [0, 118],
@@ -186,9 +181,10 @@ describe("GET /api/general-ledger (libro mayor)", () => {
     const body = await (await GET(createRequest("?codigo=101"))).json();
 
     expect(
-      body.movements.map(
-        (m: { balance: number; balanceType: string | null }) => [m.balance, m.balanceType]
-      )
+      body.movements.map((m: { balance: number; balanceType: string | null }) => [
+        m.balance,
+        m.balanceType,
+      ]),
     ).toEqual([
       [118, "deudor"],
       [-82, "acreedor"],
@@ -210,7 +206,7 @@ describe("GET /api/general-ledger (libro mayor)", () => {
           accountId: 1,
           entry: { entryDate: { lt: parseUtcDate("2025-06-01") } },
         },
-      })
+      }),
     );
     expect(body.previousBalance).toBe(150);
     expect(body.movements[0].balance).toBe(200);
@@ -230,9 +226,7 @@ describe("GET /api/general-ledger (libro mayor)", () => {
   it("filtra por el periodo indicado, inclusive en ambos extremos (C09, C10)", async () => {
     detailFindManyMock.mockResolvedValueOnce([]);
 
-    const response = await GET(
-      createRequest("?codigo=101&desde=2025-05-01&hasta=2025-05-31")
-    );
+    const response = await GET(createRequest("?codigo=101&desde=2025-05-01&hasta=2025-05-31"));
 
     expect(response.status).toBe(200);
     const where = detailFindManyMock.mock.calls[0][0].where as Record<string, unknown>;
@@ -295,12 +289,10 @@ describe("GET /api/general-ledger (libro mayor)", () => {
     const body = await (await GET(createRequest("?codigo=101"))).json();
 
     expect(
-      body.movements.map(
-        (m: { module: string; reference: string | null }) => [
-          m.module,
-          m.reference,
-        ]
-      )
+      body.movements.map((m: { module: string; reference: string | null }) => [
+        m.module,
+        m.reference,
+      ]),
     ).toEqual([
       ["Facturas de cliente", "Factura 001-461"],
       ["Facturas de proveedor", "Factura 002-123"],
@@ -312,9 +304,7 @@ describe("GET /api/general-ledger (libro mayor)", () => {
   it("devuelve la lista vacía cuando no hay movimientos (C14)", async () => {
     detailFindManyMock.mockResolvedValueOnce([]);
 
-    const response = await GET(
-      createRequest("?codigo=101&desde=2030-01-01&hasta=2030-12-31")
-    );
+    const response = await GET(createRequest("?codigo=101&desde=2030-01-01&hasta=2030-12-31"));
     const body = await response.json();
 
     expect(response.status).toBe(200);
@@ -324,7 +314,9 @@ describe("GET /api/general-ledger (libro mayor)", () => {
   });
 
   it("marca como Anulado un movimiento de asiento anulado", async () => {
-    detailFindManyMock.mockResolvedValueOnce([createDetailRow({ entryOverrides: { status: false } })]);
+    detailFindManyMock.mockResolvedValueOnce([
+      createDetailRow({ entryOverrides: { status: false } }),
+    ]);
 
     const body = await (await GET(createRequest("?codigo=101"))).json();
 

@@ -1,9 +1,9 @@
-import { NextRequest, NextResponse } from "next/server";
 import fs from "fs";
+import { NextResponse } from "next/server";
 import path from "path";
-import { getRestaurantInfo } from "@/lib/services/settings/restaurant-config.service";
-import { getVoucherPresignedUrl } from "@/lib/services/integrations/s3-storage.service";
 import { authorize } from "@/lib/auth/permissions";
+import { getVoucherPresignedUrl } from "@/lib/services/integrations/s3-storage.service";
+import { getRestaurantInfo } from "@/lib/services/settings/restaurant-config.service";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
  *       - Settings
  *     summary: Obtener y visualizar la imagen oficial del QR de Yape del restaurante
  */
-export async function GET(request: NextRequest) {
+export async function GET() {
   const auth = await authorize(["configuracion.ver", "ventas.ver", "pedidos.ver"]);
   if (!auth.ok) return auth.response;
   try {
@@ -32,7 +32,12 @@ export async function GET(request: NextRequest) {
       if (fs.existsSync(localFilePath)) {
         const fileBuffer = fs.readFileSync(localFilePath);
         const ext = path.extname(localFilePath).toLowerCase();
-        const contentType = ext === ".jpg" || ext === ".jpeg" ? "image/jpeg" : ext === ".webp" ? "image/webp" : "image/png";
+        const contentType =
+          ext === ".jpg" || ext === ".jpeg"
+            ? "image/jpeg"
+            : ext === ".webp"
+              ? "image/webp"
+              : "image/png";
         return new NextResponse(fileBuffer, {
           status: 200,
           headers: {
@@ -70,8 +75,11 @@ export async function GET(request: NextRequest) {
       return NextResponse.redirect(qrUrl, 302);
     }
 
-    return NextResponse.json({ error: "Código QR no encontrado en almacenamiento." }, { status: 404 });
-  } catch (error: any) {
+    return NextResponse.json(
+      { error: "Código QR no encontrado en almacenamiento." },
+      { status: 404 },
+    );
+  } catch (error: unknown) {
     console.error("[api/settings/restaurant/qr] Error al recuperar QR:", error);
     return NextResponse.json({ error: "Error interno al recuperar código QR." }, { status: 500 });
   }

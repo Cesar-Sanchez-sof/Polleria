@@ -83,6 +83,7 @@ export interface PaymentMethodItem {
 
 export interface IssuedVoucher {
   id: number;
+  voucherUrl?: string;
   voucherType: "Boleta" | "Factura" | "Ticket";
   series: string;
   number: number;
@@ -145,17 +146,27 @@ export interface DailySalesSummary {
 
 // Mapeo referencial de fotos para los platos de la carta (sin alterar la BD)
 const DISH_IMAGES: Record<string, string> = {
-  "1 pollo": "https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=400&auto=format&fit=crop&q=80",
-  "1/2 pollo": "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=400&auto=format&fit=crop&q=80",
-  "1/4 pollo": "https://images.unsplash.com/photo-1594221708779-94832f4320d1?w=400&auto=format&fit=crop&q=80",
-  "mostrito": "https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=400&auto=format&fit=crop&q=80",
-  "papas": "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=400&auto=format&fit=crop&q=80",
-  "tequeño": "https://images.unsplash.com/photo-1541544741938-0af808871cc0?w=400&auto=format&fit=crop&q=80",
-  "chaufa": "https://images.unsplash.com/photo-1512058564366-18510be2db19?w=400&auto=format&fit=crop&q=80",
-  "ensalada": "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&auto=format&fit=crop&q=80",
-  "inka": "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=400&auto=format&fit=crop&q=80",
-  "chicha": "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=400&auto=format&fit=crop&q=80",
-  "gaseosa": "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=400&auto=format&fit=crop&q=80",
+  "1 pollo":
+    "https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=400&auto=format&fit=crop&q=80",
+  "1/2 pollo":
+    "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=400&auto=format&fit=crop&q=80",
+  "1/4 pollo":
+    "https://images.unsplash.com/photo-1594221708779-94832f4320d1?w=400&auto=format&fit=crop&q=80",
+  mostrito:
+    "https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=400&auto=format&fit=crop&q=80",
+  papas:
+    "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=400&auto=format&fit=crop&q=80",
+  tequeño:
+    "https://images.unsplash.com/photo-1541544741938-0af808871cc0?w=400&auto=format&fit=crop&q=80",
+  chaufa:
+    "https://images.unsplash.com/photo-1512058564366-18510be2db19?w=400&auto=format&fit=crop&q=80",
+  ensalada:
+    "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&auto=format&fit=crop&q=80",
+  inka: "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=400&auto=format&fit=crop&q=80",
+  chicha:
+    "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=400&auto=format&fit=crop&q=80",
+  gaseosa:
+    "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=400&auto=format&fit=crop&q=80",
 };
 
 export function getProductImage(name: string): string {
@@ -205,7 +216,10 @@ export async function listProducts(category?: string): Promise<MenuProduct[]> {
   }));
 }
 
-export async function listOrders(filter?: { orderType?: string; status?: string }): Promise<OrderSummary[]> {
+export async function listOrders(filter?: {
+  orderType?: string;
+  status?: string;
+}): Promise<OrderSummary[]> {
   const params = new URLSearchParams();
   if (filter?.orderType) params.set("orderType", filter.orderType);
   if (filter?.status) params.set("status", filter.status);
@@ -251,8 +265,13 @@ export async function editOrder(
   id: number,
   data: {
     notes?: string;
-    items: Array<{ productId: number; quantity: number; notes?: string }>;
-  }
+    items: Array<{
+      productId: number;
+      quantity: number;
+      notes?: string;
+      itemStatus?: string;
+    }>;
+  },
 ): Promise<{ message: string }> {
   const res = await fetch(`/api/orders/${id}`, {
     method: "PUT",
@@ -268,7 +287,7 @@ export async function editOrder(
 
 export async function updateOrderStatus(
   id: number,
-  status: "Received" | "Preparing" | "Ready" | "Served"
+  status: "Received" | "Preparing" | "Ready" | "Served",
 ): Promise<{ message: string }> {
   const res = await fetch(`/api/orders/${id}`, {
     method: "PATCH",
@@ -285,12 +304,12 @@ export async function updateOrderStatus(
 export async function cancelOrder(
   id: number,
   reason: string,
-  user: string = "Mozo Salón"
+  user: string = "Mozo Salón",
 ): Promise<{ message: string }> {
   const res = await fetch(`/api/orders/${id}`, {
-    method: "PATCH",
+    method: "DELETE",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ status: "Cancelled", reason, user }),
+    body: JSON.stringify({ reason, user }),
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
@@ -311,6 +330,7 @@ export async function listPaymentMethods(): Promise<PaymentMethodItem[]> {
 
 export async function registerSale(data: {
   orderId: number;
+  cashSessionId?: number;
   orderItems?: Array<{ orderItemId: number; quantity: number }>;
   paymentTypeId?: number;
   payments?: Array<{ paymentTypeId: number; amount: number }>;
@@ -322,6 +342,7 @@ export async function registerSale(data: {
     phone?: string;
   };
   amountReceived?: number;
+  yapeProofImage?: string;
   gateway?: {
     provider?: string;
     mode?: "tap_to_pay" | "qr" | "manual";
@@ -330,7 +351,15 @@ export async function registerSale(data: {
 }): Promise<{
   message: string;
   invoice: IssuedVoucher;
-  remainingItems: Array<{ id: number; productId: number; name: string; quantity: number; unitPrice: number; subtotal: number; notes: string }>;
+  remainingItems: Array<{
+    id: number;
+    productId: number;
+    name: string;
+    quantity: number;
+    unitPrice: number;
+    subtotal: number;
+    notes: string;
+  }>;
 }> {
   const res = await fetch("/api/sales", {
     method: "POST",
@@ -375,7 +404,7 @@ export async function createCustomer(data: {
 }
 
 export async function listDailySales(
-  date: string = "today"
+  date: string = "today",
 ): Promise<{ data: IssuedVoucher[]; dailySummary: DailySalesSummary }> {
   const res = await fetch(`/api/sales?date=${encodeURIComponent(date)}`, { cache: "no-store" });
   if (!res.ok) {

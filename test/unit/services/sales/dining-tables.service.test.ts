@@ -1,17 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { ConflictError, NotFoundError, ValidationError } from "@/lib/http/route-handler";
 import {
-  listDiningTables,
   createOrReactivateDiningTable,
-  getDiningTableById,
-  updateDiningTable,
   deactivateDiningTable,
+  getDiningTableById,
   listBasicDiningTables,
+  listDiningTables,
+  updateDiningTable,
 } from "@/lib/services/sales/dining-tables.service";
-import {
-  NotFoundError,
-  ConflictError,
-  ValidationError,
-} from "@/lib/http/route-handler";
 
 const m = vi.hoisted(() => ({
   diningTableFindMany: vi.fn(),
@@ -107,6 +103,47 @@ describe("DiningTablesService (Dominio de Mesas)", () => {
         inactive: 0,
       });
     });
+
+    it("entrega a cobro S/ 1,379.70 para 32 líneas repetidas de la Mesa 1", async () => {
+      const items = [1, ...Array.from({ length: 31 }, () => 2)].map((quantity, index) => ({
+        id: index + 1,
+        productId: 7,
+        quantity,
+        billedQuantity: 0,
+        unitPrice: 21.9,
+        subtotal: quantity * 21.9,
+        itemStatus: "Pending",
+        notes: null,
+        product: { name: "1/4 Pollo a la Brasa" },
+      }));
+      m.diningTableFindMany.mockResolvedValueOnce([
+        {
+          id: 1,
+          number: 1,
+          capacity: 2,
+          active: true,
+          orders: [
+            {
+              id: 1,
+              notes: null,
+              order: {
+                id: 23029459,
+                code: "PED-23029459",
+                orderType: "Mesa",
+                orderedAt: new Date("2026-12-05T23:13:00Z"),
+                status: "Received",
+                items,
+              },
+            },
+          ],
+        },
+      ]);
+
+      const result = await listDiningTables();
+      expect(result.data[0].activeOrder?.items).toHaveLength(32);
+      expect(result.data[0].activeOrder?.total).toBe(1379.7);
+      expect(result.data[0].activeOrder?.remainingTotal).toBe(1379.7);
+    });
   });
 
   describe("listBasicDiningTables", () => {
@@ -126,12 +163,12 @@ describe("DiningTablesService (Dominio de Mesas)", () => {
 
   describe("createOrReactivateDiningTable", () => {
     it("debe lanzar ValidationError si faltan campos obligatorios", async () => {
-      await expect(
-        createOrReactivateDiningTable({ number: 0, capacity: 4 })
-      ).rejects.toThrow(ValidationError);
-      await expect(
-        createOrReactivateDiningTable({ number: 1, capacity: 0 })
-      ).rejects.toThrow(ValidationError);
+      await expect(createOrReactivateDiningTable({ number: 0, capacity: 4 })).rejects.toThrow(
+        ValidationError,
+      );
+      await expect(createOrReactivateDiningTable({ number: 1, capacity: 0 })).rejects.toThrow(
+        ValidationError,
+      );
     });
 
     it("debe lanzar ConflictError si la mesa ya existe y está activa", async () => {
@@ -141,9 +178,9 @@ describe("DiningTablesService (Dominio de Mesas)", () => {
         active: true,
       });
 
-      await expect(
-        createOrReactivateDiningTable({ number: 10, capacity: 4 })
-      ).rejects.toThrow(ConflictError);
+      await expect(createOrReactivateDiningTable({ number: 10, capacity: 4 })).rejects.toThrow(
+        ConflictError,
+      );
     });
 
     it("debe reactivar y actualizar la mesa si ya existía inactiva", async () => {
@@ -220,9 +257,7 @@ describe("DiningTablesService (Dominio de Mesas)", () => {
   describe("updateDiningTable", () => {
     it("debe lanzar NotFoundError si la mesa a actualizar no existe", async () => {
       m.diningTableFindUnique.mockResolvedValueOnce(null);
-      await expect(updateDiningTable(99, { capacity: 4 })).rejects.toThrow(
-        NotFoundError
-      );
+      await expect(updateDiningTable(99, { capacity: 4 })).rejects.toThrow(NotFoundError);
     });
 
     it("debe lanzar ConflictError si se intenta cambiar a un número ya existente", async () => {
@@ -230,9 +265,7 @@ describe("DiningTablesService (Dominio de Mesas)", () => {
         .mockResolvedValueOnce({ id: 1, number: 1, capacity: 4, active: true }) // existing table in getDiningTableById
         .mockResolvedValueOnce({ id: 2, number: 2, capacity: 4, active: true }); // duplicate check
 
-      await expect(updateDiningTable(1, { number: 2 })).rejects.toThrow(
-        ConflictError
-      );
+      await expect(updateDiningTable(1, { number: 2 })).rejects.toThrow(ConflictError);
     });
 
     it("debe actualizar exitosamente los campos de la mesa", async () => {

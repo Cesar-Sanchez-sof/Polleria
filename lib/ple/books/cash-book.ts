@@ -48,7 +48,7 @@ export function selectCashLines(lines: readonly JournalLine[]): JournalLine[] {
 
 export function buildCashBookRecords(
   lines: readonly JournalLine[],
-  snapshot: PleSnapshot
+  snapshot: PleSnapshot,
 ): PleRecord[] {
   return selectCashLines(lines).map((line) => ({
     ref: `${line.cuo} ${line.lineRef}`,

@@ -1,27 +1,27 @@
 "use client";
 
+import {
+  AlertCircle,
+  Building2,
+  Calendar,
+  CheckCircle2,
+  Clock,
+  CreditCard,
+  DollarSign,
+  FileText,
+  Package,
+  Receipt,
+  X,
+} from "lucide-react";
 import React from "react";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogFooter,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import {
-  CreditCard,
-  Building2,
-  FileText,
-  Receipt,
-  Calendar,
-  DollarSign,
-  Package,
-  CheckCircle2,
-  Clock,
-  AlertCircle,
-  X,
-} from "lucide-react";
 import type { PurchaseInvoice } from "./PurchasesTable";
 
 interface PurchaseDetailDialogProps {
@@ -102,7 +102,6 @@ export function PurchaseDetailDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="w-[95vw] sm:max-w-3xl lg:max-w-4xl max-h-[90vh] flex flex-col gap-0 p-0 overflow-hidden bg-card border border-slate-200/80 dark:border-slate-800 shadow-2xl rounded-2xl">
-
         {/* ── Header fijo ── */}
         <DialogHeader className="shrink-0 px-6 pt-6 pb-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40">
           <div className="flex items-center justify-between gap-4">
@@ -119,9 +118,7 @@ export function PurchaseDetailDialog({
                 </p>
               </div>
             </div>
-            <div className="mr-6 sm:mr-8">
-              {statusBadge()}
-            </div>
+            <div className="mr-6 sm:mr-8">{statusBadge()}</div>
           </div>
 
           {/* Cards resumen cabecera: Proveedor y Comprobante */}
@@ -139,7 +136,9 @@ export function PurchaseDetailDialog({
                   {invoice.supplier.businessName}
                 </p>
                 <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground font-mono">
-                  <span>{invoice.supplier.ruc.length === 8 ? "DNI:" : "RUC:"} {invoice.supplier.ruc}</span>
+                  <span>
+                    {invoice.supplier.ruc.length === 8 ? "DNI:" : "RUC:"} {invoice.supplier.ruc}
+                  </span>
                   {invoice.supplier.phone && <span>• Tel: {invoice.supplier.phone}</span>}
                 </div>
               </div>
@@ -168,7 +167,6 @@ export function PurchaseDetailDialog({
 
         {/* ── Cuerpo con scroll vertical ── */}
         <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
-
           {/* Bloque: Insumos de la Orden */}
           <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-background shadow-2xs overflow-hidden">
             <div className="flex items-center justify-between px-4 py-3 bg-slate-50/70 dark:bg-slate-900/40 border-b border-slate-100 dark:border-slate-800">
@@ -192,13 +190,27 @@ export function PurchaseDetailDialog({
                 <table className="w-full text-xs border-collapse">
                   <thead>
                     <tr className="border-b border-slate-100 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-900/20 text-muted-foreground">
-                      <th className="text-left py-2.5 px-3 font-semibold uppercase tracking-wider text-[10px]">Insumo</th>
-                      <th className="text-right py-2.5 px-3 font-semibold uppercase tracking-wider text-[10px] w-20">Cant.</th>
-                      <th className="text-right py-2.5 px-3 font-semibold uppercase tracking-wider text-[10px] w-24">P. Unit.</th>
-                      <th className="text-center py-2.5 px-2 font-semibold uppercase tracking-wider text-[10px] w-20">Afectación</th>
-                      <th className="text-right py-2.5 px-3 font-semibold uppercase tracking-wider text-[10px] w-24">Subtotal</th>
-                      <th className="text-right py-2.5 px-3 font-semibold uppercase tracking-wider text-[10px] w-20">IGV</th>
-                      <th className="text-right py-2.5 px-3 font-semibold uppercase tracking-wider text-[10px] w-24">Monto</th>
+                      <th className="text-left py-2.5 px-3 font-semibold uppercase tracking-wider text-[10px]">
+                        Insumo
+                      </th>
+                      <th className="text-right py-2.5 px-3 font-semibold uppercase tracking-wider text-[10px] w-20">
+                        Cant.
+                      </th>
+                      <th className="text-right py-2.5 px-3 font-semibold uppercase tracking-wider text-[10px] w-24">
+                        P. Unit.
+                      </th>
+                      <th className="text-center py-2.5 px-2 font-semibold uppercase tracking-wider text-[10px] w-20">
+                        Afectación
+                      </th>
+                      <th className="text-right py-2.5 px-3 font-semibold uppercase tracking-wider text-[10px] w-24">
+                        Subtotal
+                      </th>
+                      <th className="text-right py-2.5 px-3 font-semibold uppercase tracking-wider text-[10px] w-20">
+                        IGV
+                      </th>
+                      <th className="text-right py-2.5 px-3 font-semibold uppercase tracking-wider text-[10px] w-24">
+                        Monto
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -213,7 +225,10 @@ export function PurchaseDetailDialog({
                       const lineAmount = isIgvIncluded ? lineSubtotal : lineSubtotal + lineIgv;
 
                       return (
-                        <tr key={item.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-900/30 transition-colors">
+                        <tr
+                          key={item.id}
+                          className="hover:bg-slate-50/50 dark:hover:bg-slate-900/30 transition-colors"
+                        >
                           <td className="py-2.5 px-3">
                             <span className="font-semibold text-foreground block truncate">
                               {item.product.name}
@@ -259,7 +274,6 @@ export function PurchaseDetailDialog({
 
           {/* Bloque: Pagos Registrados y Resumen Financiero en 2 Columnas */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
-
             {/* Columna Izquierda: Historial de Pagos */}
             <div className="md:col-span-6 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-background shadow-2xs overflow-hidden flex flex-col justify-between">
               <div>
@@ -290,9 +304,7 @@ export function PurchaseDetailDialog({
                     {payments.map((p) => (
                       <div key={p.id} className="flex items-center justify-between p-3 text-xs">
                         <div>
-                          <p className="font-semibold text-foreground">
-                            {p.paymentType.name}
-                          </p>
+                          <p className="font-semibold text-foreground">{p.paymentType.name}</p>
                           <p className="text-[11px] text-muted-foreground mt-0.5">
                             {formatDateTime(p.paidAt)}
                           </p>
@@ -323,21 +335,15 @@ export function PurchaseDetailDialog({
                 </div>
                 <div className="flex justify-between items-center text-muted-foreground">
                   <span>IGV Total (18%):</span>
-                  <span className="font-mono font-medium text-foreground">
-                    S/ {igv.toFixed(2)}
-                  </span>
+                  <span className="font-mono font-medium text-foreground">S/ {igv.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between items-center border-t border-slate-200/60 dark:border-slate-800 pt-2 text-sm font-bold text-foreground">
                   <span>Monto Total:</span>
-                  <span className="font-mono text-base">
-                    S/ {totalAmount.toFixed(2)}
-                  </span>
+                  <span className="font-mono text-base">S/ {totalAmount.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between items-center text-emerald-700 dark:text-emerald-400">
                   <span className="font-medium">Total Pagado:</span>
-                  <span className="font-mono font-semibold">
-                    S/ {totalPaid.toFixed(2)}
-                  </span>
+                  <span className="font-mono font-semibold">S/ {totalPaid.toFixed(2)}</span>
                 </div>
                 <div
                   className={`flex justify-between items-center border-t border-slate-200/60 dark:border-slate-800 pt-2 ${
@@ -346,7 +352,9 @@ export function PurchaseDetailDialog({
                       : "text-emerald-700 dark:text-emerald-400"
                   }`}
                 >
-                  <span className="font-bold text-xs uppercase tracking-wider">Saldo Pendiente:</span>
+                  <span className="font-bold text-xs uppercase tracking-wider">
+                    Saldo Pendiente:
+                  </span>
                   <span className="font-mono text-lg font-black">
                     S/ {pendingBalance.toFixed(2)}
                   </span>

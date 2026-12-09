@@ -36,12 +36,9 @@ function sumByPrefixes(balances: Record<string, number>, prefixes: string[]): nu
 }
 
 /** Variación neta de efectivo (Δ) del conjunto de cuentas con esos prefijos. */
-function delta(
-  params: CashFlowStatementParams,
-  prefixes: string[]
-): number {
+function delta(params: CashFlowStatementParams, prefixes: string[]): number {
   return r2(
-    sumByPrefixes(params.finalBalances, prefixes) - sumByPrefixes(params.initialBalances, prefixes)
+    sumByPrefixes(params.finalBalances, prefixes) - sumByPrefixes(params.initialBalances, prefixes),
   );
 }
 
@@ -59,7 +56,11 @@ function natureOf(movement: PeriodMovement): string {
 /** ¿Es cuenta de resultados (Ingreso/Gasto/Costo) para el resultado del período (D3)? */
 function isProfitAndLoss(movement: PeriodMovement): boolean {
   if (movement.accountType) {
-    return movement.accountType === "Ingreso" || movement.accountType === "Gasto" || movement.accountType === "Costo";
+    return (
+      movement.accountType === "Ingreso" ||
+      movement.accountType === "Gasto" ||
+      movement.accountType === "Costo"
+    );
   }
   const head = movement.accountCode[0];
   return head === "6" || head === "7";
@@ -68,7 +69,7 @@ function isProfitAndLoss(movement: PeriodMovement): boolean {
 /** Saldo firmado de las cuentas del período que cumplen `match` (usa `signedBalance`). */
 function periodSigned(
   movements: PeriodMovement[],
-  match: (movement: PeriodMovement) => boolean
+  match: (movement: PeriodMovement) => boolean,
 ): number {
   let total = 0;
   for (const movement of movements) {
@@ -173,18 +174,17 @@ export function buildCashFlowStatement(params: CashFlowStatementParams): CashFlo
 
   // Resultado neto del período: ingresos (acreedora) − gastos/costos (deudora).
   const netProfit = r2(
-    movements
-      .filter(isProfitAndLoss)
-      .reduce((sum, movement) => {
-        const signed = signedBalance(natureOf(movement), movement.debit, movement.credit);
-        return sum + (natureOf(movement) === "Ingreso" ? signed : -signed);
-      }, 0)
+    movements.filter(isProfitAndLoss).reduce((sum, movement) => {
+      const signed = signedBalance(natureOf(movement), movement.debit, movement.credit);
+      return sum + (natureOf(movement) === "Ingreso" ? signed : -signed);
+    }, 0),
   );
 
   // Ajustes por partidas que no afectan el efectivo (FR-002).
   const depreciation = periodSigned(movements, matchesPrefix(["68"]));
   const unrealizedExchangeDifference = r2(
-    periodSigned(movements, matchesPrefix(["676"])) - periodSigned(movements, matchesPrefix(["776"]))
+    periodSigned(movements, matchesPrefix(["676"])) -
+      periodSigned(movements, matchesPrefix(["776"])),
   );
   const adjustmentsTotal = r2(depreciation + unrealizedExchangeDifference);
 
@@ -195,7 +195,7 @@ export function buildCashFlowStatement(params: CashFlowStatementParams): CashFlo
   const payrollPayable = delta(params, ["41"]);
   const taxesPayable = delta(params, ["40"]);
   const workingCapitalTotal = r2(
-    accountsReceivable + inventories + accountsPayable + payrollPayable + taxesPayable
+    accountsReceivable + inventories + accountsPayable + payrollPayable + taxesPayable,
   );
 
   const netCashOperating = r2(netProfit + adjustmentsTotal + workingCapitalTotal);
@@ -203,7 +203,9 @@ export function buildCashFlowStatement(params: CashFlowStatementParams): CashFlo
   /* --- Actividades de inversión ------------------------------------ */
 
   // Compras de PP.EE.: Δ(33) descontando las obligaciones aún pendientes Δ(465) (D6.5).
-  const propertyPlantEquipmentPurchases = r2(-Math.max(0, delta(params, ["33"]) - delta(params, ["465"])));
+  const propertyPlantEquipmentPurchases = r2(
+    -Math.max(0, delta(params, ["33"]) - delta(params, ["465"])),
+  );
   // Ventas/desinversiones: caídas de activos fijos (33) e inversiones (30) (D6.6).
   const assetSales = r2(Math.max(0, -delta(params, ["33"])) + Math.max(0, -delta(params, ["30"])));
   const netCashInvesting = r2(propertyPlantEquipmentPurchases + assetSales);
@@ -216,7 +218,7 @@ export function buildCashFlowStatement(params: CashFlowStatementParams): CashFlo
   const dividendsPaid = r2(
     -movements
       .filter(matchesPrefix(["407"]))
-      .reduce((sum, movement) => sum + (Number(movement.debit) || 0), 0)
+      .reduce((sum, movement) => sum + (Number(movement.debit) || 0), 0),
   );
   const netCashFinancing = r2(capitalContributions + financialObligations + dividendsPaid);
 

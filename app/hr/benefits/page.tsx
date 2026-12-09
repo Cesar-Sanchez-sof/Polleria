@@ -1,21 +1,40 @@
 "use client";
 
+import {
+  Ban,
+  Banknote,
+  CheckCircle2,
+  Edit2,
+  HandCoins,
+  HeartHandshake,
+  MinusCircle,
+  Plus,
+  Power,
+  ShieldPlus,
+  XCircle,
+} from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Ban, Banknote, CheckCircle2, Edit2, HandCoins, HeartHandshake, MinusCircle, Plus, Power, ShieldPlus, XCircle } from "lucide-react";
 import { toast } from "sonner";
-import { AppButton } from "@/components/shared/AppButton";
+import { usePermissions } from "@/components/personalized/PermissionsProvider";
 import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
+import { AppButton } from "@/components/shared/AppButton";
 import { DataTable, type DataTableColumn } from "@/components/shared/DataTable";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { RowActions } from "@/components/shared/RowActions";
 import { SegmentedTabs } from "@/components/shared/SegmentedTabs";
 import { StatCard } from "@/components/shared/StatCard";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { usePermissions } from "@/components/personalized/PermissionsProvider";
 import type { AdvanceDto, InsuranceDto } from "@/lib/services/hr/benefits.service";
 import { AdvanceBadge } from "../_components/HrBadges";
 import { AdvanceDialog, InsuranceDialog } from "../_components/RequestDialogs";
@@ -46,14 +65,34 @@ export default function BenefitsPage() {
           value={tab}
           onValueChange={setSelected}
           items={[
-            ...(can("seguros.ver") ? [{ value: "insurances" as const, label: "Seguros", icon: <ShieldPlus className="h-3.5 w-3.5" /> }] : []),
-            ...(can("anticipos.ver") ? [{ value: "advances" as const, label: "Adelantos de sueldo", icon: <HandCoins className="h-3.5 w-3.5" /> }] : []),
+            ...(can("seguros.ver")
+              ? [
+                  {
+                    value: "insurances" as const,
+                    label: "Seguros",
+                    icon: <ShieldPlus className="h-3.5 w-3.5" />,
+                  },
+                ]
+              : []),
+            ...(can("anticipos.ver")
+              ? [
+                  {
+                    value: "advances" as const,
+                    label: "Adelantos de sueldo",
+                    icon: <HandCoins className="h-3.5 w-3.5" />,
+                  },
+                ]
+              : []),
           ]}
         />
       </ModuleHeader>
       <main className="flex min-w-0 flex-1 flex-col gap-5 p-4 sm:p-6">
-        {tab === "insurances" && can("seguros.ver") && <InsurancesSection filtersOpen={filtersOpen} />}
-        {tab === "advances" && can("anticipos.ver") && <AdvancesSection filtersOpen={filtersOpen} />}
+        {tab === "insurances" && can("seguros.ver") && (
+          <InsurancesSection filtersOpen={filtersOpen} />
+        )}
+        {tab === "advances" && can("anticipos.ver") && (
+          <AdvancesSection filtersOpen={filtersOpen} />
+        )}
       </main>
     </>
   );
@@ -76,13 +115,15 @@ function InsurancesSection({ filtersOpen }: { filtersOpen: boolean }) {
     }
   }, []);
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- carga inicial de datos remotos
     load();
   }, [load]);
 
   async function toggle(i: InsuranceDto) {
     try {
-      await api(`/api/insurances/${i.insurance_id}`, { method: "PATCH", body: { active: !i.active } });
+      await api(`/api/insurances/${i.insurance_id}`, {
+        method: "PATCH",
+        body: { active: !i.active },
+      });
       toast.success(i.active ? "Seguro dado de baja" : "Seguro reactivado");
       load();
     } catch (e) {
@@ -104,7 +145,13 @@ function InsurancesSection({ filtersOpen }: { filtersOpen: boolean }) {
       header: "Trabajador",
       sortable: true,
       sortValue: (i) => i.employee_name,
-      primary: { title: (i) => i.employee_name, subtitle: (i) => `DNI ${i.employee_dni}`, icon: <ShieldPlus />, iconTone: "emerald", href: (i) => `/hr/employees/${i.employee_id}` },
+      primary: {
+        title: (i) => i.employee_name,
+        subtitle: (i) => `DNI ${i.employee_dni}`,
+        icon: <ShieldPlus />,
+        iconTone: "emerald",
+        href: (i) => `/hr/employees/${i.employee_id}`,
+      },
     },
     {
       key: "type",
@@ -119,13 +166,34 @@ function InsurancesSection({ filtersOpen }: { filtersOpen: boolean }) {
         </div>
       ),
     },
-    { key: "dates", header: "Cobertura", cell: (i) => <span className="text-xs">{`${fmtDate(i.start_date)} → ${i.end_date ? fmtDate(i.end_date) : "sin fin"}`}</span> },
-    { key: "cost", header: "Costo mensual", align: "right", cell: (i) => <span className="font-mono text-xs">{money.format(i.monthly_cost)}</span> },
+    {
+      key: "dates",
+      header: "Cobertura",
+      cell: (i) => (
+        <span className="text-xs">{`${fmtDate(i.start_date)} → ${i.end_date ? fmtDate(i.end_date) : "sin fin"}`}</span>
+      ),
+    },
+    {
+      key: "cost",
+      header: "Costo mensual",
+      align: "right",
+      cell: (i) => <span className="font-mono text-xs">{money.format(i.monthly_cost)}</span>,
+    },
     {
       key: "validity",
       header: "Vigencia",
       cell: (i) => (
-        <StatusBadge tone={i.validity === "Vigente" ? "success" : i.validity === "Por vencer" ? "warning" : i.validity === "Vencida" ? "danger" : "neutral"}>
+        <StatusBadge
+          tone={
+            i.validity === "Vigente"
+              ? "success"
+              : i.validity === "Por vencer"
+                ? "warning"
+                : i.validity === "Vencida"
+                  ? "danger"
+                  : "neutral"
+          }
+        >
           {i.validity}
         </StatusBadge>
       ),
@@ -138,8 +206,22 @@ function InsurancesSection({ filtersOpen }: { filtersOpen: boolean }) {
         <RowActions
           size="sm"
           actions={[
-            { key: "edit", label: "Editar", icon: <Edit2 />, tone: "amber", hidden: !can("seguros.editar"), onClick: () => setEditing(i) },
-            { key: "toggle", label: i.active ? "Dar de baja" : "Reactivar", icon: <Power />, tone: i.active ? "rose" : "emerald", hidden: !can("seguros.editar"), onClick: () => toggle(i) },
+            {
+              key: "edit",
+              label: "Editar",
+              icon: <Edit2 />,
+              tone: "amber",
+              hidden: !can("seguros.editar"),
+              onClick: () => setEditing(i),
+            },
+            {
+              key: "toggle",
+              label: i.active ? "Dar de baja" : "Reactivar",
+              icon: <Power />,
+              tone: i.active ? "rose" : "emerald",
+              hidden: !can("seguros.editar"),
+              onClick: () => toggle(i),
+            },
           ]}
         />
       ),
@@ -149,10 +231,37 @@ function InsurancesSection({ filtersOpen }: { filtersOpen: boolean }) {
   return (
     <>
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <StatCard layout="label-first" tone="emerald" icon={<ShieldPlus />} label="Coberturas activas" value={active.length} colorValue />
-        <StatCard layout="label-first" tone="blue" icon={<HeartHandshake />} label="Trabajadores con Vida Ley" value={metrics.vidaLey} colorValue />
-        <StatCard layout="label-first" tone="amber" icon={<Ban />} label="Por vencer o vencidas" value={metrics.expiring} colorValue />
-        <StatCard layout="label-first" tone="neutral" icon={<Banknote />} label="Costo mensual" value={money.format(metrics.cost)} />
+        <StatCard
+          layout="label-first"
+          tone="emerald"
+          icon={<ShieldPlus />}
+          label="Coberturas activas"
+          value={active.length}
+          colorValue
+        />
+        <StatCard
+          layout="label-first"
+          tone="blue"
+          icon={<HeartHandshake />}
+          label="Trabajadores con Vida Ley"
+          value={metrics.vidaLey}
+          colorValue
+        />
+        <StatCard
+          layout="label-first"
+          tone="amber"
+          icon={<Ban />}
+          label="Por vencer o vencidas"
+          value={metrics.expiring}
+          colorValue
+        />
+        <StatCard
+          layout="label-first"
+          tone="neutral"
+          icon={<Banknote />}
+          label="Costo mensual"
+          value={money.format(metrics.cost)}
+        />
       </div>
       {filtersOpen && (
         <AdvancedFilterBar
@@ -167,7 +276,12 @@ function InsurancesSection({ filtersOpen }: { filtersOpen: boolean }) {
           itemLabel="seguros"
         >
           <label className="flex items-center gap-2 text-xs">
-            <input type="checkbox" className="h-4 w-4 accent-primary" checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} />
+            <input
+              type="checkbox"
+              className="h-4 w-4 accent-primary"
+              checked={showInactive}
+              onChange={(e) => setShowInactive(e.target.checked)}
+            />
             Mostrar seguros dados de baja
           </label>
         </AdvancedFilterBar>
@@ -220,7 +334,6 @@ function AdvancesSection({ filtersOpen }: { filtersOpen: boolean }) {
     }
   }, []);
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- carga inicial de datos remotos
     load();
   }, [load]);
 
@@ -229,21 +342,34 @@ function AdvancesSection({ filtersOpen }: { filtersOpen: boolean }) {
       pending: rows.filter((r) => r.status === "Pendiente").length,
       toPay: rows.filter((r) => r.status === "Aprobado").length,
       outstanding: rows.filter((r) => r.status === "Pagado").reduce((s, r) => s + r.balance, 0),
-      monthly: rows.filter((r) => r.status === "Pagado").reduce((s, r) => s + Math.min(r.installment_amount, r.balance), 0),
+      monthly: rows
+        .filter((r) => r.status === "Pagado")
+        .reduce((s, r) => s + Math.min(r.installment_amount, r.balance), 0),
     }),
     [rows],
   );
 
   const edit = can("anticipos.editar");
   const query = search.trim().toLowerCase();
-  const visible = rows.filter((r) => !query || r.employee_name.toLowerCase().includes(query) || r.reason.toLowerCase().includes(query));
+  const visible = rows.filter(
+    (r) =>
+      !query ||
+      r.employee_name.toLowerCase().includes(query) ||
+      r.reason.toLowerCase().includes(query),
+  );
   const columns: DataTableColumn<AdvanceDto>[] = [
     {
       key: "employee",
       header: "Trabajador",
       sortable: true,
       sortValue: (a) => a.employee_name,
-      primary: { title: (a) => a.employee_name, subtitle: (a) => fmtDate(a.request_date), icon: <HandCoins />, iconTone: "amber", href: (a) => `/hr/employees/${a.employee_id}` },
+      primary: {
+        title: (a) => a.employee_name,
+        subtitle: (a) => fmtDate(a.request_date),
+        icon: <HandCoins />,
+        iconTone: "amber",
+        href: (a) => `/hr/employees/${a.employee_id}`,
+      },
     },
     {
       key: "amount",
@@ -258,12 +384,20 @@ function AdvancesSection({ filtersOpen }: { filtersOpen: boolean }) {
         </div>
       ),
     },
-    { key: "reason", header: "Motivo", cell: (a) => <span className="text-xs text-muted-foreground">{a.reason}</span> },
+    {
+      key: "reason",
+      header: "Motivo",
+      cell: (a) => <span className="text-xs text-muted-foreground">{a.reason}</span>,
+    },
     {
       key: "balance",
       header: "Saldo por descontar",
       align: "right",
-      cell: (a) => <span className="font-mono text-xs">{a.status === "Pagado" || a.status === "Liquidado" ? money.format(a.balance) : "—"}</span>,
+      cell: (a) => (
+        <span className="font-mono text-xs">
+          {a.status === "Pagado" || a.status === "Liquidado" ? money.format(a.balance) : "—"}
+        </span>
+      ),
     },
     {
       key: "status",
@@ -277,7 +411,11 @@ function AdvancesSection({ filtersOpen }: { filtersOpen: boolean }) {
               {a.journal_entry_id ? " · asiento 141 / caja registrado" : ""}
             </span>
           )}
-          {a.review_note && <span className="max-w-40 truncate text-[11px] text-muted-foreground">{a.review_note}</span>}
+          {a.review_note && (
+            <span className="max-w-40 truncate text-[11px] text-muted-foreground">
+              {a.review_note}
+            </span>
+          )}
         </div>
       ),
     },
@@ -289,10 +427,38 @@ function AdvancesSection({ filtersOpen }: { filtersOpen: boolean }) {
         <RowActions
           size="sm"
           actions={[
-            { key: "approve", label: "Aprobar", icon: <CheckCircle2 />, tone: "emerald", hidden: !edit || a.status !== "Pendiente", onClick: () => setActing({ advance: a, action: "approve" }) },
-            { key: "reject", label: "Rechazar", icon: <XCircle />, tone: "rose", hidden: !edit || a.status !== "Pendiente", onClick: () => setActing({ advance: a, action: "reject" }) },
-            { key: "pay", label: "Registrar entrega", icon: <Banknote />, tone: "blue", hidden: !edit || a.status !== "Aprobado", onClick: () => setActing({ advance: a, action: "pay" }) },
-            { key: "deduct", label: "Registrar descuento", icon: <MinusCircle />, tone: "amber", hidden: !edit || a.status !== "Pagado", onClick: () => setActing({ advance: a, action: "deduct" }) },
+            {
+              key: "approve",
+              label: "Aprobar",
+              icon: <CheckCircle2 />,
+              tone: "emerald",
+              hidden: !edit || a.status !== "Pendiente",
+              onClick: () => setActing({ advance: a, action: "approve" }),
+            },
+            {
+              key: "reject",
+              label: "Rechazar",
+              icon: <XCircle />,
+              tone: "rose",
+              hidden: !edit || a.status !== "Pendiente",
+              onClick: () => setActing({ advance: a, action: "reject" }),
+            },
+            {
+              key: "pay",
+              label: "Registrar entrega",
+              icon: <Banknote />,
+              tone: "blue",
+              hidden: !edit || a.status !== "Aprobado",
+              onClick: () => setActing({ advance: a, action: "pay" }),
+            },
+            {
+              key: "deduct",
+              label: "Registrar descuento",
+              icon: <MinusCircle />,
+              tone: "amber",
+              hidden: !edit || a.status !== "Pagado",
+              onClick: () => setActing({ advance: a, action: "deduct" }),
+            },
             {
               key: "cancel",
               label: "Anular",
@@ -310,10 +476,36 @@ function AdvancesSection({ filtersOpen }: { filtersOpen: boolean }) {
   return (
     <>
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <StatCard layout="label-first" tone="amber" icon={<HandCoins />} label="Por aprobar" value={metrics.pending} colorValue />
-        <StatCard layout="label-first" tone="blue" icon={<Banknote />} label="Aprobados por entregar" value={metrics.toPay} colorValue />
-        <StatCard layout="label-first" tone="rose" icon={<MinusCircle />} label="Saldo por descontar" value={money.format(metrics.outstanding)} />
-        <StatCard layout="label-first" tone="neutral" icon={<MinusCircle />} label="Descuento del próximo mes" value={money.format(metrics.monthly)} />
+        <StatCard
+          layout="label-first"
+          tone="amber"
+          icon={<HandCoins />}
+          label="Por aprobar"
+          value={metrics.pending}
+          colorValue
+        />
+        <StatCard
+          layout="label-first"
+          tone="blue"
+          icon={<Banknote />}
+          label="Aprobados por entregar"
+          value={metrics.toPay}
+          colorValue
+        />
+        <StatCard
+          layout="label-first"
+          tone="rose"
+          icon={<MinusCircle />}
+          label="Saldo por descontar"
+          value={money.format(metrics.outstanding)}
+        />
+        <StatCard
+          layout="label-first"
+          tone="neutral"
+          icon={<MinusCircle />}
+          label="Descuento del próximo mes"
+          value={money.format(metrics.monthly)}
+        />
       </div>
       {can("anticipos.crear") && (
         <div className="flex justify-end">
@@ -372,8 +564,16 @@ function AdvancesSection({ filtersOpen }: { filtersOpen: boolean }) {
 const ACTION_TEXT: Record<AdvanceAction, { title: string; button: string; done: string }> = {
   approve: { title: "Aprobar adelanto", button: "Aprobar", done: "Adelanto aprobado" },
   reject: { title: "Rechazar adelanto", button: "Rechazar", done: "Adelanto rechazado" },
-  pay: { title: "Registrar entrega", button: "Registrar entrega", done: "Entrega registrada y contabilizada (141 Adelantos / Caja-Bancos)" },
-  deduct: { title: "Registrar descuento manual", button: "Registrar descuento", done: "Descuento registrado" },
+  pay: {
+    title: "Registrar entrega",
+    button: "Registrar entrega",
+    done: "Entrega registrada y contabilizada (141 Adelantos / Caja-Bancos)",
+  },
+  deduct: {
+    title: "Registrar descuento manual",
+    button: "Registrar descuento",
+    done: "Descuento registrado",
+  },
   cancel: { title: "Anular adelanto", button: "Anular", done: "Adelanto anulado" },
 };
 
@@ -390,7 +590,9 @@ function AdvanceActionDialog({
 }) {
   const [note, setNote] = useState("");
   const [method, setMethod] = useState("Efectivo");
-  const [amount, setAmount] = useState(String(Math.min(advance.installment_amount, advance.balance)));
+  const [amount, setAmount] = useState(
+    String(Math.min(advance.installment_amount, advance.balance)),
+  );
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const text = ACTION_TEXT[action];
@@ -399,7 +601,10 @@ function AdvanceActionDialog({
     setSaving(true);
     setError(null);
     try {
-      await api(`/api/advances/${advance.advance_id}`, { method: "PATCH", body: { action, note, payment_method: method, amount } });
+      await api(`/api/advances/${advance.advance_id}`, {
+        method: "PATCH",
+        body: { action, note, payment_method: method, amount },
+      });
       onDone(text.done);
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudo actualizar");
@@ -414,13 +619,19 @@ function AdvanceActionDialog({
         <DialogHeader>
           <DialogTitle>{text.title}</DialogTitle>
           <DialogDescription>
-            {advance.employee_name}: {money.format(advance.amount)} en {advance.installments} cuota(s) — {advance.reason}
+            {advance.employee_name}: {money.format(advance.amount)} en {advance.installments}{" "}
+            cuota(s) — {advance.reason}
           </DialogDescription>
         </DialogHeader>
         {action === "pay" && (
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="adv-method">Medio de entrega</Label>
-            <NativeSelect id="adv-method" className="w-full" value={method} onChange={(e) => setMethod(e.target.value)}>
+            <NativeSelect
+              id="adv-method"
+              className="w-full"
+              value={method}
+              onChange={(e) => setMethod(e.target.value)}
+            >
               {["Efectivo", "Transferencia", "Yape", "Plin"].map((m) => (
                 <NativeSelectOption key={m} value={m}>
                   {m}
@@ -432,16 +643,32 @@ function AdvanceActionDialog({
         {action === "deduct" && (
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="adv-amount">Monto descontado (S/)</Label>
-            <Input id="adv-amount" type="number" min={0.01} step="0.01" max={advance.balance} value={amount} onChange={(e) => setAmount(e.target.value)} />
-            <p className="text-[11px] text-muted-foreground">Saldo pendiente: {money.format(advance.balance)}</p>
+            <Input
+              id="adv-amount"
+              type="number"
+              min={0.01}
+              step="0.01"
+              max={advance.balance}
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+            />
+            <p className="text-[11px] text-muted-foreground">
+              Saldo pendiente: {money.format(advance.balance)}
+            </p>
           </div>
         )}
         {(action === "approve" || action === "reject" || action === "cancel") && (
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="adv-note">
-              {action === "reject" ? "Motivo del rechazo" : "Observación"} {action === "reject" && <span className="text-red-500">*</span>}
+              {action === "reject" ? "Motivo del rechazo" : "Observación"}{" "}
+              {action === "reject" && <span className="text-red-500">*</span>}
             </Label>
-            <Input id="adv-note" maxLength={255} value={note} onChange={(e) => setNote(e.target.value)} />
+            <Input
+              id="adv-note"
+              maxLength={255}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+            />
           </div>
         )}
         {error && <p className="text-sm font-medium text-rose-600">{error}</p>}
@@ -449,7 +676,11 @@ function AdvanceActionDialog({
           <AppButton variant="secondary" onClick={onClose} disabled={saving}>
             Cancelar
           </AppButton>
-          <AppButton variant={action === "reject" || action === "cancel" ? "danger" : "primary"} loading={saving} onClick={submit}>
+          <AppButton
+            variant={action === "reject" || action === "cancel" ? "danger" : "primary"}
+            loading={saving}
+            onClick={submit}
+          >
             {text.button}
           </AppButton>
         </DialogFooter>

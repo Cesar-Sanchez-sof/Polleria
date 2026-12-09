@@ -208,7 +208,8 @@ export const SEMANTIC_DATASETS: Record<string, SemanticDataset> = {
           NATURAL: "Persona Natural",
           JURIDICA: "Persona Jurídica",
         },
-        customExtractor: (r) => (r.customer as { personType?: string } | undefined)?.personType || "Natural",
+        customExtractor: (r) =>
+          (r.customer as { personType?: string } | undefined)?.personType || "Natural",
       },
       {
         id: "sesionCaja",
@@ -216,7 +217,7 @@ export const SEMANTIC_DATASETS: Record<string, SemanticDataset> = {
         kind: "dimension",
         dataType: "number",
         prismaField: "cashSessionId",
-        customExtractor: (r) => r.cashSessionId ? `Caja #${r.cashSessionId}` : "Sin Sesión",
+        customExtractor: (r) => (r.cashSessionId ? `Caja #${r.cashSessionId}` : "Sin Sesión"),
       },
       {
         id: "subtotal",
@@ -320,7 +321,8 @@ export const SEMANTIC_DATASETS: Record<string, SemanticDataset> = {
         kind: "dimension",
         dataType: "string",
         prismaPath: "supplier.businessName",
-        customExtractor: (r) => (r.supplier as { businessName?: string } | undefined)?.businessName || "Sin Proveedor",
+        customExtractor: (r) =>
+          (r.supplier as { businessName?: string } | undefined)?.businessName || "Sin Proveedor",
       },
       {
         id: "rucProveedor",
@@ -441,8 +443,7 @@ export const SEMANTIC_DATASETS: Record<string, SemanticDataset> = {
         dataType: "number",
         isCalculated: true,
         allowedAggregations: ["sum"],
-        calculate: (row) =>
-          (Number(row.currentStock) || 0) * (Number(row.averageCost) || 0),
+        calculate: (row) => (Number(row.currentStock) || 0) * (Number(row.averageCost) || 0),
       },
       {
         id: "productosBajoMinimo",
@@ -465,7 +466,8 @@ export const SEMANTIC_DATASETS: Record<string, SemanticDataset> = {
   contabilidad: {
     id: "contabilidad",
     label: "Contabilidad y Libro Diario",
-    description: "Asientos y detalles contables, cuentas del PCGE, movimientos deudores y acreedores.",
+    description:
+      "Asientos y detalles contables, cuentas del PCGE, movimientos deudores y acreedores.",
     prismaModel: "journalEntryDetail",
     requiredPermission: "asientos.ver",
     isTransactional: true,
@@ -530,7 +532,8 @@ export const SEMANTIC_DATASETS: Record<string, SemanticDataset> = {
         kind: "dimension",
         dataType: "string",
         prismaPath: "entry.book",
-        customExtractor: (r) => (r.entry as { book?: string } | undefined)?.book || "Diario General",
+        customExtractor: (r) =>
+          (r.entry as { book?: string } | undefined)?.book || "Diario General",
       },
       {
         id: "fecha",
@@ -573,7 +576,8 @@ export const SEMANTIC_DATASETS: Record<string, SemanticDataset> = {
         kind: "dimension",
         dataType: "string",
         prismaPath: "entry.responsible",
-        customExtractor: (r) => (r.entry as { responsible?: string } | undefined)?.responsible || "Sistema",
+        customExtractor: (r) =>
+          (r.entry as { responsible?: string } | undefined)?.responsible || "Sistema",
       },
       {
         id: "codigoAsiento",
@@ -808,7 +812,8 @@ export const SEMANTIC_DATASETS: Record<string, SemanticDataset> = {
           RawMaterial: "Insumo",
           FinishedProduct: "Producto Terminado",
         },
-        customExtractor: (r) => (r.product as { type?: string } | undefined)?.type || "FinishedProduct",
+        customExtractor: (r) =>
+          (r.product as { type?: string } | undefined)?.type || "FinishedProduct",
       },
       {
         id: "estadoPlato",
@@ -835,7 +840,8 @@ export const SEMANTIC_DATASETS: Record<string, SemanticDataset> = {
           Llevar: "Para Llevar",
           Delivery: "Delivery",
         },
-        customExtractor: (r) => (r.order as { orderType?: string } | undefined)?.orderType || "Mesa",
+        customExtractor: (r) =>
+          (r.order as { orderType?: string } | undefined)?.orderType || "Mesa",
       },
       {
         id: "estadoPedido",
@@ -925,7 +931,8 @@ export const SEMANTIC_DATASETS: Record<string, SemanticDataset> = {
         kind: "dimension",
         dataType: "string",
         prismaPath: "paymentType.name",
-        customExtractor: (r) => (r.paymentType as { name?: string } | undefined)?.name || "Efectivo",
+        customExtractor: (r) =>
+          (r.paymentType as { name?: string } | undefined)?.name || "Efectivo",
       },
       {
         id: "fecha",
@@ -992,8 +999,8 @@ export const SEMANTIC_DATASETS: Record<string, SemanticDataset> = {
         dataType: "string",
         prismaPath: "purchaseOrder.supplier.businessName",
         customExtractor: (r) =>
-          ((r.purchaseOrder as { supplier?: { businessName?: string } } | undefined)?.supplier?.businessName) ||
-          "Proveedor",
+          (r.purchaseOrder as { supplier?: { businessName?: string } } | undefined)?.supplier
+            ?.businessName || "Proveedor",
       },
       {
         id: "estado",

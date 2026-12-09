@@ -15,7 +15,12 @@
  *
  * Las tasas cambian por norma (RMV, UIT, comisiones SBS): actualízalas aquí.
  */
-import { MINIMUM_WAGE, type ContractTypeCode, type LaborRegimeCode, type PensionSystemCode } from "./labor-rules";
+import {
+  type ContractTypeCode,
+  type LaborRegimeCode,
+  MINIMUM_WAGE,
+  type PensionSystemCode,
+} from "./labor-rules";
 
 /** Unidad Impositiva Tributaria vigente (S/). */
 export const UIT = 5350;
@@ -26,7 +31,12 @@ export const AFP_INSURANCE_RATE = 0.0137;
 /** Remuneración máxima asegurable para la prima de seguro AFP. */
 export const AFP_MAX_INSURABLE = 12234.11;
 /** Comisión sobre la remuneración (flujo) de cada AFP. */
-export const AFP_COMMISSION: Record<string, number> = { Habitat: 0.0147, Integra: 0.0155, Prima: 0.016, Profuturo: 0.0169 };
+export const AFP_COMMISSION: Record<string, number> = {
+  Habitat: 0.0147,
+  Integra: 0.0155,
+  Prima: 0.016,
+  Profuturo: 0.0169,
+};
 export const ESSALUD_RATE = 0.09;
 export const OVERTIME_FIRST_RATE = 0.25;
 export const OVERTIME_NEXT_RATE = 0.35;
@@ -52,7 +62,10 @@ export function familyAllowanceAmount(): number {
 }
 
 /** Pago de horas extra a partir de los minutos extra de cada día. */
-export function overtimePay(baseSalary: number, dailyExtraMinutes: number[]): { minutes: number; amount: number } {
+export function overtimePay(
+  baseSalary: number,
+  dailyExtraMinutes: number[],
+): { minutes: number; amount: number } {
   const hourly = baseSalary / 30 / 8;
   let minutes = 0;
   let amount = 0;
@@ -61,18 +74,32 @@ export function overtimePay(baseSalary: number, dailyExtraMinutes: number[]): { 
     const first = Math.min(extra, 120);
     const rest = Math.max(0, extra - 120);
     minutes += extra;
-    amount += (first / 60) * hourly * (1 + OVERTIME_FIRST_RATE) + (rest / 60) * hourly * (1 + OVERTIME_NEXT_RATE);
+    amount +=
+      (first / 60) * hourly * (1 + OVERTIME_FIRST_RATE) +
+      (rest / 60) * hourly * (1 + OVERTIME_NEXT_RATE);
   }
   return { minutes, amount: r2(amount) };
 }
 
-export function pensionDeduction(gross: number, system: PensionSystemCode, afpName: string | null): { amount: number; detail: Record<string, number> } {
-  if (system === "ONP") return { amount: r2(gross * ONP_RATE), detail: { onp: r2(gross * ONP_RATE) } };
+export function pensionDeduction(
+  gross: number,
+  system: PensionSystemCode,
+  afpName: string | null,
+): { amount: number; detail: Record<string, number> } {
+  if (system === "ONP")
+    return { amount: r2(gross * ONP_RATE), detail: { onp: r2(gross * ONP_RATE) } };
   if (system === "AFP") {
     const contribution = r2(gross * AFP_CONTRIBUTION_RATE);
     const insurance = r2(Math.min(gross, AFP_MAX_INSURABLE) * AFP_INSURANCE_RATE);
     const commission = r2(gross * (AFP_COMMISSION[afpName ?? ""] ?? AFP_COMMISSION.Integra));
-    return { amount: r2(contribution + insurance + commission), detail: { afp_contribution: contribution, afp_insurance: insurance, afp_commission: commission } };
+    return {
+      amount: r2(contribution + insurance + commission),
+      detail: {
+        afp_contribution: contribution,
+        afp_insurance: insurance,
+        afp_commission: commission,
+      },
+    };
   }
   return { amount: 0, detail: {} };
 }
@@ -101,7 +128,8 @@ export function monthlyIncomeTax(params: {
   type: ContractTypeCode;
 }): number {
   if (params.type === "Practicas") return 0;
-  const gratifications = params.regime === "Micro" ? 0 : 2 * params.fixedMonthly * (1 + ESSALUD_RATE); // + bonificación extraordinaria 9 %
+  const gratifications =
+    params.regime === "Micro" ? 0 : 2 * params.fixedMonthly * (1 + ESSALUD_RATE); // + bonificación extraordinaria 9 %
   const projected = params.fixedMonthly * 12 + gratifications + params.variableThisMonth;
   const net = projected - 7 * UIT;
   return net > 0 ? r2(annualIncomeTax(net) / 12) : 0;
@@ -167,19 +195,31 @@ export function calculatePayroll(i: PayrollInput): PayrollResult {
   const isIntern = i.contractType === "Practicas";
   const warnings: string[] = [];
   const contractDays = Math.max(0, Math.min(30, i.contractDays));
-  const unpaid = Math.min(contractDays, Math.max(0, i.absenceDays) + Math.max(0, i.unpaidLeaveDays));
+  const unpaid = Math.min(
+    contractDays,
+    Math.max(0, i.absenceDays) + Math.max(0, i.unpaidLeaveDays),
+  );
   const paidDays = contractDays - unpaid;
   const daily = i.baseSalary / 30;
   const minuteWage = daily / 8 / 60;
 
   const basicPay = r2(daily * paidDays);
-  const familyAllowance = i.familyAllowance && !isIntern && contractDays > 0 ? r2((familyAllowanceAmount() * contractDays) / 30) : 0;
-  const overtime = isIntern ? { minutes: 0, amount: 0 } : overtimePay(i.baseSalary, i.dailyExtraMinutes);
+  const familyAllowance =
+    i.familyAllowance && !isIntern && contractDays > 0
+      ? r2((familyAllowanceAmount() * contractDays) / 30)
+      : 0;
+  const overtime = isIntern
+    ? { minutes: 0, amount: 0 }
+    : overtimePay(i.baseSalary, i.dailyExtraMinutes);
   const lateDiscount = r2(Math.max(0, i.lateMinutes) * minuteWage);
   const bonus = r2(Math.max(0, i.bonus));
-  const gross = r2(Math.max(0, basicPay + familyAllowance + overtime.amount + bonus - lateDiscount));
+  const gross = r2(
+    Math.max(0, basicPay + familyAllowance + overtime.amount + bonus - lateDiscount),
+  );
 
-  const pension = isIntern ? { amount: 0, detail: {} } : pensionDeduction(gross, i.pensionSystem, i.afpName);
+  const pension = isIntern
+    ? { amount: 0, detail: {} }
+    : pensionDeduction(gross, i.pensionSystem, i.afpName);
   const incomeTax = monthlyIncomeTax({
     fixedMonthly: i.baseSalary + (i.familyAllowance ? familyAllowanceAmount() : 0),
     variableThisMonth: overtime.amount + bonus,
@@ -188,14 +228,18 @@ export function calculatePayroll(i: PayrollInput): PayrollResult {
   });
   const room = Math.max(0, gross - pension.amount - incomeTax);
   const otherDeductions = r2(Math.min(Math.max(0, i.otherDeductions), room));
-  if (otherDeductions < i.otherDeductions) warnings.push("Otros descuentos recortados: no pueden superar el neto del mes");
+  if (otherDeductions < i.otherDeductions)
+    warnings.push("Otros descuentos recortados: no pueden superar el neto del mes");
 
   // Los adelantos se descuentan hasta donde alcance el neto (el saldo queda para el mes siguiente).
   let available = r2(gross - pension.amount - incomeTax - otherDeductions);
   const advances: Array<{ advance_id: number; amount: number }> = [];
   for (const a of i.advanceInstallments) {
     const take = r2(Math.max(0, Math.min(a.amount, available)));
-    if (take < a.amount) warnings.push(`El adelanto #${a.advance_id} solo se descuenta S/ ${take.toFixed(2)} por falta de neto`);
+    if (take < a.amount)
+      warnings.push(
+        `El adelanto #${a.advance_id} solo se descuenta S/ ${take.toFixed(2)} por falta de neto`,
+      );
     if (take > 0) advances.push({ advance_id: a.advance_id, amount: take });
     available = r2(available - take);
   }
@@ -204,7 +248,10 @@ export function calculatePayroll(i: PayrollInput): PayrollResult {
   if (gross - deductions < 0) warnings.push("Los descuentos superan los ingresos del mes");
   const net = r2(Math.max(0, gross - deductions));
 
-  const essalud = isIntern || contractDays === 0 ? 0 : r2(Math.max(gross, (MINIMUM_WAGE * contractDays) / 30) * ESSALUD_RATE);
+  const essalud =
+    isIntern || contractDays === 0
+      ? 0
+      : r2(Math.max(gross, (MINIMUM_WAGE * contractDays) / 30) * ESSALUD_RATE);
   const insurance = r2(Math.max(0, i.insurancePremiums));
   if (unpaid > 0) warnings.push(`${unpaid} día(s) no remunerado(s) por faltas o licencia sin goce`);
 
@@ -229,12 +276,23 @@ export function calculatePayroll(i: PayrollInput): PayrollResult {
     essalud,
     insurance_cost: insurance,
     employer_cost: r2(gross + essalud + insurance),
-    detail: { daily_wage: r2(daily), minute_wage: Math.round(minuteWage * 10000) / 10000, pension: pension.detail, advances, warnings },
+    detail: {
+      daily_wage: r2(daily),
+      minute_wage: Math.round(minuteWage * 10000) / 10000,
+      pension: pension.detail,
+      advances,
+      warnings,
+    },
   };
 }
 
 /** Días comerciales (máx. 30) que un contrato cubre dentro del mes. */
-export function contractDaysInMonth(year: number, month: number, start: string, end: string | null): number {
+export function contractDaysInMonth(
+  year: number,
+  month: number,
+  start: string,
+  end: string | null,
+): number {
   const monthStart = `${year}-${String(month).padStart(2, "0")}-01`;
   const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
   const monthEnd = `${year}-${String(month).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`;

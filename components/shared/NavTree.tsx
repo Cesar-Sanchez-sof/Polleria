@@ -1,9 +1,9 @@
 "use client";
 
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
-import { ChevronRight } from "lucide-react";
+import { type ReactNode, useState } from "react";
 import { cn } from "@/lib/utils";
 
 export type NavTreeSize = "sm" | "md";
@@ -51,17 +51,33 @@ export interface NavTreeProps {
 }
 
 const SIZE: Record<NavTreeSize, { row: string; child: string; icon: string }> = {
-  sm: { row: "px-2.5 py-1.5 text-xs", child: "px-2.5 py-1 text-xs", icon: "[&_svg]:h-3.5 [&_svg]:w-3.5" },
+  sm: {
+    row: "px-2.5 py-1.5 text-xs",
+    child: "px-2.5 py-1 text-xs",
+    icon: "[&_svg]:h-3.5 [&_svg]:w-3.5",
+  },
   md: { row: "px-3 py-2 text-sm", child: "px-3 py-1.5 text-sm", icon: "[&_svg]:h-4 [&_svg]:w-4" },
 };
 
-function leafActive(node: NavTreeNode, pathname: string, activeKey: string | undefined, match: NavTreeMatch): boolean {
+function leafActive(
+  node: NavTreeNode,
+  pathname: string,
+  activeKey: string | undefined,
+  match: NavTreeMatch,
+): boolean {
   if (activeKey !== undefined) return node.key === activeKey;
   if (!node.href) return false;
-  return match === "exact" ? pathname === node.href : pathname === node.href || pathname.startsWith(`${node.href}/`);
+  return match === "exact"
+    ? pathname === node.href
+    : pathname === node.href || pathname.startsWith(`${node.href}/`);
 }
 
-function containsActive(node: NavTreeNode, pathname: string, activeKey: string | undefined, match: NavTreeMatch): boolean {
+function containsActive(
+  node: NavTreeNode,
+  pathname: string,
+  activeKey: string | undefined,
+  match: NavTreeMatch,
+): boolean {
   if (!node.children) return leafActive(node, pathname, activeKey, match);
   return node.children.some((child) => containsActive(child, pathname, activeKey, match));
 }
@@ -93,7 +109,10 @@ export function NavTree({
     const initial = new Set<string>();
     for (const node of nodes) {
       if (!node.children) continue;
-      if (defaultOpen === "all" || (defaultOpen === "active" && containsActive(node, pathname, activeKey, matchMode))) {
+      if (
+        defaultOpen === "all" ||
+        (defaultOpen === "active" && containsActive(node, pathname, activeKey, matchMode))
+      ) {
         initial.add(node.key);
       }
     }
@@ -109,7 +128,8 @@ export function NavTree({
     if (defaultOpen !== "none") {
       const next = new Set(accordion ? [] : open);
       for (const node of nodes) {
-        if (node.children && containsActive(node, pathname, activeKey, matchMode)) next.add(node.key);
+        if (node.children && containsActive(node, pathname, activeKey, matchMode))
+          next.add(node.key);
       }
       setOpen(next);
     }
@@ -134,11 +154,13 @@ export function NavTree({
           ? "bg-blue-50 font-semibold text-blue-800 dark:bg-blue-950/40 dark:text-blue-300"
           : "bg-red-50 font-semibold text-red-800 dark:bg-red-950/40 dark:text-red-300"
         : "text-muted-foreground hover:bg-slate-100 hover:text-foreground dark:hover:bg-slate-800",
-      node.disabled && "pointer-events-none opacity-50"
+      node.disabled && "pointer-events-none opacity-50",
     );
     const content = (
       <>
-        {enableIcons && node.icon ? <span className={cn("shrink-0", sizes.icon)}>{node.icon}</span> : null}
+        {enableIcons && node.icon ? (
+          <span className={cn("shrink-0", sizes.icon)}>{node.icon}</span>
+        ) : null}
         <span className="flex-1 truncate">{node.label}</span>
         {enableBadges && node.badge ? (
           <span className="rounded-full bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
@@ -149,11 +171,21 @@ export function NavTree({
     );
 
     return node.href ? (
-      <Link href={node.href} aria-current={active ? "page" : undefined} className={classes} onClick={() => onSelect?.(node)}>
+      <Link
+        href={node.href}
+        aria-current={active ? "page" : undefined}
+        className={classes}
+        onClick={() => onSelect?.(node)}
+      >
         {content}
       </Link>
     ) : (
-      <button type="button" aria-current={active ? "page" : undefined} className={classes} onClick={() => onSelect?.(node)}>
+      <button
+        type="button"
+        aria-current={active ? "page" : undefined}
+        className={classes}
+        onClick={() => onSelect?.(node)}
+      >
         {content}
       </button>
     );
@@ -175,17 +207,26 @@ export function NavTree({
               className={cn(
                 "flex w-full items-center gap-3 rounded-lg text-muted-foreground transition-colors hover:bg-slate-100 hover:text-foreground dark:hover:bg-slate-800",
                 collapsible ? "cursor-pointer" : "cursor-default",
-                sizes.row
+                sizes.row,
               )}
             >
-              {enableIcons && node.icon ? <span className={cn("shrink-0", sizes.icon)}>{node.icon}</span> : null}
+              {enableIcons && node.icon ? (
+                <span className={cn("shrink-0", sizes.icon)}>{node.icon}</span>
+              ) : null}
               <span className="flex-1 text-left">{node.label}</span>
               {collapsible ? (
-                <ChevronRight className={cn("h-4 w-4 transition-transform", isOpen && "rotate-90")} />
+                <ChevronRight
+                  className={cn("h-4 w-4 transition-transform", isOpen && "rotate-90")}
+                />
               ) : null}
             </button>
             {isOpen ? (
-              <ul className={cn("ml-5 mt-1 space-y-0.5 pl-3", enableGuide && "border-l border-slate-200 dark:border-slate-800")}>
+              <ul
+                className={cn(
+                  "ml-5 mt-1 space-y-0.5 pl-3",
+                  enableGuide && "border-l border-slate-200 dark:border-slate-800",
+                )}
+              >
                 {node.children.map((child) => (
                   <li key={child.key}>{renderLeaf(child, true)}</li>
                 ))}

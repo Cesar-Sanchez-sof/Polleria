@@ -24,7 +24,7 @@ export function generateTapToPayDeepLink(data: MercadoPagoChargeData): string {
       : process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 
   const returnUrl = encodeURIComponent(
-    data.returnUrl || `${baseUrl}/sales?tab=tables&payment_success=${data.orderId}`
+    data.returnUrl || `${baseUrl}/sales?tab=tables&payment_success=${data.orderId}`,
   );
   const desc = encodeURIComponent(`Polleria - Comanda ${data.kitchenOrderCode}`);
 

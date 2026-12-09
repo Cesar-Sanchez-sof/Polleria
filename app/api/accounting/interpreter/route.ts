@@ -17,7 +17,7 @@ export async function POST(request: Request) {
     if (!body || !body.data || !body.reportType) {
       return NextResponse.json(
         { error: "Faltan datos requeridos (reportType y data)." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -27,7 +27,8 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     console.error("Error en /api/accounting/interpreter:", error);
-    const message = error instanceof Error ? error.message : "Error interno al interpretar el reporte.";
+    const message =
+      error instanceof Error ? error.message : "Error interno al interpretar el reporte.";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

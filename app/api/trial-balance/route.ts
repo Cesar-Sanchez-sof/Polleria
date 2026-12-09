@@ -23,7 +23,7 @@ export const GET = createApiHandler({
       console.error("[api/trial-balance] error:", error);
       return NextResponse.json(
         { error: "No se pudo generar el balance de comprobación." },
-        { status: 500 }
+        { status: 500 },
       );
     }
   },

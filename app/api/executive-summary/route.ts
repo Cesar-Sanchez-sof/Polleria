@@ -21,7 +21,7 @@ export const GET = createApiHandler({
       console.error("[api/executive-summary] error:", error);
       return NextResponse.json(
         { error: "No se pudo generar el resumen ejecutivo." },
-        { status: 500 }
+        { status: 500 },
       );
     }
   },

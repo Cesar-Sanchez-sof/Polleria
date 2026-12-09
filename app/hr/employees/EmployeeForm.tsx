@@ -1,11 +1,18 @@
 "use client";
 
-import { useState } from "react";
 import { Search } from "lucide-react";
+import { useState } from "react";
 import { AppButton } from "@/components/shared/AppButton";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { EmployeeDto } from "@/lib/services/hr/employees.service";
 import { api } from "../_lib/hr-client";
 
@@ -59,14 +66,26 @@ export function personalFromEmployee(e: EmployeeDto): PersonalData {
 
 /** Campos de datos personales (con consulta a RENIEC), usados al contratar y al editar. */
 /** Hoy en Lima (YYYY-MM-DD): tope de la fecha de nacimiento. */
-export const todayLimaIso = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+export const todayLimaIso = () =>
+  new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Lima",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
 
 /** Mensaje de error si la fecha de nacimiento es futura (el calendario no impide teclearla a mano). */
 export function birthDateError(birth: string): string | null {
   return birth && birth > todayLimaIso() ? "La fecha de nacimiento no puede ser futura" : null;
 }
 
-export function PersonalFields({ value, onChange }: { value: PersonalData; onChange: (p: Partial<PersonalData>) => void }) {
+export function PersonalFields({
+  value,
+  onChange,
+}: {
+  value: PersonalData;
+  onChange: (p: Partial<PersonalData>) => void;
+}) {
   const [looking, setLooking] = useState(false);
   const [lookupError, setLookupError] = useState<string | null>(null);
 
@@ -78,9 +97,11 @@ export function PersonalFields({ value, onChange }: { value: PersonalData; onCha
     setLookupError(null);
     setLooking(true);
     try {
-      const json = await api<{ success: boolean; error?: string; data: { names?: string; paternalLastName?: string; maternalLastName?: string } }>(
-        `/api/document-lookup?tipo=dni&numero=${value.dni}`,
-      );
+      const json = await api<{
+        success: boolean;
+        error?: string;
+        data: { names?: string; paternalLastName?: string; maternalLastName?: string };
+      }>(`/api/document-lookup?tipo=dni&numero=${value.dni}`);
       if (!json.success) throw new Error(json.error || "No se pudo consultar el DNI");
       const [first, ...rest] = (json.data.names ?? "").split(" ");
       onChange({
@@ -96,12 +117,22 @@ export function PersonalFields({ value, onChange }: { value: PersonalData; onCha
     }
   }
 
-  const field = (key: keyof PersonalData, label: string, props: React.ComponentProps<typeof Input> = {}, required = false) => (
+  const field = (
+    key: keyof PersonalData,
+    label: string,
+    props: React.ComponentProps<typeof Input> = {},
+    required = false,
+  ) => (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={`p-${key}`}>
         {label} {required && <span className="text-red-500">*</span>}
       </Label>
-      <Input id={`p-${key}`} value={value[key]} onChange={(e) => onChange({ [key]: e.target.value })} {...props} />
+      <Input
+        id={`p-${key}`}
+        value={value[key]}
+        onChange={(e) => onChange({ [key]: e.target.value })}
+        {...props}
+      />
     </div>
   );
 
@@ -120,7 +151,13 @@ export function PersonalFields({ value, onChange }: { value: PersonalData; onCha
             maxLength={8}
             className="font-mono"
           />
-          <AppButton variant="secondary" icon={<Search />} loading={looking} onClick={lookup} className="shrink-0 whitespace-nowrap">
+          <AppButton
+            variant="secondary"
+            icon={<Search />}
+            loading={looking}
+            onClick={lookup}
+            className="shrink-0 whitespace-nowrap"
+          >
             Consultar RENIEC
           </AppButton>
         </div>
@@ -130,7 +167,11 @@ export function PersonalFields({ value, onChange }: { value: PersonalData; onCha
       {field("middle_name", "Segundo nombre", { maxLength: 50 })}
       {field("paternal_last_name", "Apellido paterno", { maxLength: 50 }, true)}
       {field("maternal_last_name", "Apellido materno", { maxLength: 50 })}
-      {field("birth_date", "Fecha de nacimiento", { type: "date", max: todayLimaIso(), "aria-invalid": Boolean(birthDateError(value.birth_date)) })}
+      {field("birth_date", "Fecha de nacimiento", {
+        type: "date",
+        max: todayLimaIso(),
+        "aria-invalid": Boolean(birthDateError(value.birth_date)),
+      })}
       {birthDateError(value.birth_date) && (
         <p role="alert" className="-mt-2 text-xs font-medium text-rose-600 sm:col-span-2">
           {birthDateError(value.birth_date)}
@@ -139,7 +180,10 @@ export function PersonalFields({ value, onChange }: { value: PersonalData; onCha
       {field("phone", "Teléfono", { inputMode: "numeric", maxLength: 9, placeholder: "9XXXXXXXX" })}
       {field("email", "Correo", { type: "email", maxLength: 80 })}
       {field("address", "Dirección", { maxLength: 200 })}
-      {field("emergency_contact", "Contacto de emergencia", { maxLength: 100, placeholder: "Nombre y parentesco" })}
+      {field("emergency_contact", "Contacto de emergencia", {
+        maxLength: 100,
+        placeholder: "Nombre y parentesco",
+      })}
       {field("emergency_phone", "Teléfono de emergencia", { inputMode: "numeric", maxLength: 9 })}
     </div>
   );
@@ -154,7 +198,9 @@ interface Props {
 
 /** Edición de los datos personales. Cargo, sueldo y horario se cambian con una adenda del contrato. */
 export function EmployeeForm({ open, employee, onClose, onSaved }: Props) {
-  const [data, setData] = useState<PersonalData>(() => (employee ? personalFromEmployee(employee) : emptyPersonal()));
+  const [data, setData] = useState<PersonalData>(() =>
+    employee ? personalFromEmployee(employee) : emptyPersonal(),
+  );
   const [loadedFor, setLoadedFor] = useState<number | null>(employee?.employee_id ?? null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -171,7 +217,12 @@ export function EmployeeForm({ open, employee, onClose, onSaved }: Props) {
     setSaving(true);
     setError(null);
     try {
-      onSaved(await api<EmployeeDto>(`/api/employees/${employee.employee_id}`, { method: "PUT", body: data }));
+      onSaved(
+        await api<EmployeeDto>(`/api/employees/${employee.employee_id}`, {
+          method: "PUT",
+          body: data,
+        }),
+      );
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudo guardar");
     } finally {
@@ -184,7 +235,9 @@ export function EmployeeForm({ open, employee, onClose, onSaved }: Props) {
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>Editar datos personales</DialogTitle>
-          <DialogDescription>Cargo, sueldo y horario se modifican con una adenda desde el contrato del trabajador.</DialogDescription>
+          <DialogDescription>
+            Cargo, sueldo y horario se modifican con una adenda desde el contrato del trabajador.
+          </DialogDescription>
         </DialogHeader>
         <PersonalFields value={data} onChange={(p) => setData((d) => ({ ...d, ...p }))} />
         {error && (

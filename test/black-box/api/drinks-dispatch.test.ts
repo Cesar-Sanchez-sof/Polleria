@@ -1,6 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { isBeverage, determineCategory } from "@/lib/utils/product-category";
 import { NextRequest } from "next/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { determineCategory, isBeverage } from "@/lib/utils/product-category";
 
 // Mock de Prisma para probar las rutas de despacho de bebidas
 vi.mock("@/lib/prisma", () => ({
@@ -16,8 +16,8 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
-import { prisma } from "@/lib/prisma";
 import { GET as getDrinks, PATCH as patchDrinks } from "@/app/api/orders/drinks/route";
+import { prisma } from "@/lib/prisma";
 
 describe("Módulo de Despacho de Bebidas por Mozo y Exclusión de Cocina", () => {
   beforeEach(() => {
@@ -50,11 +50,13 @@ describe("Módulo de Despacho de Bebidas por Mozo y Exclusión de Cocina", () =>
       expect(isBeverage("Alitas Broaster")).toBe(false);
     });
 
-    it("debe categorizar platos correctamente en 'pollos', 'adicionales' y 'bebidas'", () => {
+    it("categoriza porciones como guarniciones y los demás platos sin regla como otros", () => {
       expect(determineCategory("1/4 Pollo a la Brasa")).toBe("pollos");
       expect(determineCategory("Mostrito Especial")).toBe("pollos");
       expect(determineCategory("Porción de Papas Fritas")).toBe("adicionales");
-      expect(determineCategory("Tequeños Brasa (8 unidades)")).toBe("adicionales");
+      expect(determineCategory("Porción de Arroz Chaufa de Pollo")).toBe("adicionales");
+      expect(determineCategory("Tequeños Brasa (8 unidades)")).toBe("otros");
+      expect(determineCategory("Ensalada Clásica Familiar")).toBe("otros");
       expect(determineCategory("Inca Kola 1.5L")).toBe("bebidas");
       expect(determineCategory("Jarra de Chicha Morada 1L")).toBe("bebidas");
     });
@@ -132,7 +134,7 @@ describe("Módulo de Despacho de Bebidas por Mozo y Exclusión de Cocina", () =>
         },
       ];
 
-      (prisma.salesOrder.findMany as any).mockResolvedValue(mockOrders);
+      vi.mocked(prisma.salesOrder.findMany).mockResolvedValue(mockOrders as never);
 
       const req = new NextRequest("http://localhost:3000/api/orders/drinks");
       const res = await getDrinks(req);
@@ -149,10 +151,10 @@ describe("Módulo de Despacho de Bebidas por Mozo y Exclusión de Cocina", () =>
     });
 
     it("PATCH debe cambiar el estado de la bebida a 'Delivered' (Entregado)", async () => {
-      (prisma.orderItem.update as any).mockResolvedValue({
+      vi.mocked(prisma.orderItem.update).mockResolvedValue({
         id: 102,
         itemStatus: "Delivered",
-      });
+      } as never);
 
       const req = new NextRequest("http://localhost:3000/api/orders/drinks", {
         method: "PATCH",
@@ -172,12 +174,12 @@ describe("Módulo de Despacho de Bebidas por Mozo y Exclusión de Cocina", () =>
     });
 
     it("PATCH debe permitir marcar todas las bebidas de una comanda a la vez", async () => {
-      (prisma.orderItem.findMany as any).mockResolvedValue([
+      vi.mocked(prisma.orderItem.findMany).mockResolvedValue([
         { id: 201, product: { name: "1/4 Pollo a la Brasa" } },
         { id: 202, product: { name: "Inca Kola 1.5L" } },
         { id: 203, product: { name: "Jarra de Chicha 1L" } },
-      ]);
-      (prisma.orderItem.updateMany as any).mockResolvedValue({ count: 2 });
+      ] as never);
+      vi.mocked(prisma.orderItem.updateMany).mockResolvedValue({ count: 2 });
 
       const req = new NextRequest("http://localhost:3000/api/orders/drinks", {
         method: "PATCH",

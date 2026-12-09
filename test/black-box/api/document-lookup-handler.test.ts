@@ -1,5 +1,5 @@
-import { describe, expect, it, vi, beforeEach } from "vitest";
 import { NextRequest } from "next/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { GET, POST } from "@/app/api/document-lookup/route";
 import * as docLookupService from "@/lib/services/integrations/document-lookup.service";
 
@@ -17,7 +17,9 @@ describe("Document Lookup API Handler (app/api/document-lookup)", () => {
         source: "simulado",
       });
 
-      const req = new NextRequest("http://localhost:3000/api/document-lookup?tipo=dni&numero=47829103");
+      const req = new NextRequest(
+        "http://localhost:3000/api/document-lookup?tipo=dni&numero=47829103",
+      );
       const res = await GET(req);
       const json = await res.json();
 

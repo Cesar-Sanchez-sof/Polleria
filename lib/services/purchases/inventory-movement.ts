@@ -1,8 +1,8 @@
 "use server";
 
-import { prisma } from "@/lib/prisma";
 import { InventoryMovementType, Prisma } from "@prisma/client";
 import { requirePermission } from "@/lib/auth/permissions";
+import { prisma } from "@/lib/prisma";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Tipos de filtros
@@ -107,9 +107,7 @@ export interface PaginatedInventoryMovements {
 // Helpers internos
 // ─────────────────────────────────────────────────────────────────────────────
 
-function buildWhere(
-  filters: GetInventoryMovementsFilters
-): Prisma.InventoryMovementWhereInput {
+function buildWhere(filters: GetInventoryMovementsFilters): Prisma.InventoryMovementWhereInput {
   const where: Prisma.InventoryMovementWhereInput = {};
 
   if (filters.search?.trim()) {
@@ -182,12 +180,11 @@ function deriveReference(m: MovementWithIncludes): string | null {
  *                  productId, movementType, page, pageSize.
  */
 export async function getInventoryMovementsPaginated(
-  filters: GetInventoryMovementsFilters = {}
+  filters: GetInventoryMovementsFilters = {},
 ): Promise<PaginatedInventoryMovements> {
   await requirePermission("inventario.ver");
   const page = filters.page && filters.page > 0 ? filters.page : 1;
-  const pageSize =
-    filters.pageSize && filters.pageSize > 0 ? filters.pageSize : 15;
+  const pageSize = filters.pageSize && filters.pageSize > 0 ? filters.pageSize : 15;
   const skip = (page - 1) * pageSize;
 
   const where = buildWhere(filters);
@@ -239,8 +236,7 @@ export async function getInventoryMovementsPaginated(
       id: movement.id,
       movementType: movement.movementType,
       quantity: Number(movement.quantity),
-      unitCost:
-        movement.unitCost === null ? null : Number(movement.unitCost),
+      unitCost: movement.unitCost === null ? null : Number(movement.unitCost),
       reason: movement.reason,
       movedAt: movement.movedAt.toISOString(),
       product: movement.product,

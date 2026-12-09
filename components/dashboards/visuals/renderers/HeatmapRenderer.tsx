@@ -1,7 +1,7 @@
 import React from "react";
 import { sortDimensionKeys } from "@/lib/dashboards/client-calculations";
-import { type VisualRendererProps, getMetricFriendlyLabel } from "./renderer-types";
 import { cn } from "@/lib/utils";
+import { getMetricFriendlyLabel, type VisualRendererProps } from "./renderer-types";
 
 export function HeatmapRenderer({
   data,
@@ -99,7 +99,10 @@ export function HeatmapRenderer({
                       title={`${row} × ${col}: ${val.toLocaleString("es-PE")}`}
                     >
                       {format.dataLabels?.show !== false && val > 0
-                        ? val.toLocaleString("es-PE", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+                        ? val.toLocaleString("es-PE", {
+                            minimumFractionDigits: decimals,
+                            maximumFractionDigits: decimals,
+                          })
                         : ""}
                     </td>
                   );

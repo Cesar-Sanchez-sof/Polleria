@@ -16,9 +16,12 @@
  * 12. Usuario desactivado → rechazado
  */
 
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getDashboardAccess } from "@/lib/services/dashboards/dashboard-access.service";
-import { getOrCreateShareLink, deactivateShareLink } from "@/lib/services/dashboards/dashboard-share.service";
+import {
+  deactivateShareLink,
+  getOrCreateShareLink,
+} from "@/lib/services/dashboards/dashboard-share.service";
 import { getWidgetById } from "@/lib/services/dashboards/dashboard-widget.service";
 import { buildDateCondition } from "@/lib/services/settings/dashboard-query.service";
 
@@ -45,8 +48,9 @@ vi.mock("@/lib/prisma", () => ({
 
 vi.mock("@/lib/auth/permissions", () => ({
   permissionsForUser: vi.fn(),
-  hasPermission: vi.fn((access: { superuser: boolean; codes: string[] }, code: string) =>
-    access.superuser || access.codes.includes(code)
+  hasPermission: vi.fn(
+    (access: { superuser: boolean; codes: string[] }, code: string) =>
+      access.superuser || access.codes.includes(code),
   ),
 }));
 
@@ -54,14 +58,20 @@ vi.mock("@/lib/services/security/audit.service", () => ({
   logAudit: vi.fn().mockResolvedValue(undefined),
 }));
 
-import { prisma } from "@/lib/prisma";
 import { permissionsForUser } from "@/lib/auth/permissions";
+import { prisma } from "@/lib/prisma";
 
 const mockPrisma = prisma as unknown as {
   dashboard: { findUnique: ReturnType<typeof vi.fn> };
   user: { findUnique: ReturnType<typeof vi.fn> };
-  dashboardUserAccess: { findUnique: ReturnType<typeof vi.fn>; findFirst: ReturnType<typeof vi.fn> };
-  dashboardRoleAccess: { findUnique: ReturnType<typeof vi.fn>; findFirst: ReturnType<typeof vi.fn> };
+  dashboardUserAccess: {
+    findUnique: ReturnType<typeof vi.fn>;
+    findFirst: ReturnType<typeof vi.fn>;
+  };
+  dashboardRoleAccess: {
+    findUnique: ReturnType<typeof vi.fn>;
+    findFirst: ReturnType<typeof vi.fn>;
+  };
   dashboardShare: {
     findFirst: ReturnType<typeof vi.fn>;
     findUnique: ReturnType<typeof vi.fn>;
@@ -156,9 +166,7 @@ describe("updateDashboardWidgetsAction — autorización", () => {
       currentSession: vi.fn().mockResolvedValue(null),
     }));
     // Importación dinámica para evitar hoisting
-    const { updateDashboardWidgetsAction } = await import(
-      "@/app/dashboards/config/actions"
-    );
+    const { updateDashboardWidgetsAction } = await import("@/app/dashboards/config/actions");
     const result = await updateDashboardWidgetsAction("dashboard-1", []);
     expect(result.success).toBe(false);
     expect(result.error).toMatch(/no autenticado/i);
@@ -171,7 +179,9 @@ describe("updateDashboardWidgetsAction — autorización", () => {
 describe("getWidgetById", () => {
   it("lanza NotFoundError si el widget no pertenece al dashboard", async () => {
     mockPrisma.dashboardWidget.findFirst.mockResolvedValue(null);
-    await expect(getWidgetById("widget-999", "dashboard-1")).rejects.toThrow("Widget no encontrado");
+    await expect(getWidgetById("widget-999", "dashboard-1")).rejects.toThrow(
+      "Widget no encontrado",
+    );
   });
 
   it("retorna el widget si existe y pertenece al dashboard", async () => {
@@ -213,7 +223,7 @@ describe("share link — estado del enlace", () => {
 
     await deactivateShareLink("uuid-123", 1);
     expect(mockPrisma.dashboardShare.update).toHaveBeenCalledWith(
-      expect.objectContaining({ data: { isActive: false } })
+      expect.objectContaining({ data: { isActive: false } }),
     );
   });
 });

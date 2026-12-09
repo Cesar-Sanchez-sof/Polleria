@@ -57,8 +57,14 @@ async function requestEvaluationService(
   }
 
   const identityKey = process.env.AI_ASSISTANT_IDENTITY_KEY?.trim() ?? "";
-  if (!IDENTITY_KEY_PATTERN.test(identityKey) || connection.token.toLowerCase() === identityKey.toLowerCase()) {
-    throw new DomainError("La identidad del servicio de evaluación no está configurada correctamente.", 503);
+  if (
+    !IDENTITY_KEY_PATTERN.test(identityKey) ||
+    connection.token.toLowerCase() === identityKey.toLowerCase()
+  ) {
+    throw new DomainError(
+      "La identidad del servicio de evaluación no está configurada correctamente.",
+      503,
+    );
   }
 
   const traceId = randomUUID().replaceAll("-", "");
@@ -87,7 +93,10 @@ async function requestEvaluationService(
     });
   } catch (error) {
     if (path === "start" && error instanceof Error && error.name === "TimeoutError") {
-      throw new DomainError("El servicio tardó en responder; espera unos segundos y vuelve a intentar.", 503);
+      throw new DomainError(
+        "El servicio tardó en responder; espera unos segundos y vuelve a intentar.",
+        503,
+      );
     }
     throw new DomainError("No se pudo conectar con el servicio de evaluación de agentes.", 503);
   }
@@ -115,16 +124,27 @@ async function requestEvaluationService(
   return responseBody;
 }
 
-export function startAgentEvaluation(session: SessionPayload, command: string): Promise<AgentEvaluationRun> {
+export function startAgentEvaluation(
+  session: SessionPayload,
+  command: string,
+): Promise<AgentEvaluationRun> {
   return requestEvaluationService(session, "start", { command });
 }
 
-export function getAgentEvaluation(session: SessionPayload, runId: string): Promise<AgentEvaluationRun> {
-  if (!RUN_ID_PATTERN.test(runId)) throw new ValidationError("El identificador de ejecución no es válido.");
+export function getAgentEvaluation(
+  session: SessionPayload,
+  runId: string,
+): Promise<AgentEvaluationRun> {
+  if (!RUN_ID_PATTERN.test(runId))
+    throw new ValidationError("El identificador de ejecución no es válido.");
   return requestEvaluationService(session, "status", { run_id: runId });
 }
 
-export function cancelAgentEvaluation(session: SessionPayload, runId: string): Promise<AgentEvaluationRun> {
-  if (!RUN_ID_PATTERN.test(runId)) throw new ValidationError("El identificador de ejecución no es válido.");
+export function cancelAgentEvaluation(
+  session: SessionPayload,
+  runId: string,
+): Promise<AgentEvaluationRun> {
+  if (!RUN_ID_PATTERN.test(runId))
+    throw new ValidationError("El identificador de ejecución no es válido.");
   return requestEvaluationService(session, "cancel", { run_id: runId });
 }

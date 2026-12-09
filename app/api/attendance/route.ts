@@ -1,17 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readJson, errorResponse } from "@/lib/auth/responses";
 import { authorize } from "@/lib/auth/permissions";
+import { errorResponse, readJson } from "@/lib/auth/responses";
 import {
+  type AttendanceCorrection,
   correctAttendance,
   dailyAttendance,
   employeeAttendance,
-  markAttendance,
-  type AttendanceCorrection,
   type MarkAction,
+  markAttendance,
 } from "@/lib/services/hr/attendance.service";
 import { todayLimaIso } from "@/lib/services/hr/common";
-import { requestIp } from "@/lib/services/security/audit.service";
 import { auditHr, badRequest, optionalInt } from "@/lib/services/hr/route-helpers";
+import { requestIp } from "@/lib/services/security/audit.service";
 
 export const dynamic = "force-dynamic";
 
@@ -63,7 +63,8 @@ export async function POST(request: NextRequest) {
     if (!auth.ok) return auth.response;
     const body = await readJson(request);
     const employeeId = Number(body?.employee_id);
-    if (!body || !Number.isInteger(employeeId) || employeeId <= 0) return badRequest("Indica el empleado");
+    if (!body || !Number.isInteger(employeeId) || employeeId <= 0)
+      return badRequest("Indica el empleado");
     const result = await markAttendance(employeeId, body.action as MarkAction, {
       actorUserId: auth.session.userId,
       actorUsername: auth.session.username,
@@ -93,14 +94,22 @@ export async function PUT(request: NextRequest) {
     if (!auth.ok) return auth.response;
     const body = await readJson(request);
     if (!body) return badRequest();
-    const result = await correctAttendance(body as unknown as AttendanceCorrection, auth.session.userId, new Date(), auth.session.username);
+    const result = await correctAttendance(
+      body as unknown as AttendanceCorrection,
+      auth.session.userId,
+      new Date(),
+      auth.session.username,
+    );
     await auditHr(auth.session, request, {
       action: "UPDATE",
       module: "Asistencia",
       entity: "Asistencia",
       entityId: result.attendance_id,
       description: `${result.after.justified ? "Justificó" : "Corrigió"} la asistencia del empleado #${body.employee_id} del ${body.date}`,
-      details: { before: result.before, after: { ...result.after, justification: body.justification ?? null } },
+      details: {
+        before: result.before,
+        after: { ...result.after, justification: body.justification ?? null },
+      },
     });
     return NextResponse.json(result);
   } catch (e) {

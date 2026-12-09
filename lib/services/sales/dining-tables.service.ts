@@ -1,9 +1,5 @@
+import { ConflictError, NotFoundError, ValidationError } from "@/lib/http/route-handler";
 import { prisma } from "@/lib/prisma";
-import {
-  NotFoundError,
-  ConflictError,
-  ValidationError,
-} from "@/lib/http/route-handler";
 
 export const CLOSED_STATUSES = ["Closed", "Cancelled"];
 
@@ -121,8 +117,11 @@ export async function listDiningTables(options?: {
         notes: d.notes ?? "",
       }));
 
-      const calculatedTotal = items.reduce((acc, it) => acc + it.subtotal, 0);
-      const remainingTotal = items.reduce((acc, it) => acc + it.remainingQuantity * it.unitPrice, 0);
+      const calculatedTotal =
+        Math.round(items.reduce((acc, it) => acc + it.subtotal, 0) * 100) / 100;
+      const remainingTotal =
+        Math.round(items.reduce((acc, it) => acc + it.remainingQuantity * it.unitPrice, 0) * 100) /
+        100;
 
       activeOrder = {
         id: order.id,
@@ -259,7 +258,7 @@ export async function updateDiningTable(
     number?: number;
     capacity?: number;
     active?: boolean;
-  }
+  },
 ): Promise<BasicDiningTable> {
   const table = await getDiningTableById(id);
 
@@ -271,7 +270,10 @@ export async function updateDiningTable(
     throw new ValidationError("El número de mesa debe ser un entero positivo.");
   }
 
-  if (newCapacity !== undefined && (Number.isNaN(newCapacity) || newCapacity < 1 || newCapacity > 30)) {
+  if (
+    newCapacity !== undefined &&
+    (Number.isNaN(newCapacity) || newCapacity < 1 || newCapacity > 30)
+  ) {
     throw new ValidationError("La capacidad debe estar entre 1 y 30 comensales.");
   }
 
@@ -318,7 +320,7 @@ export async function deactivateDiningTable(id: number): Promise<BasicDiningTabl
 
   if (tableWithOrders.orders.length > 0) {
     throw new ValidationError(
-      `No se puede desactivar la Mesa #${tableWithOrders.number} porque tiene comandas activas en curso.`
+      `No se puede desactivar la Mesa #${tableWithOrders.number} porque tiene comandas activas en curso.`,
     );
   }
 

@@ -1,33 +1,68 @@
 "use client";
 
-import { useState } from "react";
 import { IdCard } from "lucide-react";
-import { Tag, TagCell, type TagSize, type TagTone, type TagVariant } from "@/components/shared/TagCell";
+import { useState } from "react";
+import {
+  Tag,
+  TagCell,
+  type TagSize,
+  type TagTone,
+  type TagVariant,
+} from "@/components/shared/TagCell";
 import {
   Choice,
   CodeBlock,
   DocPage,
   Panel,
+  type PropDoc,
   PropsTable,
   Section,
   TextField,
   Toggle,
-  type PropDoc,
   UsedByViews,
 } from "@/components/style-guide/doc-kit";
 
 const CELL_PROPS: readonly PropDoc[] = [
   { name: "tag", type: "ReactNode", description: "Texto del tag (p. ej. «RUC», «DNI»)." },
   { name: "value", type: "ReactNode", description: "Valor junto al tag (número de documento)." },
-  { name: "tone", type: "\"amber\" | \"blue\" | \"emerald\" | \"rose\" | \"indigo\" | \"neutral\"", default: "\"amber\"", description: "Color del tag." },
-  { name: "variant", type: "\"soft\" | \"outline\" | \"solid\"", default: "\"soft\"", description: "Relleno suave, solo borde o relleno intenso." },
-  { name: "size", type: "\"sm\" | \"md\"", default: "\"md\"", description: "Tamaño del tag." },
+  {
+    name: "tone",
+    type: '"amber" | "blue" | "emerald" | "rose" | "indigo" | "neutral"',
+    default: '"amber"',
+    description: "Color del tag.",
+  },
+  {
+    name: "variant",
+    type: '"soft" | "outline" | "solid"',
+    default: '"soft"',
+    description: "Relleno suave, solo borde o relleno intenso.",
+  },
+  { name: "size", type: '"sm" | "md"', default: '"md"', description: "Tamaño del tag." },
   { name: "tagIcon", type: "ReactNode", description: "Icono dentro del tag." },
-  { name: "tagPosition", type: "\"start\" | \"end\"", default: "\"start\"", description: "Tag antes o después del valor." },
+  {
+    name: "tagPosition",
+    type: '"start" | "end"',
+    default: '"start"',
+    description: "Tag antes o después del valor.",
+  },
   { name: "enableTag", type: "boolean", default: "true", description: "Muestra el tag." },
-  { name: "valueMono", type: "boolean", default: "true", description: "Valor en monoespaciada y negrita." },
-  { name: "stacked", type: "boolean", default: "false", description: "Apila tag y valor en dos líneas." },
-  { name: "extraTags", type: "{ label, tone?, variant? }[]", description: "Tags adicionales después del valor (rol, estado…)." },
+  {
+    name: "valueMono",
+    type: "boolean",
+    default: "true",
+    description: "Valor en monoespaciada y negrita.",
+  },
+  {
+    name: "stacked",
+    type: "boolean",
+    default: "false",
+    description: "Apila tag y valor en dos líneas.",
+  },
+  {
+    name: "extraTags",
+    type: "{ label, tone?, variant? }[]",
+    description: "Tags adicionales después del valor (rol, estado…).",
+  },
 ];
 
 const TONES = ["amber", "blue", "emerald", "rose", "indigo", "neutral"] as const;
@@ -59,7 +94,10 @@ function TagCellDemo() {
 
   return (
     <>
-      <Section title="Celda con tag" description="Columna «Documento fiscal»: un tag con el tipo de documento y el número al lado. Admite tags extra (estado, rol).">
+      <Section
+        title="Celda con tag"
+        description="Columna «Documento fiscal»: un tag con el tipo de documento y el número al lado. Admite tags extra (estado, rol)."
+      >
         <Panel title="Vista previa">
           <TagCell
             tag={tag}
@@ -73,7 +111,11 @@ function TagCellDemo() {
             enableTag={enableTag}
             valueMono={valueMono}
             stacked={stacked}
-            extraTags={withExtra ? [{ label: extraLabel, tone: extraTone, variant: extraVariant }] : undefined}
+            extraTags={
+              withExtra
+                ? [{ label: extraLabel, tone: extraTone, variant: extraVariant }]
+                : undefined
+            }
           />
         </Panel>
         <Panel title="Parámetros">
@@ -81,7 +123,12 @@ function TagCellDemo() {
             <Choice label="tone" value={tone} options={TONES} onChange={setTone} />
             <Choice label="variant" value={variant} options={VARIANTS} onChange={setVariant} />
             <Choice label="size" value={size} options={SIZES} onChange={setSize} />
-            <Choice label="tagPosition" value={position} options={POSITIONS} onChange={setPosition} />
+            <Choice
+              label="tagPosition"
+              value={position}
+              options={POSITIONS}
+              onChange={setPosition}
+            />
             <Toggle label="enableTag" checked={enableTag} onChange={setEnableTag} />
             <Toggle label="valueMono" checked={valueMono} onChange={setValueMono} />
             <Toggle label="stacked" checked={stacked} onChange={setStacked} />
@@ -89,16 +136,34 @@ function TagCellDemo() {
             <Toggle label="extraTags" checked={withExtra} onChange={setWithExtra} />
             <TextField label="tag" value={tag} onChange={setTag} width="w-24" />
             <TextField label="value" value={value} onChange={setValue} width="w-36" />
-            <TextField label="extraTags[0].label" value={extraLabel} onChange={setExtraLabel} width="w-24" />
-            <Choice label="extraTags[0].tone" value={extraTone} options={TONES} onChange={setExtraTone} />
-            <Choice label="extraTags[0].variant" value={extraVariant} options={VARIANTS} onChange={setExtraVariant} />
+            <TextField
+              label="extraTags[0].label"
+              value={extraLabel}
+              onChange={setExtraLabel}
+              width="w-24"
+            />
+            <Choice
+              label="extraTags[0].tone"
+              value={extraTone}
+              options={TONES}
+              onChange={setExtraTone}
+            />
+            <Choice
+              label="extraTags[0].variant"
+              value={extraVariant}
+              options={VARIANTS}
+              onChange={setExtraVariant}
+            />
             <TextField label="className" value={extraClass} onChange={setExtraClass} width="w-32" />
           </div>
         </Panel>
         <CodeBlock code={code} />
       </Section>
 
-      <Section title="Tag suelto" description="El mismo tag se puede usar solo, fuera de una celda: <Tag tone variant size icon>.">
+      <Section
+        title="Tag suelto"
+        description="El mismo tag se puede usar solo, fuera de una celda: <Tag tone variant size icon>."
+      >
         <div className="flex flex-wrap items-center gap-2">
           {TONES.map((value) => (
             <Tag key={value} tone={value}>
@@ -118,7 +183,10 @@ function TagCellDemo() {
         </div>
       </Section>
 
-      <Section title="Props de TagCell" description="Los parámetros del tag suelto (Tag) son tone, variant, size e icon.">
+      <Section
+        title="Props de TagCell"
+        description="Los parámetros del tag suelto (Tag) son tone, variant, size e icon."
+      >
         <PropsTable docs={CELL_PROPS} />
       </Section>
     </>

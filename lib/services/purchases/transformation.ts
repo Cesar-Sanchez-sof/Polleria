@@ -1,14 +1,14 @@
 "use server";
 
-import { prisma } from "@/lib/prisma";
 import { InventoryMovementType } from "@prisma/client";
-import { getOrCreateActiveEmployee } from "./employee-helper";
 import { requirePermission } from "@/lib/auth/permissions";
+import { prisma } from "@/lib/prisma";
 import {
   inventoryAccountCode,
   postTransformationJournalEntries,
   reverseTransformationJournalEntries,
 } from "@/lib/services/accounting/accounting-posting.service";
+import { getOrCreateActiveEmployee } from "./employee-helper";
 
 export interface TransformationLineInput {
   productId: number;
@@ -152,7 +152,10 @@ async function saveRecipe(productId: number, ingredients: RecipeIngredientInput[
   }
 
   return await prisma.$transaction(async (tx) => {
-    const found = await tx.product.findMany({ where: { id: { in: ingredientIds } }, select: { id: true } });
+    const found = await tx.product.findMany({
+      where: { id: { in: ingredientIds } },
+      select: { id: true },
+    });
     if (found.length !== ingredientIds.length) throw new Error("Ingrediente no encontrado");
 
     await tx.productRecipe.deleteMany({ where: { productId } });
@@ -188,15 +191,25 @@ export async function createTransformationRecipe(data: TransformationRecipeInput
   return await saveRecipe(data.productId, data.ingredients);
 }
 
-export async function updateTransformationRecipe(productId: number, data: { ingredients: RecipeIngredientInput[] }) {
+export async function updateTransformationRecipe(
+  productId: number,
+  data: { ingredients: RecipeIngredientInput[] },
+) {
   await requirePermission("transformacion.crear");
   validateIngredients(productId, data.ingredients);
 
-  const existing = await prisma.productRecipe.findMany({ where: { productId }, select: { active: true } });
+  const existing = await prisma.productRecipe.findMany({
+    where: { productId },
+    select: { active: true },
+  });
   if (existing.length === 0) throw new Error("Receta de transformación no encontrada");
 
   // Editar los ingredientes no reactiva una receta que estaba desactivada.
-  return await saveRecipe(productId, data.ingredients, existing.some((r) => r.active));
+  return await saveRecipe(
+    productId,
+    data.ingredients,
+    existing.some((r) => r.active),
+  );
 }
 
 export async function toggleTransformationRecipe(productId: number, active: boolean) {
@@ -216,7 +229,7 @@ export async function deleteTransformationRecipe(productId: number) {
   });
   if (usageCount > 0) {
     throw new Error(
-      "No se puede eliminar la receta porque ya tiene registros de ejecución histórica. Puedes desactivarla en su lugar."
+      "No se puede eliminar la receta porque ya tiene registros de ejecución histórica. Puedes desactivarla en su lugar.",
     );
   }
 
@@ -231,7 +244,7 @@ export async function executeTransformation(
   productId: number,
   quantity: number,
   notes?: string,
-  employeeId?: number
+  employeeId?: number,
 ) {
   await requirePermission("transformacion.crear");
   if (!productId) throw new Error("Debe seleccionar una receta");
@@ -341,7 +354,8 @@ export async function executeTransformation(
       const newStockProduced = currentStockProduced + quantity;
       const newAvgCostProduced =
         newStockProduced > 0
-          ? (currentStockProduced * currentAvgCostProduced + quantity * unitCostProduced) / newStockProduced
+          ? (currentStockProduced * currentAvgCostProduced + quantity * unitCostProduced) /
+            newStockProduced
           : 0;
 
       await tx.product.update({
@@ -354,19 +368,25 @@ export async function executeTransformation(
       });
 
       // 4. Asiento en el diario: insumos (241/201) -> productos terminados (211)
-      const withRecipe = await productIdsWithRecipe(tx, lines.map((l) => l.ingredient.id));
+      const withRecipe = await productIdsWithRecipe(
+        tx,
+        lines.map((l) => l.ingredient.id),
+      );
       await postTransformationJournalEntries(tx, {
         transformationId: transformation.id,
         label: `TR-${transformation.id}`,
         consumed: lines.map((l) => ({
-          accountCode: inventoryAccountCode({ type: l.ingredient.type, hasRecipe: withRecipe.has(l.ingredient.id) }),
+          accountCode: inventoryAccountCode({
+            type: l.ingredient.type,
+            hasRecipe: withRecipe.has(l.ingredient.id),
+          }),
           amount: l.quantity * l.unitCost,
         })),
       });
 
       return transformation;
     },
-    { maxWait: 10000, timeout: 20000 }
+    { maxWait: 10000, timeout: 20000 },
   );
 }
 
@@ -392,7 +412,11 @@ export async function registerTransformation(data: TransformationInput) {
 
   return await prisma.$transaction(async (tx) => {
     const validEmployeeId = await getOrCreateActiveEmployee(tx, data.employeeId);
-    const consumedValues: Array<{ productId: number; type: "RawMaterial" | "FinishedProduct"; amount: number }> = [];
+    const consumedValues: Array<{
+      productId: number;
+      type: "RawMaterial" | "FinishedProduct";
+      amount: number;
+    }> = [];
 
     const transformation = await tx.transformation.create({
       data: {
@@ -410,7 +434,7 @@ export async function registerTransformation(data: TransformationInput) {
       const currentStock = Number(product.currentStock);
       if (currentStock < c.quantity) {
         throw new Error(
-          `Stock insuficiente para el insumo ${product.name}. Disponibles: ${currentStock}, requeridos: ${c.quantity}`
+          `Stock insuficiente para el insumo ${product.name}. Disponibles: ${currentStock}, requeridos: ${c.quantity}`,
         );
       }
 
@@ -482,7 +506,10 @@ export async function registerTransformation(data: TransformationInput) {
       });
     }
 
-    const withRecipe = await productIdsWithRecipe(tx, consumedValues.map((c) => c.productId));
+    const withRecipe = await productIdsWithRecipe(
+      tx,
+      consumedValues.map((c) => c.productId),
+    );
     await postTransformationJournalEntries(tx, {
       transformationId: transformation.id,
       label: `TR-${transformation.id}`,
@@ -540,11 +567,7 @@ export async function getTransformations() {
 // Anulación de Transformación
 // -------------------------------------------------------------
 
-export async function annulTransformation(
-  id: number,
-  reason: string,
-  employeeId?: number
-) {
+export async function annulTransformation(id: number, reason: string, employeeId?: number) {
   await requirePermission("transformacion.eliminar");
   if (!id) {
     throw new Error("ID de transformación inválido");
@@ -597,7 +620,7 @@ export async function annulTransformation(
 
           if (currentStock < itemQty) {
             throw new Error(
-              `Stock insuficiente para revertir el producto terminado. Stock actual: ${currentStock}, necesario: ${itemQty}`
+              `Stock insuficiente para revertir el producto terminado. Stock actual: ${currentStock}, necesario: ${itemQty}`,
             );
           }
         }
@@ -682,7 +705,6 @@ export async function annulTransformation(
 
       return updated;
     },
-    { maxWait: 10000, timeout: 20000 }
+    { maxWait: 10000, timeout: 20000 },
   );
 }
-

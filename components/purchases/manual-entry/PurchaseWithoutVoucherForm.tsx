@@ -1,11 +1,14 @@
 "use client";
 
-import React, { useState } from "react";
+import { ExpenseCategory, InformalPurchaseType } from "@prisma/client";
+import { Briefcase, Package, Plus, Receipt } from "lucide-react";
 import { useRouter } from "next/navigation";
+import React, { useState } from "react";
+import { toast } from "sonner";
+import { ProductDialog } from "@/components/purchases/inventory/ProductDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
   SelectContent,
@@ -13,13 +16,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ProductDialog } from "@/components/purchases/inventory/ProductDialog";
-import { registerPurchaseWithoutVoucher } from "@/lib/services/purchases/purchase-without-voucher";
-import { InformalPurchaseType, ExpenseCategory } from "@prisma/client";
-import { EXPENSE_CATEGORY_LABELS } from "@/lib/services/purchases/purchase-without-voucher.constants";
-import { toast } from "sonner";
-import { Plus, Receipt, Package, Briefcase } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
+import { Textarea } from "@/components/ui/textarea";
+import { registerPurchaseWithoutVoucher } from "@/lib/services/purchases/purchase-without-voucher";
+import { EXPENSE_CATEGORY_LABELS } from "@/lib/services/purchases/purchase-without-voucher.constants";
+import { errorMessage } from "@/lib/utils/error-message";
 
 interface Product {
   id: number;
@@ -40,7 +41,7 @@ export function PurchaseWithoutVoucherForm({
 
   // Tipo de compra
   const [purchaseType, setPurchaseType] = useState<InformalPurchaseType>(
-    InformalPurchaseType.InventoryItem
+    InformalPurchaseType.InventoryItem,
   );
 
   // Insumo de cocina
@@ -110,13 +111,9 @@ export function PurchaseWithoutVoucherForm({
       await registerPurchaseWithoutVoucher({
         purchaseType,
         productId:
-          purchaseType === InformalPurchaseType.InventoryItem
-            ? Number(productId)
-            : undefined,
+          purchaseType === InformalPurchaseType.InventoryItem ? Number(productId) : undefined,
         quantity:
-          purchaseType === InformalPurchaseType.InventoryItem
-            ? Number(quantity)
-            : undefined,
+          purchaseType === InformalPurchaseType.InventoryItem ? Number(quantity) : undefined,
         expenseCategory:
           purchaseType === InformalPurchaseType.OperatingExpense
             ? (expenseCategory as ExpenseCategory)
@@ -142,8 +139,8 @@ export function PurchaseWithoutVoucherForm({
       setAmountPaid("");
       setInformalPlaceOrVendor("");
       setReason("");
-    } catch (err: any) {
-      toast.error(err.message || "Error al registrar la compra menor");
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "Error al registrar la compra menor"));
     } finally {
       setLoading(false);
     }
@@ -291,7 +288,9 @@ export function PurchaseWithoutVoucherForm({
               >
                 <SelectTrigger id="expenseCategory" className="w-full">
                   <SelectValue placeholder="Seleccionar categoría">
-                    {expenseCategory ? EXPENSE_CATEGORY_LABELS[expenseCategory as ExpenseCategory] : undefined}
+                    {expenseCategory
+                      ? EXPENSE_CATEGORY_LABELS[expenseCategory as ExpenseCategory]
+                      : undefined}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent className="w-(--anchor-width) min-w-[260px]">
@@ -325,12 +324,7 @@ export function PurchaseWithoutVoucherForm({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <Label htmlFor="date">Fecha de Compra</Label>
-            <Input
-              id="date"
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-            />
+            <Input id="date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </div>
 
           <div className="space-y-1.5">

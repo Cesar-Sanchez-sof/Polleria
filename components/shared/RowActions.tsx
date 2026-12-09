@@ -86,7 +86,7 @@ export function RowActions({
         "flex items-center gap-1",
         align === "end" && "justify-end",
         align === "center" && "justify-center",
-        className
+        className,
       )}
       onClick={(event) => event.stopPropagation()}
     >
@@ -102,7 +102,7 @@ export function RowActions({
           TEXT[tone],
           variant === "ghost" && HOVER[tone],
           variant === "soft" && cn(SOFT[tone], "hover:brightness-95"),
-          variant === "outline" && cn("border bg-transparent", OUTLINE[tone], HOVER[tone])
+          variant === "outline" && cn("border bg-transparent", OUTLINE[tone], HOVER[tone]),
         );
         const content = (
           <>
@@ -112,7 +112,13 @@ export function RowActions({
         );
 
         return action.href && !action.disabled ? (
-          <Link key={action.key} href={action.href} title={action.label} aria-label={action.label} className={classes}>
+          <Link
+            key={action.key}
+            href={action.href}
+            title={action.label}
+            aria-label={action.label}
+            className={classes}
+          >
             {content}
           </Link>
         ) : (

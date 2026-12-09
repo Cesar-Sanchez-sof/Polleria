@@ -1,11 +1,11 @@
+import { hasPermission, permissionsForUser } from "@/lib/auth/permissions";
 import {
   AVAILABLE_DATASETS,
-  type MeasureAggregation,
-  type DateGranularity,
-  DATE_GRANULARITIES_WITH_TIME,
   DATE_GRANULARITIES_DATE_ONLY,
+  DATE_GRANULARITIES_WITH_TIME,
+  type DateGranularity,
+  type MeasureAggregation,
 } from "@/lib/dashboards/semantic-model";
-import { permissionsForUser, hasPermission } from "@/lib/auth/permissions";
 
 export interface CatalogField {
   id: string;
@@ -37,13 +37,13 @@ export interface CatalogUserContext {
 
 /**
  * Servicio de Dominio para el Catálogo Semántico de Dashboards.
- * 
+ *
  * Devuelve únicamente los datasets para los cuales el usuario tiene permiso explícito (o superuser).
  * Excluye campos marcados como `hidden: true` y remueve funciones (customExtractor, calculate, etc.)
  * y rutas internas de base de datos (prismaField, prismaPath).
  */
 export async function getDashboardCatalogService(
-  userContext?: CatalogUserContext
+  userContext?: CatalogUserContext,
 ): Promise<CatalogDataset[]> {
   let access: { superuser: boolean; codes: string[] } | null = null;
   if (userContext && !userContext.superuser && userContext.userId) {
@@ -61,7 +61,8 @@ export async function getDashboardCatalogService(
     }
 
     const visibleFields = ds.fields.filter((f) => !f.hidden);
-    const defaultDateField = ds.defaultDateField || visibleFields.find((f) => f.dataType === "date")?.id;
+    const defaultDateField =
+      ds.defaultDateField || visibleFields.find((f) => f.dataType === "date")?.id;
 
     const serializableFields: CatalogField[] = visibleFields.map((f) => {
       let granularities = f.supportedGranularities ? [...f.supportedGranularities] : undefined;
@@ -80,9 +81,7 @@ export async function getDashboardCatalogService(
         isCalculated: f.isCalculated,
         description: f.description,
         filterable:
-          f.kind === "dimension" &&
-          Boolean(f.prismaPath || f.prismaField) &&
-          !f.customExtractor,
+          f.kind === "dimension" && Boolean(f.prismaPath || f.prismaField) && !f.customExtractor,
       };
     });
 

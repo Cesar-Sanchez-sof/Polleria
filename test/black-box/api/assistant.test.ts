@@ -1,5 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { jwtVerify } from "jose";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const currentSession = vi.fn();
 vi.mock("@/lib/auth/current-session", () => ({ currentSession: () => currentSession() }));
@@ -48,7 +48,13 @@ async function expectNoModels(label: string) {
 }
 
 function post(body: string, contentType = "application/json") {
-  return POST(new Request("http://localhost/api/assistant", { method: "POST", headers: { "Content-Type": contentType }, body }));
+  return POST(
+    new Request("http://localhost/api/assistant", {
+      method: "POST",
+      headers: { "Content-Type": contentType },
+      body,
+    }),
+  );
 }
 
 describe("/api/assistant", () => {
@@ -179,7 +185,9 @@ describe("/api/assistant en evaluación académica (Vercel Preview → túnel HT
     for (const [name, value] of blocked) {
       stubEnv(name, value);
       await expectNoModels(`${name}=${value}`);
-      expect((await post(JSON.stringify({ mensaje: "Saldo" }))).status, `${name}=${value}`).toBe(404);
+      expect((await post(JSON.stringify({ mensaje: "Saldo" }))).status, `${name}=${value}`).toBe(
+        404,
+      );
       stubEnv("AI_ASSISTANT_EVAL_ENABLED", "1");
       stubEnv("VERCEL_ENV", "preview");
       stubEnv("AI_ASSISTANT_REAL_DATA", undefined);
@@ -194,7 +202,13 @@ describe("/api/assistant en evaluación académica (Vercel Preview → túnel HT
     const fetchMock = vi.fn(async (_url: string, init: RequestInit) => {
       const sent = JSON.parse(String(init.body));
       return Response.json({
-        id_traza: sent.id_traza, estado: "sin_datos", texto: "No encontré movimientos.", cifras: [], evidencias: [], versiones: {}, detalle: null,
+        id_traza: sent.id_traza,
+        estado: "sin_datos",
+        texto: "No encontré movimientos.",
+        cifras: [],
+        evidencias: [],
+        versiones: {},
+        detalle: null,
       });
     });
     vi.stubGlobal("fetch", fetchMock);
@@ -212,20 +226,37 @@ describe("/api/assistant en evaluación académica (Vercel Preview → túnel HT
 
   it("POST llega a FastAPI por el dominio estático de ngrok con token interno e identidad firmada (P-9)", async () => {
     stubEnv("AI_SERVICE_URL", EVAL_NGROK_URL);
-    const fetchMock = vi.fn(async (_url: string, init: RequestInit) => Response.json({
-      id_traza: JSON.parse(String(init.body)).id_traza, estado: "sin_datos", texto: "No encontré movimientos.",
-      cifras: [], evidencias: [], versiones: {}, detalle: null,
-    }));
+    const fetchMock = vi.fn(async (_url: string, init: RequestInit) =>
+      Response.json({
+        id_traza: JSON.parse(String(init.body)).id_traza,
+        estado: "sin_datos",
+        texto: "No encontré movimientos.",
+        cifras: [],
+        evidencias: [],
+        versiones: {},
+        detalle: null,
+      }),
+    );
     vi.stubGlobal("fetch", fetchMock);
     expect((await post(JSON.stringify({ mensaje: "Saldo de caja en julio" }))).status).toBe(200);
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe(`${EVAL_NGROK_URL}/v1/queries`);
     const headers = init.headers as Record<string, string>;
     expect(headers["X-Internal-Token"]).toBe(TOKEN);
-    const { payload } = await jwtVerify(headers["X-ERP-Identity"], Buffer.from(IDENTITY_KEY, "hex"), {
-      issuer: "polleria-erp", audience: "ai-service", algorithms: ["HS256"],
+    const { payload } = await jwtVerify(
+      headers["X-ERP-Identity"],
+      Buffer.from(IDENTITY_KEY, "hex"),
+      {
+        issuer: "polleria-erp",
+        audience: "ai-service",
+        algorithms: ["HS256"],
+      },
+    );
+    expect(payload).toMatchObject({
+      sub: "7",
+      rol: "contador_demo",
+      jti: JSON.parse(String(init.body)).id_traza,
     });
-    expect(payload).toMatchObject({ sub: "7", rol: "contador_demo", jti: JSON.parse(String(init.body)).id_traza });
     expect(init.redirect).toBe("error");
   });
 
@@ -249,7 +280,13 @@ describe("/api/assistant en Vercel Production (evaluación académica temporal)"
     const fetchMock = vi.fn(async (_url: string, init: RequestInit) => {
       const sent = JSON.parse(String(init.body));
       return Response.json({
-        id_traza: sent.id_traza, estado: "sin_datos", texto: "No encontré movimientos.", cifras: [], evidencias: [], versiones: {}, detalle: null,
+        id_traza: sent.id_traza,
+        estado: "sin_datos",
+        texto: "No encontré movimientos.",
+        cifras: [],
+        evidencias: [],
+        versiones: {},
+        detalle: null,
       });
     });
     vi.stubGlobal("fetch", fetchMock);
@@ -275,10 +312,16 @@ describe("/api/assistant en Vercel Production (evaluación académica temporal)"
 
   it("deshabilitado por defecto y con una sola bandera", async () => {
     const fetchMock = answering();
-    for (const flags of [{}, { AI_ASSISTANT_EVAL_ENABLED: "1" }, { AI_ASSISTANT_ALLOW_PRODUCTION_EVAL: "1" }]) {
+    for (const flags of [
+      {},
+      { AI_ASSISTANT_EVAL_ENABLED: "1" },
+      { AI_ASSISTANT_ALLOW_PRODUCTION_EVAL: "1" },
+    ]) {
       for (const [name, value] of Object.entries(flags)) stubEnv(name, value);
       await expectNoModels(JSON.stringify(flags));
-      expect((await post(JSON.stringify({ mensaje: "Saldo" }))).status, JSON.stringify(flags)).toBe(404);
+      expect((await post(JSON.stringify({ mensaje: "Saldo" }))).status, JSON.stringify(flags)).toBe(
+        404,
+      );
       stubEnv("AI_ASSISTANT_EVAL_ENABLED", undefined);
       stubEnv("AI_ASSISTANT_ALLOW_PRODUCTION_EVAL", undefined);
     }
@@ -315,7 +358,9 @@ describe("/api/assistant en Vercel Production (evaluación académica temporal)"
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({ enabled: true, fakeData: false });
     expect((await post(JSON.stringify({ mensaje: "Saldo de caja en julio" }))).status).toBe(200);
-    expect((fetchMock.mock.calls[0][1].headers as Record<string, string>)["X-ERP-Identity"]).toBeTruthy(); // P-9 siempre
+    expect(
+      (fetchMock.mock.calls[0][1].headers as Record<string, string>)["X-ERP-Identity"],
+    ).toBeTruthy(); // P-9 siempre
     stubEnv("AI_ASSISTANT_EVAL_USER_IDS", undefined);
     await expectNoModels("sin cuentas evaluadoras"); // deshabilitado
   });
@@ -332,7 +377,9 @@ describe("/api/assistant en Vercel Production (evaluación académica temporal)"
     ] as Array<[string, string | undefined]>) {
       stubEnv(name, value);
       await expectNoModels(`${name}=${value}`);
-      expect((await post(JSON.stringify({ mensaje: "Saldo" }))).status, `${name}=${value}`).toBe(404);
+      expect((await post(JSON.stringify({ mensaje: "Saldo" }))).status, `${name}=${value}`).toBe(
+        404,
+      );
       stubEnv("AI_ASSISTANT_EVAL_USER_IDS", "7");
       stubEnv("AI_ASSISTANT_IDENTITY_KEY", IDENTITY_KEY);
       stubEnv("AI_SERVICE_URL", TUNNEL);
@@ -351,10 +398,14 @@ describe("/api/assistant en Vercel Production (evaluación académica temporal)"
     expect(headers["X-Internal-Token"]).toBe(TOKEN);
     const identity = headers["X-ERP-Identity"];
     const { payload } = await jwtVerify(identity, Buffer.from(IDENTITY_KEY, "hex"), {
-      issuer: "polleria-erp", audience: "ai-service", algorithms: ["HS256"],
+      issuer: "polleria-erp",
+      audience: "ai-service",
+      algorithms: ["HS256"],
     });
     expect(payload).toMatchObject({ sub: "7", rol: "contador_demo" });
-    await expect(jwtVerify(identity, new TextEncoder().encode(ERP_SESSION_SECRET))).rejects.toThrow();
+    await expect(
+      jwtVerify(identity, new TextEncoder().encode(ERP_SESSION_SECRET)),
+    ).rejects.toThrow();
     expect(JSON.stringify(fetchMock.mock.calls)).not.toContain(ERP_SESSION_SECRET);
     expect(process.env.SESSION_SECRET).toBe(ERP_SESSION_SECRET); // no se modifica
   });

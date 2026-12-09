@@ -24,7 +24,9 @@ function target(): string {
 async function main() {
   const args = process.argv.slice(2);
   if (!args.includes("--yes")) {
-    console.error("Este comando BORRA todos los datos. Vuelve a ejecutarlo con --yes para confirmar.");
+    console.error(
+      "Este comando BORRA todos los datos. Vuelve a ejecutarlo con --yes para confirmar.",
+    );
     process.exitCode = 1;
     return;
   }

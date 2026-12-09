@@ -1,17 +1,17 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
-  calculateTotals,
-  calculateChangeAmount,
-  validateCustomerDocument,
-  canEditOrder,
-  calculateTablesSummary,
-  calculateDailySalesSummary,
-} from "@/lib/utils/sales-helpers";
-import {
+  type CashDenominations,
   calculateDenominationsTotal,
   formatDenominationsSummary,
-  type CashDenominations,
 } from "@/lib/services/sales/cash-register.service";
+import {
+  calculateChangeAmount,
+  calculateDailySalesSummary,
+  calculateTablesSummary,
+  calculateTotals,
+  canEditOrder,
+  validateCustomerDocument,
+} from "@/lib/utils/sales-helpers";
 
 describe("Módulo de Ventas & Gestión de Mesas - Pruebas Unitarias", () => {
   describe("1. Cálculos de Importes e IGV (18%)", () => {
@@ -196,7 +196,7 @@ describe("Módulo de Ventas & Gestión de Mesas - Pruebas Unitarias", () => {
       ];
 
       const uncollected = allOrders.filter(
-        (p) => p.status !== "Closed" && p.status !== "Cancelled"
+        (p) => p.status !== "Closed" && p.status !== "Cancelled",
       );
 
       expect(uncollected.length).toBe(2);
@@ -243,8 +243,8 @@ describe("Módulo de Ventas & Gestión de Mesas - Pruebas Unitarias", () => {
         bills: {
           b200: 2, // S/ 400
           b100: 3, // S/ 300
-          b50: 4,  // S/ 200
-          b20: 5,  // S/ 100
+          b50: 4, // S/ 200
+          b20: 5, // S/ 100
           b10: 10, // S/ 100
         },
         coins: {
@@ -266,12 +266,12 @@ describe("Módulo de Ventas & Gestión de Mesas - Pruebas Unitarias", () => {
       const denominations: CashDenominations = {
         bills: { b200: 0, b100: 0, b50: 0, b20: 0, b10: 0 },
         coins: {
-          c5: 4,   // S/ 20.00
-          c2: 5,   // S/ 10.00
-          c1: 10,  // S/ 10.00
-          c05: 6,  // S/ 3.00
+          c5: 4, // S/ 20.00
+          c2: 5, // S/ 10.00
+          c1: 10, // S/ 10.00
+          c05: 6, // S/ 3.00
           c02: 10, // S/ 2.00
-          c01: 8,  // S/ 0.80
+          c01: 8, // S/ 0.80
         },
       };
 
@@ -316,8 +316,8 @@ describe("Módulo de Ventas & Gestión de Mesas - Pruebas Unitarias", () => {
         categoryId: 1,
         products: [
           { productId: 101, quantity: 0.25, unit: "UNIDAD" }, // 1/4 pollo
-          { productId: 102, quantity: 0.35, unit: "KG" },     // Papas
-          { productId: 103, quantity: 0.05, unit: "KG" },     // Ensalada
+          { productId: 102, quantity: 0.35, unit: "KG" }, // Papas
+          { productId: 103, quantity: 0.05, unit: "KG" }, // Ensalada
         ],
       };
 

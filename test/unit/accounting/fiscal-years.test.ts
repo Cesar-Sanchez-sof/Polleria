@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  type AccountingPeriod,
   availableFiscalYears,
   currentFiscalYear,
   filterByFiscalYear,
@@ -7,15 +8,9 @@ import {
   formatDate,
   groupByFiscalYear,
   statusLabel,
-  type AccountingPeriod,
 } from "@/lib/accounting/fiscal-years";
 
-function period(
-  id: number,
-  startDate: string,
-  endDate: string,
-  status: string
-): AccountingPeriod {
+function period(id: number, startDate: string, endDate: string, status: string): AccountingPeriod {
   return { id, startDate, endDate, status };
 }
 

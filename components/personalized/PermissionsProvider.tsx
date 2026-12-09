@@ -1,7 +1,7 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from "react";
 
 interface Status {
   loading: boolean;
@@ -25,7 +25,11 @@ const Context = createContext<PermissionsContext>({
 /** Carga los permisos del usuario (desde /api/auth/me) y los comparte con el menú y las pantallas. */
 export function PermissionsProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const [status, setStatus] = useState<Status>({ loading: true, superuser: false, permissions: [] });
+  const [status, setStatus] = useState<Status>({
+    loading: true,
+    superuser: false,
+    permissions: [],
+  });
 
   useEffect(() => {
     if (pathname === "/login") return;

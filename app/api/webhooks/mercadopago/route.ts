@@ -1,8 +1,8 @@
 import { NextRequest } from "next/server";
 import {
   getMercadoPagoPayment,
-  verifyMercadoPagoWebhookSignature,
   processMercadoPagoPaymentApproval,
+  verifyMercadoPagoWebhookSignature,
 } from "@/lib/services/integrations/mercadopago.service";
 
 export const dynamic = "force-dynamic";
@@ -36,10 +36,7 @@ export async function POST(request: NextRequest) {
 
     // El ID del pago puede venir en body.data.id, searchParams o body.id
     const paymentId =
-      body?.data?.id ||
-      searchParams.get("data.id") ||
-      searchParams.get("id") ||
-      body?.id;
+      body?.data?.id || searchParams.get("data.id") || searchParams.get("id") || body?.id;
 
     const eventType = body?.type || searchParams.get("topic") || body?.action;
 
@@ -60,7 +57,7 @@ export async function POST(request: NextRequest) {
       console.warn(`[Webhook MercadoPago] Firma rechazada: ${signatureValidation.reason}`);
       return Response.json(
         { error: "Firma de webhook inválida.", detail: signatureValidation.reason },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
@@ -74,9 +71,12 @@ export async function POST(request: NextRequest) {
       (mpPayment.status !== "approved" && mpPayment.status_detail !== "simulated_without_token")
     ) {
       console.log(
-        `[Webhook MercadoPago] El pago ${paymentId} aún no está aprobado (Estado: ${mpPayment?.status}).`
+        `[Webhook MercadoPago] El pago ${paymentId} aún no está aprobado (Estado: ${mpPayment?.status}).`,
       );
-      return Response.json({ message: "Pago no aprobado aún.", status: mpPayment?.status }, { status: 200 });
+      return Response.json(
+        { message: "Pago no aprobado aún.", status: mpPayment?.status },
+        { status: 200 },
+      );
     }
 
     // 3. Extraer la referencia externa del pedido (PED-{orderId})
@@ -92,7 +92,7 @@ export async function POST(request: NextRequest) {
     if (!orderId) {
       return Response.json(
         { message: "Pago verificado sin comanda asociada directa.", paymentId },
-        { status: 200 }
+        { status: 200 },
       );
     }
 
@@ -110,14 +110,14 @@ export async function POST(request: NextRequest) {
         alreadyProcessed: approvalResult.alreadyProcessed,
         invoice: approvalResult.invoice,
       },
-      { status: 200 }
+      { status: 200 },
     );
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : String(error);
     console.error("[Webhook MercadoPago] Error al procesar notificación:", error);
     return Response.json(
       { message: "Error registrado en servidor.", detail: message },
-      { status: 200 }
+      { status: 200 },
     );
   }
 }

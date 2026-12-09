@@ -1,18 +1,18 @@
 "use client";
 
 import { Inbox, X } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { TableCell, TableRow } from "@/components/ui/table";
 import { DataTable, type DataTableColumn } from "@/components/shared/DataTable";
 import { PrimaryCell } from "@/components/shared/PrimaryCell";
 import { Tag } from "@/components/shared/TagCell";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { TableCell, TableRow } from "@/components/ui/table";
 import {
-  formatDate,
+  type BalanceType,
   formatCurrency,
+  formatDate,
   type GeneralLedger,
   type GeneralLedgerMovement,
-  type BalanceType,
 } from "@/lib/services/accounting/general-ledger.service";
 
 interface Props {
@@ -32,7 +32,9 @@ interface Props {
 function BalanceValue({ value, type }: Readonly<{ value: number; type: BalanceType }>) {
   return (
     <>
-      <span className={`block font-bold tabular-nums ${value < 0 ? "text-rose-600" : "text-slate-900"}`}>
+      <span
+        className={`block font-bold tabular-nums ${value < 0 ? "text-rose-600" : "text-slate-900"}`}
+      >
         {formatCurrency(value)}
       </span>
       <span className="block text-[10px] uppercase tracking-wide text-slate-400">
@@ -100,9 +102,13 @@ export function LedgerTable({
             </span>
           )}
           <span className="line-clamp-2">{movement.description || movement.entryDescription}</span>
-          {movement.description && movement.entryDescription && movement.description !== movement.entryDescription && (
-            <span className="mt-0.5 line-clamp-1 block text-[10px] text-slate-400">{movement.entryDescription}</span>
-          )}
+          {movement.description &&
+            movement.entryDescription &&
+            movement.description !== movement.entryDescription && (
+              <span className="mt-0.5 line-clamp-1 block text-[10px] text-slate-400">
+                {movement.entryDescription}
+              </span>
+            )}
         </>
       ),
     },
@@ -113,7 +119,9 @@ export function LedgerTable({
       cell: (movement) => (
         <>
           <span className="text-slate-700">{movement.module}</span>
-          {movement.reference && <span className="mt-0.5 block text-[10px] text-slate-400">{movement.reference}</span>}
+          {movement.reference && (
+            <span className="mt-0.5 block text-[10px] text-slate-400">{movement.reference}</span>
+          )}
         </>
       ),
     },
@@ -141,7 +149,7 @@ export function LedgerTable({
   ];
 
   const previousBalanceRow = hasPreviousBalance ? (
-    <TableRow className="bg-slate-50/70 hover:bg-slate-50/70">
+    <TableRow className="bg-slate-50/70 hover:bg-slate-50/70 dark:bg-slate-800/70 dark:hover:bg-slate-700/70">
       <TableCell colSpan={4} className="px-3 py-2.5 text-xs font-semibold italic text-slate-500">
         Saldo anterior al periodo
       </TableCell>
@@ -157,16 +165,30 @@ export function LedgerTable({
   ) : undefined;
 
   const totalsRow = ledger ? (
-    <TableRow className="bg-slate-50/70 font-bold hover:bg-slate-50/70">
-      <TableCell colSpan={4} className="px-3 py-3 text-xs font-bold uppercase tracking-wider text-slate-600">
-        Total de movimientos consultados (<span className="tabular-nums">{ledger.totals.movements}</span>)
+    <TableRow className="bg-slate-50/70 font-bold hover:bg-slate-50/70 dark:bg-slate-800/70 dark:hover:bg-slate-700/70">
+      <TableCell
+        colSpan={4}
+        className="px-3 py-3 text-xs font-bold uppercase tracking-wider text-slate-600"
+      >
+        Total de movimientos consultados (
+        <span className="tabular-nums">{ledger.totals.movements}</span>)
       </TableCell>
-      <TableCell className="px-3 py-3 text-right tabular-nums text-slate-900">{formatCurrency(ledger.totals.debit)}</TableCell>
-      <TableCell className="px-3 py-3 text-right tabular-nums text-slate-900">{formatCurrency(ledger.totals.credit)}</TableCell>
+      <TableCell className="px-3 py-3 text-right tabular-nums text-slate-900">
+        {formatCurrency(ledger.totals.debit)}
+      </TableCell>
+      <TableCell className="px-3 py-3 text-right tabular-nums text-slate-900">
+        {formatCurrency(ledger.totals.credit)}
+      </TableCell>
       <TableCell className="px-3 py-3 text-right align-top">
         <BalanceValue
           value={ledger.finalBalance}
-          type={ledger.finalBalance > 0.004 ? "deudor" : ledger.finalBalance < -0.004 ? "acreedor" : null}
+          type={
+            ledger.finalBalance > 0.004
+              ? "deudor"
+              : ledger.finalBalance < -0.004
+                ? "acreedor"
+                : null
+          }
         />
       </TableCell>
     </TableRow>
@@ -195,16 +217,22 @@ export function LedgerTable({
       {/* C02: consulted account */}
       {ledger && (
         <div className="mb-3 flex flex-wrap items-center gap-3 rounded-lg bg-slate-50/70 px-3 py-2.5 dark:bg-slate-800/70">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Cuenta</span>
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            Cuenta
+          </span>
           <span className="text-sm font-bold tabular-nums text-red-700">{ledger.account.code}</span>
           <span className="text-sm font-semibold text-slate-900">{ledger.account.name}</span>
           <Badge className="inline-flex items-center rounded-full border-none bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-600 shadow-none">
             {ledger.account.type}
           </Badge>
           <span className="ml-auto text-xs text-slate-500">
-            <span className="font-semibold tabular-nums text-slate-900">{ledger.totals.movements}</span>{" "}
+            <span className="font-semibold tabular-nums text-slate-900">
+              {ledger.totals.movements}
+            </span>{" "}
             movimiento{ledger.totals.movements === 1 ? "" : "s"} · Saldo final:{" "}
-            <span className={`block font-semibold tabular-nums ${ledger.finalBalance < 0 ? "text-rose-600" : "text-slate-900"}`}>
+            <span
+              className={`block font-semibold tabular-nums ${ledger.finalBalance < 0 ? "text-rose-600" : "text-slate-900"}`}
+            >
               {formatCurrency(ledger.finalBalance)}
             </span>
           </span>

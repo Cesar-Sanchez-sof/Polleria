@@ -1,14 +1,15 @@
 import crypto from "crypto";
-import { getRestaurantGlobalConfig } from "@/lib/services/settings/restaurant-config.service";
-import { ValidationError, NotFoundError } from "@/lib/http/route-handler";
+import { NotFoundError, ValidationError } from "@/lib/http/route-handler";
 import { prisma } from "@/lib/prisma";
+import { broadcastRealtimeEvent } from "@/lib/realtime/event-emitter";
 import { postSaleJournalEntries } from "@/lib/services/accounting/accounting-posting.service";
 import { uploadVoucherToS3 } from "@/lib/services/integrations/s3-storage.service";
-import { broadcastRealtimeEvent } from "@/lib/realtime/event-emitter";
+import { getRestaurantGlobalConfig } from "@/lib/services/settings/restaurant-config.service";
+import { errorMessage } from "@/lib/utils/error-message";
 
 /**
  * Servicio Integral de Integración con Mercado Pago (Presencial / Tap to Pay / Point / Checkout Pro / Webhook).
- * 
+ *
  * Diseñado con arquitectura desacoplada y tolerante a fallos:
  * - Con MERCADO_PAGO_ACCESS_TOKEN configurado, realiza peticiones a la API oficial de Mercado Pago (Perú / PEN).
  * - En ausencia de credenciales de producción o en pruebas locales, opera en modo de simulación segura sin bloquear.
@@ -85,7 +86,7 @@ export interface YapePaymentResult {
   amount: number;
   isSimulated: boolean;
   message: string;
-  invoice?: any;
+  invoice?: ApprovalResult["invoice"];
 }
 
 export interface ProcessApprovalOptions {
@@ -132,12 +133,11 @@ export function getWebhookSecret(): string | null {
   return secret.trim();
 }
 
-
 /**
  * Inicia la intención de cobro con Mercado Pago (Tap to Pay o Point Device).
  */
 export async function startMercadoPagoCharge(
-  data: MercadoPagoChargeData
+  data: MercadoPagoChargeData,
 ): Promise<ChargeAttemptResult> {
   const token = getAccessToken();
   const deepLink = generateTapToPayDeepLink(data);
@@ -149,8 +149,7 @@ export async function startMercadoPagoCharge(
       operationId: `MP-SIM-${Date.now()}-${data.orderId}`,
       status: "simulado",
       deepLinkApp: deepLink,
-      message:
-        "Módulo de Mercado Pago listo. Modo de prueba local activo. Cobro simulado exitoso.",
+      message: "Módulo de Mercado Pago listo. Modo de prueba local activo. Cobro simulado exitoso.",
     };
   }
 
@@ -174,7 +173,7 @@ export async function startMercadoPagoCharge(
               print_on_terminal: true,
             },
           }),
-        }
+        },
       );
 
       if (res.ok) {
@@ -197,14 +196,14 @@ export async function startMercadoPagoCharge(
       deepLinkApp: deepLink,
       message: "Enlace Tap to Pay generado listo para cobro en celular.",
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("[MercadoPago Service] Error al conectar con API:", error);
     return {
       mode: "tap_to_pay",
       operationId: `MP-FALLBACK-${Date.now()}`,
       status: "simulado",
       deepLinkApp: deepLink,
-      message: `Conexión con Mercado Pago en modo fallback: ${error.message || "Error de red"}`,
+      message: `Conexión con Mercado Pago en modo fallback: ${errorMessage(error, "Error de red")}`,
     };
   }
 }
@@ -214,7 +213,7 @@ export async function startMercadoPagoCharge(
  * Permite al comensal escanear un QR o pagar en línea con tarjeta o saldo.
  */
 export async function createMercadoPagoPreference(
-  data: CreatePreferenceInput
+  data: CreatePreferenceInput,
 ): Promise<PreferenceResult> {
   const token = getAccessToken();
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
@@ -233,22 +232,23 @@ export async function createMercadoPagoPreference(
   });
 
   const preferencePayload = {
-    items: data.items && data.items.length > 0
-      ? data.items.map((it) => ({
-          title: it.title,
-          quantity: it.quantity,
-          unit_price: Math.round(it.unitPrice * 100) / 100,
-          currency_id: "PEN",
-        }))
-      : [
-          {
-            id: `PED-${data.orderId}`,
-            title: `Pollería - Comanda ${data.kitchenOrderCode}`,
-            quantity: 1,
-            unit_price: roundedAmount,
+    items:
+      data.items && data.items.length > 0
+        ? data.items.map((it) => ({
+            title: it.title,
+            quantity: it.quantity,
+            unit_price: Math.round(it.unitPrice * 100) / 100,
             currency_id: "PEN",
-          },
-        ],
+          }))
+        : [
+            {
+              id: `PED-${data.orderId}`,
+              title: `Pollería - Comanda ${data.kitchenOrderCode}`,
+              quantity: 1,
+              unit_price: roundedAmount,
+              currency_id: "PEN",
+            },
+          ],
     external_reference: `PED-${data.orderId}`,
     back_urls: {
       success: data.backUrl || `${baseUrl}/sales?payment=success&orderId=${data.orderId}`,
@@ -256,7 +256,9 @@ export async function createMercadoPagoPreference(
       pending: data.backUrl || `${baseUrl}/sales?payment=pending&orderId=${data.orderId}`,
     },
     auto_return: "approved",
-    ...(baseUrl.startsWith("https://") ? { notification_url: `${baseUrl}/api/webhooks/mercadopago` } : {}),
+    ...(baseUrl.startsWith("https://")
+      ? { notification_url: `${baseUrl}/api/webhooks/mercadopago` }
+      : {}),
     statement_descriptor: "POLLERIA REST",
     ...(data.payerEmail ? { payer: { email: data.payerEmail } } : {}),
   };
@@ -313,8 +315,11 @@ export async function createMercadoPagoPreference(
       },
       isSimulated: false,
     };
-  } catch (error: any) {
-    console.error("[MercadoPago Service] Fallback al crear preferencia:", error.message);
+  } catch (error: unknown) {
+    console.error(
+      "[MercadoPago Service] Fallback al crear preferencia:",
+      errorMessage(error, "Error de red"),
+    );
     const fallbackId = `PREF-FALLBACK-${Date.now()}-${data.orderId}`;
     const fallbackUrl = `${baseUrl}/sales?fallback_checkout=true&orderId=${data.orderId}`;
     return {
@@ -339,7 +344,7 @@ export async function createMercadoPagoPreference(
  * Permite que al escanear con la app Yape se reconozca el código y aparezca precargado el monto total de la comanda.
  */
 export async function createMercadoPagoYapePayment(
-  data: CreateYapePaymentInput
+  data: CreateYapePaymentInput,
 ): Promise<YapePaymentResult> {
   const token = getAccessToken();
   const roundedAmount = Math.round(data.amount * 100) / 100;
@@ -376,10 +381,14 @@ export async function createMercadoPagoYapePayment(
             token: cleanOtp,
             payer: {
               email: data.payerEmail || "cliente@polleria.pe",
-              phone: cleanCustomerPhone ? { area_code: "51", number: cleanCustomerPhone } : undefined,
+              phone: cleanCustomerPhone
+                ? { area_code: "51", number: cleanCustomerPhone }
+                : undefined,
             },
             external_reference: `PED-${data.orderId}`,
-            ...(baseUrl.startsWith("https://") ? { notification_url: `${baseUrl}/api/webhooks/mercadopago` } : {}),
+            ...(baseUrl.startsWith("https://")
+              ? { notification_url: `${baseUrl}/api/webhooks/mercadopago` }
+              : {}),
           }),
         });
 
@@ -404,8 +413,11 @@ export async function createMercadoPagoYapePayment(
 
         const errText = await res.text();
         console.warn("[MercadoPago Service] API Payments OTP no-OK:", res.status, errText);
-      } catch (otpErr: any) {
-        console.warn("[MercadoPago Service] Error en pago con OTP:", otpErr.message);
+      } catch (otpErr: unknown) {
+        console.warn(
+          "[MercadoPago Service] Error en pago con OTP:",
+          errorMessage(otpErr, "Error de red"),
+        );
       }
     }
 
@@ -461,7 +473,9 @@ export async function createMercadoPagoYapePayment(
           email: data.payerEmail || "cliente@polleria.pe",
         },
         external_reference: `PED-${data.orderId}`,
-        ...(baseUrl.startsWith("https://") ? { notification_url: `${baseUrl}/api/webhooks/mercadopago` } : {}),
+        ...(baseUrl.startsWith("https://")
+          ? { notification_url: `${baseUrl}/api/webhooks/mercadopago` }
+          : {}),
       }),
     });
 
@@ -473,7 +487,7 @@ export async function createMercadoPagoYapePayment(
       const qrImageUrl = mpQrBase64
         ? `data:image/png;base64,${mpQrBase64}`
         : `https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=2&data=${encodeURIComponent(
-            mpQrCode
+            mpQrCode,
           )}`;
 
       return {
@@ -491,9 +505,16 @@ export async function createMercadoPagoYapePayment(
     }
 
     const errText = await res.text();
-    console.warn("[MercadoPago Service] API Payments retornó estado no-OK para Yape:", res.status, errText);
-  } catch (error: any) {
-    console.warn("[MercadoPago Service] Error conectando a API Payments de Mercado Pago:", error.message);
+    console.warn(
+      "[MercadoPago Service] API Payments retornó estado no-OK para Yape:",
+      res.status,
+      errText,
+    );
+  } catch (error: unknown) {
+    console.warn(
+      "[MercadoPago Service] Error conectando a API Payments de Mercado Pago:",
+      errorMessage(error, "Error de red"),
+    );
   }
 
   // Fallback seguro: siempre retornar QR con enlace directo al celular del comercio y emvcoPayload
@@ -513,7 +534,16 @@ export async function createMercadoPagoYapePayment(
 /**
  * Consulta el estado oficial de un pago en la API de Mercado Pago.
  */
-export async function getMercadoPagoPayment(paymentId: string | number): Promise<any> {
+interface MercadoPagoPayment {
+  id: string | number;
+  status: string;
+  status_detail?: string;
+  external_reference?: string;
+}
+
+export async function getMercadoPagoPayment(
+  paymentId: string | number,
+): Promise<MercadoPagoPayment | null> {
   const token = getAccessToken();
   if (!token) {
     return { id: paymentId, status: "approved", status_detail: "simulated_without_token" };
@@ -530,7 +560,7 @@ export async function getMercadoPagoPayment(paymentId: string | number): Promise
       throw new Error(`Error en Mercado Pago API: ${res.statusText}`);
     }
 
-    return await res.json();
+    return (await res.json()) as MercadoPagoPayment;
   } catch (error) {
     console.error("[MercadoPago Service] Error al consultar pago:", error);
     return null;
@@ -540,7 +570,9 @@ export async function getMercadoPagoPayment(paymentId: string | number): Promise
 /**
  * Busca pagos en Mercado Pago por referencia externa de comanda (PED-{orderId}).
  */
-export async function searchMercadoPagoPaymentsByOrder(orderId: number): Promise<any[]> {
+export async function searchMercadoPagoPaymentsByOrder(
+  orderId: number,
+): Promise<MercadoPagoPayment[]> {
   const token = getAccessToken();
   if (!token) {
     return [];
@@ -550,18 +582,18 @@ export async function searchMercadoPagoPaymentsByOrder(orderId: number): Promise
     const externalRef = `PED-${orderId}`;
     const res = await fetch(
       `https://api.mercadopago.com/v1/payments/search?external_reference=${encodeURIComponent(
-        externalRef
+        externalRef,
       )}&sort=date_created&criteria=desc`,
       {
         headers: {
           Authorization: `Bearer ${token}`,
         },
-      }
+      },
     );
 
     if (!res.ok) return [];
 
-    const json = await res.json();
+    const json = (await res.json()) as { results?: MercadoPagoPayment[] };
     return json.results || [];
   } catch (error) {
     console.error("[MercadoPago Service] Error al buscar pagos por comanda:", error);
@@ -635,7 +667,7 @@ export function verifyMercadoPagoWebhookSignature(params: {
 export async function processMercadoPagoPaymentApproval(
   paymentId: string | number,
   orderId: number,
-  options?: ProcessApprovalOptions
+  options?: ProcessApprovalOptions,
 ): Promise<ApprovalResult> {
   const order = await prisma.salesOrder.findUnique({
     where: { id: orderId },
@@ -700,7 +732,8 @@ export async function processMercadoPagoPaymentApproval(
   }
 
   const paymentTypeId = resolvedPaymentType ? resolvedPaymentType.id : 1;
-  const paymentMethodName = options?.paymentMethodName || resolvedPaymentType?.name || "Mercado Pago / Tarjeta";
+  const paymentMethodName =
+    options?.paymentMethodName || resolvedPaymentType?.name || "Mercado Pago / Tarjeta";
 
   // Calcular montos conforme a SUNAT (IGV 18%)
   const total = order.items.reduce((acc, it) => acc + Number(it.subtotal), 0);
@@ -722,7 +755,8 @@ export async function processMercadoPagoPaymentApproval(
       const newCustomer = await prisma.customer.create({
         data: {
           documentNumber: options.customerDoc,
-          firstName: options.customerName || (voucherType === "Factura" ? "EMPRESA S.A.C." : "CLIENTE"),
+          firstName:
+            options.customerName || (voucherType === "Factura" ? "EMPRESA S.A.C." : "CLIENTE"),
           personType: voucherType === "Factura" ? "Legal" : "Natural",
         },
       });
@@ -744,10 +778,8 @@ export async function processMercadoPagoPaymentApproval(
   });
   const sequentialNumber = (lastInvoice?.number ?? 0) + 1;
 
-  let createdInvoice: any = null;
-
   // Transacción atómica en PostgreSQL
-  await prisma.$transaction(async (tx) => {
+  const createdInvoice = await prisma.$transaction(async (tx) => {
     const invoice = await tx.salesInvoice.create({
       data: {
         orderId: order.id,
@@ -762,8 +794,6 @@ export async function processMercadoPagoPaymentApproval(
         issuedAt: new Date(),
       },
     });
-
-    createdInvoice = invoice;
 
     await tx.salesPayment.create({
       data: {
@@ -821,6 +851,7 @@ export async function processMercadoPagoPaymentApproval(
     } catch (journalErr) {
       console.warn("[MercadoPago Service] Advertencia en asiento contable:", journalErr);
     }
+    return invoice;
   });
 
   // Archivar en S3 / R2
@@ -878,13 +909,12 @@ export async function processMercadoPagoPaymentApproval(
   };
 }
 
-
 /**
  * Genera la preferencia oficial de Checkout Pro / QR para una orden activa.
  */
 export async function createOrderPreference(
   orderId: number,
-  payerEmail?: string
+  payerEmail?: string,
 ): Promise<{
   success: boolean;
   orderId: number;
@@ -944,8 +974,8 @@ export async function createOrderPreference(
  */
 export async function syncOrderPaymentStatus(
   orderId: number,
-  options?: { paymentId?: string | null; simulate?: boolean }
-): Promise<any> {
+  options?: { paymentId?: string | null; simulate?: boolean },
+) {
   if (!orderId || Number.isNaN(orderId)) {
     throw new ValidationError("Debe ingresar un orderId válido.");
   }
@@ -1003,14 +1033,17 @@ export async function syncOrderPaymentStatus(
     };
   }
 
-  let paymentRecord: any = null;
+  let paymentRecord: MercadoPagoPayment | null = null;
   if (options?.paymentId) {
     paymentRecord = await getMercadoPagoPayment(options.paymentId);
   } else {
     const payments = await searchMercadoPagoPaymentsByOrder(order.id);
-    paymentRecord = payments.find(
-      (p: any) => p.status === "approved" || p.status_detail === "simulated_without_token"
-    ) || payments[0] || null;
+    paymentRecord =
+      payments.find(
+        (p) => p.status === "approved" || p.status_detail === "simulated_without_token",
+      ) ||
+      payments[0] ||
+      null;
   }
 
   if (!paymentRecord) {
@@ -1022,14 +1055,17 @@ export async function syncOrderPaymentStatus(
     };
   }
 
-  if (paymentRecord.status === "approved" || paymentRecord.status_detail === "simulated_without_token") {
+  if (
+    paymentRecord.status === "approved" ||
+    paymentRecord.status_detail === "simulated_without_token"
+  ) {
     const approval = await processMercadoPagoPaymentApproval(
       paymentRecord.id || `MP-${Date.now()}`,
       order.id,
       {
         paymentMethodName: "Mercado Pago",
         voucherType: "Boleta",
-      }
+      },
     );
 
     return {
@@ -1061,8 +1097,8 @@ export async function createOrderYapePayment(
     otp?: string;
     customerPhone?: string;
     phone?: string;
-  }
-): Promise<any> {
+  },
+) {
   if (!orderId || Number.isNaN(orderId)) {
     throw new ValidationError("Debe proporcionar un ID de pedido válido.");
   }
@@ -1086,8 +1122,7 @@ export async function createOrderYapePayment(
   const roundedTotal = Math.round(total * 100) / 100;
 
   const globalConfig = await getRestaurantGlobalConfig();
-  const phone =
-    globalConfig.restaurant.yapePhone || globalConfig.restaurant.phone || "987654321";
+  const phone = globalConfig.restaurant.yapePhone || globalConfig.restaurant.phone || "987654321";
   const merchantName =
     globalConfig.restaurant.yapeName ||
     globalConfig.restaurant.commercialName ||

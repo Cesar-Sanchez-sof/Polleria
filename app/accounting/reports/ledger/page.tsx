@@ -1,21 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Card } from "@/components/ui/card";
 import { BookMarked } from "lucide-react";
-import { ModuleHeader } from "@/components/shared/ModuleHeader";
-
+import { useCallback, useEffect, useRef, useState } from "react";
 import { JournalEntryDetail } from "@/app/accounting/(records)/entries/components/JournalEntryDetail";
-import { LedgerFilters, LedgerFilterMessages } from "./components/LedgerFilters";
-import { LedgerTable } from "./components/LedgerTable";
+import { ModuleHeader } from "@/components/shared/ModuleHeader";
+import { Card } from "@/components/ui/card";
 import {
-  listAccountingAccounts,
-  getJournalEntry,
-  getGeneralLedger,
-  type JournalEntryDetail as EntryDetailData,
   type AccountingAccount,
+  type JournalEntryDetail as EntryDetailData,
   type GeneralLedger,
+  getGeneralLedger,
+  getJournalEntry,
+  listAccountingAccounts,
 } from "@/lib/services/accounting/general-ledger.service";
+import { LedgerFilterMessages, LedgerFilters } from "./components/LedgerFilters";
+import { LedgerTable } from "./components/LedgerTable";
 
 /**
  * Pantalla del Libro mayor: movimientos de una cuenta contable en orden
@@ -69,9 +68,7 @@ export default function GeneralLedgerPage() {
         setAccounts(data);
         setCode((current) => current || data[0]?.code || "");
       } catch (e) {
-        setAccountsError(
-          e instanceof Error ? e.message : "No se pudo cargar el plan contable."
-        );
+        setAccountsError(e instanceof Error ? e.message : "No se pudo cargar el plan contable.");
       } finally {
         setLoadingAccounts(false);
       }
@@ -140,9 +137,7 @@ export default function GeneralLedgerPage() {
       setDetail(data);
     } catch (e) {
       if (request !== detailRequestRef.current) return;
-      setErrorDetail(
-        e instanceof Error ? e.message : "No se pudo cargar el detalle del asiento."
-      );
+      setErrorDetail(e instanceof Error ? e.message : "No se pudo cargar el detalle del asiento.");
     } finally {
       if (request === detailRequestRef.current) setLoadingDetail(false);
     }
@@ -171,9 +166,7 @@ export default function GeneralLedgerPage() {
   const noAccountMessage = code
     ? null
     : (accountsError ??
-      (loadingAccounts
-        ? null
-        : "Selecciona una cuenta contable para ver su libro mayor."));
+      (loadingAccounts ? null : "Selecciona una cuenta contable para ver su libro mayor."));
   const movementCount = ledger?.totals.movements ?? 0;
 
   return (
@@ -198,9 +191,7 @@ export default function GeneralLedgerPage() {
           onClear={clearFilters}
         />
         <span className="bg-slate-100 px-2.5 py-1.5 rounded-lg text-xs text-slate-500">
-          <span className="tabular-nums font-semibold text-slate-900">
-            {movementCount}
-          </span>{" "}
+          <span className="tabular-nums font-semibold text-slate-900">{movementCount}</span>{" "}
           movimiento{movementCount === 1 ? "" : "s"}
           {code && hasFilters && !invalidRange ? " en el periodo" : ""}
         </span>

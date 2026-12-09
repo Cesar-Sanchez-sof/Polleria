@@ -1,6 +1,6 @@
 "use client";
 
-import { CreditCard, Building2, CheckCircle2, Clock, AlertTriangle } from "lucide-react";
+import { AlertTriangle, Building2, CheckCircle2, Clock, CreditCard } from "lucide-react";
 import { StatCard } from "@/components/shared/StatCard";
 import type { PayablesSummary } from "@/lib/services/accounting/accounting-payables.service";
 

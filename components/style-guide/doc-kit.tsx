@@ -1,10 +1,10 @@
 "use client";
 
-import { AdaptiveSelect } from "@/components/ui/searchable-select";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { COMPONENT_USAGE, USAGE_MODULES, type StyleGuideComponent } from "./usage";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { AdaptiveSelect } from "@/components/ui/searchable-select";
+import { COMPONENT_USAGE, type StyleGuideComponent, USAGE_MODULES } from "./usage";
 
 // ─── Documentation helpers ────────────────────────────────────────────────────
 
@@ -16,7 +16,11 @@ export interface PropDoc {
 }
 
 /** Card of a demo: title, description and the content (preview, parameters, code, props). */
-export function Section({ title, description, children }: Readonly<{ title: string; description: string; children: ReactNode }>) {
+export function Section({
+  title,
+  description,
+  children,
+}: Readonly<{ title: string; description: string; children: ReactNode }>) {
   return (
     <section className="space-y-4 rounded-2xl border border-slate-200/80 bg-card p-5 shadow-xs dark:border-slate-800">
       <div>
@@ -31,37 +35,79 @@ export function Section({ title, description, children }: Readonly<{ title: stri
 export function Panel({ title, children }: Readonly<{ title?: string; children: ReactNode }>) {
   return (
     <div className="rounded-xl border border-slate-200/80 bg-slate-50/40 p-4 dark:border-slate-800 dark:bg-slate-900/30">
-      {title ? <p className="mb-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{title}</p> : null}
+      {title ? (
+        <p className="mb-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+          {title}
+        </p>
+      ) : null}
       {children}
     </div>
   );
 }
 
 /** Checkbox that turns a prop on or off. `description` explains it under the name. */
-export function Toggle({ label, checked, onChange, description }: Readonly<{ label: string; checked: boolean; onChange: (value: boolean) => void; description?: string }>) {
+export function Toggle({
+  label,
+  checked,
+  onChange,
+  description,
+}: Readonly<{
+  label: string;
+  checked: boolean;
+  onChange: (value: boolean) => void;
+  description?: string;
+}>) {
   return (
     <label className="flex cursor-pointer items-start gap-2.5 text-xs text-foreground">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-blue-700" />
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-blue-700"
+      />
       <span className="min-w-0">
         <code className="font-mono text-[12px] font-medium">{label}</code>
-        {description ? <span className="mt-0.5 block text-[12px] leading-snug text-muted-foreground">{description}</span> : null}
+        {description ? (
+          <span className="mt-0.5 block text-[12px] leading-snug text-muted-foreground">
+            {description}
+          </span>
+        ) : null}
       </span>
     </label>
   );
 }
 
-const FIELD_CLASS = "h-7 rounded-md border border-slate-200 bg-white px-2 text-xs dark:border-slate-700 dark:bg-slate-900";
+const FIELD_CLASS =
+  "h-7 rounded-md border border-slate-200 bg-white px-2 text-xs dark:border-slate-700 dark:bg-slate-900";
 
 function FieldHint({ children }: Readonly<{ children?: string }>) {
-  return children ? <span className="block text-[12px] leading-snug text-muted-foreground">{children}</span> : null;
+  return children ? (
+    <span className="block text-[12px] leading-snug text-muted-foreground">{children}</span>
+  ) : null;
 }
 
-export function Choice<T extends string>({ label, value, options, onChange, description }: Readonly<{ label: string; value: T; options: readonly T[]; onChange: (value: T) => void; description?: string }>) {
+export function Choice<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+  description,
+}: Readonly<{
+  label: string;
+  value: T;
+  options: readonly T[];
+  onChange: (value: T) => void;
+  description?: string;
+}>) {
   return (
     <label className="flex flex-col gap-1 text-xs text-foreground">
       <span className="flex flex-wrap items-center gap-2">
         <code className="font-mono text-[12px] font-medium">{label}</code>
-        <AdaptiveSelect value={value} onChange={(e) => onChange(e.target.value as T)} className={`${FIELD_CLASS} px-1.5`}>
+        <AdaptiveSelect
+          value={value}
+          onChange={(e) => onChange(e.target.value as T)}
+          className={`${FIELD_CLASS} px-1.5`}
+        >
           {options.map((option) => (
             <option key={option} value={option}>
               {option}
@@ -75,8 +121,13 @@ export function Choice<T extends string>({ label, value, options, onChange, desc
 }
 
 /** Lays the ControlGroup blocks out in columns (one on narrow screens). `legend` wraps them in a titled fieldset. */
-export function ControlGrid({ children, legend }: Readonly<{ children: ReactNode; legend?: string }>) {
-  const grid = <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">{children}</div>;
+export function ControlGrid({
+  children,
+  legend,
+}: Readonly<{ children: ReactNode; legend?: string }>) {
+  const grid = (
+    <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">{children}</div>
+  );
   if (!legend) return grid;
   return (
     <fieldset className="rounded-xl border border-slate-200/80 p-4 dark:border-slate-800">
@@ -87,7 +138,10 @@ export function ControlGrid({ children, legend }: Readonly<{ children: ReactNode
 }
 
 /** Titled card of related parameter controls. */
-export function ControlGroup({ title, children }: Readonly<{ title: string; children: ReactNode }>) {
+export function ControlGroup({
+  title,
+  children,
+}: Readonly<{ title: string; children: ReactNode }>) {
   return (
     <div className="space-y-3 rounded-xl border border-slate-200/80 bg-card p-4 dark:border-slate-800">
       <p className="text-sm font-semibold text-foreground">{title}</p>
@@ -96,24 +150,62 @@ export function ControlGroup({ title, children }: Readonly<{ title: string; chil
   );
 }
 
-export function TextField({ label, value, onChange, width = "w-40", description }: Readonly<{ label: string; value: string; onChange: (value: string) => void; width?: string; description?: string }>) {
+export function TextField({
+  label,
+  value,
+  onChange,
+  width = "w-40",
+  description,
+}: Readonly<{
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  width?: string;
+  description?: string;
+}>) {
   return (
     <label className="flex flex-col gap-1 text-xs text-foreground">
       <span className="flex flex-wrap items-center gap-2">
         <code className="font-mono text-[12px] font-medium">{label}</code>
-        <input type="text" value={value} onChange={(e) => onChange(e.target.value)} className={`${FIELD_CLASS} ${width}`} />
+        <input
+          type="text"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className={`${FIELD_CLASS} ${width}`}
+        />
       </span>
       <FieldHint>{description}</FieldHint>
     </label>
   );
 }
 
-export function NumberField({ label, value, onChange, min = 0, max = 100, description }: Readonly<{ label: string; value: number; onChange: (value: number) => void; min?: number; max?: number; description?: string }>) {
+export function NumberField({
+  label,
+  value,
+  onChange,
+  min = 0,
+  max = 100,
+  description,
+}: Readonly<{
+  label: string;
+  value: number;
+  onChange: (value: number) => void;
+  min?: number;
+  max?: number;
+  description?: string;
+}>) {
   return (
     <label className="flex flex-col gap-1 text-xs text-foreground">
       <span className="flex flex-wrap items-center gap-2">
         <code className="font-mono text-[12px] font-medium">{label}</code>
-        <input type="number" min={min} max={max} value={value} onChange={(e) => onChange(Number(e.target.value))} className={`${FIELD_CLASS} w-20`} />
+        <input
+          type="number"
+          min={min}
+          max={max}
+          value={value}
+          onChange={(e) => onChange(Number(e.target.value))}
+          className={`${FIELD_CLASS} w-20`}
+        />
       </span>
       <FieldHint>{description}</FieldHint>
     </label>
@@ -155,9 +247,13 @@ export function PropsTable({ docs }: Readonly<{ docs: readonly PropDoc[] }>) {
   );
 }
 
-
 /** Page of one component: breadcrumb, title with category pill, description and demos. */
-export function DocPage({ title, category, description, children }: Readonly<{ title: string; category: string; description: string; children: ReactNode }>) {
+export function DocPage({
+  title,
+  category,
+  description,
+  children,
+}: Readonly<{ title: string; category: string; description: string; children: ReactNode }>) {
   return (
     <div className="space-y-6">
       <nav className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -185,7 +281,10 @@ export function DocPage({ title, category, description, children }: Readonly<{ t
 export function UsedByViews({ component }: Readonly<{ component: StyleGuideComponent }>) {
   const views = COMPONENT_USAGE[component];
   return (
-    <Section title="Vistas que lo usan" description="Pantallas del ERP que ya usan este componente. Un ajuste del componente se refleja en todas.">
+    <Section
+      title="Vistas que lo usan"
+      description="Pantallas del ERP que ya usan este componente. Un ajuste del componente se refleja en todas."
+    >
       {views.length === 0 ? (
         <p className="text-sm text-muted-foreground">Todavía no lo usa ninguna vista.</p>
       ) : (

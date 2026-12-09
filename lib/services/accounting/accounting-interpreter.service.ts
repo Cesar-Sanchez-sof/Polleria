@@ -4,7 +4,14 @@
  */
 
 export interface ReportInterpretationRequest {
-  reportType: "balance" | "income-statement" | "executive-summary" | "cash-flow" | "trial-balance" | "dashboard" | "general";
+  reportType:
+    | "balance"
+    | "income-statement"
+    | "executive-summary"
+    | "cash-flow"
+    | "trial-balance"
+    | "dashboard"
+    | "general";
   reportTitle: string;
   periodOrCutOff?: string;
   data: unknown;
@@ -35,7 +42,7 @@ Directrices:
 IMPORTANTE: Responde ÚNICAMENTE el bloque JSON válido, sin texto introductorio ni bloques markdown con comillas triples (o si usas markdown, asegúrate que sea un JSON parseable).`;
 
 export async function interpretAccountingReport(
-  req: ReportInterpretationRequest
+  req: ReportInterpretationRequest,
 ): Promise<ReportInterpretationResult> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
@@ -58,10 +65,7 @@ ${JSON.stringify(req.data, null, 2)}
     contents: [
       {
         role: "user",
-        parts: [
-          { text: SYSTEM_PROMPT },
-          { text: prompt },
-        ],
+        parts: [{ text: SYSTEM_PROMPT }, { text: prompt }],
       },
     ],
     generationConfig: {
@@ -89,7 +93,10 @@ ${JSON.stringify(req.data, null, 2)}
   }
 
   try {
-    const cleaned = rawText.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim();
+    const cleaned = rawText
+      .replace(/^```json\s*/i, "")
+      .replace(/```\s*$/i, "")
+      .trim();
     const parsed = JSON.parse(cleaned) as ReportInterpretationResult;
     return parsed;
   } catch (parseError) {

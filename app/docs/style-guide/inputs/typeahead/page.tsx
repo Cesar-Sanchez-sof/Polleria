@@ -6,23 +6,52 @@ import {
   CodeBlock,
   DocPage,
   Panel,
+  type PropDoc,
   PropsTable,
   Section,
   TextField,
   Toggle,
   UsedByViews,
-  type PropDoc,
 } from "@/components/style-guide/doc-kit";
 
 const PROPS: readonly PropDoc[] = [
-  { name: "items", type: "TypeaheadItem[]", description: "Opciones: value, label y, opcionalmente, description, prefix, keywords y disabled." },
-  { name: "value / onValueChange", type: "string / (value) => void", description: "Valor seleccionado («» = sin selección) y callback; el componente es controlado." },
-  { name: "placeholder", type: "string", default: "\"Seleccione…\"", description: "Texto cuando no hay selección." },
+  {
+    name: "items",
+    type: "TypeaheadItem[]",
+    description:
+      "Opciones: value, label y, opcionalmente, description, prefix, keywords y disabled.",
+  },
+  {
+    name: "value / onValueChange",
+    type: "string / (value) => void",
+    description: "Valor seleccionado («» = sin selección) y callback; el componente es controlado.",
+  },
+  {
+    name: "placeholder",
+    type: "string",
+    default: '"Seleccione…"',
+    description: "Texto cuando no hay selección.",
+  },
   { name: "ariaLabel", type: "string", description: "Etiqueta accesible del campo." },
-  { name: "clearable", type: "boolean", default: "true", description: "Muestra la X para quitar la selección." },
+  {
+    name: "clearable",
+    type: "boolean",
+    default: "true",
+    description: "Muestra la X para quitar la selección.",
+  },
   { name: "disabled", type: "boolean", default: "false", description: "Deshabilita el campo." },
-  { name: "emptyText", type: "string", default: "\"Sin resultados\"", description: "Mensaje cuando la búsqueda no encuentra nada." },
-  { name: "className", type: "string", default: "\"w-64\"", description: "Clases del contenedor (ancho, márgenes)." },
+  {
+    name: "emptyText",
+    type: "string",
+    default: '"Sin resultados"',
+    description: "Mensaje cuando la búsqueda no encuentra nada.",
+  },
+  {
+    name: "className",
+    type: "string",
+    default: '"w-64"',
+    description: "Clases del contenedor (ancho, márgenes).",
+  },
 ];
 
 const ACCOUNTS: TypeaheadItem[] = [
@@ -48,7 +77,9 @@ function TypeaheadDemo() {
   const items: TypeaheadItem[] = ACCOUNTS.map((account) => ({
     ...account,
     description: withDescription ? account.description : undefined,
-    prefix: withPrefix ? <span className="font-bold tabular-nums text-red-700">{account.value}</span> : undefined,
+    prefix: withPrefix ? (
+      <span className="font-bold tabular-nums text-red-700">{account.value}</span>
+    ) : undefined,
   }));
 
   const code = `<Typeahead
@@ -60,7 +91,10 @@ function TypeaheadDemo() {
 
   return (
     <>
-      <Section title="Select con búsqueda" description="Se abre como un select normal, pero también se puede escribir para filtrar la lista (sin distinguir tildes ni mayúsculas). Flechas, Enter y Escape funcionan.">
+      <Section
+        title="Select con búsqueda"
+        description="Se abre como un select normal, pero también se puede escribir para filtrar la lista (sin distinguir tildes ni mayúsculas). Flechas, Enter y Escape funcionan."
+      >
         <Panel title="Vista previa">
           <div className="min-h-72 rounded-xl border border-slate-200/80 bg-card p-4 dark:border-slate-800">
             <Typeahead
@@ -81,10 +115,19 @@ function TypeaheadDemo() {
         <Panel title="Parámetros">
           <div className="flex flex-wrap gap-x-6 gap-y-3">
             <Toggle label="item.prefix (código)" checked={withPrefix} onChange={setWithPrefix} />
-            <Toggle label="item.description (tipo)" checked={withDescription} onChange={setWithDescription} />
+            <Toggle
+              label="item.description (tipo)"
+              checked={withDescription}
+              onChange={setWithDescription}
+            />
             <Toggle label="clearable" checked={clearable} onChange={setClearable} />
             <Toggle label="disabled" checked={disabled} onChange={setDisabled} />
-            <TextField label="placeholder" value={placeholder} onChange={setPlaceholder} width="w-44" />
+            <TextField
+              label="placeholder"
+              value={placeholder}
+              onChange={setPlaceholder}
+              width="w-44"
+            />
             <TextField label="className (ancho)" value={width} onChange={setWidth} width="w-28" />
           </div>
         </Panel>

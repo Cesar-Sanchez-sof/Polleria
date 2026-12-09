@@ -1,5 +1,4 @@
 import { formatPeriod, isoInMonth, padNumber, sanitizeText } from "./format";
-import { identityDocFromNumber, VOUCHER_TYPE, voucherTypeCode } from "./tables";
 import type {
   PleSnapshot,
   SnapshotEntryLine,
@@ -7,6 +6,7 @@ import type {
   SnapshotPurchaseInvoice,
   SnapshotSalesInvoice,
 } from "./snapshot";
+import { identityDocFromNumber, VOUCHER_TYPE, voucherTypeCode } from "./tables";
 
 /** Maximum length of the CUO (field 2 of every book). */
 const CUO_MAX_LENGTH = 40;
@@ -72,13 +72,13 @@ function firstLineWithPrefix(lines: SnapshotEntryLine[], prefix: string): number
 function pickLink(
   entries: SnapshotJournalEntry[],
   invoiceId: number,
-  kind: "sales" | "purchases"
+  kind: "sales" | "purchases",
 ): InvoiceLink | null {
   const candidates = entries
     .filter(
       (entry) =>
         entry.active &&
-        (kind === "sales" ? entry.salesInvoiceId : entry.purchaseInvoiceId) === invoiceId
+        (kind === "sales" ? entry.salesInvoiceId : entry.purchaseInvoiceId) === invoiceId,
     )
     .sort((a, b) => a.id - b.id);
   const entry = candidates[0];
@@ -173,9 +173,7 @@ export function buildJournalLines(snapshot: PleSnapshot): JournalLine[] {
   const { year, month } = snapshot.period;
   const period = formatPeriod(year, month);
   const salesById = new Map(snapshot.salesInvoices.map((invoice) => [invoice.id, invoice]));
-  const purchasesById = new Map(
-    snapshot.purchaseInvoices.map((invoice) => [invoice.id, invoice])
-  );
+  const purchasesById = new Map(snapshot.purchaseInvoices.map((invoice) => [invoice.id, invoice]));
   const links = resolveInvoiceLinks(snapshot);
 
   const entries = snapshot.journalEntries

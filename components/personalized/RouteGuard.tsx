@@ -1,11 +1,11 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { ShieldAlert, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ShieldAlert, ShieldCheck } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
+import type { ReactNode } from "react";
 import { usePermissions } from "@/components/personalized/PermissionsProvider";
+import { Skeleton } from "@/components/ui/skeleton";
 import { requiredPermissions } from "@/lib/auth/route-permissions";
 
 /** Muestra "Acceso denegado" en lugar de la pantalla si el rol del usuario no la incluye. */
@@ -28,7 +28,8 @@ export function RouteGuard({ children }: { children: ReactNode }) {
         </div>
         <h1 className="text-lg font-bold text-foreground">Acceso denegado</h1>
         <p className="text-sm text-muted-foreground">
-          Tu rol no tiene permiso para ver esta pantalla. Si lo necesitas, pídeselo a un administrador.
+          Tu rol no tiene permiso para ver esta pantalla. Si lo necesitas, pídeselo a un
+          administrador.
         </p>
         <Link href="/" className="text-sm font-medium text-primary hover:underline">
           Volver al inicio

@@ -1,5 +1,9 @@
 import { NextRequest } from "next/server";
-import { realtimeHub, broadcastRealtimeEvent, RealtimeEventType } from "@/lib/realtime/event-emitter";
+import {
+  broadcastRealtimeEvent,
+  RealtimeEventType,
+  realtimeHub,
+} from "@/lib/realtime/event-emitter";
 
 export const dynamic = "force-dynamic";
 
@@ -96,14 +100,11 @@ export async function POST(request: NextRequest) {
     if (!body || typeof body !== "object" || !body.type) {
       return Response.json(
         { error: "Debe especificar un tipo de evento válido ('type')." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
-    const event = broadcastRealtimeEvent(
-      body.type as RealtimeEventType,
-      body.payload || {}
-    );
+    const event = broadcastRealtimeEvent(body.type as RealtimeEventType, body.payload || {});
 
     return Response.json(
       {
@@ -112,13 +113,10 @@ export async function POST(request: NextRequest) {
         event,
         activeClients: realtimeHub.getActiveClientCount(),
       },
-      { status: 200 }
+      { status: 200 },
     );
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("[api/realtime] Error al emitir evento:", error);
-    return Response.json(
-      { error: "No se pudo emitir el evento en tiempo real." },
-      { status: 500 }
-    );
+    return Response.json({ error: "No se pudo emitir el evento en tiempo real." }, { status: 500 });
   }
 }

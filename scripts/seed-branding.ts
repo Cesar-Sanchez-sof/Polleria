@@ -1,6 +1,6 @@
 import { PrismaClient } from "@prisma/client";
-import { seedRolesPermissions } from "../prisma/seed-roles";
 import { seedBranding } from "../prisma/seed-branding";
+import { seedRolesPermissions } from "../prisma/seed-roles";
 
 /** Sincroniza los permisos (incluye «personalizacion») y deja la personalización lista: `npx tsx scripts/seed-branding.ts`. */
 async function main() {

@@ -20,7 +20,9 @@ const CENT = 0.005;
 
 /** Se lanza al intentar registrar un asiento en un periodo cerrado. */
 export class ClosedPeriodError extends Error {
-  constructor(message = "El período contable de esa fecha está cerrado. Reábrelo para registrar movimientos.") {
+  constructor(
+    message = "El período contable de esa fecha está cerrado. Reábrelo para registrar movimientos.",
+  ) {
     super(message);
     this.name = "ClosedPeriodError";
   }
@@ -50,14 +52,21 @@ export interface EntryTotals {
 }
 
 /** Problemas de los asientos vigentes de un periodo: descuadrados o sin líneas. */
-export function findEntryIssues(entries: readonly EntryTotals[], emptyEntryCodes: readonly string[] = []): string[] {
+export function findEntryIssues(
+  entries: readonly EntryTotals[],
+  emptyEntryCodes: readonly string[] = [],
+): string[] {
   const issues: string[] = [];
   const unbalanced = entries.filter((e) => Math.abs(round2(e.debit) - round2(e.credit)) > CENT);
   if (unbalanced.length > 0) {
-    issues.push(`Hay ${unbalanced.length} asiento(s) descuadrado(s): ${listCodes(unbalanced.map((e) => e.code))}.`);
+    issues.push(
+      `Hay ${unbalanced.length} asiento(s) descuadrado(s): ${listCodes(unbalanced.map((e) => e.code))}.`,
+    );
   }
   if (emptyEntryCodes.length > 0) {
-    issues.push(`Hay ${emptyEntryCodes.length} asiento(s) sin líneas: ${listCodes(emptyEntryCodes)}.`);
+    issues.push(
+      `Hay ${emptyEntryCodes.length} asiento(s) sin líneas: ${listCodes(emptyEntryCodes)}.`,
+    );
   }
   return issues;
 }
@@ -99,8 +108,18 @@ export function buildClosingLines(
     result = round2(result + net);
     lines.push(
       net > 0
-        ? { accountId: row.accountId, debit: net, credit: 0, description: "Cierre de cuenta de ingresos" }
-        : { accountId: row.accountId, debit: 0, credit: -net, description: "Cierre de cuenta de gastos y costos" },
+        ? {
+            accountId: row.accountId,
+            debit: net,
+            credit: 0,
+            description: "Cierre de cuenta de ingresos",
+          }
+        : {
+            accountId: row.accountId,
+            debit: 0,
+            credit: -net,
+            description: "Cierre de cuenta de gastos y costos",
+          },
     );
   }
 
@@ -109,8 +128,18 @@ export function buildClosingLines(
   if (Math.abs(result) >= CENT) {
     lines.push(
       result > 0
-        ? { accountId: retainedEarningsAccountId, debit: 0, credit: result, description: "Utilidad del ejercicio" }
-        : { accountId: retainedEarningsAccountId, debit: -result, credit: 0, description: "Pérdida del ejercicio" },
+        ? {
+            accountId: retainedEarningsAccountId,
+            debit: 0,
+            credit: result,
+            description: "Utilidad del ejercicio",
+          }
+        : {
+            accountId: retainedEarningsAccountId,
+            debit: -result,
+            credit: 0,
+            description: "Pérdida del ejercicio",
+          },
     );
   }
   return { lines, result };

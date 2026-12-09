@@ -1,6 +1,6 @@
-import { prisma } from "@/lib/prisma";
 import { permissionsForUser } from "@/lib/auth/permissions";
 import { NotFoundError } from "@/lib/http/errors";
+import { prisma } from "@/lib/prisma";
 
 /**
  * Calcula el nivel de acceso de un usuario a un dashboard dado.
@@ -18,7 +18,7 @@ import { NotFoundError } from "@/lib/http/errors";
  */
 export async function getDashboardAccess(
   userId: number,
-  dashboardId: string
+  dashboardId: string,
 ): Promise<{ canView: boolean; canEdit: boolean }> {
   // Fetch dashboard and user role in parallel
   const [dashboard, user, access] = await Promise.all([

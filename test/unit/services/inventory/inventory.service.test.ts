@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
 import { InventoryMovementType, type Prisma } from "@prisma/client";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => ({
   queryRaw: vi.fn(),
@@ -23,14 +23,14 @@ vi.mock("@/lib/prisma", () => {
   return { prisma: db };
 });
 
+import { NotFoundError, ValidationError } from "@/lib/http/errors";
 import {
+  adjustProductStockService,
   deductProductStock,
+  InsufficientStockError,
   restoreProductStock,
   totalsByProduct,
-  adjustProductStockService,
-  InsufficientStockError,
 } from "@/lib/services/inventory/inventory.service";
-import { ValidationError, NotFoundError } from "@/lib/http/errors";
 
 describe("Inventory Service (lib/services/inventory.service)", () => {
   const mockTx = {
@@ -52,7 +52,11 @@ describe("Inventory Service (lib/services/inventory.service)", () => {
     it("debe descontar stock atómicamente y registrar movimiento de venta", async () => {
       m.queryRaw.mockResolvedValueOnce([{ average_cost: 12.5 }]);
 
-      await deductProductStock(mockTx, { productId: 4, quantity: 2, orderItemId: 101 }, "Venta comanda PED-101");
+      await deductProductStock(
+        mockTx,
+        { productId: 4, quantity: 2, orderItemId: 101 },
+        "Venta comanda PED-101",
+      );
 
       expect(m.queryRaw).toHaveBeenCalledTimes(1);
       expect(m.movementCreate).toHaveBeenCalledWith({
@@ -72,7 +76,7 @@ describe("Inventory Service (lib/services/inventory.service)", () => {
       m.productFindUnique.mockResolvedValueOnce({ name: "1/2 Pollo", currentStock: 1 });
 
       await expect(
-        deductProductStock(mockTx, { productId: 7, quantity: 5 }, "Venta")
+        deductProductStock(mockTx, { productId: 7, quantity: 5 }, "Venta"),
       ).rejects.toBeInstanceOf(InsufficientStockError);
     });
 
@@ -117,18 +121,18 @@ describe("Inventory Service (lib/services/inventory.service)", () => {
   describe("adjustProductStockService", () => {
     it("debe validar productId y stock no negativo", async () => {
       await expect(
-        adjustProductStockService({ productId: 0, newStock: 10 })
+        adjustProductStockService({ productId: 0, newStock: 10 }),
       ).rejects.toBeInstanceOf(ValidationError);
 
       await expect(
-        adjustProductStockService({ productId: 5, newStock: -3 })
+        adjustProductStockService({ productId: 5, newStock: -3 }),
       ).rejects.toBeInstanceOf(ValidationError);
     });
 
     it("debe lanzar NotFoundError si el producto no existe", async () => {
       m.productFindUnique.mockResolvedValueOnce(null);
       await expect(
-        adjustProductStockService({ productId: 99, newStock: 10 })
+        adjustProductStockService({ productId: 99, newStock: 10 }),
       ).rejects.toBeInstanceOf(NotFoundError);
     });
 

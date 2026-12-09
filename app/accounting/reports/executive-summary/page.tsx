@@ -1,17 +1,18 @@
 "use client";
 
+import { CalendarRange, LayoutDashboard, Printer } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Card } from "@/components/ui/card";
-import { LayoutDashboard } from "lucide-react";
+import { ReportInterpreterButton } from "@/components/accounting/ReportInterpreterButton";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import {
+  type ExecutiveSummary,
+  formatYear,
+  getExecutiveSummary,
+} from "@/lib/services/accounting/executive-summary.service";
 import { ExecutiveSummaryFilters } from "./components/ExecutiveSummaryFilters";
 import { ExecutiveSummaryPanel } from "./components/ExecutiveSummaryPanel";
-import { ReportInterpreterButton } from "@/components/accounting/ReportInterpreterButton";
-import {
-  getExecutiveSummary,
-  formatYear,
-  type ExecutiveSummary,
-} from "@/lib/services/accounting/executive-summary.service";
 
 /** Años ofrecidos en el selector: 5 atrás, el actual y el siguiente. */
 function yearOptions(current: number): number[] {
@@ -45,11 +46,7 @@ export default function ExecutiveSummaryPage() {
     } catch (e) {
       if (request !== requestRef.current) return;
       setSummary(null);
-      setError(
-        e instanceof Error
-          ? e.message
-          : "No se pudo generar el Resumen Ejecutivo.",
-      );
+      setError(e instanceof Error ? e.message : "No se pudo generar el Resumen Ejecutivo.");
     } finally {
       if (request === requestRef.current) setLoading(false);
     }
@@ -70,8 +67,7 @@ export default function ExecutiveSummaryPage() {
         title="Resumen Ejecutivo"
         subtitle="Efectivo, rentabilidad, balance, rendimiento y posición del ejercicio."
         icon={LayoutDashboard}
-        iconClassName="bg-slate-900 text-white"
-
+        iconClassName="bg-slate-900 text-white dark:bg-slate-800 dark:text-slate-100"
         primaryButton={
           <ReportInterpreterButton
             reportType="executive-summary"
@@ -82,31 +78,49 @@ export default function ExecutiveSummaryPage() {
           />
         }
       >
-        <span className="bg-slate-100 px-2.5 py-1.5 rounded-lg text-xs text-slate-500">
+        <span className="hidden rounded-lg bg-slate-100 px-2.5 py-1.5 text-xs text-slate-500 dark:bg-slate-800 dark:text-slate-300 2xl:inline">
           Ejercicio:{" "}
-          <span className="font-semibold text-slate-900">
+          <span className="font-semibold text-slate-900 dark:text-slate-100">
             {formatYear(year)}
           </span>
         </span>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          onClick={() => setYear(currentYear)}
+          disabled={!isCustomYear}
+          aria-label="Usar el año en curso"
+          title="Usar el año en curso"
+          className="h-9 w-9 gap-1.5 rounded-lg border-border bg-white p-0 text-xs font-semibold text-foreground shadow-none hover:bg-muted dark:bg-slate-800 dark:hover:bg-slate-700 xl:w-auto xl:px-3 print:hidden"
+        >
+          <CalendarRange className="h-4 w-4" />
+          <span className="hidden xl:inline">Este año</span>
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          onClick={() => window.print()}
+          aria-label="Imprimir resumen ejecutivo"
+          title="Imprimir resumen ejecutivo"
+          className="h-9 w-9 gap-1.5 rounded-lg border-border bg-white p-0 text-xs font-semibold text-foreground shadow-none hover:bg-muted dark:bg-slate-800 dark:hover:bg-slate-700 xl:w-auto xl:px-3 print:hidden"
+        >
+          <Printer className="h-4 w-4" />
+          <span className="hidden xl:inline">Imprimir</span>
+        </Button>
       </ModuleHeader>
 
       <main className="relative flex-1 w-full min-w-0 p-3 sm:p-4 md:p-6">
         <div className="flex flex-col w-full gap-5">
-          <Card className="bg-white rounded-xl shadow-sm ring-0 p-4 sm:p-6 flex flex-col gap-5 print:shadow-none print:border-0">
+          <Card className="flex flex-col gap-5 rounded-xl bg-white p-4 shadow-sm ring-0 sm:p-6 dark:border-slate-700 dark:bg-slate-900 print:border-0 print:shadow-none">
             <ExecutiveSummaryFilters
               year={year}
               years={years}
               onYear={setYear}
-              onReset={() => setYear(currentYear)}
-              onPrint={() => window.print()}
-              isCustomYear={isCustomYear}
               currentYear={currentYear}
             />
-            <ExecutiveSummaryPanel
-              summary={summary}
-              loading={loading}
-              error={error}
-            />
+            <ExecutiveSummaryPanel summary={summary} loading={loading} error={error} />
           </Card>
         </div>
       </main>

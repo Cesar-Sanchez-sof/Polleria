@@ -1,10 +1,26 @@
 "use client";
 
+import {
+  AlertCircle,
+  CalendarClock,
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Edit2,
+  Layers,
+  List,
+  Plus,
+  Trash2,
+  UserPlus,
+  Users,
+  Wand2,
+} from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { AlertCircle, CalendarClock, CalendarDays, ChevronLeft, ChevronRight, Clock, Edit2, Layers, List, Plus, Trash2, UserPlus, Users, Wand2 } from "lucide-react";
 import { toast } from "sonner";
-import { AppButton } from "@/components/shared/AppButton";
+import { usePermissions } from "@/components/personalized/PermissionsProvider";
 import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
+import { AppButton } from "@/components/shared/AppButton";
 import { DataTable, type DataTableColumn } from "@/components/shared/DataTable";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { RowActions } from "@/components/shared/RowActions";
@@ -12,13 +28,18 @@ import { SegmentedTabs } from "@/components/shared/SegmentedTabs";
 import { StatCard } from "@/components/shared/StatCard";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Tag } from "@/components/shared/TagCell";
-import { usePermissions } from "@/components/personalized/PermissionsProvider";
-import { addDays, formatLongCap, formatWeekRange, mondayOf, todayLima } from "./dates";
-import { AssignEmployeesDialog, DeleteScheduleDialog, ScheduleDetailDialog, ScheduleForm, type ScheduleRow } from "./ScheduleDialogs";
-import { WeekGrid } from "./WeekGrid";
-import { TemplatesDialog } from "./TemplatesDialog";
-import { api } from "../_lib/hr-client";
 import type { GenerateWeekResult } from "@/lib/services/hr/schedules.service";
+import { api } from "../_lib/hr-client";
+import { addDays, formatLongCap, formatWeekRange, mondayOf, todayLima } from "./dates";
+import {
+  AssignEmployeesDialog,
+  DeleteScheduleDialog,
+  ScheduleDetailDialog,
+  ScheduleForm,
+  type ScheduleRow,
+} from "./ScheduleDialogs";
+import { TemplatesDialog } from "./TemplatesDialog";
+import { WeekGrid } from "./WeekGrid";
 
 type View = "week" | "list";
 
@@ -44,11 +65,10 @@ export default function SchedulesPage() {
 
   useEffect(() => {
     const t = todayLima();
-    /* eslint-disable react-hooks/set-state-in-effect -- fecha local del navegador, solo disponible en el cliente */
+
     setToday(t);
     setMonday(mondayOf(t));
     setNewDate(t);
-    /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
   const load = useCallback(async () => {
@@ -66,7 +86,6 @@ export default function SchedulesPage() {
   }, [monday]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- carga de datos remotos
     load();
   }, [load]);
 
@@ -85,11 +104,21 @@ export default function SchedulesPage() {
     if (!monday) return;
     setGenerating(true);
     try {
-      const r = await api<GenerateWeekResult>("/api/schedules/generate", { method: "POST", body: { monday } });
-      const skipped = r.skipped.length ? ` · ${r.skipped.length} omitida(s)` : "";
-      toast.success(`Semana programada: ${r.assignments} asignación(es), ${r.shifts_created} horario(s) nuevo(s)${skipped}`, {
-        description: r.skipped.slice(0, 4).map((x) => `${x.employee} ${x.date} ${x.shift}: ${x.reason}`).join("\n") || undefined,
+      const r = await api<GenerateWeekResult>("/api/schedules/generate", {
+        method: "POST",
+        body: { monday },
       });
+      const skipped = r.skipped.length ? ` · ${r.skipped.length} omitida(s)` : "";
+      toast.success(
+        `Semana programada: ${r.assignments} asignación(es), ${r.shifts_created} horario(s) nuevo(s)${skipped}`,
+        {
+          description:
+            r.skipped
+              .slice(0, 4)
+              .map((x) => `${x.employee} ${x.date} ${x.shift}: ${x.reason}`)
+              .join("\n") || undefined,
+        },
+      );
       load();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "No se pudo programar la semana");
@@ -125,7 +154,14 @@ export default function SchedulesPage() {
         onClick: (s) => setDetail(s),
       },
     },
-    { key: "date", header: "Fecha", width: "w-32", sortable: true, sortValue: (s) => `${s.date} ${s.start_time}`, cell: (s) => <span className="font-mono text-xs">{s.date}</span> },
+    {
+      key: "date",
+      header: "Fecha",
+      width: "w-32",
+      sortable: true,
+      sortValue: (s) => `${s.date} ${s.start_time}`,
+      cell: (s) => <span className="font-mono text-xs">{s.date}</span>,
+    },
     {
       key: "time",
       header: "Franja",
@@ -143,7 +179,13 @@ export default function SchedulesPage() {
         </div>
       ),
     },
-    { key: "hours", header: "Horas", align: "right", width: "w-20", cell: (s) => <span className="font-mono text-xs">{s.hours} h</span> },
+    {
+      key: "hours",
+      header: "Horas",
+      align: "right",
+      width: "w-20",
+      cell: (s) => <span className="font-mono text-xs">{s.hours} h</span>,
+    },
     {
       key: "employees",
       header: "Personal",
@@ -172,9 +214,30 @@ export default function SchedulesPage() {
         <RowActions
           size="sm"
           actions={[
-            { key: "assign", label: "Asignar personal", icon: <UserPlus />, tone: "blue", hidden: !can("horarios.editar"), onClick: () => setAssigning(s) },
-            { key: "edit", label: "Editar horario", icon: <Edit2 />, tone: "amber", hidden: !can("horarios.editar"), onClick: () => openEdit(s) },
-            { key: "delete", label: "Eliminar horario", icon: <Trash2 />, tone: "rose", hidden: !can("horarios.eliminar"), onClick: () => setDeleting(s) },
+            {
+              key: "assign",
+              label: "Asignar personal",
+              icon: <UserPlus />,
+              tone: "blue",
+              hidden: !can("horarios.editar"),
+              onClick: () => setAssigning(s),
+            },
+            {
+              key: "edit",
+              label: "Editar horario",
+              icon: <Edit2 />,
+              tone: "amber",
+              hidden: !can("horarios.editar"),
+              onClick: () => openEdit(s),
+            },
+            {
+              key: "delete",
+              label: "Eliminar horario",
+              icon: <Trash2 />,
+              tone: "rose",
+              hidden: !can("horarios.eliminar"),
+              onClick: () => setDeleting(s),
+            },
           ]}
         />
       ),
@@ -211,7 +274,12 @@ export default function SchedulesPage() {
               { value: "list", label: "Lista", icon: <List />, tone: "brand" },
             ]}
           />
-          <AppButton size="sm" variant="secondary" icon={<Layers />} onClick={() => setTemplatesOpen(true)}>
+          <AppButton
+            size="sm"
+            variant="secondary"
+            icon={<Layers />}
+            onClick={() => setTemplatesOpen(true)}
+          >
             Turnos base
           </AppButton>
           {can("horarios.crear") && (
@@ -236,28 +304,76 @@ export default function SchedulesPage() {
 
       <main className="flex min-w-0 flex-1 flex-col gap-5 p-4 sm:p-6">
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          <StatCard layout="label-first" tone="neutral" icon={<CalendarClock />} label="Turnos de la Semana" value={metrics.shifts} />
-          <StatCard layout="label-first" tone="blue" icon={<Clock />} label="Horas Programadas" value={metrics.hours} colorValue />
-          <StatCard layout="label-first" tone="emerald" icon={<Users />} label="Personal Asignado" value={metrics.people} colorValue />
-          <StatCard layout="label-first" tone="amber" icon={<AlertCircle />} label="Turnos Sin Personal" value={metrics.unstaffed} colorValue />
+          <StatCard
+            layout="label-first"
+            tone="neutral"
+            icon={<CalendarClock />}
+            label="Turnos de la Semana"
+            value={metrics.shifts}
+          />
+          <StatCard
+            layout="label-first"
+            tone="blue"
+            icon={<Clock />}
+            label="Horas Programadas"
+            value={metrics.hours}
+            colorValue
+          />
+          <StatCard
+            layout="label-first"
+            tone="emerald"
+            icon={<Users />}
+            label="Personal Asignado"
+            value={metrics.people}
+            colorValue
+          />
+          <StatCard
+            layout="label-first"
+            tone="amber"
+            icon={<AlertCircle />}
+            label="Turnos Sin Personal"
+            value={metrics.unstaffed}
+            colorValue
+          />
         </div>
 
         {/* Navegación por semanas */}
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-card p-3 shadow-xs sm:p-4 dark:border-slate-800">
           <div className="flex items-center gap-2">
-            <AppButton variant="secondary" size="sm" ariaLabel="Semana anterior" icon={<ChevronLeft />} onClick={() => monday && setMonday(addDays(monday, -7))} />
-            <AppButton variant="secondary" size="sm" ariaLabel="Semana siguiente" icon={<ChevronRight />} onClick={() => monday && setMonday(addDays(monday, 7))} />
-            <AppButton variant="soft" size="sm" disabled={isCurrentWeek || !today} onClick={() => today && setMonday(mondayOf(today))}>
+            <AppButton
+              variant="secondary"
+              size="sm"
+              ariaLabel="Semana anterior"
+              icon={<ChevronLeft />}
+              onClick={() => monday && setMonday(addDays(monday, -7))}
+            />
+            <AppButton
+              variant="secondary"
+              size="sm"
+              ariaLabel="Semana siguiente"
+              icon={<ChevronRight />}
+              onClick={() => monday && setMonday(addDays(monday, 7))}
+            />
+            <AppButton
+              variant="soft"
+              size="sm"
+              disabled={isCurrentWeek || !today}
+              onClick={() => today && setMonday(mondayOf(today))}
+            >
               Hoy
             </AppButton>
           </div>
-          <p className="text-sm font-bold text-foreground">{monday ? formatWeekRange(monday) : "\u00a0"}</p>
+          <p className="text-sm font-bold text-foreground">
+            {monday ? formatWeekRange(monday) : "\u00a0"}
+          </p>
           <div className="flex items-center gap-3 text-[11px] font-medium text-muted-foreground">
             <span className="flex items-center gap-1.5">
-              <span className="size-2.5 rounded-sm border border-blue-300 bg-blue-100" /> Con personal
+              <span className="size-2.5 rounded-sm border border-blue-300 bg-blue-100" /> Con
+              personal
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="size-2.5 rounded-sm border border-amber-300 bg-amber-100" /> Sin personal
+              <span className="size-2.5 rounded-sm border border-amber-300 bg-amber-100" /> Sin
+              personal
             </span>
           </div>
         </div>
@@ -338,7 +454,7 @@ export default function SchedulesPage() {
           load();
         }}
       />
-            <AssignEmployeesDialog
+      <AssignEmployeesDialog
         schedule={assigning}
         sameDay={assigning ? schedules.filter((s) => s.date === assigning.date) : []}
         onClose={() => setAssigning(null)}
@@ -347,7 +463,11 @@ export default function SchedulesPage() {
           load();
         }}
       />
-      <TemplatesDialog open={templatesOpen} onClose={() => setTemplatesOpen(false)} canEdit={can("horarios.editar")} />
+      <TemplatesDialog
+        open={templatesOpen}
+        onClose={() => setTemplatesOpen(false)}
+        canEdit={can("horarios.editar")}
+      />
       <DeleteScheduleDialog
         schedule={deleting}
         onClose={() => setDeleting(null)}

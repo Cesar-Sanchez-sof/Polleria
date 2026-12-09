@@ -1,4 +1,4 @@
-# Feature Specification: Mostrar Facturas de Venta
+# Feature Specification: Mostrar Boletas y facturas de Venta
 
 **Feature Branch**: `018-mostrar-facturas-de-venta`
 
@@ -7,7 +7,7 @@
 **Status**: Draft
 
 **Input**: User description: "Especificación de Spec Kit para la feature ya creada *mostrar
-facturas de venta* (listado de comprobantes emitidos con resumen del día y ticket imprimible),
+Boletas y facturas de venta* (listado de comprobantes emitidos con resumen del día y ticket imprimible),
 describiendo el comportamiento real implementado."
 
 > **Nota de procedencia**: especificación de un **comportamiento ya implementado**. Todo lo
@@ -217,7 +217,7 @@ No existen respuestas `400`/`401`/`403`/`404` en este método.
   `proxy.ts.desactivado`).
 - Cualquier cliente que alcance la aplicación puede leer los comprobantes con sus importes,
   clientes y documentos.
-- La pestaña y el enlace "Facturas de Venta" del sidebar no aplican filtro de rol.
+- La pestaña y el enlace "Boletas y facturas" del sidebar no aplican filtro de rol.
 
 ## Validations
 
@@ -310,7 +310,7 @@ No existen respuestas `400`/`401`/`403`/`404` en este método.
 | Tipo `IssuedVoucher` (campos usados por la UI) | `lib/services/tables.service.ts` líneas 76-107 |
 | Carga con `salesDateFilter` dentro de `loadData` (7 peticiones) | `app/sales/page.tsx` líneas 150-180 |
 | Estado del filtro y de los comprobantes | `app/sales/page.tsx` líneas 131-144 |
-| Etiqueta de la pestaña y enlace del sidebar "Facturas de Venta" | `app/sales/page.tsx` líneas 1106-1108; `components/personalized/Sidebar.tsx` líneas 174-182 |
+| Etiqueta de la pestaña y enlace del sidebar "Boletas y facturas" | `app/sales/page.tsx` líneas 1106-1108; `components/personalized/Sidebar.tsx` líneas 174-182 |
 | Tarjetas KPI (recaudado, efectivo, Yape, POS/Tap to Pay) | `app/sales/page.tsx` líneas 2289-2349 |
 | Filtro Hoy/Todas las Fechas, badge y tabla con estado vacío | `app/sales/page.tsx` líneas 2351-2469 |
 | Botón "Ver Ticket" | `app/sales/page.tsx` líneas 2450-2463 |

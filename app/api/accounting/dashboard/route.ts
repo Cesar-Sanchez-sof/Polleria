@@ -24,7 +24,7 @@ export const GET = createApiHandler({
       console.error("[api/accounting/dashboard] error:", error);
       return NextResponse.json(
         { error: "No se pudo generar el Dashboard Contable." },
-        { status: 500 }
+        { status: 500 },
       );
     }
   },

@@ -1,26 +1,19 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import { Building2, Calendar as CalendarIcon, CreditCard, Eye, Plus, Receipt } from "lucide-react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  Eye,
-  CreditCard,
-  Receipt,
-  Plus,
-  Building2,
-  Calendar as CalendarIcon,
-} from "lucide-react";
-import { PurchaseDetailDialog } from "./PurchaseDetailDialog";
-import { RegisterPaymentDialog } from "./RegisterPaymentDialog";
-import { SegmentedTabs, type SegmentedTabItem } from "@/components/shared/SegmentedTabs";
+import React, { useMemo, useState } from "react";
+import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
+import { AdvancedFilterToggle } from "@/components/shared/AdvancedFilterToggle";
 import { DataTable, type DataTableColumn } from "@/components/shared/DataTable";
 import { RowActions } from "@/components/shared/RowActions";
+import { type SegmentedTabItem, SegmentedTabs } from "@/components/shared/SegmentedTabs";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Tag } from "@/components/shared/TagCell";
-import { AdvancedFilterToggle } from "@/components/shared/AdvancedFilterToggle";
-import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { PurchaseDetailDialog } from "./PurchaseDetailDialog";
+import { RegisterPaymentDialog } from "./RegisterPaymentDialog";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -130,8 +123,18 @@ const PERIOD_TABS: SegmentedTabItem<PeriodFilter>[] = [
 ];
 
 const MONTH_NAMES = [
-  "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
-  "Julio", "Agosto", "Setiembre", "Octubre", "Noviembre", "Diciembre"
+  "Enero",
+  "Febrero",
+  "Marzo",
+  "Abril",
+  "Mayo",
+  "Junio",
+  "Julio",
+  "Agosto",
+  "Setiembre",
+  "Octubre",
+  "Noviembre",
+  "Diciembre",
 ];
 
 // ─── Main component ───────────────────────────────────────────────────────────
@@ -178,10 +181,7 @@ export function PurchasesTable({ initialInvoices, paymentTypes }: PurchasesTable
       }
 
       if (periodFilter === "this_month") {
-        return (
-          invDate.getUTCFullYear() === currentYear &&
-          invDate.getUTCMonth() === currentMonth
-        );
+        return invDate.getUTCFullYear() === currentYear && invDate.getUTCMonth() === currentMonth;
       }
 
       if (periodFilter === "custom") {
@@ -216,7 +216,9 @@ export function PurchasesTable({ initialInvoices, paymentTypes }: PurchasesTable
       case "this_month":
         return `Este Mes (${MONTH_NAMES[now.getMonth()]})`;
       case "custom":
-        return customStart && customEnd ? `${formatDate(customStart)} - ${formatDate(customEnd)}` : "Rango personalizado";
+        return customStart && customEnd
+          ? `${formatDate(customStart)} - ${formatDate(customEnd)}`
+          : "Rango personalizado";
       default:
         return "Histórico completo";
     }
@@ -230,8 +232,11 @@ export function PurchasesTable({ initialInvoices, paymentTypes }: PurchasesTable
       const voucher = `${inv.voucherType} ${inv.series}-${inv.number}`.toLowerCase();
       const supplier = `${inv.supplier.businessName} ${inv.supplier.ruc}`.toLowerCase();
       const orderEmployee = inv.purchaseOrder.employee;
-      const employee = orderEmployee ? `${orderEmployee.firstName} ${orderEmployee.paternalLastName || ""}`.toLowerCase() : "";
-      const matchesSearch = !q || supplier.includes(q) || voucher.includes(q) || employee.includes(q);
+      const employee = orderEmployee
+        ? `${orderEmployee.firstName} ${orderEmployee.paternalLastName || ""}`.toLowerCase()
+        : "";
+      const matchesSearch =
+        !q || supplier.includes(q) || voucher.includes(q) || employee.includes(q);
 
       let matchesStatus = true;
       if (statusFilter === "pending") matchesStatus = inv.paymentStatus === "Pendiente";
@@ -242,8 +247,8 @@ export function PurchasesTable({ initialInvoices, paymentTypes }: PurchasesTable
     });
   }, [periodInvoices, search, statusFilter]);
 
-
-  const hasActiveFilter = search.trim() !== "" || statusFilter !== "all" || periodFilter !== "this_month";
+  const hasActiveFilter =
+    search.trim() !== "" || statusFilter !== "all" || periodFilter !== "this_month";
 
   const handleOpenDetail = (invoice: PurchaseInvoice) => {
     setInvoiceToView(invoice);
@@ -293,7 +298,9 @@ export function PurchasesTable({ initialInvoices, paymentTypes }: PurchasesTable
       width: "min-w-[170px]",
       cell: (inv) => (
         <div className="flex items-center gap-2">
-          <Tag tone={inv.voucherType.toLowerCase().includes("factura") ? "blue" : "amber"}>{inv.voucherType}</Tag>
+          <Tag tone={inv.voucherType.toLowerCase().includes("factura") ? "blue" : "amber"}>
+            {inv.voucherType}
+          </Tag>
           <span className="font-mono text-xs font-bold text-foreground">
             {inv.series}-{inv.number}
           </span>
@@ -339,7 +346,8 @@ export function PurchasesTable({ initialInvoices, paymentTypes }: PurchasesTable
       cell: (inv) =>
         inv.purchaseOrder?.employee ? (
           <span className="whitespace-nowrap text-sm text-muted-foreground">
-            {inv.purchaseOrder.employee.firstName} {inv.purchaseOrder.employee.paternalLastName || ""}
+            {inv.purchaseOrder.employee.firstName}{" "}
+            {inv.purchaseOrder.employee.paternalLastName || ""}
           </span>
         ) : (
           <span className="text-sm text-muted-foreground">—</span>
@@ -354,10 +362,20 @@ export function PurchasesTable({ initialInvoices, paymentTypes }: PurchasesTable
       sortValue: (inv) => inv.paymentStatus,
       cell: (inv) => (
         <StatusBadge
-          tone={inv.paymentStatus === "Pagado" ? "success" : inv.paymentStatus === "Parcial" ? "warning" : "danger"}
+          tone={
+            inv.paymentStatus === "Pagado"
+              ? "success"
+              : inv.paymentStatus === "Parcial"
+                ? "warning"
+                : "danger"
+          }
           size={inv.paymentStatus === "Parcial" ? "sm" : "md"}
           pulse={inv.paymentStatus === "Pagado"}
-          detail={inv.paymentStatus === "Parcial" ? `Resta S/ ${Number(inv.pendingBalance).toFixed(2)}` : undefined}
+          detail={
+            inv.paymentStatus === "Parcial"
+              ? `Resta S/ ${Number(inv.pendingBalance).toFixed(2)}`
+              : undefined
+          }
         >
           {inv.paymentStatus}
         </StatusBadge>
@@ -373,7 +391,13 @@ export function PurchasesTable({ initialInvoices, paymentTypes }: PurchasesTable
           mode="both"
           size="sm"
           actions={[
-            { key: "detail", label: "Detalle", icon: <Eye />, tone: "blue", onClick: () => handleOpenDetail(inv) },
+            {
+              key: "detail",
+              label: "Detalle",
+              icon: <Eye />,
+              tone: "blue",
+              onClick: () => handleOpenDetail(inv),
+            },
             {
               key: "pay",
               label: "Pagar",
@@ -397,23 +421,19 @@ export function PurchasesTable({ initialInvoices, paymentTypes }: PurchasesTable
 
   return (
     <div className="space-y-6">
-
       {/* ── Barra Superior: Selector de Período y Control Temporal ── */}
       <div className="flex justify-end gap-2">
-        <AdvancedFilterToggle
-          open={filtersOpen}
-          onToggle={() => setFiltersOpen((open) => !open)}
-        />
+        <AdvancedFilterToggle open={filtersOpen} onToggle={() => setFiltersOpen((open) => !open)} />
         {/* Botón directo a Añadir Compra */}
-          <Link href="/purchases/list?tab=add">
-            <Button
-              size="sm"
-              className="h-10 px-4 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1.5 shadow-xs transition-all cursor-pointer"
-            >
-              <Plus className="h-4 w-4" />
-              <span>Añadir Compra</span>
-            </Button>
-          </Link>
+        <Link href="/purchases/list?tab=add">
+          <Button
+            size="sm"
+            className="h-10 px-4 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1.5 shadow-xs transition-all cursor-pointer"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Añadir Compra</span>
+          </Button>
+        </Link>
       </div>
 
       {filtersOpen && (
@@ -422,7 +442,9 @@ export function PurchasesTable({ initialInvoices, paymentTypes }: PurchasesTable
           onSearchChange={setSearch}
           searchPlaceholder="Buscar por RUC, razón social o comprobante..."
           activeFilterCount={Number(statusFilter !== "all") + Number(periodFilter !== "this_month")}
-          hasActiveFilters={search.trim() !== "" || statusFilter !== "all" || periodFilter !== "this_month"}
+          hasActiveFilters={
+            search.trim() !== "" || statusFilter !== "all" || periodFilter !== "this_month"
+          }
           onClear={() => {
             setSearch("");
             setStatusFilter("all");
@@ -529,7 +551,10 @@ export function PurchasesTable({ initialInvoices, paymentTypes }: PurchasesTable
             </Button>
           ) : (
             <Link href="/purchases/list?tab=add">
-              <Button size="sm" className="mt-2 flex items-center gap-1.5 rounded-xl bg-emerald-600 text-xs text-white hover:bg-emerald-700">
+              <Button
+                size="sm"
+                className="mt-2 flex items-center gap-1.5 rounded-xl bg-emerald-600 text-xs text-white hover:bg-emerald-700"
+              >
                 <Plus className="h-3.5 w-3.5" /> Registrar Primera Compra
               </Button>
             </Link>
