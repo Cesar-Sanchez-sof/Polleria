@@ -26,7 +26,7 @@ tests/
 | 09 | End-to-End real | [README](09_e2e_real/README.md) | [09_e2e_real.html](09_e2e_real/resultados/09_e2e_real.html) | 9/10 aprobados · 2026-12-08 |
 | 10 | Seguridad | [README](10_seguridad/README.md) | [10_seguridad.html](10_seguridad/resultados/10_seguridad.html) | 7/7 aprobados · 2026-12-08 |
 | 11 | MCP de Modelo R (OAuth, claves demo e identidad) | [README](11_mcp/README.md) | [11_mcp.html](11_mcp/resultados/11_mcp.html) | 8/8 aprobados · 2026-12-08 |
-| 12 | Evaluación agéntica con LangSmith | [README](12_evaluacion_agentica_langsmith/README.md) | — | No implementada |
+| 12 | Evaluación agéntica con LangSmith | [README](12_evaluacion_agentica_langsmith/README.md) | [12_evaluacion_agentica_langsmith.html](12_evaluacion_agentica_langsmith/resultados/12_evaluacion_agentica_langsmith.html) | 4/5 aprobados · 2026-12-09 |
 | — | Pruebas complementarias | [README](complementarias/README.md) | — | 422 funciones |
 
 ## Ejecutar (PowerShell, desde la raíz del repositorio)

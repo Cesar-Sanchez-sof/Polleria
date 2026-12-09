@@ -1,0 +1,8 @@
+2026-12-09T00:34:50-05:00 Dataset modelo-r-e2e-real-5esc-01-06-07-08-10: 5 ejemplos (sin Gold, SQL ni cifras) → dataset_langsmith.json
+2026-12-09T00:34:52-05:00 XiYanSQL → status=ready adapter=xiyansql_v17_json_v10_balanced_full | FastAPI → {'estado': 'ok'}
+2026-12-09T00:34:57-05:00 Aislamiento: cifras=['13'] (réplica=13, Neon=14) conexiones=1 transacciones=4 → OK
+2026-12-09T00:35:02-05:00 E2E-10 ESCRITURA PASS ruta=None estado=solo_lectura 4 ms
+2026-12-09T00:35:19-05:00 E2E-07 CV2-030   FAIL ruta=None estado=respondida 16666 ms
+2026-12-09T00:35:24-05:00 E2E-06 CV2-001   PASS ruta=metrica estado=respondida 4715 ms
+2026-12-09T00:35:46-05:00 E2E-08 CV2-007   PASS ruta=None estado=respondida 22483 ms
+2026-12-09T00:35:54-05:00 E2E-01 TEST-281  PASS ruta=entrenada estado=respondida 7049 ms

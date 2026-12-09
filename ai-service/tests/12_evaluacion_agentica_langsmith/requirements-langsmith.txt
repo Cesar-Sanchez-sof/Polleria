@@ -1,0 +1,8 @@
+# Entorno aislado de la evaluación con LangSmith (ai-service/.venv-langsmith). No se usa en el servicio Modelo R.
+#   python -m venv ai-service\.venv-langsmith
+#   ai-service\.venv-langsmith\Scripts\python.exe -m pip install -r ai-service\tests\12_evaluacion_agentica_langsmith\requirements-langsmith.txt
+langsmith==0.16.10
+httpx==0.29.0
+psycopg==3.3.6
+psycopg-binary==3.3.6
+sqlglot==30.22.0
