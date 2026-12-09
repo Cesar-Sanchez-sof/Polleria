@@ -25,7 +25,7 @@
     "includes": ["**/*.{js,jsx,ts,tsx,mjs,cjs,mts,cts,css}"],
     "indentStyle": "space",
     "indentWidth": 2,
-    "lineEnding": "crlf",
+    "lineEnding": "auto",
     "lineWidth": 100
   },
   "linter": {
