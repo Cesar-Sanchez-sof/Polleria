@@ -9,13 +9,21 @@ if (fs.existsSync(envTestPath)) {
   dotenv.config({ path: envTestPath, override: true });
 }
 
+// La BD de pruebas es remota (Neon): ampliar timeouts de transacciones interactivas de Prisma
+// para el servidor dev que levanta Playwright (el valor por defecto de 5s genera P2028).
+process.env.PRISMA_TX_TIMEOUT_MS ||= "45000";
+process.env.PRISMA_TX_MAX_WAIT_MS ||= "15000";
+
+const authFile = path.resolve(__dirname, "test/functional/.auth/admin.json");
+const videoMode = process.env.PLAYWRIGHT_VIDEO === "on" ? "on" : "retain-on-failure";
+
 export default defineConfig({
   testDir: "./test/functional",
   outputDir: "./test/playwright-results",
-  timeout: 60000,
+  timeout: 120000,
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 0,
+  retries: process.env.CI ? 2 : 1,
   workers: 1,
   reporter: [
     ["list"],
@@ -27,15 +35,23 @@ export default defineConfig({
   use: {
     baseURL: "http://localhost:3001",
     actionTimeout: 15000,
-    navigationTimeout: 25000,
+    navigationTimeout: 40000,
     trace: "on-first-retry",
     screenshot: "only-on-failure",
-    video: "retain-on-failure",
+    video: videoMode,
   },
   projects: [
     {
+      name: "setup",
+      testMatch: /.*\.setup\.ts/,
+    },
+    {
       name: "chromium",
-      use: { ...devices["Desktop Chrome"] },
+      use: {
+        ...devices["Desktop Chrome"],
+        storageState: authFile,
+      },
+      dependencies: ["setup"],
     },
   ],
   webServer: {

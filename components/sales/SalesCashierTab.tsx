@@ -422,7 +422,7 @@ export function SalesCashierTab({
                   return (
                     <button
                       type="button"
-                      key={c.orderId}
+                      key={`${c.orderId}-${c.identifier}`}
                       data-testid={`cuenta-pendiente-${c.identifier.toLowerCase().replaceAll(/\s+/g, "-")}`}
                       onClick={() => {
                         selectCounterOrder(c.orderObj, c.identifier);
@@ -462,7 +462,7 @@ export function SalesCashierTab({
                               <strong className="text-red-700 font-mono mr-1">
                                 {it.quantity}x
                               </strong>
-                              {it.name || (it as any).productName}
+                              {it.name || ("productName" in it ? it.productName : undefined)}
                               {it.notes && (
                                 <span className="text-[10px] text-amber-700 italic ml-1">
                                   ({it.notes})
@@ -560,7 +560,9 @@ export function SalesCashierTab({
                         className="flex justify-between py-1.5 border-b border-slate-200/50 last:border-none text-slate-700"
                       >
                         <div className="flex flex-col min-w-0 pr-2">
-                          <span className="font-medium">{it.name || (it as any).productName}</span>
+                          <span className="font-medium">
+                            {it.name || ("productName" in it ? it.productName : undefined)}
+                          </span>
                           <span className="text-[10px] text-muted-foreground">
                             Pendiente: {it.remainingQuantity ?? it.quantity} · Para este
                             comprobante:

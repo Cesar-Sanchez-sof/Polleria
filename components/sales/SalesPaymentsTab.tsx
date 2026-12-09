@@ -85,7 +85,7 @@ export function SalesPaymentsTab({
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {uncollectedPayments.map((charge) => (
               <Card
-                key={charge.orderId}
+                key={`${charge.orderId}-${charge.identifier}`}
                 className="rounded-xl border border-slate-200 bg-slate-50/50 dark:bg-slate-800/50 p-4 flex flex-col justify-between hover:shadow-md transition-shadow"
               >
                 <div className="flex flex-col gap-2.5">
