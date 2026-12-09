@@ -100,3 +100,9 @@ cd ai-service; $env:PYTHONPATH='src;.'; .\.venv-mcp\Scripts\python.exe -m pytest
 ```
 
 Las salidas originales de la terminal se conservan en `resultados/` (texto y JUnit XML).
+
+## Índices de pruebas
+
+- [`../seleccionadas/`](../seleccionadas/): los 12 grupos con node IDs exactos y enlaces al código.
+- [`../complementarias/`](../complementarias/README.md): todas las pruebas por funcionalidad.
+- Regenerar índices: `python ai-service	estseportes\generar_indices.py`.
