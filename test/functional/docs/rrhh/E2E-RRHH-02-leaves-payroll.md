@@ -69,3 +69,9 @@ npx playwright test test/functional/hr-leaves-payroll.spec.ts
 npx playwright test test/functional/hr-leaves-payroll.spec.ts --headed
 $env:PLAYWRIGHT_VIDEO="on"; npx playwright test test/functional/hr-leaves-payroll.spec.ts
 ```
+
+## Notas de estabilidad
+
+* Cada corrida registra y aprueba un permiso en una fecha libre del mes para el mismo empleado; con la BD persistente se agotaban las fechas candidatas y la solicitud nueva quedaba fuera de la primera página de "Aprobadas". `auth.setup.ts` invoca `cleanupE2ELeaves()` (`helpers/restock.ts`), que elimina los permisos con motivo `Permiso E2E-…` de corridas previas (omitible con `E2E_RESTOCK=0`).
+* La selección del tipo "Permiso personal" en el combo se reintenta con `toPass`, porque el listado se re-renderiza al filtrar y la opción puede desanclarse del DOM durante el click.
+* El paso de "Aprobar y contabilizar" espera a que aparezca el botón **o** el "Impacto contable" y reintenta con `toPass`: con la BD persistente la planilla del mes puede venir ya aprobada, o cambiar de estado al refrescarse entre la comprobación y el click.

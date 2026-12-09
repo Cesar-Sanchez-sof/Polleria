@@ -74,11 +74,12 @@ test.describe("Escenario 8 (Recursos Humanos): Permisos, Planilla, Boleta y Asie
     const typeInput = leaveDialog.locator("input#l-type");
     const typeCombo = leaveDialog.locator("button#l-type");
     if (await typeInput.isVisible().catch(() => false)) {
-      await typeInput.click();
-      await typeInput.fill("Permiso personal");
-      const permisoOption = page.getByRole("option", { name: /Permiso personal/i }).first();
-      await expect(permisoOption).toBeVisible({ timeout: 10000 });
-      await permisoOption.click();
+      // El listado del combo se re-renderiza al filtrar: reintentar hasta lograr el click.
+      await expect(async () => {
+        await typeInput.click();
+        await typeInput.fill("Permiso personal");
+        await page.getByRole("option", { name: /Permiso personal/i }).first().click({ timeout: 5000 });
+      }).toPass({ timeout: 30000 });
     } else if (await typeCombo.isVisible().catch(() => false)) {
       await typeCombo.click();
       const permisoOption = page.getByRole("option", { name: /Permiso personal/i }).first();
@@ -173,14 +174,18 @@ test.describe("Escenario 8 (Recursos Humanos): Permisos, Planilla, Boleta y Asie
 
     // 5. Aprobar y contabilizar la planilla si aún estaba en Borrador
     const approvePayrollBtn = page.getByRole("button", { name: /Aprobar y contabilizar/i });
-    if (await approvePayrollBtn.isVisible().catch(() => false)) {
-      await approvePayrollBtn.click();
-      await expect(page.locator("body")).toContainText(/Impacto contable/i, { timeout: 20000 });
-    } else {
+    // La planilla puede venir ya aprobada de una corrida previa (BD persistente) o cambiar de
+    // estado al refrescarse: esperar a que aparezca el botón o el impacto contable y actuar según el caso.
+    const postedImpact = page.getByText(/Impacto contable/i).first();
+    await expect(approvePayrollBtn.or(postedImpact).first()).toBeVisible({ timeout: 30000 });
+    await expect(async () => {
+      if (await approvePayrollBtn.isVisible().catch(() => false)) {
+        await approvePayrollBtn.click({ timeout: 5000 });
+      }
       await expect(page.locator("body")).toContainText(/Impacto contable|Aprobada|Pagada/i, {
-        timeout: 15000,
+        timeout: 5000,
       });
-    }
+    }).toPass({ timeout: 60000 });
 
     // 6. Verificar en Contabilidad -> Libro Diario el asiento contable de planilla
     await ensureAuthenticated(page, "/accounting/entries");

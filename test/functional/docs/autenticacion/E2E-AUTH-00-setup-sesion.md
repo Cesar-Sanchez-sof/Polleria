@@ -63,3 +63,5 @@ npx playwright test --project=setup --headed
 ## Notas de estabilidad
 
 * En el arranque en frío del servidor dev, Next compila `/login` y la ruta de destino; el setup puede tardar 25–55 s. Por eso `loginAsAdmin` espera hasta 90 s la redirección post-login y el setup fija `setup.setTimeout(180000)`.
+* Antes de autenticar, el setup repone el stock de los platos de la carta (`helpers/restock.ts`, omitible con `E2E_RESTOCK=0`) para que los escenarios de Ventas no fallen por platos agotados en la BD persistente.
+* El setup también elimina los permisos de RRHH creados por corridas E2E previas (`cleanupE2ELeaves()`), para que el escenario 8 siempre encuentre fechas libres.

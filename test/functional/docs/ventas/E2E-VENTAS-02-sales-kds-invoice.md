@@ -81,3 +81,5 @@ npx playwright test test/functional/sales-kds-invoice.spec.ts
 npx playwright test test/functional/sales-kds-invoice.spec.ts --headed
 $env:PLAYWRIGHT_VIDEO="on"; npx playwright test test/functional/sales-kds-invoice.spec.ts
 ```
+
+* **Stock de platos:** la BD de pruebas persiste entre corridas (locales y CI) y el seed carga el stock inicial (60 u.) una sola vez. Cada venta lo consume y, al agotarse, el botón del plato (`producto-<id>`) queda `disabled`. `auth.setup.ts` invoca `restockDishesForE2E()` (`helpers/restock.ts`) para reponer los platos a 60 u. antes de la suite; se puede omitir con `E2E_RESTOCK=0`.
