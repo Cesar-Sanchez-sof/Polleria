@@ -76,6 +76,41 @@ def main() -> int:
         slug = g["slug"] if g else PENDIENTES[n]["slug"]
         d = TESTS / f"{n}_{slug}"
         d.mkdir(exist_ok=True)
+        if not g and n == "09" and meta(n, slug):
+            m = meta(n, slug)
+            res = json.loads((d / "resultados" / "e2e_resultados.json").read_text(encoding="utf-8"))
+            lines = [f"# {n} · End-to-End real", "", "- **Tipo:** End-to-End con servicios reales (sin mocks); fuera de pytest.",
+                     "- **Objetivo:** comprobar de extremo a extremo, con los servicios reales, que Modelo R responde preguntas "
+                     "representativas y comparar sus resultados con referencias Gold sobre la réplica congelada.",
+                     f"- **Base de datos:** {m['base_de_datos']} (aislamiento verificado antes de los casos).",
+                     f"- **Evaluador:** [`ejecutar_e2e_real.py`](ejecutar_e2e_real.py) · casos: [`casos_e2e.json`](casos_e2e.json) · "
+                     "reutiliza [`scripts/eval/e2e_modelo_r.py`](../../scripts/eval/e2e_modelo_r.py) (contrato del proxy) y "
+                     "`comparar_modelo_r_60.compare` (EX).", "",
+                     "## Resultado de la última ejecución", "",
+                     f"[`resultados/{m['html']}`](resultados/{m['html']}) · {m['fecha']} · {m['version']}", "",
+                     "| Escenarios | Aprobados | Fallidos | Duración | Costo estimado |", "|---|---|---|---|---|",
+                     f"| {m['casos']} | {m['aprobados']} | {m['fallidos']} | {m['duracion_s']} s | US$ {m['costo_estimado_usd']} |", "",
+                     "| E2E | Escenario | Ruta | Resultado |", "|---|---|---|---|"]
+            lines += [f"| {c['e2e']} | {c['categoria']} | `{c.get('ruta')}` | {c['resultado']} |" for c in res.get("casos", [])]
+            lines += ["", "Evidencias: [`salida_terminal.txt`](resultados/salida_terminal.txt) · "
+                      "[`e2e_resultados.json`](resultados/e2e_resultados.json) · [`metadatos.json`](resultados/metadatos.json)", "",
+                      "## Ejecutar (PowerShell, desde la raíz del repositorio)", "",
+                      "Consume la API de OpenAI (≈ US$ 0,01 por corrida). Requiere, en este orden:",
+                      "1. Réplica congelada: `wsl -e bash -c \"cd '/mnt/<ruta>/eval/sql/results/modelo_r_comparacion_robust' && "
+                      "~/erp_eval_pg/venv/bin/python preparar_replica_congelada.py iniciar\"`",
+                      "2. XiYanSQL: `cd ai-service; .\\scripts\\perf\\iniciar_xiyan.ps1 -Warmup -QueueWait 10`",
+                      "3. FastAPI apuntando SOLO a la réplica (en otra ventana): `cd ai-service; "
+                      "$env:DATABASE_URL_READONLY='postgresql://xiyansql_readonly@127.0.0.1:5455/erp_congelada'; "
+                      ".\\scripts\\perf\\iniciar_ai_service.ps1 -Modo optimizado -UsuarioEvaluador '1,90001,90002' -ExplainEffort low "
+                      "-Adaptador v17 -Perfil final`",
+                      "4. Evaluador:", "```powershell",
+                      "$env:PYTHONPATH='ai-service/src'; ai-service\\.venv\\Scripts\\python.exe ai-service\\tests\\09_e2e_real\\ejecutar_e2e_real.py",
+                      "```", "El evaluador aborta si la consulta de control no confirma la réplica (13 mesas; Neon tiene 14).",
+                      "No se ejecuta con pytest: su nombre no empieza por `test_`."]
+            (d / "README.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+            overview.append((n, "End-to-End real", f"{n}_{slug}/README.md", f"{n}_{slug}/resultados/{m['html']}",
+                             f"{m['aprobados']}/{m['casos']} aprobados · {m['fecha'][:10]}"))
+            continue
         if not g:
             p = PENDIENTES[n]
             lines = [f"# {n} · {p['titulo']}", "", f"- **Tipo:** {p['tipo']}", f"- **Estado:** {p['estado']}", ""] + [f"- {t}" for t in p["texto"]]
