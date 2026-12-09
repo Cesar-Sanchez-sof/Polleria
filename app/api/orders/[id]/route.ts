@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { createApiHandler, ValidationError } from "@/lib/http/route-handler";
 import {
-  getOrderById,
-  updateOrder,
   cancelOrder,
+  getOrderById,
   type UpdateOrderInput,
+  updateOrder,
 } from "@/lib/services/sales/orders.service";
 
 export const dynamic = "force-dynamic";
@@ -61,7 +61,12 @@ export const PATCH = createApiHandler<{ status: string }, { id: string }>({
   handler: async ({ params, body, req }) => {
     const raw = body !== undefined ? body : await req.json().catch(() => null);
     const status = raw?.status;
-    if (status !== "Received" && status !== "Preparing" && status !== "Ready" && status !== "Served") {
+    if (
+      status !== "Received" &&
+      status !== "Preparing" &&
+      status !== "Ready" &&
+      status !== "Served"
+    ) {
       throw new ValidationError("Estado de pedido inválido.");
     }
     return NextResponse.json(await updateOrder(Number(params?.id), { status }));
@@ -77,7 +82,10 @@ export const DELETE = createApiHandler<unknown, { id: string }>({
       throw new ValidationError("Datos de cancelación inválidos.");
     }
     const { reason, user } = raw as { reason?: unknown; user?: unknown };
-    if (reason !== undefined && (typeof reason !== "string" || !reason.trim() || reason.trim().length > 255)) {
+    if (
+      reason !== undefined &&
+      (typeof reason !== "string" || !reason.trim() || reason.trim().length > 255)
+    ) {
       throw new ValidationError("El motivo de cancelación debe tener entre 1 y 255 caracteres.");
     }
     if (user !== undefined && (typeof user !== "string" || user.trim().length > 100)) {

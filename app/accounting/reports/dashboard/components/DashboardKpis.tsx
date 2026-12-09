@@ -1,20 +1,20 @@
 "use client";
 
-import Link from "next/link";
 import {
   ArrowDownRight,
-  ArrowUpRight,
-  Minus,
-  TrendingUp,
-  Wallet,
-  Landmark,
-  CreditCard,
-  Users,
-  Receipt,
-  FileSpreadsheet,
   ArrowRight,
+  ArrowUpRight,
+  CreditCard,
+  FileSpreadsheet,
   HelpCircle,
+  Landmark,
+  Minus,
+  Receipt,
+  TrendingUp,
+  Users,
+  Wallet,
 } from "lucide-react";
+import Link from "next/link";
 import type { Kpi, KpiKey } from "@/lib/services/settings/dashboard.service";
 import { formatPen } from "@/lib/services/settings/dashboard.service";
 
@@ -110,13 +110,7 @@ const KPI_CONFIG: Record<KpiKey, KpiConfig> = {
   },
 };
 
-function VariationBadge({
-  kpi,
-  invertColors = false,
-}: {
-  kpi: Kpi;
-  invertColors?: boolean;
-}) {
+function VariationBadge({ kpi, invertColors = false }: { kpi: Kpi; invertColors?: boolean }) {
   if (kpi.variation === null) {
     return (
       <span className="inline-flex items-center gap-1 rounded-md bg-muted/60 px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
@@ -226,10 +220,7 @@ export function DashboardKpis({ kpis }: Readonly<DashboardKpisProps>) {
               </span>
             </div>
           </div>
-          <VariationBadge
-            kpi={kpi}
-            invertColors={config.invertVariationColor}
-          />
+          <VariationBadge kpi={kpi} invertColors={config.invertVariationColor} />
         </div>
 
         {/* Valor numérico principal */}
@@ -240,8 +231,8 @@ export function DashboardKpis({ kpis }: Readonly<DashboardKpisProps>) {
                 isLoss
                   ? "text-rose-600 dark:text-rose-400"
                   : isZeroRevenue
-                  ? "text-muted-foreground"
-                  : "text-foreground"
+                    ? "text-muted-foreground"
+                    : "text-foreground"
               }`}
             >
               {isLoss
@@ -278,9 +269,7 @@ export function DashboardKpis({ kpis }: Readonly<DashboardKpisProps>) {
               Rendimiento Operativo (Estado de Resultados)
             </h3>
           </div>
-          <span className="text-[11px] text-muted-foreground">
-            Flujo acumulado del rango
-          </span>
+          <span className="text-[11px] text-muted-foreground">Flujo acumulado del rango</span>
         </div>
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
           {pnlKpis.map(renderKpiCard)}
@@ -296,9 +285,7 @@ export function DashboardKpis({ kpis }: Readonly<DashboardKpisProps>) {
               Posición Patrimonial & Liquidez (Balance Acumulado)
             </h3>
           </div>
-          <span className="text-[11px] text-muted-foreground">
-            Saldos a la fecha de corte
-          </span>
+          <span className="text-[11px] text-muted-foreground">Saldos a la fecha de corte</span>
         </div>
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
           {balanceKpis.map(renderKpiCard)}

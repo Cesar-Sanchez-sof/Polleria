@@ -1,4 +1,9 @@
-export { PurchasesTable } from "./PurchasesTable";
 export { PurchaseDetailDialog } from "./PurchaseDetailDialog";
+export type {
+  PaymentType,
+  PurchaseInvoice,
+  PurchaseOrderItemLine,
+  PurchasePaymentItem,
+} from "./PurchasesTable";
+export { PurchasesTable } from "./PurchasesTable";
 export { RegisterPaymentDialog } from "./RegisterPaymentDialog";
-export type { PurchaseInvoice, PaymentType, PurchasePaymentItem, PurchaseOrderItemLine } from "./PurchasesTable";

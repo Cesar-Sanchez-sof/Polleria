@@ -1,29 +1,29 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import type { DashboardShare } from "@prisma/client";
+import {
+  AlertTriangle,
+  CheckCheck,
+  Copy,
+  Link2,
+  Loader2,
+  Plus,
+  Shield,
+  Trash2,
+  Users,
+} from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
-import {
-  Link2,
-  Copy,
-  CheckCheck,
-  Trash2,
-  Plus,
-  Loader2,
-  AlertTriangle,
-  Users,
-  Shield,
-} from "lucide-react";
-import type { DashboardShare } from "@prisma/client";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface DashboardAccessEntry {
   type: "role" | "user";
@@ -34,8 +34,20 @@ interface DashboardAccessEntry {
 }
 
 interface AccessList {
-  roles: { id: string; roleId: number; canView: boolean; canEdit: boolean; role: { id: number; name: string } }[];
-  users: { id: string; userId: number; canView: boolean; canEdit: boolean; user: { id: number; username: string } }[];
+  roles: {
+    id: string;
+    roleId: number;
+    canView: boolean;
+    canEdit: boolean;
+    role: { id: number; name: string };
+  }[];
+  users: {
+    id: string;
+    userId: number;
+    canView: boolean;
+    canEdit: boolean;
+    user: { id: number; username: string };
+  }[];
 }
 
 interface ShareDialogProps {
@@ -178,13 +190,25 @@ export function ShareDialog({ dashboardId, dashboardName, open, onOpenChange }: 
                   <code className="flex-1 text-xs bg-muted rounded-md px-3 py-2 truncate select-all border">
                     {shareUrl}
                   </code>
-                  <Button size="sm" variant="outline" onClick={handleCopy} className="shrink-0 gap-1.5">
-                    {isCopied ? <CheckCheck className="size-3.5 text-emerald-500" /> : <Copy className="size-3.5" />}
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={handleCopy}
+                    className="shrink-0 gap-1.5"
+                  >
+                    {isCopied ? (
+                      <CheckCheck className="size-3.5 text-emerald-500" />
+                    ) : (
+                      <Copy className="size-3.5" />
+                    )}
                     {isCopied ? "Copiado" : "Copiar"}
                   </Button>
                 </div>
                 <div className="flex items-center justify-between">
-                  <Badge variant="outline" className="text-[10px] text-emerald-700 bg-emerald-50 border-emerald-200">
+                  <Badge
+                    variant="outline"
+                    className="text-[10px] text-emerald-700 bg-emerald-50 border-emerald-200"
+                  >
                     Activo
                   </Badge>
                   <Button
@@ -208,8 +232,17 @@ export function ShareDialog({ dashboardId, dashboardName, open, onOpenChange }: 
                 <p className="text-sm text-muted-foreground">
                   No hay un enlace activo. Genera uno para compartir este tablero.
                 </p>
-                <Button size="sm" onClick={handleCreateLink} disabled={isCreating} className="gap-1.5">
-                  {isCreating ? <Loader2 className="size-3.5 animate-spin" /> : <Plus className="size-3.5" />}
+                <Button
+                  size="sm"
+                  onClick={handleCreateLink}
+                  disabled={isCreating}
+                  className="gap-1.5"
+                >
+                  {isCreating ? (
+                    <Loader2 className="size-3.5 animate-spin" />
+                  ) : (
+                    <Plus className="size-3.5" />
+                  )}
                   Generar enlace
                 </Button>
               </div>
@@ -233,11 +266,22 @@ export function ShareDialog({ dashboardId, dashboardName, open, onOpenChange }: 
                     </div>
                     <div className="space-y-1">
                       {accessList!.roles.map((ra) => (
-                        <div key={ra.id} className="flex items-center justify-between text-sm px-2 py-1.5 rounded-md bg-muted/40">
+                        <div
+                          key={ra.id}
+                          className="flex items-center justify-between text-sm px-2 py-1.5 rounded-md bg-muted/40"
+                        >
                           <span>{ra.role.name}</span>
                           <div className="flex gap-1">
-                            {ra.canEdit && <Badge variant="outline" className="text-[10px]">Editor</Badge>}
-                            {ra.canView && !ra.canEdit && <Badge variant="outline" className="text-[10px]">Lector</Badge>}
+                            {ra.canEdit && (
+                              <Badge variant="outline" className="text-[10px]">
+                                Editor
+                              </Badge>
+                            )}
+                            {ra.canView && !ra.canEdit && (
+                              <Badge variant="outline" className="text-[10px]">
+                                Lector
+                              </Badge>
+                            )}
                           </div>
                         </div>
                       ))}
@@ -254,11 +298,22 @@ export function ShareDialog({ dashboardId, dashboardName, open, onOpenChange }: 
                     </div>
                     <div className="space-y-1">
                       {accessList!.users.map((ua) => (
-                        <div key={ua.id} className="flex items-center justify-between text-sm px-2 py-1.5 rounded-md bg-muted/40">
+                        <div
+                          key={ua.id}
+                          className="flex items-center justify-between text-sm px-2 py-1.5 rounded-md bg-muted/40"
+                        >
                           <span>{ua.user.username}</span>
                           <div className="flex gap-1">
-                            {ua.canEdit && <Badge variant="outline" className="text-[10px]">Editor</Badge>}
-                            {ua.canView && !ua.canEdit && <Badge variant="outline" className="text-[10px]">Lector</Badge>}
+                            {ua.canEdit && (
+                              <Badge variant="outline" className="text-[10px]">
+                                Editor
+                              </Badge>
+                            )}
+                            {ua.canView && !ua.canEdit && (
+                              <Badge variant="outline" className="text-[10px]">
+                                Lector
+                              </Badge>
+                            )}
                           </div>
                         </div>
                       ))}
@@ -266,11 +321,13 @@ export function ShareDialog({ dashboardId, dashboardName, open, onOpenChange }: 
                   </div>
                 )}
 
-                {(accessList?.roles?.length ?? 0) === 0 && (accessList?.users?.length ?? 0) === 0 && (
-                  <p className="text-sm text-muted-foreground text-center py-4">
-                    No hay reglas de acceso configuradas. El creador y los administradores siempre tienen acceso.
-                  </p>
-                )}
+                {(accessList?.roles?.length ?? 0) === 0 &&
+                  (accessList?.users?.length ?? 0) === 0 && (
+                    <p className="text-sm text-muted-foreground text-center py-4">
+                      No hay reglas de acceso configuradas. El creador y los administradores siempre
+                      tienen acceso.
+                    </p>
+                  )}
 
                 <Separator />
                 <p className="text-xs text-muted-foreground">

@@ -16,7 +16,12 @@ const m = vi.hoisted(() => ({
 
 vi.mock("@/lib/prisma", () => {
   const db = {
-    role: { create: m.roleCreate, findUnique: m.roleFindUnique, update: m.roleUpdate, delete: m.roleDelete },
+    role: {
+      create: m.roleCreate,
+      findUnique: m.roleFindUnique,
+      update: m.roleUpdate,
+      delete: m.roleDelete,
+    },
     permission: { findMany: m.permissionFindMany },
     rolePermission: { deleteMany: m.rpDeleteMany, createMany: m.rpCreateMany },
     user: { findUnique: m.userFindUnique },
@@ -28,14 +33,22 @@ vi.mock("@/lib/prisma", () => {
 });
 
 import {
-  updateRole,
   createRole,
   deleteRole,
+  updateRole,
   verifyAssignableRole,
   verifyModifiableUser,
 } from "@/lib/services/security/roles.service";
 
-function roleWithRelations(extra: Partial<{ id: number; name: string; isSystem: boolean; active: boolean; users: number }> = {}) {
+function roleWithRelations(
+  extra: Partial<{
+    id: number;
+    name: string;
+    isSystem: boolean;
+    active: boolean;
+    users: number;
+  }> = {},
+) {
   return {
     id: extra.id ?? 5,
     name: extra.name ?? "SUPERVISOR",
@@ -50,9 +63,12 @@ function roleWithRelations(extra: Partial<{ id: number; name: string; isSystem: 
 
 beforeEach(() => {
   vi.clearAllMocks();
-  m.dashboardCount.mockImplementation(async ({ where }: { where: { id: { in: string[] } } }) => where.id.in.length);
-  m.permissionFindMany.mockImplementation(async ({ where }: { where: { code: { in: string[] } } }) =>
-    where.code.in.map((_, i) => ({ id: i + 1 })),
+  m.dashboardCount.mockImplementation(
+    async ({ where }: { where: { id: { in: string[] } } }) => where.id.in.length,
+  );
+  m.permissionFindMany.mockImplementation(
+    async ({ where }: { where: { code: { in: string[] } } }) =>
+      where.code.in.map((_, i) => ({ id: i + 1 })),
   );
   m.roleCreate.mockResolvedValue({ id: 5 });
   m.roleFindUnique.mockResolvedValue(roleWithRelations());
@@ -72,17 +88,23 @@ describe("crearRol", () => {
   });
 
   it("rechaza permisos que no están en el catálogo", async () => {
-    await expect(createRole({ name: "SUPERVISOR", permissions: ["ventas.hackear"] })).rejects.toThrow("Permiso desconocido");
+    await expect(
+      createRole({ name: "SUPERVISOR", permissions: ["ventas.hackear"] }),
+    ).rejects.toThrow("Permiso desconocido");
     expect(m.roleCreate).not.toHaveBeenCalled();
   });
 
   it("rechaza nombres inválidos", async () => {
     await expect(createRole({ name: "ab", permissions: [] })).rejects.toThrow("nombre del rol");
-    await expect(createRole({ name: "<script>", permissions: [] })).rejects.toThrow("nombre del rol");
+    await expect(createRole({ name: "<script>", permissions: [] })).rejects.toThrow(
+      "nombre del rol",
+    );
   });
 
   it("rechaza permisos que no son una lista", async () => {
-    await expect(createRole({ name: "SUPERVISOR", permissions: "ventas.ver" as unknown as string[] })).rejects.toThrow("lista");
+    await expect(
+      createRole({ name: "SUPERVISOR", permissions: "ventas.ver" as unknown as string[] }),
+    ).rejects.toThrow("lista");
   });
 });
 
@@ -90,7 +112,9 @@ describe("actualizarRol", () => {
   it("un rol de sistema no se puede renombrar ni desactivar", async () => {
     m.roleFindUnique.mockResolvedValue({ name: "ADMIN", isSystem: true, _count: { users: 1 } });
     await expect(updateRole(1, { name: "OTRO", permissions: [] })).rejects.toThrow("sistema");
-    await expect(updateRole(1, { name: "ADMIN", active: false, permissions: [] })).rejects.toThrow("sistema");
+    await expect(updateRole(1, { name: "ADMIN", active: false, permissions: [] })).rejects.toThrow(
+      "sistema",
+    );
   });
 
   it("un rol de sistema conserva sus permisos aunque se envíen otros", async () => {
@@ -104,12 +128,16 @@ describe("actualizarRol", () => {
 
   it("no se puede desactivar un rol con usuarios asignados", async () => {
     m.roleFindUnique.mockResolvedValue({ name: "CAJERO", isSystem: false, _count: { users: 3 } });
-    await expect(updateRole(2, { name: "CAJERO", active: false, permissions: [] })).rejects.toThrow("3 usuario");
+    await expect(updateRole(2, { name: "CAJERO", active: false, permissions: [] })).rejects.toThrow(
+      "3 usuario",
+    );
   });
 
   it("responde 404 si el rol no existe", async () => {
     m.roleFindUnique.mockResolvedValue(null);
-    await expect(updateRole(99, { name: "SUPERVISOR", permissions: [] })).rejects.toMatchObject({ status: 404 });
+    await expect(updateRole(99, { name: "SUPERVISOR", permissions: [] })).rejects.toMatchObject({
+      status: 404,
+    });
   });
 });
 
@@ -189,7 +217,11 @@ describe("acceso del rol a tableros", () => {
   it("rechaza tableros inexistentes", async () => {
     m.dashboardCount.mockResolvedValue(0);
     await expect(
-      createRole({ name: "SUPERVISOR", permissions: [], dashboards: [{ dashboard_id: "x", can_view: true, can_edit: false }] }),
+      createRole({
+        name: "SUPERVISOR",
+        permissions: [],
+        dashboards: [{ dashboard_id: "x", can_view: true, can_edit: false }],
+      }),
     ).rejects.toThrow("tableros");
   });
 });

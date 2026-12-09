@@ -1,5 +1,9 @@
 import type { PrismaClient } from "@prisma/client";
-import { PERMISSIONS_CATALOG, PERMISSION_MODULES, VALID_CODES } from "../lib/auth/permissions-catalog";
+import {
+  PERMISSION_MODULES,
+  PERMISSIONS_CATALOG,
+  VALID_CODES,
+} from "../lib/auth/permissions-catalog";
 
 /** Arma códigos `modulo.accion` y falla si alguno no existe en el catálogo. */
 function p(module: string, ...actions: string[]): string[] {
@@ -86,7 +90,8 @@ const ROLES_BASE: Array<{ name: string; description: string; permissions: string
 // Recursos humanos: gestiona personal, contratos, horarios, asistencia, licencias y beneficios.
 ROLES_BASE.push({
   name: "RRHH",
-  description: "Gestiona el personal: contratos, horarios, asistencia, vacaciones, seguros y adelantos",
+  description:
+    "Gestiona el personal: contratos, horarios, asistencia, vacaciones, seguros y adelantos",
   permissions: [
     ...p("empleados", "ver", "crear", "editar"),
     ...p("contratos", "ver", "crear", "editar"),
@@ -110,10 +115,10 @@ ROLES_BASE.push({
   name: "GERENTE",
   description: "Gestiona la operación completa del negocio; en seguridad solo consulta",
   permissions: PERMISSIONS_CATALOG.filter(
-    (c) => !GERENTE_EXCLUDED.has(c.module) && (GERENTE_VIEW_ONLY.has(c.module) ? c.action === "ver" : c.action !== "eliminar"),
-  ).map(
-    (c) => c.code,
-  ),
+    (c) =>
+      !GERENTE_EXCLUDED.has(c.module) &&
+      (GERENTE_VIEW_ONLY.has(c.module) ? c.action === "ver" : c.action !== "eliminar"),
+  ).map((c) => c.code),
 });
 
 // Empleado: colaborador sin pantallas de gestión; usa el autoservicio (Mi horario, asistencia, boletas).
@@ -125,7 +130,9 @@ ROLES_BASE.push({
 
 export async function seedRolesPermissions(prisma: PrismaClient) {
   // 1. Sincroniza el catálogo (alta/actualización y baja de códigos obsoletos).
-  const known = new Set((await prisma.permission.findMany({ select: { code: true } })).map((x) => x.code));
+  const known = new Set(
+    (await prisma.permission.findMany({ select: { code: true } })).map((x) => x.code),
+  );
   for (const permission of PERMISSIONS_CATALOG) {
     await prisma.permission.upsert({
       where: { code: permission.code },
@@ -146,14 +153,19 @@ export async function seedRolesPermissions(prisma: PrismaClient) {
       where: { permission: { code: `${parent}.ver` } },
       select: { roleId: true },
     });
-    const children = await prisma.permission.findMany({ where: { code: { in: created } }, select: { id: true } });
+    const children = await prisma.permission.findMany({
+      where: { code: { in: created } },
+      select: { id: true },
+    });
     await prisma.rolePermission.createMany({
       data: holders.flatMap((h) => children.map((c) => ({ roleId: h.roleId, permissionId: c.id }))),
       skipDuplicates: true,
     });
   }
 
-  await prisma.permission.deleteMany({ where: { code: { notIn: PERMISSIONS_CATALOG.map((c) => c.code) } } });
+  await prisma.permission.deleteMany({
+    where: { code: { notIn: PERMISSIONS_CATALOG.map((c) => c.code) } },
+  });
 
   const all = await prisma.permission.findMany({ select: { id: true, code: true } });
   const idByCode = new Map(all.map((x) => [x.code, x.id]));
@@ -174,7 +186,12 @@ export async function seedRolesPermissions(prisma: PrismaClient) {
   const admin = await prisma.role.upsert({
     where: { name: "ADMIN" },
     update: { isSystem: true, active: true },
-    create: { name: "ADMIN", description: "Administrador del sistema", active: true, isSystem: true },
+    create: {
+      name: "ADMIN",
+      description: "Administrador del sistema",
+      active: true,
+      isSystem: true,
+    },
   });
   await prisma.rolePermission.createMany({
     data: all.map((x) => ({ roleId: admin.id, permissionId: x.id })),

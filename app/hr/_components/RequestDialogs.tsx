@@ -1,24 +1,31 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { HandCoins, ShieldPlus, Umbrella } from "lucide-react";
+import { useEffect, useState } from "react";
 import { AppButton } from "@/components/shared/AppButton";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import type { EmployeeDto } from "@/lib/services/hr/employees.service";
 import type { InsuranceDto } from "@/lib/services/hr/benefits.service";
+import type { EmployeeDto } from "@/lib/services/hr/employees.service";
 import {
-  INSURANCE_TYPE_LABEL,
-  LEAVE_TYPE_LABEL,
-  MAX_ADVANCE_INSTALLMENTS,
   checkVacationRequest,
   daysInclusive,
   essaludContribution,
-  installmentAmount,
+  INSURANCE_TYPE_LABEL,
   type InsuranceTypeCode,
+  installmentAmount,
+  LEAVE_TYPE_LABEL,
   type LeaveTypeCode,
+  MAX_ADVANCE_INSTALLMENTS,
   type VacationBalance,
 } from "@/lib/services/hr/labor-rules";
 import { api, money } from "../_lib/hr-client";
@@ -35,7 +42,15 @@ function ErrorText({ error }: { error: string | null }) {
 }
 
 /** Selector de empleados activos (se omite en autoservicio). */
-export function EmployeePicker({ value, onChange, id = "employee" }: { value: number | null; onChange: (id: number | null) => void; id?: string }) {
+export function EmployeePicker({
+  value,
+  onChange,
+  id = "employee",
+}: {
+  value: number | null;
+  onChange: (id: number | null) => void;
+  id?: string;
+}) {
   const [employees, setEmployees] = useState<EmployeeDto[]>([]);
   useEffect(() => {
     api<EmployeeDto[]>("/api/employees?active=true")
@@ -47,7 +62,12 @@ export function EmployeePicker({ value, onChange, id = "employee" }: { value: nu
       <Label htmlFor={id}>
         Trabajador <span className="text-red-500">*</span>
       </Label>
-      <NativeSelect id={id} className="w-full" value={value ?? ""} onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)}>
+      <NativeSelect
+        id={id}
+        className="w-full"
+        value={value ?? ""}
+        onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)}
+      >
         <NativeSelectOption value="">Selecciona un trabajador</NativeSelectOption>
         {employees.map((e) => (
           <NativeSelectOption key={e.employee_id} value={e.employee_id}>
@@ -74,7 +94,14 @@ interface LeaveDialogProps {
   defaultEmployeeId?: number | null;
 }
 
-export function LeaveDialog({ open, onClose, onSaved, self, canApprove = false, defaultEmployeeId = null }: LeaveDialogProps) {
+export function LeaveDialog({
+  open,
+  onClose,
+  onSaved,
+  self,
+  canApprove = false,
+  defaultEmployeeId = null,
+}: LeaveDialogProps) {
   const [employeeId, setEmployeeId] = useState<number | null>(defaultEmployeeId);
   const [type, setType] = useState<LeaveTypeCode>("Vacaciones");
   const [start, setStart] = useState(todayIso());
@@ -96,18 +123,33 @@ export function LeaveDialog({ open, onClose, onSaved, self, canApprove = false, 
 
   const days = start && end && end >= start ? daysInclusive(start, end) : 0;
   const currentBalance = self?.balance ?? (employeeId ? balance : null);
-  const check = type === "Vacaciones" && currentBalance && days > 0 ? checkVacationRequest(currentBalance, days, true) : null;
+  const check =
+    type === "Vacaciones" && currentBalance && days > 0
+      ? checkVacationRequest(currentBalance, days, true)
+      : null;
   const needsAdvance = check?.ok === true && check.isAdvance;
 
   async function submit() {
     setSaving(true);
     setError(null);
     try {
-      const body = { employee_id: employeeId, type, start_date: start, end_date: end, reason, document_ref: documentRef, advance, approve };
-      const res = await api<{ status: string; type_label: string; shifts_released?: number }>(self ? "/api/me/leaves" : "/api/leaves", {
-        method: "POST",
-        body,
-      });
+      const body = {
+        employee_id: employeeId,
+        type,
+        start_date: start,
+        end_date: end,
+        reason,
+        document_ref: documentRef,
+        advance,
+        approve,
+      };
+      const res = await api<{ status: string; type_label: string; shifts_released?: number }>(
+        self ? "/api/me/leaves" : "/api/leaves",
+        {
+          method: "POST",
+          body,
+        },
+      );
       onSaved(
         res.status === "Aprobada"
           ? `${res.type_label} registrada y aprobada${res.shifts_released ? ` (se liberaron ${res.shifts_released} horario(s))` : ""}`
@@ -125,9 +167,13 @@ export function LeaveDialog({ open, onClose, onSaved, self, canApprove = false, 
       <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Umbrella className="h-5 w-5 text-primary" /> {self ? "Solicitar vacaciones o permiso" : "Registrar vacaciones, licencia o permiso"}
+            <Umbrella className="h-5 w-5 text-primary" />{" "}
+            {self ? "Solicitar vacaciones o permiso" : "Registrar vacaciones, licencia o permiso"}
           </DialogTitle>
-          <DialogDescription>Las vacaciones se cuentan en días calendario. Al aprobarse, el trabajador sale de los horarios de esas fechas.</DialogDescription>
+          <DialogDescription>
+            Las vacaciones se cuentan en días calendario. Al aprobarse, el trabajador sale de los
+            horarios de esas fechas.
+          </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 sm:grid-cols-2">
           {!self && (
@@ -137,7 +183,12 @@ export function LeaveDialog({ open, onClose, onSaved, self, canApprove = false, 
           )}
           <div className="flex flex-col gap-1.5 sm:col-span-2">
             <Label htmlFor="l-type">Tipo</Label>
-            <NativeSelect id="l-type" className="w-full" value={type} onChange={(e) => setType(e.target.value as LeaveTypeCode)}>
+            <NativeSelect
+              id="l-type"
+              className="w-full"
+              value={type}
+              onChange={(e) => setType(e.target.value as LeaveTypeCode)}
+            >
               {(Object.keys(LEAVE_TYPE_LABEL) as LeaveTypeCode[]).map((t) => (
                 <NativeSelectOption key={t} value={t}>
                   {LEAVE_TYPE_LABEL[t]}
@@ -147,44 +198,85 @@ export function LeaveDialog({ open, onClose, onSaved, self, canApprove = false, 
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="l-start">Desde</Label>
-            <Input id="l-start" type="date" value={start} min={self ? todayIso() : undefined} onChange={(e) => setStart(e.target.value)} />
+            <Input
+              id="l-start"
+              type="date"
+              value={start}
+              min={self ? todayIso() : undefined}
+              onChange={(e) => setStart(e.target.value)}
+            />
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="l-end">Hasta</Label>
-            <Input id="l-end" type="date" value={end} min={start} onChange={(e) => setEnd(e.target.value)} />
+            <Input
+              id="l-end"
+              type="date"
+              value={end}
+              min={start}
+              onChange={(e) => setEnd(e.target.value)}
+            />
           </div>
 
           {type === "Vacaciones" && currentBalance && (
             <div className="rounded-xl border bg-muted/30 p-3 text-xs sm:col-span-2">
               <p className="mb-1 font-semibold">Saldo de vacaciones</p>
               <p>
-                Ganados disponibles: <b>{currentBalance.available_days} día(s)</b> · Adelanto posible:{" "}
-                <b>{currentBalance.max_with_advance - currentBalance.available_days} día(s)</b> · Solicitas: <b>{days} día(s)</b>
+                Ganados disponibles: <b>{currentBalance.available_days} día(s)</b> · Adelanto
+                posible:{" "}
+                <b>{currentBalance.max_with_advance - currentBalance.available_days} día(s)</b> ·
+                Solicitas: <b>{days} día(s)</b>
               </p>
               {check && !check.ok && <p className="mt-1 text-rose-600">{check.error}</p>}
               {needsAdvance && (
                 <label className="mt-2 flex items-start gap-2 text-amber-800 dark:text-amber-300">
-                  <input type="checkbox" className="mt-0.5 h-4 w-4 accent-primary" checked={advance} onChange={(e) => setAdvance(e.target.checked)} />
-                  Solicito el adelanto de {days - currentBalance.available_days} día(s) de vacaciones aún no ganados (D. Leg. 1405). Se descontarán de
-                  mi próximo récord vacacional.
+                  <input
+                    type="checkbox"
+                    className="mt-0.5 h-4 w-4 accent-primary"
+                    checked={advance}
+                    onChange={(e) => setAdvance(e.target.checked)}
+                  />
+                  Solicito el adelanto de {days - currentBalance.available_days} día(s) de
+                  vacaciones aún no ganados (D. Leg. 1405). Se descontarán de mi próximo récord
+                  vacacional.
                 </label>
               )}
             </div>
           )}
 
           <div className="flex flex-col gap-1.5 sm:col-span-2">
-            <Label htmlFor="l-reason">Motivo {(type === "PermisoPersonal" || type === "LicenciaSinGoce") && <span className="text-red-500">*</span>}</Label>
-            <Input id="l-reason" maxLength={255} value={reason} onChange={(e) => setReason(e.target.value)} />
+            <Label htmlFor="l-reason">
+              Motivo{" "}
+              {(type === "PermisoPersonal" || type === "LicenciaSinGoce") && (
+                <span className="text-red-500">*</span>
+              )}
+            </Label>
+            <Input
+              id="l-reason"
+              maxLength={255}
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+            />
           </div>
           {type !== "Vacaciones" && type !== "PermisoPersonal" && (
             <div className="flex flex-col gap-1.5 sm:col-span-2">
               <Label htmlFor="l-doc">Documento de sustento</Label>
-              <Input id="l-doc" maxLength={60} value={documentRef} onChange={(e) => setDocumentRef(e.target.value)} placeholder="N.° de CITT, certificado médico, partida…" />
+              <Input
+                id="l-doc"
+                maxLength={60}
+                value={documentRef}
+                onChange={(e) => setDocumentRef(e.target.value)}
+                placeholder="N.° de CITT, certificado médico, partida…"
+              />
             </div>
           )}
           {!self && canApprove && (
             <label className="flex items-center gap-2 text-sm sm:col-span-2">
-              <input type="checkbox" className="h-4 w-4 accent-primary" checked={approve} onChange={(e) => setApprove(e.target.checked)} />
+              <input
+                type="checkbox"
+                className="h-4 w-4 accent-primary"
+                checked={approve}
+                onChange={(e) => setApprove(e.target.checked)}
+              />
               Registrar como aprobada (p. ej. descanso médico ya presentado)
             </label>
           )}
@@ -194,7 +286,11 @@ export function LeaveDialog({ open, onClose, onSaved, self, canApprove = false, 
           <AppButton variant="secondary" onClick={onClose} disabled={saving}>
             Cancelar
           </AppButton>
-          <AppButton loading={saving} onClick={submit} disabled={(!self && !employeeId) || days === 0}>
+          <AppButton
+            loading={saving}
+            onClick={submit}
+            disabled={(!self && !employeeId) || days === 0}
+          >
             {self ? "Enviar solicitud" : "Registrar"}
           </AppButton>
         </DialogFooter>
@@ -263,14 +359,20 @@ export function AdvanceDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <HandCoins className="h-5 w-5 text-primary" /> {self ? "Solicitar adelanto de sueldo" : "Registrar adelanto de sueldo"}
+            <HandCoins className="h-5 w-5 text-primary" />{" "}
+            {self ? "Solicitar adelanto de sueldo" : "Registrar adelanto de sueldo"}
           </DialogTitle>
-          <DialogDescription>Hasta el 50 % del sueldo básico, en 1 a {MAX_ADVANCE_INSTALLMENTS} cuotas descontadas en planilla. Uno a la vez.</DialogDescription>
+          <DialogDescription>
+            Hasta el 50 % del sueldo básico, en 1 a {MAX_ADVANCE_INSTALLMENTS} cuotas descontadas en
+            planilla. Uno a la vez.
+          </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4">
           {!self && <EmployeePicker value={employeeId} onChange={setEmployeeId} />}
           {current && (
-            <p className={`rounded-lg p-2.5 text-xs ${current.eligible ? "bg-muted/40" : "bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"}`}>
+            <p
+              className={`rounded-lg p-2.5 text-xs ${current.eligible ? "bg-muted/40" : "bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"}`}
+            >
               {current.eligible
                 ? `Tope disponible: ${money.format(current.max_amount)}`
                 : current.has_open
@@ -281,11 +383,24 @@ export function AdvanceDialog({
           <div className="grid grid-cols-2 gap-3">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="a-amount">Monto (S/)</Label>
-              <Input id="a-amount" type="number" min={1} step="0.01" max={current?.max_amount} value={amount} onChange={(e) => setAmount(e.target.value)} />
+              <Input
+                id="a-amount"
+                type="number"
+                min={1}
+                step="0.01"
+                max={current?.max_amount}
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+              />
             </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="a-inst">Cuotas</Label>
-              <NativeSelect id="a-inst" className="w-full" value={installments} onChange={(e) => setInstallments(Number(e.target.value))}>
+              <NativeSelect
+                id="a-inst"
+                className="w-full"
+                value={installments}
+                onChange={(e) => setInstallments(Number(e.target.value))}
+              >
                 {Array.from({ length: MAX_ADVANCE_INSTALLMENTS }, (_, i) => i + 1).map((n) => (
                   <NativeSelectOption key={n} value={n}>
                     {n} {n === 1 ? "cuota" : "cuotas"}
@@ -294,12 +409,21 @@ export function AdvanceDialog({
               </NativeSelect>
             </div>
           </div>
-          {value > 0 && <p className="text-xs text-muted-foreground">Descuento mensual: {money.format(installmentAmount(value, installments))}</p>}
+          {value > 0 && (
+            <p className="text-xs text-muted-foreground">
+              Descuento mensual: {money.format(installmentAmount(value, installments))}
+            </p>
+          )}
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="a-reason">
               Motivo <span className="text-red-500">*</span>
             </Label>
-            <Input id="a-reason" maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} />
+            <Input
+              id="a-reason"
+              maxLength={200}
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+            />
           </div>
         </div>
         <ErrorText error={error} />
@@ -307,7 +431,11 @@ export function AdvanceDialog({
           <AppButton variant="secondary" onClick={onClose} disabled={saving}>
             Cancelar
           </AppButton>
-          <AppButton loading={saving} onClick={submit} disabled={(!self && !employeeId) || !current?.eligible}>
+          <AppButton
+            loading={saving}
+            onClick={submit}
+            disabled={(!self && !employeeId) || !current?.eligible}
+          >
             {self ? "Enviar solicitud" : "Registrar"}
           </AppButton>
         </DialogFooter>
@@ -384,7 +512,10 @@ export function InsuranceDialog({
         covers_dependents: dependents,
         notes,
       };
-      await api(insurance ? `/api/insurances/${insurance.insurance_id}` : "/api/insurances", { method: insurance ? "PUT" : "POST", body });
+      await api(insurance ? `/api/insurances/${insurance.insurance_id}` : "/api/insurances", {
+        method: insurance ? "PUT" : "POST",
+        body,
+      });
       onSaved(insurance ? "Seguro actualizado" : "Seguro registrado");
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudo guardar el seguro");
@@ -398,15 +529,21 @@ export function InsuranceDialog({
       <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <ShieldPlus className="h-5 w-5 text-primary" /> {insurance ? "Editar seguro" : "Registrar seguro"}
+            <ShieldPlus className="h-5 w-5 text-primary" />{" "}
+            {insurance ? "Editar seguro" : "Registrar seguro"}
           </DialogTitle>
           <DialogDescription>
-            El Seguro Vida Ley es obligatorio desde el primer día de trabajo. EsSalud se registra automáticamente al contratar.
+            El Seguro Vida Ley es obligatorio desde el primer día de trabajo. EsSalud se registra
+            automáticamente al contratar.
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
-            {insurance ? <p className="text-sm font-semibold">{insurance.employee_name}</p> : <EmployeePicker value={employeeId} onChange={setEmployeeId} />}
+            {insurance ? (
+              <p className="text-sm font-semibold">{insurance.employee_name}</p>
+            ) : (
+              <EmployeePicker value={employeeId} onChange={setEmployeeId} />
+            )}
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="i-type">Tipo de seguro</Label>
@@ -429,32 +566,81 @@ export function InsuranceDialog({
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="i-provider">Aseguradora</Label>
-            <Input id="i-provider" maxLength={80} value={provider} onChange={(e) => setProvider(e.target.value)} placeholder="Rímac, Pacífico, La Positiva…" />
+            <Input
+              id="i-provider"
+              maxLength={80}
+              value={provider}
+              onChange={(e) => setProvider(e.target.value)}
+              placeholder="Rímac, Pacífico, La Positiva…"
+            />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="i-policy">N.° de póliza {type !== "EsSalud" && type !== "SeguroPrivado" && <span className="text-red-500">*</span>}</Label>
-            <Input id="i-policy" maxLength={40} value={policy} onChange={(e) => setPolicy(e.target.value)} className="font-mono" />
+            <Label htmlFor="i-policy">
+              N.° de póliza{" "}
+              {type !== "EsSalud" && type !== "SeguroPrivado" && (
+                <span className="text-red-500">*</span>
+              )}
+            </Label>
+            <Input
+              id="i-policy"
+              maxLength={40}
+              value={policy}
+              onChange={(e) => setPolicy(e.target.value)}
+              className="font-mono"
+            />
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="i-cost">Costo mensual (S/)</Label>
-            <Input id="i-cost" type="number" min={0} step="0.01" value={cost} onChange={(e) => setCost(e.target.value)} />
-            {type === "EsSalud" && <p className="text-[11px] text-muted-foreground">9 % del sueldo (mínimo {money.format(essaludContribution(0))})</p>}
+            <Input
+              id="i-cost"
+              type="number"
+              min={0}
+              step="0.01"
+              value={cost}
+              onChange={(e) => setCost(e.target.value)}
+            />
+            {type === "EsSalud" && (
+              <p className="text-[11px] text-muted-foreground">
+                9 % del sueldo (mínimo {money.format(essaludContribution(0))})
+              </p>
+            )}
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="i-start">Inicio de cobertura</Label>
-            <Input id="i-start" type="date" value={start} onChange={(e) => setStart(e.target.value)} />
+            <Input
+              id="i-start"
+              type="date"
+              value={start}
+              onChange={(e) => setStart(e.target.value)}
+            />
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="i-end">Fin de cobertura</Label>
-            <Input id="i-end" type="date" value={end} min={start} onChange={(e) => setEnd(e.target.value)} />
+            <Input
+              id="i-end"
+              type="date"
+              value={end}
+              min={start}
+              onChange={(e) => setEnd(e.target.value)}
+            />
           </div>
           <label className="flex items-center gap-2 text-sm sm:col-span-2">
-            <input type="checkbox" className="h-4 w-4 accent-primary" checked={dependents} onChange={(e) => setDependents(e.target.checked)} />
+            <input
+              type="checkbox"
+              className="h-4 w-4 accent-primary"
+              checked={dependents}
+              onChange={(e) => setDependents(e.target.checked)}
+            />
             Cubre a derechohabientes (cónyuge e hijos)
           </label>
           <div className="flex flex-col gap-1.5 sm:col-span-2">
             <Label htmlFor="i-notes">Observaciones</Label>
-            <Input id="i-notes" maxLength={200} value={notes} onChange={(e) => setNotes(e.target.value)} />
+            <Input
+              id="i-notes"
+              maxLength={200}
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+            />
           </div>
         </div>
         <ErrorText error={error} />

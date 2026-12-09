@@ -10,6 +10,8 @@
     "start": "next start",
     "lint": "eslint",
     "lint:fix": "eslint --fix .",
+    "biome:check": "biome check .",
+    "biome:fix": "biome check --write .",
     "test": "node scripts/run-reported-test.mjs all vitest run",
     "test:watch": "vitest",
     "test:unit": "node scripts/run-reported-test.mjs unit vitest run test/unit",
@@ -76,6 +78,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
     "@playwright/test": "^1.64.1",
     "@tailwindcss/postcss": "^4",
     "@testing-library/dom": "^10.4.2",

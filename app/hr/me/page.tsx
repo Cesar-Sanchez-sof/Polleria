@@ -1,25 +1,41 @@
 "use client";
 
+import {
+  CalendarClock,
+  ChevronLeft,
+  ChevronRight,
+  HandCoins,
+  LogIn,
+  LogOut,
+  ShieldPlus,
+  Umbrella,
+  UserRound,
+} from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { CalendarClock, ChevronLeft, ChevronRight, HandCoins, LogIn, LogOut, ShieldPlus, Umbrella, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { AppButton } from "@/components/shared/AppButton";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { StatCard } from "@/components/shared/StatCard";
-import type { EmployeeDto } from "@/lib/services/hr/employees.service";
-import type { ContractDto } from "@/lib/services/hr/contracts.service";
 import type { AttendanceRowDto, AttendanceTotals } from "@/lib/services/hr/attendance.service";
-import type { LeaveDto } from "@/lib/services/hr/leaves.service";
 import type { AdvanceDto, InsuranceDto } from "@/lib/services/hr/benefits.service";
-import { WEEKDAY_LABEL, addDaysIso, type VacationBalance } from "@/lib/services/hr/labor-rules";
+import type { ContractDto } from "@/lib/services/hr/contracts.service";
+import type { EmployeeDto } from "@/lib/services/hr/employees.service";
+import { addDaysIso, type VacationBalance, WEEKDAY_LABEL } from "@/lib/services/hr/labor-rules";
+import type { LeaveDto } from "@/lib/services/hr/leaves.service";
+import type { PayrollLineDto } from "@/lib/services/hr/payroll.service";
 import { ScheduleView } from "../_components/ContractFields";
-import { AdvanceBadge, AttendanceBadge, ContractPhaseBadge, RequestBadge } from "../_components/HrBadges";
+import {
+  AdvanceBadge,
+  AttendanceBadge,
+  ContractPhaseBadge,
+  RequestBadge,
+} from "../_components/HrBadges";
+import { PayslipDialog } from "../_components/Payslip";
 import { AdvanceDialog, LeaveDialog } from "../_components/RequestDialogs";
 import { api, fmtDate, fmtMinutes, money } from "../_lib/hr-client";
-import { PayslipDialog } from "../_components/Payslip";
-import type { PayrollLineDto } from "@/lib/services/hr/payroll.service";
 
 type MyPayslip = PayrollLineDto & { period_label: string; status: string };
+
 import { formatWeekRange } from "../schedules/dates";
 
 interface MeData {
@@ -64,12 +80,18 @@ export default function MySchedulePage() {
   }, [monday]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- carga de datos remotos
     load();
   }, [load]);
 
   useEffect(() => {
-    const tick = () => setClock(new Date().toLocaleTimeString("es-PE", { timeZone: "America/Lima", hour: "2-digit", minute: "2-digit" }));
+    const tick = () =>
+      setClock(
+        new Date().toLocaleTimeString("es-PE", {
+          timeZone: "America/Lima",
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+      );
     tick();
     const t = setInterval(tick, 15_000);
     return () => clearInterval(t);
@@ -78,7 +100,10 @@ export default function MySchedulePage() {
   async function mark(action: "check_in" | "check_out") {
     setBusy(true);
     try {
-      const r = await api<{ time: string }>("/api/me/attendance", { method: "POST", body: { action } });
+      const r = await api<{ time: string }>("/api/me/attendance", {
+        method: "POST",
+        body: { action },
+      });
       toast.success(`${action === "check_in" ? "Entrada" : "Salida"} registrada a las ${r.time}`);
       load();
     } catch (e) {
@@ -101,7 +126,11 @@ export default function MySchedulePage() {
   if (error) {
     return (
       <>
-        <ModuleHeader title="Mi horario y asistencia" subtitle="Autoservicio del trabajador" icon={CalendarClock} />
+        <ModuleHeader
+          title="Mi horario y asistencia"
+          subtitle="Autoservicio del trabajador"
+          icon={CalendarClock}
+        />
         <main className="p-6">
           <p className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">{error}</p>
         </main>
@@ -115,16 +144,23 @@ export default function MySchedulePage() {
 
   return (
     <>
-      <ModuleHeader title="Mi horario y asistencia" subtitle={`${e.full_name}${c ? ` · ${c.position}` : ""}`} icon={CalendarClock} />
+      <ModuleHeader
+        title="Mi horario y asistencia"
+        subtitle={`${e.full_name}${c ? ` · ${c.position}` : ""}`}
+        icon={CalendarClock}
+      />
       <main className="flex min-w-0 flex-1 flex-col gap-5 p-4 sm:p-6">
         {/* Hoy */}
         <section className="flex flex-col gap-4 rounded-2xl border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-1">
-            <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Hoy · {fmtDate(data.today)}</p>
+            <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+              Hoy · {fmtDate(data.today)}
+            </p>
             <p className="font-mono text-3xl font-bold">{clock}</p>
             {todayRow && todayRow.shifts.length > 0 ? (
               <p className="text-sm">
-                Turno: <b>{todayRow.shifts.map((s) => s.name).join(" + ")}</b> de {todayRow.expected_start} a {todayRow.expected_end}
+                Turno: <b>{todayRow.shifts.map((s) => s.name).join(" + ")}</b> de{" "}
+                {todayRow.expected_start} a {todayRow.expected_end}
               </p>
             ) : todayRow?.leave ? (
               <p className="text-sm text-blue-600">{todayRow.leave.label}</p>
@@ -134,13 +170,23 @@ export default function MySchedulePage() {
             {todayRow && (
               <div className="flex items-center gap-2 text-xs">
                 <AttendanceBadge status={todayRow.status} />
-                {todayRow.check_in && <span className="font-mono">Entrada {todayRow.check_in}</span>}
-                {todayRow.check_out && <span className="font-mono">· Salida {todayRow.check_out}</span>}
+                {todayRow.check_in && (
+                  <span className="font-mono">Entrada {todayRow.check_in}</span>
+                )}
+                {todayRow.check_out && (
+                  <span className="font-mono">· Salida {todayRow.check_out}</span>
+                )}
               </div>
             )}
           </div>
           <div className="flex gap-2">
-            <AppButton size="lg" icon={<LogIn />} loading={busy} disabled={!todayRow?.shifts.length || Boolean(todayRow?.check_in)} onClick={() => mark("check_in")}>
+            <AppButton
+              size="lg"
+              icon={<LogIn />}
+              loading={busy}
+              disabled={!todayRow?.shifts.length || Boolean(todayRow?.check_in)}
+              onClick={() => mark("check_in")}
+            >
               Marcar entrada
             </AppButton>
             <AppButton
@@ -160,11 +206,24 @@ export default function MySchedulePage() {
         <section className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="flex items-center gap-2 text-sm font-bold">
-              <CalendarClock className="h-4 w-4 text-primary" /> Mi semana · {monday ? formatWeekRange(monday) : ""}
+              <CalendarClock className="h-4 w-4 text-primary" /> Mi semana ·{" "}
+              {monday ? formatWeekRange(monday) : ""}
             </p>
             <div className="flex gap-1">
-              <AppButton size="sm" variant="secondary" icon={<ChevronLeft />} ariaLabel="Semana anterior" onClick={() => monday && setMonday(addDaysIso(monday, -7))} />
-              <AppButton size="sm" variant="secondary" icon={<ChevronRight />} ariaLabel="Semana siguiente" onClick={() => monday && setMonday(addDaysIso(monday, 7))} />
+              <AppButton
+                size="sm"
+                variant="secondary"
+                icon={<ChevronLeft />}
+                ariaLabel="Semana anterior"
+                onClick={() => monday && setMonday(addDaysIso(monday, -7))}
+              />
+              <AppButton
+                size="sm"
+                variant="secondary"
+                icon={<ChevronRight />}
+                ariaLabel="Semana siguiente"
+                onClick={() => monday && setMonday(addDaysIso(monday, 7))}
+              />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
@@ -204,10 +263,33 @@ export default function MySchedulePage() {
             ))}
           </div>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <StatCard layout="label-first" tone="emerald" label="Puntuales" value={data.week.totals.on_time} colorValue />
-            <StatCard layout="label-first" tone="amber" label="Tardanzas" value={data.week.totals.late} colorValue />
-            <StatCard layout="label-first" tone="rose" label="Faltas" value={data.week.totals.absences} colorValue />
-            <StatCard layout="label-first" tone="neutral" label="Horas trabajadas" value={fmtMinutes(data.week.totals.worked_minutes)} />
+            <StatCard
+              layout="label-first"
+              tone="emerald"
+              label="Puntuales"
+              value={data.week.totals.on_time}
+              colorValue
+            />
+            <StatCard
+              layout="label-first"
+              tone="amber"
+              label="Tardanzas"
+              value={data.week.totals.late}
+              colorValue
+            />
+            <StatCard
+              layout="label-first"
+              tone="rose"
+              label="Faltas"
+              value={data.week.totals.absences}
+              colorValue
+            />
+            <StatCard
+              layout="label-first"
+              tone="neutral"
+              label="Horas trabajadas"
+              value={fmtMinutes(data.week.totals.worked_minutes)}
+            />
           </div>
         </section>
 
@@ -229,7 +311,9 @@ export default function MySchedulePage() {
                 <ScheduleView schedule={c.schedule} />
               </>
             ) : (
-              <p className="text-sm text-muted-foreground">No tienes un contrato vigente registrado.</p>
+              <p className="text-sm text-muted-foreground">
+                No tienes un contrato vigente registrado.
+              </p>
             )}
           </section>
 
@@ -247,11 +331,15 @@ export default function MySchedulePage() {
             </div>
             <div className="grid grid-cols-3 gap-2 text-center">
               <div className="rounded-xl bg-emerald-50 p-2 dark:bg-emerald-950/40">
-                <p className="text-xl font-bold text-emerald-700 dark:text-emerald-300">{vb.available_days}</p>
+                <p className="text-xl font-bold text-emerald-700 dark:text-emerald-300">
+                  {vb.available_days}
+                </p>
                 <p className="text-[11px] text-muted-foreground">días disponibles</p>
               </div>
               <div className="rounded-xl bg-amber-50 p-2 dark:bg-amber-950/40">
-                <p className="text-xl font-bold text-amber-700 dark:text-amber-300">{vb.max_with_advance - vb.available_days}</p>
+                <p className="text-xl font-bold text-amber-700 dark:text-amber-300">
+                  {vb.max_with_advance - vb.available_days}
+                </p>
                 <p className="text-[11px] text-muted-foreground">de adelanto posible</p>
               </div>
               <div className="rounded-xl bg-muted p-2">
@@ -261,21 +349,31 @@ export default function MySchedulePage() {
             </div>
             <ul className="flex flex-col gap-1.5">
               {data.leaves.slice(0, 5).map((l) => (
-                <li key={l.leave_id} className="flex items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-xs">
+                <li
+                  key={l.leave_id}
+                  className="flex items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-xs"
+                >
                   <span>
-                    <b>{l.type_label}</b> {fmtDate(l.start_date)} → {fmtDate(l.end_date)} ({l.days} d)
+                    <b>{l.type_label}</b> {fmtDate(l.start_date)} → {fmtDate(l.end_date)} ({l.days}{" "}
+                    d)
                   </span>
                   <span className="flex items-center gap-2">
                     <RequestBadge status={l.status} />
                     {l.status === "Pendiente" && (
-                      <button type="button" className="text-rose-600 hover:underline" onClick={() => cancelLeave(l)}>
+                      <button
+                        type="button"
+                        className="text-rose-600 hover:underline"
+                        onClick={() => cancelLeave(l)}
+                      >
                         Anular
                       </button>
                     )}
                   </span>
                 </li>
               ))}
-              {data.leaves.length === 0 && <li className="text-xs text-muted-foreground">Aún no tienes solicitudes.</li>}
+              {data.leaves.length === 0 && (
+                <li className="text-xs text-muted-foreground">Aún no tienes solicitudes.</li>
+              )}
             </ul>
           </section>
 
@@ -293,15 +391,21 @@ export default function MySchedulePage() {
             </div>
             <ul className="flex flex-col gap-1.5">
               {data.advances.slice(0, 5).map((a) => (
-                <li key={a.advance_id} className="flex items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-xs">
+                <li
+                  key={a.advance_id}
+                  className="flex items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-xs"
+                >
                   <span>
-                    <b>{money.format(a.amount)}</b> en {a.installments} cuota(s) · {fmtDate(a.request_date)}
+                    <b>{money.format(a.amount)}</b> en {a.installments} cuota(s) ·{" "}
+                    {fmtDate(a.request_date)}
                     {a.status === "Pagado" ? ` · saldo ${money.format(a.balance)}` : ""}
                   </span>
                   <AdvanceBadge status={a.status} />
                 </li>
               ))}
-              {data.advances.length === 0 && <li className="text-xs text-muted-foreground">Sin adelantos.</li>}
+              {data.advances.length === 0 && (
+                <li className="text-xs text-muted-foreground">Sin adelantos.</li>
+              )}
             </ul>
           </section>
 
@@ -319,13 +423,16 @@ export default function MySchedulePage() {
                     className="flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-xs hover:bg-muted"
                   >
                     <span>
-                      <b>{b.period_label}</b> · {b.status === "Pagada" ? `pagada ${fmtDate(b.payment_date)}` : "por pagar"}
+                      <b>{b.period_label}</b> ·{" "}
+                      {b.status === "Pagada" ? `pagada ${fmtDate(b.payment_date)}` : "por pagar"}
                     </span>
                     <span className="font-mono font-semibold">{money.format(b.net_pay)}</span>
                   </button>
                 </li>
               ))}
-              {payslips.length === 0 && <li className="text-xs text-muted-foreground">Aún no tienes boletas aprobadas.</li>}
+              {payslips.length === 0 && (
+                <li className="text-xs text-muted-foreground">Aún no tienes boletas aprobadas.</li>
+              )}
             </ul>
           </section>
 
@@ -342,13 +449,19 @@ export default function MySchedulePage() {
                   {i.covers_dependents ? " · incluye derechohabientes" : ""}
                 </li>
               ))}
-              {data.insurances.length === 0 && <li className="text-xs text-muted-foreground">Sin seguros registrados.</li>}
+              {data.insurances.length === 0 && (
+                <li className="text-xs text-muted-foreground">Sin seguros registrados.</li>
+              )}
             </ul>
           </section>
         </div>
       </main>
 
-      <PayslipDialog line={payslip} periodLabel={payslip?.period_label ?? ""} onClose={() => setPayslip(null)} />
+      <PayslipDialog
+        line={payslip}
+        periodLabel={payslip?.period_label ?? ""}
+        onClose={() => setPayslip(null)}
+      />
       {leaveOpen && (
         <LeaveDialog
           open

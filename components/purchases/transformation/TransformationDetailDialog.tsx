@@ -1,6 +1,8 @@
 "use client";
 
+import { ArrowRight, FileText, Package, Sparkles } from "lucide-react";
 import React from "react";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -9,7 +11,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -18,7 +19,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { FileText, ArrowRight, Package, Sparkles } from "lucide-react";
 
 export interface TransformationDetailItem {
   id: number;
@@ -137,8 +137,7 @@ export function TransformationDetailDialog({
             <div>
               <span className="text-muted-foreground block text-[11px]">Responsable:</span>
               <span className="font-semibold text-foreground">
-                {transformation.employee.firstName}{" "}
-                {transformation.employee.paternalLastName || ""}
+                {transformation.employee.firstName} {transformation.employee.paternalLastName || ""}
               </span>
             </div>
             {transformation.notes && (

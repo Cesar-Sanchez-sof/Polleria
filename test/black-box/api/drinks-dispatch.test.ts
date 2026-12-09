@@ -1,6 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { isBeverage, determineCategory } from "@/lib/utils/product-category";
 import { NextRequest } from "next/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { determineCategory, isBeverage } from "@/lib/utils/product-category";
 
 // Mock de Prisma para probar las rutas de despacho de bebidas
 vi.mock("@/lib/prisma", () => ({
@@ -16,8 +16,8 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
-import { prisma } from "@/lib/prisma";
 import { GET as getDrinks, PATCH as patchDrinks } from "@/app/api/orders/drinks/route";
+import { prisma } from "@/lib/prisma";
 
 describe("Módulo de Despacho de Bebidas por Mozo y Exclusión de Cocina", () => {
   beforeEach(() => {

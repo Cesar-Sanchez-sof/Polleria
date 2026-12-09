@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { NextRequest } from "next/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { PleSnapshot } from "@/lib/ple/snapshot";
 
 const { loadMock } = vi.hoisted(() => ({ loadMock: vi.fn() }));
@@ -84,9 +84,7 @@ describe("GET /api/ple/[book]", () => {
 
   it("includes columns and rows in the preview", async () => {
     loadMock.mockResolvedValue(snapshot());
-    const body = await (
-      await GET(request("?year=2026&month=10"), ctx("sales-register"))
-    ).json();
+    const body = await (await GET(request("?year=2026&month=10"), ctx("sales-register"))).json();
     expect(body.columns).toHaveLength(35);
     expect(body.rows).toHaveLength(1);
     expect(body.rows[0][1]).toBe("MISC2026100001");
@@ -97,7 +95,7 @@ describe("GET /api/ple/[book]", () => {
     loadMock.mockResolvedValue(snapshot());
     const response = await GET(
       request("?year=2026&month=10&mode=download&format=csv"),
-      ctx("sales-register")
+      ctx("sales-register"),
     );
     expect(response.status).toBe(200);
     expect(response.headers.get("Content-Disposition")).toContain(".csv");
@@ -108,13 +106,10 @@ describe("GET /api/ple/[book]", () => {
 
   it("downloads the TXT when there are no errors", async () => {
     loadMock.mockResolvedValue(snapshot());
-    const response = await GET(
-      request("?year=2026&month=10&mode=download"),
-      ctx("sales-register")
-    );
+    const response = await GET(request("?year=2026&month=10&mode=download"), ctx("sales-register"));
     expect(response.status).toBe(200);
     expect(response.headers.get("Content-Disposition")).toContain(
-      "LE2060897654320261000140100001111.TXT"
+      "LE2060897654320261000140100001111.TXT",
     );
     const text = await response.text();
     expect(text.startsWith("20261000|MISC2026100001|M1|05/10/2026|")).toBe(true);
@@ -124,10 +119,7 @@ describe("GET /api/ple/[book]", () => {
     const broken = snapshot();
     broken.salesInvoices[0].customer = { documentNumber: "", name: "" };
     loadMock.mockResolvedValue(broken);
-    const response = await GET(
-      request("?year=2026&month=10&mode=download"),
-      ctx("sales-register")
-    );
+    const response = await GET(request("?year=2026&month=10&mode=download"), ctx("sales-register"));
     expect(response.status).toBe(422);
     expect((await response.json()).issues.length).toBeGreaterThan(0);
   });

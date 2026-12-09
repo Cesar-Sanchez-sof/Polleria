@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
 import { PDFDocument } from "pdf-lib";
+import { describe, expect, it } from "vitest";
 import { createVoucherPdf } from "@/lib/services/sales/voucher-pdf";
 
 describe("PDF del comprobante", () => {
@@ -17,7 +17,11 @@ describe("PDF del comprobante", () => {
       customer: { name: "Cliente General", documentNumber: "00000000" },
       items: [
         { name: "1/4 Pollo a la Brasa", quantity: 1, subtotal: 21.9 },
-        ...Array.from({ length: 31 }, () => ({ name: "1/4 Pollo a la Brasa", quantity: 2, subtotal: 43.8 })),
+        ...Array.from({ length: 31 }, () => ({
+          name: "1/4 Pollo a la Brasa",
+          quantity: 2,
+          subtotal: 43.8,
+        })),
       ],
       subtotal: 1169.24,
       igv: 210.46,

@@ -2,8 +2,13 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
-import { PERMISSIONS_CATALOG, VALID_CODES, PERMISSION_MODULES, satisfiesPermission } from "@/lib/auth/permissions-catalog";
-import { SECTIONS, linkPermission, requiredPermissions } from "@/lib/auth/route-permissions";
+import {
+  PERMISSION_MODULES,
+  PERMISSIONS_CATALOG,
+  satisfiesPermission,
+  VALID_CODES,
+} from "@/lib/auth/permissions-catalog";
+import { linkPermission, requiredPermissions, SECTIONS } from "@/lib/auth/route-permissions";
 
 const ROOT = process.cwd();
 
@@ -42,9 +47,15 @@ describe("catálogo de permisos", () => {
   it("las rutas y los enlaces del menú solo usan permisos que existen", () => {
     const used = [
       ...Object.values(SECTIONS).flat(),
-      ...["/sales", "/security/users", "/security/roles", "/security/audit", "/purchases", "/accounting", "/settings/areas"].flatMap(
-        (r) => requiredPermissions(r) ?? [],
-      ),
+      ...[
+        "/sales",
+        "/security/users",
+        "/security/roles",
+        "/security/audit",
+        "/purchases",
+        "/accounting",
+        "/settings/areas",
+      ].flatMap((r) => requiredPermissions(r) ?? []),
     ];
     used.forEach((c) => expect(VALID_CODES.has(c), c).toBe(true));
     expect(linkPermission("/security/roles")).toBe("roles.ver");
@@ -52,7 +63,12 @@ describe("catálogo de permisos", () => {
   });
 
   it("cada pantalla del menú tiene su propio permiso y los permisos padre cubren a sus pantallas", () => {
-    for (const href of ["/sales?tab=drinks", "/accounting/reports/ple", "/settings/accounting-guide", "/docs/swagger"]) {
+    for (const href of [
+      "/sales?tab=drinks",
+      "/accounting/reports/ple",
+      "/settings/accounting-guide",
+      "/docs/swagger",
+    ]) {
       expect(VALID_CODES.has(linkPermission(href)!), href).toBe(true);
     }
     expect(satisfiesPermission(["ple.ver"], "reportes.ver")).toBe(true);
@@ -107,7 +123,11 @@ describe("ninguna API queda sin control de acceso", () => {
 
   it.each(routes)("%s: cada handler valida sesión o permiso", (route) => {
     // `requireSelf()` (autoservicio de RR. HH.) exige la sesión con `currentSession()`.
-    const unprotected = unprotectedFunctions(join(ROOT, route), /\b(authorize|currentSession|requireSelf)\(/, /^(GET|POST|PUT|PATCH|DELETE)$/);
+    const unprotected = unprotectedFunctions(
+      join(ROOT, route),
+      /\b(authorize|currentSession|requireSelf)\(/,
+      /^(GET|POST|PUT|PATCH|DELETE)$/,
+    );
     expect(unprotected).toEqual([]);
   });
 });

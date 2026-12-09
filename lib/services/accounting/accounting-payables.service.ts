@@ -1,8 +1,8 @@
 "use server";
 
-import { prisma } from "@/lib/prisma";
-import { registerPurchasePayment, getPaymentTypes } from "@/lib/services/purchases/invoices";
 import { revalidatePath } from "next/cache";
+import { prisma } from "@/lib/prisma";
+import { getPaymentTypes, registerPurchasePayment } from "@/lib/services/purchases/invoices";
 
 export interface PayablePayment {
   id: number;
@@ -175,7 +175,9 @@ export async function getAccountingPayables(): Promise<PayablesDataResponse> {
       const daysOpen = Math.floor(diffTime / (1000 * 60 * 60 * 24));
       const dueDateObj = inv.dueDate ? new Date(inv.dueDate) : null;
       if (dueDateObj) dueDateObj.setHours(23, 59, 59, 999);
-      const isOverdue = pendingBalance > 0.005 && (dueDateObj ? now.getTime() > dueDateObj.getTime() : daysOpen > 30);
+      const isOverdue =
+        pendingBalance > 0.005 &&
+        (dueDateObj ? now.getTime() > dueDateObj.getTime() : daysOpen > 30);
 
       if (pendingBalance > 0.005) {
         totalPendingDebt += pendingBalance;
@@ -298,7 +300,7 @@ export async function getAccountingPayables(): Promise<PayablesDataResponse> {
 export async function payPayableInvoiceAction(
   invoiceId: number,
   paymentTypeId: number,
-  amount: number
+  amount: number,
 ) {
   if (amount <= 0) {
     throw new Error("El monto a pagar debe ser mayor a 0");

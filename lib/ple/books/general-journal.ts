@@ -1,9 +1,8 @@
 import { CURRENCY_CODE, type PleBookId } from "../constants";
-import { toCents } from "../format";
-import { formatPeriod } from "../format";
+import { formatPeriod, toCents } from "../format";
 import type { JournalLine } from "../journal";
-import type { PleSnapshot } from "../snapshot";
 import { IssueCollector } from "../serializer";
+import type { PleSnapshot } from "../snapshot";
 import type { BookDefinition, PleRecord } from "../types";
 import { field } from "./fields";
 
@@ -79,7 +78,7 @@ export function journalLineToRecord(line: JournalLine, snapshot: PleSnapshot): P
 export function validateJournalBalance(
   book: PleBookId,
   lines: readonly JournalLine[],
-  collector: IssueCollector
+  collector: IssueCollector,
 ): { debitCents: number; creditCents: number } {
   const perEntry = new Map<string, { debit: number; credit: number }>();
   let debitCents = 0;
@@ -95,7 +94,7 @@ export function validateJournalBalance(
       collector.error(
         `${line.cuo} ${line.lineRef}`,
         "A line cannot have debit and credit at the same time.",
-        18
+        18,
       );
     }
     debitCents += debit;
@@ -116,7 +115,7 @@ export function validateJournalBalance(
       collector.error(
         "TOTAL",
         "The sum of the debit column must equal the sum of the credit column.",
-        18
+        18,
       );
     }
   }
@@ -127,7 +126,7 @@ export function validateJournalBalance(
 /** Records of the General Journal (chronological order). */
 export function buildGeneralJournalRecords(
   lines: readonly JournalLine[],
-  snapshot: PleSnapshot
+  snapshot: PleSnapshot,
 ): PleRecord[] {
   return lines.map((line) => journalLineToRecord(line, snapshot));
 }
@@ -139,7 +138,7 @@ function compareAccounts(a: string, b: string): number {
 /** Records of the General Ledger: grouped by account, then by date, CUO and line. */
 export function buildGeneralLedgerRecords(
   lines: readonly JournalLine[],
-  snapshot: PleSnapshot
+  snapshot: PleSnapshot,
 ): PleRecord[] {
   return [...lines]
     .sort(
@@ -147,7 +146,7 @@ export function buildGeneralLedgerRecords(
         compareAccounts(a.accountCode, b.accountCode) ||
         a.accountingDate.localeCompare(b.accountingDate) ||
         a.entryId - b.entryId ||
-        a.position - b.position
+        a.position - b.position,
     )
     .map((line) => journalLineToRecord(line, snapshot));
 }

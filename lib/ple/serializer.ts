@@ -30,7 +30,7 @@ export function serializeField(
   field: FieldDef,
   value: FieldValue,
   record: string,
-  collector: IssueCollector
+  collector: IssueCollector,
 ): string {
   if (isEmpty(value)) {
     if (field.required) {
@@ -73,18 +73,20 @@ export function serializeField(
         collector.error(
           record,
           `"${field.label}" exceeds ${field.maxLength} characters.`,
-          field.index
+          field.index,
         );
       }
       return text;
     }
     case "structured": {
-        const text = String(value).replace(/[|\x00-\x1f\x7f]/g, " ").trim();
+      const text = String(value)
+        .replace(/[|\x00-\x1f\x7f]/g, " ")
+        .trim();
       if (text.length > field.maxLength) {
         collector.error(
           record,
           `"${field.label}" exceeds ${field.maxLength} characters.`,
-          field.index
+          field.index,
         );
       }
       return text;
@@ -97,7 +99,7 @@ export function serializeField(
         collector.warning(
           record,
           `"${field.label}" was truncated to ${field.maxLength} characters.`,
-          field.index
+          field.index,
         );
       }
       if (!text && field.required) {
@@ -112,10 +114,10 @@ export function serializeField(
 export function serializeCells(
   definition: BookDefinition,
   record: PleRecord,
-  collector: IssueCollector
+  collector: IssueCollector,
 ): string[] {
   return definition.fields.map((field) =>
-    serializeField(field, record.values[field.key], record.ref, collector)
+    serializeField(field, record.values[field.key], record.ref, collector),
   );
 }
 
@@ -127,7 +129,7 @@ export function joinCells(cells: readonly string[]): string {
 export function serializeRecord(
   definition: BookDefinition,
   record: PleRecord,
-  collector: IssueCollector
+  collector: IssueCollector,
 ): string {
   return joinCells(serializeCells(definition, record, collector));
 }
@@ -135,7 +137,7 @@ export function serializeRecord(
 export function serializeRecords(
   definition: BookDefinition,
   records: readonly PleRecord[],
-  collector: IssueCollector
+  collector: IssueCollector,
 ): string[] {
   return records.map((record) => serializeRecord(definition, record, collector));
 }

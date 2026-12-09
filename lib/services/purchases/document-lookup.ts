@@ -35,9 +35,7 @@ export interface LookupDocumentResult {
 
 const TIMEOUT_MS = 5_000;
 
-export async function lookupDocument(
-  documentNumber: string
-): Promise<LookupDocumentResult> {
+export async function lookupDocument(documentNumber: string): Promise<LookupDocumentResult> {
   await requirePermission(["clientes.crear", "ventas.crear", "proveedores.crear", "compras.crear"]);
   const doc = documentNumber ? documentNumber.trim().replace(/\D/g, "") : "";
 
@@ -54,8 +52,7 @@ export async function lookupDocument(
   if (!token) {
     return {
       success: false,
-      error:
-        "Servicio de consulta no disponible. Ingresa los datos manualmente.",
+      error: "Servicio de consulta no disponible. Ingresa los datos manualmente.",
     };
   }
 
@@ -101,8 +98,7 @@ export async function lookupDocument(
   if (response.status === 401 || response.status === 403) {
     return {
       success: false,
-      error:
-        "Servicio de consulta no disponible. Ingresa los datos manualmente.",
+      error: "Servicio de consulta no disponible. Ingresa los datos manualmente.",
     };
   }
 
@@ -146,14 +142,10 @@ export async function lookupDocument(
       payload.domicilioFiscal ||
       payload.address ||
       "";
-    const district: string =
-      payload.distrito || payload.district || "";
-    const province: string =
-      payload.provincia || payload.province || "";
-    const department: string =
-      payload.departamento || payload.department || "";
-    const status: string =
-      payload.estado || payload.condicion || payload.status || "";
+    const district: string = payload.distrito || payload.district || "";
+    const province: string = payload.provincia || payload.province || "";
+    const department: string = payload.departamento || payload.department || "";
+    const status: string = payload.estado || payload.condicion || payload.status || "";
 
     if (!businessName) {
       return {
@@ -177,8 +169,7 @@ export async function lookupDocument(
     };
   } else {
     // DNI
-    const firstName: string =
-      payload.nombres || payload.firstName || "";
+    const firstName: string = payload.nombres || payload.firstName || "";
     const lastName: string =
       payload.apellido_paterno && payload.apellido_materno
         ? `${payload.apellido_paterno} ${payload.apellido_materno}`.trim()
@@ -197,8 +188,7 @@ export async function lookupDocument(
       };
     }
 
-    const address: string =
-      payload.direccion_completa || payload.direccion || "";
+    const address: string = payload.direccion_completa || payload.direccion || "";
 
     return {
       success: true,

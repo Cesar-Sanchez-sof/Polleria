@@ -13,13 +13,7 @@
  * ha cerrado contra Resultados acumulados.
  */
 
-export type AccountType =
-  | "Activo"
-  | "Pasivo"
-  | "Patrimonio"
-  | "Ingreso"
-  | "Gasto"
-  | "Costo";
+export type AccountType = "Activo" | "Pasivo" | "Patrimonio" | "Ingreso" | "Gasto" | "Costo";
 
 export interface AccountBalanceInput {
   code: string;
@@ -174,12 +168,10 @@ function appendGroup(
   accounts: AccountBalanceInput[],
   groups: GroupDef[],
   sectionPrefix: string,
-  scopeMatch?: (code: string) => boolean
+  scopeMatch?: (code: string) => boolean,
 ): number {
   let sectionTotal = 0;
-  const scoped = scopeMatch
-    ? accounts.filter((a) => scopeMatch(a.code))
-    : accounts;
+  const scoped = scopeMatch ? accounts.filter((a) => scopeMatch(a.code)) : accounts;
 
   for (const group of groups) {
     const rows = scoped
@@ -229,8 +221,8 @@ function appendGroup(
   // Solo cuentas del alcance de la sección no cubiertas por un grupo conocido
   const matched = new Set(
     groups.flatMap((g) =>
-      scoped.filter((a) => isDetailAccount(a.code) && g.match(a.code)).map((a) => a.code)
-    )
+      scoped.filter((a) => isDetailAccount(a.code) && g.match(a.code)).map((a) => a.code),
+    ),
   );
   const orphan = scoped
     .filter((a) => isDetailAccount(a.code) && !matched.has(a.code))
@@ -288,7 +280,7 @@ export function buildBalanceSheet(input: {
   const liabilities = input.accounts.filter((a) => a.type === "Pasivo");
   const equityAccounts = input.accounts.filter((a) => a.type === "Patrimonio");
   const pnlAccounts = input.accounts.filter(
-    (a) => a.type === "Ingreso" || a.type === "Gasto" || a.type === "Costo"
+    (a) => a.type === "Ingreso" || a.type === "Gasto" || a.type === "Costo",
   );
 
   const lines: BalanceSheetLine[] = [];
@@ -320,7 +312,7 @@ export function buildBalanceSheet(input: {
       code.startsWith("12") ||
       code.startsWith("14") ||
       code.startsWith("16") ||
-      code.startsWith("2")
+      code.startsWith("2"),
   );
   lines.push({
     key: "current-assets-total",
@@ -344,7 +336,7 @@ export function buildBalanceSheet(input: {
     assets,
     NON_CURRENT_ASSET_GROUPS,
     "nca",
-    (code) => code.startsWith("33") || code.startsWith("39")
+    (code) => code.startsWith("33") || code.startsWith("39"),
   );
   lines.push({
     key: "non-current-assets-total",
@@ -391,7 +383,7 @@ export function buildBalanceSheet(input: {
       code.startsWith("40") ||
       code.startsWith("41") ||
       code.startsWith("42") ||
-      code.startsWith("46")
+      code.startsWith("46"),
   );
   lines.push({
     key: "current-liabilities-total",
@@ -415,7 +407,7 @@ export function buildBalanceSheet(input: {
     liabilities,
     NON_CURRENT_LIABILITY_GROUPS,
     "ncl",
-    (code) => code.startsWith("45") || code.startsWith("47") || code.startsWith("49")
+    (code) => code.startsWith("45") || code.startsWith("47") || code.startsWith("49"),
   );
   lines.push({
     key: "non-current-liabilities-total",
@@ -450,7 +442,7 @@ export function buildBalanceSheet(input: {
     equityAccounts,
     EQUITY_GROUPS,
     "eq",
-    (code) => code.startsWith("50") || code.startsWith("59")
+    (code) => code.startsWith("50") || code.startsWith("59"),
   );
   const periodResult = computePeriodResult(pnlAccounts);
 

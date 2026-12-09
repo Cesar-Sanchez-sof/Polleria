@@ -1,31 +1,24 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import { Ban, FileText, Repeat } from "lucide-react";
+import React, { useMemo, useState } from "react";
+import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
 import { DataTable, type DataTableColumn } from "@/components/shared/DataTable";
 import { RowActions } from "@/components/shared/RowActions";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Input } from "@/components/ui/input";
-import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
+import { AnnulTransformationDialog } from "./AnnulTransformationDialog";
 import {
   TransformationDetailDialog,
   TransformationDetailRecord,
 } from "./TransformationDetailDialog";
-import { AnnulTransformationDialog } from "./AnnulTransformationDialog";
-import {
-  FileText,
-  Repeat,
-  Ban,
-} from "lucide-react";
 
 interface TransformationsTableProps {
   transformations: TransformationDetailRecord[];
   filtersOpen: boolean;
 }
 
-export function TransformationsTable({
-  transformations,
-  filtersOpen,
-}: TransformationsTableProps) {
+export function TransformationsTable({ transformations, filtersOpen }: TransformationsTableProps) {
   // Filtros
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
@@ -55,7 +48,8 @@ export function TransformationsTable({
         const query = searchTerm.toLowerCase().trim();
         const lotNumber = `tr-${t.id.toString().padStart(4, "0")}`.toLowerCase();
         const lotNumberSimple = `tr-${t.id}`.toLowerCase();
-        const employeeName = `${t.employee.firstName} ${t.employee.paternalLastName || ""}`.toLowerCase();
+        const employeeName =
+          `${t.employee.firstName} ${t.employee.paternalLastName || ""}`.toLowerCase();
         const notes = (t.notes || "").toLowerCase();
         const productNames = t.items.map((i) => i.product.name.toLowerCase()).join(" ");
 
@@ -109,7 +103,12 @@ export function TransformationsTable({
           {t.items
             .filter((i) => i.itemType === "Consumo")
             .map((c) => (
-              <div key={c.id} className={t.annulled ? "text-muted-foreground line-through" : "font-medium text-rose-700"}>
+              <div
+                key={c.id}
+                className={
+                  t.annulled ? "text-muted-foreground line-through" : "font-medium text-rose-700"
+                }
+              >
                 - {Number(c.quantity).toFixed(2)} {c.product.unitOfMeasure} {c.product.name}
               </div>
             ))}
@@ -126,7 +125,12 @@ export function TransformationsTable({
           {t.items
             .filter((i) => i.itemType === "Producido")
             .map((p) => (
-              <div key={p.id} className={t.annulled ? "text-muted-foreground line-through" : "font-medium text-emerald-700"}>
+              <div
+                key={p.id}
+                className={
+                  t.annulled ? "text-muted-foreground line-through" : "font-medium text-emerald-700"
+                }
+              >
                 + {Number(p.quantity).toFixed(2)} {p.product.unitOfMeasure} {p.product.name}
               </div>
             ))}
@@ -156,8 +160,21 @@ export function TransformationsTable({
           mode="both"
           size="sm"
           actions={[
-            { key: "detail", label: "Detalle", icon: <FileText />, tone: "blue", onClick: () => setSelectedRecordForDetail(t) },
-            { key: "annul", label: "Anular", icon: <Ban />, tone: "rose", hidden: t.annulled, onClick: () => setSelectedRecordForAnnul(t) },
+            {
+              key: "detail",
+              label: "Detalle",
+              icon: <FileText />,
+              tone: "blue",
+              onClick: () => setSelectedRecordForDetail(t),
+            },
+            {
+              key: "annul",
+              label: "Anular",
+              icon: <Ban />,
+              tone: "rose",
+              hidden: t.annulled,
+              onClick: () => setSelectedRecordForAnnul(t),
+            },
           ]}
         />
       ),
@@ -172,7 +189,9 @@ export function TransformationsTable({
           onSearchChange={setSearchTerm}
           searchPlaceholder="Buscar por lote (TR-0001), insumo, responsable..."
           activeFilterCount={Number(statusFilter !== "ALL") + Number(Boolean(dateFilter))}
-          hasActiveFilters={searchTerm.trim() !== "" || statusFilter !== "ALL" || Boolean(dateFilter)}
+          hasActiveFilters={
+            searchTerm.trim() !== "" || statusFilter !== "ALL" || Boolean(dateFilter)
+          }
           onClear={() => {
             setSearchTerm("");
             setStatusFilter("ALL");
@@ -181,65 +200,65 @@ export function TransformationsTable({
           resultCount={filteredTransformations.length}
           itemLabel="transformaciones"
         >
-        <div className="flex flex-col gap-1">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-            Estado
-          </span>
-          <div className="flex items-center p-1 bg-slate-100 dark:bg-slate-900 rounded-xl border border-slate-200/60 dark:border-slate-800 text-xs">
-          {/* Segmented Control de Estados */}
-            <button
-              type="button"
-              onClick={() => {
-                setStatusFilter("ALL");
-              }}
-              className={`px-3 py-1 rounded-lg font-medium transition-all cursor-pointer ${
-                statusFilter === "ALL"
-                  ? "bg-white dark:bg-slate-800 text-foreground font-semibold shadow-2xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              Todos
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setStatusFilter("ACTIVE");
-              }}
-              className={`px-3 py-1 rounded-lg font-medium transition-all cursor-pointer ${
-                statusFilter === "ACTIVE"
-                  ? "bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-400 font-semibold shadow-2xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              Activas
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setStatusFilter("ANNULLED");
-              }}
-              className={`px-3 py-1 rounded-lg font-medium transition-all cursor-pointer ${
-                statusFilter === "ANNULLED"
-                  ? "bg-white dark:bg-slate-800 text-rose-700 dark:text-rose-400 font-semibold shadow-2xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              Anuladas
-            </button>
+          <div className="flex flex-col gap-1">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              Estado
+            </span>
+            <div className="flex items-center p-1 bg-slate-100 dark:bg-slate-900 rounded-xl border border-slate-200/60 dark:border-slate-800 text-xs">
+              {/* Segmented Control de Estados */}
+              <button
+                type="button"
+                onClick={() => {
+                  setStatusFilter("ALL");
+                }}
+                className={`px-3 py-1 rounded-lg font-medium transition-all cursor-pointer ${
+                  statusFilter === "ALL"
+                    ? "bg-white dark:bg-slate-800 text-foreground font-semibold shadow-2xs"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                Todos
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setStatusFilter("ACTIVE");
+                }}
+                className={`px-3 py-1 rounded-lg font-medium transition-all cursor-pointer ${
+                  statusFilter === "ACTIVE"
+                    ? "bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-400 font-semibold shadow-2xs"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                Activas
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setStatusFilter("ANNULLED");
+                }}
+                className={`px-3 py-1 rounded-lg font-medium transition-all cursor-pointer ${
+                  statusFilter === "ANNULLED"
+                    ? "bg-white dark:bg-slate-800 text-rose-700 dark:text-rose-400 font-semibold shadow-2xs"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                Anuladas
+              </button>
+            </div>
           </div>
-        </div>
-        <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-          {/* Filtro por Fecha */}
-          Fecha
-          <Input
-            type="date"
-            value={dateFilter}
-            onChange={(e) => {
-              setDateFilter(e.target.value);
-            }}
-            className="h-9 w-[140px] bg-background text-xs"
-          />
-        </label>
+          <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            {/* Filtro por Fecha */}
+            Fecha
+            <Input
+              type="date"
+              value={dateFilter}
+              onChange={(e) => {
+                setDateFilter(e.target.value);
+              }}
+              className="h-9 w-[140px] bg-background text-xs"
+            />
+          </label>
         </AdvancedFilterBar>
       )}
 
@@ -275,4 +294,3 @@ export function TransformationsTable({
     </div>
   );
 }
-

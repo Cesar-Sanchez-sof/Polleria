@@ -2,7 +2,7 @@
  * Server-side loader of the PLE snapshot: reads (read-only) the invoices, journal entries and
  * accounts of one month and converts them to the plain data the generators in `lib/ple` use.
  */
-import { prisma } from "@/lib/prisma";
+
 import { formatDateToIso, parseUtcDate } from "@/lib/dates";
 import { monthRange } from "@/lib/ple/format";
 import type {
@@ -12,6 +12,7 @@ import type {
   SnapshotPurchaseInvoice,
   SnapshotSalesInvoice,
 } from "@/lib/ple/snapshot";
+import { prisma } from "@/lib/prisma";
 import { getRestaurantGlobalConfig } from "@/lib/services/settings/restaurant-config.service";
 
 function fullName(firstName: string, lastName: string | null): string {
@@ -37,12 +38,10 @@ export async function loadPleSnapshot(year: number, month: number): Promise<PleS
   });
 
   const salesIds = new Set(
-    monthEntries.map((entry) => entry.salesInvoiceId).filter((id): id is number => id !== null)
+    monthEntries.map((entry) => entry.salesInvoiceId).filter((id): id is number => id !== null),
   );
   const purchaseIds = new Set(
-    monthEntries
-      .map((entry) => entry.purchaseInvoiceId)
-      .filter((id): id is number => id !== null)
+    monthEntries.map((entry) => entry.purchaseInvoiceId).filter((id): id is number => id !== null),
   );
 
   const [salesInvoices, purchaseInvoices, accounts] = await Promise.all([
@@ -97,7 +96,7 @@ export async function loadPleSnapshot(year: number, month: number): Promise<PleS
         debit: Number(line.debit),
         credit: Number(line.credit),
       })),
-    })
+    }),
   );
 
   return {

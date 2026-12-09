@@ -1,8 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readJson, errorResponse } from "@/lib/auth/responses";
 import { authorize } from "@/lib/auth/permissions";
+import { errorResponse, readJson } from "@/lib/auth/responses";
+import {
+  deleteSchedule,
+  getSchedule,
+  type ScheduleData,
+  updateSchedule,
+} from "@/lib/services/hr/schedules.service";
 import { logAudit, requestIp } from "@/lib/services/security/audit.service";
-import { deleteSchedule, getSchedule, updateSchedule, type ScheduleData } from "@/lib/services/hr/schedules.service";
 
 export const dynamic = "force-dynamic";
 
@@ -86,8 +91,18 @@ export async function PUT(request: NextRequest, ctx: Context) {
       entityId: id,
       description: `Modificó el horario ${updated.name}`,
       details: {
-        before: { name: before.name, date: before.date, start_time: before.start_time, end_time: before.end_time },
-        after: { name: updated.name, date: updated.date, start_time: updated.start_time, end_time: updated.end_time },
+        before: {
+          name: before.name,
+          date: before.date,
+          start_time: before.start_time,
+          end_time: before.end_time,
+        },
+        after: {
+          name: updated.name,
+          date: updated.date,
+          start_time: updated.start_time,
+          end_time: updated.end_time,
+        },
       },
       ipAddress: requestIp(request),
     });
@@ -112,7 +127,9 @@ export async function DELETE(request: NextRequest, ctx: Context) {
       entity: "Horario",
       entityId: id,
       description: `Eliminó el horario ${schedule.name} (${schedule.date})`,
-      details: { before: { name: schedule.name, employees: schedule.employees.map((e) => e.employee_id) } },
+      details: {
+        before: { name: schedule.name, employees: schedule.employees.map((e) => e.employee_id) },
+      },
       ipAddress: requestIp(request),
     });
     return NextResponse.json({ ok: true });

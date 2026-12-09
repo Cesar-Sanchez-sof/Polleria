@@ -1,9 +1,14 @@
 import { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
-import { UserError } from "@/lib/services/security/users.service";
 import { formatDateToIso, parseUtcDate } from "@/lib/dates";
-import { approvedLeaveOverlapping, contractCovering, formatTime, todayLimaIso } from "@/lib/services/hr/common";
+import { prisma } from "@/lib/prisma";
+import {
+  approvedLeaveOverlapping,
+  contractCovering,
+  formatTime,
+  todayLimaIso,
+} from "@/lib/services/hr/common";
 import { addDaysIso, weekdayOf } from "@/lib/services/hr/labor-rules";
+import { UserError } from "@/lib/services/security/users.service";
 
 export interface ScheduleData {
   name: string;
@@ -23,7 +28,13 @@ export interface ScheduleDto {
   end_time: string;
   overnight: boolean;
   hours: number;
-  employees: Array<{ employee_id: number; full_name: string; dni: string; position: string | null; active: boolean }>;
+  employees: Array<{
+    employee_id: number;
+    full_name: string;
+    dni: string;
+    position: string | null;
+    active: boolean;
+  }>;
 }
 
 export interface ScheduleFilters {
@@ -41,7 +52,12 @@ const INCLUDE = {
           firstName: true,
           paternalLastName: true,
           active: true,
-          contracts: { where: { status: "Vigente" }, select: { position: true }, orderBy: { startDate: "desc" }, take: 1 },
+          contracts: {
+            where: { status: "Vigente" },
+            select: { position: true },
+            orderBy: { startDate: "desc" },
+            take: 1,
+          },
         },
       },
     },
@@ -108,7 +124,12 @@ export function normalizeSchedule(data: ScheduleData) {
     throw new UserError("La hora de fin debe ser distinta de la hora de inicio");
   }
 
-  return { name, date: parsed, startTime: toTimeColumn(data.start_time), endTime: toTimeColumn(data.end_time) };
+  return {
+    name,
+    date: parsed,
+    startTime: toTimeColumn(data.start_time),
+    endTime: toTimeColumn(data.end_time),
+  };
 }
 
 export async function listSchedules(filters: ScheduleFilters = {}): Promise<ScheduleDto[]> {
@@ -152,13 +173,20 @@ function interval(s: Pick<ShiftTimes, "date" | "startTime" | "endTime">) {
  * como Atención 18:00–23:30 y Cierre 23:30–00:30, sí está permitido). Se revisan también
  * los turnos del día anterior y del siguiente por los nocturnos.
  */
-async function verifyNoOverlap(db: Prisma.TransactionClient, shift: ShiftTimes, employeeIds: number[]) {
+async function verifyNoOverlap(
+  db: Prisma.TransactionClient,
+  shift: ShiftTimes,
+  employeeIds: number[],
+) {
   if (employeeIds.length === 0) return;
   const mine = interval(shift);
   const neighbours = await db.shift.findMany({
     where: {
       id: { not: shift.id },
-      date: { gte: new Date(shift.date.getTime() - DAY_MS), lte: new Date(shift.date.getTime() + DAY_MS) },
+      date: {
+        gte: new Date(shift.date.getTime() - DAY_MS),
+        lte: new Date(shift.date.getTime() + DAY_MS),
+      },
       employees: { some: { employeeId: { in: employeeIds } } },
     },
     include: {
@@ -195,16 +223,22 @@ async function verifyAssignable(db: Prisma.TransactionClient, employeeIds: numbe
       paternalLastName: true,
       active: true,
       contracts: { where: contractCovering(date), select: { id: true }, take: 1 },
-      leaveRequests: { where: approvedLeaveOverlapping(date, date), select: { type: true }, take: 1 },
+      leaveRequests: {
+        where: approvedLeaveOverlapping(date, date),
+        select: { type: true },
+        take: 1,
+      },
     },
   });
-  if (found.length !== employeeIds.length) throw new UserError("Algún empleado seleccionado no existe", 404);
+  if (found.length !== employeeIds.length)
+    throw new UserError("Algún empleado seleccionado no existe", 404);
   const day = formatDateToIso(date);
   for (const e of found) {
     const who = `${e.firstName} ${e.paternalLastName}`;
     if (!e.active) throw new UserError(`${who} está dado de baja y no se puede programar`);
     if (e.contracts.length === 0) throw new UserError(`${who} no tiene contrato vigente el ${day}`);
-    if (e.leaveRequests.length > 0) throw new UserError(`${who} está de vacaciones o con licencia el ${day}`);
+    if (e.leaveRequests.length > 0)
+      throw new UserError(`${who} está de vacaciones o con licencia el ${day}`);
   }
 }
 
@@ -212,10 +246,18 @@ async function verifyAssignable(db: Prisma.TransactionClient, employeeIds: numbe
  * Un horario con el nombre de un turno base debe tener sus mismas horas: así lo programado
  * coincide con lo pactado en los contratos. Con otro nombre es un horario eventual.
  */
-async function verifyMatchesTemplate(db: Prisma.TransactionClient, n: ReturnType<typeof normalizeSchedule>) {
-  const t = await db.shiftTemplate.findFirst({ where: { name: { equals: n.name, mode: "insensitive" } } });
+async function verifyMatchesTemplate(
+  db: Prisma.TransactionClient,
+  n: ReturnType<typeof normalizeSchedule>,
+) {
+  const t = await db.shiftTemplate.findFirst({
+    where: { name: { equals: n.name, mode: "insensitive" } },
+  });
   if (!t) return;
-  if (formatTime(t.startTime) !== formatTime(n.startTime) || formatTime(t.endTime) !== formatTime(n.endTime)) {
+  if (
+    formatTime(t.startTime) !== formatTime(n.startTime) ||
+    formatTime(t.endTime) !== formatTime(n.endTime)
+  ) {
     throw new UserError(
       `«${t.name}» es un turno base de ${formatTime(t.startTime)}–${formatTime(t.endTime)}: usa esas horas o ponle otro nombre (horario eventual)`,
     );
@@ -257,8 +299,15 @@ export async function updateSchedule(id: number, data: ScheduleData): Promise<Sc
     await verifyMatchesTemplate(tx, n);
     await verifyDuplicate(tx, n, id);
     // Cambiar la fecha u hora no debe dejar al personal ya asignado en dos turnos a la vez.
-    const assigned = await tx.employeeShift.findMany({ where: { shiftId: id }, select: { employeeId: true } });
-    await verifyNoOverlap(tx, { id, ...n }, assigned.map((a) => a.employeeId));
+    const assigned = await tx.employeeShift.findMany({
+      where: { shiftId: id },
+      select: { employeeId: true },
+    });
+    await verifyNoOverlap(
+      tx,
+      { id, ...n },
+      assigned.map((a) => a.employeeId),
+    );
     const s = await tx.shift.update({ where: { id }, data: n, include: INCLUDE });
     return mapSchedule(s);
   });
@@ -284,19 +333,32 @@ export async function setScheduleEmployees(id: number, employeeIds: unknown): Pr
   }
   const ids = [...new Set(employeeIds as number[])];
   return prisma.$transaction(async (tx) => {
-    const s = await tx.shift.findUnique({ where: { id }, select: { id: true, date: true, startTime: true, endTime: true } });
+    const s = await tx.shift.findUnique({
+      where: { id },
+      select: { id: true, date: true, startTime: true, endTime: true },
+    });
     if (!s) throw new UserError("Horario no encontrado", 404);
 
     if (ids.length > 0) {
-      const current = await tx.employeeShift.findMany({ where: { shiftId: id }, select: { employeeId: true } });
+      const current = await tx.employeeShift.findMany({
+        where: { shiftId: id },
+        select: { employeeId: true },
+      });
       const already = new Set(current.map((c) => c.employeeId));
-      await verifyAssignable(tx, ids.filter((x) => !already.has(x)), s.date);
+      await verifyAssignable(
+        tx,
+        ids.filter((x) => !already.has(x)),
+        s.date,
+      );
       await verifyNoOverlap(tx, s, ids);
     }
 
     await tx.employeeShift.deleteMany({ where: { shiftId: id, employeeId: { notIn: ids } } });
     if (ids.length > 0) {
-      await tx.employeeShift.createMany({ data: ids.map((employeeId) => ({ employeeId, shiftId: id })), skipDuplicates: true });
+      await tx.employeeShift.createMany({
+        data: ids.map((employeeId) => ({ employeeId, shiftId: id })),
+        skipDuplicates: true,
+      });
     }
 
     const updated = await tx.shift.findUniqueOrThrow({ where: { id }, include: INCLUDE });
@@ -318,13 +380,18 @@ export interface GenerateWeekResult {
  * Es idempotente: volver a correrlo no duplica horarios ni asignaciones.
  */
 export async function generateWeekFromContracts(monday: string): Promise<GenerateWeekResult> {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(monday ?? "") || formatDateToIso(parseUtcDate(monday)) !== monday) {
+  if (
+    !/^\d{4}-\d{2}-\d{2}$/.test(monday ?? "") ||
+    formatDateToIso(parseUtcDate(monday)) !== monday
+  ) {
     throw new UserError("La fecha de inicio de semana no es válida");
   }
   if (weekdayOf(monday) !== 0) throw new UserError("La semana debe empezar en lunes");
   const sunday = addDaysIso(monday, 6);
   if (sunday < todayLimaIso()) throw new UserError("No se puede programar una semana que ya pasó");
-  return prisma.$transaction((tx) => syncScheduleFromContracts(tx, { from: monday, to: sunday }), { timeout: 30_000 });
+  return prisma.$transaction((tx) => syncScheduleFromContracts(tx, { from: monday, to: sunday }), {
+    timeout: 30_000,
+  });
 }
 
 /** Días que se programan por adelantado al guardar un contrato. */
@@ -341,7 +408,13 @@ export async function syncScheduleFromContracts(
 ): Promise<GenerateWeekResult> {
   const today = todayLimaIso();
   const fromIso = opts.from < today ? today : opts.from;
-  const result: GenerateWeekResult = { from: fromIso, to: opts.to, shifts_created: 0, assignments: 0, skipped: [] };
+  const result: GenerateWeekResult = {
+    from: fromIso,
+    to: opts.to,
+    shifts_created: 0,
+    assignments: 0,
+    skipped: [],
+  };
   if (opts.to < fromIso) return result;
   const from = parseUtcDate(fromIso);
   const to = parseUtcDate(opts.to);
@@ -360,7 +433,10 @@ export async function syncScheduleFromContracts(
         select: {
           firstName: true,
           paternalLastName: true,
-          leaveRequests: { where: approvedLeaveOverlapping(from, to), select: { startDate: true, endDate: true } },
+          leaveRequests: {
+            where: approvedLeaveOverlapping(from, to),
+            select: { startDate: true, endDate: true },
+          },
         },
       },
     },
@@ -381,20 +457,33 @@ export async function syncScheduleFromContracts(
       for (const d of c.schedule.filter((x) => x.weekday === weekday)) {
         const t = d.shiftTemplate;
         if (onLeave) {
-          result.skipped.push({ employee: who, date: day, shift: t.name, reason: "Vacaciones o licencia aprobada" });
+          result.skipped.push({
+            employee: who,
+            date: day,
+            shift: t.name,
+            reason: "Vacaciones o licencia aprobada",
+          });
           continue;
         }
         const key = `${t.name.toLowerCase()}|${day}`;
         let shift = shiftCache.get(key);
         if (!shift) {
-          shift = (await tx.shift.findFirst({ where: { name: { equals: t.name, mode: "insensitive" }, date } })) ?? undefined;
+          shift =
+            (await tx.shift.findFirst({
+              where: { name: { equals: t.name, mode: "insensitive" }, date },
+            })) ?? undefined;
           if (!shift) {
-            shift = await tx.shift.create({ data: { name: t.name, date, startTime: t.startTime, endTime: t.endTime } });
+            shift = await tx.shift.create({
+              data: { name: t.name, date, startTime: t.startTime, endTime: t.endTime },
+            });
             result.shifts_created++;
           }
           shiftCache.set(key, shift);
         }
-        if (formatTime(shift.startTime) !== formatTime(t.startTime) || formatTime(shift.endTime) !== formatTime(t.endTime)) {
+        if (
+          formatTime(shift.startTime) !== formatTime(t.startTime) ||
+          formatTime(shift.endTime) !== formatTime(t.endTime)
+        ) {
           result.skipped.push({
             employee: who,
             date: day,
@@ -403,12 +492,20 @@ export async function syncScheduleFromContracts(
           });
           continue;
         }
-        const exists = await tx.employeeShift.findFirst({ where: { employeeId: c.employeeId, shiftId: shift.id }, select: { id: true } });
+        const exists = await tx.employeeShift.findFirst({
+          where: { employeeId: c.employeeId, shiftId: shift.id },
+          select: { id: true },
+        });
         if (exists) continue;
         try {
           await verifyNoOverlap(tx, shift, [c.employeeId]);
         } catch (e) {
-          result.skipped.push({ employee: who, date: day, shift: t.name, reason: e instanceof Error ? e.message : "Se cruza con otro horario" });
+          result.skipped.push({
+            employee: who,
+            date: day,
+            shift: t.name,
+            reason: e instanceof Error ? e.message : "Se cruza con otro horario",
+          });
           continue;
         }
         await tx.employeeShift.create({ data: { employeeId: c.employeeId, shiftId: shift.id } });
@@ -424,7 +521,11 @@ export async function syncScheduleFromContracts(
  * renovación) primero lo retira de los turnos base programados desde mañana, para que lo
  * programado coincida con el nuevo horario pactado. Hoy no se toca (pudo marcar ya).
  */
-export async function scheduleEmployeeAhead(tx: Prisma.TransactionClient, employeeId: number, resync = false) {
+export async function scheduleEmployeeAhead(
+  tx: Prisma.TransactionClient,
+  employeeId: number,
+  resync = false,
+) {
   const today = todayLimaIso();
   if (resync) {
     const templates = await tx.shiftTemplate.findMany({ select: { name: true } });
@@ -435,14 +536,21 @@ export async function scheduleEmployeeAhead(tx: Prisma.TransactionClient, employ
       },
     });
   }
-  return syncScheduleFromContracts(tx, { from: today, to: addDaysIso(today, SCHEDULE_AHEAD_DAYS - 1), employeeIds: [employeeId] });
+  return syncScheduleFromContracts(tx, {
+    from: today,
+    to: addDaysIso(today, SCHEDULE_AHEAD_DAYS - 1),
+    employeeIds: [employeeId],
+  });
 }
 
 /** Asegura que el día (hoy o futuro) esté programado según los contratos. Nunca lanza. */
 export async function ensureDayScheduled(dateIso: string, employeeIds?: number[]): Promise<void> {
   if (dateIso < todayLimaIso()) return;
   try {
-    await prisma.$transaction((tx) => syncScheduleFromContracts(tx, { from: dateIso, to: dateIso, employeeIds }), { timeout: 20_000 });
+    await prisma.$transaction(
+      (tx) => syncScheduleFromContracts(tx, { from: dateIso, to: dateIso, employeeIds }),
+      { timeout: 20_000 },
+    );
   } catch (e) {
     console.error("[horarios] no se pudo programar el día desde los contratos:", e);
   }

@@ -1,35 +1,35 @@
 "use client";
 
-import React, { useEffect, useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import React, { useEffect, useRef, useTransition } from "react";
 import ReactGridLayout, { useContainerWidth } from "react-grid-layout";
 import "react-grid-layout/css/styles.css";
 import "react-resizable/css/styles.css";
 
 import {
-  Save,
-  Plus,
-  X,
   GripHorizontal,
-  Sliders,
-  Lock,
-  Unlock,
-  Pencil,
   LayoutDashboard,
+  Lock,
+  Pencil,
+  Plus,
+  Save,
+  Sliders,
+  Unlock,
+  X,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { ModuleHeader } from "@/components/shared/ModuleHeader";
-import { WidgetRenderer } from "./WidgetRenderer";
-import { PropertiesPanel } from "./editor/PropertiesPanel";
-import { EditorToolbar } from "./editor/EditorToolbar";
-import { CrossFilterChip } from "./CrossFilterChip";
-import { updateDashboardWidgetsAction } from "@/app/dashboards/config/actions";
-import { useDashboardEditorStore } from "@/lib/store/dashboard-editor-store";
-import { widgetConfigSchema } from "@/lib/dashboards/widget-schema";
-import { adaptLegacyWidget } from "@/lib/dashboards/legacy-adapter";
 import { toast } from "sonner";
+import { updateDashboardWidgetsAction } from "@/app/dashboards/config/actions";
+import { ModuleHeader } from "@/components/shared/ModuleHeader";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { adaptLegacyWidget } from "@/lib/dashboards/legacy-adapter";
+import { widgetConfigSchema } from "@/lib/dashboards/widget-schema";
+import { useDashboardEditorStore } from "@/lib/store/dashboard-editor-store";
 import { cn } from "@/lib/utils";
+import { CrossFilterChip } from "./CrossFilterChip";
+import { EditorToolbar } from "./editor/EditorToolbar";
+import { PropertiesPanel } from "./editor/PropertiesPanel";
+import { WidgetRenderer } from "./WidgetRenderer";
 
 interface DashboardCanvasProps {
   isShareMode?: boolean;
@@ -94,7 +94,7 @@ export function DashboardCanvas({ dashboard, isShareMode = false }: DashboardCan
   // Manejador atómico de finalización de drag o resize con soporte de grupos
   const handleCommitMove = (
     newLayout: readonly { i: string; x: number; y: number; w: number; h: number }[],
-    movedItem?: { i: string; x: number; y: number } | null
+    movedItem?: { i: string; x: number; y: number } | null,
   ) => {
     isInteractingRef.current = false;
     const currentWidgets = useDashboardEditorStore.getState().widgets;
@@ -113,7 +113,11 @@ export function DashboardCanvas({ dashboard, isShareMode = false }: DashboardCan
       if (dx !== 0 || dy !== 0) {
         mergedLayout = mergedLayout.map((item) => {
           const w = currentWidgets.find((cw) => cw.id === item.i);
-          if (w && w.id !== movedItem.i && (w.config as Record<string, unknown>)?.groupId === groupId) {
+          if (
+            w &&
+            w.id !== movedItem.i &&
+            (w.config as Record<string, unknown>)?.groupId === groupId
+          ) {
             const newX = Math.max(0, Math.min(12 - item.w, item.x + dx));
             const newY = Math.max(0, item.y + dy);
             return { ...item, x: newX, y: newY };
@@ -128,13 +132,19 @@ export function DashboardCanvas({ dashboard, isShareMode = false }: DashboardCan
 
   // Sincronizar pasivamente cuando NO hay interacción activa de arrastre o redimensión
   const handleLayoutChange = (
-    newLayout: readonly { i: string; x: number; y: number; w: number; h: number }[]
+    newLayout: readonly { i: string; x: number; y: number; w: number; h: number }[],
   ) => {
     if (isInteractingRef.current) return;
     const currentWidgets = useDashboardEditorStore.getState().widgets;
     const hasAnyChange = newLayout.some((item) => {
       const current = currentWidgets.find((w) => w.id === item.i);
-      return current && (current.x !== item.x || current.y !== item.y || current.w !== item.w || current.h !== item.h);
+      return (
+        current &&
+        (current.x !== item.x ||
+          current.y !== item.y ||
+          current.w !== item.w ||
+          current.h !== item.h)
+      );
     });
     if (hasAnyChange) {
       const mergedLayout = currentWidgets.map((w) => {
@@ -151,9 +161,7 @@ export function DashboardCanvas({ dashboard, isShareMode = false }: DashboardCan
       try {
         const payload = widgets.map((w) => {
           // Asegurar que el config esté 100% validado con el esquema Zod
-          const validConfig = widgetConfigSchema.parse(
-            w.config || adaptLegacyWidget(w)
-          );
+          const validConfig = widgetConfigSchema.parse(w.config || adaptLegacyWidget(w));
 
           return {
             title: w.title || validConfig.format.title.text,
@@ -169,7 +177,7 @@ export function DashboardCanvas({ dashboard, isShareMode = false }: DashboardCan
 
         const res = await updateDashboardWidgetsAction(
           dashboard.id,
-          payload as unknown as Parameters<typeof updateDashboardWidgetsAction>[1]
+          payload as unknown as Parameters<typeof updateDashboardWidgetsAction>[1],
         );
         if (res.success) {
           markAsSaved();
@@ -180,7 +188,8 @@ export function DashboardCanvas({ dashboard, isShareMode = false }: DashboardCan
           toast.error(res.error || "Error al guardar el diseño");
         }
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : "Error al validar la configuración del visual";
+        const msg =
+          err instanceof Error ? err.message : "Error al validar la configuración del visual";
         toast.error(`Error de validación: ${msg}`);
       }
     });
@@ -247,39 +256,43 @@ export function DashboardCanvas({ dashboard, isShareMode = false }: DashboardCan
                 Modo Edición
               </Badge>
             )}
-            {dashboard.section && <Badge variant="outline" className="hidden sm:inline-flex text-[10px] font-normal">{dashboard.section.name}</Badge>}
-          {isPreviewMode ? (
-            <Button
-              size="sm"
-              onClick={togglePreviewMode}
-              className="h-8 gap-1.5 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground cursor-pointer shadow-xs"
-            >
-              <Pencil className="size-3.5" />
-              <span>Volver a Edición</span>
-            </Button>
-          ) : (
-            <>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleAddEmptyVisual}
-                className="h-8 gap-1.5 text-xs font-medium cursor-pointer"
-              >
-                <Plus className="size-3.5" />
-                <span>Añadir visual</span>
-              </Button>
-
+            {dashboard.section && (
+              <Badge variant="outline" className="hidden sm:inline-flex text-[10px] font-normal">
+                {dashboard.section.name}
+              </Badge>
+            )}
+            {isPreviewMode ? (
               <Button
                 size="sm"
-                onClick={handleSaveLayout}
-                disabled={isPending}
+                onClick={togglePreviewMode}
                 className="h-8 gap-1.5 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground cursor-pointer shadow-xs"
               >
-                <Save className="size-3.5" />
-                <span>{isPending ? "Guardando..." : "Guardar Diseño"}</span>
+                <Pencil className="size-3.5" />
+                <span>Volver a Edición</span>
               </Button>
-            </>
-          )}
+            ) : (
+              <>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleAddEmptyVisual}
+                  className="h-8 gap-1.5 text-xs font-medium cursor-pointer"
+                >
+                  <Plus className="size-3.5" />
+                  <span>Añadir visual</span>
+                </Button>
+
+                <Button
+                  size="sm"
+                  onClick={handleSaveLayout}
+                  disabled={isPending}
+                  className="h-8 gap-1.5 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground cursor-pointer shadow-xs"
+                >
+                  <Save className="size-3.5" />
+                  <span>{isPending ? "Guardando..." : "Guardar Diseño"}</span>
+                </Button>
+              </>
+            )}
           </div>
         </ModuleHeader>
       </div>
@@ -294,16 +307,13 @@ export function DashboardCanvas({ dashboard, isShareMode = false }: DashboardCan
           {!isPreviewMode && <EditorToolbar dashboardId={dashboard.id} canvasRef={canvasRef} />}
 
           {/* Lienzo de Cuadrícula con scroll propio */}
-          <div
-            ref={canvasRef}
-            className="flex-1 p-6 overflow-y-auto"
-          >
+          <div ref={canvasRef} className="flex-1 p-6 overflow-y-auto">
             <CrossFilterChip />
             <div
               ref={containerRef}
               className={cn(
                 "w-full min-h-[500px] origin-top-left rounded-xl transition-all",
-                isGridVisible && "bg-grid-active"
+                isGridVisible && "bg-grid-active",
               )}
               style={{
                 transform: `scale(${zoom / 100})`,
@@ -330,8 +340,8 @@ export function DashboardCanvas({ dashboard, isShareMode = false }: DashboardCan
                     Lienzo de edición vacío
                   </h3>
                   <p className="text-xs text-muted-foreground max-w-md mb-4">
-                    Comienza a construir este tablero agregando visuales interactivos estilo Power BI
-                    (tarjetas KPI, barras, líneas, tablas y donas).
+                    Comienza a construir este tablero agregando visuales interactivos estilo Power
+                    BI (tarjetas KPI, barras, líneas, tablas y donas).
                   </p>
                   <Button
                     size="sm"
@@ -364,13 +374,13 @@ export function DashboardCanvas({ dashboard, isShareMode = false }: DashboardCan
                   onDragStart={() => {
                     isInteractingRef.current = true;
                   }}
-                  onDragStop={(newLayout: readonly any[], _oldItem: any, newItem: any) => {
+                  onDragStop={(newLayout, _oldItem, newItem) => {
                     handleCommitMove(newLayout, newItem);
                   }}
                   onResizeStart={() => {
                     isInteractingRef.current = true;
                   }}
-                  onResizeStop={(newLayout: readonly any[], _oldItem: any, newItem: any) => {
+                  onResizeStop={(newLayout, _oldItem, newItem) => {
                     handleCommitMove(newLayout, newItem);
                   }}
                 >
@@ -389,11 +399,14 @@ export function DashboardCanvas({ dashboard, isShareMode = false }: DashboardCan
                       (widget.config as Record<string, unknown>)?.visualType === "image";
 
                     const badgeLabel =
-                      widget.type === "text" || (widget.config as Record<string, unknown>)?.visualType === "text"
+                      widget.type === "text" ||
+                      (widget.config as Record<string, unknown>)?.visualType === "text"
                         ? "Texto"
-                        : widget.type === "divider" || (widget.config as Record<string, unknown>)?.visualType === "divider"
+                        : widget.type === "divider" ||
+                            (widget.config as Record<string, unknown>)?.visualType === "divider"
                           ? "Línea"
-                          : widget.type === "image" || (widget.config as Record<string, unknown>)?.visualType === "image"
+                          : widget.type === "image" ||
+                              (widget.config as Record<string, unknown>)?.visualType === "image"
                             ? "Imagen"
                             : widget.config.visualType || widget.type;
 
@@ -414,7 +427,10 @@ export function DashboardCanvas({ dashboard, isShareMode = false }: DashboardCan
                           isDesignWidget
                             ? "bg-transparent border-none shadow-none"
                             : "border border-border bg-card shadow-xs hover:border-border/80",
-                          isSelected && (isDesignWidget ? "ring-1 ring-primary/40 rounded-lg" : "ring-2 ring-primary/40 shadow-md")
+                          isSelected &&
+                            (isDesignWidget
+                              ? "ring-1 ring-primary/40 rounded-lg"
+                              : "ring-2 ring-primary/40 shadow-md"),
                         )}
                       >
                         {/* Cabecera del Widget con Drag Handle, Bloqueo y Botón de Borrar (solo en edición) */}
@@ -424,7 +440,7 @@ export function DashboardCanvas({ dashboard, isShareMode = false }: DashboardCan
                               "widget-drag-header h-7 px-2.5 flex items-center justify-between shrink-0 transition-opacity",
                               isDesignWidget
                                 ? "opacity-0 group-hover:opacity-100 bg-background/90 backdrop-blur-xs border-b border-border/40 rounded-t-lg"
-                                : "opacity-40 group-hover:opacity-100 bg-muted/40 border-b border-border/60"
+                                : "opacity-40 group-hover:opacity-100 bg-muted/40 border-b border-border/60",
                             )}
                           >
                             <div
@@ -432,7 +448,7 @@ export function DashboardCanvas({ dashboard, isShareMode = false }: DashboardCan
                                 "drag-handle flex items-center gap-1.5 text-muted-foreground text-xs py-1",
                                 isLocked
                                   ? "cursor-default opacity-60"
-                                  : "hover:text-foreground cursor-grab active:cursor-grabbing"
+                                  : "hover:text-foreground cursor-grab active:cursor-grabbing",
                               )}
                             >
                               <GripHorizontal className="size-3.5" />
@@ -464,7 +480,7 @@ export function DashboardCanvas({ dashboard, isShareMode = false }: DashboardCan
                                   "size-5 rounded cursor-pointer",
                                   isLocked
                                     ? "text-amber-500 hover:text-amber-600 hover:bg-amber-500/10"
-                                    : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                                    : "text-muted-foreground hover:text-foreground hover:bg-muted",
                                 )}
                                 title={
                                   isLocked
@@ -491,7 +507,7 @@ export function DashboardCanvas({ dashboard, isShareMode = false }: DashboardCan
                                   "size-5 rounded cursor-pointer",
                                   isLocked
                                     ? "opacity-30 cursor-not-allowed"
-                                    : "text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                                    : "text-muted-foreground hover:text-destructive hover:bg-destructive/10",
                                 )}
                                 title={
                                   isLocked

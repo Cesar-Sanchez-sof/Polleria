@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_BRANDING, MAX_UPDATES, assetUrl, detectImageMime, isAssetSlot, resolveBranding } from "@/lib/branding/defaults";
+import {
+  assetUrl,
+  DEFAULT_BRANDING,
+  detectImageMime,
+  isAssetSlot,
+  MAX_UPDATES,
+  resolveBranding,
+} from "@/lib/branding/defaults";
 
 describe("resolveBranding", () => {
   it("sin datos devuelve los valores por defecto", () => {
@@ -9,7 +16,10 @@ describe("resolveBranding", () => {
   });
 
   it("respeta lo editado y completa lo que falta", () => {
-    const result = resolveBranding({ brandName: "  El Buen   Sabor ", login: { title: "Bienvenido" } });
+    const result = resolveBranding({
+      brandName: "  El Buen   Sabor ",
+      login: { title: "Bienvenido" },
+    });
     expect(result.brandName).toBe("El Buen Sabor");
     expect(result.login.title).toBe("Bienvenido");
     expect(result.login.subtitle).toBe(DEFAULT_BRANDING.login.subtitle);
@@ -24,15 +34,29 @@ describe("resolveBranding", () => {
   });
 
   it("los enlaces solo pueden ser rutas internas", () => {
-    for (const bad of ["https://malo.example", "//malo.example", "javascript:alert(1)", "sales", "/a b", "/a\\b", ""]) {
-      expect(resolveBranding({ home: { primaryHref: bad } }).home.primaryHref).toBe(DEFAULT_BRANDING.home.primaryHref);
+    for (const bad of [
+      "https://malo.example",
+      "//malo.example",
+      "javascript:alert(1)",
+      "sales",
+      "/a b",
+      "/a\\b",
+      "",
+    ]) {
+      expect(resolveBranding({ home: { primaryHref: bad } }).home.primaryHref).toBe(
+        DEFAULT_BRANDING.home.primaryHref,
+      );
     }
-    expect(resolveBranding({ home: { primaryHref: "/purchases/list" } }).home.primaryHref).toBe("/purchases/list");
+    expect(resolveBranding({ home: { primaryHref: "/purchases/list" } }).home.primaryHref).toBe(
+      "/purchases/list",
+    );
   });
 
   it("sin lista de novedades usa las de por defecto; con lista (aunque vacía) respeta la del usuario", () => {
     expect(resolveBranding({ home: {} }).home.updates).toEqual(DEFAULT_BRANDING.home.updates);
-    expect(resolveBranding({ home: { updates: "no es una lista" } }).home.updates).toEqual(DEFAULT_BRANDING.home.updates);
+    expect(resolveBranding({ home: { updates: "no es una lista" } }).home.updates).toEqual(
+      DEFAULT_BRANDING.home.updates,
+    );
     expect(resolveBranding({ home: { updates: [] } }).home.updates).toEqual([]);
   });
 
@@ -80,9 +104,15 @@ describe("imágenes", () => {
 
   it("detecta el tipo por los primeros bytes", () => {
     expect(detectImageMime(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]))).toBe("image/jpeg");
-    expect(detectImageMime(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))).toBe("image/png");
-    expect(detectImageMime(new Uint8Array([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50]))).toBe("image/webp");
-    expect(detectImageMime(new TextEncoder().encode("<svg xmlns='http://www.w3.org/2000/svg'/>"))).toBeNull();
+    expect(detectImageMime(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))).toBe(
+      "image/png",
+    );
+    expect(
+      detectImageMime(new Uint8Array([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50])),
+    ).toBe("image/webp");
+    expect(
+      detectImageMime(new TextEncoder().encode("<svg xmlns='http://www.w3.org/2000/svg'/>")),
+    ).toBeNull();
     expect(detectImageMime(new Uint8Array([]))).toBeNull();
   });
 });

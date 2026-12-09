@@ -1,4 +1,6 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+type MockRecord = Record<string, unknown>;
 
 const {
   diningAreaMock,
@@ -8,16 +10,24 @@ const {
   setInMemoryAreas,
   setInMemoryPrinterConfig,
 } = vi.hoisted(() => {
-  let inMemoryAreas: any[] = [];
-  let inMemoryPrinterConfig: any = null;
+  let inMemoryAreas: MockRecord[] = [];
+  let inMemoryPrinterConfig: MockRecord | null = null;
 
   const diningAreaMock = {
     findMany: vi.fn(async () => [...inMemoryAreas]),
-    createMany: vi.fn(async ({ data }: { data: any[] }) => {
+    createMany: vi.fn(async ({ data }: { data: MockRecord[] }) => {
       inMemoryAreas.push(...data);
       return { count: data.length };
     }),
-    upsert: vi.fn(async ({ where, create, update }: any) => {
+    upsert: vi.fn(async ({
+      where,
+      create,
+      update,
+    }: {
+      where: { id: string };
+      create: MockRecord;
+      update: MockRecord;
+    }) => {
       const idx = inMemoryAreas.findIndex((a) => a.id === where.id);
       if (idx >= 0) {
         inMemoryAreas[idx] = { ...inMemoryAreas[idx], ...update };
@@ -28,7 +38,7 @@ const {
         return created;
       }
     }),
-    delete: vi.fn(async ({ where }: any) => {
+    delete: vi.fn(async ({ where }: { where: { id: string } }) => {
       const idx = inMemoryAreas.findIndex((a) => a.id === where.id);
       if (idx >= 0) {
         const deleted = inMemoryAreas.splice(idx, 1)[0];
@@ -40,11 +50,11 @@ const {
 
   const printerConfigMock = {
     findUnique: vi.fn(async () => (inMemoryPrinterConfig ? { ...inMemoryPrinterConfig } : null)),
-    create: vi.fn(async ({ data }: any) => {
+    create: vi.fn(async ({ data }: { data: MockRecord }) => {
       inMemoryPrinterConfig = { ...data };
       return inMemoryPrinterConfig;
     }),
-    upsert: vi.fn(async ({ update, create }: any) => {
+    upsert: vi.fn(async ({ update, create }: { update: MockRecord; create: MockRecord }) => {
       if (inMemoryPrinterConfig) {
         inMemoryPrinterConfig = { ...inMemoryPrinterConfig, ...update };
       } else {
@@ -54,14 +64,16 @@ const {
     }),
   };
 
-  let inMemoryRestaurantConfig: any = null;
+  let inMemoryRestaurantConfig: MockRecord | null = null;
   const restaurantConfigMock = {
-    findUnique: vi.fn(async () => (inMemoryRestaurantConfig ? { ...inMemoryRestaurantConfig } : null)),
-    create: vi.fn(async ({ data }: any) => {
+    findUnique: vi.fn(async () =>
+      inMemoryRestaurantConfig ? { ...inMemoryRestaurantConfig } : null,
+    ),
+    create: vi.fn(async ({ data }: { data: MockRecord }) => {
       inMemoryRestaurantConfig = { ...data };
       return inMemoryRestaurantConfig;
     }),
-    upsert: vi.fn(async ({ update, create }: any) => {
+    upsert: vi.fn(async ({ update, create }: { update: MockRecord; create: MockRecord }) => {
       if (inMemoryRestaurantConfig) {
         inMemoryRestaurantConfig = { ...inMemoryRestaurantConfig, ...update };
       } else {
@@ -72,7 +84,7 @@ const {
   };
 
   const auditLogMock = {
-    create: vi.fn(async ({ data }: any) => ({ id: 1, ...data })),
+    create: vi.fn(async ({ data }: { data: MockRecord }) => ({ id: 1, ...data })),
   };
 
   return {
@@ -80,10 +92,10 @@ const {
     printerConfigMock,
     restaurantConfigMock,
     auditLogMock,
-    setInMemoryAreas: (val: any[]) => {
+    setInMemoryAreas: (val: MockRecord[]) => {
       inMemoryAreas = val;
     },
-    setInMemoryPrinterConfig: (val: any) => {
+    setInMemoryPrinterConfig: (val: MockRecord | null) => {
       inMemoryPrinterConfig = val;
     },
   };
@@ -99,15 +111,15 @@ vi.mock("@/lib/prisma", () => ({
 }));
 
 import {
-  getRestaurantGlobalConfig,
-  updateRestaurantInfo,
-  getPrinterConfig,
-  updatePrinterConfig,
-  listDiningAreas,
-  saveDiningArea,
-  deleteDiningArea,
   DEFAULT_CONFIG,
   type DiningArea,
+  deleteDiningArea,
+  getPrinterConfig,
+  getRestaurantGlobalConfig,
+  listDiningAreas,
+  saveDiningArea,
+  updatePrinterConfig,
+  updateRestaurantInfo,
 } from "@/lib/services/settings/restaurant-config.service";
 
 describe("Test Suite: Módulos de Configuración con Prisma (Salones, Datos Restaurante, Comprobantes e Impresión)", () => {
@@ -121,7 +133,7 @@ describe("Test Suite: Módulos de Configuración con Prisma (Salones, Datos Rest
         tableNumbers: [...a.tableNumbers],
         active: a.active,
         color: a.color,
-      }))
+      })),
     );
 
     setInMemoryPrinterConfig({
@@ -179,7 +191,7 @@ describe("Test Suite: Módulos de Configuración con Prisma (Salones, Datos Rest
             name: "Terraza Panorámica Test",
             tableNumbers: [15, 16],
           }),
-        })
+        }),
       );
 
       const saved = updatedList.find((a) => a.id === "area-test-terraza");

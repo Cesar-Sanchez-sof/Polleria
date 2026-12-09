@@ -1,5 +1,5 @@
-import type { WidgetConfig, VisualType } from "./widget-schema";
 import { migrateWidgetConfigByRole } from "./visual-registry";
+import type { VisualType, WidgetConfig } from "./widget-schema";
 
 /**
  * Matriz de compatibilidad entre tipos de visualización estilo Power BI.
@@ -7,7 +7,7 @@ import { migrateWidgetConfigByRole } from "./visual-registry";
  */
 export function migrateWidgetConfigOnVisualTypeChange(
   currentConfig: WidgetConfig,
-  newVisualType: VisualType
+  newVisualType: VisualType,
 ): WidgetConfig {
   return migrateWidgetConfigByRole(currentConfig, newVisualType);
 }

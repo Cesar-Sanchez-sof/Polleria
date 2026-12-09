@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readJson, errorResponse } from "@/lib/auth/responses";
 import { authorize } from "@/lib/auth/permissions";
-import { cancelLeave, getLeave, reviewLeave } from "@/lib/services/hr/leaves.service";
+import { errorResponse, readJson } from "@/lib/auth/responses";
 import { employeeIdOfUser } from "@/lib/services/hr/employees.service";
-import { auditHr, badRequest, routeId, type IdContext } from "@/lib/services/hr/route-helpers";
+import { cancelLeave, getLeave, reviewLeave } from "@/lib/services/hr/leaves.service";
+import { auditHr, badRequest, type IdContext, routeId } from "@/lib/services/hr/route-helpers";
 
 export const dynamic = "force-dynamic";
 
@@ -38,14 +38,23 @@ export async function PATCH(request: NextRequest, ctx: IdContext) {
       if ((await employeeIdOfUser(auth.session.userId)) === before.employee_id) {
         return badRequest("No puedes revisar tus propias solicitudes");
       }
-      const { leave, shifts_released } = await reviewLeave(id, body.action, body.note, auth.session.userId);
+      const { leave, shifts_released } = await reviewLeave(
+        id,
+        body.action,
+        body.note,
+        auth.session.userId,
+      );
       await auditHr(auth.session, request, {
         action: "STATUS_CHANGE",
         module: "Vacaciones",
         entity: "Licencia",
         entityId: id,
         description: `${body.action === "approve" ? "Aprobó" : "Rechazó"} ${leave.type_label.toLowerCase()} de ${leave.employee_name} (${leave.start_date} al ${leave.end_date})`,
-        details: { before: { status: before.status }, after: { status: leave.status, note: leave.review_note }, shifts_released },
+        details: {
+          before: { status: before.status },
+          after: { status: leave.status, note: leave.review_note },
+          shifts_released,
+        },
       });
       return NextResponse.json({ ...leave, shifts_released });
     }

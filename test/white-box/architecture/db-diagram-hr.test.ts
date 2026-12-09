@@ -25,7 +25,16 @@ const HR_MODELS = [
   "Payroll",
 ];
 
-const SCALARS = new Set(["Int", "String", "Boolean", "DateTime", "Decimal", "Json", "BigInt", "Float"]);
+const SCALARS = new Set([
+  "Int",
+  "String",
+  "Boolean",
+  "DateTime",
+  "Decimal",
+  "Json",
+  "BigInt",
+  "Float",
+]);
 const enums = new Set([...schema.matchAll(/^enum (\w+)/gm)].map((m) => m[1]));
 
 function modelBody(name: string): string {
@@ -48,7 +57,9 @@ function scalarFields(name: string): string[] {
 }
 
 function diagramFields(name: string): string[] {
-  const block = diagram.match(new RegExp(`id: '${name}', label:[\\s\\S]*?[\r\n]+[\t ]*\],[\r\n]+[\t ]*\},`));
+  const block = diagram.match(
+    new RegExp(`id: '${name}', label:[\\s\\S]*?[\r\n]+[\t ]*\],[\r\n]+[\t ]*\},`),
+  );
   if (!block) throw new Error(`Falta la entidad ${name} en el diagrama`);
   return [...block[0].matchAll(/name: '(\w+)'/g)].map((m) => m[1]);
 }
@@ -59,7 +70,9 @@ describe("diagrama de BD: tablas de Recursos Humanos", () => {
   });
 
   it("cada llave foránea de RR. HH. tiene su relación dibujada", () => {
-    const drawn = new Set([...diagram.matchAll(/child: '(\w+)', fk: '(\w+)'/g)].map((m) => `${m[1]}.${m[2]}`));
+    const drawn = new Set(
+      [...diagram.matchAll(/child: '(\w+)', fk: '(\w+)'/g)].map((m) => `${m[1]}.${m[2]}`),
+    );
     const missing: string[] = [];
     for (const model of HR_MODELS) {
       for (const m of modelBody(model).matchAll(/@relation\([^)]*fields: \[(\w+)\]/g)) {
@@ -70,13 +83,17 @@ describe("diagrama de BD: tablas de Recursos Humanos", () => {
   });
 
   it("los asientos de planilla (JournalEntry.payrollPeriodId) y adelantos están conectados", () => {
-    expect(diagram).toMatch(/child: 'JournalEntry', fk: 'payrollPeriodId', parent: 'PayrollPeriod'/);
+    expect(diagram).toMatch(
+      /child: 'JournalEntry', fk: 'payrollPeriodId', parent: 'PayrollPeriod'/,
+    );
     expect(diagram).toMatch(/child: 'SalaryAdvance', fk: 'journalEntryId', parent: 'JournalEntry'/);
   });
 
   it("ninguna entidad aparece dos veces en el diseño de columnas", () => {
     const layout = diagram.match(/const MODULE_LAYOUT[\s\S]*?\n\};/)![0];
-    const names = [...layout.matchAll(/'(\w+)'/g)].map((m) => m[1]).filter((n) => !n.startsWith("_"));
+    const names = [...layout.matchAll(/'(\w+)'/g)]
+      .map((m) => m[1])
+      .filter((n) => !n.startsWith("_"));
     expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual([]);
   });
 });

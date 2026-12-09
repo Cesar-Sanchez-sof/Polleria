@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { NextRequest } from "next/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { parseUtcDate } from "@/lib/dates";
 
 const { countMock, findManyMock } = vi.hoisted(() => ({
@@ -64,22 +64,22 @@ describe("GET /api/daily-book (libro diario)", () => {
 
   it("devuelve los asientos cronológicamente, del más reciente al más antiguo (C01)", async () => {
     countMock.mockResolvedValueOnce(2);
-    findManyMock.mockResolvedValueOnce([createEntryRow(9, "2025-06-20"), createEntryRow(7, "2025-06-18")]);
+    findManyMock.mockResolvedValueOnce([
+      createEntryRow(9, "2025-06-20"),
+      createEntryRow(7, "2025-06-18"),
+    ]);
 
     const response = await GET(createRequest());
     const body = await response.json();
 
     expect(response.status).toBe(200);
-    expect(body.data.map((a: { date: string }) => a.date)).toEqual([
-      "2025-06-20",
-      "2025-06-18",
-    ]);
+    expect(body.data.map((a: { date: string }) => a.date)).toEqual(["2025-06-20", "2025-06-18"]);
     expect(findManyMock).toHaveBeenCalledWith(
       expect.objectContaining({
         orderBy: [{ entryDate: "desc" }, { id: "desc" }],
         skip: 0,
         take: 10,
-      })
+      }),
     );
   });
 
@@ -122,7 +122,9 @@ describe("GET /api/daily-book (libro diario)", () => {
 
     const body = await (await GET(createRequest())).json();
 
-    expect(body.data[0].lines.map((l: { debit: number; credit: number }) => [l.debit, l.credit])).toEqual([
+    expect(
+      body.data[0].lines.map((l: { debit: number; credit: number }) => [l.debit, l.credit]),
+    ).toEqual([
       [118, 0],
       [0, 100],
       [0, 18],
@@ -174,9 +176,7 @@ describe("GET /api/daily-book (libro diario)", () => {
     countMock.mockResolvedValueOnce(25);
     findManyMock.mockResolvedValueOnce([]);
 
-    const response = await GET(
-      createRequest("?q=Caja&estado=anulado&libro=Ventas&page=2")
-    );
+    const response = await GET(createRequest("?q=Caja&estado=anulado&libro=Ventas&page=2"));
 
     expect(response.status).toBe(200);
     expect(countMock.mock.calls[0][0].where).toMatchObject({
@@ -187,9 +187,7 @@ describe("GET /api/daily-book (libro diario)", () => {
         { book: { contains: "Caja", mode: "insensitive" } },
       ]),
     });
-    expect(findManyMock.mock.calls[0][0].where).toEqual(
-      countMock.mock.calls[0][0].where
-    );
+    expect(findManyMock.mock.calls[0][0].where).toEqual(countMock.mock.calls[0][0].where);
     expect(findManyMock.mock.calls[0][0].skip).toBe(10);
   });
 

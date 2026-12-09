@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Check, Copy, KeyRound, RefreshCw } from "lucide-react";
+import { useEffect, useState } from "react";
 import { AppButton } from "@/components/shared/AppButton";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,7 +21,8 @@ export function generatePassword(): string {
   const letters = "abcdefghjkmnpqrstuvwxyz";
   const upper = "ABCDEFGHJKMNPQRSTUVWXYZ";
   const digits = "23456789";
-  const pick = (set: string, n: number) => Array.from({ length: n }, () => set[Math.floor(Math.random() * set.length)]).join("");
+  const pick = (set: string, n: number) =>
+    Array.from({ length: n }, () => set[Math.floor(Math.random() * set.length)]).join("");
   return `${pick(upper, 1)}${pick(letters, 4)}${pick(digits, 4)}`;
 }
 
@@ -37,19 +38,28 @@ export function suggestUsername(first: string, paternal: string): string {
 }
 
 /** Rol sugerido según el área del contrato (se puede cambiar). */
-const ROLE_BY_AREA: Record<string, string> = { caja: "CAJERO", salón: "MESERO", salon: "MESERO", bar: "MESERO", cocina: "COCINERO" };
+const ROLE_BY_AREA: Record<string, string> = {
+  caja: "CAJERO",
+  salón: "MESERO",
+  salon: "MESERO",
+  bar: "MESERO",
+  cocina: "COCINERO",
+};
 
 export function emptyAccess(): AccessFormState {
   return { enabled: true, username: "", email: "", role_id: "", password: generatePassword() };
 }
 
 export function toAccessPayload(a: AccessFormState) {
-  return a.enabled ? { username: a.username, email: a.email, role_id: Number(a.role_id), password: a.password } : null;
+  return a.enabled
+    ? { username: a.username, email: a.email, role_id: Number(a.role_id), password: a.password }
+    : null;
 }
 
 export function validateAccess(a: AccessFormState): string | null {
   if (!a.enabled) return null;
-  if (!/^[a-z0-9._-]{3,20}$/.test(a.username)) return "El usuario debe tener de 3 a 20 caracteres: minúsculas, números, punto o guion";
+  if (!/^[a-z0-9._-]{3,20}$/.test(a.username))
+    return "El usuario debe tener de 3 a 20 caracteres: minúsculas, números, punto o guion";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a.email)) return "Indica un correo válido para el usuario";
   if (!a.role_id) return "Selecciona el rol del usuario";
   if (a.password.length < 8 || !/[A-Za-z]/.test(a.password) || !/\d/.test(a.password)) {
@@ -74,7 +84,10 @@ export function AccessFields({
   area?: string;
 }) {
   const [roles, setRoles] = useState<Array<{ role_id: number; name: string }>>([]);
-  const [rolesState, setRolesState] = useState<{ loading: boolean; error: string | null }>({ loading: true, error: null });
+  const [rolesState, setRolesState] = useState<{ loading: boolean; error: string | null }>({
+    loading: true,
+    error: null,
+  });
   useEffect(() => {
     let cancelled = false;
     api<Array<{ role_id: number; name: string }>>("/api/roles")
@@ -86,7 +99,10 @@ export function AccessFields({
       .catch((e: unknown) => {
         if (cancelled) return;
         setRoles([]);
-        setRolesState({ loading: false, error: e instanceof Error ? e.message : "No se pudieron cargar los roles" });
+        setRolesState({
+          loading: false,
+          error: e instanceof Error ? e.message : "No se pudieron cargar los roles",
+        });
       });
     return () => {
       cancelled = true;
@@ -105,10 +121,16 @@ export function AccessFields({
     <div className="flex flex-col gap-4">
       {optional && (
         <label className="flex items-start gap-2 rounded-xl border p-3 text-sm">
-          <input type="checkbox" className="mt-0.5 h-4 w-4 accent-primary" checked={value.enabled} onChange={(e) => onChange({ enabled: e.target.checked })} />
+          <input
+            type="checkbox"
+            className="mt-0.5 h-4 w-4 accent-primary"
+            checked={value.enabled}
+            onChange={(e) => onChange({ enabled: e.target.checked })}
+          />
           <span>
-            <b>Crear su usuario del sistema.</b> Con él inicia sesión, marca su asistencia al entrar y consulta «Mi horario y asistencia».
-            Desmárcalo si no usará el sistema (p. ej. un repartidor externo); podrás dárselo después desde su ficha.
+            <b>Crear su usuario del sistema.</b> Con él inicia sesión, marca su asistencia al entrar
+            y consulta «Mi horario y asistencia». Desmárcalo si no usará el sistema (p. ej. un
+            repartidor externo); podrás dárselo después desde su ficha.
           </span>
         </label>
       )}
@@ -122,7 +144,9 @@ export function AccessFields({
               id="acc-username"
               maxLength={20}
               value={value.username}
-              onChange={(e) => onChange({ username: e.target.value.toLowerCase().replace(/\s/g, "") })}
+              onChange={(e) =>
+                onChange({ username: e.target.value.toLowerCase().replace(/\s/g, "") })
+              }
               className="font-mono"
             />
           </div>
@@ -130,35 +154,68 @@ export function AccessFields({
             <Label htmlFor="acc-email">
               Correo <span className="text-red-500">*</span>
             </Label>
-            <Input id="acc-email" type="email" maxLength={80} value={value.email} onChange={(e) => onChange({ email: e.target.value })} />
+            <Input
+              id="acc-email"
+              type="email"
+              maxLength={80}
+              value={value.email}
+              onChange={(e) => onChange({ email: e.target.value })}
+            />
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="acc-role">
               Rol <span className="text-red-500">*</span>
             </Label>
-            <NativeSelect id="acc-role" className="w-full" value={value.role_id} onChange={(e) => onChange({ role_id: e.target.value })}>
-              <NativeSelectOption value="">{rolesState.loading ? "Cargando roles…" : "Selecciona un rol"}</NativeSelectOption>
+            <NativeSelect
+              id="acc-role"
+              className="w-full"
+              value={value.role_id}
+              onChange={(e) => onChange({ role_id: e.target.value })}
+            >
+              <NativeSelectOption value="">
+                {rolesState.loading ? "Cargando roles…" : "Selecciona un rol"}
+              </NativeSelectOption>
               {roles.map((r) => (
                 <NativeSelectOption key={r.role_id} value={r.role_id}>
                   {r.name}
                 </NativeSelectOption>
               ))}
             </NativeSelect>
-            {rolesState.error && <p className="text-[11px] text-red-600">No se pudieron cargar los roles: {rolesState.error}</p>}
-            {!rolesState.loading && !rolesState.error && roles.length === 0 && (
-              <p className="text-[11px] text-red-600">No hay roles activos. Crea o activa uno en Seguridad → Roles y permisos.</p>
+            {rolesState.error && (
+              <p className="text-[11px] text-red-600">
+                No se pudieron cargar los roles: {rolesState.error}
+              </p>
             )}
-            <p className="text-[11px] text-muted-foreground">Define qué pantallas y acciones puede usar (Seguridad → Roles y permisos).</p>
+            {!rolesState.loading && !rolesState.error && roles.length === 0 && (
+              <p className="text-[11px] text-red-600">
+                No hay roles activos. Crea o activa uno en Seguridad → Roles y permisos.
+              </p>
+            )}
+            <p className="text-[11px] text-muted-foreground">
+              Define qué pantallas y acciones puede usar (Seguridad → Roles y permisos).
+            </p>
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="acc-password">
               Contraseña temporal <span className="text-red-500">*</span>
             </Label>
             <div className="flex gap-2">
-              <Input id="acc-password" value={value.password} onChange={(e) => onChange({ password: e.target.value })} className="font-mono" />
-              <AppButton variant="secondary" icon={<RefreshCw />} ariaLabel="Generar otra" onClick={() => onChange({ password: generatePassword() })} />
+              <Input
+                id="acc-password"
+                value={value.password}
+                onChange={(e) => onChange({ password: e.target.value })}
+                className="font-mono"
+              />
+              <AppButton
+                variant="secondary"
+                icon={<RefreshCw />}
+                ariaLabel="Generar otra"
+                onClick={() => onChange({ password: generatePassword() })}
+              />
             </div>
-            <p className="text-[11px] text-muted-foreground">Entrégasela al trabajador; podrá cambiarla luego.</p>
+            <p className="text-[11px] text-muted-foreground">
+              Entrégasela al trabajador; podrá cambiarla luego.
+            </p>
           </div>
         </div>
       )}
@@ -167,7 +224,15 @@ export function AccessFields({
 }
 
 /** Credenciales recién creadas, para entregarlas al trabajador (se muestran una sola vez). */
-export function CredentialsCard({ username, password, role }: { username: string; password: string; role: string }) {
+export function CredentialsCard({
+  username,
+  password,
+  role,
+}: {
+  username: string;
+  password: string;
+  role: string;
+}) {
   const [copied, setCopied] = useState(false);
   async function copy() {
     try {
@@ -188,9 +253,16 @@ export function CredentialsCard({ username, password, role }: { username: string
       <p>
         Contraseña temporal: <b className="font-mono">{password}</b>
       </p>
-      <p className="text-xs text-muted-foreground">Cópialas y entrégaselas ahora: la contraseña no se vuelve a mostrar.</p>
+      <p className="text-xs text-muted-foreground">
+        Cópialas y entrégaselas ahora: la contraseña no se vuelve a mostrar.
+      </p>
       <div>
-        <AppButton size="sm" variant="secondary" icon={copied ? <Check /> : <Copy />} onClick={copy}>
+        <AppButton
+          size="sm"
+          variant="secondary"
+          icon={copied ? <Check /> : <Copy />}
+          onClick={copy}
+        >
           {copied ? "Copiado" : "Copiar credenciales"}
         </AppButton>
       </div>

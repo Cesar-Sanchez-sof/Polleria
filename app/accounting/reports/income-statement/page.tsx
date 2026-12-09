@@ -1,33 +1,29 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Card } from "@/components/ui/card";
 import { TrendingUp } from "lucide-react";
-import { ModuleHeader } from "@/components/shared/ModuleHeader";
-import { IncomeStatementFilters } from "./components/IncomeStatementFilters";
-import { IncomeStatementTable } from "./components/IncomeStatementTable";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ReportInterpreterButton } from "@/components/accounting/ReportInterpreterButton";
+import { ModuleHeader } from "@/components/shared/ModuleHeader";
+import { Card } from "@/components/ui/card";
+import { formatDateToIso } from "@/lib/dates";
 import {
   formatPeriodLabel,
   getIncomeStatement,
   type IncomeStatementResult,
 } from "@/lib/services/accounting/income-statement-api.service";
-import { formatDateToIso } from "@/lib/dates";
+import { IncomeStatementFilters } from "./components/IncomeStatementFilters";
+import { IncomeStatementTable } from "./components/IncomeStatementTable";
 
 function todayIso(): string {
   const now = new Date();
   return formatDateToIso(
-    new Date(
-      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
-    ),
+    new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())),
   );
 }
 
 function firstDayOfMonthIso(): string {
   const now = new Date();
-  return formatDateToIso(
-    new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)),
-  );
+  return formatDateToIso(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)));
 }
 
 /**
@@ -40,10 +36,7 @@ function firstDayOfMonthIso(): string {
  * ./components/IncomeStatementTable.tsx.
  */
 export default function IncomeStatementPage() {
-  const defaults = useMemo(
-    () => ({ from: firstDayOfMonthIso(), to: todayIso() }),
-    [],
-  );
+  const defaults = useMemo(() => ({ from: firstDayOfMonthIso(), to: todayIso() }), []);
 
   const [from, setFrom] = useState<string>(defaults.from);
   const [to, setTo] = useState<string>(defaults.to);
@@ -68,11 +61,7 @@ export default function IncomeStatementPage() {
     } catch (e) {
       if (request !== requestRef.current) return;
       setResult(null);
-      setError(
-        e instanceof Error
-          ? e.message
-          : "No se pudo generar el Estado de Resultados.",
-      );
+      setError(e instanceof Error ? e.message : "No se pudo generar el Estado de Resultados.");
     } finally {
       if (request === requestRef.current) setLoading(false);
     }
@@ -100,9 +89,7 @@ export default function IncomeStatementPage() {
     : error;
   const isLoading = loading && !invalidRange;
   const periodLabel =
-    !invalidRange && from && to
-      ? formatPeriodLabel(from, to)
-      : "Periodo inválido";
+    !invalidRange && from && to ? formatPeriodLabel(from, to) : "Periodo inválido";
 
   return (
     <>
@@ -111,7 +98,6 @@ export default function IncomeStatementPage() {
         subtitle="Ingresos, costos, gastos y utilidad del periodo según el PCGE 2019."
         icon={TrendingUp}
         iconClassName="bg-emerald-100 text-emerald-800"
-
         primaryButton={
           <ReportInterpreterButton
             reportType="income-statement"
@@ -123,8 +109,7 @@ export default function IncomeStatementPage() {
         }
       >
         <span className="bg-slate-100 px-2.5 py-1.5 rounded-lg text-xs text-slate-500">
-          Periodo:{" "}
-          <span className="font-semibold text-slate-900">{periodLabel}</span>
+          Periodo: <span className="font-semibold text-slate-900">{periodLabel}</span>
         </span>
       </ModuleHeader>
 
@@ -141,11 +126,7 @@ export default function IncomeStatementPage() {
               onReset={resetToCurrentMonth}
               onPrint={() => window.print()}
             />
-            <IncomeStatementTable
-              result={result}
-              loading={isLoading}
-              error={displayedError}
-            />
+            <IncomeStatementTable result={result} loading={isLoading} error={displayedError} />
           </Card>
         </div>
       </main>

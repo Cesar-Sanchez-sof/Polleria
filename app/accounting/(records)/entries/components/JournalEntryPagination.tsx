@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -146,7 +146,7 @@ export function JournalEntryPagination({
             >
               {n}
             </Button>
-          )
+          ),
         )}
 
         <Button
@@ -164,4 +164,3 @@ export function JournalEntryPagination({
     </div>
   );
 }
-

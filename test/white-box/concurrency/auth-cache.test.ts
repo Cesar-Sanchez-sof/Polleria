@@ -1,9 +1,5 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
-import {
-  resolveWithAuthCache,
-  primeAuthCache,
-  invalidateAuthCache,
-} from "@/lib/auth/auth-cache";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { invalidateAuthCache, primeAuthCache, resolveWithAuthCache } from "@/lib/auth/auth-cache";
 
 describe("Auth Cache y Singleflight para alta concurrencia HTTP", () => {
   beforeEach(() => {
@@ -20,8 +16,8 @@ describe("Auth Cache y Singleflight para alta concurrencia HTTP", () => {
 
     const wave1 = await Promise.all(
       Array.from({ length: 50 }, () =>
-        resolveWithAuthCache("permissions", 7, loader, { forceEnable: true, ttlMs: 5_000 })
-      )
+        resolveWithAuthCache("permissions", 7, loader, { forceEnable: true, ttlMs: 5_000 }),
+      ),
     );
 
     expect(dbQueries).toBe(1);
@@ -31,8 +27,8 @@ describe("Auth Cache y Singleflight para alta concurrencia HTTP", () => {
     // Segunda ráfaga dentro del TTL: 0 consultas a BD
     const wave2 = await Promise.all(
       Array.from({ length: 50 }, () =>
-        resolveWithAuthCache("permissions", 7, loader, { forceEnable: true, ttlMs: 5_000 })
-      )
+        resolveWithAuthCache("permissions", 7, loader, { forceEnable: true, ttlMs: 5_000 }),
+      ),
     );
     expect(dbQueries).toBe(1);
     expect(wave2).toHaveLength(50);
@@ -43,7 +39,7 @@ describe("Auth Cache y Singleflight para alta concurrencia HTTP", () => {
     const loader = vi.fn(async () => activeFlag);
 
     expect(
-      await resolveWithAuthCache("activeUser", 10, loader, { forceEnable: true, ttlMs: 10_000 })
+      await resolveWithAuthCache("activeUser", 10, loader, { forceEnable: true, ttlMs: 10_000 }),
     ).toBe(true);
     expect(loader).toHaveBeenCalledTimes(1);
 
@@ -52,19 +48,25 @@ describe("Auth Cache y Singleflight para alta concurrencia HTTP", () => {
     invalidateAuthCache(10);
 
     expect(
-      await resolveWithAuthCache("activeUser", 10, loader, { forceEnable: true, ttlMs: 10_000 })
+      await resolveWithAuthCache("activeUser", 10, loader, { forceEnable: true, ttlMs: 10_000 }),
     ).toBe(false);
     expect(loader).toHaveBeenCalledTimes(2);
 
     // Hidratación directa e invalidación global (cambio de rol)
     primeAuthCache("activeUser", 11, true, { forceEnable: true, ttlMs: 10_000 });
     expect(
-      await resolveWithAuthCache("activeUser", 11, async () => false, { forceEnable: true, ttlMs: 10_000 })
+      await resolveWithAuthCache("activeUser", 11, async () => false, {
+        forceEnable: true,
+        ttlMs: 10_000,
+      }),
     ).toBe(true);
 
     invalidateAuthCache();
     expect(
-      await resolveWithAuthCache("activeUser", 11, async () => false, { forceEnable: true, ttlMs: 10_000 })
+      await resolveWithAuthCache("activeUser", 11, async () => false, {
+        forceEnable: true,
+        ttlMs: 10_000,
+      }),
     ).toBe(false);
   });
 
@@ -72,8 +74,12 @@ describe("Auth Cache y Singleflight para alta concurrencia HTTP", () => {
     let calls = 0;
     const loader = async () => ++calls;
 
-    expect(await resolveWithAuthCache("activeUser", 99, loader, { forceEnable: true, ttlMs: 25 })).toBe(1);
+    expect(
+      await resolveWithAuthCache("activeUser", 99, loader, { forceEnable: true, ttlMs: 25 }),
+    ).toBe(1);
     await new Promise((r) => setTimeout(r, 40));
-    expect(await resolveWithAuthCache("activeUser", 99, loader, { forceEnable: true, ttlMs: 25 })).toBe(2);
+    expect(
+      await resolveWithAuthCache("activeUser", 99, loader, { forceEnable: true, ttlMs: 25 }),
+    ).toBe(2);
   });
 });

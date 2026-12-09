@@ -1,8 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readJson, errorResponse } from "@/lib/auth/responses";
 import { authorize } from "@/lib/auth/permissions";
-import { getInsurance, setInsuranceActive, updateInsurance, type InsuranceData, type InsuranceDto } from "@/lib/services/hr/benefits.service";
-import { auditHr, badRequest, routeId, type IdContext } from "@/lib/services/hr/route-helpers";
+import { errorResponse, readJson } from "@/lib/auth/responses";
+import {
+  getInsurance,
+  type InsuranceData,
+  type InsuranceDto,
+  setInsuranceActive,
+  updateInsurance,
+} from "@/lib/services/hr/benefits.service";
+import { auditHr, badRequest, type IdContext, routeId } from "@/lib/services/hr/route-helpers";
 
 export const dynamic = "force-dynamic";
 
@@ -74,7 +80,8 @@ export async function PATCH(request: NextRequest, ctx: IdContext) {
     if (!auth.ok) return auth.response;
     const id = await routeId(ctx);
     const body = await readJson(request);
-    if (!id || typeof body?.active !== "boolean") return badRequest("Indica el estado (true/false)");
+    if (!id || typeof body?.active !== "boolean")
+      return badRequest("Indica el estado (true/false)");
     const ins = await setInsuranceActive(id, body.active);
     await auditHr(auth.session, request, {
       action: "STATUS_CHANGE",

@@ -1,8 +1,14 @@
+import type {
+  DiningArea as DiningAreaRecord,
+  PrinterConfig as PrinterConfigRecord,
+  Prisma,
+  RestaurantConfig as RestaurantConfigRecord,
+} from "@prisma/client";
+import { NotFoundError, ValidationError } from "@/lib/http/errors";
 import { prisma } from "@/lib/prisma";
-import { isValidVoucherSeries } from "@/lib/utils/series-validation";
 import { uploadYapeQrToS3 } from "@/lib/services/integrations/s3-storage.service";
 import { logAudit } from "@/lib/services/security/audit.service";
-import { NotFoundError, ValidationError } from "@/lib/http/errors";
+import { isValidVoucherSeries } from "@/lib/utils/series-validation";
 
 export interface RestaurantInfo {
   name: string;
@@ -73,7 +79,8 @@ export const DEFAULT_CONFIG: RestaurantGlobalConfig = {
     city: "Lima, Perú",
     phone: "+51 987 654 321",
     email: "contacto@elbuensabor.pe",
-    ticketFooter: "¡Gracias por su visita! Pollería & Brasas les desea un excelente día. Para comprobante electrónico visite www.elbuensabor.pe",
+    ticketFooter:
+      "¡Gracias por su visita! Pollería & Brasas les desea un excelente día. Para comprobante electrónico visite www.elbuensabor.pe",
     currency: "S/ PEN",
     logoUrl: "",
     yapePhone: "954316272",
@@ -148,8 +155,7 @@ export const DEFAULT_CONFIG: RestaurantGlobalConfig = {
   },
 };
 
-
-function mapDbToRestaurantInfo(record: any): RestaurantInfo {
+function mapDbToRestaurantInfo(record: RestaurantConfigRecord): RestaurantInfo {
   return {
     name: record.name,
     commercialName: record.commercialName,
@@ -232,9 +238,11 @@ export function getRestaurantInfo(): Promise<RestaurantInfo> & RestaurantInfo {
           return mapped;
         } catch {
           // Fallback por concurrencia si otro proceso lo creó simultáneamente
-          const existing = await prisma.restaurantConfig.findUnique({
-            where: { id: "default" },
-          }).catch(() => null);
+          const existing = await prisma.restaurantConfig
+            .findUnique({
+              where: { id: "default" },
+            })
+            .catch(() => null);
           if (existing) {
             const mapped = mapDbToRestaurantInfo(existing);
             inMemoryRestaurantCache = { ...mapped };
@@ -247,7 +255,10 @@ export function getRestaurantInfo(): Promise<RestaurantInfo> & RestaurantInfo {
         return mapped;
       }
     } catch (error) {
-      console.warn("[restaurant-config] Error al consultar restaurantConfig en Prisma, usando caché:", error);
+      console.warn(
+        "[restaurant-config] Error al consultar restaurantConfig en Prisma, usando caché:",
+        error,
+      );
     }
     return inMemoryRestaurantCache;
   })();
@@ -272,7 +283,8 @@ async function resolveYapeQrUrl(
   if (finalQrUrl.startsWith("data:")) {
     finalQrUrl = inMemoryRestaurantCache.yapeQrImageUrl || "";
   }
-  const isPresignedUrl = finalQrUrl.includes("X-Amz-Signature") || finalQrUrl.includes("X-Amz-Credential");
+  const isPresignedUrl =
+    finalQrUrl.includes("X-Amz-Signature") || finalQrUrl.includes("X-Amz-Credential");
   if (isPresignedUrl && current.yapeQrImageUrl) return current.yapeQrImageUrl;
   return finalQrUrl;
 }
@@ -280,7 +292,10 @@ async function resolveYapeQrUrl(
 async function logRestaurantInfoUpdate(
   info: Partial<RestaurantInfo>,
   mapped: RestaurantInfo,
-  options?: { actor?: { userId: number | null; username: string } | null; ipAddress?: string | null },
+  options?: {
+    actor?: { userId: number | null; username: string } | null;
+    ipAddress?: string | null;
+  },
 ): Promise<void> {
   try {
     await logAudit({
@@ -311,7 +326,7 @@ export function updateRestaurantInfo(
   options?: {
     actor?: { userId: number | null; username: string } | null;
     ipAddress?: string | null;
-  }
+  },
 ): Promise<RestaurantInfo> & RestaurantInfo {
   // Pre-actualizar caché local para retorno síncrono inmediato si no se usa await
   const safePreCache = { ...info };
@@ -443,13 +458,13 @@ export async function migrateRestaurantConfigFromJson(): Promise<{
 // PERSISTENCIA EN BD CON PRISMA: SALONES Y ÁREAS
 // =====================================================================
 
-function mapDbToDiningArea(record: any): DiningArea {
+function mapDbToDiningArea(record: DiningAreaRecord): DiningArea {
   return {
     id: record.id,
     name: record.name,
     level: record.level || "Piso 1",
     description: record.description ?? "",
-    tableNumbers: Array.isArray(record.tableNumbers) ? record.tableNumbers : [],
+    tableNumbers: record.tableNumbers,
     active: Boolean(record.active),
     color: record.color ?? undefined,
   };
@@ -494,7 +509,10 @@ export async function listDiningAreas(): Promise<DiningArea[]> {
 
     return areas.map(mapDbToDiningArea);
   } catch (error) {
-    console.warn("[restaurant-config] Error al consultar salones en Prisma, usando defaults:", error);
+    console.warn(
+      "[restaurant-config] Error al consultar salones en Prisma, usando defaults:",
+      error,
+    );
     return DEFAULT_CONFIG.areas;
   }
 }
@@ -556,12 +574,7 @@ export async function updateDiningAreaTableNumbers(
       data: { tableNumbers: [...new Set(tableNumbers)].sort((a, b) => a - b) },
     });
   } catch (error) {
-    if (
-      typeof error === "object" &&
-      error !== null &&
-      "code" in error &&
-      error.code === "P2025"
-    ) {
+    if (typeof error === "object" && error !== null && "code" in error && error.code === "P2025") {
       throw new NotFoundError("No se encontró el salón que deseas actualizar.");
     }
     throw error;
@@ -588,9 +601,12 @@ export async function listEnrichedDiningAreas(): Promise<{
   const tablesMap = new Map(tables.map((t) => [t.number, t]));
 
   const enrichedAreas: EnrichedDiningArea[] = areas.map((area) => {
-    const areaTables = area.tableNumbers
-      .map((num) => tablesMap.get(num))
-      .filter(Boolean) as Array<{ id: number; number: number; capacity: number; active: boolean }>;
+    const areaTables = area.tableNumbers.map((num) => tablesMap.get(num)).filter(Boolean) as Array<{
+      id: number;
+      number: number;
+      capacity: number;
+      active: boolean;
+    }>;
 
     const totalCapacity = areaTables.reduce((acc, t) => acc + t.capacity, 0);
 
@@ -631,25 +647,81 @@ export async function deleteDiningArea(areaId: string): Promise<DiningArea[]> {
 // PERSISTENCIA EN BD CON PRISMA: IMPRESORAS Y COMPROBANTES
 // =====================================================================
 
-function mapDbToPrinterConfig(record: any): PrinterConfig {
+function parseJsonValue(value: unknown): unknown {
+  if (typeof value !== "string") return value;
+  const parsedValue: unknown = JSON.parse(value);
+  return parsedValue;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isPrinterSeries(value: unknown): value is PrinterConfig["series"] {
+  return (
+    isRecord(value) &&
+    typeof value.boleta === "string" &&
+    typeof value.factura === "string" &&
+    typeof value.ticket === "string"
+  );
+}
+
+function isPrinterDevice(value: unknown): value is PrinterDevice {
+  return (
+    isRecord(value) &&
+    typeof value.name === "string" &&
+    typeof value.ipOrPort === "string" &&
+    typeof value.active === "boolean" &&
+    (value.autoPrintOnOrder === undefined || typeof value.autoPrintOnOrder === "boolean")
+  );
+}
+
+function mapDbToPrinterConfig(record: PrinterConfigRecord): PrinterConfig {
+  const series = parseJsonValue(record.series);
+  const kitchenPrinter = parseJsonValue(record.kitchenPrinter);
+  const barPrinter = parseJsonValue(record.barPrinter);
+  const cashierPrinter = parseJsonValue(record.cashierPrinter);
+
   return {
     paperWidth: record.paperWidth === "58mm" ? "58mm" : "80mm",
     autoCut: Boolean(record.autoCut),
     autoPrintVoucher: Boolean(record.autoPrintVoucher),
     printWaiterCopy: Boolean(record.printWaiterCopy),
-    series: typeof record.series === "string" ? JSON.parse(record.series) : (record.series || DEFAULT_CONFIG.printers.series),
-    kitchenPrinter:
-      typeof record.kitchenPrinter === "string"
-        ? JSON.parse(record.kitchenPrinter)
-        : (record.kitchenPrinter || DEFAULT_CONFIG.printers.kitchenPrinter),
-    barPrinter:
-      typeof record.barPrinter === "string"
-        ? JSON.parse(record.barPrinter)
-        : (record.barPrinter || DEFAULT_CONFIG.printers.barPrinter),
-    cashierPrinter:
-      typeof record.cashierPrinter === "string"
-        ? JSON.parse(record.cashierPrinter)
-        : (record.cashierPrinter || DEFAULT_CONFIG.printers.cashierPrinter),
+    series: isPrinterSeries(series) ? series : DEFAULT_CONFIG.printers.series,
+    kitchenPrinter: isPrinterDevice(kitchenPrinter)
+      ? kitchenPrinter
+      : DEFAULT_CONFIG.printers.kitchenPrinter,
+    barPrinter: isPrinterDevice(barPrinter) ? barPrinter : DEFAULT_CONFIG.printers.barPrinter,
+    cashierPrinter: isPrinterDevice(cashierPrinter)
+      ? cashierPrinter
+      : DEFAULT_CONFIG.printers.cashierPrinter,
+  };
+}
+
+function toPrinterDeviceJson(device: PrinterDevice): Prisma.InputJsonObject {
+  return {
+    name: device.name,
+    ipOrPort: device.ipOrPort,
+    active: device.active,
+    ...(device.autoPrintOnOrder === undefined ? {} : { autoPrintOnOrder: device.autoPrintOnOrder }),
+  };
+}
+
+function toPrinterConfigJsonFields(
+  printers: PrinterConfig,
+): Pick<
+  Prisma.PrinterConfigCreateInput,
+  "series" | "kitchenPrinter" | "barPrinter" | "cashierPrinter"
+> {
+  return {
+    series: {
+      boleta: printers.series.boleta,
+      factura: printers.series.factura,
+      ticket: printers.series.ticket,
+    },
+    kitchenPrinter: toPrinterDeviceJson(printers.kitchenPrinter),
+    barPrinter: toPrinterDeviceJson(printers.barPrinter),
+    cashierPrinter: toPrinterDeviceJson(printers.cashierPrinter),
   };
 }
 
@@ -672,10 +744,7 @@ export async function getPrinterConfig(): Promise<PrinterConfig> {
             autoCut: DEFAULT_CONFIG.printers.autoCut,
             autoPrintVoucher: DEFAULT_CONFIG.printers.autoPrintVoucher,
             printWaiterCopy: DEFAULT_CONFIG.printers.printWaiterCopy,
-            series: DEFAULT_CONFIG.printers.series as any,
-            kitchenPrinter: DEFAULT_CONFIG.printers.kitchenPrinter as any,
-            barPrinter: DEFAULT_CONFIG.printers.barPrinter as any,
-            cashierPrinter: DEFAULT_CONFIG.printers.cashierPrinter as any,
+            ...toPrinterConfigJsonFields(DEFAULT_CONFIG.printers),
           },
         });
         return mapDbToPrinterConfig(created);
@@ -694,13 +763,25 @@ export async function getPrinterConfig(): Promise<PrinterConfig> {
 /**
  * Actualiza los parámetros de impresoras y comprobantes en la base de datos con Prisma.
  */
-export async function updatePrinterConfig(printers: Partial<PrinterConfig>): Promise<PrinterConfig> {
+export async function updatePrinterConfig(
+  printers: Partial<PrinterConfig>,
+): Promise<PrinterConfig> {
   if (printers.series) {
-    if (printers.series.boleta !== undefined && !isValidVoucherSeries(printers.series.boleta, "Boleta")) {
-      throw new Error(`Serie de boleta inválida (${printers.series.boleta}). Debe tener formato B### (ej. B001, B002).`);
+    if (
+      printers.series.boleta !== undefined &&
+      !isValidVoucherSeries(printers.series.boleta, "Boleta")
+    ) {
+      throw new Error(
+        `Serie de boleta inválida (${printers.series.boleta}). Debe tener formato B### (ej. B001, B002).`,
+      );
     }
-    if (printers.series.factura !== undefined && !isValidVoucherSeries(printers.series.factura, "Factura")) {
-      throw new Error(`Serie de factura inválida (${printers.series.factura}). Debe tener formato F### (ej. F001, F002).`);
+    if (
+      printers.series.factura !== undefined &&
+      !isValidVoucherSeries(printers.series.factura, "Factura")
+    ) {
+      throw new Error(
+        `Serie de factura inválida (${printers.series.factura}). Debe tener formato F### (ej. F001, F002).`,
+      );
     }
   }
   const current = await getPrinterConfig();
@@ -722,20 +803,14 @@ export async function updatePrinterConfig(printers: Partial<PrinterConfig>): Pro
         autoCut: updated.autoCut,
         autoPrintVoucher: updated.autoPrintVoucher,
         printWaiterCopy: updated.printWaiterCopy,
-        series: updated.series as any,
-        kitchenPrinter: updated.kitchenPrinter as any,
-        barPrinter: updated.barPrinter as any,
-        cashierPrinter: updated.cashierPrinter as any,
+        ...toPrinterConfigJsonFields(updated),
       },
       update: {
         paperWidth: updated.paperWidth,
         autoCut: updated.autoCut,
         autoPrintVoucher: updated.autoPrintVoucher,
         printWaiterCopy: updated.printWaiterCopy,
-        series: updated.series as any,
-        kitchenPrinter: updated.kitchenPrinter as any,
-        barPrinter: updated.barPrinter as any,
-        cashierPrinter: updated.cashierPrinter as any,
+        ...toPrinterConfigJsonFields(updated),
       },
     });
 

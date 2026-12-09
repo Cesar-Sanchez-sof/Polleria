@@ -1,21 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Card } from "@/components/ui/card";
 import { BookOpen } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
-
+import { Card } from "@/components/ui/card";
+import { exportJournalEntriesToExcel } from "@/lib/services/accounting/accounting-export.service";
+import {
+  type DailyBookPage as DailyBookPageData,
+  type JournalEntryDetail as EntryDetailData,
+  getJournalEntry,
+  listDailyBookEntries,
+} from "@/lib/services/accounting/daily-book.service";
 import { JournalEntryDetail } from "../entries/components/JournalEntryDetail";
 import { JournalEntryPagination } from "../entries/components/JournalEntryPagination";
 import { DailyBookFilters } from "./components/DailyBookFilters";
 import { DailyJournalTable } from "./components/DailyJournalTable";
-import {
-  listDailyBookEntries,
-  getJournalEntry,
-  type JournalEntryDetail as EntryDetailData,
-  type DailyBookPage as DailyBookPageData,
-} from "@/lib/services/accounting/daily-book.service";
-import { exportJournalEntriesToExcel } from "@/lib/services/accounting/accounting-export.service";
 
 /**
  * Pantalla del Libro Diario: asientos contables ordenados cronológicamente
@@ -175,9 +174,7 @@ export default function DailyBookPage() {
       setDetail(data);
     } catch (e) {
       if (request !== detailRequestRef.current) return;
-      setErrorDetail(
-        e instanceof Error ? e.message : "No se pudo cargar el detalle del asiento."
-      );
+      setErrorDetail(e instanceof Error ? e.message : "No se pudo cargar el detalle del asiento.");
     } finally {
       if (request === detailRequestRef.current) setLoadingDetail(false);
     }
@@ -228,23 +225,25 @@ export default function DailyBookPage() {
       {/* Main Content */}
       <main className="relative flex-1 w-full min-w-0 p-3 sm:p-4 md:p-6">
         <div className="flex flex-col w-full gap-5">
-          {filtersOpen && <DailyBookFilters
-            from={from}
-            to={to}
-            search={search}
-            statusFilter={statusFilter}
-            bookFilter={bookFilter}
-            hasFilters={hasFilters}
-            invalidRange={invalidRange}
-            onFrom={(value) => changeRange("from", value)}
-            onTo={(value) => changeRange("to", value)}
-            onSearch={changeSearch}
-            onStatus={changeStatus}
-            onBook={changeBook}
-            onClear={clearFilters}
-            onExport={handleExport}
-            exporting={exporting}
-          />}
+          {filtersOpen && (
+            <DailyBookFilters
+              from={from}
+              to={to}
+              search={search}
+              statusFilter={statusFilter}
+              bookFilter={bookFilter}
+              hasFilters={hasFilters}
+              invalidRange={invalidRange}
+              onFrom={(value) => changeRange("from", value)}
+              onTo={(value) => changeRange("to", value)}
+              onSearch={changeSearch}
+              onStatus={changeStatus}
+              onBook={changeBook}
+              onClear={clearFilters}
+              onExport={handleExport}
+              exporting={exporting}
+            />
+          )}
 
           <Card className="bg-white rounded-xl shadow-sm ring-0 p-6 flex flex-col gap-5">
             <DailyJournalTable

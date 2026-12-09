@@ -18,12 +18,7 @@ interface Props {
 /**
  * Filtro del Resumen Ejecutivo: selección del año calendario.
  */
-export function ExecutiveSummaryFilters({
-  year,
-  years,
-  onYear,
-  currentYear,
-}: Readonly<Props>) {
+export function ExecutiveSummaryFilters({ year, years, onYear, currentYear }: Readonly<Props>) {
   return (
     <div className="flex flex-col gap-2 print:hidden">
       <div className="flex flex-wrap items-center gap-3 rounded-lg bg-slate-50/70 px-3 py-2.5 dark:border dark:border-slate-700 dark:bg-slate-800/75">

@@ -1,20 +1,16 @@
 "use client";
 
+import { AlertCircle, Banknote, CheckCircle2 } from "lucide-react";
+import { DenominationsCounter } from "@/components/restaurant/DenominationsCounter";
 import { Input } from "@/components/ui/input";
 
-import { CheckCircle2, Banknote, AlertCircle } from "lucide-react";
-
+import {
+  type CashDenominations,
+  type CashRegisterStatus,
+} from "@/lib/services/sales/cash-register.service";
 import { formatCurrency } from "@/lib/services/sales/tables.service";
 
-import {
-  type CashRegisterStatus,
-  type CashDenominations,
-} from "@/lib/services/sales/cash-register.service";
-import { DenominationsCounter } from "@/components/restaurant/DenominationsCounter";
-
-export type ActiveCashSession = NonNullable<
-  CashRegisterStatus["activeSession"]
->;
+export type ActiveCashSession = NonNullable<CashRegisterStatus["activeSession"]>;
 
 export function cashDifferenceView(difference: number) {
   if (difference === 0) {
@@ -69,18 +65,13 @@ export function CashClosingDetails({
   countedCashInput: string;
   closeDenominations: CashDenominations;
   closeNotesInput: string;
-  onDenominationsChange: (
-    denominations: CashDenominations,
-    total: number,
-  ) => void;
+  onDenominationsChange: (denominations: CashDenominations, total: number) => void;
   onCountedCashChange: (value: string) => void;
   onNotesChange: (value: string) => void;
 }>) {
   const counted = Number.parseFloat(countedCashInput);
   const hasCounted = countedCashInput.trim() !== "" && Number.isFinite(counted);
-  const difference = hasCounted
-    ? Math.round((counted - session.expectedAmount) * 100) / 100
-    : 0;
+  const difference = hasCounted ? Math.round((counted - session.expectedAmount) * 100) / 100 : 0;
   const view = cashDifferenceView(difference);
   const DifferenceIcon = difference === 0 ? CheckCircle2 : AlertCircle;
 
@@ -88,9 +79,7 @@ export function CashClosingDetails({
     <div className="space-y-4 py-2 text-xs">
       <div className="grid grid-cols-2 gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:grid-cols-4">
         <div>
-          <span className="block text-[10px] font-bold uppercase text-slate-400">
-            Fondo Inicio
-          </span>
+          <span className="block text-[10px] font-bold uppercase text-slate-400">Fondo Inicio</span>
           <span className="text-xs font-bold text-slate-700">
             {formatCurrency(session.initialAmount)}
           </span>
@@ -137,28 +126,18 @@ export function CashClosingDetails({
           </h3>
           <span className="text-[11px] text-slate-500">
             Total Contado:{" "}
-            <strong className="font-extrabold text-red-700">
-              S/ {countedCashInput || "0.00"}
-            </strong>
+            <strong className="font-extrabold text-red-700">S/ {countedCashInput || "0.00"}</strong>
           </span>
         </div>
-        <DenominationsCounter
-          value={closeDenominations}
-          onChange={onDenominationsChange}
-        />
+        <DenominationsCounter value={closeDenominations} onChange={onDenominationsChange} />
       </div>
 
       <div className="pt-1">
-        <label
-          htmlFor="close-counted-cash"
-          className="mb-1 block text-xs font-bold text-slate-700"
-        >
+        <label htmlFor="close-counted-cash" className="mb-1 block text-xs font-bold text-slate-700">
           Efectivo Total Contado en Gaveta (S/.) *
         </label>
         <div className="relative">
-          <span className="absolute left-3 top-2.5 text-xs font-bold text-slate-400">
-            S/
-          </span>
+          <span className="absolute left-3 top-2.5 text-xs font-bold text-slate-400">S/</span>
           <Input
             id="close-counted-cash"
             type="number"
@@ -183,17 +162,12 @@ export function CashClosingDetails({
               <div className="text-[11px] opacity-80">{view.description}</div>
             </div>
           </div>
-          <span className="block text-right text-xs font-extrabold">
-            {view.amount}
-          </span>
+          <span className="block text-right text-xs font-extrabold">{view.amount}</span>
         </div>
       )}
 
       <div>
-        <label
-          htmlFor="close-cash-notes"
-          className="mb-1 block text-xs font-bold text-slate-700"
-        >
+        <label htmlFor="close-cash-notes" className="mb-1 block text-xs font-bold text-slate-700">
           Observaciones / Motivo de Discrepancia{" "}
           {difference !== 0 && hasCounted ? "(Recomendado)" : "(Opcional)"}
         </label>

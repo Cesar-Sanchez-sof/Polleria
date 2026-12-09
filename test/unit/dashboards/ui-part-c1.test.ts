@@ -1,15 +1,15 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
-  visualTypeSchema,
-  widgetConfigSchema,
-  createDefaultWidgetConfig,
-  type VisualType,
-} from "@/lib/dashboards/widget-schema";
-import {
-  VISUAL_REGISTRY,
   getVisualRegistryEntry,
   migrateWidgetConfigByRole,
+  VISUAL_REGISTRY,
 } from "@/lib/dashboards/visual-registry";
+import {
+  createDefaultWidgetConfig,
+  type VisualType,
+  visualTypeSchema,
+  widgetConfigSchema,
+} from "@/lib/dashboards/widget-schema";
 
 describe("UI Parte C1: Registro Central de Visualizaciones (visual-registry.ts)", () => {
   it("todos los visualTypes del esquema Zod están registrados, tienen wells válidos, defaultSize y format", () => {

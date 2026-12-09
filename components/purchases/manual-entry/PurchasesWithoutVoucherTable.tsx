@@ -1,15 +1,15 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import { ExpenseCategory, InformalPurchaseType } from "@prisma/client";
+import { AlertTriangle, Ban, Briefcase, DollarSign, Eye, Package, RotateCcw } from "lucide-react";
 import { useRouter } from "next/navigation";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import React, { useMemo, useState } from "react";
+import { toast } from "sonner";
+import { TablePagination } from "@/components/purchases/shared/TablePagination";
+import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
+import { AdvancedFilterToggle } from "@/components/shared/AdvancedFilterToggle";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -18,27 +18,19 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
-import { TablePagination } from "@/components/purchases/shared/TablePagination";
 import { Spinner } from "@/components/ui/spinner";
-import { annulInformalPurchase } from "@/lib/services/purchases/purchase-without-voucher";
-import { InformalPurchaseType, ExpenseCategory } from "@prisma/client";
-import { EXPENSE_CATEGORY_LABELS } from "@/lib/services/purchases/purchase-without-voucher.constants";
-import { toast } from "sonner";
 import {
-  Package,
-  Briefcase,
-  Ban,
-  DollarSign,
-  AlertTriangle,
-  RotateCcw,
-  Eye,
-} from "lucide-react";
-import { AdvancedFilterToggle } from "@/components/shared/AdvancedFilterToggle";
-import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Textarea } from "@/components/ui/textarea";
+import { annulInformalPurchase } from "@/lib/services/purchases/purchase-without-voucher";
+import { EXPENSE_CATEGORY_LABELS } from "@/lib/services/purchases/purchase-without-voucher.constants";
 
 export interface InformalPurchaseItem {
   id: number;
@@ -74,9 +66,7 @@ interface PurchasesWithoutVoucherTableProps {
   purchases: InformalPurchaseItem[];
 }
 
-export function PurchasesWithoutVoucherTable({
-  purchases,
-}: PurchasesWithoutVoucherTableProps) {
+export function PurchasesWithoutVoucherTable({ purchases }: PurchasesWithoutVoucherTableProps) {
   const router = useRouter();
 
   // Estados de filtros
@@ -91,29 +81,27 @@ export function PurchasesWithoutVoucherTable({
   const [annulLoading, setAnnulLoading] = useState(false);
 
   // Estado del diálogo de ver detalle de anulación
-  const [purchaseToViewAnnulment, setPurchaseToViewAnnulment] = useState<InformalPurchaseItem | null>(null);
+  const [purchaseToViewAnnulment, setPurchaseToViewAnnulment] =
+    useState<InformalPurchaseItem | null>(null);
 
   // KPIs
-  const activePurchases = useMemo(
-    () => purchases.filter((p) => !p.annulled),
-    [purchases]
-  );
+  const activePurchases = useMemo(() => purchases.filter((p) => !p.annulled), [purchases]);
   const totalAmountActive = useMemo(
     () => activePurchases.reduce((acc, p) => acc + Number(p.amountPaid), 0),
-    [activePurchases]
+    [activePurchases],
   );
   const inventoryPurchasesCount = useMemo(
-    () => activePurchases.filter((p) => p.purchaseType === InformalPurchaseType.InventoryItem).length,
-    [activePurchases]
+    () =>
+      activePurchases.filter((p) => p.purchaseType === InformalPurchaseType.InventoryItem).length,
+    [activePurchases],
   );
   const expensePurchasesCount = useMemo(
-    () => activePurchases.filter((p) => p.purchaseType === InformalPurchaseType.OperatingExpense).length,
-    [activePurchases]
+    () =>
+      activePurchases.filter((p) => p.purchaseType === InformalPurchaseType.OperatingExpense)
+        .length,
+    [activePurchases],
   );
-  const annulledCount = useMemo(
-    () => purchases.filter((p) => p.annulled).length,
-    [purchases]
-  );
+  const annulledCount = useMemo(() => purchases.filter((p) => p.annulled).length, [purchases]);
 
   // Filtrado de la tabla
   const filteredPurchases = useMemo(() => {
@@ -201,9 +189,7 @@ export function PurchasesWithoutVoucherTable({
             <span>Monto Total Vigente</span>
             <DollarSign className="h-4 w-4 text-emerald-600" />
           </div>
-          <div className="mt-2 text-lg sm:text-xl font-bold">
-            S/ {totalAmountActive.toFixed(2)}
-          </div>
+          <div className="mt-2 text-lg sm:text-xl font-bold">S/ {totalAmountActive.toFixed(2)}</div>
           <p className="text-[11px] text-muted-foreground mt-0.5">
             {activePurchases.length} compras activas
           </p>
@@ -214,12 +200,8 @@ export function PurchasesWithoutVoucherTable({
             <span>Insumos de Cocina</span>
             <Package className="h-4 w-4 text-amber-600" />
           </div>
-          <div className="mt-2 text-lg sm:text-xl font-bold">
-            {inventoryPurchasesCount}
-          </div>
-          <p className="text-[11px] text-muted-foreground mt-0.5">
-            Ingresaron a stock
-          </p>
+          <div className="mt-2 text-lg sm:text-xl font-bold">{inventoryPurchasesCount}</div>
+          <p className="text-[11px] text-muted-foreground mt-0.5">Ingresaron a stock</p>
         </div>
 
         <div className="bg-card border rounded-lg p-3 sm:p-4 shadow-xs">
@@ -227,12 +209,8 @@ export function PurchasesWithoutVoucherTable({
             <span>Gastos Operativos</span>
             <Briefcase className="h-4 w-4 text-blue-600" />
           </div>
-          <div className="mt-2 text-lg sm:text-xl font-bold">
-            {expensePurchasesCount}
-          </div>
-          <p className="text-[11px] text-muted-foreground mt-0.5">
-            Servicios y consumos
-          </p>
+          <div className="mt-2 text-lg sm:text-xl font-bold">{expensePurchasesCount}</div>
+          <p className="text-[11px] text-muted-foreground mt-0.5">Servicios y consumos</p>
         </div>
 
         <div className="bg-card border rounded-lg p-3 sm:p-4 shadow-xs">
@@ -240,20 +218,13 @@ export function PurchasesWithoutVoucherTable({
             <span>Compras Anuladas</span>
             <Ban className="h-4 w-4 text-red-500" />
           </div>
-          <div className="mt-2 text-lg sm:text-xl font-bold">
-            {annulledCount}
-          </div>
-          <p className="text-[11px] text-muted-foreground mt-0.5">
-            Con stock revertido
-          </p>
+          <div className="mt-2 text-lg sm:text-xl font-bold">{annulledCount}</div>
+          <p className="text-[11px] text-muted-foreground mt-0.5">Con stock revertido</p>
         </div>
       </div>
 
       <div className="flex justify-end">
-        <AdvancedFilterToggle
-          open={filtersOpen}
-          onToggle={() => setFiltersOpen((open) => !open)}
-        />
+        <AdvancedFilterToggle open={filtersOpen} onToggle={() => setFiltersOpen((open) => !open)} />
       </div>
 
       {filtersOpen && (
@@ -265,7 +236,9 @@ export function PurchasesWithoutVoucherTable({
           }}
           searchPlaceholder="Buscar por insumo, descripción, lugar..."
           activeFilterCount={Number(typeFilter !== "ALL") + Number(statusFilter !== "ALL")}
-          hasActiveFilters={searchTerm.trim() !== "" || typeFilter !== "ALL" || statusFilter !== "ALL"}
+          hasActiveFilters={
+            searchTerm.trim() !== "" || typeFilter !== "ALL" || statusFilter !== "ALL"
+          }
           onClear={() => {
             setSearchTerm("");
             setTypeFilter("ALL");
@@ -275,106 +248,106 @@ export function PurchasesWithoutVoucherTable({
           resultCount={filteredPurchases.length}
           itemLabel="compras"
         >
-        <div className="flex flex-col gap-1">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-            Tipo
-          </span>
-          <div className="flex items-center p-1 bg-slate-100 dark:bg-slate-900 rounded-xl border border-slate-200/60 dark:border-slate-800 text-xs">
-          {/* Segmented Control: Tipo */}
-            <button
-              type="button"
-              onClick={() => {
-                setTypeFilter("ALL");
-                setCurrentPage(1);
-              }}
-              className={`px-2.5 py-1 rounded-lg font-medium transition-all cursor-pointer ${
-                typeFilter === "ALL"
-                  ? "bg-white dark:bg-slate-800 text-foreground font-semibold shadow-2xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              Todos
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setTypeFilter(InformalPurchaseType.InventoryItem);
-                setCurrentPage(1);
-              }}
-              className={`px-2.5 py-1 rounded-lg font-medium transition-all cursor-pointer ${
-                typeFilter === InformalPurchaseType.InventoryItem
-                  ? "bg-white dark:bg-slate-800 text-amber-700 dark:text-amber-400 font-semibold shadow-2xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              Insumos
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setTypeFilter(InformalPurchaseType.OperatingExpense);
-                setCurrentPage(1);
-              }}
-              className={`px-2.5 py-1 rounded-lg font-medium transition-all cursor-pointer ${
-                typeFilter === InformalPurchaseType.OperatingExpense
-                  ? "bg-white dark:bg-slate-800 text-blue-700 dark:text-blue-400 font-semibold shadow-2xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              Gastos
-            </button>
+          <div className="flex flex-col gap-1">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              Tipo
+            </span>
+            <div className="flex items-center p-1 bg-slate-100 dark:bg-slate-900 rounded-xl border border-slate-200/60 dark:border-slate-800 text-xs">
+              {/* Segmented Control: Tipo */}
+              <button
+                type="button"
+                onClick={() => {
+                  setTypeFilter("ALL");
+                  setCurrentPage(1);
+                }}
+                className={`px-2.5 py-1 rounded-lg font-medium transition-all cursor-pointer ${
+                  typeFilter === "ALL"
+                    ? "bg-white dark:bg-slate-800 text-foreground font-semibold shadow-2xs"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                Todos
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setTypeFilter(InformalPurchaseType.InventoryItem);
+                  setCurrentPage(1);
+                }}
+                className={`px-2.5 py-1 rounded-lg font-medium transition-all cursor-pointer ${
+                  typeFilter === InformalPurchaseType.InventoryItem
+                    ? "bg-white dark:bg-slate-800 text-amber-700 dark:text-amber-400 font-semibold shadow-2xs"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                Insumos
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setTypeFilter(InformalPurchaseType.OperatingExpense);
+                  setCurrentPage(1);
+                }}
+                className={`px-2.5 py-1 rounded-lg font-medium transition-all cursor-pointer ${
+                  typeFilter === InformalPurchaseType.OperatingExpense
+                    ? "bg-white dark:bg-slate-800 text-blue-700 dark:text-blue-400 font-semibold shadow-2xs"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                Gastos
+              </button>
+            </div>
           </div>
-        </div>
-        <div className="flex flex-col gap-1">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-            Estado
-          </span>
-          <div className="flex items-center p-1 bg-slate-100 dark:bg-slate-900 rounded-xl border border-slate-200/60 dark:border-slate-800 text-xs">
-          {/* Segmented Control: Estado */}
-            <button
-              type="button"
-              onClick={() => {
-                setStatusFilter("ALL");
-                setCurrentPage(1);
-              }}
-              className={`px-2.5 py-1 rounded-lg font-medium transition-all cursor-pointer ${
-                statusFilter === "ALL"
-                  ? "bg-white dark:bg-slate-800 text-foreground font-semibold shadow-2xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              Todo Estado
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setStatusFilter("ACTIVE");
-                setCurrentPage(1);
-              }}
-              className={`px-2.5 py-1 rounded-lg font-medium transition-all cursor-pointer ${
-                statusFilter === "ACTIVE"
-                  ? "bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-400 font-semibold shadow-2xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              Activos
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setStatusFilter("ANNULLED");
-                setCurrentPage(1);
-              }}
-              className={`px-2.5 py-1 rounded-lg font-medium transition-all cursor-pointer ${
-                statusFilter === "ANNULLED"
-                  ? "bg-white dark:bg-slate-800 text-rose-700 dark:text-rose-400 font-semibold shadow-2xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              Anulados
-            </button>
+          <div className="flex flex-col gap-1">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              Estado
+            </span>
+            <div className="flex items-center p-1 bg-slate-100 dark:bg-slate-900 rounded-xl border border-slate-200/60 dark:border-slate-800 text-xs">
+              {/* Segmented Control: Estado */}
+              <button
+                type="button"
+                onClick={() => {
+                  setStatusFilter("ALL");
+                  setCurrentPage(1);
+                }}
+                className={`px-2.5 py-1 rounded-lg font-medium transition-all cursor-pointer ${
+                  statusFilter === "ALL"
+                    ? "bg-white dark:bg-slate-800 text-foreground font-semibold shadow-2xs"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                Todo Estado
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setStatusFilter("ACTIVE");
+                  setCurrentPage(1);
+                }}
+                className={`px-2.5 py-1 rounded-lg font-medium transition-all cursor-pointer ${
+                  statusFilter === "ACTIVE"
+                    ? "bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-400 font-semibold shadow-2xs"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                Activos
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setStatusFilter("ANNULLED");
+                  setCurrentPage(1);
+                }}
+                className={`px-2.5 py-1 rounded-lg font-medium transition-all cursor-pointer ${
+                  statusFilter === "ANNULLED"
+                    ? "bg-white dark:bg-slate-800 text-rose-700 dark:text-rose-400 font-semibold shadow-2xs"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                Anulados
+              </button>
+            </div>
           </div>
-        </div>
         </AdvancedFilterBar>
       )}
 
@@ -411,11 +384,7 @@ export function PurchasesWithoutVoucherTable({
                 const qty = Number(c.quantity);
                 const amount = Number(c.amountPaid);
                 const unitCost =
-                  c.unitCost !== undefined
-                    ? Number(c.unitCost)
-                    : qty > 0
-                    ? amount / qty
-                    : 0;
+                  c.unitCost !== undefined ? Number(c.unitCost) : qty > 0 ? amount / qty : 0;
 
                 const isInventory = c.purchaseType === InformalPurchaseType.InventoryItem;
                 const displayName = isInventory
@@ -448,12 +417,8 @@ export function PurchasesWithoutVoucherTable({
                         </span>
                       )}
                     </TableCell>
-                    <TableCell className="font-medium text-xs">
-                      {displayName}
-                    </TableCell>
-                    <TableCell className="text-xs text-muted-foreground">
-                      {categoryLabel}
-                    </TableCell>
+                    <TableCell className="font-medium text-xs">{displayName}</TableCell>
+                    <TableCell className="text-xs text-muted-foreground">{categoryLabel}</TableCell>
                     <TableCell className="text-right text-xs whitespace-nowrap">
                       {isInventory ? `${qty.toFixed(2)} ${c.product?.unitOfMeasure || ""}` : "-"}
                     </TableCell>
@@ -471,11 +436,17 @@ export function PurchasesWithoutVoucherTable({
                     </TableCell>
                     <TableCell className="text-center">
                       {c.annulled ? (
-                        <Badge variant="outline" className="text-[10px] bg-muted text-muted-foreground border-muted-foreground/30">
+                        <Badge
+                          variant="outline"
+                          className="text-[10px] bg-muted text-muted-foreground border-muted-foreground/30"
+                        >
                           Anulado
                         </Badge>
                       ) : (
-                        <Badge variant="outline" className="text-[10px] bg-emerald-50 text-emerald-700 border-emerald-200">
+                        <Badge
+                          variant="outline"
+                          className="text-[10px] bg-emerald-50 text-emerald-700 border-emerald-200"
+                        >
                           Activo
                         </Badge>
                       )}
@@ -581,8 +552,8 @@ export function PurchasesWithoutVoucherTable({
                   <span>
                     <strong>Reversión de Inventario:</strong> Se restarán{" "}
                     {Number(purchaseToAnnul.quantity).toFixed(2)}{" "}
-                    {purchaseToAnnul.product?.unitOfMeasure} del stock actual. Si no hay
-                    stock suficiente, la anulación será rechazada.
+                    {purchaseToAnnul.product?.unitOfMeasure} del stock actual. Si no hay stock
+                    suficiente, la anulación será rechazada.
                   </span>
                 </div>
               )}
@@ -666,7 +637,9 @@ export function PurchasesWithoutVoucherTable({
                 </div>
 
                 <div>
-                  <span className="text-muted-foreground block text-[11px]">Motivo de la anulación:</span>
+                  <span className="text-muted-foreground block text-[11px]">
+                    Motivo de la anulación:
+                  </span>
                   <p className="mt-1 p-2.5 rounded-lg bg-background/80 border border-rose-200/70 dark:border-rose-900/60 text-foreground font-medium whitespace-pre-wrap leading-relaxed">
                     {purchaseToViewAnnulment.annulmentReason || "Sin motivo registrado"}
                   </p>
@@ -692,7 +665,9 @@ export function PurchasesWithoutVoucherTable({
                   <div>
                     <span className="text-muted-foreground block">Fecha de Compra:</span>
                     <span className="font-medium text-foreground">
-                      {new Date(purchaseToViewAnnulment.date).toLocaleDateString("es-PE", { timeZone: "UTC" })}
+                      {new Date(purchaseToViewAnnulment.date).toLocaleDateString("es-PE", {
+                        timeZone: "UTC",
+                      })}
                     </span>
                   </div>
 

@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
 import { NextRequest } from "next/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => ({
   customerFindMany: vi.fn(),
@@ -33,6 +33,34 @@ const m = vi.hoisted(() => ({
   createMercadoPagoPreference: vi.fn(),
   createOrderPreference: vi.fn(),
 }));
+
+type CharacterizationTransaction = {
+  salesInvoice: {
+    create: typeof m.salesInvoiceCreate;
+    update: typeof m.salesInvoiceUpdate;
+  };
+  salesInvoiceItem: {
+    createMany: typeof m.salesInvoiceItemCreateMany;
+  };
+  salesPayment: {
+    create: typeof m.salesPaymentCreate;
+  };
+  salesOrder: {
+    findUnique: ReturnType<typeof vi.fn>;
+    update: typeof m.salesOrderUpdate;
+  };
+  orderItem: {
+    findMany: typeof m.orderItemFindMany;
+    updateMany: typeof m.orderItemUpdateMany;
+  };
+  $queryRaw: ReturnType<typeof vi.fn>;
+  diningTable: {
+    update: typeof m.diningTableUpdate;
+  };
+  cashSession: {
+    update: typeof m.cashSessionUpdate;
+  };
+};
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
@@ -98,11 +126,17 @@ vi.mock("@/lib/realtime/event-emitter", () => ({
 
 vi.mock("@/lib/services/settings/restaurant-config.service", () => ({
   getPrinterConfig: m.getPrinterConfig,
-  getRestaurantInfo: vi.fn().mockResolvedValue({ commercialName: "El Buen Sabor", ruc: "20608976543", address: "Lima", ticketFooter: "Gracias" }),
+  getRestaurantInfo: vi.fn().mockResolvedValue({
+    commercialName: "El Buen Sabor",
+    ruc: "20608976543",
+    address: "Lima",
+    ticketFooter: "Gracias",
+  }),
 }));
 
 vi.mock("@/lib/services/integrations/mercadopago.service", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/lib/services/integrations/mercadopago.service")>();
+  const actual =
+    await importOriginal<typeof import("@/lib/services/integrations/mercadopago.service")>();
   return {
     ...actual,
     getMercadoPagoPayment: m.getMercadoPagoPayment,
@@ -114,12 +148,15 @@ vi.mock("@/lib/services/integrations/mercadopago.service", async (importOriginal
 });
 
 import { GET as getCustomers, POST as postCustomer } from "@/app/api/customers/route";
+import { POST as postPreference } from "@/app/api/payments/mercadopago/preference/route";
+import { POST as postRealtime } from "@/app/api/realtime/route";
 import { POST as postSale } from "@/app/api/sales/route";
 import { GET as getVoucherById } from "@/app/api/sales/voucher/[id]/route";
-import { createVoucherAccessToken, readVoucherAccessToken } from "@/lib/services/sales/voucher-access-token";
-import { POST as postPreference } from "@/app/api/payments/mercadopago/preference/route";
 import { POST as postWebhook } from "@/app/api/webhooks/mercadopago/route";
-import { POST as postRealtime } from "@/app/api/realtime/route";
+import {
+  createVoucherAccessToken,
+  readVoucherAccessToken,
+} from "@/lib/services/sales/voucher-access-token";
 
 describe("Characterization: Sales, Customers, Payments & Realtime Domain Handlers", () => {
   beforeEach(() => {
@@ -133,34 +170,35 @@ describe("Characterization: Sales, Customers, Payments & Realtime Domain Handler
         factura: "F001",
       },
     });
-    m.transaction.mockImplementation(async (cb: (tx: any) => Promise<any>) =>
-      cb({
-        salesInvoice: {
-          create: m.salesInvoiceCreate,
-          update: m.salesInvoiceUpdate,
-        },
-        salesInvoiceItem: {
-          createMany: m.salesInvoiceItemCreateMany,
-        },
-        salesPayment: {
-          create: m.salesPaymentCreate,
-        },
-        salesOrder: {
-          findUnique: vi.fn().mockResolvedValue({ status: "Received" }),
-          update: m.salesOrderUpdate,
-        },
-        orderItem: {
-          findMany: m.orderItemFindMany,
-          updateMany: m.orderItemUpdateMany,
-        },
-        $queryRaw: vi.fn().mockResolvedValue([]),
-        diningTable: {
-          update: m.diningTableUpdate,
-        },
-        cashSession: {
-          update: m.cashSessionUpdate,
-        },
-      })
+    m.transaction.mockImplementation(
+      async (cb: (tx: CharacterizationTransaction) => Promise<unknown>) =>
+        cb({
+          salesInvoice: {
+            create: m.salesInvoiceCreate,
+            update: m.salesInvoiceUpdate,
+          },
+          salesInvoiceItem: {
+            createMany: m.salesInvoiceItemCreateMany,
+          },
+          salesPayment: {
+            create: m.salesPaymentCreate,
+          },
+          salesOrder: {
+            findUnique: vi.fn().mockResolvedValue({ status: "Received" }),
+            update: m.salesOrderUpdate,
+          },
+          orderItem: {
+            findMany: m.orderItemFindMany,
+            updateMany: m.orderItemUpdateMany,
+          },
+          $queryRaw: vi.fn().mockResolvedValue([]),
+          diningTable: {
+            update: m.diningTableUpdate,
+          },
+          cashSession: {
+            update: m.cashSessionUpdate,
+          },
+        }),
     );
   });
 
@@ -272,9 +310,7 @@ describe("Characterization: Sales, Customers, Payments & Realtime Domain Handler
         ],
       };
       m.salesOrderFindUnique.mockResolvedValueOnce(mockOrder);
-      m.orderItemFindMany.mockResolvedValueOnce([
-        { id: 1, quantity: 2, billedQuantity: 0 },
-      ]);
+      m.orderItemFindMany.mockResolvedValueOnce([{ id: 1, quantity: 2, billedQuantity: 0 }]);
       m.orderItemUpdateMany.mockResolvedValueOnce({ count: 1 });
       m.salesInvoiceFindFirst.mockResolvedValueOnce(null);
       m.cashSessionFindFirst.mockResolvedValueOnce({ id: 5, status: "OPEN" });
@@ -331,20 +367,20 @@ describe("Characterization: Sales, Customers, Payments & Realtime Domain Handler
         code: "PED-51",
         status: "Received",
         tables: [{ tableId: 1, table: { id: 1, number: 4 } }],
-        items: [{
-          id: 2,
-          productId: 10,
-          quantity: 2,
-          billedQuantity: 0,
-          unitPrice: 35,
-          subtotal: 70,
-          notes: null,
-          product: { name: "1 Pollo Entero" },
-        }],
+        items: [
+          {
+            id: 2,
+            productId: 10,
+            quantity: 2,
+            billedQuantity: 0,
+            unitPrice: 35,
+            subtotal: 70,
+            notes: null,
+            product: { name: "1 Pollo Entero" },
+          },
+        ],
       });
-      m.orderItemFindMany.mockResolvedValueOnce([
-        { id: 2, quantity: 2, billedQuantity: 0 },
-      ]);
+      m.orderItemFindMany.mockResolvedValueOnce([{ id: 2, quantity: 2, billedQuantity: 0 }]);
       m.orderItemUpdateMany.mockResolvedValueOnce({ count: 1 });
       m.salesInvoiceFindFirst.mockResolvedValueOnce(null);
       m.cashSessionFindFirst.mockResolvedValueOnce({ id: 5, status: "OPEN" });
@@ -377,7 +413,15 @@ describe("Characterization: Sales, Customers, Payments & Realtime Domain Handler
         { name: "1 Pollo Entero", quantity: 1, unitPrice: 35, subtotal: 35, notes: "" },
       ]);
       expect(json.remainingItems).toEqual([
-        { id: 2, productId: 10, name: "1 Pollo Entero", quantity: 1, unitPrice: 35, subtotal: 35, notes: "" },
+        {
+          id: 2,
+          productId: 10,
+          name: "1 Pollo Entero",
+          quantity: 1,
+          unitPrice: 35,
+          subtotal: 35,
+          notes: "",
+        },
       ]);
       expect(m.salesInvoiceItemCreateMany).toHaveBeenCalledWith({
         data: [expect.objectContaining({ orderItemId: 2, quantity: 1, subtotal: 35 })],
@@ -425,7 +469,12 @@ describe("Characterization: Sales, Customers, Payments & Realtime Domain Handler
         customer: { firstName: "Cliente", lastName: "General", documentNumber: "00000000" },
         items: [
           { id: 1, name: "1/4 Pollo a la Brasa", quantity: 1, subtotal: 21.9 },
-          ...Array.from({ length: 31 }, (_, index) => ({ id: index + 2, name: "1/4 Pollo a la Brasa", quantity: 2, subtotal: 43.8 })),
+          ...Array.from({ length: 31 }, (_, index) => ({
+            id: index + 2,
+            name: "1/4 Pollo a la Brasa",
+            quantity: 2,
+            subtotal: 43.8,
+          })),
         ],
         payments: [{ paymentType: { name: "Efectivo" } }],
       });
@@ -437,7 +486,11 @@ describe("Characterization: Sales, Customers, Payments & Realtime Domain Handler
       expect(res.status).toBe(200);
       expect(res.headers.get("content-type")).toBe("application/pdf");
       expect(res.headers.get("content-disposition")).toContain("inline");
-      expect(Buffer.from(await res.arrayBuffer()).subarray(0, 5).toString()).toBe("%PDF-");
+      expect(
+        Buffer.from(await res.arrayBuffer())
+          .subarray(0, 5)
+          .toString(),
+      ).toBe("%PDF-");
       expect(m.getVoucherPresignedUrl).not.toHaveBeenCalled();
     });
 
@@ -501,10 +554,13 @@ describe("Characterization: Sales, Customers, Payments & Realtime Domain Handler
         orderId: 10,
       });
 
-      const req = new NextRequest("http://localhost:3000/api/webhooks/mercadopago?type=payment&data.id=pay_999", {
-        method: "POST",
-        body: JSON.stringify({ data: { id: "pay_999" } }),
-      });
+      const req = new NextRequest(
+        "http://localhost:3000/api/webhooks/mercadopago?type=payment&data.id=pay_999",
+        {
+          method: "POST",
+          body: JSON.stringify({ data: { id: "pay_999" } }),
+        },
+      );
 
       const res = await postWebhook(req);
       const json = await res.json();

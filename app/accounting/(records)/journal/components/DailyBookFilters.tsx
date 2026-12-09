@@ -1,6 +1,7 @@
 "use client";
 
 import { Download, RefreshCw } from "lucide-react";
+import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -10,7 +11,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
 
 interface Props {
   from: string;

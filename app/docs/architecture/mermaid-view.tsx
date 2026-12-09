@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import { Copy, Check, FileCode, Layers } from 'lucide-react';
+import { Check, Copy, FileCode, Layers } from "lucide-react";
+import React, { useState } from "react";
 
 const MERMAID_DIAGRAM_CODE = `flowchart TD
     %% 1. PRESENTACION Y FRONTENDS
@@ -113,7 +113,8 @@ export function MermaidView() {
             Especificación de Arquitectura de Dominio (Formato Mermaid)
           </h2>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Diagrama canónico de las 6 capas del ERP Pollería, desde el Frontend hasta la Base de Datos, AWS S3 y servicios gubernamentales.
+            Diagrama canónico de las 6 capas del ERP Pollería, desde el Frontend hasta la Base de
+            Datos, AWS S3 y servicios gubernamentales.
           </p>
         </div>
 
@@ -143,7 +144,8 @@ export function MermaidView() {
             1. Frontends & Clientes Web
           </div>
           <p className="text-xs text-foreground/80">
-            POS Salón, Mozo Móvil, KDS Cocina, Compras, Inventario, Contabilidad, RRHH, Seguridad y Asistente IA.
+            POS Salón, Mozo Móvil, KDS Cocina, Compras, Inventario, Contabilidad, RRHH, Seguridad y
+            Asistente IA.
           </p>
         </div>
 
@@ -152,7 +154,8 @@ export function MermaidView() {
             2. Transporte & API Gateway
           </div>
           <p className="text-xs text-foreground/80">
-            createApiHandler, Guard RBAC (80+ permisos), validadores Zod y regla ESLint estricta de 0 Prisma en app/.
+            createApiHandler, Guard RBAC (80+ permisos), validadores Zod y regla ESLint estricta de
+            0 Prisma en app/.
           </p>
         </div>
 
@@ -161,7 +164,8 @@ export function MermaidView() {
             3. Servicios de Dominio DDD
           </div>
           <p className="text-xs text-foreground/80">
-            8 Bounded Contexts puros (sales, purchases, inventory, accounting, hr, security, settings, integrations).
+            8 Bounded Contexts puros (sales, purchases, inventory, accounting, hr, security,
+            settings, integrations).
           </p>
         </div>
 
@@ -170,7 +174,8 @@ export function MermaidView() {
             4. Microservicios IA Asistente
           </div>
           <p className="text-xs text-foreground/80">
-            ai-service (Python / XiYanSQL-QwenCoder-7B-QLoRA LoRA) y agents-service (Gemini / Groq) con rol de solo lectura ai_readonly.
+            ai-service (Python / XiYanSQL-QwenCoder-7B-QLoRA LoRA) y agents-service (Gemini / Groq)
+            con rol de solo lectura ai_readonly.
           </p>
         </div>
 
@@ -179,7 +184,8 @@ export function MermaidView() {
             5. Persistencia & PostgreSQL
           </div>
           <p className="text-xs text-foreground/80">
-            Prisma ORM Singleton en lib/prisma y PostgreSQL 16 serverless en Neon Tech con connection pooling PgBouncer.
+            Prisma ORM Singleton en lib/prisma y PostgreSQL 16 serverless en Neon Tech con
+            connection pooling PgBouncer.
           </p>
         </div>
 
@@ -188,7 +194,8 @@ export function MermaidView() {
             6. Servicios Externos & Cloud
           </div>
           <p className="text-xs text-foreground/80">
-            SUNAT (UBL 2.1 SOAP), Mercado Pago, Yape QR con webhooks HMAC, AWS S3 y hardware ESC/POS en red.
+            SUNAT (UBL 2.1 SOAP), Mercado Pago, Yape QR con webhooks HMAC, AWS S3 y hardware ESC/POS
+            en red.
           </p>
         </div>
       </div>
@@ -200,9 +207,7 @@ export function MermaidView() {
             <FileCode className="h-3.5 w-3.5 text-primary" />
             diagrama-arquitectura.mermaid
           </span>
-          <span className="text-[11px] text-muted-foreground">
-            Sintaxis nativa Mermaid v10+
-          </span>
+          <span className="text-[11px] text-muted-foreground">Sintaxis nativa Mermaid v10+</span>
         </div>
 
         <pre className="p-4 overflow-x-auto text-xs font-mono leading-relaxed text-foreground bg-muted/15 flex-1 select-all">

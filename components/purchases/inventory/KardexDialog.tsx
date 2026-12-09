@@ -1,14 +1,23 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { InventoryMovementType } from "@prisma/client";
+import { format } from "date-fns";
+import { es } from "date-fns/locale";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+  ArrowDownCircle,
+  ArrowUpCircle,
+  Info,
+  ListOrdered,
+  Loader2,
+  RefreshCw,
+  Search,
+} from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { TablePagination } from "@/components/purchases/shared/TablePagination";
+import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -25,31 +34,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { TablePagination } from "@/components/purchases/shared/TablePagination";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import {
-  getInventoryMovementsPaginated,
-  type GetInventoryMovementsFilters,
   type EnrichedInventoryMovement,
+  type GetInventoryMovementsFilters,
+  getInventoryMovementsPaginated,
 } from "@/lib/services/purchases/inventory-movement";
-import {
-  Search,
-  Loader2,
-  ArrowUpCircle,
-  ArrowDownCircle,
-  RefreshCw,
-  Info,
-  ListOrdered,
-} from "lucide-react";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { InventoryMovementType } from "@prisma/client";
-import { format } from "date-fns";
-import { es } from "date-fns/locale";
-import { ModuleHeader } from "@/components/shared/ModuleHeader";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Helpers
@@ -65,10 +55,7 @@ const MOVEMENT_LABELS: Record<InventoryMovementType, string> = {
   Adjustment: "Ajuste",
 };
 
-const MOVEMENT_COLORS: Record<
-  InventoryMovementType,
-  { badge: string; qty: string }
-> = {
+const MOVEMENT_COLORS: Record<InventoryMovementType, { badge: string; qty: string }> = {
   Purchase: {
     badge: "bg-emerald-100 text-emerald-800 border-emerald-200",
     qty: "text-emerald-700 font-semibold",
@@ -167,10 +154,7 @@ export function KardexDialog({
         pageSize,
         search: search.trim() || undefined,
         productId: productId !== "all" ? Number(productId) : undefined,
-        movementType:
-          movementType !== "all"
-            ? (movementType as InventoryMovementType)
-            : undefined,
+        movementType: movementType !== "all" ? (movementType as InventoryMovementType) : undefined,
         startDate: startDate ? new Date(startDate) : undefined,
         endDate: endDate ? new Date(endDate + "T23:59:59") : undefined,
       };
@@ -213,8 +197,9 @@ export function KardexDialog({
 
   const content = (
     <>
-        {/* El encabezado del diálogo se conserva para el uso modal. */}
-        {!inline && <DialogHeader className="px-5 py-3.5 border-b shrink-0 bg-slate-50/70 dark:bg-slate-900/50">
+      {/* El encabezado del diálogo se conserva para el uso modal. */}
+      {!inline && (
+        <DialogHeader className="px-5 py-3.5 border-b shrink-0 bg-slate-50/70 dark:bg-slate-900/50">
           <div className="flex flex-wrap items-center justify-between gap-3 pr-6">
             <div className="flex items-center gap-2.5">
               <span className="inline-flex items-center justify-center h-8 w-8 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400">
@@ -239,10 +224,14 @@ export function KardexDialog({
               {total} movimiento{total !== 1 ? "s" : ""}
             </span>
           </div>
-        </DialogHeader>}
+        </DialogHeader>
+      )}
 
-        {/* ── Filtros ── */}
-        {(!inline || filtersOpen) && <div className={`shrink-0 bg-card ${inline ? "rounded-xl border px-4 py-3" : "border-b px-5 py-3"}`}>
+      {/* ── Filtros ── */}
+      {(!inline || filtersOpen) && (
+        <div
+          className={`shrink-0 bg-card ${inline ? "rounded-xl border px-4 py-3" : "border-b px-5 py-3"}`}
+        >
           <div className="flex flex-wrap items-end gap-2.5">
             {/* Selector de insumo específico */}
             <div className="flex flex-col gap-1.5 flex-1 min-w-[190px] max-w-[240px]">
@@ -263,7 +252,8 @@ export function KardexDialog({
                   <SelectValue placeholder="Todos los insumos">
                     {productId === "all"
                       ? "Todos los insumos"
-                      : products.find((s) => s.id === Number(productId))?.name ?? "Todos los insumos"}
+                      : (products.find((s) => s.id === Number(productId))?.name ??
+                        "Todos los insumos")}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
@@ -272,8 +262,7 @@ export function KardexDialog({
                   </SelectItem>
                   {products.map((s) => (
                     <SelectItem key={s.id} value={String(s.id)} className="text-xs">
-                      {s.name}{" "}
-                      <span className="text-muted-foreground">({s.unitOfMeasure})</span>
+                      {s.name} <span className="text-muted-foreground">({s.unitOfMeasure})</span>
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -315,7 +304,8 @@ export function KardexDialog({
                   <SelectValue placeholder="Todos los tipos">
                     {movementType === "all"
                       ? "Todos los tipos"
-                      : MOVEMENT_LABELS[movementType as InventoryMovementType] ?? "Todos los tipos"}
+                      : (MOVEMENT_LABELS[movementType as InventoryMovementType] ??
+                        "Todos los tipos")}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
@@ -373,36 +363,38 @@ export function KardexDialog({
                   Limpiar
                 </Button>
               )}
-              {!inline && <Button
-                variant="outline"
-                size="sm"
-                onClick={() => fetchData()}
-                disabled={loading}
-                className="h-9 text-xs px-3 cursor-pointer shadow-2xs"
-              >
-                <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${loading ? "animate-spin" : ""}`} />
-                Refrescar
-              </Button>}
-            </div>
-          </div>
-        </div>}
-
-        {/* ── Tabla ── */}
-        <div className={`flex-1 overflow-y-auto py-2 ${inline ? "min-w-0" : "px-5"}`}>
-          {loading ? (
-            <div className="flex items-center justify-center h-56 gap-2 text-muted-foreground">
-              <Loader2 className="h-5 w-5 animate-spin text-primary" />
-              <span className="text-sm">Cargando movimientos del Kardex...</span>
-            </div>
-          ) : items.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-56 gap-2 text-muted-foreground">
-              <RefreshCw className="h-8 w-8 text-muted-foreground/30" />
-              <p className="text-sm font-medium">Sin movimientos registrados</p>
-              {hasFilters && (
-                <p className="text-xs">Prueba cambiando o limpiando los filtros</p>
+              {!inline && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => fetchData()}
+                  disabled={loading}
+                  className="h-9 text-xs px-3 cursor-pointer shadow-2xs"
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${loading ? "animate-spin" : ""}`} />
+                  Refrescar
+                </Button>
               )}
             </div>
-          ) : (() => {
+          </div>
+        </div>
+      )}
+
+      {/* ── Tabla ── */}
+      <div className={`flex-1 overflow-y-auto py-2 ${inline ? "min-w-0" : "px-5"}`}>
+        {loading ? (
+          <div className="flex items-center justify-center h-56 gap-2 text-muted-foreground">
+            <Loader2 className="h-5 w-5 animate-spin text-primary" />
+            <span className="text-sm">Cargando movimientos del Kardex...</span>
+          </div>
+        ) : items.length === 0 ? (
+          <div className="flex flex-col items-center justify-center h-56 gap-2 text-muted-foreground">
+            <RefreshCw className="h-8 w-8 text-muted-foreground/30" />
+            <p className="text-sm font-medium">Sin movimientos registrados</p>
+            {hasFilters && <p className="text-xs">Prueba cambiando o limpiando los filtros</p>}
+          </div>
+        ) : (
+          (() => {
             // Saldo condicional: solo si el primer item tiene saldoCorrido definido
             const showBalance = items.length > 0 && items[0].runningBalance !== undefined;
 
@@ -425,8 +417,13 @@ export function KardexDialog({
                                 <TooltipTrigger className="inline-flex items-center text-muted-foreground/80 hover:text-foreground cursor-help p-0.5 rounded transition-colors">
                                   <Info className="h-3.5 w-3.5 text-muted-foreground" />
                                 </TooltipTrigger>
-                                <TooltipContent side="top" align="center" className="max-w-xs text-xs p-2.5">
-                                  Stock del insumo después de aplicar este movimiento. El registro más reciente (arriba) refleja el stock actual.
+                                <TooltipContent
+                                  side="top"
+                                  align="center"
+                                  className="max-w-xs text-xs p-2.5"
+                                >
+                                  Stock del insumo después de aplicar este movimiento. El registro
+                                  más reciente (arriba) refleja el stock actual.
                                 </TooltipContent>
                               </Tooltip>
                             </TooltipProvider>
@@ -452,9 +449,7 @@ export function KardexDialog({
                           </TableCell>
 
                           {/* Insumo */}
-                          <TableCell className="font-medium">
-                            {m.product?.name ?? "—"}
-                          </TableCell>
+                          <TableCell className="font-medium">{m.product?.name ?? "—"}</TableCell>
 
                           {/* Tipo */}
                           <TableCell>
@@ -492,9 +487,7 @@ export function KardexDialog({
                           {/* Stock después (Saldo acumulado) — solo si corresponde */}
                           {showBalance && (
                             <TableCell className="text-right font-mono text-xs font-semibold text-slate-800 dark:text-slate-200">
-                              {m.runningBalance !== undefined
-                                ? m.runningBalance.toFixed(2)
-                                : "—"}
+                              {m.runningBalance !== undefined ? m.runningBalance.toFixed(2) : "—"}
                             </TableCell>
                           )}
 
@@ -528,24 +521,25 @@ export function KardexDialog({
                 </Table>
               </div>
             );
-          })()}
-        </div>
-
-        {/* ── Paginación ── */}
-        {!loading && total > 0 && (
-          <div className={`py-3 border-t shrink-0 ${inline ? "px-2" : "px-6"}`}>
-            <TablePagination
-              currentPage={page}
-              pageSize={pageSize}
-              totalItems={total}
-              onPageChange={setPage}
-              onPageSizeChange={(size) => {
-                setPageSize(size);
-                setPage(1);
-              }}
-            />
-          </div>
+          })()
         )}
+      </div>
+
+      {/* ── Paginación ── */}
+      {!loading && total > 0 && (
+        <div className={`py-3 border-t shrink-0 ${inline ? "px-2" : "px-6"}`}>
+          <TablePagination
+            currentPage={page}
+            pageSize={pageSize}
+            totalItems={total}
+            onPageChange={setPage}
+            onPageSizeChange={(size) => {
+              setPageSize(size);
+              setPage(1);
+            }}
+          />
+        </div>
+      )}
     </>
   );
 

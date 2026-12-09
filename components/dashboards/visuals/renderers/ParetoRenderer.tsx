@@ -1,24 +1,19 @@
 import React from "react";
 import {
-  ResponsiveContainer,
-  ComposedChart,
   Bar,
+  CartesianGrid,
+  ComposedChart,
+  Legend,
   Line,
+  ResponsiveContainer,
+  Tooltip,
   XAxis,
   YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
 } from "recharts";
 import { calculateParetoData } from "@/lib/dashboards/client-calculations";
-import { type VisualRendererProps, getLegendProps, getMetricFriendlyLabel } from "./renderer-types";
+import { getLegendProps, getMetricFriendlyLabel, type VisualRendererProps } from "./renderer-types";
 
-export function ParetoRenderer({
-  data,
-  format,
-  palette,
-  fieldLabelsMap,
-}: VisualRendererProps) {
+export function ParetoRenderer({ data, format, palette, fieldLabelsMap }: VisualRendererProps) {
   const rows = data.rows;
   const axisKey = data.meta.axis || "axis";
   const metrics = data.meta.metrics;
@@ -50,7 +45,9 @@ export function ParetoRenderer({
         <Tooltip
           formatter={(val: any, name: any) => [
             name === "% Acumulado" ? `${val}%` : Number(val).toLocaleString("es-PE"),
-            name === "% Acumulado" ? "% Acumulado" : getMetricFriendlyLabel(metricKey, fieldLabelsMap),
+            name === "% Acumulado"
+              ? "% Acumulado"
+              : getMetricFriendlyLabel(metricKey, fieldLabelsMap),
           ]}
         />
         {format.legend?.show && (

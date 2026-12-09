@@ -140,10 +140,7 @@ function isPayable(account: ExecutiveAccountInput): boolean {
 
 /** Activo corriente (10, 12, 16, 20, 24, 25) — alineado al Balance General. */
 function isCurrentAsset(account: ExecutiveAccountInput): boolean {
-  return (
-    account.type === "Activo" &&
-    startsWithCode(account, ["10", "12", "16", "20", "24", "25"])
-  );
+  return account.type === "Activo" && startsWithCode(account, ["10", "12", "16", "20", "24", "25"]);
 }
 
 /** Pasivo corriente (40, 41, 42, 46) — alineado al Balance General. */
@@ -209,9 +206,19 @@ export function buildExecutiveSummary(input: {
       key: "efectivo",
       label: "Efectivo",
       metrics: [
-        { key: "cash-received", label: "Efectivo recibido", value: cashReceived, format: "currency" },
+        {
+          key: "cash-received",
+          label: "Efectivo recibido",
+          value: cashReceived,
+          format: "currency",
+        },
         { key: "cash-spent", label: "Efectivo gastado", value: cashSpent, format: "currency" },
-        { key: "cash-surplus", label: "Superávit de efectivo", value: cashSurplus, format: "currency" },
+        {
+          key: "cash-surplus",
+          label: "Superávit de efectivo",
+          value: cashSurplus,
+          format: "currency",
+        },
         {
           key: "cash-closing",
           label: "Balance bancario de cierre",
@@ -226,7 +233,12 @@ export function buildExecutiveSummary(input: {
       label: "Rentabilidad",
       metrics: [
         { key: "income", label: "Ingreso", value: income, format: "currency" },
-        { key: "cost-of-income", label: "Costo de ingresos", value: costOfIncome, format: "currency" },
+        {
+          key: "cost-of-income",
+          label: "Costo de ingresos",
+          value: costOfIncome,
+          format: "currency",
+        },
         { key: "gross-profit", label: "Ganancia bruta", value: grossProfit, format: "currency" },
         { key: "expenses", label: "Gastos", value: expenses, format: "currency" },
         { key: "net-profit", label: "Ganancias netas", value: netProfit, format: "currency" },

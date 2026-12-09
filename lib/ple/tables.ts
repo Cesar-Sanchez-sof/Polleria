@@ -30,7 +30,7 @@ export function voucherTypeCode(label: string): string {
 
 /** Infers the table 2 code from a document number (11 digits = RUC, 8 = DNI). */
 export function identityDocFromNumber(
-  documentNumber: string | null | undefined
+  documentNumber: string | null | undefined,
 ): { type: string; number: string } | null {
   const digits = (documentNumber ?? "").trim();
   // Placeholder documents ("00000000") mean "no document".

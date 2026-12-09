@@ -1,21 +1,18 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   calculateDeltaPercentage,
-  calculateWaterfallData,
-  calculateParetoData,
   calculateMatrixPivot,
+  calculateParetoData,
+  calculateWaterfallData,
 } from "@/lib/dashboards/client-calculations";
-import { resolvePreviousRange, resolveDateRange } from "@/lib/dashboards/date-utils";
+import { resolveDateRange, resolvePreviousRange } from "@/lib/dashboards/date-utils";
+import { migrateWidgetConfigByRole, VISUAL_REGISTRY } from "@/lib/dashboards/visual-registry";
 import {
-  visualTypeSchema,
-  widgetConfigSchema,
   createDefaultWidgetConfig,
   type VisualType,
+  visualTypeSchema,
+  widgetConfigSchema,
 } from "@/lib/dashboards/widget-schema";
-import {
-  VISUAL_REGISTRY,
-  migrateWidgetConfigByRole,
-} from "@/lib/dashboards/visual-registry";
 
 describe("UI Parte C2: Cálculos de Cliente", () => {
   describe("1. Cascada (Waterfall)", () => {

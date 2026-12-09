@@ -9,11 +9,15 @@ vi.mock("@/lib/prisma", () => ({ prisma: { user: { findUnique: m.userFindUnique 
 vi.mock("@/lib/auth/current-session", () => ({ currentSession: m.currentSession }));
 
 // El setup global sustituye "@/lib/auth/permissions"; aquí se prueba la implementación real.
-const permissions = await vi.importActual<typeof import("@/lib/auth/permissions")>("@/lib/auth/permissions");
+const permissions =
+  await vi.importActual<typeof import("@/lib/auth/permissions")>("@/lib/auth/permissions");
 
 const session = { userId: 7, username: "ana", role: "CAJERO" };
 
-function user(codes: string[], options: { userActive?: boolean; roleActive?: boolean; system?: boolean } = {}) {
+function user(
+  codes: string[],
+  options: { userActive?: boolean; roleActive?: boolean; system?: boolean } = {},
+) {
   return {
     active: options.userActive ?? true,
     role: {
@@ -87,7 +91,9 @@ describe("exigirPermiso (server actions)", () => {
 
   it("lanza error sin permiso", async () => {
     m.userFindUnique.mockResolvedValue(user([]));
-    await expect(permissions.requirePermission("compras.crear")).rejects.toThrow("No tienes permiso");
+    await expect(permissions.requirePermission("compras.crear")).rejects.toThrow(
+      "No tienes permiso",
+    );
   });
 
   it("lanza error sin sesión", async () => {

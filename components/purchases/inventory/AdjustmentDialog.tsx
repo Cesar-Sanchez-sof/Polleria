@@ -1,15 +1,17 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { InventoryMovementType } from "@prisma/client";
+import React, { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogFooter,
-  DialogDescription,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -19,10 +21,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { registerInventoryAdjustment } from "@/lib/services/purchases/product";
-import { InventoryMovementType } from "@prisma/client";
-import { toast } from "sonner";
 import { Spinner } from "@/components/ui/spinner";
+import { registerInventoryAdjustment } from "@/lib/services/purchases/product";
 
 interface Product {
   id: number;
@@ -46,7 +46,7 @@ export function AdjustmentDialog({
 }: AdjustmentDialogProps) {
   const [loading, setLoading] = useState(false);
   const [movementType, setMovementType] = useState<InventoryMovementType>(
-    InventoryMovementType.Adjustment
+    InventoryMovementType.Adjustment,
   );
   const [actualQty, setActualQty] = useState<number>(0);
   const [reason, setReason] = useState("");
@@ -76,10 +76,10 @@ export function AdjustmentDialog({
         product.id,
         actualQty,
         reason,
-        movementType
+        movementType,
       );
       toast.success(
-        `${movementType === InventoryMovementType.Shrinkage ? "Merma" : "Ajuste"} de inventario registrado correctamente`
+        `${movementType === InventoryMovementType.Shrinkage ? "Merma" : "Ajuste"} de inventario registrado correctamente`,
       );
       onSuccess(updatedProduct);
       onOpenChange(false);
@@ -96,8 +96,8 @@ export function AdjustmentDialog({
         <DialogHeader>
           <DialogTitle>Registrar Ajuste / Merma de Inventario</DialogTitle>
           <DialogDescription>
-            Ajusta el stock real para el insumo <strong>{product.name}</strong>. Se
-            generará un movimiento en el Kardex por la diferencia.
+            Ajusta el stock real para el insumo <strong>{product.name}</strong>. Se generará un
+            movimiento en el Kardex por la diferencia.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4 py-2">
@@ -115,8 +115,8 @@ export function AdjustmentDialog({
                   difference > 0
                     ? "text-emerald-600"
                     : difference < 0
-                    ? "text-rose-600"
-                    : "text-muted-foreground"
+                      ? "text-rose-600"
+                      : "text-muted-foreground"
                 }`}
               >
                 {difference > 0 ? `+${difference.toFixed(2)}` : difference.toFixed(2)}{" "}
@@ -136,8 +136,8 @@ export function AdjustmentDialog({
                   {movementType === InventoryMovementType.Adjustment
                     ? "Ajuste de Inventario"
                     : movementType === InventoryMovementType.Shrinkage
-                    ? "Merma de Inventario"
-                    : undefined}
+                      ? "Merma de Inventario"
+                      : undefined}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent className="w-(--anchor-width) min-w-[320px]">

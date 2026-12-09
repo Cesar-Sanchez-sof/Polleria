@@ -1,7 +1,7 @@
 "use client";
 
-import { AdaptiveSelect } from "@/components/ui/searchable-select";
 import React from "react";
+import { AdaptiveSelect } from "@/components/ui/searchable-select";
 import type { DateGranularity } from "@/lib/dashboards/widget-schema";
 import type { CatalogField } from "@/lib/hooks/use-visual-data";
 
@@ -44,16 +44,16 @@ export function GranularitySelector({
             {g === "hourOfDay"
               ? "Hora del Día (Lima)"
               : g === "month"
-              ? "Mes"
-              : g === "day"
-              ? "Día"
-              : g === "weekday"
-              ? "Día de la semana"
-              : g === "quarter"
-              ? "Trimestre"
-              : g === "year"
-              ? "Año"
-              : g}
+                ? "Mes"
+                : g === "day"
+                  ? "Día"
+                  : g === "weekday"
+                    ? "Día de la semana"
+                    : g === "quarter"
+                      ? "Trimestre"
+                      : g === "year"
+                        ? "Año"
+                        : g}
           </option>
         ))}
       </AdaptiveSelect>

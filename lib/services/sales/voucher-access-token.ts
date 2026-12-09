@@ -10,7 +10,12 @@ function encryptionKey(): Buffer {
 
 /** Identificador opaco, autenticado y vinculado al usuario que recibió el enlace. */
 export function createVoucherAccessToken(invoiceId: number, userId: number): string {
-  if (!Number.isSafeInteger(invoiceId) || invoiceId <= 0 || !Number.isSafeInteger(userId) || userId <= 0) {
+  if (
+    !Number.isSafeInteger(invoiceId) ||
+    invoiceId <= 0 ||
+    !Number.isSafeInteger(userId) ||
+    userId <= 0
+  ) {
     throw new Error("Identificador de comprobante o usuario inválido.");
   }
   const iv = randomBytes(12);
@@ -21,14 +26,17 @@ export function createVoucherAccessToken(invoiceId: number, userId: number): str
 }
 
 export function readVoucherAccessToken(token: string, userId: number): number | null {
-  if (!/^[A-Za-z0-9_-]{39,120}$/.test(token) || !Number.isSafeInteger(userId) || userId <= 0) return null;
+  if (!/^[A-Za-z0-9_-]{39,120}$/.test(token) || !Number.isSafeInteger(userId) || userId <= 0)
+    return null;
   try {
     const data = Buffer.from(token, "base64url");
     if (data.length < 29 || data.toString("base64url") !== token) return null;
     const decipher = createDecipheriv("aes-256-gcm", encryptionKey(), data.subarray(0, 12));
     decipher.setAAD(Buffer.from(String(userId)));
     decipher.setAuthTag(data.subarray(-16));
-    const id = Number(Buffer.concat([decipher.update(data.subarray(12, -16)), decipher.final()]).toString("utf8"));
+    const id = Number(
+      Buffer.concat([decipher.update(data.subarray(12, -16)), decipher.final()]).toString("utf8"),
+    );
     return Number.isSafeInteger(id) && id > 0 ? id : null;
   } catch {
     return null;

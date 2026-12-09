@@ -1,22 +1,19 @@
 import { create } from "zustand";
+import { migrateWidgetConfigOnVisualTypeChange } from "@/lib/dashboards/compatibility";
+import { adaptLegacyWidget, createUnconfiguredWidgetConfig } from "@/lib/dashboards/legacy-adapter";
+import { getVisualRegistryEntry } from "@/lib/dashboards/visual-registry";
 import {
-  type WidgetConfig,
-  type VisualType,
-  type WidgetDataConfig,
-  type WidgetFormatConfig,
-  type MeasureAggregation,
-  type WidgetDateRange,
-  type WidgetSort,
+  createDefaultWidgetConfig,
   type DateGranularity,
   type DatePreset,
-  createDefaultWidgetConfig,
+  type MeasureAggregation,
+  type VisualType,
+  type WidgetConfig,
+  type WidgetDataConfig,
+  type WidgetDateRange,
+  type WidgetFormatConfig,
+  type WidgetSort,
 } from "@/lib/dashboards/widget-schema";
-import {
-  adaptLegacyWidget,
-  createUnconfiguredWidgetConfig,
-} from "@/lib/dashboards/legacy-adapter";
-import { migrateWidgetConfigOnVisualTypeChange } from "@/lib/dashboards/compatibility";
-import { getVisualRegistryEntry } from "@/lib/dashboards/visual-registry";
 
 export const MAX_HISTORY = 30;
 
@@ -90,7 +87,7 @@ export function cloneWidgets(widgets: CanvasWidget[]): CanvasWidget[] {
  * Compacta verticalmente los widgets sin solapar conservando sus anchos y columnas.
  */
 export function compactLayoutVertical(widgets: CanvasWidget[]): CanvasWidget[] {
-  const sorted = [...widgets].sort((a, b) => (a.y - b.y) || (a.x - b.x));
+  const sorted = [...widgets].sort((a, b) => a.y - b.y || a.x - b.x);
   const placed: CanvasWidget[] = [];
 
   for (const item of sorted) {
@@ -99,17 +96,13 @@ export function compactLayoutVertical(widgets: CanvasWidget[]): CanvasWidget[] {
       continue;
     }
 
-    const xCollisions = placed.filter(
-      (p) => item.x < p.x + p.w && item.x + item.w > p.x
-    );
+    const xCollisions = placed.filter((p) => item.x < p.x + p.w && item.x + item.w > p.x);
 
     const candidateYs = [0, ...xCollisions.map((p) => p.y + p.h)].sort((a, b) => a - b);
 
     let chosenY = 0;
     for (const candY of candidateYs) {
-      const collides = xCollisions.some(
-        (p) => candY < p.y + p.h && candY + item.h > p.y
-      );
+      const collides = xCollisions.some((p) => candY < p.y + p.h && candY + item.h > p.y);
       if (!collides) {
         chosenY = candY;
         break;
@@ -187,10 +180,10 @@ export interface DashboardEditorState {
   updateWidgetLayout: (
     widgetId: string,
     layout: { x: number; y: number; w: number; h: number },
-    commitHistory?: boolean
+    commitHistory?: boolean,
   ) => void;
   commitLayoutChange: (
-    layouts: readonly { i: string; x: number; y: number; w: number; h: number }[]
+    layouts: readonly { i: string; x: number; y: number; w: number; h: number }[],
   ) => void;
 
   // Historial Actions
@@ -217,28 +210,37 @@ export interface DashboardEditorState {
   changeWidgetDataset: (
     widgetId: string,
     dataset: string,
-    options?: { defaultDateField?: string; isTransactional?: boolean }
+    options?: { defaultDateField?: string; isTransactional?: boolean },
   ) => void;
   assignFieldToWell: (
     widgetId: string,
-    well: "axis" | "legend" | "values" | "values_column" | "values_line" | "values_x" | "values_y" | "values_size",
+    well:
+      | "axis"
+      | "legend"
+      | "values"
+      | "values_column"
+      | "values_line"
+      | "values_x"
+      | "values_y"
+      | "values_size",
     fieldId: string,
-    agg?: MeasureAggregation
+    agg?: MeasureAggregation,
   ) => void;
   removeFieldFromWell: (
     widgetId: string,
-    well: "axis" | "legend" | "values" | "values_column" | "values_line" | "values_x" | "values_y" | "values_size",
-    indexOrField?: number | string
+    well:
+      | "axis"
+      | "legend"
+      | "values"
+      | "values_column"
+      | "values_line"
+      | "values_x"
+      | "values_y"
+      | "values_size",
+    indexOrField?: number | string,
   ) => void;
-  updateMeasureAggregation: (
-    widgetId: string,
-    index: number,
-    agg: MeasureAggregation
-  ) => void;
-  updateWidgetDateRange: (
-    widgetId: string,
-    dateRange?: WidgetDateRange
-  ) => void;
+  updateMeasureAggregation: (widgetId: string, index: number, agg: MeasureAggregation) => void;
+  updateWidgetDateRange: (widgetId: string, dateRange?: WidgetDateRange) => void;
   updateWidgetSort: (widgetId: string, sort?: WidgetSort) => void;
   updateWidgetLimit: (widgetId: string, limit?: number) => void;
   updateWidgetGranularity: (widgetId: string, granularity?: DateGranularity) => void;
@@ -262,10 +264,7 @@ export function flushDebounceHistory(): void {
 }
 
 export const useDashboardEditorStore = create<DashboardEditorState>((set, get) => {
-  const recordSnapshot = (
-    newWidgets: CanvasWidget[],
-    nextSelectedId?: string | null
-  ) => {
+  const recordSnapshot = (newWidgets: CanvasWidget[], nextSelectedId?: string | null) => {
     const state = get();
     const cloned = cloneWidgets(newWidgets);
     const newHistory = state.history.slice(0, state.historyIndex + 1);
@@ -287,8 +286,7 @@ export const useDashboardEditorStore = create<DashboardEditorState>((set, get) =
 
     set({
       widgets: cloned,
-      selectedWidgetId:
-        nextSelectedId !== undefined ? nextSelectedId : state.selectedWidgetId,
+      selectedWidgetId: nextSelectedId !== undefined ? nextSelectedId : state.selectedWidgetId,
       selectedWidgetIds:
         nextSelectedId !== undefined
           ? nextSelectedId
@@ -396,7 +394,10 @@ export const useDashboardEditorStore = create<DashboardEditorState>((set, get) =
     addTextWidget: () => {
       flushDebounceHistory();
       const currentWidgets = get().widgets;
-      const maxY = currentWidgets.reduce((acc, curr) => Math.max(acc, (curr.y || 0) + (curr.h || 2)), 0);
+      const maxY = currentWidgets.reduce(
+        (acc, curr) => Math.max(acc, (curr.y || 0) + (curr.h || 2)),
+        0,
+      );
       const newId = `widget-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
       const baseConfig = createDefaultWidgetConfig("card", "Texto", "");
       const newWidget: CanvasWidget = {
@@ -425,7 +426,10 @@ export const useDashboardEditorStore = create<DashboardEditorState>((set, get) =
     addDividerWidget: () => {
       flushDebounceHistory();
       const currentWidgets = get().widgets;
-      const maxY = currentWidgets.reduce((acc, curr) => Math.max(acc, (curr.y || 0) + (curr.h || 2)), 0);
+      const maxY = currentWidgets.reduce(
+        (acc, curr) => Math.max(acc, (curr.y || 0) + (curr.h || 2)),
+        0,
+      );
       const newId = `widget-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
       const baseConfig = createDefaultWidgetConfig("card", "Separador", "");
       const newWidget: CanvasWidget = {
@@ -450,7 +454,10 @@ export const useDashboardEditorStore = create<DashboardEditorState>((set, get) =
     addImageWidget: (content: string) => {
       flushDebounceHistory();
       const currentWidgets = get().widgets;
-      const maxY = currentWidgets.reduce((acc, curr) => Math.max(acc, (curr.y || 0) + (curr.h || 2)), 0);
+      const maxY = currentWidgets.reduce(
+        (acc, curr) => Math.max(acc, (curr.y || 0) + (curr.h || 2)),
+        0,
+      );
       const newId = `widget-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
       const baseConfig = createDefaultWidgetConfig("card", "Imagen", "");
       const newWidget: CanvasWidget = {
@@ -509,7 +516,7 @@ export const useDashboardEditorStore = create<DashboardEditorState>((set, get) =
       const selected = widgets.filter((w) => selectedWidgetIds.includes(w.id));
       const minX = Math.min(...selected.map((w) => w.x));
       const nextWidgets = widgets.map((w) =>
-        selectedWidgetIds.includes(w.id) ? { ...w, x: minX } : w
+        selectedWidgetIds.includes(w.id) ? { ...w, x: minX } : w,
       );
       recordSnapshot(nextWidgets);
     },
@@ -559,9 +566,7 @@ export const useDashboardEditorStore = create<DashboardEditorState>((set, get) =
       });
       const nextWidgets = widgets.map((w) => {
         const newX = newPositions.get(w.id);
-        return newX !== undefined
-          ? { ...w, x: Math.max(0, Math.min(12 - w.w, newX)) }
-          : w;
+        return newX !== undefined ? { ...w, x: Math.max(0, Math.min(12 - w.w, newX)) } : w;
       });
       recordSnapshot(nextWidgets);
     },
@@ -580,7 +585,7 @@ export const useDashboardEditorStore = create<DashboardEditorState>((set, get) =
                 groupId,
               },
             }
-          : w
+          : w,
       );
       recordSnapshot(nextWidgets);
     },
@@ -590,15 +595,13 @@ export const useDashboardEditorStore = create<DashboardEditorState>((set, get) =
       const { widgets, selectedWidgetIds } = get();
       if (selectedWidgetIds.length === 0) return;
       const selected = widgets.filter((w) => selectedWidgetIds.includes(w.id));
-      const groupIds = new Set(
-        selected.map((w) => (w.config as any)?.groupId).filter(Boolean)
-      );
+      const groupIds = new Set(selected.map((w) => w.config.groupId).filter(Boolean));
       if (groupIds.size === 0) return;
       const nextWidgets = widgets.map((w) => {
-        const gId = (w.config as any)?.groupId;
+        const gId = w.config.groupId;
         if (gId && groupIds.has(gId)) {
           const clonedConfig = { ...w.config };
-          delete (clonedConfig as any).groupId;
+          delete clonedConfig.groupId;
           return {
             ...w,
             config: clonedConfig,
@@ -636,7 +639,7 @@ export const useDashboardEditorStore = create<DashboardEditorState>((set, get) =
           if (!oldToNewGroupMap.has(clonedConfig.groupId)) {
             oldToNewGroupMap.set(
               clonedConfig.groupId,
-              `group-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`
+              `group-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
             );
           }
           clonedConfig.groupId = oldToNewGroupMap.get(clonedConfig.groupId);
@@ -674,12 +677,16 @@ export const useDashboardEditorStore = create<DashboardEditorState>((set, get) =
 
     addWidget: (widgetPartial) => {
       flushDebounceHistory();
-      const id = widgetPartial?.id || `widget-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
+      const id =
+        widgetPartial?.id || `widget-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
       const title = widgetPartial?.title || "Visual sin configurar";
       const config = widgetPartial?.config || createUnconfiguredWidgetConfig(title);
 
       const currentWidgets = get().widgets;
-      const maxY = currentWidgets.reduce((acc, curr) => Math.max(acc, (curr.y || 0) + (curr.h || 4)), 0);
+      const maxY = currentWidgets.reduce(
+        (acc, curr) => Math.max(acc, (curr.y || 0) + (curr.h || 4)),
+        0,
+      );
 
       const regEntry = getVisualRegistryEntry(config.visualType);
       const defW = regEntry.defaultSize.w;
@@ -796,7 +803,7 @@ export const useDashboardEditorStore = create<DashboardEditorState>((set, get) =
                 w: layout.w,
                 h: layout.h,
               }
-            : w
+            : w,
         );
         recordSnapshot(nextWidgets);
       } else {
@@ -810,7 +817,7 @@ export const useDashboardEditorStore = create<DashboardEditorState>((set, get) =
                   w: layout.w,
                   h: layout.h,
                 }
-              : w
+              : w,
           ),
           isDirty: true,
         }));
@@ -824,12 +831,7 @@ export const useDashboardEditorStore = create<DashboardEditorState>((set, get) =
       const nextWidgets = widgets.map((w) => {
         const item = layouts.find((l) => l.i === w.id);
         if (!item) return w;
-        if (
-          w.x !== item.x ||
-          w.y !== item.y ||
-          w.w !== item.w ||
-          w.h !== item.h
-        ) {
+        if (w.x !== item.x || w.y !== item.y || w.w !== item.w || w.h !== item.h) {
           changed = true;
           return {
             ...w,
@@ -853,8 +855,7 @@ export const useDashboardEditorStore = create<DashboardEditorState>((set, get) =
       if (historyIndex <= 0) return;
       const newIndex = historyIndex - 1;
       const restoredWidgets = cloneWidgets(history[newIndex]);
-      const isDirty =
-        savedSnapshotIndex === null || newIndex !== savedSnapshotIndex;
+      const isDirty = savedSnapshotIndex === null || newIndex !== savedSnapshotIndex;
 
       set({
         widgets: restoredWidgets,
@@ -871,8 +872,7 @@ export const useDashboardEditorStore = create<DashboardEditorState>((set, get) =
       if (historyIndex >= history.length - 1) return;
       const newIndex = historyIndex + 1;
       const restoredWidgets = cloneWidgets(history[newIndex]);
-      const isDirty =
-        savedSnapshotIndex === null || newIndex !== savedSnapshotIndex;
+      const isDirty = savedSnapshotIndex === null || newIndex !== savedSnapshotIndex;
 
       set({
         widgets: restoredWidgets,
@@ -1118,7 +1118,9 @@ export const useDashboardEditorStore = create<DashboardEditorState>((set, get) =
 
         if (well === "values") {
           const reg = getVisualRegistryEntry(visualType);
-          const valWell = reg.wells.find((wl) => wl.role === "values" || wl.role === "values_column");
+          const valWell = reg.wells.find(
+            (wl) => wl.role === "values" || wl.role === "values_column",
+          );
           const isSingleValue = valWell?.max === 1;
           let nextValues = [...currentData.values];
 
@@ -1195,7 +1197,9 @@ export const useDashboardEditorStore = create<DashboardEditorState>((set, get) =
               nextValues = nextValues.filter((_, idx) => idx !== actualIndex);
             }
           } else if (typeof indexOrField === "string") {
-            nextValues = nextValues.filter((v) => !(v.field === indexOrField && (v.series || "column") === series));
+            nextValues = nextValues.filter(
+              (v) => !(v.field === indexOrField && (v.series || "column") === series),
+            );
           } else {
             nextValues = nextValues.filter((v) => (v.series || "column") !== series);
           }
@@ -1261,7 +1265,7 @@ export const useDashboardEditorStore = create<DashboardEditorState>((set, get) =
       const nextWidgets = get().widgets.map((w) => {
         if (w.id !== widgetId) return w;
         const nextValues = w.config.data.values.map((v, idx) =>
-          idx === index ? { ...v, agg } : v
+          idx === index ? { ...v, agg } : v,
         );
         return {
           ...w,

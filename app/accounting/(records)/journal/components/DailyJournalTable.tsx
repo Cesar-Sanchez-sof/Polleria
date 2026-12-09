@@ -1,18 +1,18 @@
 "use client";
 
-import { useMemo } from "react";
 import { ExternalLink, Inbox, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useMemo } from "react";
 import { DataTable, type DataTableColumn } from "@/components/shared/DataTable";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Tag } from "@/components/shared/TagCell";
+import { Button } from "@/components/ui/button";
 import {
-  formatDate,
-  formatCurrency,
-  formatDateTimePeru,
-  formatTimePeru,
   type DailyBookEntry,
   type DailyBookLine,
+  formatCurrency,
+  formatDate,
+  formatDateTimePeru,
+  formatTimePeru,
 } from "@/lib/services/accounting/daily-book.service";
 
 interface Props {
@@ -114,7 +114,9 @@ export function DailyJournalTable({
             className="group/entry flex w-full cursor-pointer flex-wrap items-center gap-x-4 gap-y-1.5 text-left"
           >
             <div className="flex flex-col">
-              <span className="tabular-nums text-sm font-medium text-slate-800">{formatDate(entry.date)}</span>
+              <span className="tabular-nums text-sm font-medium text-slate-800">
+                {formatDate(entry.date)}
+              </span>
               {entry.createdAt && (
                 <span
                   className="text-[10px] text-slate-400 tabular-nums font-normal"
@@ -145,11 +147,15 @@ export function DailyJournalTable({
             </span>
             <span className="ml-auto flex items-center gap-4 text-sm font-bold tabular-nums text-slate-900">
               <span>
-                <span className="mr-1 text-[10px] font-semibold uppercase text-slate-400">Debe</span>
+                <span className="mr-1 text-[10px] font-semibold uppercase text-slate-400">
+                  Debe
+                </span>
                 {formatCurrency(entry.totals.debit)}
               </span>
               <span>
-                <span className="mr-1 text-[10px] font-semibold uppercase text-slate-400">Haber</span>
+                <span className="mr-1 text-[10px] font-semibold uppercase text-slate-400">
+                  Haber
+                </span>
                 {formatCurrency(entry.totals.credit)}
               </span>
             </span>
@@ -164,7 +170,13 @@ export function DailyJournalTable({
               title: "No se encontraron asientos para el periodo seleccionado",
               description: "Ajusta la búsqueda, el estado o las fechas para ampliar el listado.",
               action: hasFilters ? (
-                <Button type="button" size="sm" variant="outline" onClick={onClearFilters} className="gap-1.5 text-xs">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={onClearFilters}
+                  className="gap-1.5 text-xs"
+                >
                   <X className="h-3.5 w-3.5" />
                   Limpiar filtros
                 </Button>

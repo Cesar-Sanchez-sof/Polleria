@@ -1,11 +1,11 @@
 "use server";
 
+import { requirePermission } from "@/lib/auth/permissions";
 import { prisma } from "@/lib/prisma";
 import {
   postPurchaseJournalEntries,
   postPurchasePaymentJournalEntry,
 } from "@/lib/services/accounting/accounting-posting.service";
-import { requirePermission } from "@/lib/auth/permissions";
 import { auditPurchase, plain } from "./purchase-audit";
 
 export interface PurchaseVoucherInput {
@@ -77,7 +77,9 @@ export async function createPurchaseVoucher(data: PurchaseVoucherInput) {
       },
     });
     if (duplicate) {
-      throw new Error(`El comprobante ${data.voucherType} ${data.series}-${data.number} ya existe para este proveedor`);
+      throw new Error(
+        `El comprobante ${data.voucherType} ${data.series}-${data.number} ya existe para este proveedor`,
+      );
     }
 
     const order = await tx.purchaseOrder.findUnique({
@@ -218,7 +220,7 @@ export async function getPurchaseVouchers() {
 export async function registerPurchasePayment(
   purchaseInvoiceId: number,
   paymentTypeId: number,
-  amount: number
+  amount: number,
 ) {
   const session = await requirePermission("compras.editar");
   if (amount <= 0) {
@@ -271,7 +273,7 @@ export async function registerPurchasePayment(
         ...payment,
         amount: Number(payment.amount),
         journalEntryId,
-      })
+      }),
     );
   });
 
@@ -282,7 +284,11 @@ export async function registerPurchasePayment(
     description: `Registró un pago de S/ ${amount.toFixed(2)} al comprobante ${voucher.voucherType} ${voucher.series}-${voucher.number}`,
     details: {
       before: { pending_balance: Math.round(pendingBalance * 100) / 100 },
-      after: { amount, payment_type_id: paymentTypeId, pending_balance: Math.round((pendingBalance - amount) * 100) / 100 },
+      after: {
+        amount,
+        payment_type_id: paymentTypeId,
+        pending_balance: Math.round((pendingBalance - amount) * 100) / 100,
+      },
     },
   });
   return paid;
@@ -300,7 +306,6 @@ export async function getPaymentTypes() {
     return [];
   }
 }
-
 
 /** Devuelve los comprobantes de compra locales formateados para cotejo/conciliación SIRE. */
 export async function listLocalPurchasesForReconciliation() {

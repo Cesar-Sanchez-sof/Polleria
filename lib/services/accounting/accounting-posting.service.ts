@@ -16,13 +16,13 @@
  *  21 Productos terminados (DEBE) / 24 Materias primas (y 20/21 si el insumo no es materia prima) (HABER)
  */
 import { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
 import {
   buildClosingLines,
   CLOSING_BOOK,
   ClosedPeriodError,
   RETAINED_EARNINGS_CODE,
 } from "@/lib/accounting/closing";
+import { prisma } from "@/lib/prisma";
 
 type Tx = Prisma.TransactionClient;
 
@@ -35,14 +35,14 @@ const ACCOUNT_CODES = {
   merchandise: "201",
   rawMaterials: "241",
   finishedProducts: "211", // Productos terminados (lo que sale de una transformación)
-  purchases: "601",       // Compras (Elemento 6)
+  purchases: "601", // Compras (Elemento 6)
   inventoryVariation: "611", // Variación de inventarios (Elemento 6 — cuenta correctora)
   payables: "421",
-  igvCredit: "40111",       // IGV - Cuenta propia (Elemento 4)
+  igvCredit: "40111", // IGV - Cuenta propia (Elemento 4)
   sales: "701",
   costOfSales: "691",
-  otherExpenses: "659",   // Otros Gastos de Gestión (salidas de caja chica / emergencias / faltantes)
-  otherIncomes: "701",    // Ventas / Otros ingresos (sobrantes de caja)
+  otherExpenses: "659", // Otros Gastos de Gestión (salidas de caja chica / emergencias / faltantes)
+  otherIncomes: "701", // Ventas / Otros ingresos (sobrantes de caja)
 } as const;
 
 const BOOK_SALES = "Ventas";
@@ -124,27 +124,47 @@ async function resolveAccountIds(tx: Tx, codes: string[]): Promise<Map<string, n
   if (missing.length > 0) {
     for (const code of missing) {
       const defaultName =
-        code === "659" ? "Otros Gastos de Gestión" :
-        code === "101" ? "Caja" :
-        code === "102" ? "Billeteras Digitales (Yape)" :
-        code === "104" ? "Bancos - Cuentas Corrientes" :
-        code === "211" ? "Productos Terminados" :
-        code === "701" ? "Ventas de Mercaderías" :
-        code === "141" ? "Adelantos de Remuneraciones al Personal" :
-        code === "627" ? "Seguridad y Previsión Social (EsSalud/SIS)" :
-        code === "4031" ? "EsSalud por Pagar" :
-        code === "4032" ? "ONP por Pagar" :
-        code === "407" ? "Administradoras de Fondos de Pensiones por Pagar" :
-        code === "411" ? "Remuneraciones por Pagar" :
-        code === "621" ? "Gastos de Personal" :
-        code === "6214" ? "Gratificaciones y Bonificación Extraordinaria" :
-        code === "6215" ? "Vacaciones" :
-        code === "6251" ? "Compensación por Tiempo de Servicios (CTS)" :
-        `Cuenta ${code}`;
+        code === "659"
+          ? "Otros Gastos de Gestión"
+          : code === "101"
+            ? "Caja"
+            : code === "102"
+              ? "Billeteras Digitales (Yape)"
+              : code === "104"
+                ? "Bancos - Cuentas Corrientes"
+                : code === "211"
+                  ? "Productos Terminados"
+                  : code === "701"
+                    ? "Ventas de Mercaderías"
+                    : code === "141"
+                      ? "Adelantos de Remuneraciones al Personal"
+                      : code === "627"
+                        ? "Seguridad y Previsión Social (EsSalud/SIS)"
+                        : code === "4031"
+                          ? "EsSalud por Pagar"
+                          : code === "4032"
+                            ? "ONP por Pagar"
+                            : code === "407"
+                              ? "Administradoras de Fondos de Pensiones por Pagar"
+                              : code === "411"
+                                ? "Remuneraciones por Pagar"
+                                : code === "621"
+                                  ? "Gastos de Personal"
+                                  : code === "6214"
+                                    ? "Gratificaciones y Bonificación Extraordinaria"
+                                    : code === "6215"
+                                      ? "Vacaciones"
+                                      : code === "6251"
+                                        ? "Compensación por Tiempo de Servicios (CTS)"
+                                        : `Cuenta ${code}`;
       const defaultType =
-        code.startsWith("1") || code.startsWith("2") ? "Activo" :
-        code.startsWith("4") ? "Pasivo" :
-        code.startsWith("6") ? "Gasto" : "Ingreso";
+        code.startsWith("1") || code.startsWith("2")
+          ? "Activo"
+          : code.startsWith("4")
+            ? "Pasivo"
+            : code.startsWith("6")
+              ? "Gasto"
+              : "Ingreso";
       const created = await tx.accountingAccount.upsert({
         where: { code },
         update: { active: true },
@@ -231,28 +251,31 @@ async function createBalancedEntry(
           periodId,
           salesInvoiceId: input.salesInvoiceId ?? null,
           purchaseInvoiceId: input.purchaseInvoiceId ?? null,
-    entryDetails: {
-      create: [
-        {
-          accountId: input.debitAccountId,
-          description: (input.debitLineDescription ?? input.description).slice(0, 200),
-          debit: amount,
-          credit: 0,
+          entryDetails: {
+            create: [
+              {
+                accountId: input.debitAccountId,
+                description: (input.debitLineDescription ?? input.description).slice(0, 200),
+                debit: amount,
+                credit: 0,
+              },
+              {
+                accountId: input.creditAccountId,
+                description: (input.creditLineDescription ?? input.description).slice(0, 200),
+                debit: 0,
+                credit: amount,
+              },
+            ],
+          },
         },
-        {
-          accountId: input.creditAccountId,
-          description: (input.creditLineDescription ?? input.description).slice(0, 200),
-          debit: 0,
-          credit: amount,
-        },
-      ],
-    },
-  },
-  select: { id: true },
-});
+        select: { id: true },
+      });
       createdId = entry.id;
     } catch (err) {
-      const code = err && typeof err === "object" && "code" in err ? (err as { code?: string }).code : undefined;
+      const code =
+        err && typeof err === "object" && "code" in err
+          ? (err as { code?: string }).code
+          : undefined;
       if (code !== "P2002") throw err;
     }
   }
@@ -275,14 +298,21 @@ export function pickPaymentAccountTarget(
 ): PaymentAccountTarget {
   const name = (paymentMethodName || "").toLowerCase();
   if (name.includes("yape") || name.includes("billetera")) {
-    const accountId = accounts.get(ACCOUNT_CODES.digitalWallet) ?? accounts.get(ACCOUNT_CODES.banks)!;
+    const accountId =
+      accounts.get(ACCOUNT_CODES.digitalWallet) ?? accounts.get(ACCOUNT_CODES.banks)!;
     return {
       accountId,
       accountCode: ACCOUNT_CODES.digitalWallet,
       label: "Billetera Digital (Yape)",
     };
   }
-  if (name.includes("tarjeta") || name.includes("pos") || name.includes("visa") || name.includes("mastercard") || name.includes("tap")) {
+  if (
+    name.includes("tarjeta") ||
+    name.includes("pos") ||
+    name.includes("visa") ||
+    name.includes("mastercard") ||
+    name.includes("tap")
+  ) {
     const accountId = accounts.get(ACCOUNT_CODES.banks)!;
     return {
       accountId,
@@ -332,7 +362,10 @@ export interface PostSaleJournalInput {
  * Posts the 5 academic journal entries for a registered sale.
  * Must run inside the same Prisma transaction as the sale voucher.
  */
-export async function postSaleJournalEntries(tx: Tx, input: PostSaleJournalInput): Promise<number[]> {
+export async function postSaleJournalEntries(
+  tx: Tx,
+  input: PostSaleJournalInput,
+): Promise<number[]> {
   const subtotal = round2(input.subtotal);
   const igv = round2(input.igv);
   const total = round2(input.total);
@@ -417,7 +450,7 @@ export async function postSaleJournalEntries(tx: Tx, input: PostSaleJournalInput
           amount: part.amount,
           debitLineDescription: `Ingreso a ${target.label}`,
           creditLineDescription: "Cancelación de cuenta por cobrar",
-        })
+        }),
       );
     }
   } else {
@@ -436,12 +469,14 @@ export async function postSaleJournalEntries(tx: Tx, input: PostSaleJournalInput
         amount: total,
         debitLineDescription: `Ingreso a ${target.label}`,
         creditLineDescription: "Cancelación de cuenta por cobrar",
-      })
+      }),
     );
   }
 
   // 3) Costo de ventas: lo que costó lo vendido, una baja por cada cuenta de inventario de origen
-  const costLines = input.orderId ? buildSaleCostLines(await loadSaleCostItems(tx, input.orderId)) : [];
+  const costLines = input.orderId
+    ? buildSaleCostLines(await loadSaleCostItems(tx, input.orderId))
+    : [];
   for (const cost of costLines) {
     const label = SALE_COST_LABELS[cost.accountCode] ?? "inventario";
     ids.push(
@@ -458,7 +493,7 @@ export async function postSaleJournalEntries(tx: Tx, input: PostSaleJournalInput
         amount: cost.amount,
         debitLineDescription: `Costo de ventas — ${label}`,
         creditLineDescription: `Salida de inventario de ${label}`,
-      })
+      }),
     );
   }
 
@@ -501,12 +536,17 @@ function unitCostOf(item: SaleCostItem): number {
  * Cada línea se valoriza con el costo registrado en la venta; si no hay, con el costo promedio del producto
  * y, en último caso, con el costo de su receta. Un producto sin ningún costo conocido aporta cero.
  */
-export function buildSaleCostLines(items: readonly SaleCostItem[]): Array<{ accountCode: string; amount: number }> {
+export function buildSaleCostLines(
+  items: readonly SaleCostItem[],
+): Array<{ accountCode: string; amount: number }> {
   const byAccount = new Map<string, number>();
   for (const item of items) {
     const amount = item.quantity * unitCostOf(item);
     if (!(amount > 0)) continue;
-    const accountCode = inventoryAccountCode({ type: item.product.type, hasRecipe: item.product.recipe.length > 0 });
+    const accountCode = inventoryAccountCode({
+      type: item.product.type,
+      hasRecipe: item.product.recipe.length > 0,
+    });
     byAccount.set(accountCode, (byAccount.get(accountCode) ?? 0) + amount);
   }
   return SALE_COST_ACCOUNT_ORDER.flatMap((accountCode) => {
@@ -542,7 +582,10 @@ async function loadSaleCostItems(tx: Tx, orderId: number): Promise<SaleCostItem[
 
   return rows.map((row) => {
     const moved = row.inventoryMovements.reduce((sum, m) => sum + Number(m.quantity), 0);
-    const movedCost = row.inventoryMovements.reduce((sum, m) => sum + Number(m.quantity) * Number(m.unitCost ?? 0), 0);
+    const movedCost = row.inventoryMovements.reduce(
+      (sum, m) => sum + Number(m.quantity) * Number(m.unitCost ?? 0),
+      0,
+    );
     return {
       quantity: row.quantity,
       recordedUnitCost: moved > 0 ? movedCost / moved : null,
@@ -757,10 +800,7 @@ export async function postPurchaseJournalEntries(
   //    HABER: 10 Caja/Bancos
   // -----------------------------------------------------------------------
   if (input.paymentCondition === "Contado") {
-    const cashAccountId = pickCashOrBankAccountId(
-      accounts,
-      input.paymentMethodName || "Efectivo",
-    );
+    const cashAccountId = pickCashOrBankAccountId(accounts, input.paymentMethodName || "Efectivo");
     ids.push(
       await createBalancedEntry(tx, {
         date,
@@ -954,10 +994,7 @@ export async function postCashSessionOpeningJournalEntry(
   const amount = round2(input.initialAmount);
   if (amount <= 0) return null;
 
-  const accounts = await resolveAccountIds(tx, [
-    ACCOUNT_CODES.cash,
-    ACCOUNT_CODES.banks,
-  ]);
+  const accounts = await resolveAccountIds(tx, [ACCOUNT_CODES.cash, ACCOUNT_CODES.banks]);
   const date = toUtcDateOnly(input.entryDate ?? new Date());
 
   const observation = input.denominationsSummary
@@ -999,10 +1036,7 @@ export async function postCashMovementExpenseJournalEntry(
   const amount = round2(input.amount);
   if (amount <= 0) throw new Error("El monto de la salida de caja debe ser mayor a 0.");
 
-  const accounts = await resolveAccountIds(tx, [
-    ACCOUNT_CODES.otherExpenses,
-    ACCOUNT_CODES.cash,
-  ]);
+  const accounts = await resolveAccountIds(tx, [ACCOUNT_CODES.otherExpenses, ACCOUNT_CODES.cash]);
   const date = toUtcDateOnly(input.entryDate ?? new Date());
 
   return createBalancedEntry(tx, {
@@ -1109,7 +1143,10 @@ export async function postCashSessionClosingJournalEntries(
 const BOOK_GENERAL_JOURNAL = "Operaciones varias";
 
 /** Cuenta de inventario de un producto: materia prima (241), producto transformado (211) o mercadería (201). */
-export function inventoryAccountCode(product: { type: "RawMaterial" | "FinishedProduct"; hasRecipe: boolean }): string {
+export function inventoryAccountCode(product: {
+  type: "RawMaterial" | "FinishedProduct";
+  hasRecipe: boolean;
+}): string {
   if (product.type === "RawMaterial") return ACCOUNT_CODES.rawMaterials;
   return product.hasRecipe ? ACCOUNT_CODES.finishedProducts : ACCOUNT_CODES.merchandise;
 }
@@ -1143,7 +1180,10 @@ export async function postTransformationJournalEntries(
   const total = round2([...byAccount.values()].reduce((sum, v) => sum + v, 0));
   if (total <= 0) return [];
 
-  const accounts = await resolveAccountIds(tx, [ACCOUNT_CODES.finishedProducts, ...byAccount.keys()]);
+  const accounts = await resolveAccountIds(tx, [
+    ACCOUNT_CODES.finishedProducts,
+    ...byAccount.keys(),
+  ]);
   const date = toUtcDateOnly(input.entryDate ?? new Date());
   const periodId = await ensureOpenPeriod(tx, date);
 
@@ -1186,7 +1226,13 @@ export async function postTransformationJournalEntries(
  */
 export async function reverseTransformationJournalEntries(
   tx: Tx,
-  input: { transformationId: number; label: string; reason: string; entryDate?: Date; responsible?: string },
+  input: {
+    transformationId: number;
+    label: string;
+    reason: string;
+    entryDate?: Date;
+    responsible?: string;
+  },
 ): Promise<number[]> {
   const originals = await tx.journalEntry.findMany({
     where: {
@@ -1245,7 +1291,11 @@ export async function postYearEndClosingEntry(
   const grouped = await tx.journalEntryDetail.groupBy({
     by: ["accountId"],
     where: {
-      entry: { status: true, book: { not: CLOSING_BOOK }, entryDate: { gte: yearStart, lte: date } },
+      entry: {
+        status: true,
+        book: { not: CLOSING_BOOK },
+        entryDate: { gte: yearStart, lte: date },
+      },
       account: { type: { in: ["Ingreso", "Gasto", "Costo"] } },
     },
     _sum: { debit: true, credit: true },
@@ -1358,16 +1408,25 @@ export async function postJournalEntryLines(
   const credit = round2(lines.reduce((s, l) => s + l.credit, 0));
   if (lines.length < 2 || debit <= 0) throw new Error(`Asiento sin importes: ${input.description}`);
   if (Math.abs(debit - credit) > 0.009) {
-    throw new Error(`El asiento "${input.description}" no cuadra (Debe ${debit.toFixed(2)} ≠ Haber ${credit.toFixed(2)})`);
+    throw new Error(
+      `El asiento "${input.description}" no cuadra (Debe ${debit.toFixed(2)} ≠ Haber ${credit.toFixed(2)})`,
+    );
   }
 
   const date = toUtcDateOnly(input.date);
-  const period = await tx.accountingPeriod.findFirst({ where: { startDate: { lte: date }, endDate: { gte: date } } });
+  const period = await tx.accountingPeriod.findFirst({
+    where: { startDate: { lte: date }, endDate: { gte: date } },
+  });
   if (period?.status === "CLOSED") {
-    throw new Error("El periodo contable de esa fecha está cerrado: no se pueden registrar asientos");
+    throw new Error(
+      "El periodo contable de esa fecha está cerrado: no se pueden registrar asientos",
+    );
   }
   const periodId = period?.id ?? (await ensureOpenPeriod(tx, date));
-  const accounts = await resolveAccountIds(tx, lines.map((l) => l.accountCode));
+  const accounts = await resolveAccountIds(
+    tx,
+    lines.map((l) => l.accountCode),
+  );
 
   for (let attempt = 0; attempt < 5; attempt++) {
     try {
@@ -1395,7 +1454,10 @@ export async function postJournalEntryLines(
       });
       return entry.id;
     } catch (err) {
-      const code = err && typeof err === "object" && "code" in err ? (err as { code?: string }).code : undefined;
+      const code =
+        err && typeof err === "object" && "code" in err
+          ? (err as { code?: string }).code
+          : undefined;
       if (code !== "P2002") throw err;
     }
   }
@@ -1405,9 +1467,20 @@ export async function postJournalEntryLines(
 /** Entrega de un adelanto: 141 Adelantos al personal (DEBE) / 10 Caja, billetera o bancos (HABER). */
 export async function postSalaryAdvanceJournalEntry(
   tx: Tx,
-  input: { advanceId: number; employeeName: string; amount: number; paymentMethodName: string; date?: Date; responsible?: string },
+  input: {
+    advanceId: number;
+    employeeName: string;
+    amount: number;
+    paymentMethodName: string;
+    date?: Date;
+    responsible?: string;
+  },
 ): Promise<number> {
-  const accounts = await resolveAccountIds(tx, [ACCOUNT_CODES.cash, ACCOUNT_CODES.digitalWallet, ACCOUNT_CODES.banks]);
+  const accounts = await resolveAccountIds(tx, [
+    ACCOUNT_CODES.cash,
+    ACCOUNT_CODES.digitalWallet,
+    ACCOUNT_CODES.banks,
+  ]);
   const target = pickPaymentAccountTarget(accounts, input.paymentMethodName);
   return postJournalEntryLines(tx, {
     date: input.date ?? new Date(),
@@ -1416,8 +1489,16 @@ export async function postSalaryAdvanceJournalEntry(
     responsible: input.responsible ?? "Recursos Humanos",
     observation: `Adelanto de sueldo #${input.advanceId}`,
     lines: [
-      { accountCode: PAYROLL_ACCOUNTS.advances, debit: input.amount, description: `Adelanto de remuneraciones a ${input.employeeName}` },
-      { accountCode: target.accountCode, credit: input.amount, description: `Salida de ${target.label}` },
+      {
+        accountCode: PAYROLL_ACCOUNTS.advances,
+        debit: input.amount,
+        description: `Adelanto de remuneraciones a ${input.employeeName}`,
+      },
+      {
+        accountCode: target.accountCode,
+        credit: input.amount,
+        description: `Salida de ${target.label}`,
+      },
     ],
   });
 }
@@ -1425,7 +1506,8 @@ export async function postSalaryAdvanceJournalEntry(
 /** Cuenta de caja/bancos según el medio de pago (para el pago de la planilla). */
 export function paymentAccountCode(paymentMethodName: string): string {
   const name = (paymentMethodName || "").toLowerCase();
-  if (name.includes("yape") || name.includes("plin") || name.includes("billetera")) return ACCOUNT_CODES.digitalWallet;
+  if (name.includes("yape") || name.includes("plin") || name.includes("billetera"))
+    return ACCOUNT_CODES.digitalWallet;
   if (name.includes("efectivo")) return ACCOUNT_CODES.cash;
   return ACCOUNT_CODES.banks;
 }

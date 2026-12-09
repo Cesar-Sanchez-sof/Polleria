@@ -1,5 +1,7 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
 import type { NextRequest } from "next/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+type MockRecord = Record<string, unknown>;
 
 // 1. Hoisted mocks para Prisma y dependencias
 const {
@@ -10,9 +12,9 @@ const {
   s3Mock,
   inMemoryStore,
 } = vi.hoisted(() => {
-  let inMemoryRestaurantConfig: any = null;
-  let inMemoryAuditLogs: any[] = [];
-  const inMemoryPrinters: any = {
+  let inMemoryRestaurantConfig: MockRecord | null = null;
+  let inMemoryAuditLogs: MockRecord[] = [];
+  const inMemoryPrinters: MockRecord = {
     id: "default",
     paperWidth: "80mm",
     autoCut: true,
@@ -25,19 +27,31 @@ const {
   };
 
   const restaurantConfigMock = {
-    findUnique: vi.fn(async ({ where }: any) => {
+    findUnique: vi.fn(async ({ where }: { where: { id: string } }) => {
       if (inMemoryRestaurantConfig && inMemoryRestaurantConfig.id === where.id) {
         return { ...inMemoryRestaurantConfig };
       }
       return null;
     }),
-    create: vi.fn(async ({ data }: any) => {
+    create: vi.fn(async ({ data }: { data: MockRecord }) => {
       inMemoryRestaurantConfig = { ...data, createdAt: new Date(), updatedAt: new Date() };
       return { ...inMemoryRestaurantConfig };
     }),
-    upsert: vi.fn(async ({ where, update, create }: any) => {
+    upsert: vi.fn(async ({
+      where,
+      update,
+      create,
+    }: {
+      where: { id: string };
+      update: MockRecord;
+      create: MockRecord;
+    }) => {
       if (inMemoryRestaurantConfig && inMemoryRestaurantConfig.id === where.id) {
-        inMemoryRestaurantConfig = { ...inMemoryRestaurantConfig, ...update, updatedAt: new Date() };
+        inMemoryRestaurantConfig = {
+          ...inMemoryRestaurantConfig,
+          ...update,
+          updatedAt: new Date(),
+        };
       } else {
         inMemoryRestaurantConfig = { ...create, createdAt: new Date(), updatedAt: new Date() };
       }
@@ -46,7 +60,7 @@ const {
   };
 
   const auditLogMock = {
-    create: vi.fn(async ({ data }: any) => {
+    create: vi.fn(async ({ data }: { data: MockRecord }) => {
       const row = { id: inMemoryAuditLogs.length + 1, ...data, createdAt: new Date() };
       inMemoryAuditLogs.push(row);
       return row;
@@ -81,7 +95,7 @@ const {
     s3Mock,
     inMemoryStore: {
       getRestaurantConfig: () => inMemoryRestaurantConfig,
-      setRestaurantConfig: (val: any) => {
+      setRestaurantConfig: (val: MockRecord | null) => {
         inMemoryRestaurantConfig = val;
       },
       getAuditLogs: () => inMemoryAuditLogs,
@@ -111,16 +125,19 @@ vi.mock("@/lib/services/integrations/s3-storage.service", () => ({
 }));
 
 import {
-  getRestaurantInfo,
-  updateRestaurantInfo,
-  migrateRestaurantConfigFromJson,
-  getRestaurantGlobalConfig,
-} from "@/lib/services/settings/restaurant-config.service";
-import { GET as getRestaurantRoute, PUT as putRestaurantRoute } from "@/app/api/settings/restaurant/route";
-import { loadPleSnapshot } from "@/lib/services/accounting/ple.service";
+  GET as getRestaurantRoute,
+  PUT as putRestaurantRoute,
+} from "@/app/api/settings/restaurant/route";
 import { generatePleBook } from "@/lib/ple/generate";
+import { loadPleSnapshot } from "@/lib/services/accounting/ple.service";
+import {
+  getRestaurantGlobalConfig,
+  getRestaurantInfo,
+  migrateRestaurantConfigFromJson,
+  updateRestaurantInfo,
+} from "@/lib/services/settings/restaurant-config.service";
 
-function makeJsonRequest(url: string, method: string, body?: any): NextRequest {
+function makeJsonRequest(url: string, method: string, body?: unknown): NextRequest {
   return new Request(url, {
     method,
     headers: { "Content-Type": "application/json" },
@@ -164,7 +181,7 @@ describe("Criterios de Aceptación: Datos del restaurante y Yape persistentes en
       expect(restaurantConfigMock.upsert).toHaveBeenCalledWith(
         expect.objectContaining({
           where: { id: "default" },
-        })
+        }),
       );
 
       // Simula una nueva petición (incluso tras un nuevo despliegue en Vercel)
@@ -198,7 +215,7 @@ describe("Criterios de Aceptación: Datos del restaurante y Yape persistentes en
       // Formato: LE{RUC}{YYYY}{MM}00140100001111.txt
       expect(pleResult.fileName).toContain(nuevoRuc);
       expect(pleResult.fileName).toMatch(new RegExp(`^LE${nuevoRuc}20261000140100`));
-      
+
       // Restaurar el estado original para no afectar a los demás tests
       await updateRestaurantInfo({
         ruc: "20608976543",
@@ -209,7 +226,8 @@ describe("Criterios de Aceptación: Datos del restaurante y Yape persistentes en
 
   describe("Criterio 3: Subida de QR de Yape a S3 y visibilidad para el mozo", () => {
     it("al subir un QR en base64, se guarda como archivo en S3 y no como base64 en la base de datos", async () => {
-      const mockBase64Qr = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+      const mockBase64Qr =
+        "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
 
       const updated = await updateRestaurantInfo({
         yapeQrImageUrl: mockBase64Qr,
@@ -223,13 +241,15 @@ describe("Criterios de Aceptación: Datos del restaurante y Yape persistentes en
       });
 
       // El valor persistido es una URL limpia de S3, NUNCA la cadena base64
-      expect(updated.yapeQrImageUrl).toBe("https://s3.neon.tech/comprobantes/restaurant/yape-qr-test.png");
+      expect(updated.yapeQrImageUrl).toBe(
+        "https://s3.neon.tech/comprobantes/restaurant/yape-qr-test.png",
+      );
       expect(updated.yapeQrImageUrl).not.toContain("data:image");
 
       // Verificamos que la configuración global consumida por el mozo al cobrar tenga la URL de S3
       const globalConfig = await getRestaurantGlobalConfig();
       expect(globalConfig.restaurant.yapeQrImageUrl).toBe(
-        "https://s3.neon.tech/comprobantes/restaurant/yape-qr-test.png"
+        "https://s3.neon.tech/comprobantes/restaurant/yape-qr-test.png",
       );
       expect(globalConfig.restaurant.yapePhone).toBe("988777666");
     });
@@ -265,7 +285,7 @@ describe("Criterios de Aceptación: Datos del restaurante y Yape persistentes en
         {
           actor: { userId: 42, username: "admin_general" },
           ipAddress: "190.237.10.25",
-        }
+        },
       );
 
       expect(auditLogMock.create).toHaveBeenCalledTimes(1);
@@ -279,8 +299,10 @@ describe("Criterios de Aceptación: Datos del restaurante y Yape persistentes en
       expect(auditCall.data.username).toBe("admin_general");
       expect(auditCall.data.ipAddress).toBe("190.237.10.25");
       expect(auditCall.data.description).toContain("Pollería El Buen Sabor Gourmet");
-      expect(auditCall.data.details.changedFields).toEqual(
-        expect.arrayContaining(["commercialName", "phone"])
+      expect(auditCall.data.details).toEqual(
+        expect.objectContaining({
+          changedFields: expect.arrayContaining(["commercialName", "phone"]),
+        }),
       );
     });
   });

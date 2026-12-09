@@ -3,7 +3,6 @@
 import { AlertCircle, RefreshCw } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   Sheet,
   SheetContent,
@@ -11,6 +10,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
   TableBody,
@@ -20,8 +20,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import {
-  formatDate,
   formatCurrency,
+  formatDate,
   formatDateTimePeru,
   type JournalEntryDetail,
 } from "@/lib/services/accounting/journal-entries.service";
@@ -44,7 +44,12 @@ export function JournalEntryDetail({
   onRetry,
 }: Readonly<JournalEntryDetailProps>) {
   return (
-    <Sheet open={open} onOpenChange={(open) => { if (!open) onClose(); }}>
+    <Sheet
+      open={open}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
       <SheetContent
         side="right"
         style={{ width: "min(100vw, 54rem)", maxWidth: "54rem" }}
@@ -169,20 +174,35 @@ export function JournalEntryDetail({
                 <Table className="w-full text-left border-collapse min-w-160">
                   <TableHeader>
                     <TableRow className="bg-slate-50/75 hover:bg-slate-50/75 text-slate-900 dark:bg-slate-800/75 dark:hover:bg-slate-700/70">
-                      <TableHead className="py-2.5 px-3 font-bold uppercase tracking-wider text-slate-500 text-[11px]">Cuenta contable</TableHead>
-                      <TableHead className="py-2.5 px-3 font-bold uppercase tracking-wider text-slate-500 text-[11px]">Descripción</TableHead>
-                      <TableHead className="py-2.5 px-3 font-bold uppercase tracking-wider text-slate-500 text-[11px] text-right">Debe</TableHead>
-                      <TableHead className="py-2.5 px-3 font-bold uppercase tracking-wider text-slate-500 text-[11px] text-right">Haber</TableHead>
+                      <TableHead className="py-2.5 px-3 font-bold uppercase tracking-wider text-slate-500 text-[11px]">
+                        Cuenta contable
+                      </TableHead>
+                      <TableHead className="py-2.5 px-3 font-bold uppercase tracking-wider text-slate-500 text-[11px]">
+                        Descripción
+                      </TableHead>
+                      <TableHead className="py-2.5 px-3 font-bold uppercase tracking-wider text-slate-500 text-[11px] text-right">
+                        Debe
+                      </TableHead>
+                      <TableHead className="py-2.5 px-3 font-bold uppercase tracking-wider text-slate-500 text-[11px] text-right">
+                        Haber
+                      </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody className="divide-y divide-slate-100 text-sm text-slate-900">
                     {detail.lines.map((line) => (
-                      <TableRow key={line.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/70 border-b border-slate-100">
+                      <TableRow
+                        key={line.id}
+                        className="hover:bg-slate-50/60 dark:hover:bg-slate-800/70 border-b border-slate-100"
+                      >
                         <TableCell className="py-2.5 px-3 align-top">
-                          <span className="font-bold text-red-700 tabular-nums">{line.accountCode}</span>
+                          <span className="font-bold text-red-700 tabular-nums">
+                            {line.accountCode}
+                          </span>
                           <span className="block text-xs text-slate-600">{line.accountName}</span>
                         </TableCell>
-                        <TableCell className="py-2.5 px-3 text-slate-700 text-xs align-top">{line.description || "—"}</TableCell>
+                        <TableCell className="py-2.5 px-3 text-slate-700 text-xs align-top">
+                          {line.description || "—"}
+                        </TableCell>
                         <TableCell className="py-2.5 px-3 text-right tabular-nums font-semibold text-slate-900 align-top">
                           {line.debit > 0 ? formatCurrency(line.debit) : ""}
                         </TableCell>

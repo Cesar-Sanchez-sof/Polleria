@@ -1,12 +1,12 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
-import {
-  realtimeHub,
-  broadcastRealtimeEvent,
-  subscribeToRealtimeEvents,
-  RealtimeEvent,
-} from "@/lib/realtime/event-emitter";
-import { GET as realtimeGET, POST as realtimePOST } from "@/app/api/realtime/route";
 import { NextRequest } from "next/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { GET as realtimeGET, POST as realtimePOST } from "@/app/api/realtime/route";
+import {
+  broadcastRealtimeEvent,
+  RealtimeEvent,
+  realtimeHub,
+  subscribeToRealtimeEvents,
+} from "@/lib/realtime/event-emitter";
 
 describe("Módulo Realtime (WebSockets / SSE) - Pruebas Unitarias", () => {
   beforeEach(() => {
@@ -60,10 +60,12 @@ describe("Módulo Realtime (WebSockets / SSE) - Pruebas Unitarias", () => {
     });
 
     it("debe gestionar clientes SSE activos y desconexiones", () => {
-      const mockController = {
+      const mockController: ReadableStreamDefaultController<Uint8Array> = {
+        desiredSize: 1,
         enqueue: vi.fn(),
         close: vi.fn(),
-      } as any;
+        error: vi.fn(),
+      };
 
       expect(realtimeHub.getActiveClientCount()).toBe(0);
 

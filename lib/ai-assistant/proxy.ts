@@ -23,29 +23,50 @@
  * - Modo diagnóstico (`config.diagnostics`): pide la traza técnica (`X-ERP-Diagnostics: 1`) y la
  *   reenvía validada; sin ese modo, una traza recibida se descarta.
  */
-import type { SessionPayload } from "@/lib/auth/session";
-import { assistantRoleFor, DEMO_SUGGESTIONS, REAL_DATA_SUGGESTIONS, type AssistantConfig } from "@/lib/ai-assistant/config";
+
+import {
+  type AssistantConfig,
+  assistantRoleFor,
+  DEMO_SUGGESTIONS,
+  REAL_DATA_SUGGESTIONS,
+} from "@/lib/ai-assistant/config";
 import {
   AUTHORIZED_ROUTES,
+  type AuthorizedRoute,
   MAX_HISTORY_TURNS,
   MAX_MESSAGE_CHARS,
   parseAgentResponse,
   parseDiagnostic,
   parseQueryResponse,
-  type AuthorizedRoute,
   type QueryRequest,
 } from "@/lib/ai-assistant/contract";
 import { IDENTITY_HEADER, signIdentity } from "@/lib/ai-assistant/identity";
+import {
+  ASSISTANT_MODELS,
+  type AssistantModelId,
+  DEFAULT_MODEL,
+  isModelId,
+  MODEL_INFO,
+} from "@/lib/ai-assistant/models";
 import { allowedModules, type ModuleAccess } from "@/lib/ai-assistant/modules";
-import { ASSISTANT_MODELS, DEFAULT_MODEL, isModelId, MODEL_INFO, type AssistantModelId } from "@/lib/ai-assistant/models";
-import { COMPONENT_MESSAGES, componentCode, MESSAGES, SERVICE_AUTH_CODE, toAssistantReply } from "@/lib/ai-assistant/presentation";
+import {
+  COMPONENT_MESSAGES,
+  componentCode,
+  MESSAGES,
+  SERVICE_AUTH_CODE,
+  toAssistantReply,
+} from "@/lib/ai-assistant/presentation";
+import type { SessionPayload } from "@/lib/auth/session";
 
 export const MAX_BODY_BYTES = 16 * 1024;
 const TOKEN_HEADER = "X-Internal-Token";
 export const DIAGNOSTICS_HEADER = "X-ERP-Diagnostics";
 const QUERY_PATH = "/v1/queries";
 /** Agentes de solo lectura (`agents-service`): cada uno propone el SELECT con su proveedor (Gemini o Groq). */
-const AGENT_PATHS = { "gemini-erp": "/v1/agent/queries", "groq-erp": "/v1/agent/groq/queries" } as const;
+const AGENT_PATHS = {
+  "gemini-erp": "/v1/agent/queries",
+  "groq-erp": "/v1/agent/groq/queries",
+} as const;
 type AgentModelId = keyof typeof AGENT_PATHS;
 const isAgentModel = (id: AssistantModelId): id is AgentModelId => id in AGENT_PATHS;
 
@@ -74,15 +95,22 @@ export interface ProxyResult {
   body: Record<string, unknown>;
 }
 
-const error = (status: number, message: string): ProxyResult => ({ status, body: { error: message } });
+const error = (status: number, message: string): ProxyResult => ({
+  status,
+  body: { error: message },
+});
 
-type Gate = { ok: true; session: SessionPayload; role: string } | { ok: false; result: ProxyResult };
+type Gate =
+  | { ok: true; session: SessionPayload; role: string }
+  | { ok: false; result: ProxyResult };
 
 /** XiYanSQL-QwenCoder-7B-QLoRA configurado (`AI_SERVICE_URL`): independiente de los agentes. */
-const modelRConfigured = (config: AssistantConfig): boolean => config.enabled && config.serviceUrl !== null && config.token !== null;
+const modelRConfigured = (config: AssistantConfig): boolean =>
+  config.enabled && config.serviceUrl !== null && config.token !== null;
 
 /** Agentes configurados (`AGENTS_SERVICE_URL`) y con identidad firmada. */
-const agentsConfigured = (config: AssistantConfig): boolean => config.enabled && !!config.agents && config.identityKey !== null;
+const agentsConfigured = (config: AssistantConfig): boolean =>
+  config.enabled && !!config.agents && config.identityKey !== null;
 
 /** Modelos habilitados por la configuración del servidor (en el orden del selector). */
 function availableModels(deps: ProxyDeps): AssistantModelId[] {
@@ -107,7 +135,8 @@ export async function authorizeAssistant(
   if (!role) return { ok: false, result: error(403, MESSAGES.forbidden) };
   // Evaluación: solo las cuentas evaluadoras configuradas, aunque otros usuarios tengan el mismo rol.
   const allowed = config.enabled ? config.allowedUserIds : null;
-  if (allowed !== null && !allowed.includes(session.userId)) return { ok: false, result: error(403, MESSAGES.forbidden) };
+  if (allowed !== null && !allowed.includes(session.userId))
+    return { ok: false, result: error(403, MESSAGES.forbidden) };
   return { ok: true, session, role };
 }
 
@@ -116,14 +145,16 @@ export async function authorizeAssistant(
  * modelos, con el aviso de que no hay disponibles).
  */
 async function gate(deps: ProxyDeps, modelo: AssistantModelId | "estado"): Promise<Gate> {
-  if (modelo !== "estado" && !availableModels(deps).includes(modelo)) return { ok: false, result: error(404, MESSAGES.disabled) };
+  if (modelo !== "estado" && !availableModels(deps).includes(modelo))
+    return { ok: false, result: error(404, MESSAGES.disabled) };
   return authorizeAssistant(deps.config, deps.session);
 }
 
 /** GET: estado del asistente para el usuario actual (aplica los mismos controles que POST). */
 export async function handleStatus(deps: ProxyDeps): Promise<ProxyResult> {
   const checked = await gate(deps, "estado");
-  if (!checked.ok) return { status: checked.result.status, body: { enabled: false, ...checked.result.body } };
+  if (!checked.ok)
+    return { status: checked.result.status, body: { enabled: false, ...checked.result.body } };
   const config = deps.config;
   const rOn = modelRConfigured(config);
   const disponibles = availableModels(deps);
@@ -135,9 +166,16 @@ export async function handleStatus(deps: ProxyDeps): Promise<ProxyResult> {
       usuario: checked.session.userId,
       dictado: deps.voice === true && disponibles.length > 0,
       // Los agentes consultan siempre datos reales; los datos ficticios son solo del XiYanSQL-QwenCoder-7B-QLoRA.
-      suggestions: config.enabled ? (rOn && !config.realData ? DEMO_SUGGESTIONS : REAL_DATA_SUGGESTIONS) : [],
+      suggestions: config.enabled
+        ? rOn && !config.realData
+          ? DEMO_SUGGESTIONS
+          : REAL_DATA_SUGGESTIONS
+        : [],
       modelos: disponibles.map((id) => modelInfoFor(deps, id)),
-      catalogo: ASSISTANT_MODELS.map((id) => ({ ...modelInfoFor(deps, id), disponible: disponibles.includes(id) })),
+      catalogo: ASSISTANT_MODELS.map((id) => ({
+        ...modelInfoFor(deps, id),
+        disponible: disponibles.includes(id),
+      })),
       modeloPredeterminado: rOn ? DEFAULT_MODEL : (disponibles[0] ?? DEFAULT_MODEL),
     },
   };
@@ -145,7 +183,10 @@ export async function handleStatus(deps: ProxyDeps): Promise<ProxyResult> {
 
 function modelInfoFor(deps: ProxyDeps, id: AssistantModelId) {
   if (id === "gemini-erp" && deps.geminiModel) {
-    const version = deps.geminiModel.replace(/^gemini-/, "").replaceAll("-", " ").replace(/\bflash\b/i, "Flash");
+    const version = deps.geminiModel
+      .replace(/^gemini-/, "")
+      .replaceAll("-", " ")
+      .replace(/\bflash\b/i, "Flash");
     return { ...MODEL_INFO[id], version };
   }
   if (id === "groq-erp") return { ...MODEL_INFO[id], version: "GPT OSS 120B" };
@@ -172,7 +213,8 @@ interface BrowserInput {
 function parseBrowserInput(value: unknown): BrowserInput | null {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
   const input = value as Record<string, unknown>;
-  if (!Object.keys(input).every((key) => ["mensaje", "historial", "ruta", "modelo"].includes(key))) return null;
+  if (!Object.keys(input).every((key) => ["mensaje", "historial", "ruta", "modelo"].includes(key)))
+    return null;
   const mensaje = typeof input.mensaje === "string" ? input.mensaje.trim() : "";
   if (!mensaje || mensaje.length > MAX_MESSAGE_CHARS) return null;
 
@@ -182,14 +224,22 @@ function parseBrowserInput(value: unknown): BrowserInput | null {
     for (const turn of input.historial) {
       if (typeof turn !== "object" || turn === null) return null;
       const { rol, texto } = turn as Record<string, unknown>;
-      if ((rol !== "usuario" && rol !== "asistente") || typeof texto !== "string" || texto.length > 4000) return null;
-      if (rol === "usuario" && texto.trim()) historial.push(texto.trim().slice(0, MAX_MESSAGE_CHARS));
+      if (
+        (rol !== "usuario" && rol !== "asistente") ||
+        typeof texto !== "string" ||
+        texto.length > 4000
+      )
+        return null;
+      if (rol === "usuario" && texto.trim())
+        historial.push(texto.trim().slice(0, MAX_MESSAGE_CHARS));
     }
   }
   let ruta: AuthorizedRoute | null = null;
   if (input.ruta !== undefined && input.ruta !== null) {
     if (typeof input.ruta !== "string" || input.ruta.length > 200) return null;
-    ruta = (AUTHORIZED_ROUTES as readonly string[]).includes(input.ruta) ? (input.ruta as AuthorizedRoute) : null;
+    ruta = (AUTHORIZED_ROUTES as readonly string[]).includes(input.ruta)
+      ? (input.ruta as AuthorizedRoute)
+      : null;
   }
   if (input.modelo !== undefined && !isModelId(input.modelo)) return null;
   const modelo = input.modelo ?? DEFAULT_MODEL;
@@ -208,7 +258,8 @@ export async function handleQuery(rawBody: string, deps: ProxyDeps): Promise<Pro
   const requested = (parsed as { modelo?: unknown } | null | undefined)?.modelo;
   const checked = await gate(deps, isModelId(requested) ? requested : DEFAULT_MODEL);
   if (!checked.ok) return checked.result;
-  if (new TextEncoder().encode(rawBody).length > MAX_BODY_BYTES) return error(413, MESSAGES.invalid);
+  if (new TextEncoder().encode(rawBody).length > MAX_BODY_BYTES)
+    return error(413, MESSAGES.invalid);
 
   const input = parseBrowserInput(parsed);
   if (!input) return error(400, MESSAGES.invalid);
@@ -217,7 +268,11 @@ export async function handleQuery(rawBody: string, deps: ProxyDeps): Promise<Pro
   const config = deps.config;
   const agentModel = isAgentModel(input.modelo) ? input.modelo : null;
   // Cada modelo tiene su servicio: `agents-service` para los agentes y `ai-service` para el XiYanSQL-QwenCoder-7B-QLoRA.
-  const target = agentModel ? config.agents : config.serviceUrl !== null && config.token !== null ? { serviceUrl: config.serviceUrl, token: config.token } : null;
+  const target = agentModel
+    ? config.agents
+    : config.serviceUrl !== null && config.token !== null
+      ? { serviceUrl: config.serviceUrl, token: config.token }
+      : null;
   if (!target) return error(404, MESSAGES.disabled);
 
   const payload: QueryRequest = {
@@ -229,20 +284,29 @@ export async function handleQuery(rawBody: string, deps: ProxyDeps): Promise<Pro
     fecha_referencia_lima: limaDate(deps.now()),
   };
 
-  const headers: Record<string, string> = { "Content-Type": "application/json", [TOKEN_HEADER]: target.token };
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    [TOKEN_HEADER]: target.token,
+  };
   if (config.diagnostics && !agentModel) headers[DIAGNOSTICS_HEADER] = "1"; // la traza técnica es del XiYanSQL-QwenCoder-7B-QLoRA
   if (config.identityKey) {
     // P-9: identidad firmada a partir de la sesión del servidor; el navegador no interviene.
     // Módulos del ERP según los permisos reales del usuario: ai-service no lee tablas de otros módulos
     // (tampoco los agentes de solo lectura).
-    const access = deps.permissions ? await deps.permissions(checked.session.userId).catch(() => null) : undefined;
+    const access = deps.permissions
+      ? await deps.permissions(checked.session.userId).catch(() => null)
+      : undefined;
     if (access === null) return error(503, MESSAGES.unavailable); // sin permisos verificables no se consulta
     headers[IDENTITY_HEADER] = await signIdentity(
       config.identityKey,
       {
-        userId: checked.session.userId, rol: checked.role, traceId: payload.id_traza,
+        userId: checked.session.userId,
+        rol: checked.role,
+        traceId: payload.id_traza,
         ...(access ? { modulos: allowedModules(access) } : {}),
-        ...(agentModel === "gemini-erp" && deps.geminiModel ? { geminiModel: deps.geminiModel } : {}),
+        ...(agentModel === "gemini-erp" && deps.geminiModel
+          ? { geminiModel: deps.geminiModel }
+          : {}),
         ...(agentModel === "groq-erp" && deps.groqModel ? { groqModel: deps.groqModel } : {}),
       },
       deps.now(),
@@ -251,17 +315,22 @@ export async function handleQuery(rawBody: string, deps: ProxyDeps): Promise<Pro
 
   let response: Response;
   try {
-    response = await deps.fetchFn(`${target.serviceUrl}${agentModel ? AGENT_PATHS[agentModel] : QUERY_PATH}`, {
-      method: "POST",
-      headers,
-      body: JSON.stringify(payload),
-      cache: "no-store",
-      redirect: "error",
-      signal: AbortSignal.timeout(config.timeoutMs),
-    });
+    response = await deps.fetchFn(
+      `${target.serviceUrl}${agentModel ? AGENT_PATHS[agentModel] : QUERY_PATH}`,
+      {
+        method: "POST",
+        headers,
+        body: JSON.stringify(payload),
+        cache: "no-store",
+        redirect: "error",
+        signal: AbortSignal.timeout(config.timeoutMs),
+      },
+    );
   } catch (exc) {
     const name = exc instanceof Error ? exc.name : "";
-    return name === "TimeoutError" || name === "AbortError" ? error(504, MESSAGES.timeout) : error(503, MESSAGES.unavailable);
+    return name === "TimeoutError" || name === "AbortError"
+      ? error(504, MESSAGES.timeout)
+      : error(503, MESSAGES.unavailable);
   }
 
   if (response.status === 429) return error(429, MESSAGES.rateLimited);
@@ -269,7 +338,8 @@ export async function handleQuery(rawBody: string, deps: ProxyDeps): Promise<Pro
   if (response.status === 400 || response.status === 413) return error(400, MESSAGES.invalid);
   // 401 de ai-service = token interno o identidad firmada rechazados: error de configuración, no
   // sesión vencida del usuario (por eso 502 y no 401, que el widget interpreta como cierre de sesión).
-  if (response.status === 401) return { status: 502, body: { error: MESSAGES.serviceAuth, codigo: SERVICE_AUTH_CODE } };
+  if (response.status === 401)
+    return { status: 502, body: { error: MESSAGES.serviceAuth, codigo: SERVICE_AUTH_CODE } };
   if (response.status === 503) return await serviceError(response, config.diagnostics === true);
   if (response.status !== 200) return error(503, MESSAGES.unavailable);
 
@@ -281,11 +351,13 @@ export async function handleQuery(rawBody: string, deps: ProxyDeps): Promise<Pro
   }
   if (agentModel) {
     const agentReply = parseAgentResponse(data);
-    if (!agentReply || agentReply.id_traza !== payload.id_traza) return error(502, MESSAGES.unavailable);
+    if (!agentReply || agentReply.id_traza !== payload.id_traza)
+      return error(502, MESSAGES.unavailable);
     return { status: 200, body: { ...agentReply, detalle: null } };
   }
   const validated = parseQueryResponse(data);
-  if (!validated || validated.id_traza !== payload.id_traza) return error(502, MESSAGES.unavailable);
+  if (!validated || validated.id_traza !== payload.id_traza)
+    return error(502, MESSAGES.unavailable);
   if (!config.diagnostics) delete validated.diagnostico; // solo si este despliegue la pidió
   try {
     return { status: 200, body: { ...toAssistantReply(validated) } };
@@ -299,7 +371,9 @@ async function serviceError(response: Response, diagnostics: boolean): Promise<P
   const data: unknown = await response.json().catch(() => null);
   const body = typeof data === "object" && data !== null ? (data as Record<string, unknown>) : {};
   const code = componentCode(body.errores);
-  const result: Record<string, unknown> = { error: code ? COMPONENT_MESSAGES[code] : MESSAGES.unavailable };
+  const result: Record<string, unknown> = {
+    error: code ? COMPONENT_MESSAGES[code] : MESSAGES.unavailable,
+  };
   if (code) result.codigo = code;
   if (diagnostics && body.diagnostico !== undefined) {
     const trace = parseDiagnostic(body.diagnostico);

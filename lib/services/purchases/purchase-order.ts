@@ -1,11 +1,11 @@
 "use server";
 
-import { prisma } from "@/lib/prisma";
-import { PurchaseOrderStatus, InventoryMovementType, AffectationIgv } from "@prisma/client";
-import { getOrCreateActiveEmployee } from "./employee-helper";
+import { AffectationIgv, InventoryMovementType, PurchaseOrderStatus } from "@prisma/client";
 import { requirePermission } from "@/lib/auth/permissions";
-import { auditPurchase, plain, sessionEmployeeId } from "./purchase-audit";
+import { prisma } from "@/lib/prisma";
 import { postPurchaseJournalEntries } from "@/lib/services/accounting/accounting-posting.service";
+import { getOrCreateActiveEmployee } from "./employee-helper";
+import { auditPurchase, plain, sessionEmployeeId } from "./purchase-audit";
 
 export interface PurchaseOrderLineInput {
   productId: number;
@@ -131,23 +131,24 @@ export async function createPurchaseOrder(data: PurchaseOrderInput) {
         order_number: created.orderNumber,
         supplier_id: created.supplierId,
         total: created.total,
-        items: (created.items ?? []).map((i) => ({ product: i.product?.name ?? i.productId, quantity: i.quantityOrdered, unit_price: i.unitPrice })),
+        items: (created.items ?? []).map((i) => ({
+          product: i.product?.name ?? i.productId,
+          quantity: i.quantityOrdered,
+          unit_price: i.unitPrice,
+        })),
       }),
     },
   });
   return created;
 }
 
-
-
-
-  export async function registerUnifiedPurchase(data: UnifiedPurchaseInput) {
+export async function registerUnifiedPurchase(data: UnifiedPurchaseInput) {
   // Validate items presence
   if (!data.items || data.items.length === 0) {
     throw new Error("La orden debe tener al menos una línea de insumo");
   }
   // Permission check for creating a purchase
-  const session = await requirePermission('compras.crear');
+  const session = await requirePermission("compras.crear");
   const actorEmployeeId = data.receivedById ?? (await sessionEmployeeId(session));
 
   const existingInvoice = await prisma.purchaseInvoice.findFirst({
@@ -160,7 +161,6 @@ export async function createPurchaseOrder(data: PurchaseOrderInput) {
   if (existingInvoice) {
     throw new Error("Ya existe un comprobante con ese número para este proveedor");
   }
-
 
   let orderNumber = await generateOrderNumber();
   const existingOrder = await prisma.purchaseOrder.findUnique({ where: { orderNumber } });
@@ -184,7 +184,7 @@ export async function createPurchaseOrder(data: PurchaseOrderInput) {
 
         if (item.affectationIgv === "Included") {
           subtotalLine = (item.quantity * item.unitPrice) / 1.18;
-          igvLine = (item.quantity * item.unitPrice) - subtotalLine;
+          igvLine = item.quantity * item.unitPrice - subtotalLine;
           finalAmountLine = item.quantity * item.unitPrice;
           unitCost = item.unitPrice / 1.18;
         } else {
@@ -264,9 +264,7 @@ export async function createPurchaseOrder(data: PurchaseOrderInput) {
           number: data.number,
           issuedAt: issuedDate,
           dueDate:
-            data.paymentCondition === "Credito" && data.dueDate
-              ? new Date(data.dueDate)
-              : null,
+            data.paymentCondition === "Credito" && data.dueDate ? new Date(data.dueDate) : null,
           subtotal: subtotalGeneral,
           igv: igvGeneral,
           totalAmount: totalGeneral,
@@ -301,7 +299,8 @@ export async function createPurchaseOrder(data: PurchaseOrderInput) {
         const diff = Math.round((subtotalGeneral - sumLines) * 100) / 100;
         if (Math.abs(diff) > 0.0001) {
           itemsForEntries[itemsForEntries.length - 1].subtotalLine =
-            Math.round((itemsForEntries[itemsForEntries.length - 1].subtotalLine + diff) * 100) / 100;
+            Math.round((itemsForEntries[itemsForEntries.length - 1].subtotalLine + diff) * 100) /
+            100;
         }
       }
 
@@ -343,8 +342,7 @@ export async function createPurchaseOrder(data: PurchaseOrderInput) {
           let newAverageCost = 0;
           if (newStock > 0) {
             newAverageCost =
-              (currentStock * currentAverageCost + quantity * itemConfig.unitCost) /
-              newStock;
+              (currentStock * currentAverageCost + quantity * itemConfig.unitCost) / newStock;
           }
 
           await tx.product.update({
@@ -368,7 +366,7 @@ export async function createPurchaseOrder(data: PurchaseOrderInput) {
 
       return JSON.parse(JSON.stringify(createdOrder));
     },
-    { maxWait: 10000, timeout: 20000 }
+    { maxWait: 10000, timeout: 20000 },
   );
 
   await auditPurchase(session, {
@@ -383,7 +381,12 @@ export async function createPurchaseOrder(data: PurchaseOrderInput) {
         voucher: `${data.voucherType} ${data.series}-${data.number}`,
         payment_condition: data.paymentCondition,
         total: registered?.total ?? null,
-        items: data.items.map((i) => ({ product_id: i.productId, quantity: i.quantity, unit_price: i.unitPrice, igv: i.affectationIgv })),
+        items: data.items.map((i) => ({
+          product_id: i.productId,
+          quantity: i.quantity,
+          unit_price: i.unitPrice,
+          igv: i.affectationIgv,
+        })),
       },
     },
   });
@@ -392,15 +395,14 @@ export async function createPurchaseOrder(data: PurchaseOrderInput) {
 
 export async function registerUnifiedPurchaseAction(data: UnifiedPurchaseInput) {
   // Ensure permission check is performed at the action level
-  const session = await requirePermission('compras.crear');
+  const session = await requirePermission("compras.crear");
   try {
     const registered = await registerUnifiedPurchase(data);
     return { success: true as const, data: registered };
   } catch (err: any) {
-    return { success: false as const, error: err?.message || 'Error al registrar compra' };
+    return { success: false as const, error: err?.message || "Error al registrar compra" };
   }
 }
-
 
 export async function getPurchaseOrders() {
   await requirePermission("compras.ver");

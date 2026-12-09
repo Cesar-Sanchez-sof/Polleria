@@ -1,9 +1,14 @@
 "use client";
 
+import { AlertCircle, HandCoins, Loader2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Card } from "@/components/ui/card";
-import { HandCoins, AlertCircle, Loader2 } from "lucide-react";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
+import { Card } from "@/components/ui/card";
+import {
+  getAccountingPayables,
+  type PayableInvoice,
+  type PayablesSummary,
+} from "@/lib/services/accounting/accounting-payables.service";
 import { PayablesKpis } from "./components/PayablesKpis";
 import { PayablesTable } from "./components/PayablesTable";
 import { PayablesToolbar } from "./components/PayablesToolbar";
@@ -13,11 +18,6 @@ import {
   filterPayables,
   type PayablesFilters,
 } from "./components/payables-filters";
-import {
-  getAccountingPayables,
-  type PayableInvoice,
-  type PayablesSummary,
-} from "@/lib/services/accounting/accounting-payables.service";
 
 /**
  * Cuentas por Pagar (Cta. 42 - Acreedores comerciales).
@@ -53,7 +53,7 @@ export default function PayablesPage() {
       setInvoices([]);
       setSummary(null);
       setError(
-        e instanceof Error ? e.message : "No se pudo cargar la cartera de cuentas por pagar."
+        e instanceof Error ? e.message : "No se pudo cargar la cartera de cuentas por pagar.",
       );
     } finally {
       if (request === requestRef.current) setLoading(false);
@@ -82,7 +82,9 @@ export default function PayablesPage() {
       >
         <PayablesToolbar
           sortOrder={filters.sortOrder}
-          onToggleSort={() => setFilters((f) => ({ ...f, sortOrder: f.sortOrder === "desc" ? "asc" : "desc" }))}
+          onToggleSort={() =>
+            setFilters((f) => ({ ...f, sortOrder: f.sortOrder === "desc" ? "asc" : "desc" }))
+          }
           onExport={() => exportPayablesCsv(filterPayables(invoices, filters))}
         />
       </ModuleHeader>

@@ -1,46 +1,46 @@
-'use client';
+"use client";
 
-import React, { useMemo, useState, useCallback } from 'react';
-import '@xyflow/react/dist/style.css';
+import React, { useCallback, useMemo, useState } from "react";
+import "@xyflow/react/dist/style.css";
 import {
-  ReactFlow,
-  ReactFlowProvider,
   Background,
   Controls,
-  MiniMap,
-  Panel,
-  useNodesState,
-  useEdgesState,
-  useReactFlow,
-  type Node,
   type Edge,
   type InternalNode,
-} from '@xyflow/react';
+  MiniMap,
+  type Node,
+  Panel,
+  ReactFlow,
+  ReactFlowProvider,
+  useEdgesState,
+  useNodesState,
+  useReactFlow,
+} from "@xyflow/react";
 import {
-  Download,
-  Filter,
-  Search,
-  X,
-  ShieldCheck,
-  CheckCircle2,
-  FileCode,
-  RotateCcw,
   Boxes,
+  CheckCircle2,
+  Download,
+  FileCode,
+  Filter,
   Lock,
-} from 'lucide-react';
+  RotateCcw,
+  Search,
+  ShieldCheck,
+  X,
+} from "lucide-react";
+import { ArchitectureCardNode } from "./architecture-card-node";
 import {
-  ARCHITECTURE_NODES,
   ARCHITECTURE_EDGES,
   ARCHITECTURE_LAYERS,
-  TIER_CONTAINERS,
-  MODULE_FILTERS,
+  ARCHITECTURE_NODES,
   type ArchitectureNodeData,
   type ArchitectureTier,
   type FunctionalModule,
-} from './architecture-data';
-import { ArchitectureCardNode } from './architecture-card-node';
-import { TierGroupNode } from './tier-group-node';
-import { downloadArchitectureSvg } from './export-architecture-svg';
+  MODULE_FILTERS,
+  TIER_CONTAINERS,
+} from "./architecture-data";
+import { downloadArchitectureSvg } from "./export-architecture-svg";
+import { TierGroupNode } from "./tier-group-node";
 
 const nodeTypes = {
   architectureCard: ArchitectureCardNode,
@@ -51,7 +51,7 @@ function buildInitialNodes(): Node[] {
   // 1. Container/Group nodes (render as background frames matching Mermaid subgraphs)
   const groupNodes: Node[] = TIER_CONTAINERS.map((group) => ({
     id: group.id,
-    type: 'tierGroup',
+    type: "tierGroup",
     position: { x: group.x, y: group.y },
     data: {
       title: group.title,
@@ -69,51 +69,51 @@ function buildInitialNodes(): Node[] {
   // 2. Component Card nodes positioned neatly inside their respective container
   const cardPositions: Record<string, { x: number; y: number }> = {
     // --- CAPA 1: PRESENTACIÓN / FRONTEND (y: 60) ---
-    'front-sales': { x: 25, y: 60 },
-    'front-mozo': { x: 395, y: 60 },
-    'front-kitchen': { x: 765, y: 60 },
-    'front-purchases': { x: 1135, y: 60 },
-    'front-inventory': { x: 1505, y: 60 },
-    'front-accounting': { x: 1875, y: 60 },
-    'front-hr': { x: 2245, y: 60 },
-    'front-security': { x: 2615, y: 60 },
+    "front-sales": { x: 25, y: 60 },
+    "front-mozo": { x: 395, y: 60 },
+    "front-kitchen": { x: 765, y: 60 },
+    "front-purchases": { x: 1135, y: 60 },
+    "front-inventory": { x: 1505, y: 60 },
+    "front-accounting": { x: 1875, y: 60 },
+    "front-hr": { x: 2245, y: 60 },
+    "front-security": { x: 2615, y: 60 },
 
     // --- CAPA 2: TRANSPORTE HTTP & SEGURIDAD (y: 380) ---
-    'api-gateway': { x: 160, y: 380 },
-    'auth-security': { x: 880, y: 380 },
-    'zod-error-handler': { x: 1600, y: 380 },
-    'eslint-enforcement': { x: 2320, y: 380 },
+    "api-gateway": { x: 160, y: 380 },
+    "auth-security": { x: 880, y: 380 },
+    "zod-error-handler": { x: 1600, y: 380 },
+    "eslint-enforcement": { x: 2320, y: 380 },
 
     // --- CAPA 3: SERVICIOS DE DOMINIO DDD (y: 700) ---
-    'domain-sales': { x: 25, y: 700 },
-    'domain-purchases': { x: 395, y: 700 },
-    'domain-inventory': { x: 765, y: 700 },
-    'domain-accounting': { x: 1135, y: 700 },
-    'domain-hr': { x: 1505, y: 700 },
-    'domain-security': { x: 1875, y: 700 },
-    'domain-settings': { x: 2245, y: 700 },
-    'domain-integrations': { x: 2615, y: 700 },
+    "domain-sales": { x: 25, y: 700 },
+    "domain-purchases": { x: 395, y: 700 },
+    "domain-inventory": { x: 765, y: 700 },
+    "domain-accounting": { x: 1135, y: 700 },
+    "domain-hr": { x: 1505, y: 700 },
+    "domain-security": { x: 1875, y: 700 },
+    "domain-settings": { x: 2245, y: 700 },
+    "domain-integrations": { x: 2615, y: 700 },
 
     // --- CAPA 4: MICROSERVICIOS IA ASISTENTE (y: 1020) ---
-    'ai-service': { x: 30, y: 1020 },
-    'agents-service': { x: 390, y: 1020 },
-    'ai-readonly-db': { x: 750, y: 1020 },
+    "ai-service": { x: 30, y: 1020 },
+    "agents-service": { x: 390, y: 1020 },
+    "ai-readonly-db": { x: 750, y: 1020 },
 
     // --- CAPA 5: PERSISTENCIA (@/lib/prisma) (y: 1020) ---
-    'prisma-orm': { x: 1450, y: 1020 },
-    'neon-postgres': { x: 2150, y: 1020 },
+    "prisma-orm": { x: 1450, y: 1020 },
+    "neon-postgres": { x: 2150, y: 1020 },
 
     // --- CAPA 6: SERVICIOS EXTERNOS & CLOUD (y: 1340) ---
-    'hardware-escpos': { x: 80, y: 1340 },
-    'ext-payments': { x: 680, y: 1340 },
-    'ext-sunat': { x: 1280, y: 1340 },
-    'ext-s3': { x: 1880, y: 1340 },
-    'ext-reniec': { x: 2480, y: 1340 },
+    "hardware-escpos": { x: 80, y: 1340 },
+    "ext-payments": { x: 680, y: 1340 },
+    "ext-sunat": { x: 1280, y: 1340 },
+    "ext-s3": { x: 1880, y: 1340 },
+    "ext-reniec": { x: 2480, y: 1340 },
   };
 
   const cardNodes: Node[] = ARCHITECTURE_NODES.map((item) => ({
     id: item.id,
-    type: 'architectureCard',
+    type: "architectureCard",
     position: cardPositions[item.id] ?? { x: 100, y: 100 },
     data: item as unknown as Record<string, unknown>,
     draggable: false, // Disallow dragging to keep diagram layout static
@@ -131,7 +131,7 @@ function buildInitialEdges(): Edge[] {
     label: edge.label,
     animated: edge.animated ?? false,
     style: {
-      stroke: 'var(--color-primary, #6366f1)',
+      stroke: "var(--color-primary, #6366f1)",
       strokeWidth: 1.6,
       opacity: 0.75,
       ...edge.style,
@@ -190,13 +190,13 @@ export function ArchitectureDiagram() {
   const [edges, , onEdgesChange] = useEdgesState(initialEdges);
 
   const [selectedNode, setSelectedNode] = useState<ArchitectureNodeData | null>(null);
-  const [activeTier, setActiveTier] = useState<ArchitectureTier | 'all'>('all');
-  const [activeModule, setActiveModule] = useState<FunctionalModule>('all');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [activeTier, setActiveTier] = useState<ArchitectureTier | "all">("all");
+  const [activeModule, setActiveModule] = useState<FunctionalModule>("all");
+  const [searchQuery, setSearchQuery] = useState("");
 
   // Node selection handler
   const onNodeClick = useCallback((_: React.MouseEvent, node: Node) => {
-    if (node.type === 'tierGroup') return;
+    if (node.type === "tierGroup") return;
     setSelectedNode(node.data as unknown as ArchitectureNodeData);
   }, []);
 
@@ -208,17 +208,17 @@ export function ArchitectureDiagram() {
   const visibleNodes = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
     return nodes.map((node) => {
-      if (node.type === 'tierGroup') {
+      if (node.type === "tierGroup") {
         return node; // Group containers remain visible to keep structure
       }
 
       const data = node.data as unknown as ArchitectureNodeData;
-      const matchesTier = activeTier === 'all' || data.tier === activeTier;
+      const matchesTier = activeTier === "all" || data.tier === activeTier;
       const matchesModule =
-        activeModule === 'all' ||
+        activeModule === "all" ||
         data.module === activeModule ||
-        data.tier === 'persistence' ||
-        data.id === 'api-gateway';
+        data.tier === "persistence" ||
+        data.id === "api-gateway";
 
       const matchesSearch =
         !q ||
@@ -234,7 +234,7 @@ export function ArchitectureDiagram() {
         style: {
           ...node.style,
           opacity: isDimmed ? 0.15 : 1,
-          transition: 'opacity 0.25s ease',
+          transition: "opacity 0.25s ease",
         },
       };
     });
@@ -259,19 +259,16 @@ export function ArchitectureDiagram() {
                   onClick={() => setActiveModule(mod.id)}
                   className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-all cursor-pointer ${
                     isSelected
-                      ? 'shadow-xs ring-1'
-                      : 'bg-muted/40 hover:bg-muted text-foreground/80'
+                      ? "shadow-xs ring-1"
+                      : "bg-muted/40 hover:bg-muted text-foreground/80"
                   }`}
                   style={{
                     backgroundColor: isSelected ? `${mod.color}18` : undefined,
-                    borderColor: isSelected ? mod.color : 'transparent',
+                    borderColor: isSelected ? mod.color : "transparent",
                     color: isSelected ? mod.color : undefined,
                   }}
                 >
-                  <span
-                    className="h-2 w-2 rounded-full"
-                    style={{ backgroundColor: mod.color }}
-                  />
+                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: mod.color }} />
                   {mod.label}
                 </button>
               );
@@ -291,7 +288,7 @@ export function ArchitectureDiagram() {
             {searchQuery && (
               <button
                 type="button"
-                onClick={() => setSearchQuery('')}
+                onClick={() => setSearchQuery("")}
                 className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
               >
                 <X className="h-3.5 w-3.5" />
@@ -307,11 +304,11 @@ export function ArchitectureDiagram() {
           </span>
           <button
             type="button"
-            onClick={() => setActiveTier('all')}
+            onClick={() => setActiveTier("all")}
             className={`rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors cursor-pointer ${
-              activeTier === 'all'
-                ? 'bg-primary text-primary-foreground shadow-xs'
-                : 'bg-muted/70 text-muted-foreground hover:bg-muted'
+              activeTier === "all"
+                ? "bg-primary text-primary-foreground shadow-xs"
+                : "bg-muted/70 text-muted-foreground hover:bg-muted"
             }`}
           >
             Todas las Capas
@@ -324,9 +321,7 @@ export function ArchitectureDiagram() {
                 type="button"
                 onClick={() => setActiveTier(layer.id)}
                 className={`flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium transition-all cursor-pointer ${
-                  isActive
-                    ? 'shadow-xs ring-1'
-                    : 'bg-muted/40 hover:bg-muted/80 text-foreground/80'
+                  isActive ? "shadow-xs ring-1" : "bg-muted/40 hover:bg-muted/80 text-foreground/80"
                 }`}
                 style={{
                   backgroundColor: isActive ? `${layer.color}15` : undefined,
@@ -386,8 +381,8 @@ export function ArchitectureDiagram() {
               bgColor="var(--color-card, #ffffff)"
               maskColor="rgba(0, 0, 0, 0.4)"
               nodeColor={(n) => {
-                if (n.type === 'tierGroup') return '#cbd5e1';
-                return (n.data as unknown as ArchitectureNodeData)?.color || '#6366f1';
+                if (n.type === "tierGroup") return "#cbd5e1";
+                return (n.data as unknown as ArchitectureNodeData)?.color || "#6366f1";
               }}
               className="!border !border-border !rounded-lg !shadow-sm !overflow-hidden"
               style={{ width: 170, height: 105 }}
@@ -490,7 +485,10 @@ export function ArchitectureDiagram() {
                 </div>
                 <ul className="space-y-1">
                   {selectedNode.rules.map((rule, idx) => (
-                    <li key={idx} className="text-xs text-amber-900/90 dark:text-amber-200/90 leading-relaxed">
+                    <li
+                      key={idx}
+                      className="text-xs text-amber-900/90 dark:text-amber-200/90 leading-relaxed"
+                    >
                       • {rule}
                     </li>
                   ))}

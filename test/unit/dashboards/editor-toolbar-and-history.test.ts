@@ -1,10 +1,10 @@
-import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
-import {
-  useDashboardEditorStore,
-  MAX_HISTORY,
-  compactLayoutVertical,
-} from "@/lib/store/dashboard-editor-store";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { widgetConfigSchema } from "@/lib/dashboards/widget-schema";
+import {
+  compactLayoutVertical,
+  MAX_HISTORY,
+  useDashboardEditorStore,
+} from "@/lib/store/dashboard-editor-store";
 
 describe("E1: Historial, Toolbar y Store del Editor de Dashboards", () => {
   beforeEach(() => {
@@ -135,9 +135,9 @@ describe("E1: Historial, Toolbar y Store del Editor de Dashboards", () => {
       vi.advanceTimersByTime(500);
 
       expect(useDashboardEditorStore.getState().history.length).toBe(countBefore + 1);
-      expect(
-        useDashboardEditorStore.getState().widgets[0].config.format.background.color
-      ).toBe("#333333");
+      expect(useDashboardEditorStore.getState().widgets[0].config.format.background.color).toBe(
+        "#333333",
+      );
     });
   });
 
@@ -226,7 +226,13 @@ describe("E1: Historial, Toolbar y Store del Editor de Dashboards", () => {
           colors: { palette: "polleria", series: ["#ef4444"] },
           dataLabels: { show: false, color: "#64748b", fontSize: 11 },
           legend: { show: true, position: "top" as const },
-          axes: { xTitle: "", yTitle: "", secondaryYTitle: "", showSecondaryY: false, showGrid: true },
+          axes: {
+            xTitle: "",
+            yTitle: "",
+            secondaryYTitle: "",
+            showSecondaryY: false,
+            showGrid: true,
+          },
           background: { color: "#ffffff" },
           border: { show: false, color: "#e2e8f0", radius: 12, width: 1 },
           numberFormat: { decimals: 2, prefix: "S/ ", compact: false },
@@ -324,7 +330,9 @@ describe("E1: Historial, Toolbar y Store del Editor de Dashboards", () => {
       const textWidget = useDashboardEditorStore.getState().widgets[0];
       expect(textWidget.id).toBe(textId);
       expect(textWidget.type).toBe("text");
-      expect((textWidget.config as Record<string, unknown>).content).toBe("Escribe un texto aquí...");
+      expect((textWidget.config as Record<string, unknown>).content).toBe(
+        "Escribe un texto aquí...",
+      );
 
       const dividerId = store.addDividerWidget();
       expect(useDashboardEditorStore.getState().widgets.length).toBe(2);
@@ -339,7 +347,9 @@ describe("E1: Historial, Toolbar y Store del Editor de Dashboards", () => {
       const imgWidget = useDashboardEditorStore.getState().widgets[2];
       expect(imgWidget.id).toBe(imgId);
       expect(imgWidget.type).toBe("image");
-      expect((imgWidget.config as Record<string, unknown>).content).toBe("https://example.com/logo.png");
+      expect((imgWidget.config as Record<string, unknown>).content).toBe(
+        "https://example.com/logo.png",
+      );
 
       // Deshacer imagen
       store.undo();
@@ -439,9 +449,7 @@ describe("E1: Historial, Toolbar y Store del Editor de Dashboards", () => {
 
     it("copia al portapapeles y pega clones desplazados", () => {
       const store = useDashboardEditorStore.getState();
-      store.setWidgets([
-        { id: "orig", title: "Original", x: 2, y: 3, w: 4, h: 2 },
-      ]);
+      store.setWidgets([{ id: "orig", title: "Original", x: 2, y: 3, w: 4, h: 2 }]);
 
       store.selectWidget("orig", false);
       store.copySelectedWidgets();

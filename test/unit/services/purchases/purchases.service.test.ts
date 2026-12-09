@@ -1,27 +1,37 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { createSupplier } from "@/lib/services/purchases/supplier";
-import { lookupDocument } from "@/lib/services/purchases/document-lookup";
-import { createProduct, registerInventoryAdjustment, updateProductMinimum, updateProductUnit, setProductStatus } from "@/lib/services/purchases/product";
-import { createPurchaseOrder, registerUnifiedPurchase } from "@/lib/services/purchases/purchase-order";
-import { createPurchaseVoucher } from "@/lib/services/purchases/invoices";
-import {
-  registerTransformation,
-  createTransformationRecipe,
-  toggleTransformationRecipe,
-  deleteTransformationRecipe,
-  executeTransformation,
-  annulTransformation,
-} from "@/lib/services/purchases/transformation";
+
+import { AffectationIgv, ExpenseCategory, InformalPurchaseType } from "@prisma/client";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   postTransformationJournalEntries,
   reverseTransformationJournalEntries,
 } from "@/lib/services/accounting/accounting-posting.service";
+import { lookupDocument } from "@/lib/services/purchases/document-lookup";
+import { createPurchaseVoucher } from "@/lib/services/purchases/invoices";
 import {
-  registerPurchaseWithoutVoucher,
+  createProduct,
+  registerInventoryAdjustment,
+  setProductStatus,
+  updateProductMinimum,
+  updateProductUnit,
+} from "@/lib/services/purchases/product";
+import {
+  createPurchaseOrder,
+  registerUnifiedPurchase,
+} from "@/lib/services/purchases/purchase-order";
+import {
   annulInformalPurchase,
+  registerPurchaseWithoutVoucher,
 } from "@/lib/services/purchases/purchase-without-voucher";
-import { InformalPurchaseType, ExpenseCategory, AffectationIgv } from "@prisma/client";
+import { createSupplier } from "@/lib/services/purchases/supplier";
+import {
+  annulTransformation,
+  createTransformationRecipe,
+  deleteTransformationRecipe,
+  executeTransformation,
+  registerTransformation,
+  toggleTransformationRecipe,
+} from "@/lib/services/purchases/transformation";
 
 vi.mock("@/lib/services/accounting/accounting-posting.service", () => ({
   postPurchaseJournalEntries: vi.fn().mockResolvedValue([1, 2, 3, 4]),
@@ -146,7 +156,7 @@ describe("Modulo Compras Services", () => {
         createSupplier({
           ruc: "123",
           businessName: "Test",
-        })
+        }),
       ).rejects.toThrow("El documento debe tener 8 dígitos (DNI) u 11 dígitos (RUC)");
     });
 
@@ -333,7 +343,7 @@ describe("Modulo Compras Services", () => {
 
     it("debe lanzar error si el stock mínimo es negativo", async () => {
       await expect(updateProductMinimum(1, -5)).rejects.toThrow(
-        "El stock mínimo no puede ser negativo"
+        "El stock mínimo no puede ser negativo",
       );
     });
 
@@ -360,16 +370,14 @@ describe("Modulo Compras Services", () => {
 
     it("debe lanzar error si la unidad de medida está vacía", async () => {
       await expect(updateProductUnit(1, "   ")).rejects.toThrow(
-        "La unidad de medida es obligatoria"
+        "La unidad de medida es obligatoria",
       );
     });
 
     it("debe lanzar error si el insumo no existe al actualizar la unidad de medida", async () => {
       (prisma.product.findUnique as any).mockResolvedValue(null);
 
-      await expect(updateProductUnit(999, "UNID")).rejects.toThrow(
-        "Insumo no encontrado"
-      );
+      await expect(updateProductUnit(999, "UNID")).rejects.toThrow("Insumo no encontrado");
     });
 
     it("debe cambiar el estado active del insumo a false (desactivar)", async () => {
@@ -396,9 +404,7 @@ describe("Modulo Compras Services", () => {
     it("debe lanzar error si el insumo no existe al cambiar su estado", async () => {
       (prisma.product.findUnique as any).mockResolvedValue(null);
 
-      await expect(setProductStatus(999, false)).rejects.toThrow(
-        "Insumo no encontrado"
-      );
+      await expect(setProductStatus(999, false)).rejects.toThrow("Insumo no encontrado");
     });
   });
 
@@ -426,9 +432,7 @@ describe("Modulo Compras Services", () => {
       (prisma.purchaseInvoice.findFirst as any).mockResolvedValue(null);
       (prisma.purchaseOrder.findUnique as any).mockResolvedValue({
         id: 1,
-        items: [
-          { quantityReceived: 10, unitPrice: 10 },
-        ],
+        items: [{ quantityReceived: 10, unitPrice: 10 }],
       });
       (prisma.purchaseInvoice.create as any).mockResolvedValue({ id: 5, totalAmount: 118 });
       (prisma.paymentType.findUnique as any).mockResolvedValue({ id: 1, name: "Efectivo" });
@@ -474,12 +478,15 @@ describe("Modulo Compras Services", () => {
         expect.objectContaining({
           transformationId: 50,
           consumed: [{ accountCode: "241", amount: 50 }],
-        })
+        }),
       );
     });
 
     it("debe crear una receta con varios ingredientes (1/4 pollo = pollo + papas)", async () => {
-      (prisma.product.findUnique as any).mockResolvedValueOnce({ id: 2, name: "1/4 Pollo a la Brasa" });
+      (prisma.product.findUnique as any).mockResolvedValueOnce({
+        id: 2,
+        name: "1/4 Pollo a la Brasa",
+      });
       (prisma.productRecipe.count as any).mockResolvedValue(0);
       (prisma.productRecipe.findFirst as any).mockResolvedValue(null);
       (prisma.product.findMany as any).mockResolvedValueOnce([{ id: 1 }, { id: 3 }]);
@@ -507,10 +514,13 @@ describe("Modulo Compras Services", () => {
 
     it("debe rechazar recetas sin ingredientes, repetidos, con el propio producto o cantidades <= 0", async () => {
       await expect(createTransformationRecipe({ productId: 2, ingredients: [] })).rejects.toThrow(
-        "Debe agregar al menos un ingrediente a la receta"
+        "Debe agregar al menos un ingrediente a la receta",
       );
       await expect(
-        createTransformationRecipe({ productId: 1, ingredients: [{ ingredientId: 1, quantityRequired: 1 }] })
+        createTransformationRecipe({
+          productId: 1,
+          ingredients: [{ ingredientId: 1, quantityRequired: 1 }],
+        }),
       ).rejects.toThrow("El producto no puede ser ingrediente de sí mismo");
       await expect(
         createTransformationRecipe({
@@ -519,10 +529,13 @@ describe("Modulo Compras Services", () => {
             { ingredientId: 1, quantityRequired: 1 },
             { ingredientId: 1, quantityRequired: 2 },
           ],
-        })
+        }),
       ).rejects.toThrow("Hay ingredientes repetidos en la receta");
       await expect(
-        createTransformationRecipe({ productId: 2, ingredients: [{ ingredientId: 1, quantityRequired: 0 }] })
+        createTransformationRecipe({
+          productId: 2,
+          ingredients: [{ ingredientId: 1, quantityRequired: 0 }],
+        }),
       ).rejects.toThrow("La cantidad de cada ingrediente debe ser mayor a 0");
     });
 
@@ -531,7 +544,10 @@ describe("Modulo Compras Services", () => {
       (prisma.productRecipe.count as any).mockResolvedValue(1);
 
       await expect(
-        createTransformationRecipe({ productId: 2, ingredients: [{ ingredientId: 1, quantityRequired: 0.125 }] })
+        createTransformationRecipe({
+          productId: 2,
+          ingredients: [{ ingredientId: 1, quantityRequired: 0.125 }],
+        }),
       ).rejects.toThrow("Este producto ya tiene una receta");
     });
 
@@ -541,7 +557,10 @@ describe("Modulo Compras Services", () => {
       (prisma.productRecipe.findFirst as any).mockResolvedValue({ id: 9 });
 
       await expect(
-        createTransformationRecipe({ productId: 2, ingredients: [{ ingredientId: 1, quantityRequired: 1 }] })
+        createTransformationRecipe({
+          productId: 2,
+          ingredients: [{ ingredientId: 1, quantityRequired: 1 }],
+        }),
       ).rejects.toThrow("Receta circular");
     });
 
@@ -553,9 +572,29 @@ describe("Modulo Compras Services", () => {
         ])
         .mockResolvedValueOnce([]); // ningún ingrediente se elabora con receta propia
       (prisma.product.findUnique as any)
-        .mockResolvedValueOnce({ id: 2, name: "1/4 Pollo", currentStock: 0, averageCost: 0, type: "FinishedProduct" }) // producido
-        .mockResolvedValueOnce({ id: 1, name: "Pollo entero", currentStock: 48, averageCost: 10, lastCost: 10, type: "RawMaterial" })
-        .mockResolvedValueOnce({ id: 3, name: "Papas", currentStock: 5, averageCost: 3, lastCost: 3, type: "RawMaterial" });
+        .mockResolvedValueOnce({
+          id: 2,
+          name: "1/4 Pollo",
+          currentStock: 0,
+          averageCost: 0,
+          type: "FinishedProduct",
+        }) // producido
+        .mockResolvedValueOnce({
+          id: 1,
+          name: "Pollo entero",
+          currentStock: 48,
+          averageCost: 10,
+          lastCost: 10,
+          type: "RawMaterial",
+        })
+        .mockResolvedValueOnce({
+          id: 3,
+          name: "Papas",
+          currentStock: 5,
+          averageCost: 3,
+          lastCost: 3,
+          type: "RawMaterial",
+        });
 
       (prisma.transformation.create as any).mockResolvedValue({ id: 10 });
       (prisma.transformationItem.create as any)
@@ -568,17 +607,17 @@ describe("Modulo Compras Services", () => {
       expect(res.id).toBe(10);
       // Pollo: 0.25 × 4 = 1 → 48 - 1 = 47. Papas: 0.2 × 4 = 0.8 → 5 - 0.8 = 4.2
       expect(prisma.product.update).toHaveBeenCalledWith(
-        expect.objectContaining({ where: { id: 1 }, data: { currentStock: 47 } })
+        expect.objectContaining({ where: { id: 1 }, data: { currentStock: 47 } }),
       );
       expect(prisma.product.update).toHaveBeenCalledWith(
-        expect.objectContaining({ where: { id: 3 }, data: { currentStock: 4.2 } })
+        expect.objectContaining({ where: { id: 3 }, data: { currentStock: 4.2 } }),
       );
       // Valor consumido: 1 × 10 + 0.8 × 3 = 12.4. Costo unitario del producido: 12.4 / 4 = 3.1
       expect(prisma.product.update).toHaveBeenCalledWith(
         expect.objectContaining({
           where: { id: 2 },
           data: { currentStock: 4, lastCost: 3.1, averageCost: 3.1 },
-        })
+        }),
       );
       expect(prisma.inventoryMovement.create).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -589,7 +628,7 @@ describe("Modulo Compras Services", () => {
             quantity: 1,
             unitCost: 10,
           }),
-        })
+        }),
       );
       expect(prisma.inventoryMovement.create).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -600,7 +639,7 @@ describe("Modulo Compras Services", () => {
             quantity: 4,
             unitCost: 3.1,
           }),
-        })
+        }),
       );
       // Asiento en el diario general: Debe 211 / Haber 241 por el valor consumido
       expect(postTransformationJournalEntries).toHaveBeenCalledTimes(1);
@@ -609,16 +648,33 @@ describe("Modulo Compras Services", () => {
       expect(posted.label).toBe("TR-10");
       expect(posted.consumed).toHaveLength(2);
       expect(posted.consumed.every((c: any) => c.accountCode === "241")).toBe(true);
-      expect(posted.consumed.reduce((sum: number, c: any) => sum + c.amount, 0)).toBeCloseTo(12.4, 2);
+      expect(posted.consumed.reduce((sum: number, c: any) => sum + c.amount, 0)).toBeCloseTo(
+        12.4,
+        2,
+      );
     });
 
     it("debe enviar a la cuenta 211 el insumo que ya es un producto transformado", async () => {
       (prisma.productRecipe.findMany as any)
-        .mockResolvedValueOnce([{ id: 1, productId: 5, ingredientId: 2, quantityRequired: 1, active: true }])
+        .mockResolvedValueOnce([
+          { id: 1, productId: 5, ingredientId: 2, quantityRequired: 1, active: true },
+        ])
         .mockResolvedValueOnce([{ productId: 2 }]); // el ingrediente tiene receta propia
       (prisma.product.findUnique as any)
-        .mockResolvedValueOnce({ id: 5, name: "Combo", currentStock: 0, averageCost: 0, type: "FinishedProduct" })
-        .mockResolvedValueOnce({ id: 2, name: "1/4 Pollo", currentStock: 10, averageCost: 4, type: "FinishedProduct" });
+        .mockResolvedValueOnce({
+          id: 5,
+          name: "Combo",
+          currentStock: 0,
+          averageCost: 0,
+          type: "FinishedProduct",
+        })
+        .mockResolvedValueOnce({
+          id: 2,
+          name: "1/4 Pollo",
+          currentStock: 10,
+          averageCost: 4,
+          type: "FinishedProduct",
+        });
       (prisma.transformation.create as any).mockResolvedValue({ id: 11 });
       (prisma.transformationItem.create as any).mockResolvedValue({ id: 1 });
 
@@ -639,7 +695,7 @@ describe("Modulo Compras Services", () => {
         .mockResolvedValueOnce({ id: 3, name: "Papas", currentStock: 50, averageCost: 3 });
 
       await expect(executeTransformation(2, 5)).rejects.toThrow(
-        "Stock insuficiente. Pollo entero: disponibles 3, necesarios 5"
+        "Stock insuficiente. Pollo entero: disponibles 3, necesarios 5",
       );
       expect(prisma.transformation.create).not.toHaveBeenCalled();
       expect(prisma.product.update).not.toHaveBeenCalled();
@@ -667,7 +723,7 @@ describe("Modulo Compras Services", () => {
       (prisma.productRecipe.count as any).mockResolvedValue(2);
       (prisma.transformationItem.count as any).mockResolvedValue(3);
       await expect(deleteTransformationRecipe(2)).rejects.toThrow(
-        "No se puede eliminar la receta porque ya tiene registros de ejecución histórica"
+        "No se puede eliminar la receta porque ya tiene registros de ejecución histórica",
       );
       expect(prisma.productRecipe.deleteMany).not.toHaveBeenCalled();
     });
@@ -719,13 +775,13 @@ describe("Modulo Compras Services", () => {
             movementType: "TransformationIn",
             quantity: 5,
           }),
-        })
+        }),
       );
       expect(prisma.product.update).toHaveBeenCalledWith(
         expect.objectContaining({
           where: { id: 1 },
           data: { currentStock: { increment: 5 } },
-        })
+        }),
       );
 
       // 2. Reversión producido: descontar producto terminado (TransformationOut, quantity: 40)
@@ -737,19 +793,23 @@ describe("Modulo Compras Services", () => {
             movementType: "TransformationOut",
             quantity: 40,
           }),
-        })
+        }),
       );
       expect(prisma.product.update).toHaveBeenCalledWith(
         expect.objectContaining({
           where: { id: 2 },
           data: { currentStock: { decrement: 40 } },
-        })
+        }),
       );
 
       // 3. Asiento inverso en el diario
       expect(reverseTransformationJournalEntries).toHaveBeenCalledWith(
         prisma,
-        expect.objectContaining({ transformationId: 10, label: "TR-10", reason: "Error de cantidad" })
+        expect.objectContaining({
+          transformationId: 10,
+          label: "TR-10",
+          reason: "Error de cantidad",
+        }),
       );
 
       // 4. Update transformation
@@ -760,7 +820,7 @@ describe("Modulo Compras Services", () => {
             annulled: true,
             annulmentReason: "Error de cantidad",
           }),
-        })
+        }),
       );
     });
 
@@ -791,7 +851,7 @@ describe("Modulo Compras Services", () => {
       });
 
       await expect(annulTransformation(10, "Error en lote")).rejects.toThrow(
-        "Stock insuficiente para revertir el producto terminado. Stock actual: 10, necesario: 40"
+        "Stock insuficiente para revertir el producto terminado. Stock actual: 10, necesario: 40",
       );
       expect(reverseTransformationJournalEntries).not.toHaveBeenCalled();
     });
@@ -804,13 +864,13 @@ describe("Modulo Compras Services", () => {
       });
 
       await expect(annulTransformation(10, "Intento duplicado")).rejects.toThrow(
-        "Esta transformación ya está anulada"
+        "Esta transformación ya está anulada",
       );
     });
 
     it("debe rechazar anulación si el motivo está vacío", async () => {
       await expect(annulTransformation(10, "   ")).rejects.toThrow(
-        "El motivo de anulación es obligatorio"
+        "El motivo de anulación es obligatorio",
       );
     });
   });
@@ -841,7 +901,7 @@ describe("Modulo Compras Services", () => {
             amountPaid: 50,
             annulled: false,
           }),
-        })
+        }),
       );
       expect(prisma.inventoryMovement.create).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -852,7 +912,7 @@ describe("Modulo Compras Services", () => {
             quantity: 5,
             unitCost: 10,
           }),
-        })
+        }),
       );
       // Promedio ponderado: (10 * 8 + 5 * 10) / 15 = 130 / 15 = 8.67
       expect(prisma.product.update).toHaveBeenCalledWith({
@@ -885,7 +945,7 @@ describe("Modulo Compras Services", () => {
             productId: null,
             amountPaid: 300,
           }),
-        })
+        }),
       );
       expect(prisma.inventoryMovement.create).not.toHaveBeenCalled();
       expect(prisma.product.update).not.toHaveBeenCalled();
@@ -897,7 +957,7 @@ describe("Modulo Compras Services", () => {
           purchaseType: InformalPurchaseType.InventoryItem,
           quantity: 5,
           amountPaid: 50,
-        })
+        }),
       ).rejects.toThrow("Debe seleccionar un insumo");
 
       await expect(
@@ -906,7 +966,7 @@ describe("Modulo Compras Services", () => {
           productId: 1,
           quantity: 0,
           amountPaid: 50,
-        })
+        }),
       ).rejects.toThrow("La cantidad debe ser mayor a 0");
 
       await expect(
@@ -915,7 +975,7 @@ describe("Modulo Compras Services", () => {
           productId: 1,
           quantity: 5,
           amountPaid: 0,
-        })
+        }),
       ).rejects.toThrow("El monto pagado debe ser mayor a 0");
     });
 
@@ -926,7 +986,7 @@ describe("Modulo Compras Services", () => {
           itemDescription: "",
           expenseCategory: ExpenseCategory.CasualStaff,
           amountPaid: 100,
-        })
+        }),
       ).rejects.toThrow("La descripción del gasto es obligatoria");
 
       await expect(
@@ -934,7 +994,7 @@ describe("Modulo Compras Services", () => {
           purchaseType: InformalPurchaseType.OperatingExpense,
           itemDescription: "Mozo eventual",
           amountPaid: 100,
-        })
+        }),
       ).rejects.toThrow("Debe seleccionar una categoría de gasto");
 
       await expect(
@@ -943,7 +1003,7 @@ describe("Modulo Compras Services", () => {
           itemDescription: "Mozo eventual",
           expenseCategory: ExpenseCategory.CasualStaff,
           amountPaid: 0,
-        })
+        }),
       ).rejects.toThrow("El monto pagado debe ser mayor a 0");
     });
 
@@ -976,7 +1036,7 @@ describe("Modulo Compras Services", () => {
             quantity: -5,
             reason: expect.stringContaining("Error de tipeo"),
           }),
-        })
+        }),
       );
       expect(prisma.product.update).toHaveBeenCalledWith({
         where: { id: 1 },
@@ -989,7 +1049,7 @@ describe("Modulo Compras Services", () => {
             annulled: true,
             annulmentReason: "Error de tipeo",
           }),
-        })
+        }),
       );
     });
 
@@ -1007,9 +1067,9 @@ describe("Modulo Compras Services", () => {
         currentStock: 3,
       });
 
-      await expect(
-        annulInformalPurchase(101, "Error de registro")
-      ).rejects.toThrow("Stock insuficiente para revertir. Stock actual: 3, necesario: 10");
+      await expect(annulInformalPurchase(101, "Error de registro")).rejects.toThrow(
+        "Stock insuficiente para revertir. Stock actual: 3, necesario: 10",
+      );
     });
 
     it("debe anular un gasto operativo sin modificar stock ni inventario", async () => {
@@ -1037,13 +1097,13 @@ describe("Modulo Compras Services", () => {
             annulled: true,
             annulmentReason: "Evento cancelado",
           }),
-        })
+        }),
       );
     });
 
     it("debe rechazar anulación si la compra ya está anulada o no tiene motivo", async () => {
       await expect(annulInformalPurchase(101, "")).rejects.toThrow(
-        "El motivo de anulación es obligatorio"
+        "El motivo de anulación es obligatorio",
       );
 
       (prisma.informalPurchase.findUnique as any).mockResolvedValue({
@@ -1051,9 +1111,9 @@ describe("Modulo Compras Services", () => {
         annulled: true,
       });
 
-      await expect(
-        annulInformalPurchase(101, "Reintentando")
-      ).rejects.toThrow("Esta compra ya está anulada");
+      await expect(annulInformalPurchase(101, "Reintentando")).rejects.toThrow(
+        "Esta compra ya está anulada",
+      );
     });
   });
 
@@ -1067,7 +1127,11 @@ describe("Modulo Compras Services", () => {
         items: [{ id: 10, productId: 1, quantityReceived: 5, unitPrice: 10 }],
       });
       (prisma.purchaseInvoice.create as any).mockResolvedValue({ id: 1 });
-      (prisma.product.findUnique as any).mockResolvedValue({ id: 1, currentStock: 10, averageCost: 9 });
+      (prisma.product.findUnique as any).mockResolvedValue({
+        id: 1,
+        currentStock: 10,
+        averageCost: 9,
+      });
 
       await registerUnifiedPurchase({
         supplierId: 1,
@@ -1077,9 +1141,7 @@ describe("Modulo Compras Services", () => {
         issuedAt: new Date(),
         paymentCondition: "Contado",
         paymentTypeId: 1,
-        items: [
-          { productId: 1, quantity: 5, unitPrice: 10, affectationIgv: "Included" },
-        ],
+        items: [{ productId: 1, quantity: 5, unitPrice: 10, affectationIgv: "Included" }],
       });
 
       expect(prisma.purchaseOrder.create).toHaveBeenCalledWith(
@@ -1087,7 +1149,7 @@ describe("Modulo Compras Services", () => {
           data: expect.objectContaining({
             status: "FullyReceived",
           }),
-        })
+        }),
       );
       expect(prisma.purchaseInvoice.create).toHaveBeenCalled();
       expect(prisma.purchasePayment.create).toHaveBeenCalled();
@@ -1097,16 +1159,16 @@ describe("Modulo Compras Services", () => {
             purchaseOrderItemId: 10,
             movementType: "Purchase",
           }),
-        })
+        }),
       );
       expect(prisma.product.update).toHaveBeenCalledWith(
         expect.objectContaining({
           where: { id: 1 },
           data: expect.objectContaining({
             currentStock: 15,
-            averageCost: 8.82, 
+            averageCost: 8.82,
           }),
-        })
+        }),
       );
     });
 
@@ -1118,7 +1180,11 @@ describe("Modulo Compras Services", () => {
         items: [{ id: 11, productId: 1, quantityReceived: 5, unitPrice: 10 }],
       });
       (prisma.purchaseInvoice.create as any).mockResolvedValue({ id: 2 });
-      (prisma.product.findUnique as any).mockResolvedValue({ id: 1, currentStock: 10, averageCost: 9 });
+      (prisma.product.findUnique as any).mockResolvedValue({
+        id: 1,
+        currentStock: 10,
+        averageCost: 9,
+      });
 
       await registerUnifiedPurchase({
         supplierId: 1,
@@ -1127,9 +1193,7 @@ describe("Modulo Compras Services", () => {
         number: 124,
         issuedAt: new Date(),
         paymentCondition: "Credito",
-        items: [
-          { productId: 1, quantity: 5, unitPrice: 10, affectationIgv: "Excluded" },
-        ],
+        items: [{ productId: 1, quantity: 5, unitPrice: 10, affectationIgv: "Excluded" }],
       });
 
       expect(prisma.purchasePayment.create).not.toHaveBeenCalled();
@@ -1147,7 +1211,11 @@ describe("Modulo Compras Services", () => {
         ],
       });
       (prisma.purchaseInvoice.create as any).mockResolvedValue({ id: 3 });
-      (prisma.product.findUnique as any).mockResolvedValue({ id: 1, currentStock: 0, averageCost: 0 });
+      (prisma.product.findUnique as any).mockResolvedValue({
+        id: 1,
+        currentStock: 0,
+        averageCost: 0,
+      });
 
       await registerUnifiedPurchase({
         supplierId: 1,
@@ -1172,7 +1240,7 @@ describe("Modulo Compras Services", () => {
               ]),
             }),
           }),
-        })
+        }),
       );
     });
 
@@ -1187,12 +1255,14 @@ describe("Modulo Compras Services", () => {
           paymentCondition: "Contado",
           paymentTypeId: 1,
           items: [],
-        })
+        }),
       ).rejects.toThrow("La orden debe tener al menos una línea de insumo");
     });
 
     it("debe pasar items diferenciados con productType y cuadre a postPurchaseJournalEntries", async () => {
-      const { postPurchaseJournalEntries } = await import("@/lib/services/accounting/accounting-posting.service");
+      const { postPurchaseJournalEntries } = await import(
+        "@/lib/services/accounting/accounting-posting.service"
+      );
       (prisma.purchaseInvoice.findUnique as any).mockResolvedValue(null);
       (prisma.purchaseOrder.create as any).mockResolvedValue({
         id: 4,
@@ -1217,7 +1287,11 @@ describe("Modulo Compras Services", () => {
         ],
       });
       (prisma.purchaseInvoice.create as any).mockResolvedValue({ id: 4 });
-      (prisma.product.findUnique as any).mockResolvedValue({ id: 1, currentStock: 0, averageCost: 0 });
+      (prisma.product.findUnique as any).mockResolvedValue({
+        id: 1,
+        currentStock: 0,
+        averageCost: 0,
+      });
 
       await registerUnifiedPurchase({
         supplierId: 1,
@@ -1241,7 +1315,7 @@ describe("Modulo Compras Services", () => {
             { productType: "RawMaterial", subtotalLine: 20 },
             { productType: "FinishedProduct", subtotalLine: 30 },
           ],
-        })
+        }),
       );
     });
   });

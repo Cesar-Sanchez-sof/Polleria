@@ -2,12 +2,12 @@
 
 import { AlertTriangle, CheckCircle2, Loader2 } from "lucide-react";
 import {
+  type ExecutiveMetric,
+  type ExecutiveSummary,
+  formatNumber,
   formatPen,
   formatPercent,
-  formatNumber,
   formatYear,
-  type ExecutiveSummary,
-  type ExecutiveMetric,
 } from "@/lib/services/accounting/executive-summary.service";
 import { cn } from "@/lib/utils";
 
@@ -72,12 +72,8 @@ export function ExecutiveSummaryPanel({ summary, loading, error }: Readonly<Prop
         <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500">
           Estados financieros
         </p>
-        <h2 className="mt-1 text-lg font-bold text-slate-900 sm:text-xl">
-          {summary.companyName}
-        </h2>
-        <h3 className="mt-0.5 text-base font-semibold text-slate-800">
-          {summary.reportTitle}
-        </h3>
+        <h2 className="mt-1 text-lg font-bold text-slate-900 sm:text-xl">{summary.companyName}</h2>
+        <h3 className="mt-0.5 text-base font-semibold text-slate-800">{summary.reportTitle}</h3>
         <p className="mt-1 text-xs text-slate-500">
           Ejercicio {formatYear(summary.year)} · Expresado en {summary.currency} (Soles)
         </p>
@@ -88,7 +84,7 @@ export function ExecutiveSummaryPanel({ summary, loading, error }: Readonly<Prop
           "flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium",
           hasNegativeKeyMetric
             ? "bg-amber-50 text-amber-900 border border-amber-200 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200"
-            : "bg-emerald-50 text-emerald-800 border border-emerald-200 dark:border-emerald-700/60 dark:bg-emerald-950/40 dark:text-emerald-200"
+            : "bg-emerald-50 text-emerald-800 border border-emerald-200 dark:border-emerald-700/60 dark:bg-emerald-950/40 dark:text-emerald-200",
         )}
       >
         {hasNegativeKeyMetric ? (
@@ -129,13 +125,15 @@ export function ExecutiveSummaryPanel({ summary, loading, error }: Readonly<Prop
                   <dt className="text-xs text-slate-600">
                     {metric.label}
                     {metric.hint ? (
-                      <span className="ml-1 text-[10px] text-slate-400 dark:text-slate-400">({metric.hint})</span>
+                      <span className="ml-1 text-[10px] text-slate-400 dark:text-slate-400">
+                        ({metric.hint})
+                      </span>
                     ) : null}
                   </dt>
                   <dd
                     className={cn(
                       "shrink-0 text-xs font-semibold tabular-nums",
-                      valueClass(metric)
+                      valueClass(metric),
                     )}
                   >
                     {formatMetric(metric)}
@@ -184,7 +182,7 @@ function SummaryChip({
       <p
         className={cn(
           "mt-0.5 text-sm font-bold tabular-nums",
-          emphasize ? "text-red-700 dark:text-rose-400" : "text-slate-900 dark:text-slate-100"
+          emphasize ? "text-red-700 dark:text-rose-400" : "text-slate-900 dark:text-slate-100",
         )}
       >
         {value}

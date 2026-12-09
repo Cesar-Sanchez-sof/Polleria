@@ -1,19 +1,15 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Prisma } from "@prisma/client";
 import type { NextRequest } from "next/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { parseUtcDate } from "@/lib/dates";
 
-const {
-  accountFindManyMock,
-  accountingPeriodFindFirstMock,
-  createMock,
-  generateCodeMock,
-} = vi.hoisted(() => ({
-  accountFindManyMock: vi.fn(),
-  accountingPeriodFindFirstMock: vi.fn(),
-  createMock: vi.fn(),
-  generateCodeMock: vi.fn(),
-}));
+const { accountFindManyMock, accountingPeriodFindFirstMock, createMock, generateCodeMock } =
+  vi.hoisted(() => ({
+    accountFindManyMock: vi.fn(),
+    accountingPeriodFindFirstMock: vi.fn(),
+    createMock: vi.fn(),
+    generateCodeMock: vi.fn(),
+  }));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
@@ -132,8 +128,8 @@ describe("POST /api/journal-entries (registrar asiento manual)", () => {
             { accountId: CASH_ACCOUNT_ID, debit: 118, credit: 0 },
             { accountId: CASH_ACCOUNT_ID, debit: 0, credit: 118 },
           ],
-        })
-      )
+        }),
+      ),
     );
 
     expect(accountFindManyMock).toHaveBeenCalledWith({
@@ -151,7 +147,7 @@ describe("POST /api/journal-entries (registrar asiento manual)", () => {
           { accountId: CASH_ACCOUNT_ID, debit: 50, credit: 0 },
           { accountId: SALES_ACCOUNT_ID, debit: 0, credit: 50 },
         ],
-      })
+      }),
     );
     const body = await response.json();
 
@@ -186,8 +182,8 @@ describe("POST /api/journal-entries (registrar asiento manual)", () => {
             { accountId: CASH_ACCOUNT_ID, description: "", debit: "10.567", credit: "" },
             { accountId: SALES_ACCOUNT_ID, debit: 0, credit: "10.567" },
           ],
-        })
-      )
+        }),
+      ),
     );
     const body = await response.json();
 
@@ -359,17 +355,20 @@ describe("POST /api/journal-entries (registrar asiento manual)", () => {
     },
   ];
 
-  it.each(VALIDATIONS)("rechaza con 400 cuando $caseDescription", async ({ overrides, message }) => {
-    const response = await POST(createRequest(validBody(overrides)));
-    const body = await response.json();
+  it.each(VALIDATIONS)(
+    "rechaza con 400 cuando $caseDescription",
+    async ({ overrides, message }) => {
+      const response = await POST(createRequest(validBody(overrides)));
+      const body = await response.json();
 
-    expect(response.status).toBe(400);
-    expect(body.error).toBe(message);
-    expect(body.errors).toContain(message);
+      expect(response.status).toBe(400);
+      expect(body.error).toBe(message);
+      expect(body.errors).toContain(message);
 
-    expect(generateCodeMock).not.toHaveBeenCalled();
-    expect(createMock).not.toHaveBeenCalled();
-  });
+      expect(generateCodeMock).not.toHaveBeenCalled();
+      expect(createMock).not.toHaveBeenCalled();
+    },
+  );
 
   it("responde 400 si alguna línea apunta a una cuenta inexistente", async () => {
     accountFindManyMock.mockResolvedValue([{ id: CASH_ACCOUNT_ID }]);
@@ -400,16 +399,14 @@ describe("POST /api/journal-entries (registrar asiento manual)", () => {
     generateCodeMock
       .mockResolvedValueOnce("MISC/2026/09/0001")
       .mockResolvedValueOnce("MISC/2026/09/0002");
-    createMock
-      .mockRejectedValueOnce(duplicateCodeError())
-      .mockResolvedValueOnce({
-        id: 502,
-        code: "MISC/2026/09/0002",
-        book: "Facturas de cliente",
-        description: "Venta mostrador F001-000461",
-        responsible: "Leandro Mauricci",
-        status: true,
-      });
+    createMock.mockRejectedValueOnce(duplicateCodeError()).mockResolvedValueOnce({
+      id: 502,
+      code: "MISC/2026/09/0002",
+      book: "Facturas de cliente",
+      description: "Venta mostrador F001-000461",
+      responsible: "Leandro Mauricci",
+      status: true,
+    });
 
     const response = await POST(createRequest(validBody()));
     const body = await response.json();

@@ -166,7 +166,6 @@ export const widgetDataConfigSchema = z.object({
 export type WidgetDataConfig = z.infer<typeof widgetDataConfigSchema>;
 export type WidgetDataConfigOutput = z.infer<typeof widgetDataConfigSchema>;
 
-
 export const DEFAULT_PALETTES: Record<string, string[]> = {
   modern: ["#ef4444", "#3b82f6", "#10b981", "#f59e0b", "#8b5cf6", "#ec4899", "#14b8a6"],
   warm: ["#dc2626", "#ea580c", "#d97706", "#ca8a04", "#65a30d", "#059669"],
@@ -177,11 +176,7 @@ export const DEFAULT_PALETTES: Record<string, string[]> = {
 /**
  * Reglas de colores condicionales (E2)
  */
-export const conditionalColorConditionSchema = z.enum([
-  "greaterThan",
-  "lessThan",
-  "between",
-]);
+export const conditionalColorConditionSchema = z.enum(["greaterThan", "lessThan", "between"]);
 
 export type ConditionalColorCondition = z.infer<typeof conditionalColorConditionSchema>;
 
@@ -328,7 +323,10 @@ export const widgetFormatConfigSchema = z.object({
       showGridY: z.boolean().optional().default(true),
       yAxisMin: z.number().optional(),
       yAxisMax: z.number().optional(),
-      labelRotation: z.union([z.literal(0), z.literal(45), z.literal(-45)]).or(z.number()).default(0),
+      labelRotation: z
+        .union([z.literal(0), z.literal(45), z.literal(-45)])
+        .or(z.number())
+        .default(0),
     })
     .default({
       xTitle: "",
@@ -439,14 +437,13 @@ export const widgetConfigSchema = z
 
 export type WidgetConfig = z.infer<typeof widgetConfigSchema>;
 
-
 /**
  * Constructor de configuración por defecto para un nuevo widget
  */
 export function createDefaultWidgetConfig(
   visualType: VisualType = "column",
   titleText: string = "Nuevo Gráfico",
-  dataset: string = "ventas"
+  dataset: string = "ventas",
 ): WidgetConfig {
   return {
     visualType,

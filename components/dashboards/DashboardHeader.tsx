@@ -1,18 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
+import { Check, Copy, LayoutDashboard, Settings, Share2, Star } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import {
-  Share2,
-  Star,
-  LayoutDashboard,
-  Settings,
-  Check,
-  Copy,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
+import React, { useState } from "react";
+import { toast } from "sonner";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -22,7 +16,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { toast } from "sonner";
 
 export function DashboardHeader() {
   const pathname = usePathname();
@@ -89,7 +82,6 @@ export function DashboardHeader() {
             <LayoutDashboard className="size-4" />
             <span className="tracking-tight">Tableros</span>
           </Link>
-
         </div>
 
         {/* Lado Derecho: Acciones (Compartir y Favorito) solo en la vista de tableros */}
@@ -176,16 +168,13 @@ export function DashboardHeader() {
               </Button>
             </div>
             <p className="text-[11px] text-muted-foreground">
-              Los usuarios con permisos de visualización podrán acceder directamente usando este vínculo.
+              Los usuarios con permisos de visualización podrán acceder directamente usando este
+              vínculo.
             </p>
           </div>
 
           <DialogFooter className="sm:justify-end">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setShareDialogOpen(false)}
-            >
+            <Button variant="outline" size="sm" onClick={() => setShareDialogOpen(false)}>
               Cerrar
             </Button>
           </DialogFooter>

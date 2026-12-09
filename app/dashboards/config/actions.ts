@@ -1,26 +1,26 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import {
-  createSection,
-  updateSection,
-  reorderSections,
-  deleteSections,
-  createDashboard,
-  updateDashboard,
-  toggleDashboardPublished,
-  deleteDashboards,
-  duplicateDashboard,
-  createShareLink,
-  toggleShareLinkActive,
-  deleteShareLinks,
-  updateDashboardWidgets,
-  type CreateDashboardData,
-  type UpdateDashboardData,
-  type DashboardWidgetInput,
-} from "@/lib/services/settings/dashboard.service";
 import { currentSession } from "@/lib/auth/current-session";
 import { getDashboardAccess } from "@/lib/services/dashboards/dashboard-access.service";
+import {
+  type CreateDashboardData,
+  createDashboard,
+  createSection,
+  createShareLink,
+  type DashboardWidgetInput,
+  deleteDashboards,
+  deleteSections,
+  deleteShareLinks,
+  duplicateDashboard,
+  reorderSections,
+  toggleDashboardPublished,
+  toggleShareLinkActive,
+  type UpdateDashboardData,
+  updateDashboard,
+  updateDashboardWidgets,
+  updateSection,
+} from "@/lib/services/settings/dashboard.service";
 
 // ============================================================================
 // Server Actions para Secciones
@@ -48,9 +48,7 @@ export async function updateSectionAction(id: string, name: string) {
   }
 }
 
-export async function reorderSectionsAction(
-  sectionOrders: { id: string; order: number }[]
-) {
+export async function reorderSectionsAction(sectionOrders: { id: string; order: number }[]) {
   try {
     await reorderSections(sectionOrders);
     revalidatePath("/dashboards");
@@ -98,10 +96,7 @@ export async function updateDashboardAction(id: string, data: UpdateDashboardDat
   }
 }
 
-export async function toggleDashboardPublishedAction(
-  id: string,
-  isPublished: boolean
-) {
+export async function toggleDashboardPublishedAction(id: string, isPublished: boolean) {
   try {
     const dashboard = await toggleDashboardPublished(id, isPublished);
     revalidatePath("/dashboards");
@@ -138,11 +133,7 @@ export async function deleteDashboardsAction(ids: string[]) {
 // Server Actions para Enlaces Compartidos
 // ============================================================================
 
-export async function createShareLinkAction(
-  dashboardId: string,
-  name: string,
-  userId: number = 1
-) {
+export async function createShareLinkAction(dashboardId: string, name: string, userId: number = 1) {
   try {
     const link = await createShareLink(dashboardId, name, userId);
     revalidatePath("/dashboards/config/enlaces");
@@ -178,7 +169,7 @@ export async function deleteShareLinksAction(ids: string[]) {
 
 export async function updateDashboardWidgetsAction(
   dashboardId: string,
-  widgetsData: DashboardWidgetInput[]
+  widgetsData: DashboardWidgetInput[],
 ) {
   try {
     // Verificar autenticación y permiso de edición
@@ -205,7 +196,7 @@ export async function updateDashboardWidgetsAction(
     const validated = z.array(serverWidgetInputSchema).parse(widgetsData);
     const updated = await updateDashboardWidgets(
       dashboardId,
-      validated as unknown as DashboardWidgetInput[]
+      validated as unknown as DashboardWidgetInput[],
     );
     revalidatePath("/dashboards");
     revalidatePath(`/dashboards/${dashboardId}`);
@@ -213,9 +204,7 @@ export async function updateDashboardWidgetsAction(
     return { success: true, data: updated };
   } catch (error: unknown) {
     const message =
-      error instanceof Error
-        ? error.message
-        : "Error al actualizar los widgets del tablero";
+      error instanceof Error ? error.message : "Error al actualizar los widgets del tablero";
     return {
       success: false,
       error: message,
@@ -239,9 +228,7 @@ export async function uploadDashboardImageAction(formData: FormData) {
     const contentType = file.type || "image/png";
     const filename = file.name || "dashboard-image.png";
 
-    const { uploadDashboardImage } = await import(
-      "@/lib/services/integrations/s3-storage.service"
-    );
+    const { uploadDashboardImage } = await import("@/lib/services/integrations/s3-storage.service");
     const result = await uploadDashboardImage(filename, buffer, contentType);
 
     return {
@@ -251,9 +238,7 @@ export async function uploadDashboardImageAction(formData: FormData) {
     };
   } catch (error: unknown) {
     const message =
-      error instanceof Error
-        ? error.message
-        : "Error al subir la imagen al almacenamiento S3";
+      error instanceof Error ? error.message : "Error al subir la imagen al almacenamiento S3";
     return {
       success: false,
       error: message,

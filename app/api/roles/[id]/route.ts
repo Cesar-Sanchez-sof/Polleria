@@ -1,8 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readJson, errorResponse } from "@/lib/auth/responses";
 import { authorize } from "@/lib/auth/permissions";
+import { errorResponse, readJson } from "@/lib/auth/responses";
 import { logAudit, requestIp } from "@/lib/services/security/audit.service";
-import { updateRole, deleteRole, getRole, type RoleData } from "@/lib/services/security/roles.service";
+import {
+  deleteRole,
+  getRole,
+  type RoleData,
+  updateRole,
+} from "@/lib/services/security/roles.service";
 
 export const dynamic = "force-dynamic";
 

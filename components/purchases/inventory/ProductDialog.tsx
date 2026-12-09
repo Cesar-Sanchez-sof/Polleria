@@ -1,15 +1,17 @@
 "use client";
 
+import { AffectationIgv, ProductType } from "@prisma/client";
 import React, { useState } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogFooter,
-  DialogDescription,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -19,10 +21,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { createProduct, ProductInput } from "@/lib/services/purchases/product";
-import { ProductType, AffectationIgv } from "@prisma/client";
-import { toast } from "sonner";
 import { Spinner } from "@/components/ui/spinner";
+import { createProduct, ProductInput } from "@/lib/services/purchases/product";
 
 const SUPPLY_TYPE_LABELS: Record<ProductType, string> = {
   [ProductType.RawMaterial]: "Materia Prima",
@@ -53,9 +53,7 @@ export function ProductDialog({
   prefilledAffectationIgv,
   showAffectationIgv = false,
 }: ProductDialogProps) {
-  const defaultAffectation = showAffectationIgv
-    ? (prefilledAffectationIgv ?? null)
-    : null;
+  const defaultAffectation = showAffectationIgv ? (prefilledAffectationIgv ?? null) : null;
 
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState<ProductInput>({
@@ -150,9 +148,7 @@ export function ProductDialog({
                 </SelectTrigger>
                 <SelectContent className="w-(--anchor-width)">
                   <SelectItem value={ProductType.RawMaterial}>Materia Prima</SelectItem>
-                  <SelectItem value={ProductType.FinishedProduct}>
-                    Producto Terminado
-                  </SelectItem>
+                  <SelectItem value={ProductType.FinishedProduct}>Producto Terminado</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -183,9 +179,7 @@ export function ProductDialog({
                   </SelectTrigger>
                   <SelectContent className="w-(--anchor-width)">
                     <SelectItem value={ProductType.RawMaterial}>Materia Prima</SelectItem>
-                    <SelectItem value={ProductType.FinishedProduct}>
-                      Producto Terminado
-                    </SelectItem>
+                    <SelectItem value={ProductType.FinishedProduct}>Producto Terminado</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -268,7 +262,10 @@ export function ProductDialog({
                     min="0.01"
                     value={formData.price ?? ""}
                     onChange={(e) =>
-                      setFormData({ ...formData, price: e.target.value === "" ? null : parseFloat(e.target.value) })
+                      setFormData({
+                        ...formData,
+                        price: e.target.value === "" ? null : parseFloat(e.target.value),
+                      })
                     }
                     required
                   />

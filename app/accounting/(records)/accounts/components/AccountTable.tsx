@@ -203,10 +203,7 @@ export function AccountTable({
                     </TableCell>
 
                     <TableCell className="py-2.5 px-3">
-                      <span
-                        className="flex items-center gap-1"
-                        style={{ marginLeft: depth * 18 }}
-                      >
+                      <span className="flex items-center gap-1" style={{ marginLeft: depth * 18 }}>
                         {hasChildren ? (
                           <button
                             type="button"
@@ -231,9 +228,7 @@ export function AccountTable({
                         )}
                         <span
                           className={
-                            depth === 0
-                              ? "font-semibold text-slate-900"
-                              : "text-slate-700"
+                            depth === 0 ? "font-semibold text-slate-900" : "text-slate-700"
                           }
                         >
                           {account.name}
@@ -299,7 +294,11 @@ export function AccountTable({
                           variant="ghost"
                           size="icon"
                           type="button"
-                          title={account.active ? `Desactivar ${account.code}` : `Activar ${account.code}`}
+                          title={
+                            account.active
+                              ? `Desactivar ${account.code}`
+                              : `Activar ${account.code}`
+                          }
                           aria-label={
                             account.active
                               ? `Desactivar la cuenta ${account.name}`

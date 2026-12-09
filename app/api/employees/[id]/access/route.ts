@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readJson, errorResponse } from "@/lib/auth/responses";
 import { authorize } from "@/lib/auth/permissions";
+import { errorResponse, readJson } from "@/lib/auth/responses";
+import { type AccessData, grantAccess } from "@/lib/services/hr/access.service";
+import { badRequest, type IdContext, routeId } from "@/lib/services/hr/route-helpers";
 import { logAudit, requestIp } from "@/lib/services/security/audit.service";
-import { grantAccess, type AccessData } from "@/lib/services/hr/access.service";
-import { badRequest, routeId, type IdContext } from "@/lib/services/hr/route-helpers";
 
 export const dynamic = "force-dynamic";
 
@@ -41,7 +41,9 @@ export async function POST(request: NextRequest, ctx: IdContext) {
       entity: "Usuario",
       entityId: user.user_id,
       description: `Dio acceso al sistema al empleado #${id} con el usuario ${user.username} (${user.role})`,
-      details: { after: { username: user.username, email: user.email, role: user.role, employee_id: id } },
+      details: {
+        after: { username: user.username, email: user.email, role: user.role, employee_id: id },
+      },
       ipAddress: requestIp(request),
     });
     return NextResponse.json(user, { status: 201 });

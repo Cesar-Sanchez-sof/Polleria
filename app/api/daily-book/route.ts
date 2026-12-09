@@ -35,10 +35,7 @@ export const GET = createApiHandler({
     } catch (error) {
       if (error instanceof DomainError) throw error;
       console.error("[api/daily-book] error al obtener el libro diario:", error);
-      return NextResponse.json(
-        { error: "No se pudo obtener el libro diario." },
-        { status: 500 }
-      );
+      return NextResponse.json({ error: "No se pudo obtener el libro diario." }, { status: 500 });
     }
   },
 });

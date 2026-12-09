@@ -1,5 +1,6 @@
 "use client";
 
+import { Mic, Square } from "lucide-react";
 /**
  * Botón de dictado del asistente: graba con el micrófono del navegador, envía el audio a
  * `/api/assistant/transcribe` y entrega el TEXTO para que el usuario lo revise en la caja de pregunta.
@@ -9,7 +10,6 @@
  * Si el navegador no puede grabar, el botón no aparece.
  */
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Mic, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 
@@ -17,11 +17,18 @@ import { Spinner } from "@/components/ui/spinner";
 export const MAX_RECORDING_MS = 60_000;
 const FALLBACK_ERROR = "No pude transcribir el audio. Escribe tu pregunta.";
 const MIC_ERROR = "No pude usar el micrófono. Revisa el permiso del navegador.";
-const MIME_CANDIDATES = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+const MIME_CANDIDATES = [
+  "audio/webm;codecs=opus",
+  "audio/webm",
+  "audio/mp4",
+  "audio/ogg;codecs=opus",
+];
 
 const noSubscribe = () => () => {};
 const canRecord = () =>
-  typeof MediaRecorder !== "undefined" && typeof navigator !== "undefined" && !!navigator.mediaDevices?.getUserMedia;
+  typeof MediaRecorder !== "undefined" &&
+  typeof navigator !== "undefined" &&
+  !!navigator.mediaDevices?.getUserMedia;
 
 type Phase = "idle" | "recording" | "transcribing";
 
@@ -70,8 +77,14 @@ export function VoiceButton({
       try {
         const form = new FormData();
         form.set("audio", audio, "grabacion");
-        const response = await fetch("/api/assistant/transcribe", { method: "POST", body: form, signal: controller.signal });
-        const data: { texto?: unknown; error?: unknown } | null = await response.json().catch(() => null);
+        const response = await fetch("/api/assistant/transcribe", {
+          method: "POST",
+          body: form,
+          signal: controller.signal,
+        });
+        const data: { texto?: unknown; error?: unknown } | null = await response
+          .json()
+          .catch(() => null);
         if (response.ok && typeof data?.texto === "string" && data.texto) onText(data.texto);
         else onError(typeof data?.error === "string" ? data.error : FALLBACK_ERROR);
       } catch (exc) {

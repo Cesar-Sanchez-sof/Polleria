@@ -378,7 +378,10 @@ export default function ChangelogPage() {
             <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               En esta página
             </h2>
-            <nav aria-label="Semanas del changelog" className="flex gap-2 overflow-x-auto lg:flex-col lg:overflow-visible">
+            <nav
+              aria-label="Semanas del changelog"
+              className="flex gap-2 overflow-x-auto lg:flex-col lg:overflow-visible"
+            >
               {CHANGELOG.map((release) => (
                 <a
                   key={release.id}
@@ -397,7 +400,8 @@ export default function ChangelogPage() {
         <div aria-hidden="true" className="hidden lg:block" />
         <div className="min-w-0 space-y-10">
           <p className="text-sm leading-relaxed text-muted-foreground">
-            Resumen semanal de cambios consolidado a partir del historial de commits, desde la semana 4 hasta la semana 14.
+            Resumen semanal de cambios consolidado a partir del historial de commits, desde la
+            semana 4 hasta la semana 14.
           </p>
 
           {CHANGELOG.map((release) => (
@@ -423,9 +427,7 @@ export default function ChangelogPage() {
                         <Icon aria-hidden="true" className="size-3.5" />
                       </span>
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-sm font-semibold text-foreground">
-                          {change.title}
-                        </h3>
+                        <h3 className="text-sm font-semibold text-foreground">{change.title}</h3>
                         <Badge variant="secondary" className="text-[10px]">
                           {change.category}
                         </Badge>

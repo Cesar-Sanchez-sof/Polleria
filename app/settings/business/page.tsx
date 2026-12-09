@@ -1,27 +1,27 @@
 "use client";
 
-import { useCallback, useEffect, useState, type SubmitEvent } from "react";
-import Image from "next/image";
 import {
   Building2,
-  Save,
-  Receipt,
-  Phone,
+  CheckCircle2,
+  Crop,
   Mail,
   MapPin,
-  ShieldCheck,
-  CheckCircle2,
+  Phone,
   QrCode,
+  Receipt,
+  Save,
+  ShieldCheck,
   Smartphone,
-  Upload,
   Trash2,
-  Crop,
+  Upload,
 } from "lucide-react";
+import Image from "next/image";
+import { type SubmitEvent, useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { ImageCropperModal } from "@/components/shared/ImageCropperModal";
-import { Card } from "@/components/ui/card";
+import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import type { RestaurantInfo } from "@/lib/services/settings/restaurant-config.service";
 
@@ -46,9 +46,7 @@ function isRestaurantInfo(value: unknown): value is RestaurantInfo {
 }
 
 function responseError(payload: unknown, fallback: string): string {
-  return isRecord(payload) && typeof payload.error === "string"
-    ? payload.error
-    : fallback;
+  return isRecord(payload) && typeof payload.error === "string" ? payload.error : fallback;
 }
 
 function errorMessage(error: unknown, fallback: string): string {
@@ -82,12 +80,7 @@ export default function RestaurantBusinessSettingsPage() {
       const res = await fetch("/api/settings/restaurant");
       const payload: unknown = await res.json().catch(() => null);
       if (!res.ok) {
-        throw new Error(
-          responseError(
-            payload,
-            "No se pudo cargar la información de la empresa.",
-          ),
-        );
+        throw new Error(responseError(payload, "No se pudo cargar la información de la empresa."));
       }
       if (isRecord(payload) && isRestaurantInfo(payload.data)) {
         setForm(payload.data);
@@ -131,9 +124,7 @@ export default function RestaurantBusinessSettingsPage() {
 
       if (!res.ok) {
         const payload: unknown = await res.json().catch(() => null);
-        throw new Error(
-          responseError(payload, "Error al guardar configuración."),
-        );
+        throw new Error(responseError(payload, "Error al guardar configuración."));
       }
 
       const payload: unknown = await res.json().catch(() => null);
@@ -169,9 +160,7 @@ export default function RestaurantBusinessSettingsPage() {
             <Card className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border-border shadow-xs space-y-4">
               <div className="flex items-center gap-2 pb-2 border-b border-border">
                 <Building2 className="w-5 h-5 text-primary" />
-                <h3 className="font-bold text-sm text-foreground">
-                  Identidad Fiscal y Comercial
-                </h3>
+                <h3 className="font-bold text-sm text-foreground">Identidad Fiscal y Comercial</h3>
               </div>
 
               <div className="space-y-3">
@@ -208,9 +197,7 @@ export default function RestaurantBusinessSettingsPage() {
                         maxLength={11}
                         placeholder="Ej: 20608976543"
                         value={form.ruc}
-                        onChange={(e) =>
-                          handleChange("ruc", e.target.value.replace(/\D/g, ""))
-                        }
+                        onChange={(e) => handleChange("ruc", e.target.value.replace(/\D/g, ""))}
                         className="text-xs h-9 rounded-xl font-mono font-bold pl-8"
                       />
                       <ShieldCheck className="w-4 h-4 text-emerald-600 absolute left-2.5 top-1/2 -translate-y-1/2" />
@@ -228,9 +215,7 @@ export default function RestaurantBusinessSettingsPage() {
                       id="business-commercial-name"
                       placeholder="Ej: El Buen Sabor a la Brasa"
                       value={form.commercialName}
-                      onChange={(e) =>
-                        handleChange("commercialName", e.target.value)
-                      }
+                      onChange={(e) => handleChange("commercialName", e.target.value)}
                       className="text-xs h-9 rounded-xl font-medium"
                     />
                   </div>
@@ -241,9 +226,7 @@ export default function RestaurantBusinessSettingsPage() {
             <Card className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border-border shadow-xs space-y-4">
               <div className="flex items-center gap-2 pb-2 border-b border-border">
                 <MapPin className="w-5 h-5 text-primary" />
-                <h3 className="font-bold text-sm text-foreground">
-                  Ubicación y Contacto
-                </h3>
+                <h3 className="font-bold text-sm text-foreground">Ubicación y Contacto</h3>
               </div>
 
               <div className="space-y-3">
@@ -331,8 +314,7 @@ export default function RestaurantBusinessSettingsPage() {
                     Billeteras Digitales (Yape / Plin)
                   </h3>
                   <p className="text-[11px] text-muted-foreground">
-                    Configura el número y titular para recibir pagos con Yape en
-                    mesas y caja.
+                    Configura el número y titular para recibir pagos con Yape en mesas y caja.
                   </p>
                 </div>
               </div>
@@ -352,19 +334,14 @@ export default function RestaurantBusinessSettingsPage() {
                       placeholder="Ej: 987654321"
                       maxLength={9}
                       value={form.yapePhone || ""}
-                      onChange={(e) =>
-                        handleChange(
-                          "yapePhone",
-                          e.target.value.replace(/\D/g, ""),
-                        )
-                      }
+                      onChange={(e) => handleChange("yapePhone", e.target.value.replace(/\D/g, ""))}
                       className="text-xs h-9 rounded-xl font-mono font-bold pl-8"
                     />
                     <Smartphone className="w-3.5 h-3.5 text-purple-600 absolute left-2.5 top-1/2 -translate-y-1/2" />
                   </div>
                   <span className="text-[10px] text-muted-foreground block mt-1">
-                    Número de 9 dígitos afiliado a Yape. Obligatorio para que la
-                    app Yape reconozca la cuenta al escanear o pagar.
+                    Número de 9 dígitos afiliado a Yape. Obligatorio para que la app Yape reconozca
+                    la cuenta al escanear o pagar.
                   </span>
                 </div>
 
@@ -383,8 +360,7 @@ export default function RestaurantBusinessSettingsPage() {
                     className="text-xs h-9 rounded-xl font-medium"
                   />
                   <span className="text-[10px] text-muted-foreground block mt-1">
-                    Nombre visible que confirmará el cliente antes de pulsar
-                    &quot;YAPEAR&quot;.
+                    Nombre visible que confirmará el cliente antes de pulsar &quot;YAPEAR&quot;.
                   </span>
                 </div>
               </div>
@@ -392,15 +368,13 @@ export default function RestaurantBusinessSettingsPage() {
               {/* Imagen del QR Oficial de Yape */}
               <div className="pt-2 border-t border-border flex flex-col gap-2">
                 <h3 className="text-xs font-bold text-foreground block">
-                  Código QR Oficial de Yape (Recomendado para escaneo sin
-                  errores)
+                  Código QR Oficial de Yape (Recomendado para escaneo sin errores)
                 </h3>
                 <p className="text-[11px] text-muted-foreground">
-                  Sube la imagen de tu código QR oficial (el que descargas desde
-                  tu app Yape en <strong>Cobrar con QR</strong> o la foto de tu
-                  sticker oficial). Al mostrar tu QR oficial, cualquier cliente
-                  podrá escanearlo desde la app de Yape en su celular de forma
-                  inmediata y 100% compatible.
+                  Sube la imagen de tu código QR oficial (el que descargas desde tu app Yape en{" "}
+                  <strong>Cobrar con QR</strong> o la foto de tu sticker oficial). Al mostrar tu QR
+                  oficial, cualquier cliente podrá escanearlo desde la app de Yape en su celular de
+                  forma inmediata y 100% compatible.
                 </p>
 
                 <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2.5 pt-1">
@@ -481,9 +455,9 @@ export default function RestaurantBusinessSettingsPage() {
                           QR Oficial Listo y Encuadrado
                         </span>
                         <span className="text-[11px] text-muted-foreground">
-                          Este código QR se mostrará optimizado en las pantallas
-                          de cobro de los mozos y en caja para que los clientes
-                          lo escaneen directamente con su app Yape.
+                          Este código QR se mostrará optimizado en las pantallas de cobro de los
+                          mozos y en caja para que los clientes lo escaneen directamente con su app
+                          Yape.
                         </span>
                       </div>
                     </div>
@@ -529,8 +503,8 @@ export default function RestaurantBusinessSettingsPage() {
                   className="w-full text-xs p-2.5 rounded-xl border border-input bg-background text-foreground resize-none focus:outline-none focus:ring-1 focus:ring-primary"
                 />
                 <span className="text-[10px] text-muted-foreground block mt-1">
-                  Este mensaje se imprimirá automáticamente al pie de las
-                  boletas, facturas y tickets entregados a clientes.
+                  Este mensaje se imprimirá automáticamente al pie de las boletas, facturas y
+                  tickets entregados a clientes.
                 </span>
               </div>
             </Card>
@@ -542,9 +516,7 @@ export default function RestaurantBusinessSettingsPage() {
             >
               <Save className="w-4 h-4" />
               <span>
-                {saving
-                  ? "Guardando cambios..."
-                  : "Guardar Configuración del Restaurante"}
+                {saving ? "Guardando cambios..." : "Guardar Configuración del Restaurante"}
               </span>
             </Button>
           </form>
@@ -577,9 +549,7 @@ export default function RestaurantBusinessSettingsPage() {
                   {form.city || "Lima, Perú"}
                 </span>
                 {form.phone && (
-                  <span className="block text-[10px] text-slate-500">
-                    Telf: {form.phone}
-                  </span>
+                  <span className="block text-[10px] text-slate-500">Telf: {form.phone}</span>
                 )}
               </div>
 
@@ -617,9 +587,7 @@ export default function RestaurantBusinessSettingsPage() {
                 </div>
                 <div className="flex justify-between font-bold text-xs pt-1 border-t border-slate-200 dark:border-slate-800">
                   <span>TOTAL A PAGAR:</span>
-                  <span className="text-emerald-600 dark:text-emerald-400">
-                    S/ 88.50
-                  </span>
+                  <span className="text-emerald-600 dark:text-emerald-400">S/ 88.50</span>
                 </div>
               </div>
 

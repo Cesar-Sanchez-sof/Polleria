@@ -1,15 +1,15 @@
-import React from "react";
 import { FileText } from "lucide-react";
-import { ModuleHeader } from "@/components/shared/ModuleHeader";
-import { getPurchaseVouchers, getPaymentTypes } from "@/lib/services/purchases/invoices";
-import { getSuppliers } from "@/lib/services/purchases/supplier";
-import { getProducts } from "@/lib/services/purchases/product";
-import { getPurchasesWithoutVoucher } from "@/lib/services/purchases/purchase-without-voucher";
+import React from "react";
+import { PurchaseOrderForm } from "@/components/purchases/add/PurchaseOrderForm";
 import { PurchasesTable } from "@/components/purchases/list/PurchasesTable";
 import { PurchasesViewTabs } from "@/components/purchases/list/PurchasesViewTabs";
-import { PurchaseOrderForm } from "@/components/purchases/add/PurchaseOrderForm";
-import { PurchaseWithoutVoucherForm } from "@/components/purchases/manual-entry/PurchaseWithoutVoucherForm";
 import { PurchasesWithoutVoucherTable } from "@/components/purchases/manual-entry/PurchasesWithoutVoucherTable";
+import { PurchaseWithoutVoucherForm } from "@/components/purchases/manual-entry/PurchaseWithoutVoucherForm";
+import { ModuleHeader } from "@/components/shared/ModuleHeader";
+import { getPaymentTypes, getPurchaseVouchers } from "@/lib/services/purchases/invoices";
+import { getProducts } from "@/lib/services/purchases/product";
+import { getPurchasesWithoutVoucher } from "@/lib/services/purchases/purchase-without-voucher";
+import { getSuppliers } from "@/lib/services/purchases/supplier";
 
 export const dynamic = "force-dynamic";
 
@@ -70,9 +70,7 @@ export default async function PurchasesPage({
         <PurchasesViewTabs active={tab} />
       </ModuleHeader>
       <main className="relative flex-1 w-full min-w-0 p-3 sm:p-4 md:p-6">
-        <div className="flex flex-col w-full gap-5">
-          {content}
-        </div>
+        <div className="flex flex-col w-full gap-5">{content}</div>
       </main>
     </>
   );

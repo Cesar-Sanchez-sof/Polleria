@@ -48,17 +48,32 @@ export type ConversationAction =
   | { type: "error"; id: string; texto: string; codigo?: string; diagnostico?: Diagnostic }
   | { type: "reset"; userKey: string | null };
 
-export const initialConversation: ConversationState = { userKey: null, messages: [], pending: false };
+export const initialConversation: ConversationState = {
+  userKey: null,
+  messages: [],
+  pending: false,
+};
 
 function append(messages: ChatMessage[], message: ChatMessage): ChatMessage[] {
   return [...messages, message].slice(-MAX_MESSAGES);
 }
 
-export function conversationReducer(state: ConversationState, action: ConversationAction): ConversationState {
+export function conversationReducer(
+  state: ConversationState,
+  action: ConversationAction,
+): ConversationState {
   switch (action.type) {
     case "send":
       if (state.pending || !action.texto.trim()) return state;
-      return { ...state, pending: true, messages: append(state.messages, { id: action.id, rol: "usuario", texto: action.texto.trim() }) };
+      return {
+        ...state,
+        pending: true,
+        messages: append(state.messages, {
+          id: action.id,
+          rol: "usuario",
+          texto: action.texto.trim(),
+        }),
+      };
     case "reply":
       if (!state.pending) return state;
       return {
@@ -71,7 +86,10 @@ export function conversationReducer(state: ConversationState, action: Conversati
           estado: action.estado,
           detalle: action.estado === "respondida" ? action.detalle : null,
           tabla: action.estado === "respondida" ? (action.tabla ?? null) : null,
-          sql: action.estado === "respondida" || action.estado === "sin_datos" ? (action.sql ?? null) : null,
+          sql:
+            action.estado === "respondida" || action.estado === "sin_datos"
+              ? (action.sql ?? null)
+              : null,
           ...(action.diagnostico ? { diagnostico: action.diagnostico } : {}),
         }),
       };
@@ -97,11 +115,20 @@ export function conversationReducer(state: ConversationState, action: Conversati
 
 /** Turnos previos que se envían al proxy: solo los mensajes del usuario anteriores al actual. */
 export function historyForRequest(state: ConversationState): { rol: "usuario"; texto: string }[] {
-  const userTurns = state.messages.filter((m): m is Extract<ChatMessage, { rol: "usuario" }> => m.rol === "usuario");
-  return userTurns.slice(0, -1).slice(-MAX_HISTORY_SENT).map((m) => ({ rol: "usuario", texto: m.texto }));
+  const userTurns = state.messages.filter(
+    (m): m is Extract<ChatMessage, { rol: "usuario" }> => m.rol === "usuario",
+  );
+  return userTurns
+    .slice(0, -1)
+    .slice(-MAX_HISTORY_SENT)
+    .map((m) => ({ rol: "usuario", texto: m.texto }));
 }
 
 /** Clave de usuario para detectar cambios de sesión; `null` sin sesión. */
-export function userKeyFrom(status: { enabled?: unknown; usuario?: unknown } | null): string | null {
-  return status && status.enabled === true && typeof status.usuario === "number" ? String(status.usuario) : null;
+export function userKeyFrom(
+  status: { enabled?: unknown; usuario?: unknown } | null,
+): string | null {
+  return status && status.enabled === true && typeof status.usuario === "number"
+    ? String(status.usuario)
+    : null;
 }

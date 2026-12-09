@@ -1,25 +1,20 @@
 "use client";
 
-import React from "react";
-import Link from "next/link";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import {
-  Receipt,
+  BookOpen,
   Building2,
   Calendar,
-  CreditCard,
-  BookOpen,
-  Package,
-  ExternalLink,
   CheckCircle2,
   Clock,
+  CreditCard,
+  ExternalLink,
+  Package,
+  Receipt,
 } from "lucide-react";
+import Link from "next/link";
+import React from "react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { PayableInvoice } from "@/lib/services/accounting/accounting-payables.service";
 
 interface PayableDetailDialogProps {
@@ -60,9 +55,7 @@ export function PayableDetailDialog({
                 <Receipt className="w-5 h-5" />
               </div>
               <div>
-                <DialogTitle className="text-lg font-bold">
-                  {invoice.voucherLabel}
-                </DialogTitle>
+                <DialogTitle className="text-lg font-bold">{invoice.voucherLabel}</DialogTitle>
                 <p className="text-xs text-muted-foreground">
                   Detalle contable y estado de cuenta corriente comercial
                 </p>
@@ -121,7 +114,10 @@ export function PayableDetailDialog({
               </p>
               {invoice.dueDate && (
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  Vencimiento: <span className="font-semibold text-foreground">{formatDate(invoice.dueDate)}</span>
+                  Vencimiento:{" "}
+                  <span className="font-semibold text-foreground">
+                    {formatDate(invoice.dueDate)}
+                  </span>
                 </p>
               )}
               <div className="mt-1">
@@ -149,7 +145,9 @@ export function PayableDetailDialog({
               </div>
               <div className="flex justify-between items-center text-xs">
                 <span className="text-muted-foreground">Total:</span>
-                <span className="font-semibold text-foreground">S/ {invoice.totalAmount.toFixed(2)}</span>
+                <span className="font-semibold text-foreground">
+                  S/ {invoice.totalAmount.toFixed(2)}
+                </span>
               </div>
               <div className="flex justify-between items-center text-xs text-emerald-600 dark:text-emerald-400">
                 <span>Amortizado:</span>
@@ -185,10 +183,16 @@ export function PayableDetailDialog({
                   <tbody className="divide-y divide-border/40">
                     {invoice.orderItems.map((item) => (
                       <tr key={item.id} className="hover:bg-muted/30">
-                        <td className="py-2 px-3 font-medium text-foreground">{item.productName}</td>
-                        <td className="py-2 px-3 text-center text-muted-foreground">{item.unitOfMeasure}</td>
+                        <td className="py-2 px-3 font-medium text-foreground">
+                          {item.productName}
+                        </td>
+                        <td className="py-2 px-3 text-center text-muted-foreground">
+                          {item.unitOfMeasure}
+                        </td>
                         <td className="py-2 px-3 text-right font-mono">{item.quantity}</td>
-                        <td className="py-2 px-3 text-right font-mono">S/ {item.unitPrice.toFixed(2)}</td>
+                        <td className="py-2 px-3 text-right font-mono">
+                          S/ {item.unitPrice.toFixed(2)}
+                        </td>
                         <td className="py-2 px-3 text-right font-semibold font-mono text-foreground">
                           S/ {item.total.toFixed(2)}
                         </td>
@@ -224,7 +228,9 @@ export function PayableDetailDialog({
                     {invoice.payments.map((p) => (
                       <tr key={p.id} className="hover:bg-muted/30">
                         <td className="py-2 px-3 font-mono">{formatDate(p.paidAt)}</td>
-                        <td className="py-2 px-3 font-medium text-foreground">{p.paymentType.name}</td>
+                        <td className="py-2 px-3 font-medium text-foreground">
+                          {p.paymentType.name}
+                        </td>
                         <td className="py-2 px-3 text-right font-bold text-emerald-600 dark:text-emerald-400 font-mono">
                           S/ {p.amount.toFixed(2)}
                         </td>

@@ -1,17 +1,17 @@
 "use client";
 
+import { AlertCircle, AlertTriangle, Filter, Loader2, PieChart as PieIcon } from "lucide-react";
 import React, { useMemo } from "react";
-import { AlertCircle, AlertTriangle, Loader2, PieChart as PieIcon, Filter } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { useVisualData, useDashboardCatalog } from "@/lib/hooks/use-visual-data";
-import type { WidgetConfig } from "@/lib/dashboards/widget-schema";
-import { getVisualRegistryEntry } from "@/lib/dashboards/visual-registry";
-import { VISUAL_RENDERERS, BarColumnRenderer } from "./renderers";
-import { useDashboardEditorStore } from "@/lib/store/dashboard-editor-store";
-import { resolveCrossFilterDateRange } from "@/lib/dashboards/date-utils";
 import { useShareMode } from "@/components/dashboards/share-mode-context";
+import { Badge } from "@/components/ui/badge";
+import { resolveCrossFilterDateRange } from "@/lib/dashboards/date-utils";
 import { resolveDashboardImageUrl } from "@/lib/dashboards/image-utils";
+import { getVisualRegistryEntry } from "@/lib/dashboards/visual-registry";
+import type { WidgetConfig } from "@/lib/dashboards/widget-schema";
+import { useDashboardCatalog, useVisualData } from "@/lib/hooks/use-visual-data";
+import { useDashboardEditorStore } from "@/lib/store/dashboard-editor-store";
 import { cn } from "@/lib/utils";
+import { BarColumnRenderer, VISUAL_RENDERERS } from "./renderers";
 
 interface DynamicVisualProps {
   config: WidgetConfig;
@@ -33,10 +33,8 @@ export function DynamicVisual({
   const ctx = useShareMode();
   const isShare = isShareMode ?? ctx;
 
-  const { data, previousData, isLoading, error, isTruncated, hasCrossFilterApplied } = useVisualData(
-    config.data,
-    widgetId
-  );
+  const { data, previousData, isLoading, error, isTruncated, hasCrossFilterApplied } =
+    useVisualData(config.data, widgetId);
   const { catalog } = useDashboardCatalog();
   const crossFilters = useDashboardEditorStore((s) => s.crossFilters);
   const setCrossFilter = useDashboardEditorStore((s) => s.setCrossFilter);
@@ -71,13 +69,18 @@ export function DynamicVisual({
     const bold = Boolean((config as Record<string, unknown>).bold);
     const italic = Boolean((config as Record<string, unknown>).italic);
     const underline = Boolean((config as Record<string, unknown>).underline);
-    const align = ((config as Record<string, unknown>).align || "left") as "left" | "center" | "right";
+    const align = ((config as Record<string, unknown>).align || "left") as
+      | "left"
+      | "center"
+      | "right";
     const fontFamily = String((config as Record<string, unknown>).fontFamily || "Inter");
     const color = String((config as Record<string, unknown>).color || "");
     const subtitle = String((config as Record<string, unknown>).subtitle || "");
     const letterSpacing = String((config as Record<string, unknown>).letterSpacing || "normal");
     const textTransform = String((config as Record<string, unknown>).textTransform || "none");
-    const backgroundVariant = String((config as Record<string, unknown>).backgroundVariant || "transparent");
+    const backgroundVariant = String(
+      (config as Record<string, unknown>).backgroundVariant || "transparent",
+    );
     const verticalAlign = String((config as Record<string, unknown>).verticalAlign || "center");
 
     const getFontFamilyCss = (font: string) => {
@@ -99,11 +102,15 @@ export function DynamicVisual({
 
     const getLetterSpacingCss = (ls: string) => {
       switch (ls) {
-        case "wide": return "0.05em";
-        case "wider": return "0.12em";
-        case "widest": return "0.2em";
+        case "wide":
+          return "0.05em";
+        case "wider":
+          return "0.12em";
+        case "widest":
+          return "0.2em";
         case "normal":
-        default: return "normal";
+        default:
+          return "normal";
       }
     };
 
@@ -130,8 +137,12 @@ export function DynamicVisual({
         onClick={onSelect}
         className={cn(
           "w-full h-full flex overflow-hidden select-text transition-all",
-          verticalAlign === "top" ? "items-start" : verticalAlign === "bottom" ? "items-end" : "items-center",
-          getBackgroundVariantClass(backgroundVariant)
+          verticalAlign === "top"
+            ? "items-start"
+            : verticalAlign === "bottom"
+              ? "items-end"
+              : "items-center",
+          getBackgroundVariantClass(backgroundVariant),
         )}
       >
         <div
@@ -164,9 +175,7 @@ export function DynamicVisual({
               )}
             </div>
           ) : (
-            <span
-              className="text-muted-foreground/40 text-xs italic"
-            >
+            <span className="text-muted-foreground/40 text-xs italic">
               Escribe un texto aquí...
             </span>
           )}
@@ -181,7 +190,10 @@ export function DynamicVisual({
     const color = String((config as Record<string, unknown>).color ?? "#cbd5e1");
 
     return (
-      <div onClick={onSelect} className="w-full h-full flex items-center px-2 py-1 bg-transparent border-none shadow-none">
+      <div
+        onClick={onSelect}
+        className="w-full h-full flex items-center px-2 py-1 bg-transparent border-none shadow-none"
+      >
         <div
           className="w-full"
           style={{
@@ -197,11 +209,16 @@ export function DynamicVisual({
   if ((visualType as string) === "image") {
     const rawContent = (config as Record<string, unknown>).content || "";
     const resolvedSrc = resolveDashboardImageUrl(String(rawContent));
-    const objectFit = ((config as Record<string, unknown>).objectFit || "contain") as "contain" | "cover";
+    const objectFit = ((config as Record<string, unknown>).objectFit || "contain") as
+      | "contain"
+      | "cover";
     const borderRadius = Number((config as Record<string, unknown>).borderRadius ?? 8);
 
     return (
-      <div onClick={onSelect} className="w-full h-full p-1 flex items-center justify-center overflow-hidden bg-transparent border-none shadow-none">
+      <div
+        onClick={onSelect}
+        className="w-full h-full p-1 flex items-center justify-center overflow-hidden bg-transparent border-none shadow-none"
+      >
         {resolvedSrc ? (
           <img
             src={resolvedSrc}
@@ -213,7 +230,9 @@ export function DynamicVisual({
             className="w-full h-full pointer-events-none rounded-md"
           />
         ) : (
-          <div className="text-xs text-muted-foreground/40 border border-dashed border-border/60 rounded p-4">Sin imagen seleccionada</div>
+          <div className="text-xs text-muted-foreground/40 border border-dashed border-border/60 rounded p-4">
+            Sin imagen seleccionada
+          </div>
         )}
       </div>
     );
@@ -234,8 +253,11 @@ export function DynamicVisual({
       return;
     }
 
-    let finalValue: string | number | boolean | (string | number)[] =
-      rawVal as string | number | boolean | (string | number)[];
+    let finalValue: string | number | boolean | (string | number)[] = rawVal as
+      | string
+      | number
+      | boolean
+      | (string | number)[];
     let finalGranularity: string | undefined = undefined;
 
     // 4. Campos de fecha
@@ -314,9 +336,7 @@ export function DynamicVisual({
     backgroundColor: format.background?.color || "transparent",
     borderRadius: format.border?.radius ?? 12,
     borderWidth: format.border?.show ? (format.border?.width ?? 1) : 0,
-    borderColor: format.border?.show
-      ? format.border?.color || "var(--border)"
-      : "transparent",
+    borderColor: format.border?.show ? format.border?.color || "var(--border)" : "transparent",
     borderStyle: format.border?.show ? "solid" : "none",
   };
 
@@ -338,11 +358,7 @@ export function DynamicVisual({
       style={containerStyle}
       className={`relative flex flex-col w-full h-full p-4 overflow-hidden select-none transition-all ${
         isEditMode ? "cursor-pointer" : ""
-      } ${
-        isSelected
-          ? "ring-2 ring-primary ring-offset-2 shadow-md"
-          : "hover:shadow-xs"
-      }`}
+      } ${isSelected ? "ring-2 ring-primary ring-offset-2 shadow-md" : "hover:shadow-xs"}`}
     >
       {/* 1. Cabecera del Visual: Título e Insignia de Truncado */}
       <div className="flex items-start justify-between gap-2 mb-2 shrink-0">
@@ -374,10 +390,7 @@ export function DynamicVisual({
 
         {/* Indicador: filtro cruzado aplicado */}
         {hasCrossFilterApplied && (
-          <span
-            className="shrink-0"
-            title="Este gráfico está filtrado por una selección activa"
-          >
+          <span className="shrink-0" title="Este gráfico está filtrado por una selección activa">
             <Filter className="size-3.5 text-primary" />
           </span>
         )}
@@ -424,25 +437,36 @@ export function DynamicVisual({
         )}
 
         {/* ESTADO E: Sin datos */}
-        {!isUnconfigured && !incompleteMessage && !isLoading && !error && (!data || data.rows.length === 0) && (
-          <div className="flex flex-col items-center justify-center text-center text-muted-foreground p-4">
-            <p className="text-xs font-medium">Sin datos para mostrar con los filtros aplicados</p>
-          </div>
-        )}
+        {!isUnconfigured &&
+          !incompleteMessage &&
+          !isLoading &&
+          !error &&
+          (!data || data.rows.length === 0) && (
+            <div className="flex flex-col items-center justify-center text-center text-muted-foreground p-4">
+              <p className="text-xs font-medium">
+                Sin datos para mostrar con los filtros aplicados
+              </p>
+            </div>
+          )}
 
         {/* ESTADO F: Renderizado de Datos Exitoso */}
-        {!isUnconfigured && !incompleteMessage && !isLoading && !error && data && data.rows.length > 0 && (
-          <Renderer
-            visualType={visualType}
-            config={config}
-            data={data}
-            previousData={previousData}
-            format={format}
-            palette={palette}
-            fieldLabelsMap={fieldLabelsMap}
-            onCrossFilter={isShare ? undefined : handleCrossFilter}
-          />
-        )}
+        {!isUnconfigured &&
+          !incompleteMessage &&
+          !isLoading &&
+          !error &&
+          data &&
+          data.rows.length > 0 && (
+            <Renderer
+              visualType={visualType}
+              config={config}
+              data={data}
+              previousData={previousData}
+              format={format}
+              palette={palette}
+              fieldLabelsMap={fieldLabelsMap}
+              onCrossFilter={isShare ? undefined : handleCrossFilter}
+            />
+          )}
       </div>
     </div>
   );

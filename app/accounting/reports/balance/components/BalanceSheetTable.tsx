@@ -2,9 +2,9 @@
 
 import { AlertTriangle, CheckCircle2, Loader2 } from "lucide-react";
 import {
+  type BalanceSheetStatement,
   formatCutOffDate,
   formatPen,
-  type BalanceSheetStatement,
 } from "@/lib/services/accounting/balance-sheet.service";
 import { cn } from "@/lib/utils";
 
@@ -61,9 +61,7 @@ export function BalanceSheetTable({ statement, loading, error }: Readonly<Props>
         <h2 className="mt-1 text-lg font-bold text-slate-900 sm:text-xl">
           {statement.companyName}
         </h2>
-        <h3 className="mt-0.5 text-base font-semibold text-slate-800">
-          {statement.reportTitle}
-        </h3>
+        <h3 className="mt-0.5 text-base font-semibold text-slate-800">{statement.reportTitle}</h3>
         <p className="mt-1 text-xs text-slate-500">
           Al {formatCutOffDate(statement.asOf)} · Expresado en {statement.currency} (Soles)
         </p>
@@ -74,7 +72,7 @@ export function BalanceSheetTable({ statement, loading, error }: Readonly<Props>
           "flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium",
           statement.balanced
             ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
-            : "bg-amber-50 text-amber-900 border border-amber-200"
+            : "bg-amber-50 text-amber-900 border border-amber-200",
         )}
       >
         {statement.balanced ? (
@@ -147,7 +145,7 @@ export function BalanceSheetTable({ statement, loading, error }: Readonly<Props>
                   <td
                     className={cn(
                       "px-3 py-1.5 font-mono text-xs",
-                      line.kind === "total" ? "text-slate-300" : "text-slate-500"
+                      line.kind === "total" ? "text-slate-300" : "text-slate-500",
                     )}
                   >
                     {line.code ?? ""}
@@ -160,7 +158,7 @@ export function BalanceSheetTable({ statement, loading, error }: Readonly<Props>
                       "px-3 py-1.5 text-right",
                       line.kind === "total"
                         ? "font-bold tabular-nums"
-                        : amountClass(line.kind, line.amount)
+                        : amountClass(line.kind, line.amount),
                     )}
                   >
                     {line.amount === null ? "" : formatPen(line.amount)}
@@ -201,7 +199,7 @@ function SummaryChip({
       <p
         className={cn(
           "mt-0.5 text-sm font-bold tabular-nums",
-          emphasize && value < 0 ? "text-red-700" : "text-slate-900"
+          emphasize && value < 0 ? "text-red-700" : "text-slate-900",
         )}
       >
         {formatPen(value)}

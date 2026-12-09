@@ -1,11 +1,15 @@
 "use client";
 
-import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
+import { Input } from "@/components/ui/input";
 import {
-  type JournalEntriesOptions,
-} from "@/lib/services/accounting/journal-entries.service";
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { type JournalEntriesOptions } from "@/lib/services/accounting/journal-entries.service";
 
 interface Props {
   from: string;
@@ -50,7 +54,10 @@ export function JournalEntryFilters({
   ];
 
   const journalOptions = [
-    { value: "todos", label: `Todos los diarios (${options?.daily.reduce((sum, item) => sum + item.total, 0) ?? 0})` },
+    {
+      value: "todos",
+      label: `Todos los diarios (${options?.daily.reduce((sum, item) => sum + item.total, 0) ?? 0})`,
+    },
     ...(options?.daily.map((item) => ({
       value: item.name,
       label: `${item.name} (${item.total})`,

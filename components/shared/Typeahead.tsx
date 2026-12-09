@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, type ReactNode } from "react";
+import { type ReactNode, useMemo } from "react";
 import {
   Combobox,
   ComboboxContent,
@@ -63,7 +63,10 @@ export function Typeahead<T extends string = string>({
   emptyText = "Sin resultados",
   className,
 }: Readonly<TypeaheadProps<T>>) {
-  const selected = useMemo(() => items.find((item) => item.value === value) ?? null, [items, value]);
+  const selected = useMemo(
+    () => items.find((item) => item.value === value) ?? null,
+    [items, value],
+  );
 
   return (
     <Combobox<TypeaheadItem<T>>
@@ -73,9 +76,9 @@ export function Typeahead<T extends string = string>({
       itemToStringLabel={(item) => item.label}
       isItemEqualToValue={(a, b) => a.value === b.value}
       filter={(item, query) =>
-        normalize(`${item.value} ${item.label} ${item.description ?? ""} ${item.keywords ?? ""}`).includes(
-          normalize(query.trim())
-        )
+        normalize(
+          `${item.value} ${item.label} ${item.description ?? ""} ${item.keywords ?? ""}`,
+        ).includes(normalize(query.trim()))
       }
       disabled={disabled}
     >
@@ -88,18 +91,25 @@ export function Typeahead<T extends string = string>({
         showClear={clearable && selected !== null}
         className={cn(
           "h-9 w-64 rounded-lg border-slate-200 bg-white text-xs shadow-none dark:border-slate-700 dark:bg-slate-900",
-          className
+          className,
         )}
       />
       <ComboboxContent className="min-w-64">
         <ComboboxEmpty className="text-xs">{emptyText}</ComboboxEmpty>
         <ComboboxList>
           {(item: TypeaheadItem<T>) => (
-            <ComboboxItem key={item.value} value={item} disabled={item.disabled} className="text-xs">
+            <ComboboxItem
+              key={item.value}
+              value={item}
+              disabled={item.disabled}
+              className="text-xs"
+            >
               {item.prefix ? <span className="shrink-0">{item.prefix}</span> : null}
               <span className="min-w-0 flex-1 truncate">{item.label}</span>
               {item.description ? (
-                <span className="shrink-0 text-[11px] text-muted-foreground">{item.description}</span>
+                <span className="shrink-0 text-[11px] text-muted-foreground">
+                  {item.description}
+                </span>
               ) : null}
             </ComboboxItem>
           )}

@@ -1,15 +1,15 @@
 import React from "react";
 import {
+  CartesianGrid,
   ResponsiveContainer,
-  ScatterChart,
   Scatter,
+  ScatterChart,
+  Tooltip,
   XAxis,
   YAxis,
   ZAxis,
-  CartesianGrid,
-  Tooltip,
 } from "recharts";
-import { type VisualRendererProps, getMetricFriendlyLabel } from "./renderer-types";
+import { getMetricFriendlyLabel, type VisualRendererProps } from "./renderer-types";
 
 export function ScatterRenderer({
   config,

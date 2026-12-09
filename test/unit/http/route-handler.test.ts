@@ -1,16 +1,16 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
 import { NextRequest, NextResponse } from "next/server";
-import {
-  createApiHandler,
-  NotFoundError,
-  ConflictError,
-  ValidationError,
-  ForbiddenError,
-  UnauthorizedError,
-} from "@/lib/http/route-handler";
-import * as authPermissions from "@/lib/auth/permissions";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as authSession from "@/lib/auth/current-session";
+import * as authPermissions from "@/lib/auth/permissions";
 import type { SessionPayload } from "@/lib/auth/session";
+import {
+  ConflictError,
+  createApiHandler,
+  ForbiddenError,
+  NotFoundError,
+  UnauthorizedError,
+  ValidationError,
+} from "@/lib/http/route-handler";
 
 describe("createApiHandler - Helper común de Route Handlers", () => {
   beforeEach(() => {
@@ -56,7 +56,7 @@ describe("createApiHandler - Helper común de Route Handlers", () => {
       ok: false,
       response: NextResponse.json(
         { error: "No tienes permiso para realizar esta acción" },
-        { status: 403 }
+        { status: 403 },
       ),
     });
 

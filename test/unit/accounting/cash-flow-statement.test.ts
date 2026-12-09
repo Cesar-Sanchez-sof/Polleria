@@ -78,7 +78,7 @@ describe("buildCashFlowStatement — US1: generación del período", () => {
           { accountCode: "121", accountType: "Activo", debit: 0, credit: 500 },
           { accountCode: "421", accountType: "Pasivo", debit: 0, credit: 500 },
         ],
-      })
+      }),
     );
 
     expect(result.period).toEqual({ startDate: "2026-01-01", endDate: "2026-01-31" });
@@ -135,7 +135,7 @@ describe("buildCashFlowStatement — US1: generación del período", () => {
           { accountCode: "631", accountType: "Gasto", debit: 3000, credit: 0 },
           { accountCode: "101", accountType: "Activo", debit: 0, credit: 2000 },
         ],
-      })
+      }),
     );
     expect(result.operating_activities.net_profit).toBe(-2000);
     expect(result.operating_activities.net_cash_operating).toBe(-2000);
@@ -149,7 +149,7 @@ describe("buildCashFlowStatement — US1: generación del período", () => {
       base({
         initialBalances: { "101": 100 },
         finalBalances: { "101": 100 },
-      })
+      }),
     );
     const op = result.operating_activities;
     expect(op.working_capital_changes.accounts_receivable).toBe(0);
@@ -174,12 +174,14 @@ describe("buildCashFlowStatement — US1: generación del período", () => {
           { accountCode: "701", accountType: "Ingreso", debit: 0, credit: 1.0 },
           { accountCode: "631", accountType: "Gasto", debit: 0.3, credit: 0 },
         ],
-      })
+      }),
     );
     // Ingresos 1.00 − gastos (0.30 + 0.10 + 0.20) = 0.40 (68 y 676 también son P&L)
     expect(result.operating_activities.net_profit).toBe(0.4);
     expect(result.operating_activities.adjustments_non_cash.depreciation).toBe(0.1);
-    expect(result.operating_activities.adjustments_non_cash.unrealized_exchange_difference).toBe(0.2);
+    expect(result.operating_activities.adjustments_non_cash.unrealized_exchange_difference).toBe(
+      0.2,
+    );
     expect(result.operating_activities.adjustments_non_cash.total).toBe(0.3); // 0.1 + 0.2
     expect(result.operating_activities.working_capital_changes.accounts_payable).toBe(0.2);
     expect(result.operating_activities.net_cash_operating).toBe(0.9); // 0.4 + 0.3 + 0.2
@@ -196,7 +198,7 @@ describe("buildCashFlowStatement — US2: conciliación con la Cuenta 10 (FR-006
         initialBalances: { "101": 1000, "104": 500, "1071": 5000 },
         finalBalances: { "101": 1200, "104": 600, "1071": 5000, "451": 300 },
         periodMovements: [{ accountCode: "451", accountType: "Pasivo", debit: 0, credit: 300 }],
-      })
+      }),
     );
     expect(result.cash_at_beginning).toBe(1500); // 101 + 104, sin 107
     expect(result.financing_activities.financial_obligations).toBe(300);
@@ -211,7 +213,7 @@ describe("buildCashFlowStatement — US2: conciliación con la Cuenta 10 (FR-006
       base({
         initialBalances: { "101": 5000 },
         finalBalances: { "101": 5200 },
-      })
+      }),
     );
     expect(result.cash_at_end).toBe(5000);
     expect(result.is_reconciled).toBe(false);
@@ -229,7 +231,7 @@ describe("buildCashFlowStatement — US2: conciliación con la Cuenta 10 (FR-006
           { accountCode: "6761", accountType: "Gasto", debit: 100, credit: 0 }, // pérdida cambio
           { accountCode: "7761", accountType: "Ingreso", debit: 0, credit: 50 }, // ganancia cambio
         ],
-      })
+      }),
     );
     const op = result.operating_activities;
     expect(op.net_profit).toBe(-900); // −850 −100 +50
@@ -246,7 +248,7 @@ describe("buildCashFlowStatement — US2: conciliación con la Cuenta 10 (FR-006
       base({
         initialBalances: { "101": 5000, "121": 1000 },
         finalBalances: { "101": 4500, "121": 1500 },
-      })
+      }),
     );
     expect(increase.operating_activities.working_capital_changes.accounts_receivable).toBe(-500);
     expect(increase.operating_activities.net_cash_operating).toBe(-500);
@@ -257,7 +259,7 @@ describe("buildCashFlowStatement — US2: conciliación con la Cuenta 10 (FR-006
       base({
         initialBalances: { "101": 5000, "401": 800 },
         finalBalances: { "101": 4600, "401": 400 },
-      })
+      }),
     );
     expect(decrease.operating_activities.working_capital_changes.taxes_payable).toBe(-400);
     expect(decrease.operating_activities.net_cash_operating).toBe(-400);
@@ -268,7 +270,7 @@ describe("buildCashFlowStatement — US2: conciliación con la Cuenta 10 (FR-006
       base({
         initialBalances: { "101": 5000, "201": 1000 },
         finalBalances: { "101": 5300, "201": 700 },
-      })
+      }),
     );
     expect(inventories.operating_activities.working_capital_changes.inventories).toBe(300);
     expect(inventories.is_reconciled).toBe(true);
@@ -280,13 +282,13 @@ describe("buildCashFlowStatement — US2: conciliación con la Cuenta 10 (FR-006
       base({
         initialBalances: { "101": 3000, "451": 5000 },
         finalBalances: { "101": 2600, "451": 6000 },
-      })
+      }),
     );
 
     expect(result.net_cash_increase).toBe(
       result.operating_activities.net_cash_operating +
         result.investing_activities.net_cash_investing +
-        result.financing_activities.net_cash_financing
+        result.financing_activities.net_cash_financing,
     );
     expect(result.net_cash_increase).toBe(1000); // +Δ45
     expect(result.cash_at_end).toBe(result.cash_at_beginning + result.net_cash_increase);
@@ -304,7 +306,7 @@ describe("buildCashFlowStatement — inversión y financiamiento", () => {
       base({
         initialBalances: { "101": 5000, "331": 10000, "4651": 1000 },
         finalBalances: { "101": 3000, "331": 13000, "4651": 2000 },
-      })
+      }),
     );
     expect(result.investing_activities.property_plant_equipment_purchases).toBe(-2000); // −(3000 − 1000)
     expect(result.investing_activities.asset_sales).toBe(0);
@@ -318,7 +320,7 @@ describe("buildCashFlowStatement — inversión y financiamiento", () => {
       base({
         initialBalances: { "101": 5000, "331": 10000, "301": 2000 },
         finalBalances: { "101": 6500, "331": 9000, "301": 1500 },
-      })
+      }),
     );
     expect(result.investing_activities.property_plant_equipment_purchases).toBe(0);
     expect(result.investing_activities.asset_sales).toBe(1500); // 1000 (33) + 500 (30)
@@ -331,7 +333,7 @@ describe("buildCashFlowStatement — inversión y financiamiento", () => {
       base({
         initialBalances: { "101": 5000, "451": 10000 },
         finalBalances: { "101": 7000, "451": 12000 },
-      })
+      }),
     );
     expect(borrowed.financing_activities.financial_obligations).toBe(2000);
     expect(borrowed.net_cash_increase).toBe(2000);
@@ -341,7 +343,7 @@ describe("buildCashFlowStatement — inversión y financiamiento", () => {
       base({
         initialBalances: { "101": 7000, "451": 12000 },
         finalBalances: { "101": 5000, "451": 10000 },
-      })
+      }),
     );
     expect(amortized.financing_activities.financial_obligations).toBe(-2000);
     expect(amortized.is_reconciled).toBe(true);
@@ -356,7 +358,7 @@ describe("buildCashFlowStatement — inversión y financiamiento", () => {
           { accountCode: "4071", accountType: "Pasivo", debit: 500, credit: 0 }, // pago
           { accountCode: "4071", accountType: "Pasivo", debit: 0, credit: 300 }, // declaración (no monetaria)
         ],
-      })
+      }),
     );
     expect(result.financing_activities.dividends_paid).toBe(-500);
     expect(result.financing_activities.net_cash_financing).toBe(-500);
@@ -369,7 +371,7 @@ describe("buildCashFlowStatement — inversión y financiamiento", () => {
       base({
         initialBalances: { "101": 5000, "501": 10000 },
         finalBalances: { "101": 8000, "501": 13000 },
-      })
+      }),
     );
     expect(result.financing_activities.capital_contributions).toBe(3000);
     expect(result.net_cash_increase).toBe(3000);
@@ -386,7 +388,7 @@ describe("buildCashFlowStatement — inversión y financiamiento", () => {
           { accountCode: "701", debit: 0, credit: 1000 }, // 7 → acreedora (ingreso)
           { accountCode: "631", debit: 400, credit: 0 }, // 6 → deudora (gasto)
         ],
-      })
+      }),
     );
     expect(result.operating_activities.net_profit).toBe(600);
     expect(result.operating_activities.net_cash_operating).toBe(600);
@@ -400,7 +402,7 @@ describe("buildCashFlowStatement — US3: datos incompletos y precisión monetar
       base({
         initialBalances: { "101": 250.5 },
         finalBalances: { "101": 300.25 },
-      })
+      }),
     );
 
     expect(result.operating_activities.net_profit).toBe(0);

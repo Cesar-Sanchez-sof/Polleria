@@ -1,20 +1,21 @@
-import { prisma } from "@/lib/prisma";
+import type { Prisma } from "@prisma/client";
 import { currentSession } from "@/lib/auth/current-session";
+import { NotFoundError, ValidationError } from "@/lib/http/route-handler";
+import { prisma } from "@/lib/prisma";
 import {
-  postCashSessionOpeningJournalEntry,
   postCashMovementExpenseJournalEntry,
   postCashSessionClosingJournalEntries,
+  postCashSessionOpeningJournalEntry,
 } from "@/lib/services/accounting/accounting-posting.service";
 import {
-  formatDenominationsSummary,
-  type CashDenominations,
-} from "@/lib/services/sales/cash-register.service";
-import { notifyCashDrawer, type DrawerResult } from "@/lib/services/integrations/cash-drawer.service";
-import { logAudit } from "@/lib/services/security/audit.service";
+  type DrawerResult,
+  notifyCashDrawer,
+} from "@/lib/services/integrations/cash-drawer.service";
 import {
-  ValidationError,
-  NotFoundError,
-} from "@/lib/http/route-handler";
+  type CashDenominations,
+  formatDenominationsSummary,
+} from "@/lib/services/sales/cash-register.service";
+import { logAudit } from "@/lib/services/security/audit.service";
 
 export interface CashRegisterDto {
   id: number;
@@ -80,17 +81,56 @@ export interface CloseCashSessionInput {
   userId?: number;
 }
 
+type CashSessionWithOpenedBy = Prisma.CashSessionGetPayload<{
+  include: {
+    openedBy: {
+      select: { id: true; username: true };
+    };
+  };
+}>;
+
+type CashSessionWithOpenedAndClosedBy = Prisma.CashSessionGetPayload<{
+  include: {
+    openedBy: {
+      select: { id: true; username: true };
+    };
+    closedBy: {
+      select: { id: true; username: true };
+    };
+  };
+}>;
+
+interface CashSessionCloseAuditDto {
+  sessionId: number;
+  registerName: string;
+  openedAt: string;
+  closedAt: string;
+  openedBy: string;
+  closedBy: string;
+  initialAmount: number;
+  salesCash: number;
+  totalExpenses: number;
+  totalIncomes: number;
+  expectedAmount: number;
+  countedAmount: number;
+  difference: number;
+  notesClosing: string | null;
+  movements: CashMovementDto[];
+}
+
 /**
  * Asegura la existencia de la caja principal del restaurante.
  */
 export async function getOrCreateDefaultCashRegister(): Promise<CashRegisterDto> {
-  let register = await (prisma as any).cashRegister.findFirst({
-    where: { active: true },
-  }).catch(() => null);
+  let register = await prisma.cashRegister
+    .findFirst({
+      where: { active: true },
+    })
+    .catch(() => null);
 
   if (!register) {
     try {
-      register = await (prisma as any).cashRegister.create({
+      register = await prisma.cashRegister.create({
         data: {
           name: "Caja Principal - Salón",
           code: "CAJA-01",
@@ -122,21 +162,23 @@ export async function getCashSessionState(): Promise<CashSessionStateResult> {
     };
   }
 
-  const activeSession = await (prisma as any).cashSession.findFirst({
-    where: {
-      cashRegisterId: register.id,
-      status: "OPEN",
-    },
-    include: {
-      openedBy: {
-        select: { id: true, username: true },
+  const activeSession = await prisma.cashSession
+    .findFirst({
+      where: {
+        cashRegisterId: register.id,
+        status: "OPEN",
       },
-      movements: {
-        orderBy: { createdAt: "desc" },
+      include: {
+        openedBy: {
+          select: { id: true, username: true },
+        },
+        movements: {
+          orderBy: { createdAt: "desc" },
+        },
       },
-    },
-    orderBy: { id: "desc" },
-  }).catch(() => null);
+      orderBy: { id: "desc" },
+    })
+    .catch(() => null);
 
   if (!activeSession) {
     return {
@@ -149,25 +191,26 @@ export async function getCashSessionState(): Promise<CashSessionStateResult> {
   const initialAmount = Number(activeSession.initialAmount) || 0;
   const salesCash = Number(activeSession.salesCash) || 0;
   const salesOther = Number(activeSession.salesOther) || 0;
-  const totalSales = Number(activeSession.totalSales) || (salesCash + salesOther);
+  const totalSales = Number(activeSession.totalSales) || salesCash + salesOther;
 
   const rawMovements = activeSession.movements || [];
   const totalExpenses = rawMovements
-    .filter((m: any) => m.type === "EXPENSE")
-    .reduce((sum: number, m: any) => sum + (Number(m.amount) || 0), 0);
+    .filter((movement) => movement.type === "EXPENSE")
+    .reduce((sum, movement) => sum + (Number(movement.amount) || 0), 0);
   const totalIncomes = rawMovements
-    .filter((m: any) => m.type === "INCOME")
-    .reduce((sum: number, m: any) => sum + (Number(m.amount) || 0), 0);
+    .filter((movement) => movement.type === "INCOME")
+    .reduce((sum, movement) => sum + (Number(movement.amount) || 0), 0);
 
-  const expectedAmount = Math.round((initialAmount + salesCash + totalIncomes - totalExpenses) * 100) / 100;
+  const expectedAmount =
+    Math.round((initialAmount + salesCash + totalIncomes - totalExpenses) * 100) / 100;
 
-  const formattedMovements: CashMovementDto[] = rawMovements.map((m: any) => ({
-    id: m.id,
-    sessionId: m.sessionId,
-    type: m.type,
-    amount: Number(m.amount),
-    reason: m.reason,
-    createdAt: m.createdAt.toISOString(),
+  const formattedMovements: CashMovementDto[] = rawMovements.map((movement) => ({
+    id: movement.id,
+    sessionId: movement.sessionId,
+    type: movement.type,
+    amount: Number(movement.amount),
+    reason: movement.reason,
+    createdAt: movement.createdAt.toISOString(),
   }));
 
   return {
@@ -227,7 +270,7 @@ async function resolveCashSessionUserId(providedUserId?: number): Promise<number
 
   if (!userId) {
     throw new ValidationError(
-      "No se encontró ningún usuario registrado en el sistema para asociar la operación de caja."
+      "No se encontró ningún usuario registrado en el sistema para asociar la operación de caja.",
     );
   }
 
@@ -239,7 +282,7 @@ async function resolveCashSessionUserId(providedUserId?: number): Promise<number
  */
 export async function openCashSession(data: OpenCashSessionInput): Promise<{
   message: string;
-  session: any;
+  session: CashSessionWithOpenedBy;
   journalEntryId: number | null;
   device: DrawerResult;
 }> {
@@ -259,7 +302,7 @@ export async function openCashSession(data: OpenCashSessionInput): Promise<{
 
   const register = await getOrCreateDefaultCashRegister();
 
-  const existingOpenSession = await (prisma as any).cashSession.findFirst({
+  const existingOpenSession = await prisma.cashSession.findFirst({
     where: {
       cashRegisterId: register.id,
       status: "OPEN",
@@ -268,11 +311,11 @@ export async function openCashSession(data: OpenCashSessionInput): Promise<{
 
   if (existingOpenSession) {
     throw new ValidationError(
-      `La caja '${register.name}' ya tiene una sesión abierta activa (Sesión #${existingOpenSession.id}). Debe cerrarse antes de iniciar una nueva.`
+      `La caja '${register.name}' ya tiene una sesión abierta activa (Sesión #${existingOpenSession.id}). Debe cerrarse antes de iniciar una nueva.`,
     );
   }
 
-  const newSession = await (prisma as any).cashSession.create({
+  const newSession = await prisma.cashSession.create({
     data: {
       cashRegisterId: register.id,
       openedById: userId,
@@ -294,7 +337,7 @@ export async function openCashSession(data: OpenCashSessionInput): Promise<{
   let journalEntryId: number | null = null;
   try {
     if (initialAmount > 0) {
-      journalEntryId = await postCashSessionOpeningJournalEntry(prisma as any, {
+      journalEntryId = await postCashSessionOpeningJournalEntry(prisma, {
         sessionId: newSession.id,
         initialAmount,
         entryDate: newSession.openedAt,
@@ -303,7 +346,10 @@ export async function openCashSession(data: OpenCashSessionInput): Promise<{
       });
     }
   } catch (journalErr) {
-    console.warn("[cash-sessions.service] Aviso al generar asiento contable de apertura:", journalErr);
+    console.warn(
+      "[cash-sessions.service] Aviso al generar asiento contable de apertura:",
+      journalErr,
+    );
   }
 
   // Caja física: abre la gaveta para colocar el fondo inicial e imprime el ticket de apertura.
@@ -331,18 +377,18 @@ export async function listCashMovements(sessionId: number): Promise<CashMovement
     throw new ValidationError("sessionId inválido.");
   }
 
-  const movements = await (prisma as any).cashMovement.findMany({
+  const movements = await prisma.cashMovement.findMany({
     where: { sessionId },
     orderBy: { createdAt: "desc" },
   });
 
-  return movements.map((m: any) => ({
-    id: m.id,
-    sessionId: m.sessionId,
-    type: m.type,
-    amount: Number(m.amount),
-    reason: m.reason,
-    createdAt: m.createdAt.toISOString(),
+  return movements.map((movement) => ({
+    id: movement.id,
+    sessionId: movement.sessionId,
+    type: movement.type,
+    amount: Number(movement.amount),
+    reason: movement.reason,
+    createdAt: movement.createdAt.toISOString(),
   }));
 }
 
@@ -369,11 +415,11 @@ export async function createCashMovement(data: CreateCashMovementInput): Promise
 
   if (!reason || reason.length < 3) {
     throw new ValidationError(
-      "Debe especificar el motivo o justificación de la salida de caja (mínimo 3 caracteres)."
+      "Debe especificar el motivo o justificación de la salida de caja (mínimo 3 caracteres).",
     );
   }
 
-  const cashSession = await (prisma as any).cashSession.findUnique({
+  const cashSession = await prisma.cashSession.findUnique({
     where: { id: sessionId },
     include: { movements: true },
   });
@@ -390,21 +436,22 @@ export async function createCashMovement(data: CreateCashMovementInput): Promise
   const salesCash = Number(cashSession.salesCash) || 0;
   const previousMovements = cashSession.movements || [];
   const prevExpenses = previousMovements
-    .filter((m: any) => m.type === "EXPENSE")
-    .reduce((sum: number, m: any) => sum + (Number(m.amount) || 0), 0);
+    .filter((movement) => movement.type === "EXPENSE")
+    .reduce((sum, movement) => sum + (Number(movement.amount) || 0), 0);
   const prevIncomes = previousMovements
-    .filter((m: any) => m.type === "INCOME")
-    .reduce((sum: number, m: any) => sum + (Number(m.amount) || 0), 0);
+    .filter((movement) => movement.type === "INCOME")
+    .reduce((sum, movement) => sum + (Number(movement.amount) || 0), 0);
 
-  const currentCashInDrawer = Math.round((initialAmount + salesCash + prevIncomes - prevExpenses) * 100) / 100;
+  const currentCashInDrawer =
+    Math.round((initialAmount + salesCash + prevIncomes - prevExpenses) * 100) / 100;
 
   if (type === "EXPENSE" && amount > currentCashInDrawer) {
     throw new ValidationError(
-      `No hay suficiente efectivo en caja para retirar S/ ${amount.toFixed(2)}. Saldo actual en gaveta: S/ ${currentCashInDrawer.toFixed(2)}.`
+      `No hay suficiente efectivo en caja para retirar S/ ${amount.toFixed(2)}. Saldo actual en gaveta: S/ ${currentCashInDrawer.toFixed(2)}.`,
     );
   }
 
-  const createdMovement = await (prisma as any).cashMovement.create({
+  const createdMovement = await prisma.cashMovement.create({
     data: {
       sessionId,
       type,
@@ -417,7 +464,7 @@ export async function createCashMovement(data: CreateCashMovementInput): Promise
   let journalEntryId: number | null = null;
   try {
     if (type === "EXPENSE") {
-      journalEntryId = await postCashMovementExpenseJournalEntry(prisma as any, {
+      journalEntryId = await postCashMovementExpenseJournalEntry(prisma, {
         sessionId,
         amount,
         reason,
@@ -429,7 +476,10 @@ export async function createCashMovement(data: CreateCashMovementInput): Promise
   }
 
   return {
-    message: type === "EXPENSE" ? "Egreso de caja registrado exitosamente." : "Ingreso de caja registrado exitosamente.",
+    message:
+      type === "EXPENSE"
+        ? "Egreso de caja registrado exitosamente."
+        : "Ingreso de caja registrado exitosamente.",
     movement: {
       id: createdMovement.id,
       sessionId: createdMovement.sessionId,
@@ -447,12 +497,12 @@ export async function createCashMovement(data: CreateCashMovementInput): Promise
  */
 export async function closeCashSession(
   sessionId: number,
-  data: CloseCashSessionInput
+  data: CloseCashSessionInput,
 ): Promise<{
   message: string;
   journalEntryIds: number[];
-  session: any;
-  audit: any;
+  session: CashSessionWithOpenedAndClosedBy;
+  audit: CashSessionCloseAuditDto;
   device: DrawerResult;
 }> {
   if (!sessionId || Number.isNaN(sessionId)) {
@@ -474,7 +524,7 @@ export async function closeCashSession(
     }
   }
 
-  const existingSession = await (prisma as any).cashSession.findUnique({
+  const existingSession = await prisma.cashSession.findUnique({
     where: { id: sessionId },
     include: {
       cashRegister: true,
@@ -489,7 +539,7 @@ export async function closeCashSession(
 
   if (existingSession.status === "CLOSED") {
     throw new ValidationError(
-      `La sesión de caja #${sessionId} ya fue cerrada previamente el ${new Date(existingSession.closedAt).toLocaleString("es-PE")}.`
+      `La sesión de caja #${sessionId} ya fue cerrada previamente el ${existingSession.closedAt?.toLocaleString("es-PE") ?? "fecha no disponible"}.`,
     );
   }
 
@@ -498,18 +548,19 @@ export async function closeCashSession(
   const movements = existingSession.movements || [];
 
   const totalExpenses = movements
-    .filter((m: any) => m.type === "EXPENSE")
-    .reduce((sum: number, m: any) => sum + (Number(m.amount) || 0), 0);
+    .filter((movement) => movement.type === "EXPENSE")
+    .reduce((sum, movement) => sum + (Number(movement.amount) || 0), 0);
   const totalIncomes = movements
-    .filter((m: any) => m.type === "INCOME")
-    .reduce((sum: number, m: any) => sum + (Number(m.amount) || 0), 0);
+    .filter((movement) => movement.type === "INCOME")
+    .reduce((sum, movement) => sum + (Number(movement.amount) || 0), 0);
 
-  const expectedAmount = Math.round((initialAmount + salesCash + totalIncomes - totalExpenses) * 100) / 100;
+  const expectedAmount =
+    Math.round((initialAmount + salesCash + totalIncomes - totalExpenses) * 100) / 100;
   const difference = Math.round((countedAmount - expectedAmount) * 100) / 100;
 
   const closedAt = new Date();
 
-  const closedSession = await (prisma as any).cashSession.update({
+  const closedSession = await prisma.cashSession.update({
     where: { id: sessionId },
     data: {
       status: "CLOSED",
@@ -528,7 +579,7 @@ export async function closeCashSession(
 
   let journalEntryIds: number[] = [];
   try {
-    journalEntryIds = await postCashSessionClosingJournalEntries(prisma as any, {
+    journalEntryIds = await postCashSessionClosingJournalEntries(prisma, {
       sessionId: closedSession.id,
       expectedAmount,
       countedAmount,
@@ -541,13 +592,13 @@ export async function closeCashSession(
     console.warn("[cash-sessions.service] Aviso al generar asientos de cierre:", journalErr);
   }
 
-  const formattedMovements = movements.map((m: any) => ({
-    id: m.id,
-    sessionId: m.sessionId,
-    type: m.type,
-    amount: Number(m.amount),
-    reason: m.reason,
-    createdAt: m.createdAt.toISOString(),
+  const formattedMovements: CashMovementDto[] = movements.map((movement) => ({
+    id: movement.id,
+    sessionId: movement.sessionId,
+    type: movement.type,
+    amount: Number(movement.amount),
+    reason: movement.reason,
+    createdAt: movement.createdAt.toISOString(),
   }));
 
   // Caja física: abre la gaveta para el arqueo físico e imprime el ticket de cierre.
@@ -574,7 +625,7 @@ export async function closeCashSession(
       sessionId: closedSession.id,
       registerName: existingSession.cashRegister?.name || "Caja Principal",
       openedAt: existingSession.openedAt.toISOString(),
-      closedAt: closedSession.closedAt.toISOString(),
+      closedAt: closedSession.closedAt?.toISOString() ?? closedAt.toISOString(),
       openedBy: existingSession.openedBy?.username || "Cajero",
       closedBy: closedSession.closedBy?.username || "Cajero",
       initialAmount,
@@ -599,10 +650,16 @@ export async function openDrawerNoSale(
   actor: { userId: number | null; username: string },
 ): Promise<{ message: string; device: DrawerResult }> {
   const reason = (data.reason ?? "").trim();
-  if (reason.length < 3) throw new ValidationError("Indica el motivo para abrir la gaveta sin venta.");
+  if (reason.length < 3)
+    throw new ValidationError("Indica el motivo para abrir la gaveta sin venta.");
   const register = await getOrCreateDefaultCashRegister();
-  const open = await (prisma as any).cashSession.findFirst({ where: { cashRegisterId: register.id, status: "OPEN" } });
-  if (!open) throw new ValidationError("No hay una sesión de caja abierta: abre la caja antes de usar la gaveta.");
+  const open = await prisma.cashSession.findFirst({
+    where: { cashRegisterId: register.id, status: "OPEN" },
+  });
+  if (!open)
+    throw new ValidationError(
+      "No hay una sesión de caja abierta: abre la caja antes de usar la gaveta.",
+    );
 
   const device = await notifyCashDrawer("NO_SALE", {
     registerName: register.name,

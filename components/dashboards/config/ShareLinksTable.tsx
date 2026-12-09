@@ -1,44 +1,34 @@
 "use client";
 
-import { AdaptiveSelect } from "@/components/ui/searchable-select";
-import React, { useState, useMemo, useTransition } from "react";
+import { Check, Copy, Edit2, Link2, Plus, User } from "lucide-react";
+import React, { useMemo, useState, useTransition } from "react";
+import { toast } from "sonner";
 import {
-  Link2,
-  Copy,
-  Check,
-  Plus,
-  Edit2,
-  User,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+  createShareLinkAction,
+  deleteShareLinksAction,
+  toggleShareLinkActiveAction,
+} from "@/app/dashboards/config/actions";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
-  DialogHeader,
-  DialogTitle,
   DialogDescription,
   DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/ui/dialog";
-import { ConfigTableLayout } from "./ConfigTableLayout";
-import {
-  createShareLinkAction,
-  toggleShareLinkActiveAction,
-  deleteShareLinksAction,
-} from "@/app/dashboards/config/actions";
+import { Input } from "@/components/ui/input";
+import { AdaptiveSelect } from "@/components/ui/searchable-select";
 import type { DashboardShareWithDetails } from "@/lib/services/settings/dashboard.service";
-import { toast } from "sonner";
+import { ConfigTableLayout } from "./ConfigTableLayout";
 
 interface ShareLinksTableProps {
   initialLinks: DashboardShareWithDetails[];
   availableDashboards: Array<{ id: string; name: string }>;
 }
 
-export function ShareLinksTable({
-  initialLinks,
-  availableDashboards,
-}: ShareLinksTableProps) {
+export function ShareLinksTable({ initialLinks, availableDashboards }: ShareLinksTableProps) {
   const [links, setLinks] = useState<DashboardShareWithDetails[]>(initialLinks);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [searchQuery, setSearchQuery] = useState("");
@@ -50,9 +40,7 @@ export function ShareLinksTable({
   // Modal Nuevo Enlace
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [newLinkName, setNewLinkName] = useState("");
-  const [newDashboardId, setNewDashboardId] = useState(
-    availableDashboards[0]?.id || ""
-  );
+  const [newDashboardId, setNewDashboardId] = useState(availableDashboards[0]?.id || "");
 
   // Modal Editar Enlace
   const [editDialogOpen, setEditDialogOpen] = useState(false);
@@ -67,7 +55,7 @@ export function ShareLinksTable({
       (l) =>
         l.name.toLowerCase().includes(q) ||
         l.dashboard.name.toLowerCase().includes(q) ||
-        (l.dashboard.section && l.dashboard.section.name.toLowerCase().includes(q))
+        (l.dashboard.section && l.dashboard.section.name.toLowerCase().includes(q)),
     );
   }, [links, searchQuery]);
 
@@ -99,9 +87,7 @@ export function ShareLinksTable({
   const handleCopy = (uuid: string) => {
     const relativeUrl = `/share/${uuid}`;
     const fullUrl =
-      typeof window !== "undefined"
-        ? `${window.location.origin}${relativeUrl}`
-        : relativeUrl;
+      typeof window !== "undefined" ? `${window.location.origin}${relativeUrl}` : relativeUrl;
 
     navigator.clipboard.writeText(fullUrl).then(() => {
       setCopiedId(uuid);
@@ -115,21 +101,15 @@ export function ShareLinksTable({
     const nextVal = !currentVal;
 
     // Actualización optimista
-    setLinks((prev) =>
-      prev.map((l) => (l.id === id ? { ...l, isActive: nextVal } : l))
-    );
+    setLinks((prev) => prev.map((l) => (l.id === id ? { ...l, isActive: nextVal } : l)));
 
     startTransition(async () => {
       const res = await toggleShareLinkActiveAction(id, nextVal);
       if (res.success) {
-        toast.success(
-          nextVal ? "Enlace activado" : "Enlace desactivado correctamente"
-        );
+        toast.success(nextVal ? "Enlace activado" : "Enlace desactivado correctamente");
       } else {
         // Revertir
-        setLinks((prev) =>
-          prev.map((l) => (l.id === id ? { ...l, isActive: currentVal } : l))
-        );
+        setLinks((prev) => prev.map((l) => (l.id === id ? { ...l, isActive: currentVal } : l)));
         toast.error("Error al actualizar estado del enlace");
       }
     });
@@ -146,9 +126,7 @@ export function ShareLinksTable({
     startTransition(async () => {
       const res = await createShareLinkAction(newDashboardId, newLinkName.trim(), 1);
       if (res.success && res.data) {
-        const matchingDash = availableDashboards.find(
-          (d) => d.id === newDashboardId
-        );
+        const matchingDash = availableDashboards.find((d) => d.id === newDashboardId);
         const newItem: DashboardShareWithDetails = {
           ...res.data,
           dashboard: {
@@ -184,9 +162,7 @@ export function ShareLinksTable({
     if (!editingLink || !editLinkName.trim()) return;
 
     setLinks((prev) =>
-      prev.map((l) =>
-        l.id === editingLink.id ? { ...l, name: editLinkName.trim() } : l
-      )
+      prev.map((l) => (l.id === editingLink.id ? { ...l, name: editLinkName.trim() } : l)),
     );
     toast.success("Nombre del enlace actualizado");
     setEditDialogOpen(false);
@@ -203,7 +179,7 @@ export function ShareLinksTable({
           const res = await createShareLinkAction(
             original.dashboardId,
             `${original.name} (Copia)`,
-            1
+            1,
           );
           if (res.success && res.data) {
             const newItem: DashboardShareWithDetails = {
@@ -249,8 +225,7 @@ export function ShareLinksTable({
     }
   };
 
-  const allOnPageSelected =
-    paginated.length > 0 && paginated.every((l) => selectedIds.has(l.id));
+  const allOnPageSelected = paginated.length > 0 && paginated.every((l) => selectedIds.has(l.id));
 
   return (
     <>
@@ -315,9 +290,7 @@ export function ShareLinksTable({
                   <tr
                     key={l.id}
                     className={`group transition-colors ${
-                      isSelected
-                        ? "bg-primary/5 hover:bg-primary/10"
-                        : "hover:bg-muted/40"
+                      isSelected ? "bg-primary/5 hover:bg-primary/10" : "hover:bg-muted/40"
                     }`}
                   >
                     {/* Checkbox */}
@@ -432,8 +405,7 @@ export function ShareLinksTable({
                 Crear Enlace Compartido
               </DialogTitle>
               <DialogDescription className="text-xs">
-                Genera un identificador único (UUID) para compartir el acceso
-                directo a un tablero.
+                Genera un identificador único (UUID) para compartir el acceso directo a un tablero.
               </DialogDescription>
             </DialogHeader>
 
@@ -500,9 +472,7 @@ export function ShareLinksTable({
             </DialogHeader>
 
             <div className="py-4 space-y-3">
-              <label className="text-xs font-semibold text-foreground">
-                Etiqueta del enlace
-              </label>
+              <label className="text-xs font-semibold text-foreground">Etiqueta del enlace</label>
               <Input
                 required
                 autoFocus

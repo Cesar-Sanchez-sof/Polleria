@@ -1,7 +1,16 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-export type StatCardTone = "blue" | "emerald" | "indigo" | "cyan" | "purple" | "amber" | "rose" | "brand" | "neutral";
+export type StatCardTone =
+  | "blue"
+  | "emerald"
+  | "indigo"
+  | "cyan"
+  | "purple"
+  | "amber"
+  | "rose"
+  | "brand"
+  | "neutral";
 export type StatCardValueSize = "md" | "lg" | "xl";
 export type StatCardLayout = "icon-first" | "label-first" | "tinted";
 export type StatCardOrientation = "horizontal" | "vertical";
@@ -260,16 +269,23 @@ export function StatCard({
           vertical ? "flex-col items-center text-center" : "items-center",
           tinted.card,
           (enableHover ?? false) && "hover:shadow-md",
-          className
+          className,
         )}
       >
         {showIcon ? (
-          <div className={cn("flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-white shadow-xs [&_svg]:size-6", tinted.solid)}>
+          <div
+            className={cn(
+              "flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-white shadow-xs [&_svg]:size-6",
+              tinted.solid,
+            )}
+          >
             {icon}
           </div>
         ) : null}
         <div className="min-w-0">
-          <span className={cn("block text-xs font-bold uppercase tracking-wider", tinted.label)}>{label}</span>
+          <span className={cn("block text-xs font-bold uppercase tracking-wider", tinted.label)}>
+            {label}
+          </span>
           {value !== undefined ? (
             <p className={cn("font-black", size, tinted.value)}>
               {value}
@@ -277,7 +293,13 @@ export function StatCard({
             </p>
           ) : null}
           {enableFooter && footerLeft ? (
-            <p className={cn("font-medium", value === undefined ? "mt-0.5 text-xs font-semibold" : "truncate text-[11px]", value === undefined ? tinted.label : tinted.note)}>
+            <p
+              className={cn(
+                "font-medium",
+                value === undefined ? "mt-0.5 text-xs font-semibold" : "truncate text-[11px]",
+                value === undefined ? tinted.label : tinted.note,
+              )}
+            >
               {footerLeft}
             </p>
           ) : null}
@@ -291,7 +313,7 @@ export function StatCard({
       className={cn(
         "flex shrink-0 items-center justify-center border shadow-2xs [&_svg]:size-5",
         labelFirst ? "h-8 w-8 rounded-lg [&_svg]:size-4" : "h-10 w-10 rounded-xl",
-        classes.icon
+        classes.icon,
       )}
     >
       {icon}
@@ -301,28 +323,31 @@ export function StatCard({
   const labelNode = (
     <p
       className={cn(
-        labelFirst ? cn("text-xs font-bold uppercase", classes.label) : "text-xs font-medium text-muted-foreground"
+        labelFirst
+          ? cn("text-xs font-bold uppercase", classes.label)
+          : "text-xs font-medium text-muted-foreground",
       )}
     >
       {label}
     </p>
   );
 
-  const valueNode = value === undefined ? null : (
-    <div className="flex items-baseline gap-2">
-      <span
-        className={cn(
-          "font-bold tracking-tight",
-          labelFirst ? "font-extrabold" : "font-mono",
-          size,
-          colorValue ? classes.value : "text-foreground"
-        )}
-      >
-        {value}
-      </span>
-      {unit ? <span className="text-xs text-muted-foreground">{unit}</span> : null}
-    </div>
-  );
+  const valueNode =
+    value === undefined ? null : (
+      <div className="flex items-baseline gap-2">
+        <span
+          className={cn(
+            "font-bold tracking-tight",
+            labelFirst ? "font-extrabold" : "font-mono",
+            size,
+            colorValue ? classes.value : "text-foreground",
+          )}
+        >
+          {value}
+        </span>
+        {unit ? <span className="text-xs text-muted-foreground">{unit}</span> : null}
+      </div>
+    );
 
   const progressNode = showProgress ? (
     <div
@@ -346,7 +371,7 @@ export function StatCard({
         labelFirst ? "space-y-1 p-4" : "space-y-4 p-5",
         gradient && cn("bg-gradient-to-br from-card via-card", classes.gradient),
         hover && "hover:shadow-md",
-        className
+        className,
       )}
     >
       {labelFirst ? (
@@ -372,7 +397,7 @@ export function StatCard({
                     className={cn(
                       "flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold [&_svg]:size-3",
                       classes.pill,
-                      badgeMono && "font-mono"
+                      badgeMono && "font-mono",
                     )}
                   >
                     {badgeIcon}
@@ -391,11 +416,19 @@ export function StatCard({
         <div
           className={cn(
             "flex items-center justify-between text-[11px] text-muted-foreground",
-            divider ? "border-t border-slate-100 pt-2 dark:border-slate-800/80" : labelFirst ? "pt-0.5" : "pt-2"
+            divider
+              ? "border-t border-slate-100 pt-2 dark:border-slate-800/80"
+              : labelFirst
+                ? "pt-0.5"
+                : "pt-2",
           )}
         >
           <span>{footerLeft}</span>
-          <span className={cn(labelFirst ? "text-muted-foreground" : "font-semibold text-foreground")}>{footerRight}</span>
+          <span
+            className={cn(labelFirst ? "text-muted-foreground" : "font-semibold text-foreground")}
+          >
+            {footerRight}
+          </span>
         </div>
       ) : null}
     </div>

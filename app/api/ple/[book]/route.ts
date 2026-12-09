@@ -62,10 +62,7 @@ const PREVIEW_ROW_LIMIT = 1000;
  *       422:
  *         description: The book has validation errors and cannot be downloaded.
  */
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ book: string }> }
-) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ book: string }> }) {
   const auth = await authorize("reportes.ver");
   if (!auth.ok) return auth.response;
 
@@ -91,7 +88,7 @@ export async function GET(
     if (!/^\d{11}$/.test(snapshot.taxpayer.ruc)) {
       return Response.json(
         { error: "Configure an 11-digit RUC in the restaurant data before generating PLE files." },
-        { status: 409 }
+        { status: 409 },
       );
     }
 
@@ -127,7 +124,7 @@ export async function GET(
     if (result.hasErrors) {
       return Response.json(
         { error: "The book has validation errors.", issues: result.issues },
-        { status: 422 }
+        { status: 422 },
       );
     }
 

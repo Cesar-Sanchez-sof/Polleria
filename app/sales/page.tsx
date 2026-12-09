@@ -1,15 +1,13 @@
 "use client";
 
+import { Receipt, ShoppingBag, Utensils } from "lucide-react";
 import { Suspense } from "react";
-import { SegmentedTabs } from "@/components/shared/SegmentedTabs";
-import { ModuleHeader } from "@/components/shared/ModuleHeader";
-import { Button } from "@/components/ui/button";
-
-import { Utensils, ShoppingBag, Receipt } from "lucide-react";
-
-import { useSalesManagement } from "@/components/sales/useSalesManagement";
-import { SalesTabs } from "@/components/sales/SalesTabs";
 import { SalesDialogs } from "@/components/sales/SalesDialogs";
+import { SalesTabs } from "@/components/sales/SalesTabs";
+import { useSalesManagement } from "@/components/sales/useSalesManagement";
+import { ModuleHeader } from "@/components/shared/ModuleHeader";
+import { SegmentedTabs } from "@/components/shared/SegmentedTabs";
+import { Button } from "@/components/ui/button";
 
 function SalesManagementContent() {
   const salesController = useSalesManagement();
@@ -38,9 +36,7 @@ function SalesManagementContent() {
         subtitle="Mesas, clientes, ventas diarias, cobro de mozo y ventanilla"
         icon={Utensils}
         iconClassName="bg-red-100 text-red-700"
-        enableFilter={(
-          ["cashier", "customers", "invoices"] as string[]
-        ).includes(activeTab)}
+        enableFilter={(["cashier", "customers", "invoices"] as string[]).includes(activeTab)}
         filterOpen={filtersOpen}
         onFilterToggle={() => setFiltersOpen((open) => !open)}
         enableRefresh
@@ -97,9 +93,7 @@ function SalesManagementContent() {
           >
             <span
               className={`w-2 h-2 rounded-full ${
-                isRealtimeConnected
-                  ? "bg-emerald-500 animate-pulse"
-                  : "bg-amber-500"
+                isRealtimeConnected ? "bg-emerald-500 animate-pulse" : "bg-amber-500"
               }`}
             />
             <span>{isRealtimeConnected ? "En Vivo" : "Sincronizando..."}</span>
@@ -129,9 +123,7 @@ export default function SalesPage() {
   return (
     <Suspense
       fallback={
-        <div className="p-8 text-center text-xs text-slate-500">
-          Cargando Módulo de Ventas...
-        </div>
+        <div className="p-8 text-center text-xs text-slate-500">Cargando Módulo de Ventas...</div>
       }
     >
       <SalesManagementContent />

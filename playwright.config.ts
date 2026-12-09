@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 import dotenv from "dotenv";
-import path from "path";
 import fs from "fs";
+import path from "path";
 
 // Cargar las variables de entorno del archivo .env.test si existe localmente
 const envTestPath = path.resolve(__dirname, ".env.test");
@@ -17,7 +17,13 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   workers: 1,
-  reporter: [["list"], ["json", { outputFile: process.env.PLAYWRIGHT_JSON_OUTPUT_NAME || "test/playwright-latest.json" }]],
+  reporter: [
+    ["list"],
+    [
+      "json",
+      { outputFile: process.env.PLAYWRIGHT_JSON_OUTPUT_NAME || "test/playwright-latest.json" },
+    ],
+  ],
   use: {
     baseURL: "http://localhost:3001",
     actionTimeout: 15000,

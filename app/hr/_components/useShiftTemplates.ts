@@ -19,7 +19,6 @@ export function useShiftTemplates(enabled = true) {
   }, []);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- carga de datos remotos al abrir
     if (enabled) reload();
   }, [enabled, reload]);
 

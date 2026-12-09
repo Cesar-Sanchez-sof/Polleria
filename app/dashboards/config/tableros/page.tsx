@@ -1,11 +1,11 @@
 import React from "react";
+import { DashboardsTable } from "@/components/dashboards/config/DashboardsTable";
 import {
   getDashboards,
-  getSections,
   getRolesForAccess,
+  getSections,
   getUsersForAccess,
 } from "@/lib/services/settings/dashboard.service";
-import { DashboardsTable } from "@/components/dashboards/config/DashboardsTable";
 
 export const dynamic = "force-dynamic";
 

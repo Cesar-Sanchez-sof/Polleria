@@ -2,8 +2,8 @@
 
 import { AlertTriangle, Info, Loader2 } from "lucide-react";
 import {
-  formatPeriodLabel,
   formatPen,
+  formatPeriodLabel,
   type IncomeStatementResult,
 } from "@/lib/services/accounting/income-statement-api.service";
 import { cn } from "@/lib/utils";
@@ -283,7 +283,7 @@ export function IncomeStatementTable({ result, loading, error }: Readonly<Props>
                   <td
                     className={cn(
                       "px-3 py-1.5 font-mono text-xs",
-                      row.kind === "total" ? "text-slate-300" : "text-slate-500"
+                      row.kind === "total" ? "text-slate-300" : "text-slate-500",
                     )}
                   >
                     {showCode ? (row.code ?? "") : ""}
@@ -302,10 +302,9 @@ export function IncomeStatementTable({ result, loading, error }: Readonly<Props>
       <p className="text-[10px] leading-relaxed text-slate-500 print:text-[9px]">
         Calculado con asientos vigentes del periodo. Ingresos de operación = Cuenta 70 (701, 702,
         704…) menos las cuentas deudoras 709 y 74; costo de ventas = saldo deudor de la Cuenta 69;
-        gastos de distribución y administración = Cuentas 95 y 94; otros ingresos y gastos =
-        Cuentas 75/76 menos 65/66; diferencia de cambio = 776 menos 676; ingresos y gastos
-        financieros = 77 y 67; impuesto a la renta = Cuenta 88. La Cuenta 60 (compras) no integra
-        el costo de ventas.
+        gastos de distribución y administración = Cuentas 95 y 94; otros ingresos y gastos = Cuentas
+        75/76 menos 65/66; diferencia de cambio = 776 menos 676; ingresos y gastos financieros = 77
+        y 67; impuesto a la renta = Cuenta 88. La Cuenta 60 (compras) no integra el costo de ventas.
       </p>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 print:hidden">
@@ -332,7 +331,7 @@ function SummaryChip({
       <p
         className={cn(
           "mt-0.5 text-sm font-bold tabular-nums",
-          emphasize && value < 0 ? "text-red-700" : "text-slate-900"
+          emphasize && value < 0 ? "text-red-700" : "text-slate-900",
         )}
       >
         {formatPen(value)}

@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { createApiHandler, DomainError } from "@/lib/http/route-handler";
-import { requestIp } from "@/lib/services/security/audit.service";
 import {
-  listAccountsDomain,
-  createAccountDomain,
   AccountValidationError,
+  createAccountDomain,
+  listAccountsDomain,
 } from "@/lib/services/accounting/chart-of-accounts.service";
+import { requestIp } from "@/lib/services/security/audit.service";
 
 export const dynamic = "force-dynamic";
 
@@ -22,10 +22,7 @@ export const GET = createApiHandler({
     } catch (error) {
       if (error instanceof DomainError) throw error;
       console.error("[api/accounts] error al obtener el plan contable:", error);
-      return NextResponse.json(
-        { error: "No se pudo obtener el plan contable." },
-        { status: 500 }
-      );
+      return NextResponse.json({ error: "No se pudo obtener el plan contable." }, { status: 500 });
     }
   },
 });
@@ -43,16 +40,13 @@ export const POST = createApiHandler({
       return NextResponse.json(result, { status: 201 });
     } catch (error) {
       if (error instanceof AccountValidationError) {
-        return NextResponse.json(
-          { error: error.message, errors: error.errors },
-          { status: 400 }
-        );
+        return NextResponse.json({ error: error.message, errors: error.errors }, { status: 400 });
       }
       if (error instanceof DomainError) throw error;
       console.error("[api/accounts] error al registrar la cuenta:", error);
       return NextResponse.json(
         { error: "No se pudo registrar la cuenta contable." },
-        { status: 500 }
+        { status: 500 },
       );
     }
   },

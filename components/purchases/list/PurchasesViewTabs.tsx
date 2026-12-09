@@ -1,8 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { FileText, Plus, Receipt } from "lucide-react";
-import { SegmentedTabs, type SegmentedTabItem } from "@/components/shared/SegmentedTabs";
+import { useRouter } from "next/navigation";
+import { type SegmentedTabItem, SegmentedTabs } from "@/components/shared/SegmentedTabs";
 
 export type PurchasesViewKey = "list" | "add" | "informal";
 

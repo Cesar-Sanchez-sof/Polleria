@@ -1,43 +1,38 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
-import {
-  LayoutDashboard,
-  RefreshCw,
-  FileSpreadsheet,
-  PlusCircle,
-  HelpCircle,
-  Coins,
-  Calendar,
-} from "lucide-react";
-import { Card } from "@/components/ui/card";
-import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "cn";
-import { ModuleHeader } from "@/components/shared/ModuleHeader";
-import { DashboardKpis } from "./components/DashboardKpis";
-import { DashboardCharts } from "./components/DashboardCharts";
-import { DashboardFilters } from "./components/DashboardFilters";
-import { FinancialHealthBanner } from "./components/FinancialHealthBanner";
-import { exportDashboardCsv } from "./components/dashboard-utils";
-import { ReportInterpreterButton } from "@/components/accounting/ReportInterpreterButton";
 import {
-  getDashboard,
-  formatCutOffDate,
-  type DashboardPayload,
-} from "@/lib/services/settings/dashboard.service";
+  Calendar,
+  Coins,
+  FileSpreadsheet,
+  HelpCircle,
+  LayoutDashboard,
+  PlusCircle,
+  RefreshCw,
+} from "lucide-react";
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ReportInterpreterButton } from "@/components/accounting/ReportInterpreterButton";
+import { ModuleHeader } from "@/components/shared/ModuleHeader";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { formatRangeLabel, resolveDefaultRange } from "@/lib/accounting/dashboard";
 import { formatDateToIso } from "@/lib/dates";
 import {
-  formatRangeLabel,
-  resolveDefaultRange,
-} from "@/lib/accounting/dashboard";
+  type DashboardPayload,
+  formatCutOffDate,
+  getDashboard,
+} from "@/lib/services/settings/dashboard.service";
+import { DashboardCharts } from "./components/DashboardCharts";
+import { DashboardFilters } from "./components/DashboardFilters";
+import { DashboardKpis } from "./components/DashboardKpis";
+import { exportDashboardCsv } from "./components/dashboard-utils";
+import { FinancialHealthBanner } from "./components/FinancialHealthBanner";
 
 function todayIso(): string {
   const now = new Date();
   return formatDateToIso(
-    new Date(
-      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
-    ),
+    new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())),
   );
 }
 
@@ -48,13 +43,7 @@ function addMonths(iso: string, months: number): string {
     Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0),
   ).getUTCDate();
   return formatDateToIso(
-    new Date(
-      Date.UTC(
-        target.getUTCFullYear(),
-        target.getUTCMonth(),
-        Math.min(d, lastDay),
-      ),
-    ),
+    new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth(), Math.min(d, lastDay))),
   );
 }
 
@@ -130,11 +119,7 @@ export default function AccountingDashboardPage() {
     } catch (e) {
       if (request !== requestRef.current) return;
       setPayload(null);
-      setError(
-        e instanceof Error
-          ? e.message
-          : "No se pudo generar el Dashboard Contable.",
-      );
+      setError(e instanceof Error ? e.message : "No se pudo generar el Dashboard Contable.");
     } finally {
       if (request === requestRef.current) setLoading(false);
     }
@@ -172,9 +157,7 @@ export default function AccountingDashboardPage() {
   }, [payload]);
 
   const visibleLabel = useMemo(
-    () =>
-      payload?.period.label ??
-      (range ? formatRangeLabel(range.from, range.to) : "—"),
+    () => payload?.period.label ?? (range ? formatRangeLabel(range.from, range.to) : "—"),
     [payload, range],
   );
 
@@ -185,7 +168,6 @@ export default function AccountingDashboardPage() {
         subtitle="Centro de inteligencia financiera: KPIs, balance patrimonial, liquidez y tendencias operativas."
         icon={LayoutDashboard}
         iconClassName="bg-slate-900 text-white dark:bg-primary dark:text-primary-foreground"
-
         primaryButton={
           <ReportInterpreterButton
             reportType="dashboard"
@@ -220,9 +202,7 @@ export default function AccountingDashboardPage() {
                 onOpenPeriod={currentPeriod}
                 loading={loading}
                 onRefresh={handleRefresh}
-                onExportCsv={
-                  payload && !payload.meta.empty ? handleExportCsv : undefined
-                }
+                onExportCsv={payload && !payload.meta.empty ? handleExportCsv : undefined}
               />
             ) : (
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -268,8 +248,7 @@ export default function AccountingDashboardPage() {
                   Sin movimientos contables en este período
                 </h3>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  No se encontraron asientos vigentes ni transacciones para el
-                  rango del{" "}
+                  No se encontraron asientos vigentes ni transacciones para el rango del{" "}
                   <span className="font-semibold text-foreground">
                     {formatCutOffDate(range?.from ?? "")}
                   </span>{" "}
@@ -292,10 +271,7 @@ export default function AccountingDashboardPage() {
                 </Button>
                 <Link
                   href="/accounting/entries"
-                  className={cn(
-                    buttonVariants({ size: "sm" }),
-                    "text-xs gap-1.5",
-                  )}
+                  className={cn(buttonVariants({ size: "sm" }), "text-xs gap-1.5")}
                 >
                   <PlusCircle className="h-3.5 w-3.5" />
                   Registrar Asiento Contable

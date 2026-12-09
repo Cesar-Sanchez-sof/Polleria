@@ -1,84 +1,113 @@
 "use client";
 
-import { useState, useEffect, useCallback, useMemo } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-
-import { type SegmentedTabItem } from "@/components/shared/SegmentedTabs";
-import { normalizeFilterText } from "@/components/shared/AdvancedFilterBar";
-
-import { type DataTableColumn } from "@/components/shared/DataTable";
-import { RowActions } from "@/components/shared/RowActions";
-
-import { Tag } from "@/components/shared/TagCell";
-
 import {
-  Users,
-  BellRing,
-  Receipt,
-  Printer,
-  User,
-  Building,
-  LayoutGrid,
-  CircleDollarSign,
   AlertCircle,
+  BellRing,
+  Building,
+  CircleDollarSign,
   FileText,
   GlassWater,
+  LayoutGrid,
+  Printer,
+  Receipt,
+  User,
+  Users,
 } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { normalizeFilterText } from "@/components/shared/AdvancedFilterBar";
+import { type DataTableColumn } from "@/components/shared/DataTable";
+import { RowActions } from "@/components/shared/RowActions";
+import { type SegmentedTabItem } from "@/components/shared/SegmentedTabs";
+import { Tag } from "@/components/shared/TagCell";
+import { useRealtimeEvents } from "@/hooks/useRealtimeEvents";
 import {
-  listTables,
-  listProducts,
-  listOrders,
-  listPaymentMethods as listPaymentTypes,
-  createOrder,
-  editOrder,
-  updateOrderStatus,
-  cancelOrder,
-  registerSale,
-  listCustomers,
-  createCustomer,
-  listDailySales,
-  formatCurrency,
-  type TableItem,
-  type MenuProduct,
-  type OrderSummary,
-  type TablesSummary,
-  type OrderLineItem,
-  type PaymentMethodItem,
-  type IssuedVoucher,
-  type CustomerItem,
-  type DailySalesSummary,
-} from "@/lib/services/sales/tables.service";
-import {
-  calculateTotals,
-  calculateChangeAmount,
-  validateCustomerDocument,
-  canEditOrder,
-} from "@/lib/utils/sales-helpers";
-import { isBeverage } from "@/lib/utils/product-category";
-
-import {
-  getCashSessionStatus,
-  openCashSession,
-  closeCashSession,
-  registerCashMovement,
+  type CashDenominations,
   type CashRegisterStatus,
   type CloseCashAudit,
-  type CashDenominations,
+  closeCashSession,
+  getCashSessionStatus,
   INITIAL_DENOMINATIONS,
+  openCashSession,
+  registerCashMovement,
 } from "@/lib/services/sales/cash-register.service";
-
-import { useRealtimeEvents } from "@/hooks/useRealtimeEvents";
+import {
+  type CustomerItem,
+  cancelOrder,
+  createCustomer,
+  createOrder,
+  type DailySalesSummary,
+  editOrder,
+  formatCurrency,
+  type IssuedVoucher,
+  listCustomers,
+  listDailySales,
+  listOrders,
+  listPaymentMethods as listPaymentTypes,
+  listProducts,
+  listTables,
+  type MenuProduct,
+  type OrderLineItem,
+  type OrderSummary,
+  type PaymentMethodItem,
+  registerSale,
+  type TableItem,
+  type TablesSummary,
+  updateOrderStatus,
+} from "@/lib/services/sales/tables.service";
+import { isBeverage } from "@/lib/utils/product-category";
+import {
+  calculateChangeAmount,
+  calculateTotals,
+  canEditOrder,
+  validateCustomerDocument,
+} from "@/lib/utils/sales-helpers";
 import { generateDynamicYapeQR } from "@/lib/utils/yape-qr";
 
-type TabType =
-  | "tables"
-  | "drinks"
-  | "kitchen"
-  | "payments"
-  | "cashier"
-  | "customers"
-  | "invoices";
+type TabType = "tables" | "drinks" | "kitchen" | "payments" | "cashier" | "customers" | "invoices";
+
+interface SalesRestaurantConfig {
+  name?: string;
+  commercialName?: string;
+  ruc?: string;
+  address?: string;
+  city?: string;
+  phone?: string;
+  ticketFooter?: string;
+  yapePhone?: string;
+  yapeName?: string;
+  yapeQrImageUrl?: string;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isSalesRestaurantConfig(value: unknown): value is SalesRestaurantConfig {
+  if (!isRecord(value)) return false;
+
+  return [
+    "name",
+    "commercialName",
+    "ruc",
+    "address",
+    "city",
+    "phone",
+    "ticketFooter",
+    "yapePhone",
+    "yapeName",
+    "yapeQrImageUrl",
+  ].every((key) => value[key] === undefined || typeof value[key] === "string");
+}
+
+function getErrorMessage(error: unknown, fallback: string): string {
+  if (error instanceof Error && error.message) return error.message;
+  if (isRecord(error) && typeof error.message === "string" && error.message) {
+    return error.message;
+  }
+  return fallback;
+}
 
 const SALES_TABS = new Set<TabType>([
   "tables",
@@ -100,7 +129,7 @@ const GATEWAY_PROVIDERS: Record<string, string> = {
   pos: "pos_fisico",
 };
 
-const GATEWAY_MODES: Record<string, string> = {
+const GATEWAY_MODES: Record<string, "tap_to_pay" | "qr" | "manual"> = {
   pos: "tap_to_pay",
   yape: "qr",
 };
@@ -146,8 +175,7 @@ function validateMixedPaymentParts(
         "Para pagar en partes debe ingresar al menos 2 formas de pago con montos mayores a S/ 0.",
     };
   }
-  const sum =
-    Math.round(valid.reduce((acc, p) => acc + p.amount, 0) * 100) / 100;
+  const sum = Math.round(valid.reduce((acc, p) => acc + p.amount, 0) * 100) / 100;
   if (Math.abs(sum - expectedTotal) > 0.05) {
     return {
       ok: false,
@@ -212,12 +240,7 @@ function validateCounterCustomerInput(
 function keyedVoucherItems(items: IssuedVoucher["items"]) {
   const occurrences = new Map<string, number>();
   return items.map((item) => {
-    const signature = JSON.stringify([
-      item.name,
-      item.quantity,
-      item.unitPrice,
-      item.notes,
-    ]);
+    const signature = JSON.stringify([item.name, item.quantity, item.unitPrice, item.notes]);
     const occurrence = occurrences.get(signature) ?? 0;
     occurrences.set(signature, occurrence + 1);
     return { item, key: `${signature}:${occurrence}` };
@@ -232,9 +255,7 @@ export function useSalesManagement() {
   const [activeTab, setActiveTab] = useState<TabType>("tables");
   const [filtersOpen, setFiltersOpen] = useState(false);
   // Los tabs se agrupan igual que el menú: Salón (mesas, bebidas, listos, no cobrados) vs. Caja (ventanilla, clientes, facturas).
-  const isSalonTab = (
-    ["tables", "drinks", "kitchen", "payments"] as TabType[]
-  ).includes(activeTab);
+  const isSalonTab = (["tables", "drinks", "kitchen", "payments"] as TabType[]).includes(activeTab);
 
   const goToTab = useCallback(
     (tab: TabType) => {
@@ -291,24 +312,22 @@ export function useSalesManagement() {
     vouchersBreakdown: { receipts: 0, invoices: 0, tickets: 0 },
   });
   const [loading, setLoading] = useState<boolean>(true);
-  const [restaurantConfig, setRestaurantConfig] = useState<any>(null);
+  const [restaurantConfig, setRestaurantConfig] = useState<SalesRestaurantConfig | null>(null);
 
   // Filtro de mesas
-  const [tableFilter, setTableFilter] = useState<
-    "todas" | "disponibles" | "ocupadas"
-  >("todas");
+  const [tableFilter, setTableFilter] = useState<"todas" | "disponibles" | "ocupadas">("todas");
 
   // Filtro de fecha para ventas diarias
   const [salesDateFilter, setSalesDateFilter] = useState<string>("hoy");
 
   // Búsqueda de clientes
   const [customerSearch, setCustomerSearch] = useState<string>("");
-  const [customerDocumentFilter, setCustomerDocumentFilter] = useState<
-    "todos" | "dni" | "ruc"
-  >("todos");
-  const [customerTypeFilter, setCustomerTypeFilter] = useState<
-    "todos" | "Natural" | "Legal"
-  >("todos");
+  const [customerDocumentFilter, setCustomerDocumentFilter] = useState<"todos" | "dni" | "ruc">(
+    "todos",
+  );
+  const [customerTypeFilter, setCustomerTypeFilter] = useState<"todos" | "Natural" | "Legal">(
+    "todos",
+  );
   const [customerContactFilter, setCustomerContactFilter] = useState<
     "todos" | "con-telefono" | "sin-telefono"
   >("todos");
@@ -324,21 +343,15 @@ export function useSalesManagement() {
 
   // Filtros de Ventanilla
   const [counterSearch, setCounterSearch] = useState("");
-  const [counterTypeFilter, setCounterTypeFilter] = useState<
-    "todos" | "Mesa" | "Llevar"
-  >("todos");
+  const [counterTypeFilter, setCounterTypeFilter] = useState<"todos" | "Mesa" | "Llevar">("todos");
 
   // Estados para vista de Pedidos Listos (Meseros / Despacho)
   const [readySearch, setReadySearch] = useState<string>("");
-  const [readyFilter, setReadyFilter] = useState<"todos" | "mesas" | "llevar">(
-    "todos",
+  const [readyFilter, setReadyFilter] = useState<"todos" | "mesas" | "llevar">("todos");
+  const [readyStatusMode, setReadyStatusMode] = useState<"solo-listos" | "todos-activos">(
+    "solo-listos",
   );
-  const [readyStatusMode, setReadyStatusMode] = useState<
-    "solo-listos" | "todos-activos"
-  >("solo-listos");
-  const [deliveredOrderIds, setDeliveredOrderIds] = useState<Set<number>>(
-    new Set(),
-  );
+  const [deliveredOrderIds, setDeliveredOrderIds] = useState<Set<number>>(new Set());
 
   // Carga general de datos desde la API
   const loadData = useCallback(async () => {
@@ -346,26 +359,23 @@ export function useSalesManagement() {
       setLoading(true);
       fetch("/api/settings/restaurant")
         .then((r) => (r.ok ? r.json() : null))
-        .then((d) => d?.data && setRestaurantConfig(d.data))
+        .then((response: unknown) => {
+          if (isRecord(response) && isSalesRestaurantConfig(response.data)) {
+            setRestaurantConfig(response.data);
+          }
+        })
         .catch(() => null);
 
-      const [
-        tablesRes,
-        takeoutRes,
-        ordersRes,
-        productsRes,
-        typesRes,
-        customersRes,
-        salesRes,
-      ] = await Promise.all([
-        listTables(),
-        listOrders({ orderType: "Llevar", status: "activos" }),
-        listOrders(),
-        listProducts(),
-        listPaymentTypes(),
-        listCustomers(),
-        listDailySales(salesDateFilter),
-      ]);
+      const [tablesRes, takeoutRes, ordersRes, productsRes, typesRes, customersRes, salesRes] =
+        await Promise.all([
+          listTables(),
+          listOrders({ orderType: "Llevar", status: "activos" }),
+          listOrders(),
+          listProducts(),
+          listPaymentTypes(),
+          listCustomers(),
+          listDailySales(salesDateFilter),
+        ]);
       setTables(tablesRes.tables);
       setSummary(tablesRes.summary);
       setTakeoutOrders(takeoutRes);
@@ -383,8 +393,8 @@ export function useSalesManagement() {
       } catch (e) {
         console.warn("Estado de caja no disponible:", e);
       }
-    } catch (err: any) {
-      toast.error(err.message || "Error al conectar con la base de datos.");
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, "Error al conectar con la base de datos."));
     } finally {
       setCashChecked(true);
       setLoading(false);
@@ -404,9 +414,7 @@ export function useSalesManagement() {
     onOrderStatusChanged: (payload) => {
       void loadData();
       if (payload?.newStatus === "Ready") {
-        toast.success(
-          `Platos listos en cocina para Comanda #${payload?.orderId || ""}`,
-        );
+        toast.success(`Platos listos en cocina para Comanda #${payload?.orderId || ""}`);
       }
     },
     onDrinkDispatched: () => {
@@ -417,17 +425,14 @@ export function useSalesManagement() {
     },
     onPaymentReceived: (payload) => {
       void loadData();
-      toast.success(
-        `Pago registrado: ${payload?.voucherCode || ""} (S/ ${payload?.total || ""})`,
-      );
+      toast.success(`Pago registrado: ${payload?.voucherCode || ""} (S/ ${payload?.total || ""})`);
     },
   });
 
   // Estados y funciones auxiliares para Cobro Directo con Yape
   const [yapeOperationCode, setYapeOperationCode] = useState<string>("");
   const [waiterYapeProofImage, setWaiterYapeProofImage] = useState<string>("");
-  const [counterYapeProofImage, setCounterYapeProofImage] =
-    useState<string>("");
+  const [counterYapeProofImage, setCounterYapeProofImage] = useState<string>("");
 
   // ---------------------------------------------------------------------------
   // ESTADO MODAL COMANDA (TOMAR / EDITAR PEDIDO)
@@ -448,13 +453,12 @@ export function useSalesManagement() {
       unitPrice: number;
       quantity: number;
       notes: string;
+      itemStatus?: string;
     }>
   >([]);
   const [savingOrder, setSavingOrder] = useState<boolean>(false);
   /** Al editar: unidades de cada producto que la comanda ya descontó del stock. */
-  const [reservedProductQty, setReservedProductQty] = useState<
-    Record<number, number>
-  >({});
+  const [reservedProductQty, setReservedProductQty] = useState<Record<number, number>>({});
 
   // Modal para agregar observación a un plato de la comanda
   const [notesModalOpen, setNotesModalOpen] = useState<boolean>(false);
@@ -463,8 +467,7 @@ export function useSalesManagement() {
 
   // Modal para selección automática de temperatura de bebida (Helada / Sin helar)
   const [drinkTempModalOpen, setDrinkTempModalOpen] = useState<boolean>(false);
-  const [pendingDrinkProduct, setPendingDrinkProduct] =
-    useState<MenuProduct | null>(null);
+  const [pendingDrinkProduct, setPendingDrinkProduct] = useState<MenuProduct | null>(null);
   const [drinkExtraNotes, setDrinkExtraNotes] = useState<string>("");
 
   // ---------------------------------------------------------------------------
@@ -493,14 +496,12 @@ export function useSalesManagement() {
   // ESTADO CAJA Y COBRO EN VENTANILLA
   // ---------------------------------------------------------------------------
   const [orderToCharge, setOrderToCharge] = useState<OrderSummary | null>(null);
-  const [invoiceQuantities, setInvoiceQuantities] = useState<
-    Record<number, number>
-  >({});
+  const [invoiceQuantities, setInvoiceQuantities] = useState<Record<number, number>>({});
   const [counterReceiptNumber, setCounterReceiptNumber] = useState<1 | 2>(1);
   const [paymentSource, setPaymentSource] = useState<string>("");
-  const [paymentMethod, setPaymentMethod] = useState<
-    "efectivo" | "yape" | "pos" | "mixto"
-  >("efectivo");
+  const [paymentMethod, setPaymentMethod] = useState<"efectivo" | "yape" | "pos" | "mixto">(
+    "efectivo",
+  );
   const [amountGiven, setAmountGiven] = useState<string>("");
   // Partes de pago dinámicas para Pagar en Partes (Caja Ventanilla)
   const [paymentParts, setPaymentParts] = useState<
@@ -516,9 +517,7 @@ export function useSalesManagement() {
   ]);
 
   const [voucherModalOpen, setVoucherModalOpen] = useState<boolean>(false);
-  const [voucherType, setVoucherType] = useState<"Boleta" | "Factura">(
-    "Boleta",
-  );
+  const [voucherType, setVoucherType] = useState<"Boleta" | "Factura">("Boleta");
   const [customerDoc, setCustomerDoc] = useState<string>("");
   const [customerName, setCustomerName] = useState<string>("");
   const [customerPhone, setCustomerPhone] = useState<string>("");
@@ -541,15 +540,12 @@ export function useSalesManagement() {
   const [countedCashInput, setCountedCashInput] = useState<string>("");
   const [closeNotesInput, setCloseNotesInput] = useState<string>("");
   const [savingCashSession, setSavingCashSession] = useState<boolean>(false);
-  const [lastClosedAudit, setLastClosedAudit] = useState<CloseCashAudit | null>(
-    null,
-  );
+  const [lastClosedAudit, setLastClosedAudit] = useState<CloseCashAudit | null>(null);
   const [auditModalOpen, setAuditModalOpen] = useState<boolean>(false);
 
   // Estados Arqueo detallado de Billetes y Monedas
-  const [openDenominations, setOpenDenominations] = useState<CashDenominations>(
-    INITIAL_DENOMINATIONS,
-  );
+  const [openDenominations, setOpenDenominations] =
+    useState<CashDenominations>(INITIAL_DENOMINATIONS);
   const [closeDenominations, setCloseDenominations] =
     useState<CashDenominations>(INITIAL_DENOMINATIONS);
 
@@ -562,10 +558,8 @@ export function useSalesManagement() {
   // ---------------------------------------------------------------------------
   // ESTADO COBRO MÓVIL / MOZO (COBRO CON CELULAR / TAP TO PAY / YAPE / PARTES)
   // ---------------------------------------------------------------------------
-  const [waiterPaymentModalOpen, setWaiterPaymentModalOpen] =
-    useState<boolean>(false);
-  const [waiterPaymentOrder, setWaiterPaymentOrder] =
-    useState<OrderSummary | null>(null);
+  const [waiterPaymentModalOpen, setWaiterPaymentModalOpen] = useState<boolean>(false);
+  const [waiterPaymentOrder, setWaiterPaymentOrder] = useState<OrderSummary | null>(null);
   const [waiterPaymentMethod, setWaiterPaymentMethod] = useState<
     "efectivo" | "yape" | "pos" | "mixto"
   >("pos");
@@ -581,27 +575,19 @@ export function useSalesManagement() {
     { id: "pm-2", paymentTypeId: 2, amount: "" },
   ]);
   const [waiterAmountGiven, setWaiterAmountGiven] = useState<string>("");
-  const [processingWaiterPayment, setProcessingWaiterPayment] =
-    useState<boolean>(false);
+  const [processingWaiterPayment, setProcessingWaiterPayment] = useState<boolean>(false);
   const [tapToPayDetected, setTapToPayDetected] = useState<boolean>(false);
   const [simulatingCard, setSimulatingCard] = useState<boolean>(false);
-  const [cardSimStep, setCardSimStep] = useState<
-    "idle" | "reading" | "approved"
-  >("idle");
-  const [waiterVoucherType, setWaiterVoucherType] = useState<
-    "Boleta" | "Factura"
-  >("Boleta");
+  const [cardSimStep, setCardSimStep] = useState<"idle" | "reading" | "approved">("idle");
+  const [waiterVoucherType, setWaiterVoucherType] = useState<"Boleta" | "Factura">("Boleta");
   const [waiterCustomerDoc, setWaiterCustomerDoc] = useState<string>("");
   const [waiterCustomerName, setWaiterCustomerName] = useState<string>("");
 
   // ---------------------------------------------------------------------------
   // ESTADO MODAL REGISTRO DE CLIENTE
   // ---------------------------------------------------------------------------
-  const [newCustomerModalOpen, setNewCustomerModalOpen] =
-    useState<boolean>(false);
-  const [newCustomerType, setNewCustomerType] = useState<"Natural" | "Legal">(
-    "Natural",
-  );
+  const [newCustomerModalOpen, setNewCustomerModalOpen] = useState<boolean>(false);
+  const [newCustomerType, setNewCustomerType] = useState<"Natural" | "Legal">("Natural");
   const [newCustomerDoc, setNewCustomerDoc] = useState<string>("");
   const [newCustomerName, setNewCustomerName] = useState<string>("");
   const [newCustomerLastName, setNewCustomerLastName] = useState<string>("");
@@ -630,29 +616,21 @@ export function useSalesManagement() {
       const json = await res.json();
 
       if (!res.ok || !json.success) {
-        throw new Error(
-          json.error || "No se pudo obtener información del documento.",
-        );
+        throw new Error(json.error || "No se pudo obtener información del documento.");
       }
 
       const data = json.data;
       if (destination === "caja") {
         setCustomerName(data.businessName || data.fullName);
-        toast.success(
-          `Datos RENIEC/SUNAT: ${data.businessName || data.fullName}`,
-        );
+        toast.success(`Datos RENIEC/SUNAT: ${data.businessName || data.fullName}`);
       } else if (destination === "mozo") {
         setWaiterCustomerName(data.businessName || data.fullName);
-        toast.success(
-          `Datos RENIEC/SUNAT: ${data.businessName || data.fullName}`,
-        );
+        toast.success(`Datos RENIEC/SUNAT: ${data.businessName || data.fullName}`);
       } else {
         if (type === "dni") {
           setNewCustomerName(data.names || data.fullName);
           const lastNames =
-            [data.paternalLastName, data.maternalLastName]
-              .filter(Boolean)
-              .join(" ") ||
+            [data.paternalLastName, data.maternalLastName].filter(Boolean).join(" ") ||
             data.lastNames ||
             data.paternalLastName ||
             "";
@@ -660,12 +638,10 @@ export function useSalesManagement() {
         } else {
           setNewCustomerName(data.businessName || data.fullName);
         }
-        toast.success(
-          `Datos encontrados: ${data.businessName || data.fullName}`,
-        );
+        toast.success(`Datos encontrados: ${data.businessName || data.fullName}`);
       }
-    } catch (err: any) {
-      toast.error(err.message || "Error al consultar documento.");
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, "Error al consultar documento."));
     } finally {
       setLookingUpDoc(false);
     }
@@ -675,9 +651,7 @@ export function useSalesManagement() {
   // ESTADO TICKET IMPRIMIBLE (80MM TÉRMICO)
   // ---------------------------------------------------------------------------
   const [ticketModalOpen, setTicketModalOpen] = useState<boolean>(false);
-  const [issuedVoucher, setIssuedVoucher] = useState<IssuedVoucher | null>(
-    null,
-  );
+  const [issuedVoucher, setIssuedVoucher] = useState<IssuedVoucher | null>(null);
   const issuedVoucherItems = keyedVoucherItems(issuedVoucher?.items ?? []);
 
   // ---------------------------------------------------------------------------
@@ -691,8 +665,7 @@ export function useSalesManagement() {
 
   const filteredProducts = useMemo(() => {
     return products.filter((p) => {
-      const matchCat =
-        selectedCategory === "todos" || p.category === selectedCategory;
+      const matchCat = selectedCategory === "todos" || p.category === selectedCategory;
       const matchText =
         !productSearch.trim() ||
         p.name.toLowerCase().includes(productSearch.toLowerCase()) ||
@@ -709,8 +682,7 @@ export function useSalesManagement() {
   const selectedCounterItems = useMemo(
     () =>
       (orderToCharge?.items ?? []).flatMap((item) => {
-        const quantity =
-          item.id === undefined ? 0 : (invoiceQuantities[item.id] ?? 0);
+        const quantity = item.id === undefined ? 0 : (invoiceQuantities[item.id] ?? 0);
         return quantity > 0 ? [{ ...item, quantity }] : [];
       }),
     [orderToCharge, invoiceQuantities],
@@ -735,7 +707,9 @@ export function useSalesManagement() {
   }, [amountGiven, counterPaymentTotal]);
 
   // Cálculos para cobro móvil del Mozo
-  const waiterPaymentTotal = waiterPaymentOrder ? Math.round(waiterPaymentOrder.total * 100) / 100 : 0;
+  const waiterPaymentTotal = waiterPaymentOrder
+    ? Math.round(waiterPaymentOrder.total * 100) / 100
+    : 0;
   const waiterChangeDue = useMemo(() => {
     const given = Number(waiterAmountGiven);
     if (!given) return 0;
@@ -745,12 +719,8 @@ export function useSalesManagement() {
   // Códigos QR Oficiales / Estándar Yape
   const counterYapeQr = useMemo(() => {
     if (!orderToCharge || counterPaymentTotal <= 0) return null;
-    const phone =
-      restaurantConfig?.yapePhone || restaurantConfig?.phone || "954316272";
-    const name =
-      restaurantConfig?.yapeName ||
-      restaurantConfig?.commercialName ||
-      "Polleria";
+    const phone = restaurantConfig?.yapePhone || restaurantConfig?.phone || "954316272";
+    const name = restaurantConfig?.yapeName || restaurantConfig?.commercialName || "Polleria";
     return generateDynamicYapeQR({
       phone,
       amount: counterPaymentTotal,
@@ -762,12 +732,8 @@ export function useSalesManagement() {
 
   const waiterYapeQr = useMemo(() => {
     if (!waiterPaymentOrder || waiterPaymentTotal <= 0) return null;
-    const phone =
-      restaurantConfig?.yapePhone || restaurantConfig?.phone || "954316272";
-    const name =
-      restaurantConfig?.yapeName ||
-      restaurantConfig?.commercialName ||
-      "Polleria";
+    const phone = restaurantConfig?.yapePhone || restaurantConfig?.phone || "954316272";
+    const name = restaurantConfig?.yapeName || restaurantConfig?.commercialName || "Polleria";
     return generateDynamicYapeQR({
       phone,
       amount: waiterPaymentTotal,
@@ -851,8 +817,7 @@ export function useSalesManagement() {
   const filteredCounterPayments = useMemo(() => {
     const q = normalizeFilterText(counterSearch.trim());
     return uncollectedPayments.filter((payment) => {
-      const matchesType =
-        counterTypeFilter === "todos" || payment.type === counterTypeFilter;
+      const matchesType = counterTypeFilter === "todos" || payment.type === counterTypeFilter;
       const matchesSearch =
         !q ||
         [
@@ -964,9 +929,8 @@ export function useSalesManagement() {
   }, [tables, takeoutOrders, deliveredOrderIds]);
 
   const onlyReadyCount = useMemo(() => {
-    return readyOrdersForDelivery.filter(
-      (o) => o.kitchenStatus === "Ready" && !o.isDelivered,
-    ).length;
+    return readyOrdersForDelivery.filter((o) => o.kitchenStatus === "Ready" && !o.isDelivered)
+      .length;
   }, [readyOrdersForDelivery]);
 
   const displayedDeliveryOrders = useMemo(() => {
@@ -1001,21 +965,14 @@ export function useSalesManagement() {
   }, [readyOrdersForDelivery, readyStatusMode, readyFilter, readySearch]);
 
   // El mozo marca "Servido" al entregar en mesa (o lo devuelve a "Listo para servir").
-  const toggleDelivered = async (
-    orderId: number,
-    identifier: string,
-    delivered: boolean,
-  ) => {
+  const toggleDelivered = async (orderId: number, identifier: string, delivered: boolean) => {
     try {
       await updateOrderStatus(orderId, delivered ? "Ready" : "Served");
-      if (delivered)
-        toast.info(`Comanda ${identifier} marcada como pendiente de entrega.`);
+      if (delivered) toast.info(`Comanda ${identifier} marcada como pendiente de entrega.`);
       else toast.success(`¡Comanda ${identifier} entregada con éxito!`);
       await loadData();
     } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "No se pudo actualizar el estado.",
-      );
+      toast.error(err instanceof Error ? err.message : "No se pudo actualizar el estado.");
     }
   };
 
@@ -1029,19 +986,17 @@ export function useSalesManagement() {
     return customers.filter((c) => {
       const matchesSearch =
         !q ||
-        [c.documentNumber, c.firstName, c.lastName, c.fullName, c.phone].some(
-          (value) => normalizeFilterText(value).includes(q),
+        [c.documentNumber, c.firstName, c.lastName, c.fullName, c.phone].some((value) =>
+          normalizeFilterText(value).includes(q),
         );
       const matchesDocument =
         customerDocumentFilter === "todos" ||
         (customerDocumentFilter === "dni" && c.documentNumber.length === 8) ||
         (customerDocumentFilter === "ruc" && c.documentNumber.length === 11);
-      const matchesType =
-        customerTypeFilter === "todos" || c.personType === customerTypeFilter;
+      const matchesType = customerTypeFilter === "todos" || c.personType === customerTypeFilter;
       const matchesContact =
         customerContactFilter === "todos" ||
-        (customerContactFilter === "con-telefono" &&
-          Boolean(c.phone?.trim())) ||
+        (customerContactFilter === "con-telefono" && Boolean(c.phone?.trim())) ||
         (customerContactFilter === "sin-telefono" && !c.phone?.trim());
       return matchesSearch && matchesDocument && matchesType && matchesContact;
     });
@@ -1125,9 +1080,7 @@ export function useSalesManagement() {
     table?: { id: number; number: number } | null;
   }) => {
     if (order.status && !canEditOrder(order.status)) {
-      toast.warning(
-        "El pedido no puede ser modificado porque ya fue cerrado o cancelado.",
-      );
+      toast.warning("El pedido no puede ser modificado porque ya fue cerrado o cancelado.");
       return;
     }
     setIsEditing(true);
@@ -1153,7 +1106,7 @@ export function useSalesManagement() {
     setOrderItems(
       order.items.map((it) => ({
         productId: it.productId,
-        name: it.name || (it as any).productName || "",
+        name: it.name || it.productName || "",
         unitPrice: it.unitPrice,
         quantity: it.quantity,
         notes: it.notes || "",
@@ -1167,10 +1120,7 @@ export function useSalesManagement() {
 
   const addOrderItem = (product: MenuProduct) => {
     // Si el producto es una bebida, preguntar automáticamente la temperatura (Helada / Sin helar)
-    if (
-      isBeverage(product.name, product.description) ||
-      product.category === "bebidas"
-    ) {
+    if (isBeverage(product.name, product.description) || product.category === "bebidas") {
       setPendingDrinkProduct(product);
       setDrinkExtraNotes("");
       setDrinkTempModalOpen(true);
@@ -1188,9 +1138,7 @@ export function useSalesManagement() {
   };
 
   const orderedQtyOf = (productId: number) =>
-    orderItems
-      .filter((it) => it.productId === productId)
-      .reduce((sum, it) => sum + it.quantity, 0);
+    orderItems.filter((it) => it.productId === productId).reduce((sum, it) => sum + it.quantity, 0);
 
   /** Avisa y devuelve false si agregar una unidad más superaría el stock disponible. */
   const canAddUnit = (productId: number, name: string): boolean => {
@@ -1211,9 +1159,7 @@ export function useSalesManagement() {
         (it) => it.productId === product.id && (it.notes || "").trim() === note,
       );
       if (idx >= 0) {
-        return prev.map((it, i) =>
-          i === idx ? { ...it, quantity: it.quantity + 1 } : it,
-        );
+        return prev.map((it, i) => (i === idx ? { ...it, quantity: it.quantity + 1 } : it));
       }
       return [
         ...prev,
@@ -1235,30 +1181,23 @@ export function useSalesManagement() {
       setPendingDrinkProduct(null);
       return;
     }
-    const finalNote = drinkExtraNotes.trim()
-      ? `${temp} - ${drinkExtraNotes.trim()}`
-      : temp;
+    const finalNote = drinkExtraNotes.trim() ? `${temp} - ${drinkExtraNotes.trim()}` : temp;
     applyAddOrderItem(pendingDrinkProduct, finalNote);
     setDrinkTempModalOpen(false);
     setPendingDrinkProduct(null);
     setDrinkExtraNotes("");
-    toast.success(
-      `✔ ${pendingDrinkProduct.name} (${temp}) añadida a la comanda`,
-    );
+    toast.success(`✔ ${pendingDrinkProduct.name} (${temp}) añadida a la comanda`);
   };
 
   const changeItemQuantity = (index: number, delta: number) => {
     const current = orderItems[index];
-    if (delta > 0 && current && !canAddUnit(current.productId, current.name))
-      return;
+    if (delta > 0 && current && !canAddUnit(current.productId, current.name)) return;
     setOrderItems((prev) => {
       const nextQty = prev[index].quantity + delta;
       if (nextQty <= 0) {
         return prev.filter((_, i) => i !== index);
       }
-      return prev.map((it, i) =>
-        i === index ? { ...it, quantity: nextQty } : it,
-      );
+      return prev.map((it, i) => (i === index ? { ...it, quantity: nextQty } : it));
     });
   };
 
@@ -1290,20 +1229,16 @@ export function useSalesManagement() {
             productId: it.productId,
             quantity: it.quantity,
             notes: it.notes,
-            itemStatus: (it as any).itemStatus,
+            itemStatus: it.itemStatus,
           })),
         });
-        toast.success(
-          "Comanda actualizada. Nuevos platos registrados y enviados.",
-        );
+        toast.success("Comanda actualizada. Nuevos platos registrados y enviados.");
       } else {
         await createOrder({
           orderType: isTakeaway ? "Llevar" : "Mesa",
           tableId: isTakeaway ? undefined : selectedTable?.id,
           additionalTables:
-            !isTakeaway && additionalTables.length > 0
-              ? additionalTables
-              : undefined,
+            !isTakeaway && additionalTables.length > 0 ? additionalTables : undefined,
           notes: tableNote,
           items: orderItems.map((it) => ({
             productId: it.productId,
@@ -1312,43 +1247,34 @@ export function useSalesManagement() {
           })),
         });
         toast.success(
-          buildOrderSuccessMessage(
-            isTakeaway,
-            selectedTable?.number,
-            additionalTables.length,
-          ),
+          buildOrderSuccessMessage(isTakeaway, selectedTable?.number, additionalTables.length),
         );
       }
 
       setOrderModalOpen(false);
       await loadData();
-    } catch (err: any) {
-      toast.error(err.message || "Error al procesar el pedido.");
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, "Error al procesar el pedido."));
     } finally {
       setSavingOrder(false);
     }
   };
 
-  const changeKitchenStatus = async (
-    orderIdParam: number,
-    newStatus: "Preparing" | "Served",
-  ) => {
+  const changeKitchenStatus = async (orderIdParam: number, newStatus: "Preparing" | "Served") => {
     try {
       await updateOrderStatus(orderIdParam, newStatus);
       const statusLabel = KITCHEN_STATUS_LABELS[newStatus] ?? newStatus;
       toast.success(`Pedido actualizado a estado: ${statusLabel}`);
       await loadData();
-    } catch (err: any) {
-      toast.error(err.message || "No se pudo actualizar el estado.");
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, "No se pudo actualizar el estado."));
     }
   };
 
   // Cancelación de comanda con auditoría y liberación de mesas
   const openCancelModal = (order: OrderSummary) => {
     if (order.status === "Closed") {
-      toast.warning(
-        "No se puede cancelar un pedido que ya fue cobrado y cerrado.",
-      );
+      toast.warning("No se puede cancelar un pedido que ya fue cobrado y cerrado.");
       return;
     }
     setOrderToCancel(order);
@@ -1372,14 +1298,13 @@ export function useSalesManagement() {
         cancelUser.trim() || "Mozo Salón",
       );
       toast.success(
-        res.message ||
-          "Pedido cancelado, mesa(s) liberada(s) y stock devuelto exitosamente.",
+        res.message || "Pedido cancelado, mesa(s) liberada(s) y stock devuelto exitosamente.",
       );
       setCancelModalOpen(false);
       setOrderToCancel(null);
       await loadData();
-    } catch (err: any) {
-      toast.error(err.message || "Error al cancelar la comanda.");
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, "Error al cancelar la comanda."));
     } finally {
       setCancellingOrder(false);
     }
@@ -1389,14 +1314,11 @@ export function useSalesManagement() {
   // FUNCIONES AUXILIARES PARA PAGAR EN PARTES (DINÁMICO)
   // ---------------------------------------------------------------------------
   const addPaymentPart = (destination: "caja" | "mozo") => {
-    const fnSet =
-      destination === "caja" ? setPaymentParts : setWaiterPaymentParts;
+    const fnSet = destination === "caja" ? setPaymentParts : setWaiterPaymentParts;
     fnSet((prev) => {
       const usedIds = new Set(prev.map((p) => p.paymentTypeId));
       const availableId =
-        paymentTypes.find((t) => !usedIds.has(t.id))?.id ||
-        paymentTypes[0]?.id ||
-        1;
+        paymentTypes.find((t) => !usedIds.has(t.id))?.id || paymentTypes[0]?.id || 1;
       return [
         ...prev,
         {
@@ -1409,8 +1331,7 @@ export function useSalesManagement() {
   };
 
   const removePaymentPart = (id: string, destination: "caja" | "mozo") => {
-    const fnSet =
-      destination === "caja" ? setPaymentParts : setWaiterPaymentParts;
+    const fnSet = destination === "caja" ? setPaymentParts : setWaiterPaymentParts;
     fnSet((prev) => {
       if (prev.length <= 2) {
         toast.warning("Debe mantener al menos 2 partes para dividir el pago.");
@@ -1423,13 +1344,22 @@ export function useSalesManagement() {
   const updatePaymentPart = (
     id: string,
     field: "paymentTypeId" | "monto" | "cashGiven",
-    value: any,
+    value: string | number,
     destination: "caja" | "mozo",
   ) => {
-    const fnSet =
-      destination === "caja" ? setPaymentParts : setWaiterPaymentParts;
+    const fnSet = destination === "caja" ? setPaymentParts : setWaiterPaymentParts;
     fnSet((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, [field]: value } : p)),
+      prev.map((part) => {
+        if (part.id !== id) return part;
+        switch (field) {
+          case "paymentTypeId":
+            return { ...part, paymentTypeId: Number(value) };
+          case "monto":
+            return { ...part, amount: String(value) };
+          case "cashGiven":
+            return { ...part, cashGiven: String(value) };
+        }
+      }),
     );
   };
 
@@ -1438,23 +1368,14 @@ export function useSalesManagement() {
     accountTotal: number,
     destination: "caja" | "mozo",
   ) => {
-    const currentParts =
-      destination === "caja" ? paymentParts : waiterPaymentParts;
-    const fnSet =
-      destination === "caja" ? setPaymentParts : setWaiterPaymentParts;
+    const currentParts = destination === "caja" ? paymentParts : waiterPaymentParts;
+    const fnSet = destination === "caja" ? setPaymentParts : setWaiterPaymentParts;
     const othersSum = currentParts
       .filter((p) => p.id !== partId)
       .reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
-    const remaining = Math.max(
-      0,
-      Math.round((accountTotal - othersSum) * 100) / 100,
-    );
+    const remaining = Math.max(0, Math.round((accountTotal - othersSum) * 100) / 100);
     const remainingText = remaining > 0 ? String(remaining) : "";
-    fnSet((prev) =>
-      prev.map((p) =>
-        p.id === partId ? { ...p, amount: remainingText } : p,
-      ),
-    );
+    fnSet((prev) => prev.map((p) => (p.id === partId ? { ...p, amount: remainingText } : p)));
   };
 
   // ---------------------------------------------------------------------------
@@ -1478,11 +1399,8 @@ export function useSalesManagement() {
 
   const goToCounterPayment = (order: OrderSummary, origin: string) => {
     selectCounterOrder(order, origin);
-    const idEf =
-      paymentTypes.find((t) => t.name.toLowerCase().includes("efectivo"))?.id ??
-      1;
-    const idYap =
-      paymentTypes.find((t) => t.name.toLowerCase().includes("yape"))?.id ?? 2;
+    const idEf = paymentTypes.find((t) => t.name.toLowerCase().includes("efectivo"))?.id ?? 1;
+    const idYap = paymentTypes.find((t) => t.name.toLowerCase().includes("yape"))?.id ?? 2;
     setPaymentParts([
       { id: "p-1", paymentTypeId: idEf, amount: "" },
       { id: "p-2", paymentTypeId: idYap, amount: "" },
@@ -1497,9 +1415,7 @@ export function useSalesManagement() {
     }
 
     if (!cashSessionState.isOpened) {
-      toast.error(
-        "La caja se encuentra cerrada. Debe aperturar el turno antes de cobrar.",
-      );
+      toast.error("La caja se encuentra cerrada. Debe aperturar el turno antes de cobrar.");
       setOpenCashModal(true);
       return;
     }
@@ -1516,19 +1432,16 @@ export function useSalesManagement() {
     }
 
     const isFactura = voucherType === "Factura";
-    const salePayload: any = {
+    const salePayload: Parameters<typeof registerSale>[0] = {
       orderId: orderToCharge.id,
       orderItems: selectedCounterItems.flatMap((item) =>
-        item.id === undefined
-          ? []
-          : [{ orderItemId: item.id, quantity: item.quantity }],
+        item.id === undefined ? [] : [{ orderItemId: item.id, quantity: item.quantity }],
       ),
       cashSessionId: cashSessionState.activeSession?.id,
       voucherType,
       customer: {
         documentNumber: customerDoc.trim() || (isFactura ? undefined : "00000000"),
-        firstName:
-          customerName.trim() || (isFactura ? "EMPRESA S.A.C." : "CLIENTES VARIOS"),
+        firstName: customerName.trim() || (isFactura ? "EMPRESA S.A.C." : "CLIENTES VARIOS"),
         personType: isFactura ? "Legal" : "Natural",
         phone: customerPhone.trim() || undefined,
       },
@@ -1548,23 +1461,16 @@ export function useSalesManagement() {
     } else {
       const paymentTypeId = resolvePaymentTypeId(paymentTypes, paymentMethod);
       if (paymentMethod === "efectivo" && amountGiven) {
-        const changeValidation = calculateChangeAmount(
-          counterPaymentTotal,
-          Number(amountGiven),
-        );
+        const changeValidation = calculateChangeAmount(counterPaymentTotal, Number(amountGiven));
         if (!changeValidation.isValid) {
-          toast.error(
-            changeValidation.error || "Monto en efectivo insuficiente.",
-          );
+          toast.error(changeValidation.error || "Monto en efectivo insuficiente.");
           return;
         }
       }
 
       salePayload.paymentTypeId = paymentTypeId;
       salePayload.amountReceived =
-        paymentMethod === "efectivo" && amountGiven
-          ? Number(amountGiven)
-          : counterPaymentTotal;
+        paymentMethod === "efectivo" && amountGiven ? Number(amountGiven) : counterPaymentTotal;
       if (paymentMethod === "yape" && counterYapeProofImage) {
         salePayload.yapeProofImage = counterYapeProofImage;
       }
@@ -1580,21 +1486,14 @@ export function useSalesManagement() {
       setTicketModalOpen(true);
 
       if (res.remainingItems.length > 0) {
-        const remainingItems: OrderLineItem[] = res.remainingItems.map(
-          (item) => ({
-            ...item,
-            billedQuantity: 0,
-            remainingQuantity: item.quantity,
-          }),
-        );
-        const remainingTotal = remainingItems.reduce(
-          (sum, item) => sum + item.subtotal,
-          0,
-        );
+        const remainingItems: OrderLineItem[] = res.remainingItems.map((item) => ({
+          ...item,
+          billedQuantity: 0,
+          remainingQuantity: item.quantity,
+        }));
+        const remainingTotal = remainingItems.reduce((sum, item) => sum + item.subtotal, 0);
         setOrderToCharge((current) =>
-          current
-            ? { ...current, items: remainingItems, total: remainingTotal }
-            : current,
+          current ? { ...current, items: remainingItems, total: remainingTotal } : current,
         );
         setInvoiceQuantities(
           Object.fromEntries(
@@ -1613,12 +1512,8 @@ export function useSalesManagement() {
       }
       setAmountGiven("");
       setCounterYapeProofImage("");
-      const idEf =
-        paymentTypes.find((t) => t.name.toLowerCase().includes("efectivo"))
-          ?.id ?? 1;
-      const idYap =
-        paymentTypes.find((t) => t.name.toLowerCase().includes("yape"))?.id ??
-        2;
+      const idEf = paymentTypes.find((t) => t.name.toLowerCase().includes("efectivo"))?.id ?? 1;
+      const idYap = paymentTypes.find((t) => t.name.toLowerCase().includes("yape"))?.id ?? 2;
       setPaymentParts([
         { id: "p-1", paymentTypeId: idEf, amount: "" },
         { id: "p-2", paymentTypeId: idYap, amount: "" },
@@ -1627,8 +1522,8 @@ export function useSalesManagement() {
       setCustomerName("");
       setCustomerPhone("");
       await loadData();
-    } catch (err: any) {
-      toast.error(err.message || "Error al procesar el cobro en ventanilla.");
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, "Error al procesar el cobro en ventanilla."));
     } finally {
       setProcessingSale(false);
     }
@@ -1647,11 +1542,8 @@ export function useSalesManagement() {
     setWaiterVoucherType("Boleta");
     setWaiterCustomerDoc("");
     setWaiterCustomerName("");
-    const idEf =
-      paymentTypes.find((t) => t.name.toLowerCase().includes("efectivo"))?.id ??
-      1;
-    const idYap =
-      paymentTypes.find((t) => t.name.toLowerCase().includes("yape"))?.id ?? 2;
+    const idEf = paymentTypes.find((t) => t.name.toLowerCase().includes("efectivo"))?.id ?? 1;
+    const idYap = paymentTypes.find((t) => t.name.toLowerCase().includes("yape"))?.id ?? 2;
     setWaiterPaymentParts([
       { id: "pm-1", paymentTypeId: idEf, amount: "" },
       { id: "pm-2", paymentTypeId: idYap, amount: "" },
@@ -1660,8 +1552,7 @@ export function useSalesManagement() {
   };
 
   const handleSimulateCardPayment = async () => {
-    if (!waiterPaymentOrder || simulatingCard || processingWaiterPayment)
-      return;
+    if (!waiterPaymentOrder || simulatingCard || processingWaiterPayment) return;
     setSimulatingCard(true);
     setCardSimStep("reading");
 
@@ -1694,24 +1585,16 @@ export function useSalesManagement() {
 
     const isWaiterFactura = waiterVoucherType === "Factura";
     const waiterCustomerData = {
-      documentNumber:
-        waiterCustomerDoc.trim() ||
-        (isWaiterFactura ? "20000000001" : "00000000"),
+      documentNumber: waiterCustomerDoc.trim() || (isWaiterFactura ? "20000000001" : "00000000"),
       firstName:
-        waiterCustomerName.trim() ||
-        (isWaiterFactura ? "EMPRESA S.A.C." : "CLIENTES VARIOS"),
-      personType: (isWaiterFactura ? "Legal" : "Natural") as
-        | "Legal"
-        | "Natural",
+        waiterCustomerName.trim() || (isWaiterFactura ? "EMPRESA S.A.C." : "CLIENTES VARIOS"),
+      personType: (isWaiterFactura ? "Legal" : "Natural") as "Legal" | "Natural",
     };
 
-    let waiterSalePayload: any;
+    let waiterSalePayload: Parameters<typeof registerSale>[0];
 
     if (waiterPaymentMethod === "mixto") {
-      const mixed = validateMixedPaymentParts(
-        waiterPaymentParts,
-        waiterPaymentTotal,
-      );
+      const mixed = validateMixedPaymentParts(waiterPaymentParts, waiterPaymentTotal);
       if (!mixed.ok) {
         toast.error(mixed.error);
         return;
@@ -1726,10 +1609,7 @@ export function useSalesManagement() {
         yapeProofImage: waiterYapeProofImage || undefined,
       };
     } else {
-      const paymentTypeId = resolvePaymentTypeId(
-        paymentTypes,
-        waiterPaymentMethod,
-      );
+      const paymentTypeId = resolvePaymentTypeId(paymentTypes, waiterPaymentMethod);
       if (waiterPaymentMethod === "efectivo" && waiterAmountGiven) {
         const changeValidation = calculateChangeAmount(
           waiterPaymentTotal,
@@ -1752,9 +1632,7 @@ export function useSalesManagement() {
             ? Number(waiterAmountGiven)
             : waiterPaymentTotal,
         yapeProofImage:
-          waiterPaymentMethod === "yape" && waiterYapeProofImage
-            ? waiterYapeProofImage
-            : undefined,
+          waiterPaymentMethod === "yape" && waiterYapeProofImage ? waiterYapeProofImage : undefined,
         gateway: buildPaymentGateway(waiterPaymentMethod),
       };
     }
@@ -1770,8 +1648,8 @@ export function useSalesManagement() {
       setYapeOperationCode("");
       setTicketModalOpen(true);
       await loadData();
-    } catch (err: any) {
-      toast.error(err.message || "Error al procesar el cobro móvil.");
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, "Error al procesar el cobro móvil."));
     } finally {
       setProcessingWaiterPayment(false);
     }
@@ -1797,8 +1675,8 @@ export function useSalesManagement() {
       setOpenCashModal(false);
       const updatedStatus = await getCashSessionStatus();
       setCashSessionState(updatedStatus);
-    } catch (err: any) {
-      toast.error(err.message || "Error al abrir la caja.");
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, "Error al abrir la caja."));
     } finally {
       setSavingCashSession(false);
     }
@@ -1824,8 +1702,8 @@ export function useSalesManagement() {
       setAuditModalOpen(true);
       const updatedStatus = await getCashSessionStatus();
       setCashSessionState(updatedStatus);
-    } catch (err: any) {
-      toast.error(err.message || "Error al cerrar la caja.");
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, "Error al cerrar la caja."));
     } finally {
       setSavingCashSession(false);
     }
@@ -1859,8 +1737,8 @@ export function useSalesManagement() {
       setExpenseReason("");
       const updatedStatus = await getCashSessionStatus();
       setCashSessionState(updatedStatus);
-    } catch (err: any) {
-      toast.error(err.message || "Error al registrar la salida de dinero.");
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, "Error al registrar la salida de dinero."));
     } finally {
       setSavingExpense(false);
     }
@@ -1875,10 +1753,7 @@ export function useSalesManagement() {
       return;
     }
 
-    const val = validateCustomerDocument(
-      newCustomerType,
-      newCustomerDoc.trim(),
-    );
+    const val = validateCustomerDocument(newCustomerType, newCustomerDoc.trim());
     if (!val.isValid) {
       toast.error(val.error || "Documento inválido.");
       return;
@@ -1890,10 +1765,7 @@ export function useSalesManagement() {
         personType: newCustomerType,
         documentNumber: newCustomerDoc.trim() || undefined,
         firstName: newCustomerName.trim(),
-        lastName:
-          newCustomerType === "Natural"
-            ? newCustomerLastName.trim()
-            : undefined,
+        lastName: newCustomerType === "Natural" ? newCustomerLastName.trim() : undefined,
         phone: newCustomerPhone.trim() || undefined,
       });
 
@@ -1904,8 +1776,8 @@ export function useSalesManagement() {
       setNewCustomerLastName("");
       setNewCustomerPhone("");
       await loadData();
-    } catch (err: any) {
-      toast.error(err.message || "No se pudo registrar el cliente.");
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, "No se pudo registrar el cliente."));
     } finally {
       setSavingCustomer(false);
     }
@@ -1928,15 +1800,10 @@ export function useSalesManagement() {
       sortValue: (cli) => cli.documentNumber,
       cell: (cli) => (
         <div className="flex items-center gap-2">
-          <Tag
-            tone={cli.documentNumber.length === 11 ? "amber" : "blue"}
-            size="sm"
-          >
+          <Tag tone={cli.documentNumber.length === 11 ? "amber" : "blue"} size="sm">
             {cli.documentNumber.length === 11 ? "RUC" : "DNI"}
           </Tag>
-          <span className="font-mono font-bold text-slate-900">
-            {cli.documentNumber}
-          </span>
+          <span className="font-mono font-bold text-slate-900">{cli.documentNumber}</span>
         </div>
       ),
     },
@@ -1944,11 +1811,7 @@ export function useSalesManagement() {
       key: "personType",
       header: "Tipo",
       cell: (cli) => (
-        <Tag
-          tone={cli.personType === "Legal" ? "blue" : "neutral"}
-          variant="soft"
-          size="sm"
-        >
+        <Tag tone={cli.personType === "Legal" ? "blue" : "neutral"} variant="soft" size="sm">
           {cli.personType === "Legal" ? "Jurídica" : "Natural"}
         </Tag>
       ),
@@ -2039,13 +1902,7 @@ export function useSalesManagement() {
           ),
           count: onlyReadyCount,
           tone: "brand",
-          icon: (
-            <BellRing
-              className={
-                onlyReadyCount > 0 ? "animate-bounce text-red-600" : ""
-              }
-            />
-          ),
+          icon: <BellRing className={onlyReadyCount > 0 ? "animate-bounce text-red-600" : ""} />,
         },
         {
           value: "payments",
@@ -2102,8 +1959,7 @@ export function useSalesManagement() {
           ...voucher.items.map((item) => item.name),
         ].some((value) => normalizeFilterText(value).includes(q));
       const matchesType =
-        voucherTypeFilter === "todos" ||
-        voucher.voucherType === voucherTypeFilter;
+        voucherTypeFilter === "todos" || voucher.voucherType === voucherTypeFilter;
       const matchesPayment =
         voucherPaymentFilter === "todos" ||
         normalizeFilterText(voucher.paymentMethod).includes(
@@ -2111,25 +1967,15 @@ export function useSalesManagement() {
         );
       const matchesOrigin =
         voucherOriginFilter === "todos" ||
-        normalizeFilterText(voucher.origin).includes(
-          normalizeFilterText(voucherOriginFilter),
-        );
+        normalizeFilterText(voucher.origin).includes(normalizeFilterText(voucherOriginFilter));
       const voucherCustomerKey = String(
-        (voucher.customer as typeof voucher.customer & { id?: number | string })
-          .id ??
+        (voucher.customer as typeof voucher.customer & { id?: number | string }).id ??
           voucher.customer.documentNumber ??
           voucher.customer.firstName,
       );
       const matchesCustomer =
-        voucherCustomerFilter === "todos" ||
-        voucherCustomerKey === voucherCustomerFilter;
-      return (
-        matchesSearch &&
-        matchesType &&
-        matchesPayment &&
-        matchesOrigin &&
-        matchesCustomer
-      );
+        voucherCustomerFilter === "todos" || voucherCustomerKey === voucherCustomerFilter;
+      return matchesSearch && matchesType && matchesPayment && matchesOrigin && matchesCustomer;
     });
   }, [
     saleVouchers,
@@ -2144,15 +1990,12 @@ export function useSalesManagement() {
     const map = new Map<string, string>();
     for (const voucher of saleVouchers) {
       const key = String(
-        (voucher.customer as typeof voucher.customer & { id?: number | string })
-          .id ??
+        (voucher.customer as typeof voucher.customer & { id?: number | string }).id ??
           voucher.customer.documentNumber ??
           voucher.customer.firstName,
       );
       if (!map.has(key)) {
-        const doc = voucher.customer.documentNumber
-          ? ` (${voucher.customer.documentNumber})`
-          : "";
+        const doc = voucher.customer.documentNumber ? ` (${voucher.customer.documentNumber})` : "";
         map.set(key, `${voucher.customer.firstName}${doc}`);
       }
     }
@@ -2164,17 +2007,15 @@ export function useSalesManagement() {
   const voucherPaymentOptions = useMemo(
     () =>
       Array.from(
-        new Set(
-          saleVouchers.map((voucher) => voucher.paymentMethod).filter(Boolean),
-        ),
+        new Set(saleVouchers.map((voucher) => voucher.paymentMethod).filter(Boolean)),
       ).sort((a, b) => a.localeCompare(b, "es")),
     [saleVouchers],
   );
   const voucherOriginOptions = useMemo(
     () =>
-      Array.from(
-        new Set(saleVouchers.map((voucher) => voucher.origin).filter(Boolean)),
-      ).sort((a, b) => a.localeCompare(b, "es")),
+      Array.from(new Set(saleVouchers.map((voucher) => voucher.origin).filter(Boolean))).sort(
+        (a, b) => a.localeCompare(b, "es"),
+      ),
     [saleVouchers],
   );
 
@@ -2187,15 +2028,10 @@ export function useSalesManagement() {
       sortValue: (comp) => comp.fullCode,
       cell: (comp) => (
         <div className="flex items-center gap-2">
-          <Tag
-            tone={comp.voucherType === "Factura" ? "blue" : "neutral"}
-            size="sm"
-          >
+          <Tag tone={comp.voucherType === "Factura" ? "blue" : "neutral"} size="sm">
             {comp.voucherType}
           </Tag>
-          <span className="font-mono text-xs font-bold text-foreground">
-            {comp.fullCode}
-          </span>
+          <span className="font-mono text-xs font-bold text-foreground">{comp.fullCode}</span>
         </div>
       ),
     },

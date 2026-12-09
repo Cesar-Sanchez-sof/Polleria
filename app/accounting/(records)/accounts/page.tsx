@@ -1,7 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertCircle, BookOpen, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
+import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { Card } from "@/components/ui/card";
 import {
   Select,
@@ -10,19 +12,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ModuleHeader } from "@/components/shared/ModuleHeader";
-import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
-
-import { AccountDialog } from "./components/AccountDialog";
-import { AccountTable, type AccountTableRow } from "./components/AccountTable";
-
 import {
-  updateAccount,
-  ApiError,
-  listAccounts,
   ACCOUNT_TYPES,
   type AccountingAccount,
+  ApiError,
+  listAccounts,
+  updateAccount,
 } from "@/lib/services/accounting/accounts.service";
+import { AccountDialog } from "./components/AccountDialog";
+import { AccountTable, type AccountTableRow } from "./components/AccountTable";
 
 /**
  * Chart of accounts overview and creation page.
@@ -37,16 +35,11 @@ export default function AccountsPage() {
   const [statusFilter, setStatusFilter] = useState<string>("todos");
   const [filtersOpen, setFiltersOpen] = useState(false);
 
-  const [collapsedIds, setCollapsedIds] = useState<Set<number>>(
-    () => new Set(),
-  );
+  const [collapsedIds, setCollapsedIds] = useState<Set<number>>(() => new Set());
 
   const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false);
-  const [editingAccount, setEditingAccount] =
-    useState<AccountingAccount | null>(null);
-  const [initialParent, setInitialParent] = useState<AccountingAccount | null>(
-    null,
-  );
+  const [editingAccount, setEditingAccount] = useState<AccountingAccount | null>(null);
+  const [initialParent, setInitialParent] = useState<AccountingAccount | null>(null);
 
   const [actionAccountId, setActionAccountId] = useState<number | null>(null);
   const [noticeMessage, setNoticeMessage] = useState<string | null>(null);
@@ -59,11 +52,7 @@ export default function AccountsPage() {
       setAccounts(data);
     } catch (err) {
       setAccounts([]);
-      setErrorMessage(
-        err instanceof Error
-          ? err.message
-          : "No se pudo cargar el plan contable.",
-      );
+      setErrorMessage(err instanceof Error ? err.message : "No se pudo cargar el plan contable.");
     } finally {
       setIsLoading(false);
     }
@@ -99,9 +88,7 @@ export default function AccountsPage() {
   }, [accounts]);
 
   const hasActiveFilters =
-    searchQuery.trim() !== "" ||
-    typeFilter !== "todos" ||
-    statusFilter !== "todos";
+    searchQuery.trim() !== "" || typeFilter !== "todos" || statusFilter !== "todos";
 
   const rows = useMemo<AccountTableRow[]>(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -109,9 +96,7 @@ export default function AccountsPage() {
     const matchesFilter = (account: AccountingAccount): boolean => {
       if (
         query &&
-        !`${account.code} ${account.name} ${account.type}`
-          .toLowerCase()
-          .includes(query)
+        !`${account.code} ${account.name} ${account.type}`.toLowerCase().includes(query)
       ) {
         return false;
       }
@@ -122,8 +107,7 @@ export default function AccountsPage() {
     };
 
     const isInBranch = (account: AccountingAccount): boolean =>
-      matchesFilter(account) ||
-      (accountTree.children.get(account.id) ?? []).some(isInBranch);
+      matchesFilter(account) || (accountTree.children.get(account.id) ?? []).some(isInBranch);
 
     const outputRows: AccountTableRow[] = [];
     const traverse = (list: AccountingAccount[], depth: number) => {
@@ -143,14 +127,7 @@ export default function AccountsPage() {
 
     traverse(accountTree.roots, 0);
     return outputRows;
-  }, [
-    accountTree,
-    collapsedIds,
-    statusFilter,
-    hasActiveFilters,
-    searchQuery,
-    typeFilter,
-  ]);
+  }, [accountTree, collapsedIds, statusFilter, hasActiveFilters, searchQuery, typeFilter]);
 
   const handleToggleBranch = (id: number) => {
     setCollapsedIds((prev) => {
@@ -162,8 +139,7 @@ export default function AccountsPage() {
   };
 
   const handleExpandAll = () => setCollapsedIds(new Set());
-  const handleCollapseAll = () =>
-    setCollapsedIds(new Set(accountTree.children.keys()));
+  const handleCollapseAll = () => setCollapsedIds(new Set(accountTree.children.keys()));
 
   const handleCreateAccount = () => {
     setEditingAccount(null);
@@ -241,10 +217,7 @@ export default function AccountsPage() {
               search={searchQuery}
               onSearchChange={setSearchQuery}
               searchPlaceholder="Código, nombre o tipo de cuenta..."
-              activeFilterCount={
-                Number(typeFilter !== "todos") +
-                Number(statusFilter !== "todos")
-              }
+              activeFilterCount={Number(typeFilter !== "todos") + Number(statusFilter !== "todos")}
               hasActiveFilters={hasActiveFilters}
               onClear={handleClearFilters}
               resultCount={rows.length}

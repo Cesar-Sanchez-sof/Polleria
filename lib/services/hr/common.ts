@@ -1,6 +1,6 @@
 import { Prisma } from "@prisma/client";
-import { UserError } from "@/lib/services/security/users.service";
 import { formatDateToIso, parseUtcDate } from "@/lib/dates";
+import { UserError } from "@/lib/services/security/users.service";
 
 /** Hoy en Lima (UTC-5) como "YYYY-MM-DD". */
 export function todayLimaIso(now: Date = new Date()): string {
@@ -48,13 +48,22 @@ export function isoDate(value: unknown, field: string, required = false): string
   return t;
 }
 
-export function money(value: unknown, field: string, { min = 0, max = 99_999_999.99 } = {}): number {
+export function money(
+  value: unknown,
+  field: string,
+  { min = 0, max = 99_999_999.99 } = {},
+): number {
   const n = value === "" || value == null ? NaN : Number(value);
-  if (!Number.isFinite(n) || n < min || n > max) throw new UserError(`${field} debe ser un monto válido`);
+  if (!Number.isFinite(n) || n < min || n > max)
+    throw new UserError(`${field} debe ser un monto válido`);
   return Math.round(n * 100) / 100;
 }
 
-export function enumValue<T extends string>(value: unknown, allowed: readonly T[], field: string): T {
+export function enumValue<T extends string>(
+  value: unknown,
+  allowed: readonly T[],
+  field: string,
+): T {
   if (typeof value !== "string" || !(allowed as readonly string[]).includes(value)) {
     throw new UserError(`${field} no es válido`);
   }
@@ -75,10 +84,13 @@ export function fullName(e: {
   paternalLastName: string;
   maternalLastName?: string | null;
 }): string {
-  return [e.firstName, e.middleName, e.paternalLastName, e.maternalLastName].filter(Boolean).join(" ");
+  return [e.firstName, e.middleName, e.paternalLastName, e.maternalLastName]
+    .filter(Boolean)
+    .join(" ");
 }
 
-export const shortName = (e: { firstName: string; paternalLastName: string }) => `${e.firstName} ${e.paternalLastName}`;
+export const shortName = (e: { firstName: string; paternalLastName: string }) =>
+  `${e.firstName} ${e.paternalLastName}`;
 
 /** Filtro de contrato vigente que cubre la fecha indicada. */
 export function contractCovering(date: Date): Prisma.EmploymentContractWhereInput {

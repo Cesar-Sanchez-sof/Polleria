@@ -1,8 +1,8 @@
-import { NextRequest, NextResponse } from "next/server";
+import { GetObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import fs from "fs";
+import { NextRequest, NextResponse } from "next/server";
 import path from "path";
 import { getS3Config } from "@/lib/services/integrations/s3-storage.service";
-import { S3Client, GetObjectCommand } from "@aws-sdk/client-s3";
 
 export const dynamic = "force-dynamic";
 
@@ -14,10 +14,7 @@ export const dynamic = "force-dynamic";
  * 1. Copia local en public/storage/comprobantes/{key}
  * 2. Stream directo desde S3 con credenciales del servidor
  */
-export async function GET(
-  _request: NextRequest,
-  context: { params: Promise<{ key: string[] }> }
-) {
+export async function GET(_request: NextRequest, context: { params: Promise<{ key: string[] }> }) {
   const params = await context.params;
   const key = params.key?.join("/");
 
@@ -61,10 +58,10 @@ export async function GET(
   const { bucket, endpoint, accessKey, secretKey, region } = getS3Config();
   const hasCredentials = Boolean(
     accessKey &&
-    secretKey &&
-    !accessKey.includes("TU_KEY") &&
-    endpoint &&
-    endpoint.startsWith("http")
+      secretKey &&
+      !accessKey.includes("TU_KEY") &&
+      endpoint &&
+      endpoint.startsWith("http"),
   );
 
   if (hasCredentials) {
@@ -112,8 +109,5 @@ export async function GET(
     }
   }
 
-  return NextResponse.json(
-    { error: "Imagen no encontrada", key },
-    { status: 404 }
-  );
+  return NextResponse.json({ error: "Imagen no encontrada", key }, { status: 404 });
 }

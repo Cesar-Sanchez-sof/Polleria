@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { RealtimeEvent, RealtimeEventType } from "@/lib/realtime/event-emitter";
 
 export interface UseRealtimeEventsOptions {

@@ -1,10 +1,19 @@
 import { NextResponse } from "next/server";
-import { currentSession } from "@/lib/auth/current-session";
 import { readAssistantConfig } from "@/lib/ai-assistant/config";
-import { handleQuery, handleStatus, MAX_BODY_BYTES, type ProxyDeps, type ProxyResult } from "@/lib/ai-assistant/proxy";
+import {
+  handleQuery,
+  handleStatus,
+  MAX_BODY_BYTES,
+  type ProxyDeps,
+  type ProxyResult,
+} from "@/lib/ai-assistant/proxy";
 import { readVoiceConfig } from "@/lib/ai-assistant/transcribe";
+import { currentSession } from "@/lib/auth/current-session";
 import { authorize, permissionsForUser } from "@/lib/auth/permissions";
-import { getAssistantModelSettings, getDeveloperFlags } from "@/lib/services/settings/developer-settings.service";
+import {
+  getAssistantModelSettings,
+  getDeveloperFlags,
+} from "@/lib/services/settings/developer-settings.service";
 
 export const dynamic = "force-dynamic";
 // Vercel: límite de la función (60 s cabe en todos los planes). El proxy corta antes (55 s en evaluación)
@@ -13,7 +22,10 @@ export const maxDuration = 60;
 
 async function deps(): Promise<ProxyDeps> {
   const flags = await getDeveloperFlags();
-  const modelSettings = await getAssistantModelSettings().catch(() => ({ geminiModel: "gemini-3.5-flash-lite", groqModel: "openai/gpt-oss-120b" }));
+  const modelSettings = await getAssistantModelSettings().catch(() => ({
+    geminiModel: "gemini-3.5-flash-lite",
+    groqModel: "openai/gpt-oss-120b",
+  }));
   const geminiErp = flags["assistant.gemini_sql"];
   const groqErp = flags["assistant.groq_sql"];
   return {

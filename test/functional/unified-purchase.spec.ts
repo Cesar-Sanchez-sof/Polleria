@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 test.describe("Escenario 2: Flujo de Compra Unificada", () => {
   test("debe iniciar sesión, registrar compra al contado de insumo con comprobante y verificar stock en kardex", async ({
@@ -11,9 +11,12 @@ test.describe("Escenario 2: Flujo de Compra Unificada", () => {
     await page.locator("button[type='submit']").click();
 
     // Esperar a que redirija fuera del login
-    await page.waitForURL((url) => !url.pathname.includes("/login") && !url.pathname.includes("/security/login"), {
-      timeout: 15000,
-    });
+    await page.waitForURL(
+      (url) => !url.pathname.includes("/login") && !url.pathname.includes("/security/login"),
+      {
+        timeout: 15000,
+      },
+    );
 
     // 2. Ir a Compras e Inventario -> Añadir Compra
     await page.goto("/purchases/list?tab=add");
@@ -66,9 +69,12 @@ test.describe("Escenario 2: Flujo de Compra Unificada", () => {
     await saveButton.click();
 
     // Esperar a que se procese y redirija a la lista de compras
-    await page.waitForURL((url) => url.pathname.includes("/purchases/list") && !url.search.includes("tab=add"), {
-      timeout: 20000,
-    });
+    await page.waitForURL(
+      (url) => url.pathname.includes("/purchases/list") && !url.search.includes("tab=add"),
+      {
+        timeout: 20000,
+      },
+    );
 
     // 7. Ir a Kardex e Inventario -> Verificar que el stock aumentó
     await page.goto("/purchases/inventory");
@@ -81,7 +87,9 @@ test.describe("Escenario 2: Flujo de Compra Unificada", () => {
     }
 
     // Buscar el insumo en el buscador (placeholder actual: "Buscar código, producto, tipo, unidad o afectación IGV...")
-    const searchInput = page.getByPlaceholder(/Buscar código, producto|Buscar por código, insumo|Buscar insumo|Buscar producto/i);
+    const searchInput = page.getByPlaceholder(
+      /Buscar código, producto|Buscar por código, insumo|Buscar insumo|Buscar producto/i,
+    );
     await expect(searchInput).toBeVisible({ timeout: 15000 });
     await searchInput.fill("Pollo entero");
 

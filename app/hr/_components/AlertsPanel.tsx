@@ -1,13 +1,15 @@
 "use client";
 
-import Link from "next/link";
 import { AlertTriangle, BellRing, Info, ShieldAlert } from "lucide-react";
+import Link from "next/link";
 import type { HrAlert } from "@/lib/services/hr/contracts.service";
 
 const ICON = { danger: ShieldAlert, warning: AlertTriangle, info: Info };
 const TONE = {
-  danger: "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200",
-  warning: "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200",
+  danger:
+    "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200",
+  warning:
+    "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200",
   info: "border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-200",
 };
 
@@ -37,7 +39,11 @@ export function AlertsPanel({ alerts, max = 6 }: { alerts: HrAlert[]; max?: numb
           );
         })}
       </ul>
-      {alerts.length > max && <p className="mt-2 text-xs text-muted-foreground">y {alerts.length - max} pendiente(s) más en Contratos.</p>}
+      {alerts.length > max && (
+        <p className="mt-2 text-xs text-muted-foreground">
+          y {alerts.length - max} pendiente(s) más en Contratos.
+        </p>
+      )}
     </section>
   );
 }

@@ -1,22 +1,18 @@
 import React from "react";
 import {
-  ResponsiveContainer,
-  BarChart,
   Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ResponsiveContainer,
+  Tooltip,
   XAxis,
   YAxis,
-  CartesianGrid,
-  Tooltip,
-  Cell,
 } from "recharts";
 import { calculateWaterfallData } from "@/lib/dashboards/client-calculations";
-import { type VisualRendererProps, getMetricFriendlyLabel } from "./renderer-types";
+import { getMetricFriendlyLabel, type VisualRendererProps } from "./renderer-types";
 
-export function WaterfallRenderer({
-  data,
-  format,
-  fieldLabelsMap,
-}: VisualRendererProps) {
+export function WaterfallRenderer({ data, format, fieldLabelsMap }: VisualRendererProps) {
   const rows = data.rows;
   const axisKey = data.meta.axis || "axis";
   const metrics = data.meta.metrics;
@@ -46,13 +42,7 @@ export function WaterfallRenderer({
           {waterfallData.map((entry, index) => (
             <Cell
               key={`cell-${index}`}
-              fill={
-                entry.isTotal
-                  ? totColor
-                  : entry.type === "positive"
-                    ? posColor
-                    : negColor
-              }
+              fill={entry.isTotal ? totColor : entry.type === "positive" ? posColor : negColor}
             />
           ))}
         </Bar>

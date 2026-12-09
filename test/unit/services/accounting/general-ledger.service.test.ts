@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  buildGeneralLedgerQuery,
   ApiError,
-  getGeneralLedger,
+  buildGeneralLedgerQuery,
   type GeneralLedger,
+  getGeneralLedger,
 } from "@/lib/services/accounting/general-ledger.service";
 
 const LEDGER_DATA: GeneralLedger = {
@@ -57,7 +57,7 @@ describe("buildGeneralLedgerQuery (libro mayor)", () => {
 
   it("serializa el periodo completo", () => {
     const params = new URLSearchParams(
-      buildGeneralLedgerQuery({ code: "101", from: "2025-05-01", to: "2025-06-30" })
+      buildGeneralLedgerQuery({ code: "101", from: "2025-05-01", to: "2025-06-30" }),
     );
 
     expect(params.get("codigo")).toBe("101");
@@ -66,9 +66,7 @@ describe("buildGeneralLedgerQuery (libro mayor)", () => {
   });
 
   it("omite los extremos de fecha vacíos", () => {
-    const params = new URLSearchParams(
-      buildGeneralLedgerQuery({ code: "201", to: "2025-06-30" })
-    );
+    const params = new URLSearchParams(buildGeneralLedgerQuery({ code: "201", to: "2025-06-30" }));
 
     expect(params.get("desde")).toBeNull();
     expect(params.get("hasta")).toBe("2025-06-30");
@@ -95,10 +93,9 @@ describe("getGeneralLedger", () => {
 
     expect(result).toEqual(LEDGER_DATA);
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(fetchMock).toHaveBeenCalledWith(
-      "/api/general-ledger?codigo=101&desde=2025-05-01",
-      { cache: "no-store" }
-    );
+    expect(fetchMock).toHaveBeenCalledWith("/api/general-ledger?codigo=101&desde=2025-05-01", {
+      cache: "no-store",
+    });
   });
 
   it("consulta /api/general-ledger sólo con la cuenta cuando no hay periodo", async () => {
@@ -111,11 +108,14 @@ describe("getGeneralLedger", () => {
 
   it("propaga el error del servidor como ErrorApi con sus validaciones", async () => {
     fetchMock.mockResolvedValue(
-      createJsonResponse({ error: "La fecha inicial no puede ser posterior a la fecha final." }, 400)
+      createJsonResponse(
+        { error: "La fecha inicial no puede ser posterior a la fecha final." },
+        400,
+      ),
     );
 
     const error = await catchApiError(
-      getGeneralLedger({ code: "101", from: "2025-06-30", to: "2025-05-01" })
+      getGeneralLedger({ code: "101", from: "2025-06-30", to: "2025-05-01" }),
     );
 
     expect(error).toBeInstanceOf(ApiError);

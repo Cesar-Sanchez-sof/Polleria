@@ -2,9 +2,9 @@
 
 import { useMemo } from "react";
 import useSWR from "swr";
+import { resolveDateRange, resolvePreviousRange } from "@/lib/dashboards/date-utils";
 import type { WidgetDataConfig } from "@/lib/dashboards/widget-schema";
 import { filterRuleSchema } from "@/lib/dashboards/widget-schema";
-import { resolveDateRange, resolvePreviousRange } from "@/lib/dashboards/date-utils";
 import { useDashboardEditorStore } from "@/lib/store/dashboard-editor-store";
 
 export interface CatalogField {
@@ -79,7 +79,10 @@ async function getWidgetFetcher(url: string): Promise<NormalizedQueryResult> {
 /**
  * Fetcher para la API de consulta analítica estilo Power BI.
  */
-async function queryFetcher([url, queryData]: [string, WidgetDataConfig]): Promise<NormalizedQueryResult> {
+async function queryFetcher([url, queryData]: [
+  string,
+  WidgetDataConfig,
+]): Promise<NormalizedQueryResult> {
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -93,7 +96,8 @@ async function queryFetcher([url, queryData]: [string, WidgetDataConfig]): Promi
   if (res.status === 400) {
     const errorBody = await res.json().catch(() => null);
     const friendlyMessage =
-      errorBody?.error || "La consulta no pudo completarse. Revisa la configuración de campos o filtros.";
+      errorBody?.error ||
+      "La consulta no pudo completarse. Revisa la configuración de campos o filtros.";
     throw new Error(friendlyMessage);
   }
 
@@ -117,7 +121,7 @@ async function queryFetcher([url, queryData]: [string, WidgetDataConfig]): Promi
 export function useVisualData(
   dataConfig?: WidgetDataConfig | null,
   widgetId?: string,
-  options?: { dashboardId?: string; isShareMode?: boolean }
+  options?: { dashboardId?: string; isShareMode?: boolean },
 ): VisualDataResult {
   const crossFilters = useDashboardEditorStore((s) => s.crossFilters);
   const globalDateRange = useDashboardEditorStore((s) => s.globalDateRange);
@@ -132,7 +136,8 @@ export function useVisualData(
     const effectiveDateField =
       dataConfig.dateRange?.field ||
       catalog.find((d) => d.id === dataConfig.dataset)?.defaultDateField ||
-      catalog.find((d) => d.id === dataConfig.dataset)?.fields.find((f) => f.dataType === "date")?.id;
+      catalog.find((d) => d.id === dataConfig.dataset)?.fields.find((f) => f.dataType === "date")
+        ?.id;
 
     const activeDateRange =
       globalDateRange && effectiveDateField
@@ -233,7 +238,7 @@ export function useVisualData(
         engine: "in_memory_hybrid",
       },
     }),
-    [resolvedConfig]
+    [resolvedConfig],
   );
 
   // Un visual está listo para consultar si tiene dataset y al menos una medida configurada
@@ -244,7 +249,7 @@ export function useVisualData(
       resolvedConfig.dataset &&
       resolvedConfig.dataset.trim() !== "" &&
       resolvedConfig.values &&
-      resolvedConfig.values.length > 0
+      resolvedConfig.values.length > 0,
   );
 
   // Modo share: usa endpoint GET seguro en vez del POST genérico
@@ -260,24 +265,33 @@ export function useVisualData(
   const key = hasEmptyDateRange
     ? null
     : isShareMode && shareEndpointUrl
-    ? shareEndpointUrl
-    : isValid
-    ? (["/api/dashboards/query", resolvedConfig] as [string, WidgetDataConfig])
-    : null;
+      ? shareEndpointUrl
+      : isValid
+        ? (["/api/dashboards/query", resolvedConfig] as [string, WidgetDataConfig])
+        : null;
 
   // SWR en modo share (GET sin body)
-  const { data: shareData, error: shareError, isLoading: shareLoading, isValidating: shareValidating, mutate: shareMutate } = useSWR<NormalizedQueryResult, Error>(
+  const {
+    data: shareData,
+    error: shareError,
+    isLoading: shareLoading,
+    isValidating: shareValidating,
+    mutate: shareMutate,
+  } = useSWR<NormalizedQueryResult, Error>(
     isShareMode && shareEndpointUrl && !hasEmptyDateRange ? shareEndpointUrl : null,
     getWidgetFetcher,
     {
       revalidateOnFocus: false,
       dedupingInterval: 10000,
       shouldRetryOnError: false,
-    }
+    },
   );
 
   // SWR en modo normal (POST con config)
-  const normalKey = !isShareMode && isValid ? (["/api/dashboards/query", resolvedConfig] as [string, WidgetDataConfig]) : null;
+  const normalKey =
+    !isShareMode && isValid
+      ? (["/api/dashboards/query", resolvedConfig] as [string, WidgetDataConfig])
+      : null;
 
   const { data, error, isLoading, isValidating, mutate } = useSWR<NormalizedQueryResult, Error>(
     normalKey,
@@ -286,7 +300,7 @@ export function useVisualData(
       revalidateOnFocus: false,
       dedupingInterval: 10000,
       shouldRetryOnError: false,
-    }
+    },
   );
 
   // Configuración para el período anterior si se especificó compare: 'previousPeriod'
@@ -309,36 +323,31 @@ export function useVisualData(
     };
   }, [dataConfig]);
 
-  const prevKey = previousConfig && isValid ? (["/api/dashboards/query", previousConfig] as [string, WidgetDataConfig]) : null;
+  const prevKey =
+    previousConfig && isValid
+      ? (["/api/dashboards/query", previousConfig] as [string, WidgetDataConfig])
+      : null;
 
-  const { data: previousData } = useSWR<NormalizedQueryResult, Error>(
-    prevKey,
-    queryFetcher,
-    {
-      revalidateOnFocus: false,
-      dedupingInterval: 10000,
-      shouldRetryOnError: false,
-    }
-  );
+  const { data: previousData } = useSWR<NormalizedQueryResult, Error>(prevKey, queryFetcher, {
+    revalidateOnFocus: false,
+    dedupingInterval: 10000,
+    shouldRetryOnError: false,
+  });
 
   return {
-    data: hasEmptyDateRange
-      ? emptyDataResult
-      : isShareMode
-      ? (shareData || null)
-      : (data || null),
+    data: hasEmptyDateRange ? emptyDataResult : isShareMode ? shareData || null : data || null,
     previousData: previousData || null,
-    isLoading: hasEmptyDateRange
-      ? false
-      : isShareMode
-      ? shareLoading
-      : (isValid ? isLoading : false),
+    isLoading: hasEmptyDateRange ? false : isShareMode ? shareLoading : isValid ? isLoading : false,
     isValidating: isShareMode ? shareValidating : isValidating,
     error: hasEmptyDateRange
       ? null
       : isShareMode
-      ? (shareError ? shareError.message : null)
-      : (error ? error.message : null),
+        ? shareError
+          ? shareError.message
+          : null
+        : error
+          ? error.message
+          : null,
     isTruncated: Boolean(isShareMode ? shareData?.meta?.truncated : data?.meta?.truncated),
     mutate: isShareMode ? shareMutate : mutate,
     hasIncompatibleCrossFilter: false,
@@ -373,7 +382,7 @@ export function useDashboardCatalog() {
     {
       revalidateOnFocus: false,
       dedupingInterval: 60000,
-    }
+    },
   );
 
   return {

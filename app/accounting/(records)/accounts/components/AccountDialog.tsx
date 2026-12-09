@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
 import { AlertCircle, Info } from "lucide-react";
+import { type FormEvent, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -12,7 +12,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
 import {
   Select,
   SelectContent,
@@ -20,12 +19,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import {
+  ACCOUNT_TYPES,
+  type AccountingAccount,
   ApiError,
   registerAccount,
   updateAccount,
-  ACCOUNT_TYPES,
-  type AccountingAccount,
 } from "@/lib/services/accounting/accounts.service";
 
 /** Format validated on server (`AccountingAccount.code` ≤ 10). */
@@ -72,8 +72,9 @@ export function AccountDialog({
   const isInheritedType = numericParentId !== null;
 
   const parentAccount = useMemo(
-    () => (numericParentId === null ? null : (accounts.find((c) => c.id === numericParentId) ?? null)),
-    [accounts, numericParentId]
+    () =>
+      numericParentId === null ? null : (accounts.find((c) => c.id === numericParentId) ?? null),
+    [accounts, numericParentId],
   );
 
   const excludedIds = useMemo(() => {
@@ -103,12 +104,12 @@ export function AccountDialog({
         .filter((c) => !excludedIds.has(c.id) && (c.active || c.id === numericParentId))
         .slice()
         .sort((a, b) => a.code.localeCompare(b.code)),
-    [accounts, excludedIds, numericParentId]
+    [accounts, excludedIds, numericParentId],
   );
 
   const typeOptions = useMemo(
     () => ACCOUNT_TYPES.map((val) => ({ value: val as string, label: val })),
-    []
+    [],
   );
 
   const handleParentChange = (value: string | null) => {
@@ -128,7 +129,7 @@ export function AccountDialog({
     if (!cleanCode) list.push("Escribe el código de la cuenta.");
     else if (!ACCOUNT_CODE_REGEX.test(cleanCode)) {
       list.push(
-        "El código sólo puede tener hasta 10 caracteres con letras, números, punto o guion."
+        "El código sólo puede tener hasta 10 caracteres con letras, números, punto o guion.",
       );
     }
 
@@ -170,7 +171,7 @@ export function AccountDialog({
       setErrors(
         error instanceof ApiError
           ? error.errors
-          : [error instanceof Error ? error.message : "No se pudo guardar la cuenta."]
+          : [error instanceof Error ? error.message : "No se pudo guardar la cuenta."],
       );
     } finally {
       setIsSaving(false);
@@ -365,11 +366,7 @@ export function AccountDialog({
               disabled={isSaving}
               className="rounded-lg bg-red-700 hover:bg-red-800 text-white text-xs font-semibold shadow-none"
             >
-              {isSaving
-                ? "Guardando..."
-                : isEditMode
-                  ? "Guardar cambios"
-                  : "Registrar cuenta"}
+              {isSaving ? "Guardando..." : isEditMode ? "Guardar cambios" : "Registrar cuenta"}
             </Button>
           </DialogFooter>
         </form>

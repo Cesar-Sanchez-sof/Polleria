@@ -1,11 +1,11 @@
-import { prisma } from "@/lib/prisma";
 import {
   ALL_FLAGS_OFF,
   DEVELOPER_SETTINGS,
   type DeveloperFlags,
   type DeveloperSettingKey,
 } from "@/lib/developer-settings/catalog";
-import { logAudit, type AuditActor } from "@/lib/services/security/audit.service";
+import { prisma } from "@/lib/prisma";
+import { type AuditActor, logAudit } from "@/lib/services/security/audit.service";
 
 export interface DeveloperSettingDto {
   key: DeveloperSettingKey;
@@ -37,11 +37,16 @@ export async function getDeveloperFlags(now: () => number = Date.now): Promise<D
   try {
     const rows = await prisma.developerSetting.findMany({ select: { key: true, enabled: true } });
     const enabled = new Set(rows.filter((r) => r.enabled).map((r) => r.key));
-    const flags = Object.fromEntries(DEVELOPER_SETTINGS.map((s) => [s.key, enabled.has(s.key)])) as Record<DeveloperSettingKey, boolean>;
+    const flags = Object.fromEntries(
+      DEVELOPER_SETTINGS.map((s) => [s.key, enabled.has(s.key)]),
+    ) as Record<DeveloperSettingKey, boolean>;
     cache = { flags, expiresAt: now() + FLAGS_TTL_MS };
     return flags;
   } catch (error) {
-    console.warn("[developer-settings] No se pudieron leer las banderas; se asume todo apagado:", error);
+    console.warn(
+      "[developer-settings] No se pudieron leer las banderas; se asume todo apagado:",
+      error,
+    );
     return ALL_FLAGS_OFF;
   }
 }
@@ -59,7 +64,7 @@ export async function listDeveloperSettings(): Promise<DeveloperSettingDto[]> {
       description: s.description,
       sensitive: "sensitive" in s && s.sensitive === true,
       enabled: row?.enabled ?? false,
-      value: row?.value ?? ("options" in s ? s.options[0]?.value ?? null : null),
+      value: row?.value ?? ("options" in s ? (s.options[0]?.value ?? null) : null),
       options: "options" in s ? s.options : null,
       updatedBy: row?.updatedBy ?? null,
       updatedAt: row ? row.updatedAt.toISOString() : null,
@@ -68,8 +73,14 @@ export async function listDeveloperSettings(): Promise<DeveloperSettingDto[]> {
 }
 
 /** Preferencias seleccionables del proveedor, leídas desde la misma tabla de Desarrollador. */
-export async function getAssistantModelSettings(): Promise<{ geminiModel: string; groqModel: string }> {
-  const rows = await prisma.developerSetting.findMany({ where: { key: { in: ["assistant.gemini_model", "assistant.groq_model"] } }, select: { key: true, value: true } });
+export async function getAssistantModelSettings(): Promise<{
+  geminiModel: string;
+  groqModel: string;
+}> {
+  const rows = await prisma.developerSetting.findMany({
+    where: { key: { in: ["assistant.gemini_model", "assistant.groq_model"] } },
+    select: { key: true, value: true },
+  });
   const values = new Map(rows.map((row) => [row.key, row.value]));
   return {
     geminiModel: values.get("assistant.gemini_model") || "gemini-3.5-flash-lite",
@@ -84,11 +95,18 @@ export async function setDeveloperSettingValue(
   options: { actor: AuditActor | null; ipAddress?: string | null },
 ): Promise<DeveloperSettingDto[]> {
   const definition = DEVELOPER_SETTINGS.find((setting) => setting.key === key);
-  if (!definition || !("options" in definition) || !definition.options.some((option) => option.value === value)) {
+  if (
+    !definition ||
+    !("options" in definition) ||
+    !definition.options.some((option) => option.value === value)
+  ) {
     throw new Error("Valor de configuración no permitido.");
   }
   const updatedBy = options.actor?.username ?? null;
-  const previous = await prisma.developerSetting.findUnique({ where: { key }, select: { value: true } });
+  const previous = await prisma.developerSetting.findUnique({
+    where: { key },
+    select: { value: true },
+  });
   await prisma.developerSetting.upsert({
     where: { key },
     create: { key, enabled: false, value, updatedBy },
@@ -118,9 +136,13 @@ export async function setDeveloperSetting(
   options: { actor: AuditActor | null; ipAddress?: string | null },
 ): Promise<DeveloperSettingDto[]> {
   const definition = DEVELOPER_SETTINGS.find((setting) => setting.key === key);
-  if (definition && "options" in definition) throw new Error("Esta configuración requiere un valor del catálogo.");
+  if (definition && "options" in definition)
+    throw new Error("Esta configuración requiere un valor del catálogo.");
   const updatedBy = options.actor?.username ?? null;
-  const previous = await prisma.developerSetting.findUnique({ where: { key }, select: { enabled: true } });
+  const previous = await prisma.developerSetting.findUnique({
+    where: { key },
+    select: { enabled: true },
+  });
   await prisma.developerSetting.upsert({
     where: { key },
     create: { key, enabled, updatedBy },

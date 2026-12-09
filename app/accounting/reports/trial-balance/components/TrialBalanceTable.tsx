@@ -4,8 +4,8 @@ import { AlertTriangle, CheckCircle2, Loader2 } from "lucide-react";
 import {
   formatCutOffDate,
   formatPen,
-  type TrialBalanceStatement,
   type TrialBalanceLine,
+  type TrialBalanceStatement,
 } from "@/lib/services/accounting/trial-balance.service";
 import { cn } from "@/lib/utils";
 
@@ -15,10 +15,7 @@ interface Props {
   error: string | null;
 }
 
-function AmountCell({
-  value,
-  className,
-}: Readonly<{ value: number; className?: string }>) {
+function AmountCell({ value, className }: Readonly<{ value: number; className?: string }>) {
   // Cero atenuado para que se lea de un vistazo el movimiento real.
   const isZero = Math.abs(value) < 0.005;
   return (
@@ -74,9 +71,7 @@ export function TrialBalanceTable({ statement, loading, error }: Readonly<Props>
         <h2 className="mt-1 text-lg font-bold text-slate-900 sm:text-xl">
           {statement.companyName}
         </h2>
-        <h3 className="mt-0.5 text-base font-semibold text-slate-800">
-          {statement.reportTitle}
-        </h3>
+        <h3 className="mt-0.5 text-base font-semibold text-slate-800">{statement.reportTitle}</h3>
         <p className="mt-1 text-xs text-slate-500">
           Periodo: {statement.periodLabel} ({formatCutOffDate(statement.from)} al{" "}
           {formatCutOffDate(statement.to)}) · Expresado en {statement.currency} (Soles)
@@ -88,7 +83,7 @@ export function TrialBalanceTable({ statement, loading, error }: Readonly<Props>
           "flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium",
           statement.balanced
             ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
-            : "bg-amber-50 text-amber-900 border border-amber-200"
+            : "bg-amber-50 text-amber-900 border border-amber-200",
         )}
       >
         {statement.balanced ? (
@@ -171,7 +166,7 @@ export function TrialBalanceTable({ statement, loading, error }: Readonly<Props>
                 <td
                   className={cn(
                     "px-3 py-1.5 font-mono text-xs",
-                    line.kind === "group" ? "text-slate-300" : "text-slate-500"
+                    line.kind === "group" ? "text-slate-300" : "text-slate-500",
                   )}
                 >
                   {line.code ?? ""}
@@ -183,7 +178,7 @@ export function TrialBalanceTable({ statement, loading, error }: Readonly<Props>
                       ? "font-bold uppercase tracking-wide"
                       : line.kind === "subgroup"
                         ? "font-semibold text-slate-700"
-                        : "text-slate-700"
+                        : "text-slate-700",
                   )}
                 >
                   <span style={{ paddingLeft: `${line.indent * 12}px` }}>{line.label}</span>
@@ -217,7 +212,10 @@ export function TrialBalanceTable({ statement, loading, error }: Readonly<Props>
           </tbody>
           <tfoot>
             <tr className="bg-slate-900 text-white">
-              <td colSpan={2} className="px-3 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider">
+              <td
+                colSpan={2}
+                className="px-3 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider"
+              >
                 Total
               </td>
               <td className="px-3 py-2.5 text-right text-xs font-bold tabular-nums">
@@ -277,7 +275,7 @@ function SummaryChip({
       <p
         className={cn(
           "mt-0.5 text-sm font-bold tabular-nums",
-          emphasize ? "text-red-700" : "text-slate-900"
+          emphasize ? "text-red-700" : "text-slate-900",
         )}
       >
         {display ?? formatPen(value)}

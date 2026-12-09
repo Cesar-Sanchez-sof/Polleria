@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { currentSession } from "@/lib/auth/current-session";
+import { hasPermission, permissionsForUser } from "@/lib/auth/permissions";
 import type { SessionPayload } from "@/lib/auth/session";
-import { permissionsForUser, hasPermission } from "@/lib/auth/permissions";
 
 /**
  * ISO/IEC 27001:2022 - Controles A.5.15 y A.8.3

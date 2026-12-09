@@ -1,8 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readJson, errorResponse } from "@/lib/auth/responses";
 import { authorize } from "@/lib/auth/permissions";
-import { approvePayrollPeriod, getPayrollPeriod, payPayrollPeriod, reopenPayrollPeriod } from "@/lib/services/hr/payroll.service";
-import { auditHr, badRequest, routeId, type IdContext } from "@/lib/services/hr/route-helpers";
+import { errorResponse, readJson } from "@/lib/auth/responses";
+import {
+  approvePayrollPeriod,
+  getPayrollPeriod,
+  payPayrollPeriod,
+  reopenPayrollPeriod,
+} from "@/lib/services/hr/payroll.service";
+import { auditHr, badRequest, type IdContext, routeId } from "@/lib/services/hr/route-helpers";
 
 export const dynamic = "force-dynamic";
 
@@ -77,7 +82,12 @@ export async function PATCH(request: NextRequest, ctx: IdContext) {
       entity: "Planilla",
       entityId: id,
       description,
-      details: { after: { status: period.status, journal_entries: period.journal_entries.map((j) => j.code) } },
+      details: {
+        after: {
+          status: period.status,
+          journal_entries: period.journal_entries.map((j) => j.code),
+        },
+      },
     });
     return NextResponse.json(period);
   } catch (e) {

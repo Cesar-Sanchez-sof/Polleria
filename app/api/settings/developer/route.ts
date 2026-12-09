@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authorize, hasPermission, permissionsForUser } from "@/lib/auth/permissions";
 import { DEVELOPER_SETTINGS, isDeveloperSettingKey } from "@/lib/developer-settings/catalog";
-import { listDeveloperSettings, setDeveloperSetting, setDeveloperSettingValue } from "@/lib/services/settings/developer-settings.service";
 import { requestIp } from "@/lib/services/security/audit.service";
+import {
+  listDeveloperSettings,
+  setDeveloperSetting,
+  setDeveloperSettingValue,
+} from "@/lib/services/settings/developer-settings.service";
 
 export const dynamic = "force-dynamic";
 
@@ -11,10 +15,16 @@ export async function GET() {
   const auth = await authorize("desarrollador.ver");
   if (!auth.ok) return auth.response;
   try {
-    const [data, access] = await Promise.all([listDeveloperSettings(), permissionsForUser(auth.session.userId)]);
+    const [data, access] = await Promise.all([
+      listDeveloperSettings(),
+      permissionsForUser(auth.session.userId),
+    ]);
     return NextResponse.json({ data, canEdit: hasPermission(access, "desarrollador.editar") });
   } catch {
-    return NextResponse.json({ error: "No se pudieron cargar los interruptores." }, { status: 500 });
+    return NextResponse.json(
+      { error: "No se pudieron cargar los interruptores." },
+      { status: 500 },
+    );
   }
 }
 
@@ -22,15 +32,26 @@ export async function GET() {
 export async function PUT(request: NextRequest) {
   const auth = await authorize("desarrollador.editar");
   if (!auth.ok) return auth.response;
-  const body = (await request.json().catch(() => null)) as { key?: unknown; enabled?: unknown; value?: unknown } | null;
+  const body = (await request.json().catch(() => null)) as {
+    key?: unknown;
+    enabled?: unknown;
+    value?: unknown;
+  } | null;
   if (!body || !isDeveloperSettingKey(body.key)) {
     return NextResponse.json({ error: "Datos de entrada inválidos." }, { status: 400 });
   }
   const definition = DEVELOPER_SETTINGS.find((setting) => setting.key === body.key);
   const isModelSetting = definition !== undefined && "options" in definition;
   if (isModelSetting) {
-    if (typeof body.value !== "string" || body.enabled !== undefined || !definition.options.some((option) => option.value === body.value)) {
-      return NextResponse.json({ error: "El modelo seleccionado no está permitido." }, { status: 400 });
+    if (
+      typeof body.value !== "string" ||
+      body.enabled !== undefined ||
+      !definition.options.some((option) => option.value === body.value)
+    ) {
+      return NextResponse.json(
+        { error: "El modelo seleccionado no está permitido." },
+        { status: 400 },
+      );
     }
   } else if (typeof body.enabled !== "boolean" || body.value !== undefined) {
     return NextResponse.json({ error: "Datos de entrada inválidos." }, { status: 400 });
@@ -44,7 +65,8 @@ export async function PUT(request: NextRequest) {
       const data = await setDeveloperSettingValue(body.key, body.value, actor);
       return NextResponse.json({ data });
     }
-    if (typeof body.enabled !== "boolean") return NextResponse.json({ error: "Datos de entrada inválidos." }, { status: 400 });
+    if (typeof body.enabled !== "boolean")
+      return NextResponse.json({ error: "Datos de entrada inválidos." }, { status: 400 });
     const data = await setDeveloperSetting(body.key, body.enabled, {
       ...actor,
     });

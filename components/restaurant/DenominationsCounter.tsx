@@ -1,9 +1,9 @@
 "use client";
 
-import React from "react";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import { Banknote, Coins } from "lucide-react";
+import React from "react";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import {
   type CashDenominations,
   calculateDenominationsTotal,
@@ -61,22 +61,24 @@ export function DenominationsCounter({
 
   const grandTotal = Math.round((billsTotal + coinsTotal) * 100) / 100;
 
-  const billsConfig: Array<{ key: keyof CashDenominations["bills"]; label: string; val: number }> = [
-    { key: "b200", label: "S/ 200", val: 200 },
-    { key: "b100", label: "S/ 100", val: 100 },
-    { key: "b50", label: "S/ 50", val: 50 },
-    { key: "b20", label: "S/ 20", val: 20 },
-    { key: "b10", label: "S/ 10", val: 10 },
-  ];
+  const billsConfig: Array<{ key: keyof CashDenominations["bills"]; label: string; val: number }> =
+    [
+      { key: "b200", label: "S/ 200", val: 200 },
+      { key: "b100", label: "S/ 100", val: 100 },
+      { key: "b50", label: "S/ 50", val: 50 },
+      { key: "b20", label: "S/ 20", val: 20 },
+      { key: "b10", label: "S/ 10", val: 10 },
+    ];
 
-  const coinsConfig: Array<{ key: keyof CashDenominations["coins"]; label: string; val: number }> = [
-    { key: "c5", label: "S/ 5.00", val: 5 },
-    { key: "c2", label: "S/ 2.00", val: 2 },
-    { key: "c1", label: "S/ 1.00", val: 1 },
-    { key: "c05", label: "S/ 0.50", val: 0.5 },
-    { key: "c02", label: "S/ 0.20", val: 0.2 },
-    { key: "c01", label: "S/ 0.10", val: 0.1 },
-  ];
+  const coinsConfig: Array<{ key: keyof CashDenominations["coins"]; label: string; val: number }> =
+    [
+      { key: "c5", label: "S/ 5.00", val: 5 },
+      { key: "c2", label: "S/ 2.00", val: 2 },
+      { key: "c1", label: "S/ 1.00", val: 1 },
+      { key: "c05", label: "S/ 0.50", val: 0.5 },
+      { key: "c02", label: "S/ 0.20", val: 0.2 },
+      { key: "c01", label: "S/ 0.10", val: 0.1 },
+    ];
 
   return (
     <div className="flex flex-col gap-3 rounded-2xl bg-slate-50/80 border border-slate-200 p-3 sm:p-4">
@@ -199,9 +201,7 @@ export function DenominationsCounter({
         </div>
         <div className="flex items-center gap-2">
           <span className="font-bold text-slate-600">Total Arqueado:</span>
-          <span className="text-base font-black text-red-700">
-            S/ {grandTotal.toFixed(2)}
-          </span>
+          <span className="text-base font-black text-red-700">S/ {grandTotal.toFixed(2)}</span>
         </div>
       </div>
     </div>

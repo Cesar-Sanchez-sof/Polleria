@@ -1,9 +1,9 @@
 "use client";
 
+import { BookOpen, FileText, Scale, TrendingUp } from "lucide-react";
 import Link from "next/link";
-import { Scale, TrendingUp, FileText, BookOpen } from "lucide-react";
-import { formatPen } from "@/lib/services/settings/dashboard.service";
 import type { DashboardPayload } from "@/lib/services/settings/dashboard.service";
+import { formatPen } from "@/lib/services/settings/dashboard.service";
 import { calculateFinancialHealth } from "./dashboard-utils";
 
 interface FinancialHealthBannerProps {
@@ -48,10 +48,17 @@ export function FinancialHealthBanner({ payload }: Readonly<FinancialHealthBanne
                 isHealthyLiquidity ? "text-blue-600 dark:text-blue-400" : "text-amber-600"
               }`}
             >
-              {health.liquidityRatio <= 0 ? "—" : health.liquidityRatio >= 10 ? ">10x" : `${health.liquidityRatio.toFixed(2)}x`}
+              {health.liquidityRatio <= 0
+                ? "—"
+                : health.liquidityRatio >= 10
+                  ? ">10x"
+                  : `${health.liquidityRatio.toFixed(2)}x`}
             </span>
           </div>
-          <span className="text-[10px] text-muted-foreground line-clamp-1" title={health.liquidityLabel}>
+          <span
+            className="text-[10px] text-muted-foreground line-clamp-1"
+            title={health.liquidityLabel}
+          >
             {health.liquidityLabel}
           </span>
         </div>
@@ -64,9 +71,7 @@ export function FinancialHealthBanner({ payload }: Readonly<FinancialHealthBanne
           <div className="flex items-baseline gap-1 mt-0.5">
             <span
               className={`text-lg font-black ${
-                health.workingCapital >= 0
-                  ? "text-foreground"
-                  : "text-rose-600 dark:text-rose-400"
+                health.workingCapital >= 0 ? "text-foreground" : "text-rose-600 dark:text-rose-400"
               }`}
             >
               {formatPen(health.workingCapital)}

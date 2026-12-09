@@ -1,5 +1,5 @@
-import { type Edge, getSmoothStepPath, type InternalNode, Position } from '@xyflow/react';
-import type { ArchitectureNodeData } from './architecture-data';
+import { type Edge, getSmoothStepPath, type InternalNode, Position } from "@xyflow/react";
+import type { ArchitectureNodeData } from "./architecture-data";
 
 const CARD_WIDTH = 320;
 const CARD_HEIGHT = 220;
@@ -7,16 +7,16 @@ const PAD = 80;
 
 function esc(value: unknown) {
   return String(value)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
 
 function handlePoint(
   node: InternalNode | undefined,
-  kind: 'source' | 'target',
-  handleId?: string | null
+  kind: "source" | "target",
+  handleId?: string | null,
 ) {
   const handle = node?.internals.handleBounds?.[kind]?.find((h) => h.id === handleId);
   if (!node || !handle) return null;
@@ -37,7 +37,7 @@ function handlePoint(
  */
 export function buildArchitectureSvg(
   nodes: InternalNode[],
-  edges: Edge[]
+  edges: Edge[],
 ): { svg: string; width: number; height: number; minX: number; minY: number } {
   const byId = new Map(nodes.map((n) => [n.id, n]));
 
@@ -48,7 +48,7 @@ export function buildArchitectureSvg(
 
   for (const n of nodes) {
     const { x, y } = n.internals.positionAbsolute;
-    const isGroup = n.type === 'tierGroup';
+    const isGroup = n.type === "tierGroup";
     const w = (n.data as { width?: number }).width ?? (isGroup ? 2980 : CARD_WIDTH);
     const h = (n.data as { height?: number }).height ?? (isGroup ? 275 : CARD_HEIGHT);
     minX = Math.min(minX, x);
@@ -82,12 +82,12 @@ export function buildArchitectureSvg(
     `</defs>`,
     // Background: Solid pure white + dot grid (identical to web canvas)
     `<rect x="${minX}" y="${minY}" width="${width}" height="${height}" fill="#ffffff" />`,
-    `<rect x="${minX}" y="${minY}" width="${width}" height="${height}" fill="url(#dot-grid)" />`
+    `<rect x="${minX}" y="${minY}" width="${width}" height="${height}" fill="url(#dot-grid)" />`,
   );
 
   // 2. Draw Tier Containers (Subgraphs) as background frames
   for (const node of nodes) {
-    if (node.type !== 'tierGroup') continue;
+    if (node.type !== "tierGroup") continue;
     const data = node.data as {
       title: string;
       subtitle: string;
@@ -109,7 +109,7 @@ export function buildArchitectureSvg(
       // Indicator circle
       `<circle cx="${x + 24}" cy="${y + 22}" r="5" fill="${data.color}"/>`,
       // Container title
-      `<text x="${x + 40}" y="${y + 26}" font-size="12.5" font-weight="900" fill="${data.color}" letter-spacing="1.2">${esc(data.title)}</text>`
+      `<text x="${x + 40}" y="${y + 26}" font-size="12.5" font-weight="900" fill="${data.color}" letter-spacing="1.2">${esc(data.title)}</text>`,
     );
 
     // Optional badge in container header
@@ -118,20 +118,20 @@ export function buildArchitectureSvg(
       const badgeX = x + 40 + data.title.length * 7.5 + 20;
       out.push(
         `<rect x="${badgeX}" y="${y + 12}" width="${badgeW}" height="20" rx="10" fill="${data.color}" fill-opacity="0.2"/>`,
-        `<text x="${badgeX + badgeW / 2}" y="${y + 25}" text-anchor="middle" font-size="10" font-weight="800" fill="${data.color}">${esc(data.badge)}</text>`
+        `<text x="${badgeX + badgeW / 2}" y="${y + 25}" text-anchor="middle" font-size="10" font-weight="800" fill="${data.color}">${esc(data.badge)}</text>`,
       );
     }
 
     // Subtitle on the right
     out.push(
-      `<text x="${x + w - 24}" y="${y + 26}" text-anchor="end" font-size="11" font-weight="500" fill="#64748b">${esc(data.subtitle)}</text>`
+      `<text x="${x + w - 24}" y="${y + 26}" text-anchor="end" font-size="11" font-weight="500" fill="#64748b">${esc(data.subtitle)}</text>`,
     );
   }
 
   // 3. Draw Edges with smooth curves and labels
   for (const edge of edges) {
-    const src = handlePoint(byId.get(edge.source), 'source', edge.sourceHandle);
-    const dst = handlePoint(byId.get(edge.target), 'target', edge.targetHandle);
+    const src = handlePoint(byId.get(edge.source), "source", edge.sourceHandle);
+    const dst = handlePoint(byId.get(edge.target), "target", edge.targetHandle);
     if (!src || !dst) continue;
 
     const [path, labelX, labelY] = getSmoothStepPath({
@@ -144,7 +144,7 @@ export function buildArchitectureSvg(
     });
 
     out.push(
-      `<path d="${path}" fill="none" stroke="#6366f1" stroke-opacity="0.65" stroke-width="1.8" stroke-dasharray="${edge.animated ? '5,5' : 'none'}"/>`
+      `<path d="${path}" fill="none" stroke="#6366f1" stroke-opacity="0.65" stroke-width="1.8" stroke-dasharray="${edge.animated ? "5,5" : "none"}"/>`,
     );
 
     if (edge.label) {
@@ -153,15 +153,15 @@ export function buildArchitectureSvg(
       out.push(
         `<rect x="${labelX - textWidth / 2}" y="${labelY - 10}" width="${textWidth}" height="20" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>`,
         `<text x="${labelX}" y="${labelY}" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="600" fill="#0f172a">${esc(
-          text
-        )}</text>`
+          text,
+        )}</text>`,
       );
     }
   }
 
   // 4. Draw Component Cards (identical to ArchitectureCardNode on web)
   for (const node of nodes) {
-    if (node.type === 'tierGroup') continue;
+    if (node.type === "tierGroup") continue;
     const data = node.data as unknown as ArchitectureNodeData;
     const { x, y } = node.internals.positionAbsolute;
     const w = node.measured.width ?? CARD_WIDTH;
@@ -180,15 +180,15 @@ export function buildArchitectureSvg(
       // Title
       `<text x="${x + 56}" y="${y + 27}" font-size="13" font-weight="700" fill="#0f172a">${esc(data.title)}</text>`,
       // Subtitle
-      `<text x="${x + 56}" y="${y + 42}" font-size="10" font-family="ui-monospace, monospace" fill="#64748b">${esc(data.subtitle)}</text>`
+      `<text x="${x + 56}" y="${y + 42}" font-size="10" font-family="ui-monospace, monospace" fill="#64748b">${esc(data.subtitle)}</text>`,
     );
 
     // Tier Pill Badge on top right
-    const tierText = (data.tier || 'core').toUpperCase();
+    const tierText = (data.tier || "core").toUpperCase();
     const tierW = tierText.length * 6 + 14;
     out.push(
       `<rect x="${x + w - tierW - 14}" y="${y + 14}" width="${tierW}" height="18" rx="9" fill="${data.color}" fill-opacity="0.1" stroke="${data.color}" stroke-opacity="0.3" stroke-width="1"/>`,
-      `<text x="${x + w - 14 - tierW / 2}" y="${y + 26}" text-anchor="middle" font-size="9" font-weight="700" fill="${data.color}">${esc(tierText)}</text>`
+      `<text x="${x + w - 14 - tierW / 2}" y="${y + 26}" text-anchor="middle" font-size="9" font-weight="700" fill="${data.color}">${esc(tierText)}</text>`,
     );
 
     // Tech Tags row
@@ -199,7 +199,7 @@ export function buildArchitectureSvg(
         const tw = tech.length * 5.8 + 10;
         out.push(
           `<rect x="${tagX}" y="${tagY}" width="${tw}" height="16" rx="4" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.8"/>`,
-          `<text x="${tagX + tw / 2}" y="${tagY + 11}" text-anchor="middle" font-size="8.8" font-weight="600" fill="#475569">${esc(tech)}</text>`
+          `<text x="${tagX + tw / 2}" y="${tagY + 11}" text-anchor="middle" font-size="8.8" font-weight="600" fill="#475569">${esc(tech)}</text>`,
         );
         tagX += tw + 4;
       }
@@ -207,12 +207,12 @@ export function buildArchitectureSvg(
 
     // Divider line
     out.push(
-      `<line x1="${x}" y1="${y + 82}" x2="${x + w}" y2="${y + 82}" stroke="#f1f5f9" stroke-width="1.2"/>`
+      `<line x1="${x}" y1="${y + 82}" x2="${x + w}" y2="${y + 82}" stroke="#f1f5f9" stroke-width="1.2"/>`,
     );
 
     // Responsibilities label
     out.push(
-      `<text x="${x + 14}" y="${y + 96}" font-size="8.8" font-weight="700" fill="#94a3b8" letter-spacing="0.6">RESPONSABILIDADES CLAVE:</text>`
+      `<text x="${x + 14}" y="${y + 96}" font-size="8.8" font-weight="700" fill="#94a3b8" letter-spacing="0.6">RESPONSABILIDADES CLAVE:</text>`,
     );
 
     // Responsibilities bullet points
@@ -220,7 +220,7 @@ export function buildArchitectureSvg(
     for (const resp of data.responsibilities.slice(0, 3)) {
       out.push(
         `<path d="M ${x + 14} ${respY - 4} L ${x + 18} ${respY - 1} L ${x + 14} ${respY + 2}" fill="none" stroke="${data.color}" stroke-width="1.4" stroke-linecap="round"/>`,
-        `<text x="${x + 24}" y="${respY}" font-size="10" font-weight="500" fill="#334155">${esc(resp)}</text>`
+        `<text x="${x + 24}" y="${respY}" font-size="10" font-weight="500" fill="#334155">${esc(resp)}</text>`,
       );
       respY += 18;
     }
@@ -230,7 +230,7 @@ export function buildArchitectureSvg(
       const bannerY = y + h - 28;
       out.push(
         `<rect x="${x + 12}" y="${bannerY}" width="${w - 24}" height="20" rx="5" fill="#fef3c7" stroke="#fde68a" stroke-width="0.8"/>`,
-        `<text x="${x + 20}" y="${bannerY + 13}" font-size="9" font-weight="600" fill="#b45309">🛡️ ${esc(data.rules[0])}</text>`
+        `<text x="${x + 20}" y="${bannerY + 13}" font-size="9" font-weight="600" fill="#b45309">🛡️ ${esc(data.rules[0])}</text>`,
       );
     }
   }
@@ -241,9 +241,9 @@ export function buildArchitectureSvg(
     `<style>`,
     `text { font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }`,
     `</style>`,
-    out.join('\n'),
+    out.join("\n"),
     `</svg>`,
-  ].join('\n');
+  ].join("\n");
 
   return { svg, width, height, minX, minY };
 }
@@ -254,9 +254,9 @@ export function buildArchitectureSvg(
  */
 export function downloadArchitectureSvg(nodes: InternalNode[], edges: Edge[]): void {
   const { svg } = buildArchitectureSvg(nodes, edges);
-  const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+  const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
   const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
+  const a = document.createElement("a");
   a.href = url;
   a.download = `diagrama-arquitectura-${new Date().toISOString().slice(0, 10)}.svg`;
   document.body.appendChild(a);

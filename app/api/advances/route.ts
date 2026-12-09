@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readJson, errorResponse } from "@/lib/auth/responses";
 import { authorize } from "@/lib/auth/permissions";
-import { advanceLimitOf, listAdvances, requestAdvance, type AdvanceData } from "@/lib/services/hr/benefits.service";
+import { errorResponse, readJson } from "@/lib/auth/responses";
+import {
+  type AdvanceData,
+  advanceLimitOf,
+  listAdvances,
+  requestAdvance,
+} from "@/lib/services/hr/benefits.service";
 import { auditHr, badRequest, optionalInt } from "@/lib/services/hr/route-helpers";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +36,12 @@ export async function GET(request: NextRequest) {
     const sp = new URL(request.url).searchParams;
     const limitOf = optionalInt(sp.get("limit_of"));
     if (limitOf) return NextResponse.json(await advanceLimitOf(limitOf));
-    return NextResponse.json(await listAdvances({ employee_id: optionalInt(sp.get("employee_id")), status: sp.get("status") }));
+    return NextResponse.json(
+      await listAdvances({
+        employee_id: optionalInt(sp.get("employee_id")),
+        status: sp.get("status"),
+      }),
+    );
   } catch (e) {
     return errorResponse(e);
   }
@@ -43,7 +53,8 @@ export async function POST(request: NextRequest) {
     if (!auth.ok) return auth.response;
     const body = await readJson(request);
     const employeeId = Number(body?.employee_id);
-    if (!body || !Number.isInteger(employeeId) || employeeId <= 0) return badRequest("Indica el empleado");
+    if (!body || !Number.isInteger(employeeId) || employeeId <= 0)
+      return badRequest("Indica el empleado");
     const adv = await requestAdvance(employeeId, body as unknown as AdvanceData);
     await auditHr(auth.session, request, {
       action: "CREATE",
@@ -51,7 +62,9 @@ export async function POST(request: NextRequest) {
       entity: "Adelanto",
       entityId: adv.advance_id,
       description: `Registró un adelanto de S/ ${adv.amount.toFixed(2)} para ${adv.employee_name} en ${adv.installments} cuota(s)`,
-      details: { after: { amount: adv.amount, installments: adv.installments, reason: adv.reason } },
+      details: {
+        after: { amount: adv.amount, installments: adv.installments, reason: adv.reason },
+      },
     });
     return NextResponse.json(adv, { status: 201 });
   } catch (e) {

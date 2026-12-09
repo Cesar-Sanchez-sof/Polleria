@@ -117,13 +117,20 @@ export function emptyAmounts(): TrialBalanceAmounts {
 }
 
 /** Aggregates one account into `target` (mutates and returns it). */
-function addAmounts(target: TrialBalanceAmounts, account: TrialBalanceAccountInput): TrialBalanceAmounts {
+function addAmounts(
+  target: TrialBalanceAmounts,
+  account: TrialBalanceAccountInput,
+): TrialBalanceAmounts {
   target.initialDebit = round2(target.initialDebit + (Number(account.initialDebit) || 0));
   target.initialCredit = round2(target.initialCredit + (Number(account.initialCredit) || 0));
   target.periodDebit = round2(target.periodDebit + (Number(account.periodDebit) || 0));
   target.periodCredit = round2(target.periodCredit + (Number(account.periodCredit) || 0));
-  target.finalDebit = round2(target.finalDebit + (Number(account.initialDebit) || 0) + (Number(account.periodDebit) || 0));
-  target.finalCredit = round2(target.finalCredit + (Number(account.initialCredit) || 0) + (Number(account.periodCredit) || 0));
+  target.finalDebit = round2(
+    target.finalDebit + (Number(account.initialDebit) || 0) + (Number(account.periodDebit) || 0),
+  );
+  target.finalCredit = round2(
+    target.finalCredit + (Number(account.initialCredit) || 0) + (Number(account.periodCredit) || 0),
+  );
   return target;
 }
 
@@ -270,7 +277,9 @@ export function buildTrialBalance(input: {
       amounts: group.amounts,
     });
 
-    const sortedSubs = [...group.subgroups.values()].sort((a, b) => a.code.localeCompare(b.code, "es"));
+    const sortedSubs = [...group.subgroups.values()].sort((a, b) =>
+      a.code.localeCompare(b.code, "es"),
+    );
     for (const subgroup of sortedSubs) {
       lines.push({
         key: `subgroup-${subgroup.code}`,

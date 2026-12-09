@@ -1,7 +1,10 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { NextRequest } from "next/server";
 import fs from "fs";
+import type { NextRequest } from "next/server";
 import path from "path";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+type MockRecord = Record<string, unknown>;
+type InvoiceRecord = MockRecord & { id: number };
 
 // 1. Hoisted mocks para Prisma y dependencias
 const {
@@ -16,8 +19,8 @@ const {
   orderItemMock,
   inMemoryStore,
 } = vi.hoisted(() => {
-  let invoices: any[] = [];
-  let printerConfig: any = {
+  let invoices: InvoiceRecord[] = [];
+  let printerConfig: MockRecord | null = {
     id: "default",
     paperWidth: "80mm",
     autoCut: true,
@@ -34,7 +37,13 @@ const {
   };
 
   const salesInvoiceMock = {
-    findFirst: vi.fn(async ({ where, orderBy }: any) => {
+    findFirst: vi.fn(async ({
+      where,
+      orderBy,
+    }: {
+      where?: { voucherType?: string; series?: string };
+      orderBy?: { number?: "asc" | "desc" };
+    }) => {
       let filtered = [...invoices];
       if (where?.voucherType) {
         filtered = filtered.filter((i) => i.voucherType === where.voucherType);
@@ -43,21 +52,21 @@ const {
         filtered = filtered.filter((i) => i.series === where.series);
       }
       if (orderBy?.number === "desc") {
-        filtered.sort((a, b) => b.number - a.number);
+        filtered.sort((a, b) => Number(b.number) - Number(a.number));
       }
       return filtered[0] || null;
     }),
-    create: vi.fn(async ({ data }: any) => {
+    create: vi.fn(async ({ data }: { data: MockRecord }) => {
       const created = {
-        id: invoices.length + 1,
         ...data,
+        id: invoices.length + 1,
         createdAt: new Date(),
       };
       invoices.push(created);
       return created;
     }),
     findMany: vi.fn(async () => [...invoices]),
-    update: vi.fn(async ({ where, data }: any) => {
+    update: vi.fn(async ({ where, data }: { where: { id: number }; data: MockRecord }) => {
       const item = invoices.find((i) => i.id === where.id);
       if (item) Object.assign(item, data);
       return item;
@@ -75,11 +84,11 @@ const {
 
   const printerConfigMock = {
     findUnique: vi.fn(async () => (printerConfig ? { ...printerConfig } : null)),
-    create: vi.fn(async ({ data }: any) => {
+    create: vi.fn(async ({ data }: { data: MockRecord }) => {
       printerConfig = { ...data };
       return printerConfig;
     }),
-    upsert: vi.fn(async ({ update, create }: any) => {
+    upsert: vi.fn(async ({ update, create }: { update: MockRecord; create: MockRecord }) => {
       if (printerConfig) {
         printerConfig = { ...printerConfig, ...update };
       } else {
@@ -90,7 +99,7 @@ const {
   };
 
   const salesOrderMock = {
-    findUnique: vi.fn(async ({ where }: any) => {
+    findUnique: vi.fn(async ({ where }: { where: { id: number } }) => {
       return {
         id: where.id,
         code: `PED-${where.id}`,
@@ -109,16 +118,23 @@ const {
         ],
       };
     }),
-    update: vi.fn(async ({ where, data }: any) => ({ id: where.id, ...data })),
+    update: vi.fn(async ({ where, data }: { where: { id: number }; data: MockRecord }) => ({
+      id: where.id,
+      ...data,
+    })),
   };
 
   const customerMock = {
-    findFirst: vi.fn(async () => ({ id: 1, documentNumber: "00000000", firstName: "CLIENTES VARIOS" })),
-    create: vi.fn(async ({ data }: any) => ({ id: 2, ...data })),
+    findFirst: vi.fn(async () => ({
+      id: 1,
+      documentNumber: "00000000",
+      firstName: "CLIENTES VARIOS",
+    })),
+    create: vi.fn(async ({ data }: { data: MockRecord }) => ({ id: 2, ...data })),
   };
 
   const paymentTypeMock = {
-    findUnique: vi.fn(async ({ where }: any) => ({
+    findUnique: vi.fn(async ({ where }: { where: { id: number } }) => ({
       id: where.id,
       name: "Efectivo",
       active: true,
@@ -130,12 +146,15 @@ const {
   };
 
   const diningTableMock = {
-    update: vi.fn(async ({ where, data }: any) => ({ id: where.id, ...data })),
+    update: vi.fn(async ({ where, data }: { where: { id: number }; data: MockRecord }) => ({
+      id: where.id,
+      ...data,
+    })),
     updateMany: vi.fn(async () => ({ count: 1 })),
   };
 
   const salesPaymentMock = {
-    create: vi.fn(async ({ data }: any) => ({ id: 1, ...data })),
+    create: vi.fn(async ({ data }: { data: MockRecord }) => ({ id: 1, ...data })),
   };
 
   return {
@@ -150,11 +169,11 @@ const {
     orderItemMock,
     inMemoryStore: {
       getInvoices: () => invoices,
-      setInvoices: (val: any[]) => {
+      setInvoices: (val: InvoiceRecord[]) => {
         invoices = val;
       },
       getPrinterConfig: () => printerConfig,
-      setPrinterConfig: (val: any) => {
+      setPrinterConfig: (val: MockRecord | null) => {
         printerConfig = val;
       },
     },
@@ -172,7 +191,7 @@ vi.mock("@/lib/prisma", () => ({
     paymentType: paymentTypeMock,
     diningTable: diningTableMock,
     salesPayment: salesPaymentMock,
-    $transaction: vi.fn(async (cb: any) => {
+    $transaction: vi.fn(async (cb: (tx: MockRecord) => Promise<unknown>) => {
       if (typeof cb === "function") {
         return cb({
           salesInvoice: salesInvoiceMock,
@@ -198,18 +217,23 @@ vi.mock("@/lib/services/integrations/s3-storage.service", () => ({
   uploadVoucherToS3: vi.fn(async () => ({ publicUrl: "/storage/voucher.pdf" })),
   uploadPaymentProofToS3: vi.fn(async () => ({ publicUrl: "/storage/yape.jpg" })),
   buildVoucherS3Key: vi.fn(() => "boletas/2026/10/27/voucher.pdf"),
-  getS3Config: vi.fn(() => ({ endpoint: "", bucket: "comprobantes", accessKey: "", secretKey: "" })),
+  getS3Config: vi.fn(() => ({
+    endpoint: "",
+    bucket: "comprobantes",
+    accessKey: "",
+    secretKey: "",
+  })),
 }));
 
 vi.mock("@/lib/realtime/event-emitter", () => ({
   broadcastRealtimeEvent: vi.fn(),
 }));
 
-import { isValidVoucherSeries, formatVoucherCode } from "@/lib/utils/series-validation";
 import { POST as postSale } from "@/app/api/sales/route";
 import { PUT as updatePrinters } from "@/app/api/settings/printers/route";
+import { formatVoucherCode, isValidVoucherSeries } from "@/lib/utils/series-validation";
 
-function makeJsonRequest(url: string, method: string, body: any): NextRequest {
+function makeJsonRequest(url: string, method: string, body: unknown): NextRequest {
   return new Request(url, {
     method,
     headers: { "Content-Type": "application/json" },
@@ -251,9 +275,7 @@ describe("Criterios de Aceptación: Series de comprobante configurables y correl
       });
 
       // 2. Simulamos que ya existían 15 comprobantes previos bajo la serie antigua B001
-      inMemoryStore.setInvoices([
-        { id: 1, voucherType: "Boleta", series: "B001", number: 15 },
-      ]);
+      inMemoryStore.setInvoices([{ id: 1, voucherType: "Boleta", series: "B001", number: 15 }]);
 
       // 3. Cobramos un pedido con Boleta
       const req = makeJsonRequest("http://localhost/api/sales", "POST", {
@@ -436,7 +458,7 @@ describe("Criterios de Aceptación: Series de comprobante configurables y correl
           orderId: 1,
           paymentTypeId: 1,
           voucherType: "Boleta",
-        })
+        }),
       );
       const jsonB1 = await resB1.json();
       expect(resB1.status).toBe(201);
@@ -447,7 +469,7 @@ describe("Criterios de Aceptación: Series de comprobante configurables y correl
           orderId: 2,
           paymentTypeId: 1,
           voucherType: "Boleta",
-        })
+        }),
       );
       const jsonB2 = await resB2.json();
       expect(resB2.status).toBe(201);
@@ -464,7 +486,7 @@ describe("Criterios de Aceptación: Series de comprobante configurables y correl
           orderId: 3,
           paymentTypeId: 1,
           voucherType: "Boleta",
-        })
+        }),
       );
       const jsonB002_1 = await resB002_1.json();
       expect(resB002_1.status).toBe(201);
@@ -481,7 +503,7 @@ describe("Criterios de Aceptación: Series de comprobante configurables y correl
             firstName: "EMPRESA GASTRONOMICA S.A.C.",
             personType: "Legal",
           },
-        })
+        }),
       );
       const jsonF1 = await resF1.json();
       expect(resF1.status).toBe(201);
@@ -503,7 +525,7 @@ describe("Criterios de Aceptación: Series de comprobante configurables y correl
             firstName: "OTRA EMPRESA S.A.C.",
             personType: "Legal",
           },
-        })
+        }),
       );
       const jsonF002_1 = await resF002_1.json();
       expect(resF002_1.status).toBe(201);
@@ -515,7 +537,7 @@ describe("Criterios de Aceptación: Series de comprobante configurables y correl
           orderId: 6,
           paymentTypeId: 1,
           voucherType: "Boleta",
-        })
+        }),
       );
       const jsonB002_2 = await resB002_2.json();
       expect(resB002_2.status).toBe(201);

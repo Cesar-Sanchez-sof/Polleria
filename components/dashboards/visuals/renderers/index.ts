@@ -1,49 +1,52 @@
 import type { ComponentType } from "react";
 import type { VisualType } from "@/lib/dashboards/widget-schema";
-import type { VisualRendererProps } from "./renderer-types";
+import { BarColumnRenderer } from "./BarColumnRenderer";
 
 import { CardRenderer } from "./CardRenderer";
-import { KpiTrendRenderer } from "./KpiTrendRenderer";
-import { MultiCardRenderer } from "./MultiCardRenderer";
-import { GaugeRenderer } from "./GaugeRenderer";
-import { TableRenderer } from "./TableRenderer";
-import { MatrixRenderer } from "./MatrixRenderer";
-import { HeatmapRenderer } from "./HeatmapRenderer";
-import { PieDonutRenderer } from "./PieDonutRenderer";
-import { FunnelRenderer } from "./FunnelRenderer";
-import { TreemapRenderer } from "./TreemapRenderer";
-import { RadarRenderer } from "./RadarRenderer";
-import { BarColumnRenderer } from "./BarColumnRenderer";
-import { LineAreaRenderer } from "./LineAreaRenderer";
 import { ComboRenderer } from "./ComboRenderer";
-import { ScatterRenderer } from "./ScatterRenderer";
-import { WaterfallRenderer } from "./WaterfallRenderer";
+import { FunnelRenderer } from "./FunnelRenderer";
+import { GaugeRenderer } from "./GaugeRenderer";
+import { HeatmapRenderer } from "./HeatmapRenderer";
+import { KpiTrendRenderer } from "./KpiTrendRenderer";
+import { LineAreaRenderer } from "./LineAreaRenderer";
+import { MatrixRenderer } from "./MatrixRenderer";
+import { MultiCardRenderer } from "./MultiCardRenderer";
 import { ParetoRenderer } from "./ParetoRenderer";
+import { PieDonutRenderer } from "./PieDonutRenderer";
+import { RadarRenderer } from "./RadarRenderer";
+import type { VisualRendererProps } from "./renderer-types";
+import { ScatterRenderer } from "./ScatterRenderer";
+import { TableRenderer } from "./TableRenderer";
+import { TreemapRenderer } from "./TreemapRenderer";
+import { WaterfallRenderer } from "./WaterfallRenderer";
 
-export * from "./renderer-types";
-export * from "./CardRenderer";
-export * from "./KpiTrendRenderer";
-export * from "./MultiCardRenderer";
-export * from "./GaugeRenderer";
-export * from "./TableRenderer";
-export * from "./MatrixRenderer";
-export * from "./HeatmapRenderer";
-export * from "./PieDonutRenderer";
-export * from "./FunnelRenderer";
-export * from "./TreemapRenderer";
-export * from "./RadarRenderer";
 export * from "./BarColumnRenderer";
-export * from "./LineAreaRenderer";
+export * from "./CardRenderer";
 export * from "./ComboRenderer";
-export * from "./ScatterRenderer";
-export * from "./WaterfallRenderer";
+export * from "./FunnelRenderer";
+export * from "./GaugeRenderer";
+export * from "./HeatmapRenderer";
+export * from "./KpiTrendRenderer";
+export * from "./LineAreaRenderer";
+export * from "./MatrixRenderer";
+export * from "./MultiCardRenderer";
 export * from "./ParetoRenderer";
+export * from "./PieDonutRenderer";
+export * from "./RadarRenderer";
+export * from "./renderer-types";
+export * from "./ScatterRenderer";
+export * from "./TableRenderer";
+export * from "./TreemapRenderer";
+export * from "./WaterfallRenderer";
 
 /**
  * Mapa centralizado de renderers indexado por VisualType.
  * Única fuente de verdad de renderizado dinámico para la cuadrícula y dashboards.
  */
-export const VISUAL_RENDERERS: Record<Exclude<VisualType, "slicer">, ComponentType<VisualRendererProps>> = {
+export const VISUAL_RENDERERS: Record<
+  Exclude<VisualType, "slicer">,
+  ComponentType<VisualRendererProps>
+> = {
   // Barras y Columnas
   column: BarColumnRenderer,
   stackedColumn: BarColumnRenderer,

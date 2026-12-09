@@ -1,17 +1,17 @@
 import type { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
 import {
   ASSET_MIME_TYPES,
   ASSET_SLOTS,
-  MAX_ASSET_BYTES,
-  DEFAULT_BRANDING,
-  assetUrl,
-  detectImageMime,
-  resolveBranding,
   type AssetSlot,
+  assetUrl,
   type BrandingContent,
+  DEFAULT_BRANDING,
+  detectImageMime,
+  MAX_ASSET_BYTES,
+  resolveBranding,
 } from "@/lib/branding/defaults";
-import { logAudit, type AuditActor } from "@/lib/services/security/audit.service";
+import { prisma } from "@/lib/prisma";
+import { type AuditActor, logAudit } from "@/lib/services/security/audit.service";
 
 const ROW_ID = "default";
 
@@ -40,14 +40,18 @@ export async function getBranding(): Promise<BrandingDto> {
     const versions = new Map(assets.map((a) => [a.slot, a.updatedAt.getTime()]));
     return {
       content: resolveBranding(setting?.content),
-      assets: Object.fromEntries(ASSET_SLOTS.map((slot) => [slot, assetUrl(slot, versions.get(slot))])) as BrandingAssetUrls,
+      assets: Object.fromEntries(
+        ASSET_SLOTS.map((slot) => [slot, assetUrl(slot, versions.get(slot))]),
+      ) as BrandingAssetUrls,
       customAssets: ASSET_SLOTS.filter((slot) => versions.has(slot)),
     };
   } catch (error) {
     console.error("[personalizacion] no se pudo leer; se usan los valores por defecto:", error);
     return {
       content: DEFAULT_BRANDING,
-      assets: Object.fromEntries(ASSET_SLOTS.map((slot) => [slot, assetUrl(slot)])) as BrandingAssetUrls,
+      assets: Object.fromEntries(
+        ASSET_SLOTS.map((slot) => [slot, assetUrl(slot)]),
+      ) as BrandingAssetUrls,
       customAssets: [],
     };
   }
@@ -77,10 +81,16 @@ export async function saveBrandingContent(input: unknown, ctx: WriteContext): Pr
   return getBranding();
 }
 
-export async function saveBrandingAsset(slot: AssetSlot, bytes: Uint8Array, ctx: WriteContext): Promise<BrandingDto> {
+export async function saveBrandingAsset(
+  slot: AssetSlot,
+  bytes: Uint8Array,
+  ctx: WriteContext,
+): Promise<BrandingDto> {
   if (bytes.length === 0) throw new BrandingInputError("El archivo está vacío.");
   if (bytes.length > MAX_ASSET_BYTES) {
-    throw new BrandingInputError(`La imagen supera el máximo de ${MAX_ASSET_BYTES / 1024 / 1024} MB.`);
+    throw new BrandingInputError(
+      `La imagen supera el máximo de ${MAX_ASSET_BYTES / 1024 / 1024} MB.`,
+    );
   }
   const mimeType = detectImageMime(bytes);
   if (!mimeType || !ASSET_MIME_TYPES.includes(mimeType)) {
@@ -89,7 +99,13 @@ export async function saveBrandingAsset(slot: AssetSlot, bytes: Uint8Array, ctx:
   const data = Buffer.from(bytes);
   await prisma.brandingAsset.upsert({
     where: { slot },
-    create: { slot, mimeType, data, sizeBytes: data.length, updatedBy: ctx.actor?.username ?? null },
+    create: {
+      slot,
+      mimeType,
+      data,
+      sizeBytes: data.length,
+      updatedBy: ctx.actor?.username ?? null,
+    },
     update: { mimeType, data, sizeBytes: data.length, updatedBy: ctx.actor?.username ?? null },
   });
   await logAudit({
@@ -119,7 +135,14 @@ export async function resetBrandingAsset(slot: AssetSlot, ctx: WriteContext): Pr
   return getBranding();
 }
 
-export async function findBrandingAsset(slot: AssetSlot): Promise<{ mimeType: string; data: Buffer; updatedAt: Date } | null> {
-  const row = await prisma.brandingAsset.findUnique({ where: { slot }, select: { mimeType: true, data: true, updatedAt: true } });
-  return row ? { mimeType: row.mimeType, data: Buffer.from(row.data), updatedAt: row.updatedAt } : null;
+export async function findBrandingAsset(
+  slot: AssetSlot,
+): Promise<{ mimeType: string; data: Buffer; updatedAt: Date } | null> {
+  const row = await prisma.brandingAsset.findUnique({
+    where: { slot },
+    select: { mimeType: true, data: true, updatedAt: true },
+  });
+  return row
+    ? { mimeType: row.mimeType, data: Buffer.from(row.data), updatedAt: row.updatedAt }
+    : null;
 }

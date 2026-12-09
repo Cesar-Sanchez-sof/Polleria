@@ -1,34 +1,35 @@
 "use client";
 
-import { AdaptiveSelect } from "@/components/ui/searchable-select";
-import React, { useState, useRef } from "react";
 import {
-  Sliders,
-  Bold,
-  Italic,
-  Underline,
-  AlignLeft,
   AlignCenter,
+  AlignLeft,
   AlignRight,
-  Upload,
-  Loader2,
+  Bold,
   Image as ImageIcon,
+  Italic,
+  Loader2,
+  Sliders,
+  Underline,
+  Upload,
 } from "lucide-react";
-import { Label } from "@/components/ui/label";
+import React, { useRef, useState } from "react";
+import { toast } from "sonner";
+import { uploadDashboardImageAction } from "@/app/dashboards/config/actions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { useDashboardEditorStore } from "@/lib/store/dashboard-editor-store";
-import { useDashboardCatalog, type CatalogField } from "@/lib/hooks/use-visual-data";
-import { uploadDashboardImageAction } from "@/app/dashboards/config/actions";
-import { toast } from "sonner";
-import { cn } from "@/lib/utils";
+import { Label } from "@/components/ui/label";
+import { AdaptiveSelect } from "@/components/ui/searchable-select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { resolveDashboardImageUrl } from "@/lib/dashboards/image-utils";
-import { VisualTab } from "./VisualTab";
+import { type CatalogField, useDashboardCatalog } from "@/lib/hooks/use-visual-data";
+import { useDashboardEditorStore } from "@/lib/store/dashboard-editor-store";
+import { cn } from "@/lib/utils";
 import { FormatTab } from "./FormatTab";
+import { VisualTab } from "./VisualTab";
 
 export function PropertiesPanel() {
-  const { widgets, selectedWidgetId, changeWidgetDataset, updateWidgetConfig } = useDashboardEditorStore();
+  const { widgets, selectedWidgetId, changeWidgetDataset, updateWidgetConfig } =
+    useDashboardEditorStore();
   const { catalog, isLoading: isCatalogLoading } = useDashboardCatalog();
   const [activeTab, setActiveTab] = useState<"visual" | "format">("visual");
 
@@ -41,11 +42,10 @@ export function PropertiesPanel() {
         <div className="size-12 rounded-2xl bg-muted/60 text-muted-foreground flex items-center justify-center mb-3">
           <Sliders className="size-6" />
         </div>
-        <h3 className="text-sm font-semibold text-foreground mb-1">
-          Selecciona un visual
-        </h3>
+        <h3 className="text-sm font-semibold text-foreground mb-1">Selecciona un visual</h3>
         <p className="text-xs text-muted-foreground max-w-[220px]">
-          Haz clic en cualquier tarjeta del lienzo para configurar sus datos, tipo de gráfico y diseño.
+          Haz clic en cualquier tarjeta del lienzo para configurar sus datos, tipo de gráfico y
+          diseño.
         </p>
       </aside>
     );
@@ -66,10 +66,12 @@ export function PropertiesPanel() {
 
   // Filtrar dimensiones y medidas del dataset actual
   const currentFields: CatalogField[] = (currentDataset?.fields || []).filter(
-    (f: CatalogField) => !("hidden" in f && Boolean((f as Record<string, unknown>).hidden))
+    (f: CatalogField) => !("hidden" in f && Boolean((f as Record<string, unknown>).hidden)),
   );
   const dimensions = currentFields.filter((f: CatalogField) => f.kind === "dimension");
-  const measures = currentFields.filter((f: CatalogField) => f.kind === "measure" || f.dataType === "number");
+  const measures = currentFields.filter(
+    (f: CatalogField) => f.kind === "measure" || f.dataType === "number",
+  );
 
   // Handler cambio de dataset con confirmación si hay campos asignados
   const handleDatasetChange = (newDatasetId: string) => {
@@ -82,7 +84,7 @@ export function PropertiesPanel() {
 
     if (hasAssignedFields) {
       const confirmed = window.confirm(
-        "Cambiar el origen de datos limpiará los campos asignados en este visual. ¿Deseas continuar?"
+        "Cambiar el origen de datos limpiará los campos asignados en este visual. ¿Deseas continuar?",
       );
       if (!confirmed) return;
     }
@@ -116,7 +118,10 @@ export function PropertiesPanel() {
             <Label className="text-[11px] font-medium text-muted-foreground flex items-center justify-between">
               <span>Origen de datos</span>
               {isTransactional && (
-                <Badge variant="outline" className="text-[9px] h-4 px-1 text-amber-600 border-amber-300">
+                <Badge
+                  variant="outline"
+                  className="text-[9px] h-4 px-1 text-amber-600 border-amber-300"
+                >
                   Transaccional
                 </Badge>
               )}
@@ -208,14 +213,21 @@ function StaticWidgetEditor({
     const bold = Boolean(config.bold);
     const italic = Boolean(config.italic);
     const underline = Boolean(config.underline);
-    const align = (typeof config.align === "string" ? config.align : "left") as "left" | "center" | "right";
-    const verticalAlign = (typeof config.verticalAlign === "string" ? config.verticalAlign : "center") as "top" | "center" | "bottom";
+    const align = (typeof config.align === "string" ? config.align : "left") as
+      | "left"
+      | "center"
+      | "right";
+    const verticalAlign = (
+      typeof config.verticalAlign === "string" ? config.verticalAlign : "center"
+    ) as "top" | "center" | "bottom";
     const fontFamily = typeof config.fontFamily === "string" ? config.fontFamily : "Inter";
     const fontSize = typeof config.fontSize === "number" ? config.fontSize : 16;
     const color = typeof config.color === "string" ? config.color : "#0f172a";
-    const letterSpacing = typeof config.letterSpacing === "string" ? config.letterSpacing : "normal";
+    const letterSpacing =
+      typeof config.letterSpacing === "string" ? config.letterSpacing : "normal";
     const textTransform = typeof config.textTransform === "string" ? config.textTransform : "none";
-    const backgroundVariant = typeof config.backgroundVariant === "string" ? config.backgroundVariant : "transparent";
+    const backgroundVariant =
+      typeof config.backgroundVariant === "string" ? config.backgroundVariant : "transparent";
 
     return (
       <div className="p-4 flex flex-col gap-4 overflow-y-auto">
@@ -267,7 +279,8 @@ function StaticWidgetEditor({
                 onClick={() => updateWidgetConfig(widgetId, { backgroundVariant: bv.id } as never)}
                 className={cn(
                   "h-7 text-[11px] px-2 cursor-pointer truncate",
-                  backgroundVariant === bv.id && "bg-primary/15 text-primary border-primary/40 font-semibold"
+                  backgroundVariant === bv.id &&
+                    "bg-primary/15 text-primary border-primary/40 font-semibold",
                 )}
               >
                 {bv.label}
@@ -287,7 +300,10 @@ function StaticWidgetEditor({
               variant={bold ? "secondary" : "outline"}
               size="sm"
               onClick={() => updateWidgetConfig(widgetId, { bold: !bold } as never)}
-              className={cn("h-8 w-9 p-0 cursor-pointer", bold && "font-bold bg-primary/15 text-primary border-primary/40")}
+              className={cn(
+                "h-8 w-9 p-0 cursor-pointer",
+                bold && "font-bold bg-primary/15 text-primary border-primary/40",
+              )}
               title="Negrita"
             >
               <Bold className="size-4" />
@@ -297,7 +313,10 @@ function StaticWidgetEditor({
               variant={italic ? "secondary" : "outline"}
               size="sm"
               onClick={() => updateWidgetConfig(widgetId, { italic: !italic } as never)}
-              className={cn("h-8 w-9 p-0 cursor-pointer", italic && "italic bg-primary/15 text-primary border-primary/40")}
+              className={cn(
+                "h-8 w-9 p-0 cursor-pointer",
+                italic && "italic bg-primary/15 text-primary border-primary/40",
+              )}
               title="Cursiva"
             >
               <Italic className="size-4" />
@@ -307,7 +326,10 @@ function StaticWidgetEditor({
               variant={underline ? "secondary" : "outline"}
               size="sm"
               onClick={() => updateWidgetConfig(widgetId, { underline: !underline } as never)}
-              className={cn("h-8 w-9 p-0 cursor-pointer", underline && "underline bg-primary/15 text-primary border-primary/40")}
+              className={cn(
+                "h-8 w-9 p-0 cursor-pointer",
+                underline && "underline bg-primary/15 text-primary border-primary/40",
+              )}
               title="Subrayado"
             >
               <Underline className="size-4" />
@@ -316,8 +338,15 @@ function StaticWidgetEditor({
               type="button"
               variant={textTransform === "uppercase" ? "secondary" : "outline"}
               size="sm"
-              onClick={() => updateWidgetConfig(widgetId, { textTransform: textTransform === "uppercase" ? "none" : "uppercase" } as never)}
-              className={cn("h-8 px-2 text-[11px] font-bold cursor-pointer", textTransform === "uppercase" && "bg-primary/15 text-primary border-primary/40")}
+              onClick={() =>
+                updateWidgetConfig(widgetId, {
+                  textTransform: textTransform === "uppercase" ? "none" : "uppercase",
+                } as never)
+              }
+              className={cn(
+                "h-8 px-2 text-[11px] font-bold cursor-pointer",
+                textTransform === "uppercase" && "bg-primary/15 text-primary border-primary/40",
+              )}
               title="MAYÚSCULAS"
             >
               AA
@@ -345,7 +374,8 @@ function StaticWidgetEditor({
                 onClick={() => updateWidgetConfig(widgetId, { letterSpacing: ls.id } as never)}
                 className={cn(
                   "h-7 text-[10px] p-0 cursor-pointer",
-                  letterSpacing === ls.id && "bg-primary/15 text-primary border-primary/40 font-semibold"
+                  letterSpacing === ls.id &&
+                    "bg-primary/15 text-primary border-primary/40 font-semibold",
                 )}
               >
                 {ls.label}
@@ -366,7 +396,10 @@ function StaticWidgetEditor({
                 variant={align === "left" ? "secondary" : "outline"}
                 size="sm"
                 onClick={() => updateWidgetConfig(widgetId, { align: "left" } as never)}
-                className={cn("h-8 flex-1 p-0 text-xs cursor-pointer", align === "left" && "bg-primary/15 text-primary border-primary/40")}
+                className={cn(
+                  "h-8 flex-1 p-0 text-xs cursor-pointer",
+                  align === "left" && "bg-primary/15 text-primary border-primary/40",
+                )}
                 title="Alinear a la izquierda"
               >
                 <AlignLeft className="size-3.5" />
@@ -376,7 +409,10 @@ function StaticWidgetEditor({
                 variant={align === "center" ? "secondary" : "outline"}
                 size="sm"
                 onClick={() => updateWidgetConfig(widgetId, { align: "center" } as never)}
-                className={cn("h-8 flex-1 p-0 text-xs cursor-pointer", align === "center" && "bg-primary/15 text-primary border-primary/40")}
+                className={cn(
+                  "h-8 flex-1 p-0 text-xs cursor-pointer",
+                  align === "center" && "bg-primary/15 text-primary border-primary/40",
+                )}
                 title="Centrar horizontalmente"
               >
                 <AlignCenter className="size-3.5" />
@@ -386,7 +422,10 @@ function StaticWidgetEditor({
                 variant={align === "right" ? "secondary" : "outline"}
                 size="sm"
                 onClick={() => updateWidgetConfig(widgetId, { align: "right" } as never)}
-                className={cn("h-8 flex-1 p-0 text-xs cursor-pointer", align === "right" && "bg-primary/15 text-primary border-primary/40")}
+                className={cn(
+                  "h-8 flex-1 p-0 text-xs cursor-pointer",
+                  align === "right" && "bg-primary/15 text-primary border-primary/40",
+                )}
                 title="Alinear a la derecha"
               >
                 <AlignRight className="size-3.5" />
@@ -412,7 +451,8 @@ function StaticWidgetEditor({
                   onClick={() => updateWidgetConfig(widgetId, { verticalAlign: va.id } as never)}
                   className={cn(
                     "h-8 text-[10px] p-0 cursor-pointer",
-                    verticalAlign === va.id && "bg-primary/15 text-primary border-primary/40 font-semibold"
+                    verticalAlign === va.id &&
+                      "bg-primary/15 text-primary border-primary/40 font-semibold",
                   )}
                 >
                   {va.label}
@@ -453,7 +493,9 @@ function StaticWidgetEditor({
               max={64}
               step={1}
               value={fontSize}
-              onChange={(e) => updateWidgetConfig(widgetId, { fontSize: parseInt(e.target.value, 10) } as never)}
+              onChange={(e) =>
+                updateWidgetConfig(widgetId, { fontSize: parseInt(e.target.value, 10) } as never)
+              }
               className="w-full accent-primary h-6"
             />
             <div className="flex justify-between text-[10px] text-muted-foreground">
@@ -493,7 +535,8 @@ function StaticWidgetEditor({
                   style={{ backgroundColor: sw.hex }}
                   className={cn(
                     "size-4 rounded-full border border-border cursor-pointer transition-transform hover:scale-125",
-                    color.toLowerCase() === sw.hex.toLowerCase() && "ring-2 ring-primary ring-offset-1"
+                    color.toLowerCase() === sw.hex.toLowerCase() &&
+                      "ring-2 ring-primary ring-offset-1",
                   )}
                 />
               ))}
@@ -529,7 +572,10 @@ function StaticWidgetEditor({
                 variant={thickness === px ? "secondary" : "outline"}
                 size="sm"
                 onClick={() => updateWidgetConfig(widgetId, { thickness: px } as never)}
-                className={cn("h-8 text-xs cursor-pointer", thickness === px && "bg-primary/15 text-primary border-primary/40 font-semibold")}
+                className={cn(
+                  "h-8 text-xs cursor-pointer",
+                  thickness === px && "bg-primary/15 text-primary border-primary/40 font-semibold",
+                )}
               >
                 {px}px
               </Button>
@@ -554,7 +600,11 @@ function StaticWidgetEditor({
                 variant={lineStyle === st.id ? "secondary" : "outline"}
                 size="sm"
                 onClick={() => updateWidgetConfig(widgetId, { lineStyle: st.id } as never)}
-                className={cn("h-8 text-xs cursor-pointer", lineStyle === st.id && "bg-primary/15 text-primary border-primary/40 font-semibold")}
+                className={cn(
+                  "h-8 text-xs cursor-pointer",
+                  lineStyle === st.id &&
+                    "bg-primary/15 text-primary border-primary/40 font-semibold",
+                )}
               >
                 {st.label}
               </Button>
@@ -598,7 +648,9 @@ function StaticWidgetEditor({
   if (widgetType === "image") {
     const content = typeof config.content === "string" ? config.content : "";
     const resolvedPreviewSrc = resolveDashboardImageUrl(content);
-    const objectFit = (typeof config.objectFit === "string" ? config.objectFit : "contain") as "contain" | "cover";
+    const objectFit = (typeof config.objectFit === "string" ? config.objectFit : "contain") as
+      | "contain"
+      | "cover";
     const borderRadius = typeof config.borderRadius === "number" ? config.borderRadius : 8;
 
     const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -671,7 +723,10 @@ function StaticWidgetEditor({
               }}
               className="max-h-36 max-w-full object-contain mx-auto block shadow-xs"
             />
-            <span className="text-[10px] text-muted-foreground truncate max-w-[200px]" title={content}>
+            <span
+              className="text-[10px] text-muted-foreground truncate max-w-[200px]"
+              title={content}
+            >
               {content}
             </span>
           </div>
@@ -693,7 +748,11 @@ function StaticWidgetEditor({
               variant={objectFit === "contain" ? "secondary" : "outline"}
               size="sm"
               onClick={() => updateWidgetConfig(widgetId, { objectFit: "contain" } as never)}
-              className={cn("h-8 text-xs cursor-pointer", objectFit === "contain" && "bg-primary/15 text-primary border-primary/40 font-semibold")}
+              className={cn(
+                "h-8 text-xs cursor-pointer",
+                objectFit === "contain" &&
+                  "bg-primary/15 text-primary border-primary/40 font-semibold",
+              )}
             >
               Contain (Completa)
             </Button>
@@ -702,7 +761,11 @@ function StaticWidgetEditor({
               variant={objectFit === "cover" ? "secondary" : "outline"}
               size="sm"
               onClick={() => updateWidgetConfig(widgetId, { objectFit: "cover" } as never)}
-              className={cn("h-8 text-xs cursor-pointer", objectFit === "cover" && "bg-primary/15 text-primary border-primary/40 font-semibold")}
+              className={cn(
+                "h-8 text-xs cursor-pointer",
+                objectFit === "cover" &&
+                  "bg-primary/15 text-primary border-primary/40 font-semibold",
+              )}
             >
               Cover (Relleno)
             </Button>
@@ -723,7 +786,9 @@ function StaticWidgetEditor({
             max={100}
             step={2}
             value={borderRadius}
-            onChange={(e) => updateWidgetConfig(widgetId, { borderRadius: parseInt(e.target.value, 10) } as never)}
+            onChange={(e) =>
+              updateWidgetConfig(widgetId, { borderRadius: parseInt(e.target.value, 10) } as never)
+            }
             className="w-full accent-primary h-6"
           />
           <div className="flex justify-between text-[10px] text-muted-foreground">
@@ -747,7 +812,8 @@ function StaticWidgetEditor({
                 onClick={() => updateWidgetConfig(widgetId, { borderRadius: preset.px } as never)}
                 className={cn(
                   "h-6 text-[10px] p-0 cursor-pointer",
-                  borderRadius === preset.px && "bg-primary/15 text-primary border-primary/40 font-semibold"
+                  borderRadius === preset.px &&
+                    "bg-primary/15 text-primary border-primary/40 font-semibold",
                 )}
               >
                 {preset.label}

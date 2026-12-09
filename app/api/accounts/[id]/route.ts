@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { createApiHandler, DomainError } from "@/lib/http/route-handler";
-import { requestIp } from "@/lib/services/security/audit.service";
 import {
+  AccountValidationError,
   getAccountByIdDomain,
   updateAccountDomain,
-  AccountValidationError,
 } from "@/lib/services/accounting/chart-of-accounts.service";
+import { requestIp } from "@/lib/services/security/audit.service";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +25,7 @@ export const GET = createApiHandler({
       console.error("[api/accounts/[id]] error al obtener la cuenta:", error);
       return NextResponse.json(
         { error: "No se pudo obtener la cuenta contable." },
-        { status: 500 }
+        { status: 500 },
       );
     }
   },
@@ -45,16 +45,13 @@ export const PATCH = createApiHandler({
       return NextResponse.json(updated);
     } catch (error) {
       if (error instanceof AccountValidationError) {
-        return NextResponse.json(
-          { error: error.message, errors: error.errors },
-          { status: 400 }
-        );
+        return NextResponse.json({ error: error.message, errors: error.errors }, { status: 400 });
       }
       if (error instanceof DomainError) throw error;
       console.error("[api/accounts/[id]] error al actualizar la cuenta:", error);
       return NextResponse.json(
         { error: "No se pudo actualizar la cuenta contable." },
-        { status: 500 }
+        { status: 500 },
       );
     }
   },

@@ -1,7 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
-import { buildSaleCostLines, type SaleCostItem } from "@/lib/services/accounting/accounting-posting.service";
+import {
+  buildSaleCostLines,
+  type SaleCostItem,
+} from "@/lib/services/accounting/accounting-posting.service";
 
-function item(overrides: Partial<Omit<SaleCostItem, "product">> & { product?: Partial<SaleCostItem["product"]> } = {}): SaleCostItem {
+function item(
+  overrides: Partial<Omit<SaleCostItem, "product">> & {
+    product?: Partial<SaleCostItem["product"]>;
+  } = {},
+): SaleCostItem {
   const { product, ...rest } = overrides;
   return {
     quantity: 1,
@@ -13,7 +20,9 @@ function item(overrides: Partial<Omit<SaleCostItem, "product">> & { product?: Pa
 
 describe("buildSaleCostLines", () => {
   it("usa el costo anotado al vender, no un porcentaje de la venta", () => {
-    const lines = buildSaleCostLines([item({ quantity: 3, recordedUnitCost: 2.5, product: { averageCost: 9 } })]);
+    const lines = buildSaleCostLines([
+      item({ quantity: 3, recordedUnitCost: 2.5, product: { averageCost: 9 } }),
+    ]);
     expect(lines).toEqual([{ accountCode: "201", amount: 7.5 }]);
   });
 
@@ -27,7 +36,12 @@ describe("buildSaleCostLines", () => {
     const lines = buildSaleCostLines([
       item({
         quantity: 2,
-        product: { recipe: [{ quantityRequired: 0.5, unitCost: 10 }, { quantityRequired: 1, unitCost: 1 }] },
+        product: {
+          recipe: [
+            { quantityRequired: 0.5, unitCost: 10 },
+            { quantityRequired: 1, unitCost: 1 },
+          ],
+        },
       }),
     ]);
     expect(lines).toEqual([{ accountCode: "211", amount: 12 }]);
@@ -53,11 +67,16 @@ describe("buildSaleCostLines", () => {
 
 describe("periodo cerrado", () => {
   it("un asiento automático no entra en un periodo cerrado", async () => {
-    const { postSaleJournalEntries } = await import("@/lib/services/accounting/accounting-posting.service");
+    const { postSaleJournalEntries } = await import(
+      "@/lib/services/accounting/accounting-posting.service"
+    );
     const { ClosedPeriodError } = await import("@/lib/accounting/closing");
     const create = vi.fn();
     const tx = {
-      accountingAccount: { findMany: vi.fn().mockResolvedValue([]), upsert: vi.fn().mockResolvedValue({ id: 1, code: "x" }) },
+      accountingAccount: {
+        findMany: vi.fn().mockResolvedValue([]),
+        upsert: vi.fn().mockResolvedValue({ id: 1, code: "x" }),
+      },
       accountingPeriod: { findFirst: vi.fn().mockResolvedValue({ id: 3, status: "CLOSED" }) },
       journalEntry: { create, findMany: vi.fn().mockResolvedValue([]) },
     } as never;

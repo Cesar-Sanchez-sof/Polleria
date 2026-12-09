@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import { createApiHandler } from "@/lib/http/route-handler";
 import {
   getCashSessionState,
-  openCashSession,
   type OpenCashSessionInput,
+  openCashSession,
 } from "@/lib/services/sales/cash-sessions.service";
 
 export const dynamic = "force-dynamic";

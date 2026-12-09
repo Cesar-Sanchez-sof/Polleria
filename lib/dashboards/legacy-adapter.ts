@@ -1,17 +1,13 @@
 /**
  * Adaptador de Compatibilidad para Widgets Antiguos (Legacy Adapter).
- * 
+ *
  * Convierte widgets antiguos sin campo config (o con config inválido)
  * a un WidgetConfig moderno y validado de estilo Power BI, aplicando
  * fechas calculadas en zona horaria America/Lima.
  */
 
-import {
-  type WidgetConfig,
-  widgetConfigSchema,
-  createDefaultWidgetConfig,
-} from "./widget-schema";
-import { getLimaTodayRange, getLimaCurrentMonthRange } from "./date-utils";
+import { getLimaCurrentMonthRange, getLimaTodayRange } from "./date-utils";
+import { createDefaultWidgetConfig, type WidgetConfig, widgetConfigSchema } from "./widget-schema";
 
 export interface LegacyWidgetInput {
   id?: string;
@@ -50,7 +46,7 @@ export function createUnconfiguredWidgetConfig(title = "Visual sin configurar"):
  */
 export function adaptLegacyWidget(
   widget: LegacyWidgetInput,
-  refDate: Date = new Date()
+  refDate: Date = new Date(),
 ): WidgetConfig {
   // 1. Si ya tiene un config válido con el esquema Zod moderno, conservarlo
   if (widget.config) {
@@ -63,12 +59,23 @@ export function adaptLegacyWidget(
   // 1.1 Si es un widget estático (text, divider, image)
   if (widget.type === "text" || widget.type === "divider" || widget.type === "image") {
     const base = createDefaultWidgetConfig("card", widget.title || widget.type, "");
-    const rawCfg = (typeof widget.config === "object" && widget.config !== null) ? widget.config as Record<string, unknown> : {};
+    const rawCfg =
+      typeof widget.config === "object" && widget.config !== null
+        ? (widget.config as Record<string, unknown>)
+        : {};
     return {
       ...base,
-      content: typeof rawCfg.content === "string" ? rawCfg.content : (widget.type === "text" ? "Texto descriptivo" : ""),
+      content:
+        typeof rawCfg.content === "string"
+          ? rawCfg.content
+          : widget.type === "text"
+            ? "Texto descriptivo"
+            : "",
       groupId: typeof rawCfg.groupId === "string" ? rawCfg.groupId : undefined,
-      fontSize: typeof rawCfg.fontSize === "number" || typeof rawCfg.fontSize === "string" ? rawCfg.fontSize : undefined,
+      fontSize:
+        typeof rawCfg.fontSize === "number" || typeof rawCfg.fontSize === "string"
+          ? rawCfg.fontSize
+          : undefined,
     };
   }
 
@@ -176,7 +183,11 @@ export function adaptLegacyWidget(
     metricKey === "platos_vendidos" ||
     /top\s+platos/i.test(title)
   ) {
-    const base = createDefaultWidgetConfig("bar", title || "Top Platos Más Vendidos", "platos_vendidos");
+    const base = createDefaultWidgetConfig(
+      "bar",
+      title || "Top Platos Más Vendidos",
+      "platos_vendidos",
+    );
     const result: WidgetConfig = {
       ...base,
       visualType: "bar",
@@ -250,7 +261,7 @@ export function createConfigForDataset(
     visualType?: "column" | "bar" | "line" | "area" | "pie" | "donut" | "card" | "table" | "slicer";
     title?: string;
     refDate?: Date;
-  }
+  },
 ): WidgetConfig {
   const visualType = options?.visualType || "column";
   const title = options?.title || "Nuevo Visual";

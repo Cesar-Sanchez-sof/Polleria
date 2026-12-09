@@ -6,7 +6,7 @@ import type { ConditionalColorRule } from "./widget-schema";
 export function evaluateConditionalColor(
   value: number | null | undefined,
   rules?: ConditionalColorRule[] | null,
-  defaultColor?: string
+  defaultColor?: string,
 ): string | undefined {
   if (value === null || value === undefined || !rules || rules.length === 0) {
     return defaultColor;
@@ -69,7 +69,7 @@ export function calculateFillOpacity(fillOpacity: number = 20): number {
  */
 export function calculateYAxisDomain(
   yAxisMin?: number,
-  yAxisMax?: number
+  yAxisMax?: number,
 ): [number | "auto", number | "auto"] | undefined {
   if (yAxisMin !== undefined && yAxisMax !== undefined) {
     if (yAxisMin < yAxisMax) {

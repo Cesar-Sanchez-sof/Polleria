@@ -26,8 +26,12 @@ async function backup() {
       const rows: any[] = await prisma.$queryRawUnsafe(`SELECT * FROM "${table_name}"`);
       fs.writeFileSync(
         path.join(backupDir, `${table_name}.json`),
-        JSON.stringify(rows, (key, value) => (typeof value === "bigint" ? value.toString() : value), 2),
-        "utf-8"
+        JSON.stringify(
+          rows,
+          (key, value) => (typeof value === "bigint" ? value.toString() : value),
+          2,
+        ),
+        "utf-8",
       );
       summary[table_name] = rows.length;
       console.log(`✔ Tabla '${table_name}': ${rows.length} filas respaldadas.`);
@@ -39,7 +43,7 @@ async function backup() {
   fs.writeFileSync(
     path.join(backupDir, "_summary.json"),
     JSON.stringify({ timestamp, tablesCount: tables.length, summary }, null, 2),
-    "utf-8"
+    "utf-8",
   );
 
   console.log(`\n🎉 Respaldo completado con éxito sin alterar datos.`);

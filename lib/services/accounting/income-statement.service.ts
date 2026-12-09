@@ -8,19 +8,22 @@
  * Ver `specs/021-generar-estado-resultados/contracts/income-statement.md`.
  */
 
-import { parseUtcDate } from "@/lib/dates";
+import { CLOSING_BOOK } from "@/lib/accounting/closing";
 import {
-  computeIncomeStatement,
-  isValidIsoDate,
   type AccountBalance,
+  computeIncomeStatement,
   type IncomeStatementInput,
   type IncomeStatementResult,
+  isValidIsoDate,
 } from "@/lib/accounting/income-statement";
+import { parseUtcDate } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
-import { CLOSING_BOOK } from "@/lib/accounting/closing";
 
 // Tipos del contrato re-exportados para los consumidores del servicio.
-export type { IncomeStatementInput, IncomeStatementResult } from "@/lib/accounting/income-statement";
+export type {
+  IncomeStatementInput,
+  IncomeStatementResult,
+} from "@/lib/accounting/income-statement";
 
 /** Error del reporte: expone `status` HTTP y `message` (contrato §3). */
 export class ErrorIncomeStatement extends Error {
@@ -33,8 +36,7 @@ export class ErrorIncomeStatement extends Error {
   }
 }
 
-const MSG_INITIAL_DATE =
-  "La fecha inicial es obligatoria y debe tener el formato AAAA-MM-DD.";
+const MSG_INITIAL_DATE = "La fecha inicial es obligatoria y debe tener el formato AAAA-MM-DD.";
 const MSG_FINAL_DATE = "La fecha final es obligatoria y debe tener el formato AAAA-MM-DD.";
 const MSG_RANGE = "El periodo es inválido: la fecha inicial no puede ser posterior a la final.";
 const MSG_UNEXPECTED = "No se pudo generar el Estado de Resultados.";
@@ -64,7 +66,7 @@ export function validatePeriod(startDate: string, endDate: string): void {
  * @throws {ErrorIncomeStatement} 400 si el periodo es inválido, 500 si falla la consulta.
  */
 export async function getIncomeStatement(
-  input: IncomeStatementInput
+  input: IncomeStatementInput,
 ): Promise<IncomeStatementResult> {
   const { startDate, endDate } = input;
   validatePeriod(startDate, endDate);

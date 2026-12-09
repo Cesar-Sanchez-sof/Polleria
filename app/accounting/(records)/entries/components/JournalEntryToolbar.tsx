@@ -1,14 +1,7 @@
 "use client";
 
+import { BarChart3, Clock, Download, Kanban, List, RefreshCw } from "lucide-react";
 import { useState } from "react";
-import {
-  BarChart3,
-  Clock,
-  Download,
-  Kanban,
-  List,
-  RefreshCw,
-} from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface Props {

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readJson, errorResponse } from "@/lib/auth/responses";
-import { requestAdvance, type AdvanceData } from "@/lib/services/hr/benefits.service";
+import { errorResponse, readJson } from "@/lib/auth/responses";
+import { type AdvanceData, requestAdvance } from "@/lib/services/hr/benefits.service";
 import { auditHr, badRequest, requireSelf } from "@/lib/services/hr/route-helpers";
 
 export const dynamic = "force-dynamic";
@@ -29,7 +29,9 @@ export async function POST(request: NextRequest) {
       entity: "Adelanto",
       entityId: adv.advance_id,
       description: `Solicitó un adelanto de S/ ${adv.amount.toFixed(2)} en ${adv.installments} cuota(s)`,
-      details: { after: { amount: adv.amount, installments: adv.installments, reason: adv.reason } },
+      details: {
+        after: { amount: adv.amount, installments: adv.installments, reason: adv.reason },
+      },
     });
     return NextResponse.json(adv, { status: 201 });
   } catch (e) {

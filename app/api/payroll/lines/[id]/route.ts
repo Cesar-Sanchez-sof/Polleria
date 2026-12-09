@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readJson, errorResponse } from "@/lib/auth/responses";
 import { authorize } from "@/lib/auth/permissions";
+import { errorResponse, readJson } from "@/lib/auth/responses";
 import { updatePayrollLine } from "@/lib/services/hr/payroll.service";
-import { auditHr, badRequest, routeId, type IdContext } from "@/lib/services/hr/route-helpers";
+import { auditHr, badRequest, type IdContext, routeId } from "@/lib/services/hr/route-helpers";
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +38,14 @@ export async function PUT(request: NextRequest, ctx: IdContext) {
       entity: "Boleta",
       entityId: id,
       description: `Ajustó la boleta de ${line?.employee_name ?? `#${id}`} en la planilla de ${period.label}`,
-      details: { after: { bonus: line?.bonus, other_deductions: line?.other_deductions, notes: line?.notes, net: line?.net_pay } },
+      details: {
+        after: {
+          bonus: line?.bonus,
+          other_deductions: line?.other_deductions,
+          notes: line?.notes,
+          net: line?.net_pay,
+        },
+      },
     });
     return NextResponse.json(period);
   } catch (e) {

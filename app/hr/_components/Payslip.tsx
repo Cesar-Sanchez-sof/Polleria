@@ -2,7 +2,13 @@
 
 import { Printer } from "lucide-react";
 import { AppButton } from "@/components/shared/AppButton";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import type { PayrollLineDto } from "@/lib/services/hr/payroll.service";
 import { fmtDate, fmtMinutes, money } from "../_lib/hr-client";
 
@@ -13,10 +19,22 @@ const PENSION_LABEL: Record<string, string> = {
   afp_commission: "AFP comisión sobre flujo",
 };
 
-function Row({ k, v, strong, negative }: { k: string; v: number; strong?: boolean; negative?: boolean }) {
+function Row({
+  k,
+  v,
+  strong,
+  negative,
+}: {
+  k: string;
+  v: number;
+  strong?: boolean;
+  negative?: boolean;
+}) {
   if (!v && !strong) return null;
   return (
-    <div className={`flex justify-between gap-3 py-0.5 ${strong ? "border-t pt-1.5 font-bold" : ""}`}>
+    <div
+      className={`flex justify-between gap-3 py-0.5 ${strong ? "border-t pt-1.5 font-bold" : ""}`}
+    >
       <span>{k}</span>
       <span className="font-mono">{negative && v ? `- ${money.format(v)}` : money.format(v)}</span>
     </div>
@@ -24,7 +42,15 @@ function Row({ k, v, strong, negative }: { k: string; v: number; strong?: boolea
 }
 
 /** Boleta de pago (vista e impresión). */
-export function PayslipDialog({ line, periodLabel, onClose }: { line: PayrollLineDto | null; periodLabel: string; onClose: () => void }) {
+export function PayslipDialog({
+  line,
+  periodLabel,
+  onClose,
+}: {
+  line: PayrollLineDto | null;
+  periodLabel: string;
+  onClose: () => void;
+}) {
   if (!line) return null;
   const l = line;
   return (
@@ -33,12 +59,15 @@ export function PayslipDialog({ line, periodLabel, onClose }: { line: PayrollLin
         <DialogHeader>
           <DialogTitle>Boleta de pago · {periodLabel}</DialogTitle>
           <DialogDescription>
-            {l.employee_name} · DNI {l.employee_dni} · {l.position ?? "—"} · {l.contract_type_label ?? "—"}
+            {l.employee_name} · DNI {l.employee_dni} · {l.position ?? "—"} ·{" "}
+            {l.contract_type_label ?? "—"}
           </DialogDescription>
         </DialogHeader>
         <div id="payslip" className="grid gap-4 text-sm sm:grid-cols-2">
           <section className="rounded-xl border p-3">
-            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-muted-foreground">Jornada del mes</p>
+            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-muted-foreground">
+              Jornada del mes
+            </p>
             <div className="grid grid-cols-2 gap-1 text-xs">
               <span>Días del contrato</span>
               <span className="text-right font-mono">{l.contract_days}</span>
@@ -55,7 +84,9 @@ export function PayslipDialog({ line, periodLabel, onClose }: { line: PayrollLin
             </div>
           </section>
           <section className="rounded-xl border p-3">
-            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-muted-foreground">Ingresos</p>
+            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-muted-foreground">
+              Ingresos
+            </p>
             <div className="text-xs">
               <Row k={`Básico (${l.paid_days} días)`} v={l.basic_pay} />
               <Row k="Asignación familiar" v={l.family_allowance} />
@@ -66,7 +97,9 @@ export function PayslipDialog({ line, periodLabel, onClose }: { line: PayrollLin
             </div>
           </section>
           <section className="rounded-xl border p-3">
-            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-muted-foreground">Descuentos al trabajador</p>
+            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-muted-foreground">
+              Descuentos al trabajador
+            </p>
             <div className="text-xs">
               {Object.entries(l.detail.pension).map(([k, v]) => (
                 <Row key={k} k={PENSION_LABEL[k] ?? k} v={v} />
@@ -80,7 +113,9 @@ export function PayslipDialog({ line, periodLabel, onClose }: { line: PayrollLin
             </div>
           </section>
           <section className="rounded-xl border p-3">
-            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-muted-foreground">Aportes del empleador</p>
+            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-muted-foreground">
+              Aportes del empleador
+            </p>
             <div className="text-xs">
               <Row k="EsSalud (9 %)" v={l.essalud} />
               <Row k="Seguros (Vida Ley, SCTR, EPS…)" v={l.insurance_cost} />
@@ -89,9 +124,12 @@ export function PayslipDialog({ line, periodLabel, onClose }: { line: PayrollLin
           </section>
           <section className="flex items-center justify-between rounded-xl bg-primary/10 p-4 sm:col-span-2">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Neto a pagar</p>
+              <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                Neto a pagar
+              </p>
               <p className="text-xs text-muted-foreground">
-                {l.pension_system ?? ""} {l.payment_date ? `· pagado el ${fmtDate(l.payment_date)}` : "· pendiente de pago"}
+                {l.pension_system ?? ""}{" "}
+                {l.payment_date ? `· pagado el ${fmtDate(l.payment_date)}` : "· pendiente de pago"}
               </p>
             </div>
             <p className="font-mono text-2xl font-bold text-primary">{money.format(l.net_pay)}</p>
@@ -106,7 +144,12 @@ export function PayslipDialog({ line, periodLabel, onClose }: { line: PayrollLin
           )}
         </div>
         <div className="flex justify-end print:hidden">
-          <AppButton size="sm" variant="secondary" icon={<Printer />} onClick={() => window.print()}>
+          <AppButton
+            size="sm"
+            variant="secondary"
+            icon={<Printer />}
+            onClick={() => window.print()}
+          >
             Imprimir boleta
           </AppButton>
         </div>

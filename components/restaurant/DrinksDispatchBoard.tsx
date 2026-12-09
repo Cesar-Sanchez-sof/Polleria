@@ -1,24 +1,24 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
+  CheckCheck,
   CheckCircle2,
   Clock,
   GlassWater,
   RefreshCw,
+  RotateCcw,
   Search,
   ShoppingBag,
-  Utensils,
-  CheckCheck,
-  RotateCcw,
   Sparkles,
+  Utensils,
 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
 import { SegmentedTabs } from "@/components/shared/SegmentedTabs";
-import { Button } from "@/components/ui/button";
 import { StatCard } from "@/components/shared/StatCard";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 
@@ -213,10 +213,42 @@ export function DrinksDispatchBoard() {
     <div className="flex flex-col gap-5 w-full min-w-0">
       {/* Tarjetas KPI de Estado */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-        <StatCard enableGradient={false} enableHover={false} tone="amber" icon={<GlassWater className={stats.pendingCount > 0 ? "animate-bounce" : ""} />} label="Bebidas por Entregar" value={stats.pendingCount} unit="unidades" />
-        <StatCard enableGradient={false} enableHover={false} tone="blue" icon={<Utensils />} label="Mesas Esperando" value={stats.tablesWaiting} unit="mesas" />
-        <StatCard enableGradient={false} enableHover={false} tone="emerald" icon={<CheckCircle2 />} label="Bebidas Entregadas" value={stats.deliveredCount} unit="unidades" />
-        <StatCard enableGradient={false} enableHover={false} tone="neutral" icon={<Sparkles />} label="Total Solicitadas" value={stats.total} unit="ítems" />
+        <StatCard
+          enableGradient={false}
+          enableHover={false}
+          tone="amber"
+          icon={<GlassWater className={stats.pendingCount > 0 ? "animate-bounce" : ""} />}
+          label="Bebidas por Entregar"
+          value={stats.pendingCount}
+          unit="unidades"
+        />
+        <StatCard
+          enableGradient={false}
+          enableHover={false}
+          tone="blue"
+          icon={<Utensils />}
+          label="Mesas Esperando"
+          value={stats.tablesWaiting}
+          unit="mesas"
+        />
+        <StatCard
+          enableGradient={false}
+          enableHover={false}
+          tone="emerald"
+          icon={<CheckCircle2 />}
+          label="Bebidas Entregadas"
+          value={stats.deliveredCount}
+          unit="unidades"
+        />
+        <StatCard
+          enableGradient={false}
+          enableHover={false}
+          tone="neutral"
+          icon={<Sparkles />}
+          label="Total Solicitadas"
+          value={stats.total}
+          unit="ítems"
+        />
       </div>
 
       {/* Barra de Filtros y Búsqueda */}
@@ -235,7 +267,12 @@ export function DrinksDispatchBoard() {
         {/* Filtros de estado (SegmentedTabs de la guía de estilos) */}
         <SegmentedTabs
           items={[
-            { value: "pendientes", label: "Por Entregar", count: stats.pendingCount, tone: "warning" },
+            {
+              value: "pendientes",
+              label: "Por Entregar",
+              count: stats.pendingCount,
+              tone: "warning",
+            },
             { value: "entregados", label: "Entregadas", tone: "success" },
             { value: "todos", label: "Todas" },
           ]}

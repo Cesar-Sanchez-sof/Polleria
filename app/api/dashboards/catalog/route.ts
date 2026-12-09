@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * GET /api/dashboards/catalog
- * 
+ *
  * Devuelve el catálogo semántico serializable de datasets y campos visibles,
  * filtrando los datasets según los permisos RBAC del usuario conectado.
  */

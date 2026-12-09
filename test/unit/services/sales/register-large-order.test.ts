@@ -24,12 +24,20 @@ vi.mock("@/lib/prisma", () => ({
 }));
 vi.mock("@/lib/services/sales/customers.service", () => ({
   findOrCreateCustomerForSale: vi.fn().mockResolvedValue({
-    id: 1, name: "CLIENTES VARIOS", document: "00000000", personType: "Natural",
+    id: 1,
+    name: "CLIENTES VARIOS",
+    document: "00000000",
+    personType: "Natural",
   }),
 }));
 vi.mock("@/lib/services/settings/restaurant-config.service", () => ({
   getPrinterConfig: vi.fn().mockResolvedValue({ series: { boleta: "B001" } }),
-  getRestaurantInfo: vi.fn().mockResolvedValue({ commercialName: "El Buen Sabor", ruc: "20608976543", address: "Lima", ticketFooter: "Gracias" }),
+  getRestaurantInfo: vi.fn().mockResolvedValue({
+    commercialName: "El Buen Sabor",
+    ruc: "20608976543",
+    address: "Lima",
+    ticketFooter: "Gracias",
+  }),
 }));
 vi.mock("@/lib/services/integrations/s3-storage.service", () => ({
   buildVoucherS3Key: vi.fn().mockReturnValue("boleta.pdf"),
@@ -66,17 +74,26 @@ describe("cobro de PED-23029459", () => {
     m.paymentCreate.mockResolvedValue({ id: 1 });
     m.orderUpdate.mockResolvedValue({ ...order, status: "Closed" });
     m.invoiceCreate.mockImplementation(async ({ data }) => ({ ...data, id: 1 }));
-    m.transaction.mockImplementation(async (callback) => callback({
-      $queryRaw: vi.fn().mockResolvedValue([{ id: order.id }]),
-      salesOrder: { findUnique: vi.fn().mockResolvedValue({ status: "Received" }), update: m.orderUpdate },
-      orderItem: {
-        findMany: vi.fn().mockResolvedValue(items.map(({ id, quantity }) => ({ id, quantity, billedQuantity: 0 }))),
-        updateMany: m.updateMany,
-      },
-      salesInvoice: { create: m.invoiceCreate },
-      salesInvoiceItem: { createMany: m.invoiceItemsCreate },
-      salesPayment: { create: m.paymentCreate },
-    }));
+    m.transaction.mockImplementation(async (callback) =>
+      callback({
+        $queryRaw: vi.fn().mockResolvedValue([{ id: order.id }]),
+        salesOrder: {
+          findUnique: vi.fn().mockResolvedValue({ status: "Received" }),
+          update: m.orderUpdate,
+        },
+        orderItem: {
+          findMany: vi
+            .fn()
+            .mockResolvedValue(
+              items.map(({ id, quantity }) => ({ id, quantity, billedQuantity: 0 })),
+            ),
+          updateMany: m.updateMany,
+        },
+        salesInvoice: { create: m.invoiceCreate },
+        salesInvoiceItem: { createMany: m.invoiceItemsCreate },
+        salesPayment: { create: m.paymentCreate },
+      }),
+    );
 
     const result = await registerSale({
       orderId: order.id,
@@ -90,7 +107,10 @@ describe("cobro de PED-23029459", () => {
     expect(result.invoice.change).toBe(0);
     expect(result.remainingItems).toEqual([]);
     expect(m.updateMany).toHaveBeenCalledTimes(32);
-    expect(m.orderUpdate).toHaveBeenCalledWith({ where: { id: order.id }, data: { status: "Closed" } });
+    expect(m.orderUpdate).toHaveBeenCalledWith({
+      where: { id: order.id },
+      data: { status: "Closed" },
+    });
     expect(m.uploadVoucher).toHaveBeenCalledOnce();
     expect(Buffer.from(m.uploadVoucher.mock.calls[0][1]).subarray(0, 5).toString()).toBe("%PDF-");
   });

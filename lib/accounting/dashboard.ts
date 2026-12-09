@@ -13,9 +13,9 @@
  * Ver `specs/026-accounting-dashboard/` (data-model.md §3, research.md R2–R4).
  */
 
-import { signedBalance, round2, type AccountType } from "./balance-sheet";
-import { computeIncomeStatement } from "./income-statement";
 import { formatDateToIso, parseUtcDate } from "@/lib/dates";
+import { type AccountType, round2, signedBalance } from "./balance-sheet";
+import { computeIncomeStatement } from "./income-statement";
 
 /* ------------------------------------------------------------------ *
  * Tipos del contrato (T002) — data-model.md §3 / contracts/*.yaml
@@ -177,15 +177,14 @@ export function resolvePreviousRange(from: string, to: string): DateRange | null
  */
 export function computeVariation(
   actual: number,
-  previous: number | null | undefined
+  previous: number | null | undefined,
 ): Variation | null {
   if (previous === null || previous === undefined) return null;
   const prev = Number(previous);
   if (!Number.isFinite(prev) || Math.abs(prev) < 0.005) return null;
   const current = Number(actual) || 0;
   const percent = Math.round(((current - prev) / Math.abs(prev)) * 1000) / 10;
-  const direction: Variation["direction"] =
-    percent > 0 ? "up" : percent < 0 ? "down" : "flat";
+  const direction: Variation["direction"] = percent > 0 ? "up" : percent < 0 ? "down" : "flat";
   return { percent, direction };
 }
 
@@ -235,7 +234,7 @@ export function formatMonthLabel(month: string): string {
  */
 export function resolveDefaultRange(
   openPeriod: { startDate: string; endDate: string } | null | undefined,
-  todayIso: string
+  todayIso: string,
 ): { from: string; to: string } {
   if (
     openPeriod &&
@@ -252,14 +251,10 @@ export function resolveDefaultRange(
   const [y, m, d] = todayIso.split("-").map(Number);
   const targetMonth = new Date(Date.UTC(y, m - 13, 1)); // m es 1-based
   const lastDayOfMonth = new Date(
-    Date.UTC(targetMonth.getUTCFullYear(), targetMonth.getUTCMonth() + 1, 0)
+    Date.UTC(targetMonth.getUTCFullYear(), targetMonth.getUTCMonth() + 1, 0),
   ).getUTCDate();
   const start = new Date(
-    Date.UTC(
-      targetMonth.getUTCFullYear(),
-      targetMonth.getUTCMonth(),
-      Math.min(d, lastDayOfMonth)
-    )
+    Date.UTC(targetMonth.getUTCFullYear(), targetMonth.getUTCMonth(), Math.min(d, lastDayOfMonth)),
   );
   return { from: formatDateToIso(start), to: todayIso };
 }
@@ -292,11 +287,7 @@ function monthKey(date: Date): string {
  * del rango si el rango es menor); meses sin datos → 0. `utilidad` puede ser
  * negativa (pérdida).
  */
-export function buildMonthlySeries(
-  from: string,
-  to: string,
-  rows: MonthlyRow[]
-): MonthlyPoint[] {
+export function buildMonthlySeries(from: string, to: string, rows: MonthlyRow[]): MonthlyPoint[] {
   if (!DATE_REGEX.test(from) || !DATE_REGEX.test(to) || from > to) return [];
 
   const end = parseUtcDate(to);
@@ -342,14 +333,15 @@ export function buildMonthlySeries(
  * (el último category recibe el residuo de redondeo).
  */
 export function buildExpenseBreakdown(periodAccounts: AccountMovement[]): ExpenseCategory[] {
-  const expenseAccounts = periodAccounts.filter(
-    (a) => a.type === "Gasto" || a.type === "Costo"
-  );
+  const expenseAccounts = periodAccounts.filter((a) => a.type === "Gasto" || a.type === "Costo");
   const byCategory = new Map<string, number>();
   for (const account of expenseAccounts) {
     const match = EXPENSE_CATEGORIES.find((c) => account.code.startsWith(c.prefix));
     const key = match?.category ?? "Otros";
-    byCategory.set(key, (byCategory.get(key) ?? 0) + signedBalance(account.type, account.debit, account.credit));
+    byCategory.set(
+      key,
+      (byCategory.get(key) ?? 0) + signedBalance(account.type, account.debit, account.credit),
+    );
   }
 
   const entries = EXPENSE_CATEGORIES.map((c) => ({
@@ -362,7 +354,7 @@ export function buildExpenseBreakdown(periodAccounts: AccountMovement[]): Expens
   const knownAmount = entries.reduce((acc, e) => acc + e.amount, 0);
   const totalRaw = expenseAccounts.reduce(
     (acc, a) => acc + signedBalance(a.type, a.debit, a.credit),
-    0
+    0,
   );
   const others = round2(totalRaw - knownAmount);
   if (Math.abs(others) >= 0.005) {
@@ -375,9 +367,7 @@ export function buildExpenseBreakdown(periodAccounts: AccountMovement[]): Expens
   let assigned = 0;
   return entries.map((entry, index) => {
     const percent =
-      index === entries.length - 1
-        ? round2(100 - assigned)
-        : round2((entry.amount / total) * 100);
+      index === entries.length - 1 ? round2(100 - assigned) : round2((entry.amount / total) * 100);
     assigned = round2(assigned + percent);
     return { ...entry, percent };
   });
@@ -387,10 +377,7 @@ export function buildExpenseBreakdown(periodAccounts: AccountMovement[]): Expens
  * Cuentas con mayor monto movido en el rango (T013, FR-006, research R2.1):
  * `abs(suma(debit) − suma(credit))`, top 8, descartando montos < 0.005.
  */
-export function buildTopAccounts(
-  accountMovement: AccountMovement[],
-  top = 8
-): TopAccount[] {
+export function buildTopAccounts(accountMovement: AccountMovement[], top = 8): TopAccount[] {
   return accountMovement
     .map((a) => ({
       code: a.code,
@@ -407,7 +394,7 @@ function sumByPrefix(accounts: AccountMovement[], prefix: string): number {
   return round2(
     accounts
       .filter((a) => a.code.startsWith(prefix))
-      .reduce((acc, a) => acc + signedBalance(a.type, a.debit, a.credit), 0)
+      .reduce((acc, a) => acc + signedBalance(a.type, a.debit, a.credit), 0),
   );
 }
 
@@ -416,7 +403,7 @@ function sumByType(accounts: AccountMovement[], types: string[]): number {
   return round2(
     accounts
       .filter((a) => types.includes(a.type))
-      .reduce((acc, a) => acc + signedBalance(a.type, a.debit, a.credit), 0)
+      .reduce((acc, a) => acc + signedBalance(a.type, a.debit, a.credit), 0),
   );
 }
 
@@ -428,7 +415,7 @@ function sumByType(accounts: AccountMovement[], types: string[]): number {
 function computeIncomeStatementKpis(
   periodAccounts: AccountMovement[],
   from: string,
-  to: string
+  to: string,
 ): Pick<KpiValues, "income" | "expenses" | "profit"> {
   const result = computeIncomeStatement({
     startDate: from,
@@ -443,17 +430,17 @@ function computeIncomeStatementKpis(
 
   const income = round2(
     result.operating_income.total +
-    result.other_revenues_and_expenses.revenues +
-    (result.exchange_difference_net.amount > 0 ? result.exchange_difference_net.amount : 0) +
-    result.financial_income.amount
+      result.other_revenues_and_expenses.revenues +
+      (result.exchange_difference_net.amount > 0 ? result.exchange_difference_net.amount : 0) +
+      result.financial_income.amount,
   );
   const expenses = round2(
     result.sales_costs.cost_of_goods_sold +
-    result.operating_expenses.total +
-    result.other_revenues_and_expenses.expenses +
-    (result.exchange_difference_net.amount < 0 ? -result.exchange_difference_net.amount : 0) +
-    result.financial_expenses.amount +
-    result.income_tax_expense.amount
+      result.operating_expenses.total +
+      result.other_revenues_and_expenses.expenses +
+      (result.exchange_difference_net.amount < 0 ? -result.exchange_difference_net.amount : 0) +
+      result.financial_expenses.amount +
+      result.income_tax_expense.amount,
   );
 
   return {
@@ -497,7 +484,7 @@ export function computeKpiValues(
   balanceAccounts: AccountMovement[],
   entryCount: number,
   from = "1900-01-01",
-  to = "9999-12-31"
+  to = "9999-12-31",
 ): KpiValues {
   const pnl = computeIncomeStatementKpis(periodAccounts, from, to);
   return {
@@ -509,7 +496,6 @@ export function computeKpiValues(
   };
 }
 
-
 /** Construye las 7 tarjetas KPI con su variación vs el período anterior. */
 export function buildDashboardKpis(input: DashboardInput): {
   kpis: Kpi[];
@@ -520,7 +506,7 @@ export function buildDashboardKpis(input: DashboardInput): {
     input.balanceAccounts,
     input.entryCount,
     input.from,
-    input.to
+    input.to,
   );
 
   const previous = input.previous;
@@ -530,7 +516,7 @@ export function buildDashboardKpis(input: DashboardInput): {
         previous.balanceAccounts,
         previous.entryCount,
         previous.from,
-        previous.to
+        previous.to,
       )
     : null;
 
@@ -539,7 +525,7 @@ export function buildDashboardKpis(input: DashboardInput): {
     previousValues !== null &&
     (previousValues.entries > 0 ||
       (Object.keys(previousValues) as (keyof KpiValues)[]).some(
-        (key) => key !== "entries" && Math.abs(previousValues[key]) >= 0.005
+        (key) => key !== "entries" && Math.abs(previousValues[key]) >= 0.005,
       ));
 
   const kpis = (Object.keys(KPI_LABELS) as KpiKey[]).map((key): Kpi => {
@@ -555,8 +541,7 @@ export function buildDashboardKpis(input: DashboardInput): {
 
   return {
     kpis,
-    previousPeriod:
-      hasPrevious && previous ? { from: previous.from, to: previous.to } : null,
+    previousPeriod: hasPrevious && previous ? { from: previous.from, to: previous.to } : null,
   };
 }
 
@@ -569,7 +554,7 @@ export function buildDashboard(input: DashboardInput): DashboardPayload {
 
   // Un rango está "vacío" si no tiene asientos ni movimiento contable alguno.
   const hasMovement = input.accountMovement.some(
-    (a) => Math.abs(a.debit) >= 0.005 || Math.abs(a.credit) >= 0.005
+    (a) => Math.abs(a.debit) >= 0.005 || Math.abs(a.credit) >= 0.005,
   );
 
   return {

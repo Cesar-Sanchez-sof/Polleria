@@ -1,34 +1,27 @@
 "use client";
 
-import { AdaptiveSelect } from "@/components/ui/searchable-select";
-import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
-import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  UtensilsCrossed,
-  Plus,
-  CheckCircle2,
   AlertCircle,
-  Edit2,
-  Trash2,
+  CheckCircle2,
   ChefHat,
+  Edit2,
+  Info,
+  Plus,
   Scale,
   Sparkles,
-  Info,
+  Trash2,
+  UtensilsCrossed,
 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { ModuleHeader } from "@/components/shared/ModuleHeader";
-import { StatCard } from "@/components/shared/StatCard";
+import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
 import { DataTable, type DataTableColumn } from "@/components/shared/DataTable";
+import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { RowActions } from "@/components/shared/RowActions";
-import { determineCategory } from "@/lib/utils/product-category";
+import { StatCard } from "@/components/shared/StatCard";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Tag } from "@/components/shared/TagCell";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/components/ui/native-select";
 import {
   Dialog,
   DialogContent,
@@ -37,6 +30,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { AdaptiveSelect } from "@/components/ui/searchable-select";
+import { determineCategory } from "@/lib/utils/product-category";
 
 interface RecipeItem {
   id?: number;
@@ -115,8 +112,11 @@ function matchesProductFilters(product: ProductItem, filters: ProductFilters): b
     product.name.toLowerCase().includes(search) ||
     product.description.toLowerCase().includes(search) ||
     product.recipe.some((item) => item.ingredientName?.toLowerCase().includes(search));
-  const matchesCategory = filters.category === "todos" || product.category.toLowerCase() === filters.category.toLowerCase();
-  const matchesStatus = filters.status === "todos" || product.active === (filters.status === "active");
+  const matchesCategory =
+    filters.category === "todos" ||
+    product.category.toLowerCase() === filters.category.toLowerCase();
+  const matchesStatus =
+    filters.status === "todos" || product.active === (filters.status === "active");
   const matchesStock =
     filters.stock === "todos" ||
     (filters.stock === "agotado" && product.stock <= 0) ||
@@ -142,15 +142,30 @@ function matchesProductFilters(product: ProductItem, filters: ProductFilters): b
   const matchesCost =
     (minimumCost === undefined || product.recipeCost >= minimumCost) &&
     (maximumCost === undefined || product.recipeCost <= maximumCost);
-  return matchesSearch && matchesCategory && matchesStatus && matchesStock && matchesRecipe && matchesType && matchesPrice && matchesStockRange && matchesCost;
+  return (
+    matchesSearch &&
+    matchesCategory &&
+    matchesStatus &&
+    matchesStock &&
+    matchesRecipe &&
+    matchesType &&
+    matchesPrice &&
+    matchesStockRange &&
+    matchesCost
+  );
 }
 
 function renderProductCategory(product: ProductItem) {
   const toneByCategory = { pollos: "rose", bebidas: "blue" } as const;
-  const tone = product.category in toneByCategory
-    ? toneByCategory[product.category as keyof typeof toneByCategory]
-    : "amber";
-  return <Tag tone={tone} size="sm" className="capitalize">{product.category}</Tag>;
+  const tone =
+    product.category in toneByCategory
+      ? toneByCategory[product.category as keyof typeof toneByCategory]
+      : "amber";
+  return (
+    <Tag tone={tone} size="sm" className="capitalize">
+      {product.category}
+    </Tag>
+  );
 }
 
 function renderProductStock(product: ProductItem) {
@@ -167,7 +182,12 @@ function renderProductStock(product: ProductItem) {
 
 function renderProductRecipe(product: ProductItem) {
   if (product.recipe.length === 0) {
-    return <span className="flex items-center gap-1 text-[11px] italic text-muted-foreground"><Info className="h-3.5 w-3.5 text-amber-500" />Sin receta asignada</span>;
+    return (
+      <span className="flex items-center gap-1 text-[11px] italic text-muted-foreground">
+        <Info className="h-3.5 w-3.5 text-amber-500" />
+        Sin receta asignada
+      </span>
+    );
   }
   return (
     <div className="flex min-w-0 flex-wrap gap-1">
@@ -177,7 +197,9 @@ function renderProductRecipe(product: ProductItem) {
           className="inline-flex max-w-full items-center gap-1 rounded-lg border border-border bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300"
           title={`Costo unitario: S/ ${(item.costPerUnit || 0).toFixed(2)}`}
         >
-          <span className="font-bold text-primary">{item.quantityRequired} {item.unitOfMeasure}</span>
+          <span className="font-bold text-primary">
+            {item.quantityRequired} {item.unitOfMeasure}
+          </span>
           <span className="truncate">{item.ingredientName}</span>
         </span>
       ))}
@@ -187,19 +209,36 @@ function renderProductRecipe(product: ProductItem) {
 
 function renderProductCost(product: ProductItem) {
   if (product.recipeCost <= 0) return <span className="text-[11px] text-muted-foreground">—</span>;
-  const margin = product.price > 0 ? Math.round(((product.price - product.recipeCost) / product.price) * 100) : 0;
+  const margin =
+    product.price > 0
+      ? Math.round(((product.price - product.recipeCost) / product.price) * 100)
+      : 0;
   return (
     <div>
-      <span className="block font-mono text-xs font-bold text-slate-700 dark:text-slate-300">S/ {product.recipeCost.toFixed(2)}</span>
-      <span className={`text-[10px] font-bold ${margin > 0 ? "text-emerald-600" : "text-rose-600"}`}>Margen: {margin}%</span>
+      <span className="block font-mono text-xs font-bold text-slate-700 dark:text-slate-300">
+        S/ {product.recipeCost.toFixed(2)}
+      </span>
+      <span
+        className={`text-[10px] font-bold ${margin > 0 ? "text-emerald-600" : "text-rose-600"}`}
+      >
+        Margen: {margin}%
+      </span>
     </div>
   );
 }
 
 function renderProductStatus(product: ProductItem, onToggle: (product: ProductItem) => void) {
   return (
-    <button type="button" onClick={() => onToggle(product)} className="cursor-pointer" title="Haga clic para alternar disponibilidad en la carta" aria-label={`Cambiar disponibilidad de ${product.name}`}>
-      <StatusBadge tone={product.active ? "success" : "neutral"} pulse={product.active}>{product.active ? "En Carta" : "Pausado"}</StatusBadge>
+    <button
+      type="button"
+      onClick={() => onToggle(product)}
+      className="cursor-pointer"
+      title="Haga clic para alternar disponibilidad en la carta"
+      aria-label={`Cambiar disponibilidad de ${product.name}`}
+    >
+      <StatusBadge tone={product.active ? "success" : "neutral"} pulse={product.active}>
+        {product.active ? "En Carta" : "Pausado"}
+      </StatusBadge>
     </button>
   );
 }
@@ -213,8 +252,20 @@ function renderProductActions(
     <RowActions
       size="sm"
       actions={[
-        { key: "edit", label: "Editar producto y receta", icon: <Edit2 />, tone: "blue", onClick: () => onEdit(product) },
-        { key: "deactivate", label: "Desactivar / ocultar producto de la carta", icon: <Trash2 />, tone: "rose", onClick: () => onDeactivate(product) },
+        {
+          key: "edit",
+          label: "Editar producto y receta",
+          icon: <Edit2 />,
+          tone: "blue",
+          onClick: () => onEdit(product),
+        },
+        {
+          key: "deactivate",
+          label: "Desactivar / ocultar producto de la carta",
+          icon: <Trash2 />,
+          tone: "rose",
+          onClick: () => onDeactivate(product),
+        },
       ]}
     />
   );
@@ -240,34 +291,27 @@ export default function ProductsCatalogPage() {
 
   // Modal Crear / Editar Producto
   const [modalOpen, setModalOpen] = useState(false);
-  const [editingProduct, setEditingProduct] = useState<ProductItem | null>(
-    null,
-  );
+  const [editingProduct, setEditingProduct] = useState<ProductItem | null>(null);
   const [saving, setSaving] = useState(false);
 
   // Formulario de Producto
   const [formName, setFormName] = useState("");
   const [formPrice, setFormPrice] = useState("");
   const [formDescription, setFormDescription] = useState("");
-  const [formType, setFormType] = useState<"FinishedProduct" | "RawMaterial">(
-    "FinishedProduct",
-  );
+  const [formType, setFormType] = useState<"FinishedProduct" | "RawMaterial">("FinishedProduct");
   const [formUnit, setFormUnit] = useState("UND");
   const [formRecipes, setFormRecipes] = useState<RecipeDraftItem[]>([]);
 
   // Modal Confirmar Desactivación (Eliminar producto cambiando estado)
   const [deactivateModalOpen, setDeactivateModalOpen] = useState(false);
-  const [productToDeactivate, setProductToDeactivate] =
-    useState<ProductItem | null>(null);
+  const [productToDeactivate, setProductToDeactivate] = useState<ProductItem | null>(null);
 
   // Cargar productos y suministros
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
       const [resProducts, resIngredients] = await Promise.all([
-        fetch(
-          "/api/products?sellable=true&includeInactive=true&includeRecipes=true",
-        ),
+        fetch("/api/products?sellable=true&includeInactive=true&includeRecipes=true"),
         fetch("/api/products"),
       ]);
 
@@ -308,9 +352,7 @@ export default function ProductsCatalogPage() {
     setFormName(product.name);
     setFormPrice(String(product.price));
     setFormDescription(product.description || "");
-    setFormType(
-      product.type === "RawMaterial" ? "RawMaterial" : "FinishedProduct",
-    );
+    setFormType(product.type === "RawMaterial" ? "RawMaterial" : "FinishedProduct");
     setFormUnit(product.unitOfMeasure || "UND");
     setFormRecipes(
       product.recipe.map((r) => ({
@@ -330,8 +372,7 @@ export default function ProductsCatalogPage() {
     }
     // Seleccionar el primer insumo disponible que aún no esté en la receta
     const usedIds = new Set(formRecipes.map((r) => r.ingredientId));
-    const firstAvailable =
-      ingredients.find((s) => !usedIds.has(s.id)) || ingredients[0];
+    const firstAvailable = ingredients.find((s) => !usedIds.has(s.id)) || ingredients[0];
 
     setFormRecipes([
       ...formRecipes,
@@ -406,9 +447,7 @@ export default function ProductsCatalogPage() {
           })),
       };
 
-      const url = editingProduct
-        ? `/api/products/${editingProduct.id}`
-        : "/api/products";
+      const url = editingProduct ? `/api/products/${editingProduct.id}` : "/api/products";
       const method = editingProduct ? "PUT" : "POST";
 
       const res = await fetch(url, {
@@ -423,9 +462,7 @@ export default function ProductsCatalogPage() {
       }
 
       toast.success(
-        editingProduct
-          ? "Producto actualizado correctamente."
-          : "Producto creado exitosamente.",
+        editingProduct ? "Producto actualizado correctamente." : "Producto creado exitosamente.",
       );
       setModalOpen(false);
       void loadData();
@@ -468,12 +505,9 @@ export default function ProductsCatalogPage() {
         method: "DELETE",
       });
       const json = await res.json();
-      if (!res.ok)
-        throw new Error(json.error || "Error al desactivar producto.");
+      if (!res.ok) throw new Error(json.error || "Error al desactivar producto.");
 
-      toast.success(
-        `Producto "${productToDeactivate.name}" marcado como inactivo.`,
-      );
+      toast.success(`Producto "${productToDeactivate.name}" marcado como inactivo.`);
       setDeactivateModalOpen(false);
       setProductToDeactivate(null);
       void loadData();
@@ -485,9 +519,18 @@ export default function ProductsCatalogPage() {
   // Filtrado de productos
   const filteredProducts = useMemo(() => {
     const filters: ProductFilters = {
-      search, category: categoryFilter, status: statusFilter, stock: stockFilter,
-      recipe: recipeFilter, type: typeFilter, minimumPrice, maximumPrice,
-      minimumStock, maximumStock, minimumCost, maximumCost,
+      search,
+      category: categoryFilter,
+      status: statusFilter,
+      stock: stockFilter,
+      recipe: recipeFilter,
+      type: typeFilter,
+      minimumPrice,
+      maximumPrice,
+      minimumStock,
+      maximumStock,
+      minimumCost,
+      maximumCost,
     };
     return products.filter((product) => matchesProductFilters(product, filters));
   }, [
@@ -511,24 +554,16 @@ export default function ProductsCatalogPage() {
     const total = products.length;
     const active = products.filter((d) => d.active).length;
     const inactive = total - active;
-    const withRecipe = products.filter(
-      (d) => d.recipe && d.recipe.length > 0,
-    ).length;
+    const withRecipe = products.filter((d) => d.recipe && d.recipe.length > 0).length;
     return { total, active, inactive, withRecipe };
   }, [products]);
 
   const invalidPriceRange =
-    minimumPrice !== "" &&
-    maximumPrice !== "" &&
-    Number(minimumPrice) > Number(maximumPrice);
+    minimumPrice !== "" && maximumPrice !== "" && Number(minimumPrice) > Number(maximumPrice);
   const invalidStockRange =
-    minimumStock !== "" &&
-    maximumStock !== "" &&
-    Number(minimumStock) > Number(maximumStock);
+    minimumStock !== "" && maximumStock !== "" && Number(minimumStock) > Number(maximumStock);
   const invalidCostRange =
-    minimumCost !== "" &&
-    maximumCost !== "" &&
-    Number(minimumCost) > Number(maximumCost);
+    minimumCost !== "" && maximumCost !== "" && Number(minimumCost) > Number(maximumCost);
 
   const handleOpenDeactivate = (product: ProductItem) => {
     setProductToDeactivate(product);
@@ -717,9 +752,7 @@ export default function ProductsCatalogPage() {
               >
                 <NativeSelectOption value="todos">Todas</NativeSelectOption>
                 <NativeSelectOption value="pollos">Pollos</NativeSelectOption>
-                <NativeSelectOption value="adicionales">
-                  Guarniciones
-                </NativeSelectOption>
+                <NativeSelectOption value="adicionales">Guarniciones</NativeSelectOption>
                 <NativeSelectOption value="bebidas">Bebidas</NativeSelectOption>
               </NativeSelect>
             </label>
@@ -727,75 +760,49 @@ export default function ProductsCatalogPage() {
               Estado
               <NativeSelect
                 value={statusFilter}
-                onChange={(e) =>
-                  setStatusFilter(e.target.value as typeof statusFilter)
-                }
+                onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
                 className="h-9 rounded-lg text-xs"
               >
                 <NativeSelectOption value="todos">Todos</NativeSelectOption>
                 <NativeSelectOption value="active">Activos</NativeSelectOption>
-                <NativeSelectOption value="inactive">
-                  Pausados
-                </NativeSelectOption>
+                <NativeSelectOption value="inactive">Pausados</NativeSelectOption>
               </NativeSelect>
             </label>
             <label className="flex min-w-36.25 flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
               Stock
               <NativeSelect
                 value={stockFilter}
-                onChange={(e) =>
-                  setStockFilter(e.target.value as typeof stockFilter)
-                }
+                onChange={(e) => setStockFilter(e.target.value as typeof stockFilter)}
                 className="h-9 rounded-lg text-xs"
               >
-                <NativeSelectOption value="todos">
-                  Cualquier stock
-                </NativeSelectOption>
+                <NativeSelectOption value="todos">Cualquier stock</NativeSelectOption>
                 <NativeSelectOption value="agotado">Agotado</NativeSelectOption>
-                <NativeSelectOption value="bajo">
-                  Stock bajo (1-5)
-                </NativeSelectOption>
-                <NativeSelectOption value="disponible">
-                  Disponible
-                </NativeSelectOption>
+                <NativeSelectOption value="bajo">Stock bajo (1-5)</NativeSelectOption>
+                <NativeSelectOption value="disponible">Disponible</NativeSelectOption>
               </NativeSelect>
             </label>
             <label className="flex min-w-[145px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
               Receta
               <NativeSelect
                 value={recipeFilter}
-                onChange={(e) =>
-                  setRecipeFilter(e.target.value as typeof recipeFilter)
-                }
+                onChange={(e) => setRecipeFilter(e.target.value as typeof recipeFilter)}
                 className="h-9 rounded-lg text-xs"
               >
                 <NativeSelectOption value="todos">Todas</NativeSelectOption>
-                <NativeSelectOption value="con-receta">
-                  Con receta
-                </NativeSelectOption>
-                <NativeSelectOption value="sin-receta">
-                  Sin receta
-                </NativeSelectOption>
+                <NativeSelectOption value="con-receta">Con receta</NativeSelectOption>
+                <NativeSelectOption value="sin-receta">Sin receta</NativeSelectOption>
               </NativeSelect>
             </label>
             <label className="flex min-w-36.25 flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
               Tipo
               <NativeSelect
                 value={typeFilter}
-                onChange={(e) =>
-                  setTypeFilter(e.target.value as typeof typeFilter)
-                }
+                onChange={(e) => setTypeFilter(e.target.value as typeof typeFilter)}
                 className="h-9 rounded-lg text-xs"
               >
-                <NativeSelectOption value="todos">
-                  Todos los tipos
-                </NativeSelectOption>
-                <NativeSelectOption value="FinishedProduct">
-                  Producto terminado
-                </NativeSelectOption>
-                <NativeSelectOption value="RawMaterial">
-                  Materia prima
-                </NativeSelectOption>
+                <NativeSelectOption value="todos">Todos los tipos</NativeSelectOption>
+                <NativeSelectOption value="FinishedProduct">Producto terminado</NativeSelectOption>
+                <NativeSelectOption value="RawMaterial">Materia prima</NativeSelectOption>
               </NativeSelect>
             </label>
             <label className="flex min-w-[105px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
@@ -875,12 +882,9 @@ export default function ProductsCatalogPage() {
 
         {(invalidPriceRange || invalidStockRange || invalidCostRange) && (
           <p className="text-xs font-semibold text-amber-700">
-            {invalidPriceRange &&
-              "El precio mínimo no puede superar el precio máximo. "}
-            {invalidStockRange &&
-              "El stock mínimo no puede superar el stock máximo. "}
-            {invalidCostRange &&
-              "El costo mínimo no puede superar el costo máximo."}
+            {invalidPriceRange && "El precio mínimo no puede superar el precio máximo. "}
+            {invalidStockRange && "El stock mínimo no puede superar el stock máximo. "}
+            {invalidCostRange && "El costo mínimo no puede superar el costo máximo."}
           </p>
         )}
 
@@ -896,13 +900,10 @@ export default function ProductsCatalogPage() {
           pagination={{ defaultPageSize: 15, itemLabel: "productos" }}
           loading={loading}
           loadingMode="auto"
-          rowClassName={(product) =>
-            product.active ? undefined : "opacity-60"
-          }
+          rowClassName={(product) => (product.active ? undefined : "opacity-60")}
           emptyState={{
             icon: <UtensilsCrossed className="h-7 w-7" />,
-            title:
-              "No se encontraron productos que coincidan con los criterios de búsqueda.",
+            title: "No se encontraron productos que coincidan con los criterios de búsqueda.",
           }}
         />
       </main>
@@ -916,9 +917,7 @@ export default function ProductsCatalogPage() {
             <DialogTitle className="text-base font-bold text-foreground flex items-center gap-2">
               <ChefHat className="w-5 h-5 text-red-700" />
               <span>
-                {editingProduct
-                  ? "Editar Producto y Receta"
-                  : "Registrar Nuevo Producto"}
+                {editingProduct ? "Editar Producto y Receta" : "Registrar Nuevo Producto"}
               </span>
             </DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground">
@@ -926,8 +925,12 @@ export default function ProductsCatalogPage() {
             </DialogDescription>
             <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
               <span className="text-muted-foreground">Categoría:</span>
-              <span className="rounded-full border border-rose-200 bg-rose-50 px-2.5 py-1 font-semibold capitalize text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">{formCategory}</span>
-              <span className="text-muted-foreground">Se actualiza según el nombre y la descripción.</span>
+              <span className="rounded-full border border-rose-200 bg-rose-50 px-2.5 py-1 font-semibold capitalize text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
+                {formCategory}
+              </span>
+              <span className="text-muted-foreground">
+                Se actualiza según el nombre y la descripción.
+              </span>
             </div>
           </DialogHeader>
 
@@ -935,7 +938,10 @@ export default function ProductsCatalogPage() {
             {/* Datos Básicos */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label htmlFor="product-name" className="block text-xs font-bold text-foreground mb-1">
+                <label
+                  htmlFor="product-name"
+                  className="block text-xs font-bold text-foreground mb-1"
+                >
                   Nombre del Producto <span className="text-red-500">*</span>
                 </label>
                 <Input
@@ -949,7 +955,10 @@ export default function ProductsCatalogPage() {
               </div>
 
               <div>
-                <label htmlFor="product-price" className="block text-xs font-bold text-foreground mb-1">
+                <label
+                  htmlFor="product-price"
+                  className="block text-xs font-bold text-foreground mb-1"
+                >
                   Precio de Venta (S/) <span className="text-red-500">*</span>
                 </label>
                 <Input
@@ -964,17 +973,16 @@ export default function ProductsCatalogPage() {
               </div>
 
               <div>
-                <label htmlFor="product-type" className="block text-xs font-bold text-foreground mb-1">
+                <label
+                  htmlFor="product-type"
+                  className="block text-xs font-bold text-foreground mb-1"
+                >
                   Tipo de producto
                 </label>
                 <AdaptiveSelect
                   id="product-type"
                   value={formType}
-                  onChange={(e) =>
-                    setFormType(
-                      e.target.value as "FinishedProduct" | "RawMaterial",
-                    )
-                  }
+                  onChange={(e) => setFormType(e.target.value as "FinishedProduct" | "RawMaterial")}
                   className="w-full text-xs h-9 rounded-xl border border-input bg-background px-3 focus:outline-none focus:ring-2 focus:ring-primary"
                 >
                   <option value="FinishedProduct">Producto terminado</option>
@@ -983,7 +991,10 @@ export default function ProductsCatalogPage() {
               </div>
 
               <div>
-                <label htmlFor="product-unit" className="block text-xs font-bold text-foreground mb-1">
+                <label
+                  htmlFor="product-unit"
+                  className="block text-xs font-bold text-foreground mb-1"
+                >
                   Unidad de medida
                 </label>
                 <Input
@@ -999,24 +1010,23 @@ export default function ProductsCatalogPage() {
               {editingProduct ? (
                 <p className="sm:col-span-2 rounded-xl bg-muted/50 p-2.5 text-[11px] text-muted-foreground">
                   Stock actual:{" "}
-                  <strong className="font-mono text-foreground">
-                    {editingProduct.stock}
-                  </strong>{" "}
-                  {editingProduct.unitOfMeasure}. El stock sube por compra o
-                  transformación y se corrige con un ajuste en{" "}
-                  <strong>Kardex e Inventario</strong>.
+                  <strong className="font-mono text-foreground">{editingProduct.stock}</strong>{" "}
+                  {editingProduct.unitOfMeasure}. El stock sube por compra o transformación y se
+                  corrige con un ajuste en <strong>Kardex e Inventario</strong>.
                 </p>
               ) : (
                 <p className="sm:col-span-2 rounded-xl bg-muted/50 p-2.5 text-[11px] text-muted-foreground">
-                  El producto nace con stock 0. Agrégalo con una compra, una
-                  transformación o un ajuste en{" "}
-                  <strong>Kardex e Inventario</strong>.
+                  El producto nace con stock 0. Agrégalo con una compra, una transformación o un
+                  ajuste en <strong>Kardex e Inventario</strong>.
                 </p>
               )}
             </div>
 
             <div>
-              <label htmlFor="product-description" className="block text-xs font-bold text-foreground mb-1">
+              <label
+                htmlFor="product-description"
+                className="block text-xs font-bold text-foreground mb-1"
+              >
                 Descripción / Notas de Carta (Opcional)
               </label>
               <textarea
@@ -1035,14 +1045,12 @@ export default function ProductsCatalogPage() {
                 <div>
                   <h4 className="text-xs font-extrabold text-foreground flex items-center gap-1.5 uppercase tracking-wider">
                     <Scale className="w-4 h-4 text-primary" />
-                    <span>
-                      Ingredientes y Cantidades Requeridas (Escandallo)
-                    </span>
+                    <span>Ingredientes y Cantidades Requeridas (Escandallo)</span>
                   </h4>
                   <p className="text-[11px] text-muted-foreground">
-                    Ingredientes por 1 unidad: sirven para costear y son los que
-                    consume una transformación (Compras → Transformación). La
-                    venta descuenta el stock del propio producto.
+                    Ingredientes por 1 unidad: sirven para costear y son los que consume una
+                    transformación (Compras → Transformación). La venta descuenta el stock del
+                    propio producto.
                   </p>
                 </div>
                 <Button
@@ -1059,24 +1067,18 @@ export default function ProductsCatalogPage() {
 
               {formRecipes.length === 0 ? (
                 <div className="text-center py-6 border border-dashed border-border rounded-xl text-muted-foreground text-xs">
-                  <p className="font-medium">
-                    No se han vinculado ingredientes a este producto.
-                  </p>
+                  <p className="font-medium">No se han vinculado ingredientes a este producto.</p>
                   <p className="text-[11px] text-muted-foreground/80 mt-0.5">
-                    Haga clic en &quot;Añadir Ingrediente&quot; para vincular
-                    insumos del almacén con sus cantidades exactas.
+                    Haga clic en &quot;Añadir Ingrediente&quot; para vincular insumos del almacén
+                    con sus cantidades exactas.
                   </p>
                 </div>
               ) : (
                 <div className="flex flex-col gap-2">
                   {formRecipes.map((item, idx) => {
-                    const selectedProduct = ingredients.find(
-                      (s) => s.id === item.ingredientId,
-                    );
+                    const selectedProduct = ingredients.find((s) => s.id === item.ingredientId);
                     const unitCost = selectedProduct
-                      ? selectedProduct.averageCost ||
-                        selectedProduct.lastCost ||
-                        0
+                      ? selectedProduct.averageCost || selectedProduct.lastCost || 0
                       : 0;
                     const lineCost = item.quantityRequired * unitCost;
 
@@ -1087,25 +1089,23 @@ export default function ProductsCatalogPage() {
                       >
                         {/* Selector de Insumo */}
                         <div className="flex-1 min-w-[200px]">
-                          <label htmlFor={`recipe-ingredient-${item.key}`} className="text-[10px] font-bold text-muted-foreground block mb-0.5">
+                          <label
+                            htmlFor={`recipe-ingredient-${item.key}`}
+                            className="text-[10px] font-bold text-muted-foreground block mb-0.5"
+                          >
                             Ingrediente #{idx + 1}
                           </label>
                           <AdaptiveSelect
                             id={`recipe-ingredient-${item.key}`}
                             value={item.ingredientId}
                             onChange={(e) =>
-                              handleUpdateRecipeItem(
-                                idx,
-                                "ingredientId",
-                                Number(e.target.value),
-                              )
+                              handleUpdateRecipeItem(idx, "ingredientId", Number(e.target.value))
                             }
                             className="w-full text-xs h-8 rounded-lg border border-input bg-background px-2 focus:outline-none focus:ring-1 focus:ring-primary"
                           >
                             {ingredients.map((s) => (
                               <option key={s.id} value={s.id}>
-                                {s.name} ({s.unitOfMeasure}) — Stock:{" "}
-                                {s.currentStock}
+                                {s.name} ({s.unitOfMeasure}) — Stock: {s.currentStock}
                               </option>
                             ))}
                           </AdaptiveSelect>
@@ -1113,7 +1113,10 @@ export default function ProductsCatalogPage() {
 
                         {/* Cantidad requerida */}
                         <div className="w-28">
-                          <label htmlFor={`recipe-quantity-${item.key}`} className="text-[10px] font-bold text-muted-foreground block mb-0.5">
+                          <label
+                            htmlFor={`recipe-quantity-${item.key}`}
+                            className="text-[10px] font-bold text-muted-foreground block mb-0.5"
+                          >
                             Cantidad ({selectedProduct?.unitOfMeasure || "und"})
                           </label>
                           <Input
@@ -1171,9 +1174,7 @@ export default function ProductsCatalogPage() {
                   {Number(formPrice) > 0 && (
                     <span
                       className={`font-semibold ${
-                        estimatedFormMargin >= 0
-                          ? "text-emerald-600"
-                          : "text-rose-600"
+                        estimatedFormMargin >= 0 ? "text-emerald-600" : "text-rose-600"
                       }`}
                     >
                       Margen Bruto Estimado: {estimatedFormMargin}%
@@ -1201,9 +1202,7 @@ export default function ProductsCatalogPage() {
               className="bg-red-700 hover:bg-red-800 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-xs cursor-pointer"
             >
               <ChefHat className="w-3.5 h-3.5" />
-              <span>
-                {productSaveLabel}
-              </span>
+              <span>{productSaveLabel}</span>
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -1224,15 +1223,13 @@ export default function ProductsCatalogPage() {
           <div className="py-3 text-xs text-muted-foreground flex flex-col gap-2">
             <p>
               ¿Está seguro de que desea retirar el producto{" "}
-              <strong className="text-foreground">
-                &quot;{productToDeactivate?.name}&quot;
-              </strong>{" "}
+              <strong className="text-foreground">&quot;{productToDeactivate?.name}&quot;</strong>{" "}
               de la carta?
             </p>
             <p className="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 p-2.5 rounded-xl text-amber-800 dark:text-amber-200">
-              ℹ️ El producto se marcará como <strong>Inactivo</strong>. No se
-              eliminarán sus registros contables ni las ventas pasadas donde fue
-              consumido, pero no aparecerá en el salón para nuevos pedidos.
+              ℹ️ El producto se marcará como <strong>Inactivo</strong>. No se eliminarán sus
+              registros contables ni las ventas pasadas donde fue consumido, pero no aparecerá en el
+              salón para nuevos pedidos.
             </p>
           </div>
 
