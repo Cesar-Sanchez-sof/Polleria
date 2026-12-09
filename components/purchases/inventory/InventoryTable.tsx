@@ -249,7 +249,7 @@ export function InventoryTable({ initialProducts }: InventoryTableProps) {
   const handleSaveMinimum = async (productId: number) => {
     if (editingId !== productId) return;
     const num = parseFloat(editValue);
-    if (isNaN(num) || num < 0) {
+    if (Number.isNaN(num) || num < 0) {
       toast.error("El stock mínimo no puede ser negativo");
       setEditingId(null);
       return;

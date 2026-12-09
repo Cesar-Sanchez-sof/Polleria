@@ -23,12 +23,12 @@ import {
   formatCurrency,
   formatDate,
   formatDateTimePeru,
-  type JournalEntryDetail,
+  type JournalEntryDetail as JournalEntryDetailData,
 } from "@/lib/services/accounting/journal-entries.service";
 
 interface JournalEntryDetailProps {
   open: boolean;
-  detail: JournalEntryDetail | null;
+  detail: JournalEntryDetailData | null;
   loading: boolean;
   error: string | null;
   onClose: () => void;

@@ -23,7 +23,7 @@ export async function listAccountingPeriodsService(params: {
   }
   const month = params.month ? Number(params.month) : NaN;
   const year = params.year ? Number(params.year) : new Date().getFullYear();
-  if (!isNaN(month) && month >= 1 && month <= 12) {
+  if (!Number.isNaN(month) && month >= 1 && month <= 12) {
     const startOfMonth = new Date(Date.UTC(year, month - 1, 1));
     const endOfMonth = new Date(Date.UTC(year, month, 0, 23, 59, 59, 999));
     where.startDate = { gte: startOfMonth, lte: endOfMonth };

@@ -130,6 +130,8 @@ export function useSalesManagementState() {
     "solo-listos",
   );
   const [deliveredOrderIds, setDeliveredOrderIds] = useState<Set<number>>(new Set());
+  const cashierState = useCashierState();
+  const { setCashSessionState, setCashChecked } = cashierState;
   // Carga general de datos desde la API
   const loadData = useCallback(async () => {
     try {
@@ -164,17 +166,17 @@ export function useSalesManagementState() {
       // Cargar estado de sesión de caja
       try {
         const cashStatus = await getCashSessionStatus();
-        cashierState.setCashSessionState(cashStatus);
+        setCashSessionState(cashStatus);
       } catch (e) {
         console.warn("Estado de caja no disponible:", e);
       }
     } catch (err: unknown) {
       toast.error(getErrorMessage(err, "Error al conectar con la base de datos."));
     } finally {
-      cashierState.setCashChecked(true);
+      setCashChecked(true);
       setLoading(false);
     }
-  }, [salesDateFilter]);
+  }, [salesDateFilter, setCashChecked, setCashSessionState]);
   useEffect(() => {
     void loadData();
   }, [loadData]);
@@ -202,7 +204,6 @@ export function useSalesManagementState() {
     },
   });
   const orderUiState = useOrderUiState();
-  const cashierState = useCashierState();
   const waiterState = useWaiterPaymentState();
   const customerFormState = useCustomerFormState();
   // Consulta de DNI y RUC con json.pe

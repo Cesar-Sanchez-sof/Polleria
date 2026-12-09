@@ -131,7 +131,7 @@ export function ImageCropperModal({
     ctx.lineTo(cropX + CROP_SIZE, cropY + CROP_SIZE);
     ctx.lineTo(cropX + CROP_SIZE, cropY + CROP_SIZE - bracketSize);
     ctx.stroke();
-  }, [image, zoom, offset, rotation]);
+  }, [image, zoom, offset, rotation, CENTER]);
 
   // Dibujar preview en miniatura
   const drawPreview = useCallback(() => {

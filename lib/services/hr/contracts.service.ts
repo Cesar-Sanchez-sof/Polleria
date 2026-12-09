@@ -259,7 +259,7 @@ export function normalizeContract(
       template_ids: Array.isArray(d?.template_ids) ? d.template_ids.map(Number) : [],
     }))
     .filter((d) => d.template_ids.length > 0);
-  let summary;
+  let summary: ReturnType<typeof evaluateSchedule>;
   try {
     summary = evaluateSchedule(type, schedule, templates);
   } catch (e) {

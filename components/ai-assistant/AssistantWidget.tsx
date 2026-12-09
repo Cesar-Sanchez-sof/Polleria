@@ -802,7 +802,7 @@ export default function AssistantWidget() {
       })
       .catch(() => undefined);
     return () => controller.abort();
-  }, [pathname, onLogin]);
+  }, [pathname, onLogin, state.userKey]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });

@@ -8,7 +8,7 @@
     "build": "prisma generate && next build",
     "prestart": "tsx prisma/seed.ts --auto",
     "start": "next start",
-    "lint": "eslint",
+    "lint": "eslint . --max-warnings 0 && biome check .",
     "lint:fix": "eslint --fix .",
     "biome:check": "biome check .",
     "biome:fix": "biome check --write .",

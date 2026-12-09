@@ -15,6 +15,11 @@
       "!**/build/**"
     ]
   },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
   "formatter": {
     "enabled": true,
     "includes": ["**/*.{js,jsx,ts,tsx,mjs,cjs,mts,cts,css}"],
@@ -24,7 +29,27 @@
     "lineWidth": 100
   },
   "linter": {
-    "enabled": false
+    "enabled": true,
+    "rules": {
+      "preset": "none",
+      "correctness": {
+        "noUndeclaredVariables": "error",
+        "noUnreachable": "error",
+        "noUnusedFunctionParameters": "error"
+      },
+      "suspicious": {
+        "noDebugger": "error",
+        "noDoubleEquals": {
+          "level": "error",
+          "options": {
+            "ignoreNull": true
+          }
+        },
+        "noGlobalIsNan": "error",
+        "noImplicitAnyLet": "error",
+        "noRedeclare": "error"
+      }
+    }
   },
   "assist": {
     "enabled": true,
@@ -33,5 +58,13 @@
         "organizeImports": "on"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["test/load/k6-*.js"],
+      "javascript": {
+        "globals": ["__ENV", "__ITER", "__VU"]
+      }
+    }
+  ]
 }

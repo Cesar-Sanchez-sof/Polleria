@@ -62,7 +62,7 @@ export async function PATCH(request: NextRequest, ctx: IdContext) {
     if (!id || !body) return badRequest();
     const actor = { userId: auth.session.userId, username: auth.session.username };
 
-    let period;
+    let period: Awaited<ReturnType<typeof approvePayrollPeriod>>;
     let description: string;
     if (body.action === "approve") {
       period = await approvePayrollPeriod(id, actor);

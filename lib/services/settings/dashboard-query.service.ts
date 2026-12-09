@@ -36,7 +36,7 @@ export const MAX_MEMORY_ROWS = 50000;
  */
 export function toLimaDate(val: Date | string | number): Date {
   const d = new Date(val);
-  if (isNaN(d.getTime())) return d;
+  if (Number.isNaN(d.getTime())) return d;
   return new Date(d.getTime() - 5 * 3600 * 1000);
 }
 
@@ -71,7 +71,7 @@ export function formatSemanticDate(
   granularity?: DateGranularity,
 ): string {
   const d = hasTime ? toLimaDate(dateVal) : new Date(dateVal);
-  if (isNaN(d.getTime())) return String(dateVal);
+  if (Number.isNaN(d.getTime())) return String(dateVal);
 
   const year = d.getUTCFullYear();
   const monthNum = d.getUTCMonth() + 1;
@@ -119,7 +119,7 @@ function parseFilterValue(value: unknown, dataType: string): unknown {
   }
   if (dataType === "number") {
     const num = Number(value);
-    return isNaN(num) ? 0 : num;
+    return Number.isNaN(num) ? 0 : num;
   }
   if (dataType === "date") {
     return new Date(String(value));
@@ -137,7 +137,7 @@ function toNumber(val: unknown): number {
     return (val as { toNumber: () => number }).toNumber();
   }
   const parsed = Number(val);
-  return isNaN(parsed) ? 0 : parsed;
+  return Number.isNaN(parsed) ? 0 : parsed;
 }
 
 function parseYMD(val: unknown): { y: number; m: number; d: number } | null {
@@ -147,7 +147,7 @@ function parseYMD(val: unknown): { y: number; m: number; d: number } | null {
       return { y: parseInt(match[1], 10), m: parseInt(match[2], 10), d: parseInt(match[3], 10) };
     }
   }
-  if (val instanceof Date && !isNaN(val.getTime())) {
+  if (val instanceof Date && !Number.isNaN(val.getTime())) {
     return { y: val.getUTCFullYear(), m: val.getUTCMonth() + 1, d: val.getUTCDate() };
   }
   return null;

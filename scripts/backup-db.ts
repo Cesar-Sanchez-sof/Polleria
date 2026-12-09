@@ -29,7 +29,7 @@ async function backup() {
         path.join(backupDir, `${table_name}.json`),
         JSON.stringify(
           rows,
-          (key, value) => (typeof value === "bigint" ? value.toString() : value),
+          (_key, value) => (typeof value === "bigint" ? value.toString() : value),
           2,
         ),
         "utf-8",

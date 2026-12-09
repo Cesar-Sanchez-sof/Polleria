@@ -284,7 +284,7 @@ export function PurchaseOrderForm({
       }));
 
     const numVal = parseInt(number, 10);
-    if (isNaN(numVal) || numVal <= 0 || numVal > 99999999) {
+    if (Number.isNaN(numVal) || numVal <= 0 || numVal > 99999999) {
       toast.error("El número de comprobante debe tener un máximo de 8 dígitos");
       return;
     }
