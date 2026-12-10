@@ -582,7 +582,14 @@ describe("Módulo de Mercado Pago - Pruebas Unitarias y de Integración", () => 
             status: "Received",
             tables: [],
             items: [
-              { id: 1, quantity: 1, unitPrice: 65.0, subtotal: 65.0, product: { name: "1 Pollo" } },
+              {
+                id: 1,
+                quantity: 1,
+                itemStatus: "Served",
+                unitPrice: 65.0,
+                subtotal: 65.0,
+                product: { name: "1 Pollo" },
+              },
             ],
           }),
         );
@@ -634,8 +641,20 @@ describe("Módulo de Mercado Pago - Pruebas Unitarias y de Integración", () => 
             status: "Pending",
             tables: [],
             items: [
-              { dish: { name: "1/4 Pollo" }, quantity: 1, unitPrice: 25.0, subtotal: 25.0 },
-              { dish: { name: "Chicha Morada" }, quantity: 2, unitPrice: 10.0, subtotal: 20.0 },
+              {
+                dish: { name: "1/4 Pollo" },
+                quantity: 1,
+                itemStatus: "Served",
+                unitPrice: 25.0,
+                subtotal: 25.0,
+              },
+              {
+                dish: { name: "Chicha Morada" },
+                quantity: 2,
+                itemStatus: "Served",
+                unitPrice: 10.0,
+                subtotal: 20.0,
+              },
             ],
           }),
         );

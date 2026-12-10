@@ -18,6 +18,7 @@ import { usePermissions } from "@/components/personalized/PermissionsProvider";
 import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
 import { AppButton } from "@/components/shared/AppButton";
 import { DataTable, type DataTableColumn } from "@/components/shared/DataTable";
+import { DatePicker } from "@/components/shared/DatePicker";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { SegmentedTabs } from "@/components/shared/SegmentedTabs";
 import { StatCard } from "@/components/shared/StatCard";
@@ -300,12 +301,12 @@ export default function AttendancePage() {
                 ariaLabel="Día anterior"
                 onClick={() => date && setDate(addDaysIso(date, -1))}
               />
-              <Input
-                type="date"
+              <DatePicker
                 value={date ?? ""}
                 max={today ?? undefined}
-                onChange={(e) => e.target.value && setDate(e.target.value)}
-                className="h-9 w-40 text-xs"
+                onChange={(value) => value && setDate(value)}
+                className="w-40"
+                inputClassName="text-xs"
               />
               <AppButton
                 size="sm"

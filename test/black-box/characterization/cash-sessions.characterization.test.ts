@@ -42,6 +42,9 @@ vi.mock("@/lib/prisma", () => ({
       findUnique: m.userFindUnique,
       findFirst: m.userFindFirst,
     },
+    // Sin pedidos activos ni ítems pendientes: el cierre de caja no se bloquea.
+    salesOrder: { findMany: async () => [] },
+    orderItem: { findMany: async () => [] },
   },
 }));
 

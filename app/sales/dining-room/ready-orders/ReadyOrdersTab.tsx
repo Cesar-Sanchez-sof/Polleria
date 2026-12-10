@@ -94,7 +94,6 @@ export function ReadyOrdersTab({
     setReadyFilter,
     readyStatusMode,
     setReadyStatusMode,
-    deliveredOrderIds,
     readyOrdersForDelivery,
     onlyReadyCount,
     displayedDeliveryOrders,
@@ -129,7 +128,7 @@ export function ReadyOrdersTab({
           tone="neutral"
           icon={<PackageCheck />}
           label="Entregados a Mesas"
-          value={deliveredOrderIds.size}
+          value={readyOrdersForDelivery.filter((o) => o.isDelivered).length}
           unit="Entregas"
         />
       </div>

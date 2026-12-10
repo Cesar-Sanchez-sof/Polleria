@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { assertNoServerError, ensureAuthenticated, openFiltersIfCollapsed } from "./helpers/e2e";
+import {
+  assertNoServerError,
+  ensureAuthenticated,
+  markTableOrdersServed,
+  openFiltersIfCollapsed,
+} from "./helpers/e2e";
 
 /**
  * E2E-VENTAS-02:
@@ -161,6 +166,10 @@ test.describe("Escenario 2 (Ventas): Salón con Unión de Mesas, KDS, Bebidas y 
     await expect(page.locator("body")).toContainText(/entregad|Todo Entregado/i, {
       timeout: 15000,
     });
+
+    // 5b. El mozo marca la comanda como entregada en «Pedidos Listos»: el cobro exige platos servidos.
+    await ensureAuthenticated(page, "/sales?tab=kitchen");
+    await markTableOrdersServed(page, mainTableNumber);
 
     // 6. Ir a Ventanilla, seleccionar la mesa, elegir Factura + RUC + Yape QR y emitir
     await ensureAuthenticated(page, "/sales?tab=cashier");

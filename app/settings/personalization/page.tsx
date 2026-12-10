@@ -3,6 +3,7 @@
 import { ImageIcon, Palette, Plus, RotateCcw, Save, Trash2, Upload } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { DatePicker } from "@/components/shared/DatePicker";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -409,13 +410,12 @@ export default function PersonalizationPage() {
                     >
                       Fecha
                     </Label>
-                    <Input
+                    <DatePicker
                       id={`upd-${i}-date`}
-                      type="date"
                       value={item.date}
-                      onChange={(e) => setUpdate(i, { date: e.target.value })}
+                      onChange={(value) => setUpdate(i, { date: value })}
                       disabled={disabled}
-                      className="h-9 text-sm"
+                      inputClassName="text-sm"
                     />
                   </div>
                   <Field

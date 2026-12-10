@@ -2,8 +2,8 @@
 
 import { Calendar, X } from "lucide-react";
 import React from "react";
+import { DatePicker } from "@/components/shared/DatePicker";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AdaptiveSelect } from "@/components/ui/searchable-select";
 import type { DatePreset, WidgetDateRange } from "@/lib/dashboards/widget-schema";
@@ -129,20 +129,20 @@ export function DateRangeWellSection({
           <div className="grid grid-cols-2 gap-1.5 pt-1">
             <div className="space-y-0.5">
               <span className="text-[9px] text-muted-foreground">Desde:</span>
-              <Input
-                type="date"
+              <DatePicker
                 value={dateRange?.from || ""}
-                onChange={(e) => handleCustomDateChange(e.target.value, undefined)}
-                className="h-7 text-[11px] px-1.5"
+                aria-label="Desde"
+                onChange={(value) => handleCustomDateChange(value, undefined)}
+                inputClassName="h-7 text-[11px]"
               />
             </div>
             <div className="space-y-0.5">
               <span className="text-[9px] text-muted-foreground">Hasta:</span>
-              <Input
-                type="date"
+              <DatePicker
                 value={dateRange?.to || ""}
-                onChange={(e) => handleCustomDateChange(undefined, e.target.value)}
-                className="h-7 text-[11px] px-1.5"
+                aria-label="Hasta"
+                onChange={(value) => handleCustomDateChange(undefined, value)}
+                inputClassName="h-7 text-[11px]"
               />
             </div>
           </div>

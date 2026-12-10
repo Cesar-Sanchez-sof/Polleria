@@ -2,6 +2,8 @@
 
 import { AlertTriangle, CalendarClock, CheckCircle2 } from "lucide-react";
 import { useMemo } from "react";
+import { DatePicker } from "@/components/shared/DatePicker";
+import { Typeahead, type TypeaheadItem } from "@/components/shared/Typeahead";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
@@ -24,6 +26,7 @@ import {
   WEEKDAY_LABEL,
 } from "@/lib/services/hr/labor-rules";
 import type { ShiftTemplateDto } from "@/lib/services/hr/shift-templates.service";
+import { formatIsoShortEs } from "@/lib/utils/iso-date";
 
 export interface ContractFormState {
   contract_type: ContractTypeCode;
@@ -118,6 +121,12 @@ export function useScheduleSummary(state: ContractFormState, templates: ShiftTem
   }, [state, templates]);
 }
 
+/** Opciones del combo; si el valor actual (p. ej. de un contrato anterior) no está en la lista, se conserva como opción. */
+function optionsWithCurrent(options: readonly string[], current: string): TypeaheadItem[] {
+  const list = current && !options.includes(current) ? [...options, current] : options;
+  return list.map((option) => ({ value: option, label: option }));
+}
+
 const POSITIONS = [
   "Mozo(a)",
   "Cajero(a)",
@@ -206,61 +215,52 @@ export function ContractTermsFields({
         <Label htmlFor="position">
           Cargo <span className="text-red-500">*</span>
         </Label>
-        <Input
+        <Typeahead
           id="position"
-          list="hr-positions"
-          maxLength={40}
+          className="w-full"
+          items={optionsWithCurrent(POSITIONS, v.position)}
           value={v.position}
-          onChange={(e) => onChange({ position: e.target.value })}
-          placeholder="Mozo(a), cocinero(a)…"
+          onValueChange={(position) => onChange({ position })}
+          placeholder="Selecciona o busca el cargo"
+          clearable={false}
         />
-        <datalist id="hr-positions">
-          {POSITIONS.map((p) => (
-            <option key={p} value={p} />
-          ))}
-        </datalist>
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="area">
           Área <span className="text-red-500">*</span>
         </Label>
-        <Input
+        <Typeahead
           id="area"
-          list="hr-areas"
-          maxLength={30}
+          className="w-full"
+          items={optionsWithCurrent(AREAS, v.area)}
           value={v.area}
-          onChange={(e) => onChange({ area: e.target.value })}
-          placeholder="Salón, cocina, caja…"
+          onValueChange={(area) => onChange({ area })}
+          placeholder="Selecciona o busca el área"
+          clearable={false}
         />
-        <datalist id="hr-areas">
-          {AREAS.map((a) => (
-            <option key={a} value={a} />
-          ))}
-        </datalist>
       </div>
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="start_date">
           Fecha de inicio <span className="text-red-500">*</span>
         </Label>
-        <Input
+        <DatePicker
           id="start_date"
-          type="date"
           value={v.start_date}
-          onChange={(e) => onChange({ start_date: e.target.value })}
+          onChange={(value) => onChange({ start_date: value })}
         />
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="end_date">
           Fecha de término {needsEnd && <span className="text-red-500">*</span>}
         </Label>
-        <Input
+        <DatePicker
           id="end_date"
-          type="date"
           value={v.end_date}
           min={v.start_date}
           disabled={v.contract_type === "Indeterminado"}
-          onChange={(e) => onChange({ end_date: e.target.value })}
+          placeholder={v.contract_type === "Indeterminado" ? "Sin fecha de término" : "DD/MM/AAAA"}
+          onChange={(value) => onChange({ end_date: value })}
         />
         {v.contract_type === "Indeterminado" && (
           <p className="text-[11px] text-muted-foreground">
@@ -272,13 +272,17 @@ export function ContractTermsFields({
       {trial && (
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="trial_end_date">Fin del periodo de prueba</Label>
-          <Input
+          <DatePicker
             id="trial_end_date"
-            type="date"
             value={v.trial_end_date}
             min={v.start_date}
-            placeholder={v.start_date ? trialEndFor(v.start_date) : ""}
-            onChange={(e) => onChange({ trial_end_date: e.target.value })}
+            clearable
+            placeholder={
+              v.start_date
+                ? `Por defecto ${formatIsoShortEs(trialEndFor(v.start_date))}`
+                : "DD/MM/AAAA"
+            }
+            onChange={(value) => onChange({ trial_end_date: value })}
           />
           <p className="text-[11px] text-muted-foreground">
             Por defecto 3 meses{v.start_date ? ` (hasta el ${trialEndFor(v.start_date)})` : ""}.

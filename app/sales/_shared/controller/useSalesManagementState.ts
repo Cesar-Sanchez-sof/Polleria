@@ -2,7 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useRealtimeEvents } from "@/hooks/useRealtimeEvents";
 import { getCashSessionStatus } from "@/lib/services/sales/cash-register.service";
@@ -22,6 +22,8 @@ import {
   type TableItem,
   type TablesSummary,
 } from "@/lib/services/sales/tables.service";
+import { playAlertSound } from "@/lib/utils/alert-sound";
+import { findDrinkReminders, isOwnOrder, type ReminderOrder } from "@/lib/utils/waiter-alerts";
 import {
   getErrorMessage,
   isRecord,
@@ -180,6 +182,36 @@ export function useSalesManagementState() {
   useEffect(() => {
     void loadData();
   }, [loadData]);
+  // Recordatorio sonoro de bebidas que tardan en entregarse (solo pedidos creados en este dispositivo).
+  const allOrdersRef = useRef<OrderSummary[]>([]);
+  allOrdersRef.current = allOrders;
+  const drinkRemindersRef = useRef<Map<number, number>>(new Map());
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      const now = Date.now();
+      const candidates: ReminderOrder[] = allOrdersRef.current.map((order) => ({
+        id: order.id,
+        status: order.status,
+        orderedAt: order.orderedAt,
+        items: order.items.flatMap((it) =>
+          it.id === undefined
+            ? []
+            : [{ id: it.id, name: it.name, itemStatus: it.itemStatus ?? "Pending" }],
+        ),
+      }));
+      const due = findDrinkReminders(
+        candidates,
+        (orderId) => isOwnOrder(window.localStorage, orderId, now),
+        now,
+        drinkRemindersRef.current,
+      );
+      if (due.length === 0) return;
+      due.forEach((itemId) => drinkRemindersRef.current.set(itemId, now));
+      playAlertSound("reminder");
+      toast.warning(`Recordatorio: ${due.length} bebida(s) pendiente(s) de entregar.`);
+    }, 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
   // Conexión en tiempo real para sincronizar automáticamente Mozos, Cocina, Bebidas y Caja
   const { isConnected: isRealtimeConnected } = useRealtimeEvents({
     onOrderCreated: (payload) => {
@@ -190,6 +222,10 @@ export function useSalesManagementState() {
       void loadData();
       if (payload?.newStatus === "Ready") {
         toast.success(`Platos listos en cocina para Comanda #${payload?.orderId || ""}`);
+        // El sonido de "listo para entregar" suena solo en el dispositivo del mozo que creó el pedido.
+        if (isOwnOrder(window.localStorage, Number(payload?.orderId))) {
+          playAlertSound("ready");
+        }
       }
     },
     onDrinkDispatched: () => {

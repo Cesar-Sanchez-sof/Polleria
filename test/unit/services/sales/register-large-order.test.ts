@@ -60,6 +60,7 @@ describe("cobro de PED-23029459", () => {
       productId: 7,
       quantity,
       billedQuantity: 0,
+      itemStatus: "Served",
       unitPrice: 21.9,
       subtotal: quantity * 21.9,
       notes: null,

@@ -9,9 +9,11 @@ import {
   UserPlus,
   UserX,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { usePermissions } from "@/components/personalized/PermissionsProvider";
 import { AppButton } from "@/components/shared/AppButton";
+import { DatePicker } from "@/components/shared/DatePicker";
+import { Typeahead, type TypeaheadItem } from "@/components/shared/Typeahead";
 import {
   Dialog,
   DialogContent,
@@ -141,7 +143,7 @@ export function HireWizard({
     if (current === "Datos personales") {
       if (!/^\d{8}$/.test(personal.dni)) return "El DNI debe tener 8 dígitos";
       if (!personal.first_name.trim() || !personal.paternal_last_name.trim())
-        return "Completa el nombre y el apellido paterno";
+        return "Pulsa «Consultar RENIEC» para completar el nombre y los apellidos";
       const birthError = birthDateError(personal.birth_date);
       if (birthError) return birthError;
     }
@@ -498,33 +500,41 @@ function WithoutContractPicker({
       .then((list) => setRows(list.filter((e) => !e.contract)))
       .catch(() => setRows([]));
   }, []);
+  // El DNI es el valor de cada opción: es único y entra en la búsqueda junto con el nombre.
+  const items = useMemo<TypeaheadItem[]>(
+    () =>
+      (rows ?? []).map((e) => ({
+        value: e.dni,
+        label: e.full_name,
+        description: `DNI ${e.dni}${e.active ? "" : " · cesado (reingreso)"}`,
+      })),
+    [rows],
+  );
+  const selectedDni = rows?.find((r) => r.employee_id === value)?.dni ?? "";
   return (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor="nc-employee">
         Trabajador <span className="text-red-500">*</span>
       </Label>
-      <NativeSelect
+      <Typeahead
         id="nc-employee"
         className="w-full"
-        value={value ?? ""}
-        onChange={(e) => {
-          const found = rows?.find((r) => r.employee_id === Number(e.target.value));
-          onChange(found ? { employee_id: found.employee_id, full_name: found.full_name } : null);
-        }}
-      >
-        <NativeSelectOption value="">
-          {rows === null
+        items={items}
+        value={selectedDni}
+        disabled={!rows?.length}
+        placeholder={
+          rows === null
             ? "Cargando…"
             : rows.length
-              ? "Selecciona a quién contratar"
-              : "Todo el personal ya tiene contrato vigente"}
-        </NativeSelectOption>
-        {(rows ?? []).map((e) => (
-          <NativeSelectOption key={e.employee_id} value={e.employee_id}>
-            {e.full_name} · DNI {e.dni} {e.active ? "" : "(cesado: reingreso)"}
-          </NativeSelectOption>
-        ))}
-      </NativeSelect>
+              ? "Busca por DNI o nombre"
+              : "Todo el personal ya tiene contrato vigente"
+        }
+        emptyText="Ningún trabajador coincide con la búsqueda"
+        onValueChange={(dni) => {
+          const found = rows?.find((r) => r.dni === dni);
+          onChange(found ? { employee_id: found.employee_id, full_name: found.full_name } : null);
+        }}
+      />
       <p className="text-[11px] text-muted-foreground">
         Para alguien que aún no está registrado usa Empleados → «Contratar personal».
       </p>
@@ -767,13 +777,12 @@ export function TerminateDialog({
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="t-date">Último día de labores</Label>
-            <Input
+            <DatePicker
               id="t-date"
-              type="date"
               value={date}
               min={contract.start_date}
               max={contract.end_date ?? undefined}
-              onChange={(e) => setDate(e.target.value)}
+              onChange={setDate}
             />
           </div>
           <div className="flex flex-col gap-1.5">

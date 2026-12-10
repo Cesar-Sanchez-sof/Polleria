@@ -15,6 +15,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { formatCurrency } from "@/lib/services/sales/tables.service";
 import { isBeverage } from "@/lib/utils/product-category";
+import { sanitizeOrderNote } from "@/lib/utils/text-input";
 import { getItemNoteBadgeClass, getOrderDialogTitle } from "./orderDialogHelpers";
 
 export function OrderTakeDialog({
@@ -262,9 +263,9 @@ export function OrderTakeDialog({
           </label>
           <Input
             id="order-table-note"
-            placeholder="Ej: Mesa con niños pequeños, traer servilletas extra, etc."
+            placeholder="Ej: Mesa con niños pequeños, traer servilletas extra (solo letras y números)"
             value={tableNote}
-            onChange={(e) => setTableNote(e.target.value)}
+            onChange={(e) => setTableNote(sanitizeOrderNote(e.target.value))}
             className="bg-slate-50 text-xs h-8 rounded-lg"
           />
         </div>

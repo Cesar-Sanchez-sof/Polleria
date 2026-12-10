@@ -4,6 +4,7 @@ import { CreditCard, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { toast } from "sonner";
+import { DatePicker } from "@/components/shared/DatePicker";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -176,13 +177,7 @@ export function RegisterPaymentDialog({
             <Label htmlFor="paymentDate" className="text-sm font-medium">
               Fecha de Pago
             </Label>
-            <Input
-              id="paymentDate"
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              className="h-9"
-            />
+            <DatePicker id="paymentDate" value={date} onChange={setDate} />
           </div>
 
           <DialogFooter className="gap-2 sm:gap-0 pt-2">

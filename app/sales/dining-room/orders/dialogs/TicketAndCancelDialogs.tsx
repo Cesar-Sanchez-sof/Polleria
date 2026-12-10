@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { formatCurrency } from "@/lib/services/sales/tables.service";
+import { sanitizeAlphanumericText } from "@/lib/utils/text-input";
 
 export function TicketAndCancelDialogs({
   controller,
@@ -261,8 +262,8 @@ export function TicketAndCancelDialogs({
               <textarea
                 id="cancel-reason"
                 value={cancelReason}
-                onChange={(e) => setCancelReason(e.target.value)}
-                placeholder="Indique detalladamente el motivo de la cancelación..."
+                onChange={(e) => setCancelReason(sanitizeAlphanumericText(e.target.value))}
+                placeholder="Indique el motivo de la cancelación (solo letras y números)"
                 rows={3}
                 className="w-full text-xs rounded-xl border border-slate-200 p-2.5 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500"
               />

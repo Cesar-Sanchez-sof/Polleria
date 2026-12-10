@@ -11,6 +11,7 @@ import {
   uploadVoucherToS3,
 } from "@/lib/services/integrations/s3-storage.service";
 import { findOrCreateCustomerForSale } from "@/lib/services/sales/customers.service";
+import { assertItemsServed } from "@/lib/services/sales/order-service-status";
 import { createVoucherPdf } from "@/lib/services/sales/voucher-pdf";
 import {
   getPrinterConfig,
@@ -265,6 +266,12 @@ export async function registerSale(body: RegisterSaleInput): Promise<RegisterSal
   if (selectedItems.length === 0) {
     throw new ConflictError("El pedido ya no tiene productos pendientes de facturación.");
   }
+
+  assertItemsServed(
+    order.code,
+    selectedItems.map((selection) => selection.item),
+    order.status,
+  );
 
   const roundedTotal = calculateRoundedSaleTotal(
     selectedItems.map((selection) => selection.subtotal),

@@ -76,8 +76,8 @@ async function main() {
   );
   r = await new Session().login("admin", "Incorrecta123");
   check(
-    "Contraseña incorrecta → 401 «Usuario o contraseña incorrectos»",
-    r.status === 401 && /incorrectos/i.test(msg(r)),
+    "Contraseña incorrecta → 401 «Credenciales inválidas»",
+    r.status === 401 && /inv[aá]lidas/i.test(msg(r)),
     `${r.status} ${msg(r)}`,
   );
   const wrong = msg(r);

@@ -2,7 +2,9 @@ import { expect, test } from "@playwright/test";
 import {
   assertNoServerError,
   ensureAuthenticated,
+  fillDateField,
   openFiltersIfCollapsed,
+  pickMonthField,
   uniqueTag,
 } from "./helpers/e2e";
 
@@ -108,8 +110,8 @@ test.describe("Escenario 8 (Recursos Humanos): Permisos, Planilla, Boleta y Asie
     // Probar fechas del mes hasta encontrar una libre sin cruce de permisos previos
     let registered = false;
     for (const leaveDate of candidateDays) {
-      await leaveDialog.locator("#l-start").fill(leaveDate);
-      await leaveDialog.locator("#l-end").fill(leaveDate);
+      await fillDateField(leaveDialog.locator("#l-start"), leaveDate);
+      await fillDateField(leaveDialog.locator("#l-end"), leaveDate);
       await leaveDialog.getByRole("button", { name: /^Registrar$/i }).click();
 
       const outcome = await Promise.race([
@@ -157,9 +159,7 @@ test.describe("Escenario 8 (Recursos Humanos): Permisos, Planilla, Boleta y Asie
     // 3. Ir a Planilla de Sueldos y seleccionar el mes actual (ej. 2026-12)
     await ensureAuthenticated(page, "/hr/payroll");
     await openFiltersIfCollapsed(page);
-    const monthInput = page.getByLabel("Mes de la planilla");
-    await expect(monthInput).toBeVisible({ timeout: 15000 });
-    await monthInput.fill(currentMonth);
+    await pickMonthField(page, "Mes de la planilla", currentMonth);
 
     await expect(page.locator("table tbody tr").first()).toBeVisible({ timeout: 20000 });
 

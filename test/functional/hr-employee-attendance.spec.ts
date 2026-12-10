@@ -3,6 +3,7 @@ import {
   assertNoServerError,
   ensureAuthenticated,
   openFiltersIfCollapsed,
+  pickTypeaheadOption,
   uniqueDni,
   uniqueTag,
 } from "./helpers/e2e";
@@ -32,16 +33,31 @@ test.describe("Escenario 7 (Recursos Humanos): Contratación, Contratos, Asisten
 
     // Paso 1 del wizard: Datos personales
     await hireDialog.locator("#p-dni").fill(dni);
-    await hireDialog.locator("#p-first_name").fill(firstName);
-    await hireDialog.locator("#p-paternal_last_name").fill(lastName);
+    // Nombres y apellidos son de solo lectura: se completan con «Consultar RENIEC». Se simula la
+    // respuesta del proveedor externo (json.pe) para que la prueba sea determinista y sin cuota.
+    await page.route("**/api/document-lookup**", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          success: true,
+          data: { names: firstName, paternalLastName: lastName, maternalLastName: "Prueba" },
+        }),
+      }),
+    );
+    await expect(hireDialog.locator("#p-first_name")).not.toBeEditable();
+    await hireDialog.getByRole("button", { name: /Consultar RENIEC/i }).click();
+    await expect(hireDialog.locator("#p-first_name")).toHaveValue(firstName, { timeout: 15000 });
+    await expect(hireDialog.locator("#p-paternal_last_name")).toHaveValue(lastName);
+    await expect(hireDialog.locator("#p-paternal_last_name")).not.toBeEditable();
     await hireDialog.locator("#p-phone").fill("987654321");
     await hireDialog.locator("#p-email").fill(`${dni}@e2e.pe`);
     await hireDialog.getByRole("button", { name: /Continuar/i }).click();
 
     // Paso 2 del wizard: Contrato
     await expect(hireDialog.locator("#position")).toBeVisible({ timeout: 10000 });
-    await hireDialog.locator("#position").fill("Mozo(a)");
-    await hireDialog.locator("#area").fill("Salón");
+    await pickTypeaheadOption(hireDialog.locator("#position"), "Mozo(a)");
+    await pickTypeaheadOption(hireDialog.locator("#area"), "Salón");
     await hireDialog.locator("#base_salary").fill("1130");
     await hireDialog.getByRole("button", { name: /Continuar/i }).click();
 

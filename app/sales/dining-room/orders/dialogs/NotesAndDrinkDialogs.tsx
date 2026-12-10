@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { sanitizeAlphanumericText } from "@/lib/utils/text-input";
 
 export function NotesAndDrinkDialogs({
   controller,
@@ -42,9 +43,9 @@ export function NotesAndDrinkDialogs({
           </DialogHeader>
           <div className="py-2">
             <Input
-              placeholder="Ej: Papas bien doradas, sin mayonesa, etc."
+              placeholder="Ej: Papas bien doradas sin mayonesa (solo letras y números)"
               value={noteText}
-              onChange={(e) => setNoteText(e.target.value)}
+              onChange={(e) => setNoteText(sanitizeAlphanumericText(e.target.value))}
               className="bg-slate-50 text-xs h-9 rounded-xl"
             />
           </div>
@@ -161,8 +162,8 @@ export function NotesAndDrinkDialogs({
               <Input
                 id="drink-extra-notes"
                 value={drinkExtraNotes}
-                onChange={(e) => setDrinkExtraNotes(e.target.value)}
-                placeholder="Ej: con vasos con hielo, sin hielo, con limón..."
+                onChange={(e) => setDrinkExtraNotes(sanitizeAlphanumericText(e.target.value))}
+                placeholder="Ej: con vasos con hielo o con limón (solo letras y números)"
                 className="h-8 text-xs rounded-xl bg-slate-50 dark:bg-slate-950/50"
               />
             </div>
