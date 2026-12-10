@@ -147,10 +147,11 @@ export async function pickTypeaheadOption(input: Locator, label: string): Promis
  * platos estén servidos. Requiere tener abierta la pestaña `/sales?tab=kitchen`.
  */
 export async function markTableOrdersServed(page: Page, tableNumber: number): Promise<void> {
+  // La vista abre en «Solo Listos»: se espera el botón (isVisible no espera) y se pasa a «Todos los
+  // Activos» para que la tarjeta siga visible después de marcarla como entregada.
   const allActive = page.getByRole("button", { name: /Todos los Activos/i });
-  if (await allActive.isVisible().catch(() => false)) {
-    await allActive.click();
-  }
+  await expect(allActive).toBeVisible({ timeout: 20000 });
+  await allActive.click();
 
   const pendingCards = page
     .locator("[data-slot='card']")
@@ -169,5 +170,11 @@ export async function markTableOrdersServed(page: Page, tableNumber: number): Pr
     await expect(pendingCards).toHaveCount(remaining - 1, { timeout: 15000 });
     remaining = await pendingCards.count();
   }
-  await expect(page.getByText(/Entregado a Mesa/i).first()).toBeVisible({ timeout: 10000 });
+  // Confirmación visible: la tarjeta pasa a «Entregado a Mesa» o aparece el aviso de entrega.
+  await expect(
+    page
+      .getByText(/Entregado a Mesa/i)
+      .or(page.getByText(/entregada con éxito/i))
+      .first(),
+  ).toBeVisible({ timeout: 10000 });
 }
