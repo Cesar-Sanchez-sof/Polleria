@@ -1,9 +1,9 @@
 "use client";
 
+import { DatePicker } from "@/components/shared/DatePicker";
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   Eye,
   CreditCard,
@@ -451,20 +451,22 @@ export function PurchasesTable({ initialInvoices, paymentTypes }: PurchasesTable
             <div className="flex flex-wrap items-end gap-2">
               <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                 Desde
-                <Input
-                  type="date"
+                <DatePicker
                   value={customStart}
-                  onChange={(e) => setCustomStart(e.target.value)}
-                  className="h-9 w-36 bg-background text-xs"
+                  max={customEnd || undefined}
+                  onChange={setCustomStart}
+                  className="w-40"
+                  inputClassName="bg-background text-xs"
                 />
               </label>
               <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                 Hasta
-                <Input
-                  type="date"
+                <DatePicker
                   value={customEnd}
-                  onChange={(e) => setCustomEnd(e.target.value)}
-                  className="h-9 w-36 bg-background text-xs"
+                  min={customStart || undefined}
+                  onChange={setCustomEnd}
+                  className="w-40"
+                  inputClassName="bg-background text-xs"
                 />
               </label>
               {(customStart || customEnd) && (

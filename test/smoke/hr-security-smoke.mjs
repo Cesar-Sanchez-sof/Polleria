@@ -68,7 +68,7 @@ async function main() {
   let r = await admin.login("admin", ADMIN_PASSWORD);
   check("Login admin válido (200)", r.status === 200 && admin.cookie !== "", `${r.status} ${msg(r)}`);
   r = await new Session().login("admin", "Incorrecta123");
-  check("Contraseña incorrecta → 401 «Usuario o contraseña incorrectos»", r.status === 401 && /incorrectos/i.test(msg(r)), `${r.status} ${msg(r)}`);
+  check("Contraseña incorrecta → 401 «Credenciales inválidas»", r.status === 401 && /inv[aá]lidas/i.test(msg(r)), `${r.status} ${msg(r)}`);
   const wrong = msg(r);
   r = await new Session().login("noexiste99", "Prueba2026");
   check("Usuario inexistente → mismo mensaje (no revela si existe)", r.status === 401 && msg(r) === wrong, `${r.status} ${msg(r)}`);

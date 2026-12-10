@@ -1,10 +1,10 @@
 "use client";
 
+import { DatePicker } from "@/components/shared/DatePicker";
 import React, { useState, useMemo } from "react";
 import { DataTable, type DataTableColumn } from "@/components/shared/DataTable";
 import { RowActions } from "@/components/shared/RowActions";
 import { StatusBadge } from "@/components/shared/StatusBadge";
-import { Input } from "@/components/ui/input";
 import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
 import {
   TransformationDetailDialog,
@@ -231,13 +231,11 @@ export function TransformationsTable({
         <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
           {/* Filtro por Fecha */}
           Fecha
-          <Input
-            type="date"
+          <DatePicker
             value={dateFilter}
-            onChange={(e) => {
-              setDateFilter(e.target.value);
-            }}
-            className="h-9 w-[140px] bg-background text-xs"
+            onChange={setDateFilter}
+            className="w-40"
+            inputClassName="bg-background text-xs"
           />
         </label>
         </AdvancedFilterBar>

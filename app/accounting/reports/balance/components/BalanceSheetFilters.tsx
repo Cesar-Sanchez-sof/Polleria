@@ -1,7 +1,7 @@
 "use client";
 
+import { DatePicker } from "@/components/shared/DatePicker";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { FunnelX, Printer } from "lucide-react";
 
 interface Props {
@@ -30,13 +30,13 @@ export function BalanceSheetFilters({
           >
             Fecha de corte
           </label>
-          <Input
+          <DatePicker
             id="balance-as-of"
-            type="date"
             value={asOf}
-            onChange={(e) => onAsOf(e.target.value)}
+            onChange={onAsOf}
             aria-label="Fecha de corte del balance general"
-            className="h-9 w-40 rounded-lg border-slate-200 bg-white text-xs shadow-none"
+            className="w-40"
+            inputClassName="rounded-lg border-slate-200 bg-white text-xs shadow-none"
           />
         </div>
 

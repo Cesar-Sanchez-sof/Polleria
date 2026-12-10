@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Search } from "lucide-react";
 import { AppButton } from "@/components/shared/AppButton";
+import { DatePicker } from "@/components/shared/DatePicker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -66,6 +67,11 @@ export function birthDateError(birth: string): string | null {
   return birth && birth > todayLimaIso() ? "La fecha de nacimiento no puede ser futura" : null;
 }
 
+/** Nombres y apellidos: solo lectura, se completan con la consulta a RENIEC. */
+const RENIEC_LOCKED = { readOnly: true, placeholder: "Se completa con RENIEC", className: "bg-muted/50 cursor-not-allowed" } as const;
+
+const CLEARED_NAMES = { first_name: "", middle_name: "", paternal_last_name: "", maternal_last_name: "" } as const;
+
 export function PersonalFields({ value, onChange }: { value: PersonalData; onChange: (p: Partial<PersonalData>) => void }) {
   const [looking, setLooking] = useState(false);
   const [lookupError, setLookupError] = useState<string | null>(null);
@@ -115,7 +121,11 @@ export function PersonalFields({ value, onChange }: { value: PersonalData; onCha
           <Input
             id="p-dni"
             value={value.dni}
-            onChange={(e) => onChange({ dni: e.target.value.replace(/\D/g, "").slice(0, 8) })}
+            onChange={(e) => {
+              const dni = e.target.value.replace(/\D/g, "").slice(0, 8);
+              // Los nombres solo vienen de RENIEC: si cambia el DNI se vacían para no mezclar datos de otro documento.
+              onChange(dni === value.dni ? { dni } : { dni, ...CLEARED_NAMES });
+            }}
             inputMode="numeric"
             maxLength={8}
             className="font-mono"
@@ -126,11 +136,24 @@ export function PersonalFields({ value, onChange }: { value: PersonalData; onCha
         </div>
         {lookupError && <p className="text-xs text-rose-600">{lookupError}</p>}
       </div>
-      {field("first_name", "Nombre", { maxLength: 50 }, true)}
-      {field("middle_name", "Segundo nombre", { maxLength: 50 })}
-      {field("paternal_last_name", "Apellido paterno", { maxLength: 50 }, true)}
-      {field("maternal_last_name", "Apellido materno", { maxLength: 50 })}
-      {field("birth_date", "Fecha de nacimiento", { type: "date", max: todayLimaIso(), "aria-invalid": Boolean(birthDateError(value.birth_date)) })}
+      {field("first_name", "Nombre", { ...RENIEC_LOCKED }, true)}
+      {field("middle_name", "Segundo nombre", { ...RENIEC_LOCKED })}
+      {field("paternal_last_name", "Apellido paterno", { ...RENIEC_LOCKED }, true)}
+      {field("maternal_last_name", "Apellido materno", { ...RENIEC_LOCKED })}
+      <p className="-mt-2 text-[11px] text-muted-foreground sm:col-span-2">
+        Los nombres y apellidos vienen de RENIEC: usa «Consultar RENIEC» con el DNI. No se pueden editar a mano.
+      </p>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="p-birth_date">Fecha de nacimiento</Label>
+        <DatePicker
+          id="p-birth_date"
+          value={value.birth_date}
+          max={todayLimaIso()}
+          clearable
+          invalid={Boolean(birthDateError(value.birth_date))}
+          onChange={(birth_date) => onChange({ birth_date })}
+        />
+      </div>
       {birthDateError(value.birth_date) && (
         <p role="alert" className="-mt-2 text-xs font-medium text-rose-600 sm:col-span-2">
           {birthDateError(value.birth_date)}

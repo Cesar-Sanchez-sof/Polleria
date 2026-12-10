@@ -60,7 +60,7 @@ describe("auth.service - Servicio de Autenticación de Dominio", () => {
 
     it("registra LOGIN_FAILED cuando las credenciales son incorrectas", async () => {
       vi.spyOn(usersService, "authenticate").mockRejectedValueOnce(
-        new usersService.UserError("Usuario o contraseña incorrectos", 401)
+        new usersService.UserError("Credenciales inválidas", 401)
       );
       const logAuditSpy = vi.spyOn(auditService, "logAudit").mockResolvedValueOnce(undefined);
 
@@ -70,7 +70,7 @@ describe("auth.service - Servicio de Autenticación de Dominio", () => {
           password: "WrongPassword",
           ipAddress: "192.168.1.50",
         })
-      ).rejects.toThrow("Usuario o contraseña incorrectos");
+      ).rejects.toThrow("Credenciales inválidas");
 
       expect(logAuditSpy).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -78,7 +78,7 @@ describe("auth.service - Servicio de Autenticación de Dominio", () => {
           module: "Seguridad",
           entity: "Sesión",
           ipAddress: "192.168.1.50",
-          details: { reason: "Usuario o contraseña incorrectos" },
+          details: { reason: "Credenciales inválidas" },
         })
       );
     });

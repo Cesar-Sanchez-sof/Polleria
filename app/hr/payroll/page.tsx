@@ -1,5 +1,7 @@
 "use client";
 
+import { MonthPicker } from "@/components/shared/MonthPicker";
+import { DatePicker } from "@/components/shared/DatePicker";
 import { useCallback, useEffect, useState } from "react";
 import { Banknote, BookOpenCheck, Calculator, CheckCircle2, Edit2, Eye, FileText, Landmark, RotateCcw, Users, Wallet } from "lucide-react";
 import { toast } from "sonner";
@@ -223,7 +225,7 @@ export default function PayrollPage() {
             resultCount={visibleLines.length}
             itemLabel="boletas"
           >
-            <Input type="month" value={month} max={todayIso().slice(0, 7)} onChange={(e) => e.target.value && setMonth(e.target.value)} className="h-9 w-44 text-xs" aria-label="Mes de la planilla" />
+            <MonthPicker value={month} max={todayIso().slice(0, 7)} onChange={(value) => value && setMonth(value)} className="w-44" inputClassName="text-xs" aria-label="Mes de la planilla" />
           </AdvancedFilterBar>
         )}
         <DataTable
@@ -407,7 +409,7 @@ function PayDialog({ period, onClose, onPaid }: { period: PayrollPeriodDto; onCl
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="pp-date">Fecha de pago</Label>
-            <Input id="pp-date" type="date" value={date} max={todayIso()} onChange={(e) => setDate(e.target.value)} />
+            <DatePicker id="pp-date" value={date} max={todayIso()} onChange={setDate} />
           </div>
         </div>
         {error && <p className="text-sm font-medium text-rose-600">{error}</p>}

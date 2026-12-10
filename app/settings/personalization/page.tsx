@@ -1,5 +1,6 @@
 "use client";
 
+import { DatePicker } from "@/components/shared/DatePicker";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ImageIcon,
@@ -442,13 +443,11 @@ export default function PersonalizationPage() {
                     >
                       Fecha
                     </Label>
-                    <Input
+                    <DatePicker
                       id={`upd-${i}-date`}
-                      type="date"
                       value={item.date}
-                      onChange={(e) => setUpdate(i, { date: e.target.value })}
+                      onChange={(date) => setUpdate(i, { date })}
                       disabled={disabled}
-                      className="h-9 text-sm"
                     />
                   </div>
                   <Field

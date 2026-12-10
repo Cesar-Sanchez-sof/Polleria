@@ -1,5 +1,6 @@
 "use client";
 
+import { DatePicker } from "@/components/shared/DatePicker";
 import { useCallback, useEffect, useState } from "react";
 import { Eye, ShieldCheck } from "lucide-react";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
@@ -151,8 +152,8 @@ export default function AuditPage() {
                 </Button>
               }
             >
-              <Input type="date" className="w-36" aria-label="Desde" value={filters.from} onChange={change("from")} />
-              <Input type="date" className="w-36" aria-label="Hasta" value={filters.to} onChange={change("to")} />
+              <DatePicker className="w-40" aria-label="Desde" value={filters.from} max={filters.to || undefined} onChange={(from) => setFilters((f) => ({ ...f, from }))} />
+              <DatePicker className="w-40" aria-label="Hasta" value={filters.to} min={filters.from || undefined} onChange={(to) => setFilters((f) => ({ ...f, to }))} />
               <Input className="w-32" placeholder="Usuario" aria-label="Usuario" value={filters.user} onChange={change("user")} />
               <NativeSelect className="w-44" aria-label="Acción" value={filters.action} onChange={change("action")}>
                 <option value="">Todas las acciones</option>

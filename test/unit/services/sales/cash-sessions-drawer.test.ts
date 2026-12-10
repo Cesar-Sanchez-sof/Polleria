@@ -7,6 +7,8 @@ const m = vi.hoisted(() => ({
   sessionCreate: vi.fn(),
   sessionUpdate: vi.fn(),
   userFindUnique: vi.fn(),
+  orderFindMany: vi.fn(),
+  itemFindMany: vi.fn(),
   notify: vi.fn(),
   logAudit: vi.fn(),
 }));
@@ -16,6 +18,8 @@ vi.mock("@/lib/prisma", () => ({
     cashRegister: { findFirst: m.registerFindFirst },
     cashSession: { findFirst: m.sessionFindFirst, findUnique: m.sessionFindUnique, create: m.sessionCreate, update: m.sessionUpdate },
     user: { findUnique: m.userFindUnique, findFirst: vi.fn() },
+    salesOrder: { findMany: m.orderFindMany },
+    orderItem: { findMany: m.itemFindMany },
   },
 }));
 vi.mock("@/lib/auth/current-session", () => ({ currentSession: vi.fn().mockResolvedValue(null) }));
@@ -37,6 +41,8 @@ beforeEach(() => {
   m.registerFindFirst.mockResolvedValue(register);
   m.userFindUnique.mockResolvedValue({ id: 1 });
   m.notify.mockResolvedValue(device);
+  m.orderFindMany.mockResolvedValue([]);
+  m.itemFindMany.mockResolvedValue([]);
 });
 
 describe("apertura de caja con caja registradora física", () => {
@@ -79,6 +85,50 @@ describe("cierre de caja con caja registradora física", () => {
     expect(m.sessionFindUnique.mock.calls[0][0].include).not.toHaveProperty("invoices");
     expect(m.notify).toHaveBeenCalledWith("CLOSE_SESSION", expect.objectContaining({ expectedAmount: 550, countedAmount: 540, difference: -10, expenses: 50 }));
     expect(r.device).toEqual(device);
+  });
+
+  describe("bloqueo por operaciones pendientes", () => {
+    const item = (name: string, itemStatus: string, code = "P-001") => ({
+      itemStatus,
+      order: { code },
+      product: { name, description: null },
+    });
+
+    it("rechaza el cierre si hay pedidos activos (mesa o llevar)", async () => {
+      m.sessionFindUnique.mockResolvedValue(existing);
+      m.orderFindMany.mockResolvedValue([{ code: "P-001" }, { code: "P-002" }]);
+      await expect(closeCashSession(7, { countedAmount: 540, userId: 1 })).rejects.toThrow(/2 pedido\(s\) activo\(s\) \(P-001, P-002\)/);
+      expect(m.sessionUpdate).not.toHaveBeenCalled();
+      expect(m.notify).not.toHaveBeenCalled();
+    });
+
+    it("rechaza el cierre si hay bebidas en espera de entrega", async () => {
+      m.sessionFindUnique.mockResolvedValue(existing);
+      m.itemFindMany.mockResolvedValue([item("Inca Kola 500ml", "Pending", "P-009")]);
+      await expect(closeCashSession(7, { countedAmount: 540, userId: 1 })).rejects.toThrow(/1 bebida\(s\) en espera de entrega \(P-009\)/);
+      expect(m.sessionUpdate).not.toHaveBeenCalled();
+    });
+
+    it("rechaza el cierre si hay productos en preparación", async () => {
+      m.sessionFindUnique.mockResolvedValue(existing);
+      m.itemFindMany.mockResolvedValue([item("Pollo a la brasa", "Preparing", "P-010")]);
+      await expect(closeCashSession(7, { countedAmount: 540, userId: 1 })).rejects.toThrow(/1 producto\(s\) en preparación \(P-010\)/);
+      expect(m.sessionUpdate).not.toHaveBeenCalled();
+    });
+
+    it("rechaza el cierre si hay un plato listo pero aún sin servir", async () => {
+      m.sessionFindUnique.mockResolvedValue(existing);
+      m.itemFindMany.mockResolvedValue([item("Pollo a la brasa", "Ready", "P-011")]);
+      await expect(closeCashSession(7, { countedAmount: 540, userId: 1 })).rejects.toThrow(/1 producto\(s\) en preparación \(P-011\)/);
+      expect(m.sessionUpdate).not.toHaveBeenCalled();
+    });
+
+    it("cierra normalmente cuando todo está servido y no hay pedidos activos", async () => {
+      m.sessionFindUnique.mockResolvedValue(existing);
+      m.itemFindMany.mockResolvedValue([]);
+      m.sessionUpdate.mockImplementation(async ({ data }) => ({ id: 7, closedAt: data.closedAt, closedBy: { id: 1, username: "andy" }, notesClosing: null }));
+      await expect(closeCashSession(7, { countedAmount: 550, userId: 1 })).resolves.toBeDefined();
+    });
   });
 });
 

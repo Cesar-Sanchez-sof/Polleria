@@ -102,6 +102,7 @@ const {
             productId: 10,
             quantity: 1,
             billedQuantity: 0,
+            itemStatus: "Served",
             unitPrice: 59.0,
             subtotal: 59.0,
             product: { id: 10, name: "1 Pollo a la Brasa" },

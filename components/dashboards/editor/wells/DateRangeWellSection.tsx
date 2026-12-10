@@ -1,11 +1,11 @@
 "use client";
 
+import { DatePicker } from "@/components/shared/DatePicker";
 import { AdaptiveSelect } from "@/components/ui/searchable-select";
 import React from "react";
 import { Calendar, X } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
 import type { WidgetDateRange, DatePreset } from "@/lib/dashboards/widget-schema";
 import type { CatalogField } from "@/lib/hooks/use-visual-data";
 
@@ -128,20 +128,20 @@ export function DateRangeWellSection({
           <div className="grid grid-cols-2 gap-1.5 pt-1">
             <div className="space-y-0.5">
               <span className="text-[9px] text-muted-foreground">Desde:</span>
-              <Input
-                type="date"
+              <DatePicker
                 value={dateRange?.from || ""}
-                onChange={(e) => handleCustomDateChange(e.target.value, undefined)}
-                className="h-7 text-[11px] px-1.5"
+                onChange={(from) => handleCustomDateChange(from, undefined)}
+                aria-label="Desde"
+                inputClassName="h-7 text-[11px]"
               />
             </div>
             <div className="space-y-0.5">
               <span className="text-[9px] text-muted-foreground">Hasta:</span>
-              <Input
-                type="date"
+              <DatePicker
                 value={dateRange?.to || ""}
-                onChange={(e) => handleCustomDateChange(undefined, e.target.value)}
-                className="h-7 text-[11px] px-1.5"
+                onChange={(to) => handleCustomDateChange(undefined, to)}
+                aria-label="Hasta"
+                inputClassName="h-7 text-[11px]"
               />
             </div>
           </div>

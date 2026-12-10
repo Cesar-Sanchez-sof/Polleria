@@ -1,5 +1,6 @@
 "use client";
 
+import { DatePicker } from "@/components/shared/DatePicker";
 import { useEffect, useState } from "react";
 import { HandCoins, ShieldPlus, Umbrella } from "lucide-react";
 import { AppButton } from "@/components/shared/AppButton";
@@ -147,11 +148,11 @@ export function LeaveDialog({ open, onClose, onSaved, self, canApprove = false, 
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="l-start">Desde</Label>
-            <Input id="l-start" type="date" value={start} min={self ? todayIso() : undefined} onChange={(e) => setStart(e.target.value)} />
+            <DatePicker id="l-start" value={start} min={self ? todayIso() : undefined} onChange={setStart} />
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="l-end">Hasta</Label>
-            <Input id="l-end" type="date" value={end} min={start} onChange={(e) => setEnd(e.target.value)} />
+            <DatePicker id="l-end" value={end} min={start || undefined} onChange={setEnd} />
           </div>
 
           {type === "Vacaciones" && currentBalance && (
@@ -442,11 +443,11 @@ export function InsuranceDialog({
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="i-start">Inicio de cobertura</Label>
-            <Input id="i-start" type="date" value={start} onChange={(e) => setStart(e.target.value)} />
+            <DatePicker id="i-start" value={start} onChange={setStart} />
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="i-end">Fin de cobertura</Label>
-            <Input id="i-end" type="date" value={end} min={start} onChange={(e) => setEnd(e.target.value)} />
+            <DatePicker id="i-end" value={end} min={start || undefined} onChange={setEnd} />
           </div>
           <label className="flex items-center gap-2 text-sm sm:col-span-2">
             <input type="checkbox" className="h-4 w-4 accent-primary" checked={dependents} onChange={(e) => setDependents(e.target.checked)} />

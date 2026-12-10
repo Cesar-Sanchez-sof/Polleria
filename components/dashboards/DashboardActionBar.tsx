@@ -24,6 +24,8 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
+import { es } from "react-day-picker/locale";
+import { CalendarMonthNav, firstOfMonth } from "@/components/shared/CalendarMonthNav";
 import { useDashboardEditorStore } from "@/lib/store/dashboard-editor-store";
 import type { DatePreset } from "@/lib/dashboards/widget-schema";
 import { formatUtcYmd } from "@/lib/dashboards/date-utils";
@@ -63,6 +65,9 @@ export function DashboardActionBar({
   });
 
   const [popoverOpen, setPopoverOpen] = useState(false);
+  // Mes que muestra el calendario (el de la derecha es el siguiente); se elige con las listas de mes y año.
+  const [calendarMonth, setCalendarMonth] = useState<Date>(() => firstOfMonth(customRange?.from ?? new Date()));
+  const currentYear = new Date().getFullYear();
 
   // Etiqueta del botón actual de fecha
   const currentLabel = React.useMemo(() => {
@@ -180,8 +185,18 @@ export function DashboardActionBar({
                 <span className="text-xs font-semibold text-foreground">Seleccionar Rango de Fechas</span>
                 <span className="text-[10px] text-muted-foreground">Zona horaria Lima (UTC-5)</span>
               </div>
+              <CalendarMonthNav
+                month={calendarMonth}
+                onMonthChange={setCalendarMonth}
+                firstMonth={new Date(currentYear - 10, 0, 1)}
+                lastMonth={new Date(currentYear + 1, 10, 1)}
+              />
               <Calendar
                 mode="range"
+                locale={es}
+                hideNavigation
+                month={calendarMonth}
+                onMonthChange={setCalendarMonth}
                 selected={customRange}
                 onSelect={handleApplyCustomRange}
                 numberOfMonths={2}

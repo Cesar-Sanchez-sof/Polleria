@@ -11,6 +11,7 @@ import { formatDateToIso } from "@/lib/dates";
 import { ClosedPeriodError } from "@/lib/accounting/closing";
 import { getPrinterConfig, getRestaurantInfo } from "@/lib/services/settings/restaurant-config.service";
 import { createVoucherPdf } from "@/lib/services/sales/voucher-pdf";
+import { assertItemsServed } from "@/lib/services/sales/order-service-status";
 import { isValidVoucherSeries, formatVoucherCode } from "@/lib/utils/series-validation";
 import {
   findOrCreateCustomerForSale,
@@ -249,6 +250,8 @@ export async function registerSale(body: RegisterSaleInput): Promise<RegisterSal
   if (selectedItems.length === 0) {
     throw new ConflictError("El pedido ya no tiene productos pendientes de facturación.");
   }
+
+  assertItemsServed(order.code, selectedItems.map((selection) => selection.item), order.status);
 
   const roundedTotal = calculateRoundedSaleTotal(selectedItems.map((selection) => selection.subtotal));
 

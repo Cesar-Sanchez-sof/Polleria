@@ -6,6 +6,7 @@ import {
   totalsByProduct,
 } from "@/lib/services/inventory/product-stock.service";
 import { isBeverage } from "@/lib/utils/product-category";
+import { isAlphanumericText } from "@/lib/utils/text-input";
 import { broadcastRealtimeEvent } from "@/lib/realtime/event-emitter";
 import { logAudit } from "@/lib/services/security/audit.service";
 import {
@@ -476,6 +477,29 @@ export async function getOrderById(id: number): Promise<MappedOrderDto> {
 }
 
 /**
+ * Mantiene coherente el estado de los ítems con el del pedido:
+ * al servir el pedido se sirven sus ítems; al revertir desde "Served" vuelven a pendiente.
+ */
+async function syncItemsWithOrderStatus(
+  tx: Pick<typeof prisma, "orderItem">,
+  orderId: number,
+  previousStatus: string,
+  newStatus: string
+): Promise<void> {
+  if (newStatus === "Served") {
+    await tx.orderItem.updateMany({
+      where: { orderId, itemStatus: { not: "Cancelled" } },
+      data: { itemStatus: "Served" },
+    });
+  } else if (previousStatus === "Served") {
+    await tx.orderItem.updateMany({
+      where: { orderId, itemStatus: "Served" },
+      data: { itemStatus: "Pending" },
+    });
+  }
+}
+
+/**
  * Actualiza un pedido en curso agregando ítems o modificando estado.
  */
 export async function updateOrder(
@@ -543,6 +567,10 @@ export async function updateOrder(
   await prisma.$transaction(async (tx) => {
     if (newStatus && newStatus !== existingOrder.status) {
       await tx.salesOrder.update({ where: { id }, data: { status: newStatus } });
+      await syncItemsWithOrderStatus(tx, id, existingOrder.status, newStatus);
+    } else if (newItems.length > 0 && existingOrder.status === "Served") {
+      // Platos nuevos en un pedido ya servido: vuelve a cocina para que no se cobre sin servirlos.
+      await tx.salesOrder.update({ where: { id }, data: { status: "Received" } });
     }
 
     for (const item of newItems) {
@@ -624,6 +652,12 @@ export async function updateOrder(
   return mapped;
 }
 
+function assertValidCancelReason(reason: string | undefined): void {
+  if (reason !== undefined && !isAlphanumericText(reason)) {
+    throw new ValidationError("El motivo de cancelación solo puede contener letras y números.");
+  }
+}
+
 /**
  * Cancela un pedido en curso, revierte su stock y libera la mesa.
  */
@@ -634,6 +668,7 @@ export async function cancelOrder(
   if (!id || Number.isNaN(id)) {
     throw new ValidationError("ID de pedido inválido.");
   }
+  assertValidCancelReason(context?.reason);
 
   const order = await prisma.salesOrder.findUnique({
     where: { id },
@@ -798,6 +833,7 @@ export async function updateOrderStatus(
     if (!cleanReason) {
       throw new ValidationError("Debe indicar el motivo de la cancelación.");
     }
+    assertValidCancelReason(cleanReason);
   }
 
   await prisma.$transaction(async (tx) => {

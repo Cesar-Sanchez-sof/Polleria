@@ -1,5 +1,6 @@
 "use client";
 
+import { DatePicker } from "@/components/shared/DatePicker";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CalendarCheck2, ChevronLeft, ChevronRight, Clock, Edit2, LogIn, LogOut, ShieldAlert, Timer, UserCheck } from "lucide-react";
 import { toast } from "sonner";
@@ -237,7 +238,7 @@ export default function AttendancePage() {
           >
             <div className="flex flex-wrap items-center gap-2">
               <AppButton size="sm" variant="secondary" icon={<ChevronLeft />} ariaLabel="Día anterior" onClick={() => date && setDate(addDaysIso(date, -1))} />
-              <Input type="date" value={date ?? ""} max={today ?? undefined} onChange={(e) => e.target.value && setDate(e.target.value)} className="h-9 w-40 text-xs" />
+              <DatePicker value={date ?? ""} max={today ?? undefined} aria-label="Fecha de asistencia" onChange={(iso) => iso && setDate(iso)} className="w-40" inputClassName="text-xs" />
               <AppButton
                 size="sm"
                 variant="secondary"

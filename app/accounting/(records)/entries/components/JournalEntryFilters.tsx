@@ -1,6 +1,6 @@
 "use client";
 
-import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/shared/DatePicker";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
 import {
@@ -74,24 +74,22 @@ export function JournalEntryFilters({
     >
       <label className="flex min-w-[145px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
         Desde
-        <Input
+        <DatePicker
           id="filter-from"
-          type="date"
           value={from}
           max={to || undefined}
-          onChange={(e) => onFrom(e.target.value)}
-          className="h-9 w-full rounded-lg bg-background text-xs font-normal normal-case tracking-normal"
+          onChange={onFrom}
+          inputClassName="rounded-lg bg-background text-xs font-normal normal-case tracking-normal"
         />
       </label>
       <label className="flex min-w-[145px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
         Hasta
-        <Input
+        <DatePicker
           id="filter-to"
-          type="date"
           value={to}
           min={from || undefined}
-          onChange={(e) => onTo(e.target.value)}
-          className="h-9 w-full rounded-lg bg-background text-xs font-normal normal-case tracking-normal"
+          onChange={onTo}
+          inputClassName="rounded-lg bg-background text-xs font-normal normal-case tracking-normal"
         />
       </label>
       <label className="flex min-w-[180px] flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">

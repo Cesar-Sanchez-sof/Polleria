@@ -1,5 +1,6 @@
 "use client";
 
+import { DatePicker } from "@/components/shared/DatePicker";
 import React, { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -276,12 +277,14 @@ export function PurchaseOrderForm({
     if (!supplierId) return false;
     if (!voucherType || !series.trim() || !number.trim()) return false;
     if (!paymentTypeId) return false;
+    // A crédito el vencimiento es obligatorio (antes lo exigía el navegador con `required`).
+    if (paymentCondition === "Credito" && !dueDate) return false;
     const validLines = lines.filter(
       (l) => l.productId !== "" && Number(l.quantity) > 0
     );
     if (validLines.length === 0) return false;
     return true;
-  }, [supplierId, voucherType, series, number, paymentTypeId, lines]);
+  }, [supplierId, voucherType, series, number, paymentTypeId, paymentCondition, dueDate, lines]);
 
   // Submit Handler
   const handleSubmit = async (e: React.FormEvent) => {
@@ -517,12 +520,11 @@ export function PurchaseOrderForm({
                   <span>Fecha de Emisión</span>
                   <span className="text-rose-500">*</span>
                 </Label>
-                <Input
+                <DatePicker
                   id="issuedAt"
-                  type="date"
                   value={issuedAt}
-                  onChange={(e) => setIssuedAt(e.target.value)}
-                  className="h-9 text-xs bg-background font-medium"
+                  onChange={setIssuedAt}
+                  inputClassName="text-xs bg-background font-medium"
                 />
               </div>
             </div>
@@ -632,12 +634,13 @@ export function PurchaseOrderForm({
                 <Label htmlFor="dueDate" className="text-xs font-medium text-foreground">
                   Fecha de Vencimiento <span className="text-rose-500">*</span>
                 </Label>
-                <Input
+                <DatePicker
                   id="dueDate"
-                  type="date"
                   value={dueDate}
-                  onChange={(e) => setDueDate(e.target.value)}
-                  className="h-9 text-xs bg-background max-w-xs"
+                  min={issuedAt || undefined}
+                  onChange={setDueDate}
+                  className="max-w-xs"
+                  inputClassName="text-xs bg-background"
                   required
                 />
               </div>
