@@ -57,7 +57,7 @@ Validar el flujo operativo multi-estación completo de una orden mixta (plato de
 4. **Despacho de bebidas (`/sales?tab=drinks`):**
    * Ubica la tarjeta agrupada para `Mesa <mainTableNumber>` y la bebida seleccionada (`drinkName`).
    * Pulsa `Entregar Todo` (o `Entregar`) y valida confirmación de entrega (`entregad` / `Todo Entregado`).
-   * **Entrega del plato (`/sales?tab=kitchen`):** abre `Pedidos Listos` y marca la comanda de `Mesa <mainTableNumber>` con `Marcar como Entregado` (`markTableOrdersServed`), verificando `Entregado a Mesa`. El sistema bloquea el cobro de un pedido con platos sin servir.
+   * **Entrega del plato (`/sales?tab=kitchen`):** abre `Pedidos Listos` y marca la comanda de `Mesa #<mainTableNumber>` (así se rotula en esta vista) con `Marcar como Entregado` (`markTableOrdersServed`), verificando `Entregado a Mesa`. El sistema bloquea el cobro de un pedido con platos sin servir.
 5. **Cobro en Ventanilla con Factura y Yape QR (`/sales?tab=cashier`):**
    * Espera `TURNO ABIERTO` y selecciona `[data-testid="cuenta-pendiente-mesa-<mainTableNumber>"]`.
    * Cambia el comprobante a `Factura` y valida que el campo RUC precarga `20601234567`.

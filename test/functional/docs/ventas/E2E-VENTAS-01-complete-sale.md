@@ -50,7 +50,7 @@ Validar de extremo a extremo el circuito comercial estándar en salón para una 
    * Pulsa `[data-testid="enviar-cocina-btn"]` (o `Confirmar y Enviar` / `Guardar Cambios`) y espera a que el modal se cierre sin mensajes de error (`Error al guardar` / `No se pudo enviar`).
 3. **Verificación en Cocina (`/sales?tab=kitchen`):**
    * Navega a `/sales?tab=kitchen`, selecciona el filtro `Todos los Activos` y verifica que el cuerpo de la vista muestra el producto enviado (`selectedProductText`).
-   * **Entrega al cliente:** el mozo marca la comanda como entregada (`markTableOrdersServed(page, 1)` pulsa `Marcar como Entregado` en cada tarjeta de `Mesa 1` y verifica `Entregado a Mesa`). El sistema bloquea el cobro de un pedido con platos sin servir, por lo que este paso es previo a cobrar.
+   * **Entrega al cliente:** el mozo marca la comanda como entregada (`markTableOrdersServed(page, 1)` pulsa `Marcar como Entregado` en cada tarjeta `Mesa #1` de «Pedidos Listos» y verifica `Entregado a Mesa`; los clics se hacen con `clickPastToasts` para que un aviso emergente no los tape). El sistema bloquea el cobro de un pedido con platos sin servir, por lo que este paso es previo a cobrar.
 4. **Cobro en Caja y emisión de Boleta (`/sales?tab=cashier`):**
    * Navega a `/sales?tab=cashier` y espera la insignia `TURNO ABIERTO`.
    * Selecciona la cuenta pendiente de Mesa 1 (`[data-testid="cuenta-pendiente-mesa-1"]` o tarjeta `Mesa 1`).

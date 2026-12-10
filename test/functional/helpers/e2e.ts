@@ -57,7 +57,7 @@ export async function openFiltersIfCollapsed(page: Page): Promise<void> {
   const filtersToggle = page.getByRole("button", { name: /Activar filtros|Ocultar filtros/i });
   await expect(filtersToggle).toBeVisible({ timeout: 45000 });
   if ((await filtersToggle.getAttribute("aria-expanded")) !== "true") {
-    await filtersToggle.click();
+    await clickPastToasts(filtersToggle);
   }
 }
 
@@ -81,6 +81,20 @@ export async function selectAdaptiveOption(container: Locator, matcher: RegExp):
   }, matcher.source);
   expect(targetValue).not.toBe("");
   await nativeSelect.selectOption(targetValue);
+}
+
+/**
+ * Los avisos (sonner) flotan arriba a la derecha y, mientras el puntero está sobre ellos, no se
+ * cierran: pueden tapar un botón. Se aparta el puntero y, si aun así tapan, se dispara el clic
+ * directamente sobre el elemento.
+ */
+export async function clickPastToasts(target: Locator): Promise<void> {
+  await target.page().mouse.move(0, 0);
+  try {
+    await target.click({ timeout: 8000 });
+  } catch {
+    await target.dispatchEvent("click");
+  }
 }
 
 /** "2026-12-10" → "10/12/2026": los campos de fecha de la app se escriben como DD/MM/AAAA. */
@@ -141,7 +155,7 @@ export async function markTableOrdersServed(page: Page, tableNumber: number): Pr
   const pendingCards = page
     .locator("[data-slot='card']")
     .filter({
-      has: page.locator("span", { hasText: new RegExp(`^\\s*Mesa\\s+${tableNumber}\\s*$`) }),
+      has: page.locator("span", { hasText: new RegExp(`^\\s*Mesa\\s+#?${tableNumber}\\s*$`) }),
     })
     .filter({ has: page.getByRole("button", { name: /Marcar como Entregado/i }) });
   await expect(pendingCards.first()).toBeVisible({ timeout: 20000 });
@@ -149,10 +163,9 @@ export async function markTableOrdersServed(page: Page, tableNumber: number): Pr
   // La mesa puede tener varias comandas abiertas (corridas previas sobre la misma base de CI).
   let remaining = await pendingCards.count();
   while (remaining > 0) {
-    await pendingCards
-      .first()
-      .getByRole("button", { name: /Marcar como Entregado/i })
-      .click();
+    await clickPastToasts(
+      pendingCards.first().getByRole("button", { name: /Marcar como Entregado/i }),
+    );
     await expect(pendingCards).toHaveCount(remaining - 1, { timeout: 15000 });
     remaining = await pendingCards.count();
   }
