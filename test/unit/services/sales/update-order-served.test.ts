@@ -77,6 +77,9 @@ describe("updateOrder: coherencia entre estado del pedido e ítems", () => {
     m.productFindMany.mockResolvedValue([{ id: 7, price: 20, name: "Chicha" }]);
     m.itemCreate.mockResolvedValue({ id: 900 });
     await updateOrder(145, { items: [{ productId: 7, quantity: 1 }] });
-    expect(m.orderUpdate).toHaveBeenCalledWith({ where: { id: 145 }, data: { status: "Received" } });
+    expect(m.orderUpdate).toHaveBeenCalledWith({
+      where: { id: 145 },
+      data: { status: "Received" },
+    });
   });
 });

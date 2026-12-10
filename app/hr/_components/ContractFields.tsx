@@ -1,32 +1,32 @@
 "use client";
 
-import { useMemo } from "react";
 import { AlertTriangle, CalendarClock, CheckCircle2 } from "lucide-react";
+import { useMemo } from "react";
 import { DatePicker } from "@/components/shared/DatePicker";
 import { Typeahead, type TypeaheadItem } from "@/components/shared/Typeahead";
 import { Input } from "@/components/ui/input";
-import { formatIsoShortEs } from "@/lib/utils/iso-date";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import type { ContractDto } from "@/lib/services/hr/contracts.service";
-import type { ShiftTemplateDto } from "@/lib/services/hr/shift-templates.service";
 import {
   AFP_NAMES,
-  CONTRACT_TYPE_LABEL,
-  LABOR_REGIME_LABEL,
-  MINIMUM_WAGE,
-  WEEKDAY_LABEL,
   annualVacationDays,
+  CONTRACT_TYPE_LABEL,
+  type ContractTypeCode,
   evaluateSchedule,
   hasTrialPeriod,
   isEmployment,
-  requiresEndDate,
-  trialEndFor,
-  type ContractTypeCode,
+  LABOR_REGIME_LABEL,
   type LaborRegimeCode,
+  MINIMUM_WAGE,
   type PensionSystemCode,
+  requiresEndDate,
   type ScheduleSummary,
+  trialEndFor,
+  WEEKDAY_LABEL,
 } from "@/lib/services/hr/labor-rules";
+import type { ShiftTemplateDto } from "@/lib/services/hr/shift-templates.service";
+import { formatIsoShortEs } from "@/lib/utils/iso-date";
 
 export interface ContractFormState {
   contract_type: ContractTypeCode;
@@ -80,7 +80,9 @@ export function contractFromDto(c: ContractDto): ContractFormState {
     afp_name: c.afp_name ?? "",
     cuspp: c.cuspp ?? "",
     notes: c.notes ?? "",
-    schedule: Object.fromEntries(c.schedule.map((d) => [d.weekday, d.shifts.map((s) => s.template_id)])),
+    schedule: Object.fromEntries(
+      c.schedule.map((d) => [d.weekday, d.shifts.map((s) => s.template_id)]),
+    ),
   };
 }
 
@@ -125,13 +127,31 @@ function optionsWithCurrent(options: readonly string[], current: string): Typeah
   return list.map((option) => ({ value: option, label: option }));
 }
 
-const POSITIONS = ["Mozo(a)", "Cajero(a)", "Cocinero(a)", "Ayudante de cocina", "Parrillero(a)", "Bartender", "Repartidor(a)", "Limpieza", "Administrador(a)"];
+const POSITIONS = [
+  "Mozo(a)",
+  "Cajero(a)",
+  "Cocinero(a)",
+  "Ayudante de cocina",
+  "Parrillero(a)",
+  "Bartender",
+  "Repartidor(a)",
+  "Limpieza",
+  "Administrador(a)",
+];
 const AREAS = ["Salón", "Cocina", "Caja", "Bar", "Delivery", "Limpieza", "Administración"];
 
 type Patch = (p: Partial<ContractFormState>) => void;
 
 /** Condiciones del contrato: modalidad, cargo, fechas, sueldo y pensión. */
-export function ContractTermsFields({ value, onChange, lockType = false }: { value: ContractFormState; onChange: Patch; lockType?: boolean }) {
+export function ContractTermsFields({
+  value,
+  onChange,
+  lockType = false,
+}: {
+  value: ContractFormState;
+  onChange: Patch;
+  lockType?: boolean;
+}) {
   const v = value;
   const needsEnd = requiresEndDate(v.contract_type);
   const trial = hasTrialPeriod(v.contract_type);
@@ -154,7 +174,12 @@ export function ContractTermsFields({ value, onChange, lockType = false }: { val
             onChange({
               contract_type: t,
               end_date: t === "Indeterminado" ? "" : v.end_date,
-              pension_system: isEmployment(t) && t !== "Practicas" ? (v.pension_system === "Ninguno" ? "ONP" : v.pension_system) : "Ninguno",
+              pension_system:
+                isEmployment(t) && t !== "Practicas"
+                  ? v.pension_system === "Ninguno"
+                    ? "ONP"
+                    : v.pension_system
+                  : "Ninguno",
             });
           }}
         >
@@ -167,7 +192,12 @@ export function ContractTermsFields({ value, onChange, lockType = false }: { val
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="labor_regime">Régimen laboral</Label>
-        <NativeSelect id="labor_regime" className="w-full" value={v.labor_regime} onChange={(e) => onChange({ labor_regime: e.target.value as LaborRegimeCode })}>
+        <NativeSelect
+          id="labor_regime"
+          className="w-full"
+          value={v.labor_regime}
+          onChange={(e) => onChange({ labor_regime: e.target.value as LaborRegimeCode })}
+        >
           {(Object.keys(LABOR_REGIME_LABEL) as LaborRegimeCode[]).map((r) => (
             <NativeSelectOption key={r} value={r}>
               {LABOR_REGIME_LABEL[r]}
@@ -175,7 +205,9 @@ export function ContractTermsFields({ value, onChange, lockType = false }: { val
           ))}
         </NativeSelect>
         <p className="text-[11px] text-muted-foreground">
-          {vacation > 0 ? `${vacation} días de vacaciones por año completo` : "Esta modalidad no genera vacaciones"}
+          {vacation > 0
+            ? `${vacation} días de vacaciones por año completo`
+            : "Esta modalidad no genera vacaciones"}
         </p>
       </div>
 
@@ -212,7 +244,11 @@ export function ContractTermsFields({ value, onChange, lockType = false }: { val
         <Label htmlFor="start_date">
           Fecha de inicio <span className="text-red-500">*</span>
         </Label>
-        <DatePicker id="start_date" value={v.start_date} onChange={(start_date) => onChange({ start_date })} />
+        <DatePicker
+          id="start_date"
+          value={v.start_date}
+          onChange={(value) => onChange({ start_date: value })}
+        />
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="end_date">
@@ -223,10 +259,14 @@ export function ContractTermsFields({ value, onChange, lockType = false }: { val
           value={v.end_date}
           min={v.start_date}
           disabled={v.contract_type === "Indeterminado"}
-          placeholder={v.contract_type === "Indeterminado" ? "Sin fecha de término" : "Seleccionar fecha"}
-          onChange={(end_date) => onChange({ end_date })}
+          placeholder={v.contract_type === "Indeterminado" ? "Sin fecha de término" : "DD/MM/AAAA"}
+          onChange={(value) => onChange({ end_date: value })}
         />
-        {v.contract_type === "Indeterminado" && <p className="text-[11px] text-muted-foreground">Plazo indeterminado: sin fecha de término</p>}
+        {v.contract_type === "Indeterminado" && (
+          <p className="text-[11px] text-muted-foreground">
+            Plazo indeterminado: sin fecha de término
+          </p>
+        )}
       </div>
 
       {trial && (
@@ -237,8 +277,12 @@ export function ContractTermsFields({ value, onChange, lockType = false }: { val
             value={v.trial_end_date}
             min={v.start_date}
             clearable
-            placeholder={v.start_date ? `Por defecto ${formatIsoShortEs(trialEndFor(v.start_date))}` : "Seleccionar fecha"}
-            onChange={(trial_end_date) => onChange({ trial_end_date })}
+            placeholder={
+              v.start_date
+                ? `Por defecto ${formatIsoShortEs(trialEndFor(v.start_date))}`
+                : "DD/MM/AAAA"
+            }
+            onChange={(value) => onChange({ trial_end_date: value })}
           />
           <p className="text-[11px] text-muted-foreground">
             Por defecto 3 meses{v.start_date ? ` (hasta el ${trialEndFor(v.start_date)})` : ""}.
@@ -247,12 +291,25 @@ export function ContractTermsFields({ value, onChange, lockType = false }: { val
       )}
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="base_salary">
-          {v.contract_type === "Practicas" ? "Subvención mensual (S/)" : v.contract_type === "LocacionServicios" ? "Honorarios mensuales (S/)" : "Sueldo básico (S/)"}{" "}
+          {v.contract_type === "Practicas"
+            ? "Subvención mensual (S/)"
+            : v.contract_type === "LocacionServicios"
+              ? "Honorarios mensuales (S/)"
+              : "Sueldo básico (S/)"}{" "}
           <span className="text-red-500">*</span>
         </Label>
-        <Input id="base_salary" type="number" min={0} step="0.01" value={v.base_salary} onChange={(e) => onChange({ base_salary: e.target.value })} />
+        <Input
+          id="base_salary"
+          type="number"
+          min={0}
+          step="0.01"
+          value={v.base_salary}
+          onChange={(e) => onChange({ base_salary: e.target.value })}
+        />
         {(v.contract_type === "Indeterminado" || v.contract_type === "PlazoFijo") && (
-          <p className="text-[11px] text-muted-foreground">Mínimo legal: S/ {MINIMUM_WAGE.toFixed(2)} (RMV)</p>
+          <p className="text-[11px] text-muted-foreground">
+            Mínimo legal: S/ {MINIMUM_WAGE.toFixed(2)} (RMV)
+          </p>
         )}
       </div>
 
@@ -278,7 +335,12 @@ export function ContractTermsFields({ value, onChange, lockType = false }: { val
                 <Label htmlFor="afp_name">
                   AFP <span className="text-red-500">*</span>
                 </Label>
-                <NativeSelect id="afp_name" className="w-full" value={v.afp_name} onChange={(e) => onChange({ afp_name: e.target.value })}>
+                <NativeSelect
+                  id="afp_name"
+                  className="w-full"
+                  value={v.afp_name}
+                  onChange={(e) => onChange({ afp_name: e.target.value })}
+                >
                   <NativeSelectOption value="">Selecciona</NativeSelectOption>
                   {AFP_NAMES.map((a) => (
                     <NativeSelectOption key={a} value={a}>
@@ -289,7 +351,13 @@ export function ContractTermsFields({ value, onChange, lockType = false }: { val
               </div>
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="cuspp">CUSPP</Label>
-                <Input id="cuspp" maxLength={12} value={v.cuspp} onChange={(e) => onChange({ cuspp: e.target.value.toUpperCase() })} className="font-mono" />
+                <Input
+                  id="cuspp"
+                  maxLength={12}
+                  value={v.cuspp}
+                  onChange={(e) => onChange({ cuspp: e.target.value.toUpperCase() })}
+                  className="font-mono"
+                />
               </div>
             </div>
           ) : (
@@ -309,7 +377,13 @@ export function ContractTermsFields({ value, onChange, lockType = false }: { val
 
       <div className="flex flex-col gap-1.5 sm:col-span-2">
         <Label htmlFor="notes">Observaciones</Label>
-        <Input id="notes" maxLength={255} value={v.notes} onChange={(e) => onChange({ notes: e.target.value })} placeholder="Causa objetiva del plazo fijo, acuerdos especiales…" />
+        <Input
+          id="notes"
+          maxLength={255}
+          value={v.notes}
+          onChange={(e) => onChange({ notes: e.target.value })}
+          placeholder="Causa objetiva del plazo fijo, acuerdos especiales…"
+        />
       </div>
     </div>
   );
@@ -326,7 +400,9 @@ export function ScheduleFields({
   templates: ShiftTemplateDto[];
 }) {
   const { summary, error } = useScheduleSummary(value, templates);
-  const active = templates.filter((t) => t.active || Object.values(value.schedule).some((ids) => ids.includes(t.id)));
+  const active = templates.filter(
+    (t) => t.active || Object.values(value.schedule).some((ids) => ids.includes(t.id)),
+  );
 
   function toggle(day: number, id: number) {
     const current = value.schedule[day] ?? [];
@@ -336,7 +412,11 @@ export function ScheduleFields({
 
   function copyMonday() {
     const monday = value.schedule[0] ?? [];
-    onChange({ schedule: Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map((d) => [d, d === 6 ? [] : [...monday]])) });
+    onChange({
+      schedule: Object.fromEntries(
+        [0, 1, 2, 3, 4, 5, 6].map((d) => [d, d === 6 ? [] : [...monday]]),
+      ),
+    });
   }
 
   if (active.length === 0) {
@@ -350,8 +430,14 @@ export function ScheduleFields({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs text-muted-foreground">Marca los turnos que cubrirá cada día. Un día sin turnos es día de descanso.</p>
-        <button type="button" onClick={copyMonday} className="shrink-0 text-xs font-semibold text-primary hover:underline">
+        <p className="text-xs text-muted-foreground">
+          Marca los turnos que cubrirá cada día. Un día sin turnos es día de descanso.
+        </p>
+        <button
+          type="button"
+          onClick={copyMonday}
+          className="shrink-0 text-xs font-semibold text-primary hover:underline"
+        >
           Copiar lunes a lun–sáb
         </button>
       </div>
@@ -394,7 +480,10 @@ export function ScheduleFields({
               {WEEKDAY_LABEL.map((d, i) => {
                 const h = summary?.daily_hours[i] ?? 0;
                 return (
-                  <td key={d} className={`px-2 py-2 text-center font-mono ${h === 0 ? "text-muted-foreground" : "font-semibold"}`}>
+                  <td
+                    key={d}
+                    className={`px-2 py-2 text-center font-mono ${h === 0 ? "text-muted-foreground" : "font-semibold"}`}
+                  >
                     {h === 0 ? "Desc." : `${h}h`}
                   </td>
                 );
@@ -410,7 +499,8 @@ export function ScheduleFields({
       ) : summary ? (
         <div className="flex flex-col gap-1.5 rounded-lg bg-emerald-50 p-3 text-xs text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200">
           <p className="flex items-center gap-2 font-semibold">
-            <CheckCircle2 className="h-4 w-4" /> Jornada de {summary.weekly_hours} h semanales en {summary.working_days} día(s) · {7 - summary.working_days} de descanso
+            <CheckCircle2 className="h-4 w-4" /> Jornada de {summary.weekly_hours} h semanales en{" "}
+            {summary.working_days} día(s) · {7 - summary.working_days} de descanso
           </p>
           {summary.warnings.map((w) => (
             <p key={w} className="flex items-center gap-2 text-amber-700 dark:text-amber-300">
@@ -438,7 +528,9 @@ export function ScheduleView({ schedule }: { schedule: ContractDto["schedule"] }
             key={d}
             className={`flex min-h-20 flex-col gap-1 rounded-lg border p-1.5 text-center ${shifts.length ? "border-primary/30 bg-primary/5" : "bg-muted/40"}`}
           >
-            <p className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">{d.slice(0, 3)}</p>
+            <p className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
+              {d.slice(0, 3)}
+            </p>
             {shifts.length === 0 ? (
               <p className="m-auto text-[10px] text-muted-foreground">Descanso</p>
             ) : (

@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { createApiHandler } from "@/lib/http/route-handler";
 import {
-  listDiningTables,
   createOrReactivateDiningTable,
+  listDiningTables,
 } from "@/lib/services/sales/dining-tables.service";
 
 export const dynamic = "force-dynamic";
@@ -43,7 +43,7 @@ export const POST = createApiHandler({
         message: result.message,
         data: result.table,
       },
-      { status: result.reactivated ? 200 : 201 }
+      { status: result.reactivated ? 200 : 201 },
     );
   },
 });

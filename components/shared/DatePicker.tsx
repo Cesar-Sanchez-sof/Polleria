@@ -1,13 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { CalendarDays, X } from "lucide-react";
+import { useEffect, useState } from "react";
 import { es } from "react-day-picker/locale";
 import { CalendarMonthNav, firstOfMonth } from "@/components/shared/CalendarMonthNav";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
-import { displayToIso, isoToDisplay, isoToLocalDate, localDateToIso, maskDisplayDate } from "@/lib/utils/iso-date";
+import {
+  displayToIso,
+  isoToDisplay,
+  isoToLocalDate,
+  localDateToIso,
+  maskDisplayDate,
+} from "@/lib/utils/iso-date";
 
 const DEFAULT_YEARS_BACK = 100;
 const DEFAULT_YEARS_AHEAD = 10;
@@ -84,7 +90,10 @@ export function DatePicker({
     if (date) setMonth(firstOfMonth(date));
   }, [value]);
 
-  const unavailableDays = [...(minDate ? [{ before: minDate }] : []), ...(maxDate ? [{ after: maxDate }] : [])];
+  const unavailableDays = [
+    ...(minDate ? [{ before: minDate }] : []),
+    ...(maxDate ? [{ after: maxDate }] : []),
+  ];
   const showClear = clearable && value !== "" && !disabled;
 
   function isInRange(iso: string): boolean {
@@ -114,7 +123,8 @@ export function DatePicker({
     // Lo que no es una fecha válida dentro del rango vuelve al último valor bueno.
     const iso = displayToIso(text);
     // Un campo vacío solo se respeta si quien lo usa aceptó vaciar la fecha (value === "").
-    const isValidOrEmptyAccepted = text === "" ? value === "" : Boolean(iso) && isInRange(iso as string);
+    const isValidOrEmptyAccepted =
+      text === "" ? value === "" : Boolean(iso) && isInRange(iso as string);
     if (!isValidOrEmptyAccepted) {
       setText(isoToDisplay(value));
       setTypedError(false);
@@ -141,7 +151,7 @@ export function DatePicker({
         className={cn(
           "h-9 w-full min-w-0 rounded-md border border-input bg-transparent pl-9 text-sm shadow-xs outline-none transition-[color,box-shadow] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:bg-input/30",
           showClear ? "pr-8" : "pr-2.5",
-          inputClassName
+          inputClassName,
         )}
       />
       {name && <input type="hidden" name={name} value={value} />}
@@ -154,7 +164,13 @@ export function DatePicker({
           <CalendarDays className="size-4" />
         </PopoverTrigger>
         <PopoverContent align="start" sideOffset={8} className="w-auto gap-0 p-3">
-          <CalendarMonthNav className="mb-2" month={month} onMonthChange={setMonth} firstMonth={firstMonth} lastMonth={lastMonth} />
+          <CalendarMonthNav
+            className="mb-2"
+            month={month}
+            onMonthChange={setMonth}
+            firstMonth={firstMonth}
+            lastMonth={lastMonth}
+          />
           <Calendar
             mode="single"
             locale={es}

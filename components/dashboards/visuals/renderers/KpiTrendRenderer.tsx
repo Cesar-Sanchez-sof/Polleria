@@ -1,10 +1,14 @@
+import { ArrowDownRight, ArrowUpRight, Calendar, Minus } from "lucide-react";
 import React from "react";
-import { ResponsiveContainer, AreaChart, Area } from "recharts";
-import { ArrowUpRight, ArrowDownRight, Minus, Calendar } from "lucide-react";
+import { Area, AreaChart, ResponsiveContainer } from "recharts";
 import { calculateDeltaPercentage } from "@/lib/dashboards/client-calculations";
-import { resolveDateRange, resolvePreviousRange, getLimaDateParts } from "@/lib/dashboards/date-utils";
-import { type VisualRendererProps, getMetricFriendlyLabel } from "./renderer-types";
+import {
+  getLimaDateParts,
+  resolveDateRange,
+  resolvePreviousRange,
+} from "@/lib/dashboards/date-utils";
 import { evaluateConditionalColor } from "@/lib/dashboards/format-utils";
+import { getMetricFriendlyLabel, type VisualRendererProps } from "./renderer-types";
 
 export function KpiTrendRenderer({
   config,
@@ -80,12 +84,20 @@ export function KpiTrendRenderer({
           </span>
           <div
             className="text-3xl font-black tracking-tight text-foreground flex items-baseline gap-1 mt-0.5"
-            style={evaluateConditionalColor(currentVal, format.conditionalColors) ? { color: evaluateConditionalColor(currentVal, format.conditionalColors) } : undefined}
+            style={
+              evaluateConditionalColor(currentVal, format.conditionalColors)
+                ? { color: evaluateConditionalColor(currentVal, format.conditionalColors) }
+                : undefined
+            }
           >
             {prefix && (
               <span
                 className="text-xl font-semibold text-muted-foreground"
-                style={evaluateConditionalColor(currentVal, format.conditionalColors) ? { color: evaluateConditionalColor(currentVal, format.conditionalColors) } : undefined}
+                style={
+                  evaluateConditionalColor(currentVal, format.conditionalColors)
+                    ? { color: evaluateConditionalColor(currentVal, format.conditionalColors) }
+                    : undefined
+                }
               >
                 {prefix}
               </span>
@@ -107,7 +119,9 @@ export function KpiTrendRenderer({
           >
             {delta.direction === "up" && <ArrowUpRight className="w-3.5 h-3.5" />}
             {delta.direction === "down" && <ArrowDownRight className="w-3.5 h-3.5" />}
-            {delta.direction !== "up" && delta.direction !== "down" && <Minus className="w-3.5 h-3.5" />}
+            {delta.direction !== "up" && delta.direction !== "down" && (
+              <Minus className="w-3.5 h-3.5" />
+            )}
             <span>{delta.formatted}</span>
           </div>
         ) : (
@@ -121,7 +135,10 @@ export function KpiTrendRenderer({
       </div>
 
       {compareTooltip && (
-        <div className="flex items-center gap-1 text-[10px] text-muted-foreground/80 mt-1" title={compareTooltip}>
+        <div
+          className="flex items-center gap-1 text-[10px] text-muted-foreground/80 mt-1"
+          title={compareTooltip}
+        >
           <Calendar className="w-3 h-3 text-muted-foreground/60" />
           <span className="truncate">{compareTooltip}</span>
         </div>

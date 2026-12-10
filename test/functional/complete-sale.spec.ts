@@ -1,12 +1,15 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { ensureAuthenticated } from "./helpers/e2e";
 
 test.describe("Escenario 1: Flujo de Venta Completo", () => {
   test("debe iniciar sesión, abrir mesa 1, agregar producto, enviar a cocina, cobrar en caja y verificar asiento contable", async ({
     page,
   }) => {
-    // 1. Verificar sesión autenticada y entrar al salón
+    // 1. Verificar sesión autenticada y entrar al salón.
     await ensureAuthenticated(page, "/sales?tab=tables");
+    await expect(page.locator("body")).not.toContainText(
+      /credenciales inválidas|usuario o contraseña incorrectos/i,
+    );
 
     // Esperar a que el salón cargue y el estado de la caja se haya verificado contra la API
     const tablesMain = page.locator('[data-testid="sales-tables-main"]');
@@ -45,17 +48,18 @@ test.describe("Escenario 1: Flujo de Venta Completo", () => {
     await expect(orderDialog).toBeVisible({ timeout: 15000 });
 
     // Seleccionar el primer producto disponible del menú
-    const productItem = orderDialog.locator('[data-testid^="producto-"]').or(
-      orderDialog.locator("div.cursor-pointer").filter({ hasText: /Pollo a la Brasa/i })
-    ).first();
+    const productItem = orderDialog
+      .locator('[data-testid^="producto-"]')
+      .or(orderDialog.locator("div.cursor-pointer").filter({ hasText: /Pollo a la Brasa/i }))
+      .first();
     await expect(productItem).toBeVisible({ timeout: 15000 });
     const selectedProductText = (await productItem.innerText()).split("\n")[0].trim();
     await productItem.click();
 
     // Confirmar y Enviar a Cocina con data-testid
-    const sendButton = orderDialog.locator('[data-testid="enviar-cocina-btn"]').or(
-      orderDialog.getByRole("button", { name: /Confirmar y Enviar|Guardar Cambios/i })
-    );
+    const sendButton = orderDialog
+      .locator('[data-testid="enviar-cocina-btn"]')
+      .or(orderDialog.getByRole("button", { name: /Confirmar y Enviar|Guardar Cambios/i }));
     await expect(sendButton).toBeEnabled({ timeout: 10000 });
     await sendButton.click();
 
@@ -66,16 +70,20 @@ test.describe("Escenario 1: Flujo de Venta Completo", () => {
     // 4. Confirmar que el pedido enviado aparece en la vista de Cocina.
     await page.goto("/sales?tab=kitchen");
     await page.getByRole("button", { name: /Todos los Activos/i }).click();
-    await expect(page.locator("body")).toContainText(new RegExp(selectedProductText.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"), { timeout: 20000 });
+    await expect(page.locator("body")).toContainText(
+      new RegExp(selectedProductText.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"),
+      { timeout: 20000 },
+    );
 
     // 5. Ir a Caja -> Cobrar en Efectivo -> Emitir Boleta
     await page.goto("/sales?tab=cashier");
     await expect(page.getByText("TURNO ABIERTO")).toBeVisible({ timeout: 20000 });
 
     // Seleccionar la cuenta de Mesa 1 en la lista de cuentas pendientes
-    const pendingAccount = page.locator('[data-testid="cuenta-pendiente-mesa-1"]').or(
-      page.locator("div.cursor-pointer").filter({ hasText: /Mesa\s+1\b/ })
-    ).first();
+    const pendingAccount = page
+      .locator('[data-testid="cuenta-pendiente-mesa-1"]')
+      .or(page.locator("div.cursor-pointer").filter({ hasText: /Mesa\s+1\b/ }))
+      .first();
     await expect(pendingAccount).toBeVisible({ timeout: 20000 });
     await pendingAccount.click();
 
@@ -94,7 +102,9 @@ test.describe("Escenario 1: Flujo de Venta Completo", () => {
     // Pagar el total exacto: la Mesa 1 puede tener ítems previos en la base de CI.
     const amountInput = page.locator('input[type="number"][placeholder^="Ej: "]').first();
     await expect(amountInput).toBeVisible();
-    const amountDue = Number((await amountInput.getAttribute("placeholder"))?.replace(/^Ej:\s*/, ""));
+    const amountDue = Number(
+      (await amountInput.getAttribute("placeholder"))?.replace(/^Ej:\s*/, ""),
+    );
     expect(amountDue).toBeGreaterThan(0);
     await amountInput.fill((Math.ceil(amountDue * 100) / 100).toFixed(2));
 

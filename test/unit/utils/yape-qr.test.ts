@@ -1,9 +1,5 @@
-import { describe, it, expect } from "vitest";
-import {
-  generateDynamicYapeQR,
-  sanitizeYapePhone,
-  calculateEmvcoCRC,
-} from "@/lib/utils/yape-qr";
+import { describe, expect, it } from "vitest";
+import { calculateEmvcoCRC, generateDynamicYapeQR, sanitizeYapePhone } from "@/lib/utils/yape-qr";
 
 describe("Generador de Códigos QR Dinámicos Yape (EMVCo Interoperable BCRP)", () => {
   it("debe limpiar y normalizar números de teléfono peruanos a 9 dígitos", () => {
@@ -71,7 +67,8 @@ describe("Generador de Códigos QR Dinámicos Yape (EMVCo Interoperable BCRP)", 
   });
 
   it("debe priorizar customQrImageUrl cuando el restaurante ha subido su QR oficial", () => {
-    const customUrl = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+    const customUrl =
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
     const res = generateDynamicYapeQR({
       phone: "987654321",
       amount: 50.0,

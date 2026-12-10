@@ -15,19 +15,29 @@ export const IDENTITY_TTL_SECONDS = 60;
 
 function hexToBytes(hex: string): Uint8Array {
   const bytes = new Uint8Array(hex.length / 2);
-  for (let i = 0; i < bytes.length; i++) bytes[i] = Number.parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+  for (let i = 0; i < bytes.length; i++)
+    bytes[i] = Number.parseInt(hex.slice(i * 2, i * 2 + 2), 16);
   return bytes;
 }
 
 export async function signIdentity(
   keyHex: string,
-  identity: { userId: number; rol: string; traceId: string; modulos?: readonly string[]; geminiModel?: string; groqModel?: string },
+  identity: {
+    userId: number;
+    rol: string;
+    traceId: string;
+    modulos?: readonly string[];
+    geminiModel?: string;
+    groqModel?: string;
+  },
   now: Date,
 ): Promise<string> {
   const issuedAt = Math.floor(now.getTime() / 1000);
   // `mod`: módulos del ERP permitidos por los permisos del usuario (solo si se calcularon).
   const claims = {
-    ...(identity.modulos ? { rol: identity.rol, mod: [...identity.modulos] } : { rol: identity.rol }),
+    ...(identity.modulos
+      ? { rol: identity.rol, mod: [...identity.modulos] }
+      : { rol: identity.rol }),
     ...(identity.geminiModel ? { gm: identity.geminiModel } : {}),
     ...(identity.groqModel ? { gr: identity.groqModel } : {}),
   };

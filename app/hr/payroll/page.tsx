@@ -1,22 +1,41 @@
 "use client";
 
-import { MonthPicker } from "@/components/shared/MonthPicker";
-import { DatePicker } from "@/components/shared/DatePicker";
+import {
+  Banknote,
+  BookOpenCheck,
+  Calculator,
+  CheckCircle2,
+  Edit2,
+  Eye,
+  FileText,
+  Landmark,
+  RotateCcw,
+  Users,
+  Wallet,
+} from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { Banknote, BookOpenCheck, Calculator, CheckCircle2, Edit2, Eye, FileText, Landmark, RotateCcw, Users, Wallet } from "lucide-react";
 import { toast } from "sonner";
-import { AppButton } from "@/components/shared/AppButton";
+import { usePermissions } from "@/components/personalized/PermissionsProvider";
 import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
+import { AppButton } from "@/components/shared/AppButton";
 import { DataTable, type DataTableColumn } from "@/components/shared/DataTable";
+import { DatePicker } from "@/components/shared/DatePicker";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
+import { MonthPicker } from "@/components/shared/MonthPicker";
 import { RowActions } from "@/components/shared/RowActions";
 import { StatCard } from "@/components/shared/StatCard";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { usePermissions } from "@/components/personalized/PermissionsProvider";
 import type { PayrollLineDto, PayrollPeriodDto } from "@/lib/services/hr/payroll.service";
 import { PayslipDialog } from "../_components/Payslip";
 import { api, fmtDateTime, fmtMinutes, money } from "../_lib/hr-client";
@@ -66,7 +85,6 @@ export default function PayrollPage() {
   }, [y, m]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- carga de datos remotos
     load();
   }, [load]);
 
@@ -75,7 +93,9 @@ export default function PayrollPage() {
     try {
       setPeriod(await fn());
       toast.success(ok);
-      api<PayrollPeriodDto[]>("/api/payroll").then(setHistory).catch(() => undefined);
+      api<PayrollPeriodDto[]>("/api/payroll")
+        .then(setHistory)
+        .catch(() => undefined);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "No se pudo completar la operación");
     } finally {
@@ -84,15 +104,31 @@ export default function PayrollPage() {
   }
 
   const calculate = () =>
-    run("calc", () => api<PayrollPeriodDto>("/api/payroll", { method: "POST", body: { year: y, month: m } }), "Planilla calculada con la asistencia, licencias y adelantos del mes");
+    run(
+      "calc",
+      () => api<PayrollPeriodDto>("/api/payroll", { method: "POST", body: { year: y, month: m } }),
+      "Planilla calculada con la asistencia, licencias y adelantos del mes",
+    );
   const approve = () =>
-    period && run("approve", () => api<PayrollPeriodDto>(`/api/payroll/${period.period_id}`, { method: "PATCH", body: { action: "approve" } }), "Planilla aprobada: asiento de devengo registrado en Contabilidad");
+    period &&
+    run(
+      "approve",
+      () =>
+        api<PayrollPeriodDto>(`/api/payroll/${period.period_id}`, {
+          method: "PATCH",
+          body: { action: "approve" },
+        }),
+      "Planilla aprobada: asiento de devengo registrado en Contabilidad",
+    );
 
   const p = period;
   const draft = p?.status === "Borrador";
   const query = search.trim().toLowerCase();
   const visibleLines = (p?.lines ?? []).filter(
-    (line) => !query || line.employee_name.toLowerCase().includes(query) || (line.position ?? "").toLowerCase().includes(query),
+    (line) =>
+      !query ||
+      line.employee_name.toLowerCase().includes(query) ||
+      (line.position ?? "").toLowerCase().includes(query),
   );
   const columns: DataTableColumn<PayrollLineDto>[] = [
     {
@@ -101,7 +137,13 @@ export default function PayrollPage() {
       width: "min-w-[200px]",
       sortable: true,
       sortValue: (l) => l.employee_name,
-      primary: { title: (l) => l.employee_name, subtitle: (l) => `${l.position ?? "—"} · ${l.contract_type_label ?? ""}`, icon: <Users />, iconTone: "amber", onClick: (l) => setPayslip(l) },
+      primary: {
+        title: (l) => l.employee_name,
+        subtitle: (l) => `${l.position ?? "—"} · ${l.contract_type_label ?? ""}`,
+        icon: <Users />,
+        iconTone: "amber",
+        onClick: (l) => setPayslip(l),
+      },
     },
     {
       key: "days",
@@ -111,13 +153,26 @@ export default function PayrollPage() {
           <p>
             <b>{l.paid_days}</b>/{l.contract_days} días pagados
           </p>
-          {l.unpaid_days > 0 && <p className="text-rose-600">{l.unpaid_days} día(s) no remunerado(s)</p>}
-          {l.late_minutes > 0 && <p className="text-amber-600">{fmtMinutes(l.late_minutes)} de tardanza</p>}
-          {l.overtime_minutes > 0 && <p className="text-blue-600">{fmtMinutes(l.overtime_minutes)} extra</p>}
+          {l.unpaid_days > 0 && (
+            <p className="text-rose-600">{l.unpaid_days} día(s) no remunerado(s)</p>
+          )}
+          {l.late_minutes > 0 && (
+            <p className="text-amber-600">{fmtMinutes(l.late_minutes)} de tardanza</p>
+          )}
+          {l.overtime_minutes > 0 && (
+            <p className="text-blue-600">{fmtMinutes(l.overtime_minutes)} extra</p>
+          )}
         </div>
       ),
     },
-    { key: "gross", header: "Bruto", align: "right", sortable: true, sortValue: (l) => l.gross_pay, cell: (l) => <span className="font-mono text-xs">{money.format(l.gross_pay)}</span> },
+    {
+      key: "gross",
+      header: "Bruto",
+      align: "right",
+      sortable: true,
+      sortValue: (l) => l.gross_pay,
+      cell: (l) => <span className="font-mono text-xs">{money.format(l.gross_pay)}</span>,
+    },
     {
       key: "deductions",
       header: "Descuentos",
@@ -133,8 +188,22 @@ export default function PayrollPage() {
         </div>
       ),
     },
-    { key: "net", header: "Neto", align: "right", sortable: true, sortValue: (l) => l.net_pay, cell: (l) => <span className="font-mono text-xs font-bold">{money.format(l.net_pay)}</span> },
-    { key: "employer", header: "EsSalud + seguros", align: "right", cell: (l) => <span className="font-mono text-xs">{money.format(l.essalud + l.insurance_cost)}</span> },
+    {
+      key: "net",
+      header: "Neto",
+      align: "right",
+      sortable: true,
+      sortValue: (l) => l.net_pay,
+      cell: (l) => <span className="font-mono text-xs font-bold">{money.format(l.net_pay)}</span>,
+    },
+    {
+      key: "employer",
+      header: "EsSalud + seguros",
+      align: "right",
+      cell: (l) => (
+        <span className="font-mono text-xs">{money.format(l.essalud + l.insurance_cost)}</span>
+      ),
+    },
     {
       key: "actions",
       header: "",
@@ -143,8 +212,21 @@ export default function PayrollPage() {
         <RowActions
           size="sm"
           actions={[
-            { key: "view", label: "Ver boleta", icon: <Eye />, tone: "blue", onClick: () => setPayslip(l) },
-            { key: "edit", label: "Bonos y descuentos", icon: <Edit2 />, tone: "amber", hidden: !draft || !can("planilla.crear"), onClick: () => setEditing(l) },
+            {
+              key: "view",
+              label: "Ver boleta",
+              icon: <Eye />,
+              tone: "blue",
+              onClick: () => setPayslip(l),
+            },
+            {
+              key: "edit",
+              label: "Bonos y descuentos",
+              icon: <Edit2 />,
+              tone: "amber",
+              hidden: !draft || !can("planilla.crear"),
+              onClick: () => setEditing(l),
+            },
           ]}
         />
       ),
@@ -160,24 +242,47 @@ export default function PayrollPage() {
         enableFilter
         filterOpen={filtersOpen}
         onFilterToggle={() => setFiltersOpen((open) => !open)}
-        primaryButton={can("planilla.crear") && (!p || draft) ? (
-          <AppButton size="sm" variant="soft" icon={<Calculator />} loading={busy === "calc"} onClick={calculate}>
-            {p ? "Recalcular" : "Calcular planilla"}
-          </AppButton>
-        ) : undefined}
+        primaryButton={
+          can("planilla.crear") && (!p || draft) ? (
+            <AppButton
+              size="sm"
+              variant="soft"
+              icon={<Calculator />}
+              loading={busy === "calc"}
+              onClick={calculate}
+            >
+              {p ? "Recalcular" : "Calcular planilla"}
+            </AppButton>
+          ) : undefined
+        }
       >
         <div className="flex flex-wrap items-center justify-end gap-2">
           {can("planilla.editar") && draft && (
-            <AppButton size="sm" icon={<CheckCircle2 />} loading={busy === "approve"} onClick={approve}>
+            <AppButton
+              size="sm"
+              icon={<CheckCircle2 />}
+              loading={busy === "approve"}
+              onClick={approve}
+            >
               Aprobar y contabilizar
             </AppButton>
           )}
           {can("planilla.editar") && p?.status === "Aprobada" && (
             <>
-              <AppButton size="sm" variant="secondary" icon={<RotateCcw />} onClick={() => setReopening(true)}>
+              <AppButton
+                size="sm"
+                variant="secondary"
+                icon={<RotateCcw />}
+                onClick={() => setReopening(true)}
+              >
                 Reabrir
               </AppButton>
-              <AppButton size="sm" variant="success" icon={<Banknote />} onClick={() => setPaying(true)}>
+              <AppButton
+                size="sm"
+                variant="success"
+                icon={<Banknote />}
+                onClick={() => setPaying(true)}
+              >
                 Registrar pago
               </AppButton>
             </>
@@ -191,24 +296,55 @@ export default function PayrollPage() {
             <StatusBadge tone={STATUS_TONE[p.status]}>{p.status}</StatusBadge>
             <span className="text-xs text-muted-foreground">
               Calculada {fmtDateTime(p.calculated_at)}
-              {p.approved_at ? ` · aprobada por ${p.approved_by} el ${fmtDateTime(p.approved_at)}` : ""}
-              {p.paid_at ? ` · pagada por ${p.paid_by} (${p.payment_method}) el ${fmtDateTime(p.paid_at)}` : ""}
+              {p.approved_at
+                ? ` · aprobada por ${p.approved_by} el ${fmtDateTime(p.approved_at)}`
+                : ""}
+              {p.paid_at
+                ? ` · pagada por ${p.paid_by} (${p.payment_method}) el ${fmtDateTime(p.paid_at)}`
+                : ""}
             </span>
           </div>
         ) : (
           !loading && (
             <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
-              Aún no se calculó la planilla de este mes. «Calcular planilla» toma los contratos vigentes, la asistencia (faltas, tardanzas y horas
-              extra), las licencias sin goce, los seguros y las cuotas de adelantos.
+              Aún no se calculó la planilla de este mes. «Calcular planilla» toma los contratos
+              vigentes, la asistencia (faltas, tardanzas y horas extra), las licencias sin goce, los
+              seguros y las cuotas de adelantos.
             </p>
           )
         )}
 
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          <StatCard layout="label-first" tone="neutral" icon={<Users />} label="Trabajadores" value={p?.workers ?? 0} />
-          <StatCard layout="label-first" tone="blue" icon={<FileText />} label="Remuneración bruta" value={money.format(p?.total_gross ?? 0)} />
-          <StatCard layout="label-first" tone="emerald" icon={<Banknote />} label="Neto a pagar" value={money.format(p?.total_net ?? 0)} colorValue />
-          <StatCard layout="label-first" tone="amber" icon={<Landmark />} label="Aportes del empleador" value={money.format(p?.total_employer ?? 0)} footerLeft="EsSalud + seguros" />
+          <StatCard
+            layout="label-first"
+            tone="neutral"
+            icon={<Users />}
+            label="Trabajadores"
+            value={p?.workers ?? 0}
+          />
+          <StatCard
+            layout="label-first"
+            tone="blue"
+            icon={<FileText />}
+            label="Remuneración bruta"
+            value={money.format(p?.total_gross ?? 0)}
+          />
+          <StatCard
+            layout="label-first"
+            tone="emerald"
+            icon={<Banknote />}
+            label="Neto a pagar"
+            value={money.format(p?.total_net ?? 0)}
+            colorValue
+          />
+          <StatCard
+            layout="label-first"
+            tone="amber"
+            icon={<Landmark />}
+            label="Aportes del empleador"
+            value={money.format(p?.total_employer ?? 0)}
+            footerLeft="EsSalud + seguros"
+          />
         </div>
 
         {filtersOpen && (
@@ -225,7 +361,14 @@ export default function PayrollPage() {
             resultCount={visibleLines.length}
             itemLabel="boletas"
           >
-            <MonthPicker value={month} max={todayIso().slice(0, 7)} onChange={(value) => value && setMonth(value)} className="w-44" inputClassName="text-xs" aria-label="Mes de la planilla" />
+            <MonthPicker
+              value={month}
+              max={todayIso().slice(0, 7)}
+              onChange={(value) => value && setMonth(value)}
+              aria-label="Mes de la planilla"
+              className="w-44"
+              inputClassName="text-xs"
+            />
           </AdvancedFilterBar>
         )}
         <DataTable
@@ -234,7 +377,11 @@ export default function PayrollPage() {
           rowKey={(l) => l.payroll_id}
           loading={loading}
           loadingMode="auto"
-          emptyState={{ icon: <Wallet className="h-7 w-7" />, title: "Sin boletas", description: "Calcula la planilla del mes." }}
+          emptyState={{
+            icon: <Wallet className="h-7 w-7" />,
+            title: "Sin boletas",
+            description: "Calcula la planilla del mes.",
+          }}
         />
 
         {p && p.journal_entries.length > 0 && (
@@ -244,7 +391,10 @@ export default function PayrollPage() {
             </p>
             <ul className="flex flex-col gap-1.5 text-xs">
               {p.journal_entries.map((j) => (
-                <li key={j.id} className={`flex justify-between gap-3 rounded-lg border px-3 py-2 ${j.status ? "" : "opacity-60 line-through"}`}>
+                <li
+                  key={j.id}
+                  className={`flex justify-between gap-3 rounded-lg border px-3 py-2 ${j.status ? "" : "opacity-60 line-through"}`}
+                >
                   <span>
                     <b className="font-mono">{j.code}</b> · {j.description}
                     {!j.status && " (anulado)"}
@@ -254,9 +404,10 @@ export default function PayrollPage() {
               ))}
             </ul>
             <p className="mt-2 text-[11px] text-muted-foreground">
-              Devengo: 6211 Sueldos · 6271 EsSalud · 6274 Seguros / 4031 EsSalud · 4032 ONP · 407 AFP · 4017 Renta 5.ª · 141 Adelantos · 461
-              Aseguradoras · 411 Remuneraciones por pagar. Pago: 411 / 104 Bancos o 101 Caja. Los asientos se ven en Contabilidad → Asientos
-              contables (libro «Planillas» y «Caja y bancos»).
+              Devengo: 6211 Sueldos · 6271 EsSalud · 6274 Seguros / 4031 EsSalud · 4032 ONP · 407
+              AFP · 4017 Renta 5.ª · 141 Adelantos · 461 Aseguradoras · 411 Remuneraciones por
+              pagar. Pago: 411 / 104 Bancos o 101 Caja. Los asientos se ven en Contabilidad →
+              Asientos contables (libro «Planillas» y «Caja y bancos»).
             </p>
           </section>
         )}
@@ -272,7 +423,8 @@ export default function PayrollPage() {
                   onClick={() => setMonth(`${h.year}-${String(h.month).padStart(2, "0")}`)}
                   className="flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs hover:bg-muted"
                 >
-                  {h.label} <StatusBadge tone={STATUS_TONE[h.status]}>{h.status}</StatusBadge> {money.format(h.total_net)}
+                  {h.label} <StatusBadge tone={STATUS_TONE[h.status]}>{h.status}</StatusBadge>{" "}
+                  {money.format(h.total_net)}
                 </button>
               ))}
             </div>
@@ -318,7 +470,15 @@ export default function PayrollPage() {
   );
 }
 
-function LineDialog({ line, onClose, onSaved }: { line: PayrollLineDto; onClose: () => void; onSaved: (p: PayrollPeriodDto) => void }) {
+function LineDialog({
+  line,
+  onClose,
+  onSaved,
+}: {
+  line: PayrollLineDto;
+  onClose: () => void;
+  onSaved: (p: PayrollPeriodDto) => void;
+}) {
   const [bonus, setBonus] = useState(String(line.bonus || ""));
   const [other, setOther] = useState(String(line.other_deductions || ""));
   const [notes, setNotes] = useState(line.notes ?? "");
@@ -328,7 +488,12 @@ function LineDialog({ line, onClose, onSaved }: { line: PayrollLineDto; onClose:
     setSaving(true);
     setError(null);
     try {
-      onSaved(await api<PayrollPeriodDto>(`/api/payroll/lines/${line.payroll_id}`, { method: "PUT", body: { bonus, other_deductions: other, notes } }));
+      onSaved(
+        await api<PayrollPeriodDto>(`/api/payroll/lines/${line.payroll_id}`, {
+          method: "PUT",
+          body: { bonus, other_deductions: other, notes },
+        }),
+      );
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudo guardar");
     } finally {
@@ -340,20 +505,43 @@ function LineDialog({ line, onClose, onSaved }: { line: PayrollLineDto; onClose:
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Bonos y descuentos</DialogTitle>
-          <DialogDescription>{line.employee_name}. Los días, tardanzas y horas extra salen de la asistencia: corrígelos allí.</DialogDescription>
+          <DialogDescription>
+            {line.employee_name}. Los días, tardanzas y horas extra salen de la asistencia:
+            corrígelos allí.
+          </DialogDescription>
         </DialogHeader>
         <div className="grid grid-cols-2 gap-3">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="pl-bonus">Bonos / otros ingresos (S/)</Label>
-            <Input id="pl-bonus" type="number" min={0} step="0.01" value={bonus} onChange={(e) => setBonus(e.target.value)} />
+            <Input
+              id="pl-bonus"
+              type="number"
+              min={0}
+              step="0.01"
+              value={bonus}
+              onChange={(e) => setBonus(e.target.value)}
+            />
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="pl-other">Otros descuentos (S/)</Label>
-            <Input id="pl-other" type="number" min={0} step="0.01" value={other} onChange={(e) => setOther(e.target.value)} />
+            <Input
+              id="pl-other"
+              type="number"
+              min={0}
+              step="0.01"
+              value={other}
+              onChange={(e) => setOther(e.target.value)}
+            />
           </div>
           <div className="col-span-2 flex flex-col gap-1.5">
             <Label htmlFor="pl-notes">Observación (aparece en la boleta)</Label>
-            <Input id="pl-notes" maxLength={200} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Bono por metas, retención judicial…" />
+            <Input
+              id="pl-notes"
+              maxLength={200}
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Bono por metas, retención judicial…"
+            />
           </div>
         </div>
         {error && <p className="text-sm font-medium text-rose-600">{error}</p>}
@@ -370,7 +558,15 @@ function LineDialog({ line, onClose, onSaved }: { line: PayrollLineDto; onClose:
   );
 }
 
-function PayDialog({ period, onClose, onPaid }: { period: PayrollPeriodDto; onClose: () => void; onPaid: (p: PayrollPeriodDto) => void }) {
+function PayDialog({
+  period,
+  onClose,
+  onPaid,
+}: {
+  period: PayrollPeriodDto;
+  onClose: () => void;
+  onPaid: (p: PayrollPeriodDto) => void;
+}) {
   const [method, setMethod] = useState("Transferencia");
   const [date, setDate] = useState(todayIso());
   const [error, setError] = useState<string | null>(null);
@@ -379,7 +575,12 @@ function PayDialog({ period, onClose, onPaid }: { period: PayrollPeriodDto; onCl
     setSaving(true);
     setError(null);
     try {
-      onPaid(await api<PayrollPeriodDto>(`/api/payroll/${period.period_id}`, { method: "PATCH", body: { action: "pay", payment_method: method, payment_date: date } }));
+      onPaid(
+        await api<PayrollPeriodDto>(`/api/payroll/${period.period_id}`, {
+          method: "PATCH",
+          body: { action: "pay", payment_method: method, payment_date: date },
+        }),
+      );
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudo registrar el pago");
     } finally {
@@ -392,14 +593,19 @@ function PayDialog({ period, onClose, onPaid }: { period: PayrollPeriodDto; onCl
         <DialogHeader>
           <DialogTitle>Registrar pago de la planilla</DialogTitle>
           <DialogDescription>
-            Neto total {money.format(period.total_net)} a {period.workers} trabajadores. Se registra el asiento 411 / Caja-Bancos y se descuentan
-            las cuotas de adelantos.
+            Neto total {money.format(period.total_net)} a {period.workers} trabajadores. Se registra
+            el asiento 411 / Caja-Bancos y se descuentan las cuotas de adelantos.
           </DialogDescription>
         </DialogHeader>
         <div className="grid grid-cols-2 gap-3">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="pp-method">Medio de pago</Label>
-            <NativeSelect id="pp-method" className="w-full" value={method} onChange={(e) => setMethod(e.target.value)}>
+            <NativeSelect
+              id="pp-method"
+              className="w-full"
+              value={method}
+              onChange={(e) => setMethod(e.target.value)}
+            >
               {["Transferencia", "Efectivo", "Yape", "Plin"].map((x) => (
                 <NativeSelectOption key={x} value={x}>
                   {x}
@@ -426,7 +632,15 @@ function PayDialog({ period, onClose, onPaid }: { period: PayrollPeriodDto; onCl
   );
 }
 
-function ReopenDialog({ period, onClose, onDone }: { period: PayrollPeriodDto; onClose: () => void; onDone: (p: PayrollPeriodDto) => void }) {
+function ReopenDialog({
+  period,
+  onClose,
+  onDone,
+}: {
+  period: PayrollPeriodDto;
+  onClose: () => void;
+  onDone: (p: PayrollPeriodDto) => void;
+}) {
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -434,7 +648,12 @@ function ReopenDialog({ period, onClose, onDone }: { period: PayrollPeriodDto; o
     setSaving(true);
     setError(null);
     try {
-      onDone(await api<PayrollPeriodDto>(`/api/payroll/${period.period_id}`, { method: "PATCH", body: { action: "reopen", reason } }));
+      onDone(
+        await api<PayrollPeriodDto>(`/api/payroll/${period.period_id}`, {
+          method: "PATCH",
+          body: { action: "reopen", reason },
+        }),
+      );
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudo reabrir");
     } finally {
@@ -446,11 +665,20 @@ function ReopenDialog({ period, onClose, onDone }: { period: PayrollPeriodDto; o
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Reabrir planilla de {period.label}</DialogTitle>
-          <DialogDescription>El asiento de devengo queda anulado (no se borra) y la planilla vuelve a borrador para corregirla.</DialogDescription>
+          <DialogDescription>
+            El asiento de devengo queda anulado (no se borra) y la planilla vuelve a borrador para
+            corregirla.
+          </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="rp-reason">Motivo</Label>
-          <Input id="rp-reason" maxLength={150} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Faltó registrar una licencia, bono omitido…" />
+          <Input
+            id="rp-reason"
+            maxLength={150}
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            placeholder="Faltó registrar una licencia, bono omitido…"
+          />
         </div>
         {error && <p className="text-sm font-medium text-rose-600">{error}</p>}
         <DialogFooter>
@@ -465,4 +693,3 @@ function ReopenDialog({ period, onClose, onDone }: { period: PayrollPeriodDto; o
     </Dialog>
   );
 }
-

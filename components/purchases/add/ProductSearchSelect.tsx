@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useMemo } from "react";
-import { Input } from "@/components/ui/input";
-import { Search, Plus, Loader2, Check } from "lucide-react";
-import { searchProducts } from "@/lib/services/purchases/product";
 import { AffectationIgv } from "@prisma/client";
+import { Check, Loader2, Plus, Search } from "lucide-react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Input } from "@/components/ui/input";
+import { searchProducts } from "@/lib/services/purchases/product";
 
 export interface ProductItem {
   id: number;
@@ -106,7 +106,7 @@ export function ProductSearchSelect({
           }));
           setServerResults(formatted);
         }
-      } catch (err) {
+      } catch {
         // Fallback to local
       } finally {
         if (isMounted) setLoading(false);
@@ -189,7 +189,8 @@ export function ProductSearchSelect({
                   <div className="flex items-center gap-2">
                     {isSelected && <Check className="h-3.5 w-3.5 text-primary shrink-0" />}
                     <span>
-                      {item.name} <span className="text-muted-foreground">({item.unitOfMeasure})</span>
+                      {item.name}{" "}
+                      <span className="text-muted-foreground">({item.unitOfMeasure})</span>
                     </span>
                   </div>
                   {item.affectationIgv && (

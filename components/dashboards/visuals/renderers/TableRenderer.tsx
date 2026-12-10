@@ -1,12 +1,8 @@
 import React from "react";
-import { type VisualRendererProps, getMetricFriendlyLabel } from "./renderer-types";
 import { evaluateConditionalColor } from "@/lib/dashboards/format-utils";
+import { getMetricFriendlyLabel, type VisualRendererProps } from "./renderer-types";
 
-export function TableRenderer({
-  data,
-  format,
-  fieldLabelsMap,
-}: VisualRendererProps) {
+export function TableRenderer({ data, format, fieldLabelsMap }: VisualRendererProps) {
   const rows = data.rows;
   const axisKey = data.meta.axis || "axis";
   const metrics = data.meta.metrics;
@@ -24,7 +20,10 @@ export function TableRenderer({
         <thead>
           <tr className="border-b border-border/80 bg-muted/40 sticky top-0 z-10">
             {headers.map((h) => (
-              <th key={h} className="text-left font-semibold py-2 px-3 text-muted-foreground uppercase text-[10px]">
+              <th
+                key={h}
+                className="text-left font-semibold py-2 px-3 text-muted-foreground uppercase text-[10px]"
+              >
                 {getMetricFriendlyLabel(h, fieldLabelsMap)}
               </th>
             ))}

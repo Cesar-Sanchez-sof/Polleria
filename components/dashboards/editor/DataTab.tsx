@@ -1,12 +1,12 @@
 "use client";
 
+import { Calendar, Hash, Plus, Type } from "lucide-react";
 import React from "react";
-import { Plus, Type, Hash, Calendar } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { useDashboardEditorStore } from "@/lib/store/dashboard-editor-store";
 import type { CatalogDataset, CatalogField } from "@/lib/hooks/use-visual-data";
+import { useDashboardEditorStore } from "@/lib/store/dashboard-editor-store";
 
 export function DataTab({
   widgetId,
@@ -54,7 +54,10 @@ export function DataTab({
                   >
                     <div className="flex items-center gap-1.5 min-w-0">
                       <Icon className="size-3 text-blue-500 shrink-0" />
-                      <span className="truncate text-[11px] font-medium" title={dim.description || dim.label}>
+                      <span
+                        className="truncate text-[11px] font-medium"
+                        title={dim.description || dim.label}
+                      >
                         {dim.label}
                       </span>
                     </div>
@@ -88,7 +91,10 @@ export function DataTab({
                   >
                     <div className="flex items-center gap-1.5 min-w-0">
                       <Hash className="size-3 text-primary shrink-0" />
-                      <span className="truncate text-[11px] font-medium" title={m.description || m.label}>
+                      <span
+                        className="truncate text-[11px] font-medium"
+                        title={m.description || m.label}
+                      >
                         {m.label}
                       </span>
                     </div>

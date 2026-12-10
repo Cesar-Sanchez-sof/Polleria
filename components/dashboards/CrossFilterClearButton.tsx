@@ -1,7 +1,7 @@
 "use client";
 
-import React from "react";
 import { FilterX } from "lucide-react";
+import React from "react";
 import { Button } from "@/components/ui/button";
 import { useDashboardEditorStore } from "@/lib/store/dashboard-editor-store";
 
@@ -28,9 +28,7 @@ export function CrossFilterClearButton() {
         title="Limpiar todos los filtros cruzados activos"
       >
         <FilterX className="size-3.5" />
-        <span>
-          Limpiar {filterCount === 1 ? "filtro" : `${filterCount} filtros`}
-        </span>
+        <span>Limpiar {filterCount === 1 ? "filtro" : `${filterCount} filtros`}</span>
       </Button>
     </div>
   );

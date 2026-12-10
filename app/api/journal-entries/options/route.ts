@@ -19,7 +19,7 @@ export const GET = createApiHandler({
       console.error("[api/journal-entries/options] error al obtener opciones:", error);
       return NextResponse.json(
         { error: "No se pudieron obtener las opciones de filtrado." },
-        { status: 500 }
+        { status: 500 },
       );
     }
   },

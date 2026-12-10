@@ -1,9 +1,9 @@
 "use client";
 
+import { AlertCircle, Plus, Trash2 } from "lucide-react";
+import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { DatePicker } from "@/components/shared/DatePicker";
 import { Typeahead } from "@/components/shared/Typeahead";
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { AlertCircle, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -22,14 +22,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
+  type AccountingAccount,
   ApiError,
   formatCurrency,
-  listAccountingAccounts,
   getNextJournalEntryCode,
-  registerJournalEntry,
-  type JournalEntrySummary,
-  type AccountingAccount,
   type JournalBookOption,
+  type JournalEntrySummary,
+  listAccountingAccounts,
+  registerJournalEntry,
 } from "@/lib/services/accounting/journal-entries.service";
 
 const DEFAULT_BOOK = "Operaciones varias";
@@ -83,7 +83,7 @@ export function NewJournalEntryDialog({
   const [observation, setObservation] = useState<string>("");
 
   const [lines, setLines] = useState<FormLine[]>(() =>
-    Array.from({ length: INITIAL_LINE_COUNT }, (_, i) => createEmptyLine(i + 1))
+    Array.from({ length: INITIAL_LINE_COUNT }, (_, i) => createEmptyLine(i + 1)),
   );
   const lineKeyCounter = useRef(INITIAL_LINE_COUNT);
 
@@ -128,13 +128,11 @@ export function NewJournalEntryDialog({
         prefix: <span className="font-bold tabular-nums text-red-700">{acc.code}</span>,
         keywords: acc.code,
       })),
-    [accounts]
+    [accounts],
   );
 
   const bookOptions = useMemo(() => {
-    const bookNames = Array.from(
-      new Set([DEFAULT_BOOK, ...journals.map((d) => d.name)])
-    );
+    const bookNames = Array.from(new Set([DEFAULT_BOOK, ...journals.map((d) => d.name)]));
     return bookNames.map((name) => ({ value: name, label: name }));
   }, [journals]);
 
@@ -143,7 +141,7 @@ export function NewJournalEntryDialog({
       debit: acc.debit + parseAmount(line.debit),
       credit: acc.credit + parseAmount(line.credit),
     }),
-    { debit: 0, credit: 0 }
+    { debit: 0, credit: 0 },
   );
   const totalDebit = Math.round(totals.debit * 100) / 100;
   const totalCredit = Math.round(totals.credit * 100) / 100;
@@ -167,9 +165,7 @@ export function NewJournalEntryDialog({
   };
 
   const updateLine = (key: number, changes: Partial<FormLine>) => {
-    setLines((prev) =>
-      prev.map((line) => (line.key === key ? { ...line, ...changes } : line))
-    );
+    setLines((prev) => prev.map((line) => (line.key === key ? { ...line, ...changes } : line)));
   };
 
   const addLine = () => {
@@ -207,7 +203,7 @@ export function NewJournalEntryDialog({
 
     if (list.length === 0 && !isBalanced) {
       list.push(
-        `El asiento debe cuadrar: debe ${formatCurrency(totalDebit)} vs. haber ${formatCurrency(totalCredit)}.`
+        `El asiento debe cuadrar: debe ${formatCurrency(totalDebit)} vs. haber ${formatCurrency(totalCredit)}.`,
       );
     }
 
@@ -247,7 +243,7 @@ export function NewJournalEntryDialog({
       setErrors(
         err instanceof ApiError
           ? err.errors
-          : [err instanceof Error ? err.message : "No se pudo registrar el asiento."]
+          : [err instanceof Error ? err.message : "No se pudo registrar el asiento."],
       );
     } finally {
       setIsSaving(false);
@@ -265,8 +261,8 @@ export function NewJournalEntryDialog({
             Nuevo asiento contable
           </DialogTitle>
           <DialogDescription className="text-xs text-slate-500">
-            Registra un asiento manual: completa el encabezado y las partidas de
-            debe y haber. El número se asigna automáticamente.
+            Registra un asiento manual: completa el encabezado y las partidas de debe y haber. El
+            número se asigna automáticamente.
           </DialogDescription>
         </DialogHeader>
 
@@ -435,9 +431,7 @@ export function NewJournalEntryDialog({
                     placeholder="0.00"
                     aria-label={`Debe de la línea ${index + 1}`}
                     value={line.debit}
-                    onChange={(e) =>
-                      updateLine(line.key, { debit: e.target.value, credit: "" })
-                    }
+                    onChange={(e) => updateLine(line.key, { debit: e.target.value, credit: "" })}
                     className="h-8 rounded-lg border-slate-200 bg-white text-xs text-right tabular-nums shadow-none"
                     disabled={isSaving}
                   />
@@ -450,9 +444,7 @@ export function NewJournalEntryDialog({
                     placeholder="0.00"
                     aria-label={`Haber de la línea ${index + 1}`}
                     value={line.credit}
-                    onChange={(e) =>
-                      updateLine(line.key, { credit: e.target.value, debit: "" })
-                    }
+                    onChange={(e) => updateLine(line.key, { credit: e.target.value, debit: "" })}
                     className="h-8 rounded-lg border-slate-200 bg-white text-xs text-right tabular-nums shadow-none"
                     disabled={isSaving}
                   />
@@ -484,9 +476,7 @@ export function NewJournalEntryDialog({
             <div className="flex items-center gap-5 text-xs">
               <span className="uppercase tracking-wider text-slate-400">
                 Debe{" "}
-                <b className="text-sm text-white tabular-nums ml-1">
-                  {formatCurrency(totalDebit)}
-                </b>
+                <b className="text-sm text-white tabular-nums ml-1">{formatCurrency(totalDebit)}</b>
               </span>
               <span className="uppercase tracking-wider text-slate-400">
                 Haber{" "}
@@ -496,12 +486,14 @@ export function NewJournalEntryDialog({
               </span>
             </div>
             <span
-              className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full ${isBalanced ? "bg-emerald-500/20 text-emerald-300" : "bg-amber-500/20 text-amber-300"
-                }`}
+              className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full ${
+                isBalanced ? "bg-emerald-500/20 text-emerald-300" : "bg-amber-500/20 text-amber-300"
+              }`}
             >
               <span
-                className={`w-1.5 h-1.5 rounded-full ${isBalanced ? "bg-emerald-400" : "bg-amber-400"
-                  }`}
+                className={`w-1.5 h-1.5 rounded-full ${
+                  isBalanced ? "bg-emerald-400" : "bg-amber-400"
+                }`}
               ></span>
               {isBalanced ? "Asiento cuadrado" : "Debe y haber deben coincidir"}
             </span>

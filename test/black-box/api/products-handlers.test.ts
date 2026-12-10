@@ -1,12 +1,12 @@
-import { describe, expect, it, vi, beforeEach } from "vitest";
 import { NextRequest } from "next/server";
-import { GET as getProducts, POST as postProduct } from "@/app/api/products/route";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  GET as getProductById,
-  PUT as putProduct,
-  PATCH as patchProduct,
   DELETE as deleteProduct,
+  GET as getProductById,
+  PATCH as patchProduct,
+  PUT as putProduct,
 } from "@/app/api/products/[id]/route";
+import { GET as getProducts, POST as postProduct } from "@/app/api/products/route";
 import * as productsService from "@/lib/services/inventory/products.service";
 
 type SingleProduct = Awaited<ReturnType<typeof productsService.getProductByIdService>>;

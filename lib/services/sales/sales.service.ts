@@ -1,26 +1,24 @@
+import type { Prisma } from "@prisma/client";
+import { ClosedPeriodError } from "@/lib/accounting/closing";
+import { formatDateToIso } from "@/lib/dates";
+import { ConflictError, NotFoundError, ValidationError } from "@/lib/http/route-handler";
 import { prisma } from "@/lib/prisma";
-import { calculateChangeAmount, calculateDailySalesSummary } from "@/lib/utils/sales-helpers";
+import { broadcastRealtimeEvent } from "@/lib/realtime/event-emitter";
 import { postSaleJournalEntries } from "@/lib/services/accounting/accounting-posting.service";
 import {
-  uploadVoucherToS3,
   buildVoucherS3Key,
   getS3Config,
+  uploadVoucherToS3,
 } from "@/lib/services/integrations/s3-storage.service";
-import { broadcastRealtimeEvent } from "@/lib/realtime/event-emitter";
-import { formatDateToIso } from "@/lib/dates";
-import { ClosedPeriodError } from "@/lib/accounting/closing";
-import { getPrinterConfig, getRestaurantInfo } from "@/lib/services/settings/restaurant-config.service";
-import { createVoucherPdf } from "@/lib/services/sales/voucher-pdf";
+import { findOrCreateCustomerForSale } from "@/lib/services/sales/customers.service";
 import { assertItemsServed } from "@/lib/services/sales/order-service-status";
-import { isValidVoucherSeries, formatVoucherCode } from "@/lib/utils/series-validation";
+import { createVoucherPdf } from "@/lib/services/sales/voucher-pdf";
 import {
-  findOrCreateCustomerForSale,
-} from "@/lib/services/sales/customers.service";
-import {
-  ValidationError,
-  ConflictError,
-  NotFoundError,
-} from "@/lib/http/route-handler";
+  getPrinterConfig,
+  getRestaurantInfo,
+} from "@/lib/services/settings/restaurant-config.service";
+import { calculateChangeAmount, calculateDailySalesSummary } from "@/lib/utils/sales-helpers";
+import { formatVoucherCode, isValidVoucherSeries } from "@/lib/utils/series-validation";
 
 export interface SplitPaymentInput {
   paymentTypeId?: number;
@@ -100,11 +98,11 @@ export interface SaleInvoiceDto {
 function mapOrderItemsToInvoiceItems(
   items: Array<{
     quantity: number;
-    unitPrice: any;
-    subtotal: any;
+    unitPrice: Prisma.Decimal | number;
+    subtotal: Prisma.Decimal | number;
     notes: string | null;
     product: { name: string };
-  }> = []
+  }> = [],
 ) {
   return items.map((d) => ({
     name: d.product.name,
@@ -120,8 +118,16 @@ export interface RegisterSaleResult {
   journalEntriesCount: number;
   journalEntryIds: number[];
   invoice: SaleInvoiceDto;
-  remainingItems: Array<{ id: number; productId: number; name: string; quantity: number; unitPrice: number; subtotal: number; notes: string }>;
-  printData?: any;
+  remainingItems: Array<{
+    id: number;
+    productId: number;
+    name: string;
+    quantity: number;
+    unitPrice: number;
+    subtotal: number;
+    notes: string;
+  }>;
+  printData?: unknown;
 }
 
 export function calculateRoundedSaleTotal(subtotals: number[]): number {
@@ -143,11 +149,11 @@ export async function registerSale(body: RegisterSaleInput): Promise<RegisterSal
   const voucherType = body.voucherType ?? body.voucher_type;
   const customerInput = body.customer;
   const amountReceived = body.amountReceived ?? body.received_amount;
-  const receivedAmount = amountReceived === undefined ? undefined : Math.round(Number(amountReceived) * 100) / 100;
+  const receivedAmount =
+    amountReceived === undefined ? undefined : Math.round(Number(amountReceived) * 100) / 100;
   if (receivedAmount !== undefined && (!Number.isFinite(receivedAmount) || receivedAmount < 0)) {
     throw new ValidationError("El monto recibido no es válido.");
   }
-  const gateway = body.gateway;
 
   if (!orderId || Number.isNaN(orderId)) {
     throw new ValidationError("ID de pedido inválido.");
@@ -173,7 +179,9 @@ export async function registerSale(body: RegisterSaleInput): Promise<RegisterSal
       const found = pMap.get(pid);
 
       if (!found || Number.isNaN(amt) || amt <= 0) {
-        throw new ValidationError("Uno o más métodos de pago divididos son inválidos o tienen montos menores o iguales a cero.");
+        throw new ValidationError(
+          "Uno o más métodos de pago divididos son inválidos o tienen montos menores o iguales a cero.",
+        );
       }
       paymentsList.push({ paymentTypeId: pid, amount: amt, name: found.name });
     }
@@ -219,7 +227,12 @@ export async function registerSale(body: RegisterSaleInput): Promise<RegisterSal
       }
       const itemId = Number(selection.orderItemId ?? selection.order_item_id);
       const quantity = Number(selection.quantity);
-      if (!Number.isInteger(itemId) || itemId <= 0 || !Number.isInteger(quantity) || quantity <= 0) {
+      if (
+        !Number.isInteger(itemId) ||
+        itemId <= 0 ||
+        !Number.isInteger(quantity) ||
+        quantity <= 0
+      ) {
         throw new ValidationError("La selección de productos del comprobante no es válida.");
       }
       if (selectedQuantityByItemId.has(itemId)) {
@@ -236,10 +249,13 @@ export async function registerSale(body: RegisterSaleInput): Promise<RegisterSal
 
   const selectedItems = [...selectedQuantityByItemId.entries()].map(([itemId, quantity]) => {
     const item = order.items.find((candidate) => candidate.id === itemId);
-    if (!item) throw new ValidationError("Uno de los productos seleccionados no pertenece al pedido.");
+    if (!item)
+      throw new ValidationError("Uno de los productos seleccionados no pertenece al pedido.");
     const remaining = item.quantity - item.billedQuantity;
     if (quantity > remaining) {
-      throw new ValidationError(`Solo quedan ${remaining} unidades de ${item.product.name} por facturar.`);
+      throw new ValidationError(
+        `Solo quedan ${remaining} unidades de ${item.product.name} por facturar.`,
+      );
     }
     return {
       item,
@@ -251,21 +267,30 @@ export async function registerSale(body: RegisterSaleInput): Promise<RegisterSal
     throw new ConflictError("El pedido ya no tiene productos pendientes de facturación.");
   }
 
-  assertItemsServed(order.code, selectedItems.map((selection) => selection.item), order.status);
+  assertItemsServed(
+    order.code,
+    selectedItems.map((selection) => selection.item),
+    order.status,
+  );
 
-  const roundedTotal = calculateRoundedSaleTotal(selectedItems.map((selection) => selection.subtotal));
+  const roundedTotal = calculateRoundedSaleTotal(
+    selectedItems.map((selection) => selection.subtotal),
+  );
 
   if (isSplitPayment) {
     const sumSplits = paymentsList.reduce((acc, p) => acc + p.amount, 0);
     const diff = Math.abs(sumSplits - roundedTotal);
     if (diff > 0.05) {
-      throw new ValidationError(`La suma de pagos divididos (S/ ${sumSplits.toFixed(2)}) no coincide con el total de la comanda (S/ ${roundedTotal.toFixed(2)}).`);
+      throw new ValidationError(
+        `La suma de pagos divididos (S/ ${sumSplits.toFixed(2)}) no coincide con el total de la comanda (S/ ${roundedTotal.toFixed(2)}).`,
+      );
     }
   }
 
   if (!isSplitPayment && paymentType?.name === "Efectivo" && receivedAmount !== undefined) {
     const cashValidation = calculateChangeAmount(roundedTotal, receivedAmount);
-    if (!cashValidation.isValid) throw new ValidationError(cashValidation.error ?? "Monto recibido insuficiente.");
+    if (!cashValidation.isValid)
+      throw new ValidationError(cashValidation.error ?? "Monto recibido insuficiente.");
   }
 
   // Resolver o registrar cliente
@@ -278,15 +303,18 @@ export async function registerSale(body: RegisterSaleInput): Promise<RegisterSal
   const docType = voucherType === "Factura" ? "Factura" : "Boleta";
 
   const printerConfig = await getPrinterConfig();
-  const configuredSeries = docType === "Factura"
-    ? (printerConfig?.series?.factura || "")
-    : (printerConfig?.series?.boleta || "");
+  const configuredSeries =
+    docType === "Factura"
+      ? printerConfig?.series?.factura || ""
+      : printerConfig?.series?.boleta || "";
 
   const requestedSeries = (body.series ?? body.serie)?.trim().toUpperCase();
   const series = requestedSeries || configuredSeries;
 
   if (!isValidVoucherSeries(series, docType)) {
-    throw new ValidationError(`Serie inválida "${series}" para ${docType}. Debe cumplir con el formato ${docType === "Factura" ? "F###" : "B###"} autorizado por SUNAT.`);
+    throw new ValidationError(
+      `Serie inválida "${series}" para ${docType}. Debe cumplir con el formato ${docType === "Factura" ? "F###" : "B###"} autorizado por SUNAT.`,
+    );
   }
 
   const lastVoucher = await prisma.salesInvoice.findFirst({
@@ -305,7 +333,7 @@ export async function registerSale(body: RegisterSaleInput): Promise<RegisterSal
     currentSessionId = explicitSessionId;
   } else {
     try {
-      const activeSess = await (prisma as any).cashSession?.findFirst?.({
+      const activeSess = await prisma.cashSession.findFirst({
         where: { status: "OPEN" },
         orderBy: { id: "desc" },
         select: { id: true },
@@ -323,7 +351,7 @@ export async function registerSale(body: RegisterSaleInput): Promise<RegisterSal
 
   const initialS3Key = buildVoucherS3Key({
     voucherId: 0,
-    voucherType: docType as any,
+    voucherType: docType,
     serie: series,
     number: sequentialNumber,
     date: new Date(),
@@ -349,200 +377,215 @@ export async function registerSale(body: RegisterSaleInput): Promise<RegisterSal
   const [pYear, pMonth, pDay] = peruDateFormatter.format(now).split("-").map(Number);
   const peruDateOnly = new Date(Date.UTC(pYear, pMonth - 1, pDay));
 
-
   const paymentMethodName = isSplitPayment
     ? `Pago en Partes (${paymentsList.map((p) => `${p.name}: S/ ${p.amount.toFixed(2)}`).join(" + ")})`
     : (paymentType?.name ?? "Efectivo");
 
-  const transaction = await prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT "id" FROM "sales_order" WHERE "id" = ${order.id} FOR UPDATE`;
-    const lockedOrder = await tx.salesOrder.findUnique({
-      where: { id: order.id },
-      select: { status: true },
-    });
-    if (!lockedOrder || lockedOrder.status === "Closed") {
-      throw new ConflictError("El pedido ya se encuentra cerrado y facturado.");
-    }
-    if (lockedOrder.status === "Cancelled") {
-      throw new ValidationError("No se puede facturar un pedido cancelado.");
-    }
-
-    const lockedItems = await tx.orderItem.findMany({
-      where: { orderId: order.id },
-      select: { id: true, quantity: true, billedQuantity: true },
-    });
-    const lockedItemsById = new Map(lockedItems.map((item) => [item.id, item]));
-    for (const selection of selectedItems) {
-      const current = lockedItemsById.get(selection.item.id);
-      if (!current || selection.quantity > current.quantity - current.billedQuantity) {
-        throw new ConflictError("La cantidad pendiente cambió. Actualiza el pedido e inténtalo de nuevo.");
-      }
-      const updatedItem = await tx.orderItem.updateMany({
-        where: {
-          id: current.id,
-          orderId: order.id,
-          billedQuantity: current.billedQuantity,
-        },
-        data: { billedQuantity: { increment: selection.quantity } },
+  const transaction = await prisma.$transaction(
+    async (tx) => {
+      await tx.$queryRaw`SELECT "id" FROM "sales_order" WHERE "id" = ${order.id} FOR UPDATE`;
+      const lockedOrder = await tx.salesOrder.findUnique({
+        where: { id: order.id },
+        select: { status: true },
       });
-      if (updatedItem.count !== 1) {
-        throw new ConflictError("La cantidad pendiente cambió. Actualiza el pedido e inténtalo de nuevo.");
+      if (!lockedOrder || lockedOrder.status === "Closed") {
+        throw new ConflictError("El pedido ya se encuentra cerrado y facturado.");
       }
-      current.billedQuantity += selection.quantity;
-    }
-    const fullyBilled = lockedItems.every((item) => item.billedQuantity >= item.quantity);
-    const remainingItems = fullyBilled
-      ? []
-      : lockedItems.flatMap((lockedItem) => {
-          const item = order.items.find((candidate) => candidate.id === lockedItem.id);
-          const quantity = item ? item.quantity - lockedItem.billedQuantity : 0;
-          return item && quantity > 0
-            ? [{
-                id: item.id,
-                productId: item.productId,
-                name: item.product.name,
-                quantity,
-                unitPrice: Number(item.unitPrice),
-                subtotal: Math.round(Number(item.unitPrice) * quantity * 100) / 100,
-                notes: item.notes ?? "",
-              }]
-            : [];
+      if (lockedOrder.status === "Cancelled") {
+        throw new ValidationError("No se puede facturar un pedido cancelado.");
+      }
+
+      const lockedItems = await tx.orderItem.findMany({
+        where: { orderId: order.id },
+        select: { id: true, quantity: true, billedQuantity: true },
+      });
+      const lockedItemsById = new Map(lockedItems.map((item) => [item.id, item]));
+      for (const selection of selectedItems) {
+        const current = lockedItemsById.get(selection.item.id);
+        if (!current || selection.quantity > current.quantity - current.billedQuantity) {
+          throw new ConflictError(
+            "La cantidad pendiente cambió. Actualiza el pedido e inténtalo de nuevo.",
+          );
+        }
+        const updatedItem = await tx.orderItem.updateMany({
+          where: {
+            id: current.id,
+            orderId: order.id,
+            billedQuantity: current.billedQuantity,
+          },
+          data: { billedQuantity: { increment: selection.quantity } },
         });
+        if (updatedItem.count !== 1) {
+          throw new ConflictError(
+            "La cantidad pendiente cambió. Actualiza el pedido e inténtalo de nuevo.",
+          );
+        }
+        current.billedQuantity += selection.quantity;
+      }
+      const fullyBilled = lockedItems.every((item) => item.billedQuantity >= item.quantity);
+      const remainingItems = fullyBilled
+        ? []
+        : lockedItems.flatMap((lockedItem) => {
+            const item = order.items.find((candidate) => candidate.id === lockedItem.id);
+            const quantity = item ? item.quantity - lockedItem.billedQuantity : 0;
+            return item && quantity > 0
+              ? [
+                  {
+                    id: item.id,
+                    productId: item.productId,
+                    name: item.product.name,
+                    quantity,
+                    unitPrice: Number(item.unitPrice),
+                    subtotal: Math.round(Number(item.unitPrice) * quantity * 100) / 100,
+                    notes: item.notes ?? "",
+                  },
+                ]
+              : [];
+          });
 
-    const invoiceData: any = {
-      orderId: order.id,
-      customerId,
-      voucherType: docType,
-      series,
-      number: sequentialNumber,
-      subtotal: taxableSubtotal,
-      igv: calculatedIgv,
-      totalAmount: roundedTotal,
-      status: "Issued",
-      s3Url: initialS3Url,
-      issuedAt: peruDateOnly,
-      createdAt: now,
-    };
+      const invoiceData: Prisma.SalesInvoiceUncheckedCreateInput = {
+        orderId: order.id,
+        customerId,
+        voucherType: docType,
+        series,
+        number: sequentialNumber,
+        subtotal: taxableSubtotal,
+        igv: calculatedIgv,
+        totalAmount: roundedTotal,
+        status: "Issued",
+        s3Url: initialS3Url,
+        issuedAt: peruDateOnly,
+        createdAt: now,
+      };
 
-    if (currentSessionId) {
-      invoiceData.cashSessionId = currentSessionId;
-    }
+      if (currentSessionId) {
+        invoiceData.cashSessionId = currentSessionId;
+      }
 
-    const invoice = await tx.salesInvoice.create({
-      data: invoiceData,
-    });
+      const invoice = await tx.salesInvoice.create({
+        data: invoiceData,
+      });
 
-    await tx.salesInvoiceItem.createMany({
-      data: selectedItems.map(({ item, quantity, subtotal }) => ({
-        salesInvoiceId: invoice.id,
-        orderItemId: item.id,
-        name: item.product.name,
-        quantity,
-        unitPrice: item.unitPrice,
-        subtotal,
-        notes: item.notes,
-      })),
-    });
+      await tx.salesInvoiceItem.createMany({
+        data: selectedItems.map(({ item, quantity, subtotal }) => ({
+          salesInvoiceId: invoice.id,
+          orderItemId: item.id,
+          name: item.product.name,
+          quantity,
+          unitPrice: item.unitPrice,
+          subtotal,
+          notes: item.notes,
+        })),
+      });
 
-    if (isSplitPayment) {
-      for (const p of paymentsList) {
+      if (isSplitPayment) {
+        for (const p of paymentsList) {
+          await tx.salesPayment.create({
+            data: {
+              salesInvoiceId: invoice.id,
+              paymentTypeId: p.paymentTypeId,
+              amount: p.amount,
+              paidAt: now,
+            },
+          });
+        }
+      } else {
         await tx.salesPayment.create({
           data: {
             salesInvoiceId: invoice.id,
-            paymentTypeId: p.paymentTypeId,
-            amount: p.amount,
+            paymentTypeId: paymentType!.id,
+            amount: roundedTotal,
             paidAt: now,
           },
         });
       }
-    } else {
-      await tx.salesPayment.create({
-        data: {
-          salesInvoiceId: invoice.id,
-          paymentTypeId: paymentType!.id,
-          amount: roundedTotal,
-          paidAt: now,
-        },
-      });
-    }
 
-    if (fullyBilled) {
-      await tx.salesOrder.update({
-        where: { id: order.id },
-        data: { status: "Closed" },
-      });
-    }
-
-    if (order.tables.length > 0) {
-      for (const pm of order.tables) {
-        await tx.diningTable.update({
-          where: { id: pm.tableId },
-          data: { active: true },
+      if (fullyBilled) {
+        await tx.salesOrder.update({
+          where: { id: order.id },
+          data: { status: "Closed" },
         });
       }
-    }
 
-    if (currentSessionId) {
-      try {
-        let cashIncrement = 0;
-        let otherIncrement = 0;
+      if (order.tables.length > 0) {
+        for (const pm of order.tables) {
+          await tx.diningTable.update({
+            where: { id: pm.tableId },
+            data: { active: true },
+          });
+        }
+      }
 
-        if (isSplitPayment) {
-          for (const sp of paymentsList) {
-            if (sp.name.toLowerCase().includes("efectivo")) {
-              cashIncrement += sp.amount;
+      if (currentSessionId) {
+        try {
+          let cashIncrement = 0;
+          let otherIncrement = 0;
+
+          if (isSplitPayment) {
+            for (const sp of paymentsList) {
+              if (sp.name.toLowerCase().includes("efectivo")) {
+                cashIncrement += sp.amount;
+              } else {
+                otherIncrement += sp.amount;
+              }
+            }
+          } else {
+            if (paymentType?.name.toLowerCase().includes("efectivo")) {
+              cashIncrement = roundedTotal;
             } else {
-              otherIncrement += sp.amount;
+              otherIncrement = roundedTotal;
             }
           }
-        } else {
-          if (paymentType?.name.toLowerCase().includes("efectivo")) {
-            cashIncrement = roundedTotal;
-          } else {
-            otherIncrement = roundedTotal;
-          }
+
+          await tx.cashSession.update({
+            where: { id: currentSessionId },
+            data: {
+              salesCash: { increment: Math.round(cashIncrement * 100) / 100 },
+              salesOther: { increment: Math.round(otherIncrement * 100) / 100 },
+              totalSales: { increment: roundedTotal },
+            },
+          });
+        } catch (errSession) {
+          console.warn(
+            "[sales.service] No se pudo actualizar ventas en sesión de caja:",
+            errSession,
+          );
         }
+      }
 
-        await (tx as any).cashSession.update({
-          where: { id: currentSessionId },
-          data: {
-            salesCash: { increment: Math.round(cashIncrement * 100) / 100 },
-            salesOther: { increment: Math.round(otherIncrement * 100) / 100 },
-            totalSales: { increment: roundedTotal },
-          },
+      let journalEntryIds: number[] = [];
+      try {
+        journalEntryIds = await postSaleJournalEntries(tx, {
+          salesInvoiceId: invoice.id,
+          orderId: order.id,
+          voucherCode: fullCode,
+          entryDate: now,
+          subtotal: taxableSubtotal,
+          igv: calculatedIgv,
+          total: roundedTotal,
+          paymentMethodName,
+          payments: isSplitPayment
+            ? paymentsList.map((p) => ({ name: p.name, amount: p.amount }))
+            : undefined,
+          responsible: "Caja",
         });
-      } catch (errSession) {
-        console.warn("[sales.service] No se pudo actualizar ventas en sesión de caja:", errSession);
+      } catch (acctError: unknown) {
+        if (acctError instanceof ClosedPeriodError) {
+          throw new ValidationError(acctError.message);
+        }
+        console.warn(
+          "[sales.service] Error al registrar asientos automáticos de venta:",
+          acctError,
+        );
       }
-    }
 
-    let journalEntryIds: number[] = [];
-    try {
-      journalEntryIds = await postSaleJournalEntries(tx as any, {
-        salesInvoiceId: invoice.id,
-        orderId: order.id,
-        voucherCode: fullCode,
-        entryDate: now,
-        subtotal: taxableSubtotal,
-        igv: calculatedIgv,
-        total: roundedTotal,
-        paymentMethodName,
-        payments: isSplitPayment
-          ? paymentsList.map((p) => ({ name: p.name, amount: p.amount }))
-          : undefined,
-        responsible: "Caja",
-      });
-    } catch (acctError: any) {
-      if (acctError instanceof ClosedPeriodError) {
-        throw new ValidationError(acctError.message);
-      }
-      console.warn("[sales.service] Error al registrar asientos automáticos de venta:", acctError);
-    }
+      return { invoice, journalEntryIds, fullyBilled, remainingItems };
+    },
+    { maxWait: 10000, timeout: 30000 },
+  );
 
-    return { invoice, journalEntryIds, fullyBilled, remainingItems };
-  }, { maxWait: 10000, timeout: 30000 });
-
-  let finalS3Url: string = typeof transaction.invoice.s3Url === "string" ? transaction.invoice.s3Url : "";
+  let finalS3Url: string =
+    typeof transaction.invoice.s3Url === "string" ? transaction.invoice.s3Url : "";
   const yapeProofUrl: string | null = null;
 
   try {
@@ -568,16 +611,19 @@ export async function registerSale(body: RegisterSaleInput): Promise<RegisterSal
       total: roundedTotal,
       paymentMethod: paymentMethodName,
     });
-    const s3Res: any = await uploadVoucherToS3({
-      voucherId: transaction.invoice.id,
-      voucherType: docType as "Boleta" | "Factura",
-      serie: series,
-      number: sequentialNumber,
-      format: "pdf",
-      date: transaction.invoice.issuedAt ? new Date(transaction.invoice.issuedAt) : now,
-    }, pdf);
+    const s3Res = await uploadVoucherToS3(
+      {
+        voucherId: transaction.invoice.id,
+        voucherType: docType as "Boleta" | "Factura",
+        serie: series,
+        number: sequentialNumber,
+        format: "pdf",
+        date: transaction.invoice.issuedAt ? new Date(transaction.invoice.issuedAt) : now,
+      },
+      pdf,
+    );
 
-    const publicUrl = typeof s3Res === "string" ? s3Res : s3Res?.publicUrl || s3Res?.url;
+    const publicUrl = s3Res?.publicUrl;
     if (publicUrl && !yapeProofUrl) {
       finalS3Url = publicUrl;
       if (publicUrl !== initialS3Url) {
@@ -591,10 +637,13 @@ export async function registerSale(body: RegisterSaleInput): Promise<RegisterSal
     console.warn("[sales.service] Aviso en almacenamiento S3 de comprobante:", s3Error);
   }
 
-  const primaryTableOrder = order.tables.find((t) => !t.notes?.includes("[Anexa a Mesa")) ?? order.tables[0];
+  const primaryTableOrder =
+    order.tables.find((t) => !t.notes?.includes("[Anexa a Mesa")) ?? order.tables[0];
   const associatedTable = primaryTableOrder?.table ?? null;
-  const change = receivedAmount === undefined ? 0 : Math.max(0, Math.round((receivedAmount - roundedTotal) * 100) / 100);
-
+  const change =
+    receivedAmount === undefined
+      ? 0
+      : Math.max(0, Math.round((receivedAmount - roundedTotal) * 100) / 100);
 
   const safeIssuedAt = (transaction.invoice.createdAt || now).toISOString();
 
@@ -629,7 +678,11 @@ export async function registerSale(body: RegisterSaleInput): Promise<RegisterSal
       number: sequentialNumber,
       fullCode,
       s3Url: finalS3Url,
-      yapeProofUrl: yapeProofUrl || (typeof finalS3Url === "string" && finalS3Url.includes("yape-vouchers") ? finalS3Url : null),
+      yapeProofUrl:
+        yapeProofUrl ||
+        (typeof finalS3Url === "string" && finalS3Url.includes("yape-vouchers")
+          ? finalS3Url
+          : null),
       issuedAt: safeIssuedAt,
       subtotal: taxableSubtotal,
       igv: calculatedIgv,
@@ -662,11 +715,15 @@ export async function registerSale(body: RegisterSaleInput): Promise<RegisterSal
 export async function listSalesVouchers(filters?: {
   date?: string | null;
   customerId?: string | number | null;
-}): Promise<{ data: any[]; dailySummary: any }> {
+}) {
   const dateParam = filters?.date;
   const whereClause: Record<string, unknown> = {};
 
-  if (filters?.customerId !== undefined && filters?.customerId !== null && filters.customerId !== "") {
+  if (
+    filters?.customerId !== undefined &&
+    filters?.customerId !== null &&
+    filters.customerId !== ""
+  ) {
     const parsedCustomerId = Number(filters.customerId);
     if (Number.isInteger(parsedCustomerId) && parsedCustomerId > 0) {
       whereClause.customerId = parsedCustomerId;
@@ -736,7 +793,8 @@ export async function listSalesVouchers(filters?: {
     const customerName = c.customer
       ? `${c.customer.firstName}${c.customer.lastName ? " " + c.customer.lastName : ""}`.trim()
       : "CLIENTE GENERAL";
-    const primaryTableOrder = c.order?.tables.find((t) => !t.notes?.includes("[Anexa a Mesa")) ?? c.order?.tables[0];
+    const primaryTableOrder =
+      c.order?.tables.find((t) => !t.notes?.includes("[Anexa a Mesa")) ?? c.order?.tables[0];
     const associatedTable = primaryTableOrder?.table;
     const paymentMethod = c.payments[0]?.paymentType?.name || "Efectivo";
 
@@ -751,7 +809,7 @@ export async function listSalesVouchers(filters?: {
         c.s3Url ||
         `/storage/comprobantes/${buildVoucherS3Key({
           voucherId: c.id,
-          voucherType: c.voucherType as any,
+          voucherType: c.voucherType as "Boleta" | "Factura" | "Ticket",
           serie: c.series,
           number: c.number,
           date: c.createdAt,
@@ -780,15 +838,16 @@ export async function listSalesVouchers(filters?: {
         description: je.description,
         status: je.status ? "Registrado" : "Anulado",
       })),
-      items: c.items.length > 0
-        ? c.items.map((item) => ({
-            name: item.name,
-            quantity: item.quantity,
-            unitPrice: Number(item.unitPrice),
-            subtotal: Number(item.subtotal),
-            notes: item.notes ?? "",
-          }))
-        : mapOrderItemsToInvoiceItems(c.order?.items || []),
+      items:
+        c.items.length > 0
+          ? c.items.map((item) => ({
+              name: item.name,
+              quantity: item.quantity,
+              unitPrice: Number(item.unitPrice),
+              subtotal: Number(item.subtotal),
+              notes: item.notes ?? "",
+            }))
+          : mapOrderItemsToInvoiceItems(c.order?.items || []),
     };
   });
 
@@ -798,7 +857,7 @@ export async function listSalesVouchers(filters?: {
       paymentMethod: v.paymentMethod,
       voucherType: v.voucherType,
       issuedAt: v.issuedAt,
-    }))
+    })),
   );
 
   return {
@@ -846,7 +905,8 @@ export async function getVoucherPdfById(voucherId: number): Promise<Uint8Array> 
     subtotal: Number(invoice.subtotal),
     igv: Number(invoice.igv),
     total: Number(invoice.totalAmount),
-    paymentMethod: invoice.payments.map((payment) => payment.paymentType.name).join(" + ") || "Sin especificar",
+    paymentMethod:
+      invoice.payments.map((payment) => payment.paymentType.name).join(" + ") || "Sin especificar",
   });
 }
 
@@ -856,7 +916,7 @@ export async function getVoucherPdfById(voucherId: number): Promise<Uint8Array> 
 export async function getVoucherDetailsById(voucherId: number): Promise<{
   invoiceCode: string;
   issuedAt: Date;
-  total: any;
+  total: Prisma.Decimal;
 }> {
   if (!voucherId || Number.isNaN(voucherId)) {
     throw new ValidationError("ID de comprobante inválido.");

@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readJson, errorResponse } from "@/lib/auth/responses";
-import { markAttendance, openAttendanceOf, type MarkAction } from "@/lib/services/hr/attendance.service";
-import { requestIp } from "@/lib/services/security/audit.service";
+import { errorResponse, readJson } from "@/lib/auth/responses";
+import {
+  type MarkAction,
+  markAttendance,
+  openAttendanceOf,
+} from "@/lib/services/hr/attendance.service";
 import { auditHr, badRequest, requireSelf } from "@/lib/services/hr/route-helpers";
+import { requestIp } from "@/lib/services/security/audit.service";
 
 export const dynamic = "force-dynamic";
 
@@ -41,7 +45,8 @@ export async function POST(request: NextRequest) {
     const self = await requireSelf();
     if (!self.ok) return self.response;
     const body = await readJson(request);
-    if (body?.action !== "check_in" && body?.action !== "check_out") return badRequest("Acción no válida");
+    if (body?.action !== "check_in" && body?.action !== "check_out")
+      return badRequest("Acción no válida");
 
     const result = await markAttendance(self.employeeId, body.action as MarkAction, {
       actorUserId: self.session.userId,

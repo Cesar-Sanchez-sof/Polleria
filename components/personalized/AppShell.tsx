@@ -20,12 +20,7 @@ export function AppShell({ children, className, mainClassName }: AppShellProps) 
         className,
       )}
     >
-      <main
-        className={cn(
-          "relative flex-1 w-full min-w-0 p-3 sm:p-4 md:p-6",
-          mainClassName,
-        )}
-      >
+      <main className={cn("relative flex-1 w-full min-w-0 p-3 sm:p-4 md:p-6", mainClassName)}>
         <div className="flex flex-col w-full max-w-none gap-5">{children}</div>
       </main>
     </div>

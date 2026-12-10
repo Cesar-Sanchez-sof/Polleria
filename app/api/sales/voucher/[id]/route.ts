@@ -24,10 +24,13 @@ export const GET = createApiHandler<unknown, { id: string }>({
 
     if (format === "json") {
       const details = await getVoucherDetailsById(voucherId);
-      return NextResponse.json({
-        ...details,
-        downloadUrl: `/api/sales/voucher/${params.id}?download=1`,
-      }, { headers: { "Cache-Control": "private, no-store" } });
+      return NextResponse.json(
+        {
+          ...details,
+          downloadUrl: `/api/sales/voucher/${params.id}?download=1`,
+        },
+        { headers: { "Cache-Control": "private, no-store" } },
+      );
     }
 
     const pdf = await getVoucherPdfById(voucherId);

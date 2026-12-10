@@ -46,7 +46,7 @@ function validateDocumentNumber(type: "dni" | "ruc", number: string) {
 export const GET = createApiHandler({
   permission: LOOKUP_GET_PERMISSIONS,
   handler: async ({ searchParams }) => {
-    const type = ((searchParams.get("tipo") || "dni").toLowerCase()) as "dni" | "ruc";
+    const type = (searchParams.get("tipo") || "dni").toLowerCase() as "dni" | "ruc";
     const number = (searchParams.get("numero") || "").trim();
 
     validateDocumentNumber(type, number);
@@ -63,7 +63,7 @@ export const POST = createApiHandler<{ type?: string; number?: string }>({
   permission: LOOKUP_POST_PERMISSIONS,
   successStatus: 200,
   handler: async ({ body }) => {
-    const type = ((body?.type || "dni").toLowerCase()) as "dni" | "ruc";
+    const type = (body?.type || "dni").toLowerCase() as "dni" | "ruc";
     const number = (body?.number || "").trim();
 
     validateDocumentNumber(type, number);

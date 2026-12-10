@@ -1,33 +1,26 @@
 "use client";
 
-import React, { useState, useMemo, useTransition } from "react";
+import type { DashboardSection } from "@prisma/client";
+import { Edit2, Folder, GripVertical, MoreVertical, Plus, Trash2 } from "lucide-react";
+import React, { useMemo, useState, useTransition } from "react";
+import { toast } from "sonner";
 import {
-  GripVertical,
-  MoreVertical,
-  Plus,
-  Edit2,
-  Trash2,
-  Folder,
-} from "lucide-react";
+  createSectionAction,
+  deleteSectionsAction,
+  reorderSectionsAction,
+  updateSectionAction,
+} from "@/app/dashboards/config/actions";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   Dialog,
   DialogContent,
-  DialogHeader,
-  DialogTitle,
   DialogDescription,
   DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { ConfigTableLayout } from "./ConfigTableLayout";
-import {
-  createSectionAction,
-  updateSectionAction,
-  reorderSectionsAction,
-  deleteSectionsAction,
-} from "@/app/dashboards/config/actions";
-import type { DashboardSection } from "@prisma/client";
-import { toast } from "sonner";
 
 interface SectionsTableProps {
   initialSections: DashboardSection[];
@@ -156,9 +149,7 @@ export function SectionsTable({ initialSections }: SectionsTableProps) {
     startTransition(async () => {
       const res = await updateSectionAction(editingSection.id, editSectionName.trim());
       if (res.success && res.data) {
-        setSections((prev) =>
-          prev.map((s) => (s.id === editingSection.id ? res.data : s))
-        );
+        setSections((prev) => prev.map((s) => (s.id === editingSection.id ? res.data : s)));
         toast.success("Sección actualizada");
         setEditDialogOpen(false);
         setEditingSection(null);
@@ -212,8 +203,7 @@ export function SectionsTable({ initialSections }: SectionsTableProps) {
     }
   };
 
-  const allOnPageSelected =
-    paginated.length > 0 && paginated.every((s) => selectedIds.has(s.id));
+  const allOnPageSelected = paginated.length > 0 && paginated.every((s) => selectedIds.has(s.id));
 
   return (
     <>
@@ -275,9 +265,7 @@ export function SectionsTable({ initialSections }: SectionsTableProps) {
                     onDragOver={handleDragOver}
                     onDrop={(e) => handleDrop(e, idx)}
                     className={`group transition-colors ${
-                      isSelected
-                        ? "bg-primary/5 hover:bg-primary/10"
-                        : "hover:bg-muted/40"
+                      isSelected ? "bg-primary/5 hover:bg-primary/10" : "hover:bg-muted/40"
                     }`}
                   >
                     {/* Checkbox */}
@@ -293,9 +281,7 @@ export function SectionsTable({ initialSections }: SectionsTableProps) {
                     {/* Icono de Agarre para Drag & Drop (Número primero, luego icono de agarre) */}
                     <td className="px-2 py-2.5 text-center text-muted-foreground group-hover:text-foreground cursor-grab active:cursor-grabbing">
                       <div className="flex items-center justify-center gap-1">
-                        <span className="font-mono text-[10px] opacity-70">
-                          {sec.order}
-                        </span>
+                        <span className="font-mono text-[10px] opacity-70">{sec.order}</span>
                         <GripVertical className="size-4 opacity-50 group-hover:opacity-100" />
                       </div>
                     </td>
@@ -314,9 +300,7 @@ export function SectionsTable({ initialSections }: SectionsTableProps) {
                         <Button
                           variant="ghost"
                           size="icon-xs"
-                          onClick={() =>
-                            setActiveMenuId(activeMenuId === sec.id ? null : sec.id)
-                          }
+                          onClick={() => setActiveMenuId(activeMenuId === sec.id ? null : sec.id)}
                           className="size-7 rounded-md cursor-pointer hover:bg-muted"
                         >
                           <MoreVertical className="size-3.5" />
@@ -367,9 +351,7 @@ export function SectionsTable({ initialSections }: SectionsTableProps) {
             </DialogHeader>
 
             <div className="py-4 space-y-3">
-              <label className="text-xs font-semibold text-foreground">
-                Nombre de la sección
-              </label>
+              <label className="text-xs font-semibold text-foreground">Nombre de la sección</label>
               <Input
                 required
                 autoFocus
@@ -409,9 +391,7 @@ export function SectionsTable({ initialSections }: SectionsTableProps) {
             </DialogHeader>
 
             <div className="py-4 space-y-3">
-              <label className="text-xs font-semibold text-foreground">
-                Nombre de la sección
-              </label>
+              <label className="text-xs font-semibold text-foreground">Nombre de la sección</label>
               <Input
                 required
                 autoFocus

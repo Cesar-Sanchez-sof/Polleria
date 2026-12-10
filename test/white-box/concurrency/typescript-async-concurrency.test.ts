@@ -1,14 +1,14 @@
-import { describe, it, expect } from "vitest";
 import { monitorEventLoopDelay } from "node:perf_hooks";
+import { describe, expect, it } from "vitest";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
-import { buildBoletaUbl21Xml } from "@/lib/sunat/ubl/builder";
 import { signXmlUbl21 } from "@/lib/sunat/crypto/signer";
 import type { SunatBoletaData } from "@/lib/sunat/types";
+import { buildBoletaUbl21Xml } from "@/lib/sunat/ubl/builder";
 
 async function runWithConcurrencyLimit<T, R>(
   items: readonly T[],
   limit: number,
-  task: (item: T, index: number) => Promise<R>
+  task: (item: T, index: number) => Promise<R>,
 ): Promise<PromiseSettledResult<R>[]> {
   const results: PromiseSettledResult<R>[] = new Array(items.length);
   let nextIndex = 0;
@@ -191,7 +191,10 @@ describe("Evaluación CA-02: Concurrencia de Operaciones Asíncronas en TypeScri
       const next = new Promise<void>((resolve) => {
         release = resolve;
       });
-      locks.set(key, prev.then(() => next));
+      locks.set(
+        key,
+        prev.then(() => next),
+      );
       await prev;
       try {
         return await fn();
@@ -211,7 +214,7 @@ describe("Evaluación CA-02: Concurrencia de Operaciones Asíncronas en TypeScri
         }
         stock = snapshot - 1;
         return { pedido: i + 1, stockRestante: stock };
-      })
+      }),
     );
 
     const outcome = await Promise.allSettled(orderAttempts);

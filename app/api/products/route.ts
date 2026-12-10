@@ -1,8 +1,8 @@
 import { createApiHandler } from "@/lib/http/route-handler";
 import {
-  listProductsService,
-  createProductService,
   type CreateProductInput,
+  createProductService,
+  listProductsService,
 } from "@/lib/services/inventory/products.service";
 
 export const dynamic = "force-dynamic";

@@ -1,9 +1,9 @@
 import { BOLETA_DETAIL_THRESHOLD, CURRENCY_CODE } from "../constants";
 import { formatPeriod, isoInMonth, padNumber, toCents } from "../format";
 import { formatVoucherNumber, resolveInvoiceLinks } from "../journal";
-import type { PleSnapshot, SnapshotSalesInvoice } from "../snapshot";
 import { IssueCollector } from "../serializer";
-import { identityDocFromNumber, IDENTITY_DOC, VOUCHER_TYPE, voucherTypeCode } from "../tables";
+import type { PleSnapshot, SnapshotSalesInvoice } from "../snapshot";
+import { IDENTITY_DOC, identityDocFromNumber, VOUCHER_TYPE, voucherTypeCode } from "../tables";
 import type { BookDefinition, PleRecord } from "../types";
 import { field } from "./fields";
 
@@ -83,7 +83,7 @@ function isAnnulled(invoice: SnapshotSalesInvoice): boolean {
  */
 export function buildSalesRegisterRows(
   snapshot: PleSnapshot,
-  collector: IssueCollector
+  collector: IssueCollector,
 ): SalesRegisterRow[] {
   const { year, month } = snapshot.period;
   const period = formatPeriod(year, month);
@@ -91,7 +91,7 @@ export function buildSalesRegisterRows(
   const rows: SalesRegisterRow[] = [];
 
   const invoices = [...snapshot.salesInvoices].sort(
-    (a, b) => a.issuedAt.localeCompare(b.issuedAt) || a.id - b.id
+    (a, b) => a.issuedAt.localeCompare(b.issuedAt) || a.id - b.id,
   );
 
   for (const invoice of invoices) {
@@ -126,8 +126,7 @@ export function buildSalesRegisterRows(
 
     const doc = identityDocFromNumber(invoice.customer?.documentNumber);
     const total = invoice.total;
-    const needsCustomer =
-      voucherType === VOUCHER_TYPE.invoice || total >= BOLETA_DETAIL_THRESHOLD;
+    const needsCustomer = voucherType === VOUCHER_TYPE.invoice || total >= BOLETA_DETAIL_THRESHOLD;
 
     if (!annulled && needsCustomer) {
       if (!doc) {
@@ -194,7 +193,7 @@ export function salesRowsToRecords(rows: readonly SalesRegisterRow[]): PleRecord
 /** Validates that dates are present for non-annulled vouchers (field 4 rule). */
 export function validateSalesRows(
   rows: readonly SalesRegisterRow[],
-  collector: IssueCollector
+  collector: IssueCollector,
 ): void {
   for (const row of rows) {
     if (row.status !== "2" && !row.issueDate) {

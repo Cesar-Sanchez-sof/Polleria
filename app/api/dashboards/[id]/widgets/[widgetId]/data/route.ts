@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
+import { widgetDataConfigSchema } from "@/lib/dashboards/widget-schema";
 import { createApiHandler, ForbiddenError, ValidationError } from "@/lib/http/route-handler";
 import { getDashboardAccess } from "@/lib/services/dashboards/dashboard-access.service";
 import { getWidgetById } from "@/lib/services/dashboards/dashboard-widget.service";
 import { executeDashboardQueryService } from "@/lib/services/settings/dashboard-query.service";
-import { widgetDataConfigSchema } from "@/lib/dashboards/widget-schema";
 
 export const dynamic = "force-dynamic";
 
@@ -36,7 +36,7 @@ export const GET = createApiHandler({
     if (!parseResult.success) {
       throw new ValidationError(
         "El widget no tiene una configuración de datos válida: " +
-          (parseResult.error.issues[0]?.message ?? "configuración inválida")
+          (parseResult.error.issues[0]?.message ?? "configuración inválida"),
       );
     }
 

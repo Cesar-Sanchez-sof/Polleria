@@ -1,15 +1,12 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import {
-  SEMANTIC_DATASETS,
   AVAILABLE_DATASETS,
   getSemanticField,
+  SEMANTIC_DATASETS,
 } from "@/lib/dashboards/semantic-model";
-import {
-  widgetDataConfigSchema,
-  createDefaultWidgetConfig,
-} from "@/lib/dashboards/widget-schema";
-import { useDashboardEditorStore } from "@/lib/store/dashboard-editor-store";
+import { createDefaultWidgetConfig, widgetDataConfigSchema } from "@/lib/dashboards/widget-schema";
 import { formatSemanticDate } from "@/lib/services/settings/dashboard-query.service";
+import { useDashboardEditorStore } from "@/lib/store/dashboard-editor-store";
 
 describe("Capa Semántica Ampliada (Semantic Engine)", () => {
   it("debe registrar los 10 datasets requeridos del negocio", () => {

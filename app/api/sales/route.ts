@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { createApiHandler } from "@/lib/http/route-handler";
 import {
-  registerSale,
   listSalesVouchers,
   type RegisterSaleInput,
+  registerSale,
 } from "@/lib/services/sales/sales.service";
 import { createVoucherAccessToken } from "@/lib/services/sales/voucher-access-token";
 
@@ -29,10 +29,16 @@ export const POST = createApiHandler<RegisterSaleInput>({
     const rawBody = body !== undefined ? body : await req.json().catch(() => null);
     const result = await registerSale(rawBody);
     const { s3Url: _s3Url, ...invoice } = result.invoice;
-    return NextResponse.json({
-      ...result,
-      invoice: { ...invoice, voucherUrl: `/api/sales/voucher/${createVoucherAccessToken(invoice.id, session!.userId)}` },
-    }, { status: 201 });
+    return NextResponse.json(
+      {
+        ...result,
+        invoice: {
+          ...invoice,
+          voucherUrl: `/api/sales/voucher/${createVoucherAccessToken(invoice.id, session!.userId)}`,
+        },
+      },
+      { status: 201 },
+    );
   },
 });
 

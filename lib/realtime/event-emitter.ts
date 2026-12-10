@@ -1,6 +1,6 @@
 /**
  * Bus de Eventos en Tiempo Real (Real-time Pub/Sub & Server-Sent Events).
- * 
+ *
  * Permite la sincronización instantánea entre:
  * 1. Salón / Mozos (creación de comandas, unión de mesas).
  * 2. Cocina / KDS (comandas recibidas, platos listos).
@@ -17,7 +17,7 @@ export type RealtimeEventType =
   | "MERCADO_PAGO_APPROVED"
   | "PING";
 
-export interface RealtimeEvent<T = any> {
+export interface RealtimeEvent<T = Record<string, unknown>> {
   id?: string;
   type: RealtimeEventType;
   payload: T;
@@ -81,10 +81,10 @@ class RealtimeHub {
   /**
    * Emite un evento a todos los clientes SSE y listeners registrados.
    */
-  public broadcast<T = any>(
+  public broadcast<T extends Record<string, unknown>>(
     type: RealtimeEventType,
     payload: T,
-    id?: string
+    id?: string,
   ): RealtimeEvent<T> {
     const event: RealtimeEvent<T> = {
       id: id || `evt_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
@@ -151,10 +151,10 @@ export const realtimeHub = globalHub;
 /**
  * Función utilitaria para emitir eventos en tiempo real desde cualquier endpoint o servicio.
  */
-export function broadcastRealtimeEvent<T = any>(
+export function broadcastRealtimeEvent<T extends Record<string, unknown>>(
   type: RealtimeEventType,
   payload: T,
-  id?: string
+  id?: string,
 ): RealtimeEvent<T> {
   return globalHub.broadcast(type, payload, id);
 }

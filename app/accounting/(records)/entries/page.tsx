@@ -1,29 +1,27 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, Suspense } from "react";
-import { useSearchParams } from "next/navigation";
 import { Calculator } from "lucide-react";
-import { Card } from "@/components/ui/card";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
-
-import { JournalEntryDetail } from "./components/JournalEntryDetail";
-import { JournalEntryFilters } from "./components/JournalEntryFilters";
-import { NewJournalEntryDialog } from "./components/NewJournalEntryDialog";
-import { JournalEntryPagination } from "./components/JournalEntryPagination";
-import { JournalEntryTable } from "./components/JournalEntryTable";
-import { JournalEntryToolbar } from "./components/JournalEntryToolbar";
-
+import { Card } from "@/components/ui/card";
+import { exportJournalEntriesToExcel } from "@/lib/services/accounting/accounting-export.service";
 import {
-  listJournalEntries,
-  getJournalEntry,
   getJournalEntriesOptions,
-  type JournalEntryDetail as TypeJournalEntryDetail,
-  type SortDirection,
+  getJournalEntry,
   type JournalEntriesOptions,
   type JournalEntriesPage,
   type JournalEntrySort,
+  listJournalEntries,
+  type SortDirection,
+  type JournalEntryDetail as TypeJournalEntryDetail,
 } from "@/lib/services/accounting/journal-entries.service";
-import { exportJournalEntriesToExcel } from "@/lib/services/accounting/accounting-export.service";
+import { JournalEntryDetail } from "./components/JournalEntryDetail";
+import { JournalEntryFilters } from "./components/JournalEntryFilters";
+import { JournalEntryPagination } from "./components/JournalEntryPagination";
+import { JournalEntryTable } from "./components/JournalEntryTable";
+import { JournalEntryToolbar } from "./components/JournalEntryToolbar";
+import { NewJournalEntryDialog } from "./components/NewJournalEntryDialog";
 
 /**
  * Journal entries consultation screen.
@@ -210,8 +208,7 @@ function EntriesPageContent() {
       if (prev.field === field) {
         return { field, dir: prev.dir === "asc" ? "desc" : "asc" };
       }
-      const defaultDir: SortDirection =
-        field === "fecha" || field === "total" ? "desc" : "asc";
+      const defaultDir: SortDirection = field === "fecha" || field === "total" ? "desc" : "asc";
       return { field, dir: defaultDir };
     });
     setPage(1);
@@ -318,21 +315,23 @@ function EntriesPageContent() {
       {/* Main Content */}
       <main className="relative flex-1 w-full min-w-0 p-3 sm:p-4 md:p-6">
         <div className="flex w-full flex-col gap-5">
-          {filtersOpen && <JournalEntryFilters
-            from={from}
-            to={to}
-            journal={journal}
-            statusFilter={statusFilter}
-            search={searchQuery}
-            options={options}
-            hasFilters={hasFilters}
-            onFrom={(val) => changeRange("from", val)}
-            onTo={(val) => changeRange("to", val)}
-            onJournal={changeJournal}
-            onStatus={changeStatus}
-            onSearch={setSearchQuery}
-            onClear={clearFilters}
-          />}
+          {filtersOpen && (
+            <JournalEntryFilters
+              from={from}
+              to={to}
+              journal={journal}
+              statusFilter={statusFilter}
+              search={searchQuery}
+              options={options}
+              hasFilters={hasFilters}
+              onFrom={(val) => changeRange("from", val)}
+              onTo={(val) => changeRange("to", val)}
+              onJournal={changeJournal}
+              onStatus={changeStatus}
+              onSearch={setSearchQuery}
+              onClear={clearFilters}
+            />
+          )}
 
           <Card className="bg-white rounded-xl shadow-sm ring-0 p-6 flex flex-col gap-5">
             <JournalEntryTable
@@ -401,4 +400,3 @@ export default function EntriesPage() {
     </Suspense>
   );
 }
-

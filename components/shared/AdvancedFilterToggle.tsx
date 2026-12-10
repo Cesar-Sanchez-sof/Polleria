@@ -8,10 +8,7 @@ interface AdvancedFilterToggleProps {
   onToggle: () => void;
 }
 
-export function AdvancedFilterToggle({
-  open,
-  onToggle,
-}: Readonly<AdvancedFilterToggleProps>) {
+export function AdvancedFilterToggle({ open, onToggle }: Readonly<AdvancedFilterToggleProps>) {
   const label = open ? "Ocultar filtros" : "Activar filtros";
 
   return (

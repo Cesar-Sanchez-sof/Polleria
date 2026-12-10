@@ -51,7 +51,9 @@ async function main() {
   if (!only || only === "demo") await seedDemo(prisma);
 
   console.log("\n✨ Seeds completados.");
-  console.log("   Usuario administrador: admin / contraseña inicial «Password123!» (cámbiala al ingresar).");
+  console.log(
+    "   Usuario administrador: admin / contraseña inicial «Password123!» (cámbiala al ingresar).",
+  );
 }
 
 main()

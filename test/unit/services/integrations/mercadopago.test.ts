@@ -1,22 +1,73 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import crypto from "crypto";
 import {
-  generateTapToPayDeepLink,
-  startMercadoPagoCharge,
-  createMercadoPagoPreference,
-  createMercadoPagoYapePayment,
-  getMercadoPagoPayment,
-  searchMercadoPagoPaymentsByOrder,
-  verifyMercadoPagoWebhookSignature,
-  processMercadoPagoPaymentApproval,
-} from "@/lib/services/integrations/mercadopago.service";
-import { prisma } from "@/lib/prisma";
-import { realtimeHub } from "@/lib/realtime/event-emitter";
-import { GET as statusGET } from "@/app/api/payments/mercadopago/status/route";
+  type Customer,
+  type PaymentType,
+  Prisma,
+  type SalesInvoice,
+  type SalesOrder,
+} from "@prisma/client";
+import crypto from "crypto";
+import { NextRequest } from "next/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as preferencePOST } from "@/app/api/payments/mercadopago/preference/route";
+import { GET as statusGET } from "@/app/api/payments/mercadopago/status/route";
 import { POST as yapePOST } from "@/app/api/payments/mercadopago/yape/route";
 import { POST as webhookPOST } from "@/app/api/webhooks/mercadopago/route";
-import { NextRequest } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { realtimeHub } from "@/lib/realtime/event-emitter";
+import {
+  createMercadoPagoPreference,
+  createMercadoPagoYapePayment,
+  generateTapToPayDeepLink,
+  getMercadoPagoPayment,
+  processMercadoPagoPaymentApproval,
+  searchMercadoPagoPaymentsByOrder,
+  startMercadoPagoCharge,
+  verifyMercadoPagoWebhookSignature,
+} from "@/lib/services/integrations/mercadopago.service";
+
+function fetchResponse(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
+function salesOrderFixture(data: {
+  id: number;
+  code: string;
+  status: string;
+  tables: unknown[];
+  items: unknown[];
+}): SalesOrder {
+  const order: SalesOrder = {
+    id: data.id,
+    code: data.code,
+    orderType: "Mesa",
+    orderedAt: new Date(),
+    status: data.status,
+  };
+  return Object.assign(order, { tables: data.tables, items: data.items });
+}
+
+function salesInvoiceFixture(overrides: Partial<SalesInvoice>): SalesInvoice {
+  return {
+    id: 1,
+    orderId: 1,
+    customerId: 1,
+    voucherType: "Boleta",
+    series: "B001",
+    number: 1,
+    issuedAt: new Date(),
+    subtotal: new Prisma.Decimal(0),
+    igv: new Prisma.Decimal(0),
+    totalAmount: new Prisma.Decimal(0),
+    createdAt: new Date(),
+    status: "Issued",
+    s3Url: null,
+    cashSessionId: null,
+    ...overrides,
+  };
+}
 
 describe("Módulo de Mercado Pago - Pruebas Unitarias y de Integración", () => {
   const envBackup = { ...process.env };
@@ -96,7 +147,6 @@ describe("Módulo de Mercado Pago - Pruebas Unitarias y de Integración", () => 
     it("debe retornar preferencia simulada cuando no hay token configurado", async () => {
       delete process.env.MERCADO_PAGO_ACCESS_TOKEN;
 
-
       const res = await createMercadoPagoPreference({
         orderId: 30,
         kitchenOrderCode: "PED-030",
@@ -118,10 +168,7 @@ describe("Módulo de Mercado Pago - Pruebas Unitarias y de Integración", () => 
         sandbox_init_point: "https://sandbox.mercadopago.com.pe/checkout/v1/redirect?pref_id=9999",
       };
 
-      global.fetch = vi.fn().mockResolvedValue({
-        ok: true,
-        json: async () => mockResponse,
-      } as any);
+      global.fetch = vi.fn().mockResolvedValue(fetchResponse(mockResponse));
 
       const res = await createMercadoPagoPreference({
         orderId: 35,
@@ -140,7 +187,7 @@ describe("Módulo de Mercado Pago - Pruebas Unitarias y de Integración", () => 
           headers: expect.objectContaining({
             Authorization: "Bearer TEST-TOKEN-VALIDO",
           }),
-        })
+        }),
       );
     });
   });
@@ -148,7 +195,6 @@ describe("Módulo de Mercado Pago - Pruebas Unitarias y de Integración", () => 
   describe("Cobros con Yape Dinámico y Mercado Pago (createMercadoPagoYapePayment)", () => {
     it("debe generar un QR EMVCo dinámico con el monto exacto de la comanda en modo simulado", async () => {
       delete process.env.MERCADO_PAGO_ACCESS_TOKEN;
-
 
       const res = await createMercadoPagoYapePayment({
         orderId: 10,
@@ -176,17 +222,15 @@ describe("Módulo de Mercado Pago - Pruebas Unitarias y de Integración", () => 
         point_of_interaction: {
           type: "YAPE",
           transaction_data: {
-            qr_code: "00020101021226500007pe.yape0109987654321520458125303604540560.005802PE5913POLLERIA TEST6004LIMA62110107PED-0886304ABCD",
+            qr_code:
+              "00020101021226500007pe.yape0109987654321520458125303604540560.005802PE5913POLLERIA TEST6004LIMA62110107PED-0886304ABCD",
             qr_code_base64: "base64imagefake",
             ticket_url: "https://www.mercadopago.com.pe/ticket/99887766",
           },
         },
       };
 
-      global.fetch = vi.fn().mockResolvedValue({
-        ok: true,
-        json: async () => mockMpResponse,
-      } as any);
+      global.fetch = vi.fn().mockResolvedValue(fetchResponse(mockMpResponse));
 
       const res = await createMercadoPagoYapePayment({
         orderId: 88,
@@ -206,18 +250,16 @@ describe("Módulo de Mercado Pago - Pruebas Unitarias y de Integración", () => 
             Authorization: "Bearer TEST-TOKEN-YAPE",
           }),
           body: expect.stringContaining('"payment_method_id":"yape"'),
-        })
+        }),
       );
     });
 
     it("debe usar fallback seguro con monto exacto si la API de Mercado Pago falla o responde 401", async () => {
       process.env.MERCADO_PAGO_ACCESS_TOKEN = "APP_USR-INVALID-OR-UNAUTHORIZED";
 
-      global.fetch = vi.fn().mockResolvedValue({
-        ok: false,
-        status: 401,
-        text: async () => JSON.stringify({ message: "Unauthorized use of live credentials" }),
-      } as any);
+      global.fetch = vi
+        .fn()
+        .mockResolvedValue(fetchResponse({ message: "Unauthorized use of live credentials" }, 401));
 
       const res = await createMercadoPagoYapePayment({
         orderId: 77,
@@ -234,7 +276,6 @@ describe("Módulo de Mercado Pago - Pruebas Unitarias y de Integración", () => 
     it("debe procesar cobro Yape con código de aprobación (OTP) en modo simulación/fallback", async () => {
       vi.spyOn(prisma.salesOrder, "findUnique").mockResolvedValue(null);
       delete process.env.MERCADO_PAGO_ACCESS_TOKEN;
-
 
       const res = await createMercadoPagoYapePayment({
         orderId: 1,
@@ -255,8 +296,8 @@ describe("Módulo de Mercado Pago - Pruebas Unitarias y de Integración", () => 
       delete process.env.MERCADO_PAGO_ACCESS_TOKEN;
 
       const payment = await getMercadoPagoPayment("12345");
-      expect(payment.status).toBe("approved");
-      expect(payment.status_detail).toBe("simulated_without_token");
+      expect(payment?.status).toBe("approved");
+      expect(payment?.status_detail).toBe("simulated_without_token");
     });
 
     it("debe consultar a api.mercadopago.com/v1/payments si el token existe", async () => {
@@ -269,10 +310,7 @@ describe("Módulo de Mercado Pago - Pruebas Unitarias y de Integración", () => 
         external_reference: "PED-45",
       };
 
-      global.fetch = vi.fn().mockResolvedValue({
-        ok: true,
-        json: async () => mockPayment,
-      } as any);
+      global.fetch = vi.fn().mockResolvedValue(fetchResponse(mockPayment));
 
       const res = await getMercadoPagoPayment(778899);
       expect(res).toEqual(mockPayment);
@@ -280,7 +318,7 @@ describe("Módulo de Mercado Pago - Pruebas Unitarias y de Integración", () => 
         "https://api.mercadopago.com/v1/payments/778899",
         expect.objectContaining({
           headers: { Authorization: "Bearer TEST-TOKEN-VALIDO" },
-        })
+        }),
       );
     });
 
@@ -296,10 +334,7 @@ describe("Módulo de Mercado Pago - Pruebas Unitarias y de Integración", () => 
         ],
       };
 
-      global.fetch = vi.fn().mockResolvedValue({
-        ok: true,
-        json: async () => mockSearchResults,
-      } as any);
+      global.fetch = vi.fn().mockResolvedValue(fetchResponse(mockSearchResults));
 
       const results = await searchMercadoPagoPaymentsByOrder(50);
       expect(results).toHaveLength(1);
@@ -383,24 +418,24 @@ describe("Módulo de Mercado Pago - Pruebas Unitarias y de Integración", () => 
 
   describe("Procesamiento Atómico e Idempotente de Cobro (processMercadoPagoPaymentApproval)", () => {
     it("debe responder con alreadyProcessed: true si el pedido ya fue cerrado previamente", async () => {
-      const mockOrder = {
+      const mockOrder = salesOrderFixture({
         id: 77,
         code: "PED-077",
         status: "Closed",
         tables: [],
         items: [],
-      };
+      });
 
-      const mockExistingInvoice = {
+      const mockExistingInvoice = salesInvoiceFixture({
         id: 101,
         voucherType: "Boleta",
         series: "B001",
         number: 45,
-        totalAmount: 80.0,
-      };
+        totalAmount: new Prisma.Decimal(80),
+      });
 
-      vi.spyOn(prisma.salesOrder, "findUnique").mockResolvedValue(mockOrder as any);
-      vi.spyOn(prisma.salesInvoice, "findFirst").mockResolvedValue(mockExistingInvoice as any);
+      vi.spyOn(prisma.salesOrder, "findUnique").mockResolvedValue(mockOrder);
+      vi.spyOn(prisma.salesInvoice, "findFirst").mockResolvedValue(mockExistingInvoice);
 
       const result = await processMercadoPagoPaymentApproval("MP-PAGO-123", 77);
 
@@ -420,7 +455,7 @@ describe("Módulo de Mercado Pago - Pruebas Unitarias y de Integración", () => 
     });
 
     it("debe procesar exitosamente un pedido pendiente, emitir comprobante B001 y emitir eventos en tiempo real", async () => {
-      const mockOrder = {
+      const mockOrder = salesOrderFixture({
         id: 88,
         code: "PED-088",
         status: "Received",
@@ -429,16 +464,24 @@ describe("Módulo de Mercado Pago - Pruebas Unitarias y de Integración", () => 
           { id: 1, productId: 2, quantity: 1, unitPrice: 59.0, subtotal: 59.0 },
           { id: 2, productId: 4, quantity: 2, unitPrice: 10.0, subtotal: 20.0 },
         ],
+      });
+
+      const mockPaymentType: PaymentType = { id: 3, name: "Mercado Pago", active: true };
+      const mockCustomer: Customer = {
+        id: 1,
+        documentNumber: "00000000",
+        firstName: "CLIENTES VARIOS",
+        lastName: null,
+        phone: null,
+        personType: "Natural",
+        active: true,
       };
+      const mockLastInvoice = salesInvoiceFixture({ number: 12 });
 
-      const mockPaymentType = { id: 3, name: "Mercado Pago" };
-      const mockCustomer = { id: 1, documentNumber: "00000000", firstName: "CLIENTES VARIOS" };
-      const mockLastInvoice = { number: 12 };
-
-      vi.spyOn(prisma.salesOrder, "findUnique").mockResolvedValue(mockOrder as any);
-      vi.spyOn(prisma.paymentType, "findFirst").mockResolvedValue(mockPaymentType as any);
-      vi.spyOn(prisma.customer, "findFirst").mockResolvedValue(mockCustomer as any);
-      vi.spyOn(prisma.salesInvoice, "findFirst").mockResolvedValue(mockLastInvoice as any);
+      vi.spyOn(prisma.salesOrder, "findUnique").mockResolvedValue(mockOrder);
+      vi.spyOn(prisma.paymentType, "findFirst").mockResolvedValue(mockPaymentType);
+      vi.spyOn(prisma.customer, "findFirst").mockResolvedValue(mockCustomer);
+      vi.spyOn(prisma.salesInvoice, "findFirst").mockResolvedValue(mockLastInvoice);
 
       // Espiar el hub de eventos en tiempo real
       const realtimeSpy = vi.spyOn(realtimeHub, "broadcast");
@@ -456,7 +499,7 @@ describe("Módulo de Mercado Pago - Pruebas Unitarias y de Integración", () => 
         issuedAt: new Date(),
       };
 
-      vi.spyOn(prisma, "$transaction").mockImplementation(async (cb: any) => {
+      vi.spyOn(prisma, "$transaction").mockImplementation(async (cb) => {
         const tx = {
           salesInvoice: { create: vi.fn().mockResolvedValue(mockCreatedInvoice) },
           salesPayment: { create: vi.fn().mockResolvedValue({ id: 1 }) },
@@ -489,7 +532,7 @@ describe("Módulo de Mercado Pago - Pruebas Unitarias y de Integración", () => 
             createMany: vi.fn().mockResolvedValue({ count: 4 }),
           },
         };
-        return cb(tx);
+        return cb(tx as unknown as Prisma.TransactionClient);
       });
 
       const result = await processMercadoPagoPaymentApproval("MP-REAL-555", 88);
@@ -503,17 +546,17 @@ describe("Módulo de Mercado Pago - Pruebas Unitarias y de Integración", () => 
       expect(realtimeSpy).toHaveBeenCalledWith(
         "PAYMENT_RECEIVED",
         expect.objectContaining({ orderId: 88, total: 79.0, paymentMethod: "Mercado Pago" }),
-        undefined
+        undefined,
       );
       expect(realtimeSpy).toHaveBeenCalledWith(
         "TABLE_UPDATED",
         expect.objectContaining({ reason: "PAGO_COMPLETADO", orderId: 88 }),
-        undefined
+        undefined,
       );
       expect(realtimeSpy).toHaveBeenCalledWith(
         "MERCADO_PAGO_APPROVED",
         expect.objectContaining({ orderId: 88, orderCode: "PED-088" }),
-        undefined
+        undefined,
       );
     });
   });
@@ -532,23 +575,33 @@ describe("Módulo de Mercado Pago - Pruebas Unitarias y de Integración", () => 
       });
 
       it("debe generar la preferencia con URLs de pago y QR para una orden válida", async () => {
-        vi.spyOn(prisma.salesOrder, "findUnique").mockResolvedValue({
-          id: 42,
-          code: "PED-042",
-          status: "Received",
-          items: [
-            { id: 1, quantity: 1, itemStatus: "Served", unitPrice: 65.0, subtotal: 65.0, product: { name: "1 Pollo" } },
-          ],
-        } as any);
+        vi.spyOn(prisma.salesOrder, "findUnique").mockResolvedValue(
+          salesOrderFixture({
+            id: 42,
+            code: "PED-042",
+            status: "Received",
+            tables: [],
+            items: [
+              {
+                id: 1,
+                quantity: 1,
+                itemStatus: "Served",
+                unitPrice: 65.0,
+                subtotal: 65.0,
+                product: { name: "1 Pollo" },
+              },
+            ],
+          }),
+        );
 
-        global.fetch = vi.fn().mockResolvedValue({
-          ok: true,
-          json: async () => ({
+        global.fetch = vi.fn().mockResolvedValue(
+          fetchResponse({
             id: "PREF-TEST-42",
             init_point: "https://www.mercadopago.com.pe/checkout/v1/redirect?pref_id=42",
-            sandbox_init_point: "https://sandbox.mercadopago.com.pe/checkout/v1/redirect?pref_id=42",
+            sandbox_init_point:
+              "https://sandbox.mercadopago.com.pe/checkout/v1/redirect?pref_id=42",
           }),
-        } as any);
+        );
 
         const req = new NextRequest("http://localhost:3000/api/payments/mercadopago/preference", {
           method: "POST",
@@ -580,15 +633,31 @@ describe("Módulo de Mercado Pago - Pruebas Unitarias y de Integración", () => 
       });
 
       it("debe generar el QR de Yape con el monto total exacto de la comanda", async () => {
-        vi.spyOn(prisma.salesOrder, "findUnique").mockResolvedValue({
-          id: 42,
-          code: "PED-042",
-          status: "Pending",
-          items: [
-            { dish: { name: "1/4 Pollo" }, quantity: 1, itemStatus: "Served", unitPrice: 25.0, subtotal: 25.0 },
-            { dish: { name: "Chicha Morada" }, quantity: 2, itemStatus: "Served", unitPrice: 10.0, subtotal: 20.0 },
-          ],
-        } as any);
+        delete process.env.MERCADO_PAGO_ACCESS_TOKEN;
+        vi.spyOn(prisma.salesOrder, "findUnique").mockResolvedValue(
+          salesOrderFixture({
+            id: 42,
+            code: "PED-042",
+            status: "Pending",
+            tables: [],
+            items: [
+              {
+                dish: { name: "1/4 Pollo" },
+                quantity: 1,
+                itemStatus: "Served",
+                unitPrice: 25.0,
+                subtotal: 25.0,
+              },
+              {
+                dish: { name: "Chicha Morada" },
+                quantity: 2,
+                itemStatus: "Served",
+                unitPrice: 10.0,
+                subtotal: 20.0,
+              },
+            ],
+          }),
+        );
 
         const req = new NextRequest("http://localhost:3000/api/payments/mercadopago/yape", {
           method: "POST",
@@ -620,24 +689,32 @@ describe("Módulo de Mercado Pago - Pruebas Unitarias y de Integración", () => 
       });
 
       it("debe responder inmediatamente si la comanda ya está cerrada", async () => {
-        vi.spyOn(prisma.salesOrder, "findUnique").mockResolvedValue({
-          id: 50,
-          status: "Closed",
-          tables: [],
-          items: [],
-        } as any);
+        vi.spyOn(prisma.salesOrder, "findUnique").mockResolvedValue(
+          salesOrderFixture({
+            id: 50,
+            code: "PED-050",
+            status: "Closed",
+            tables: [],
+            items: [],
+          }),
+        );
 
-        vi.spyOn(prisma.salesInvoice, "findFirst").mockResolvedValue({
-          id: 301,
-          voucherType: "Boleta",
-          series: "B001",
-          number: 89,
-          totalAmount: 95.0,
-        } as any);
+        vi.spyOn(prisma.salesInvoice, "findFirst").mockResolvedValue(
+          salesInvoiceFixture({
+            id: 301,
+            voucherType: "Boleta",
+            series: "B001",
+            number: 89,
+            totalAmount: new Prisma.Decimal(95),
+          }),
+        );
 
-        const req = new NextRequest("http://localhost:3000/api/payments/mercadopago/status?orderId=50", {
-          method: "GET",
-        });
+        const req = new NextRequest(
+          "http://localhost:3000/api/payments/mercadopago/status?orderId=50",
+          {
+            method: "GET",
+          },
+        );
 
         const res = await statusGET(req);
         const json = await res.json();

@@ -1,12 +1,12 @@
 "use client";
 
-import { DatePicker } from "@/components/shared/DatePicker";
-import { AdaptiveSelect } from "@/components/ui/searchable-select";
-import React from "react";
 import { Calendar, X } from "lucide-react";
-import { Label } from "@/components/ui/label";
+import React from "react";
+import { DatePicker } from "@/components/shared/DatePicker";
 import { Badge } from "@/components/ui/badge";
-import type { WidgetDateRange, DatePreset } from "@/lib/dashboards/widget-schema";
+import { Label } from "@/components/ui/label";
+import { AdaptiveSelect } from "@/components/ui/searchable-select";
+import type { DatePreset, WidgetDateRange } from "@/lib/dashboards/widget-schema";
 import type { CatalogField } from "@/lib/hooks/use-visual-data";
 
 const DATE_PRESETS: { preset: DatePreset; label: string }[] = [
@@ -33,9 +33,7 @@ export function DateRangeWellSection({
   datasetFields: CatalogField[];
   onUpdateDateRange: (dateRange?: WidgetDateRange) => void;
 }) {
-  const dateFields = datasetFields.filter(
-    (f) => f.dataType === "date" || Boolean(f.hasTime)
-  );
+  const dateFields = datasetFields.filter((f) => f.dataType === "date" || Boolean(f.hasTime));
 
   const activeField = dateRange?.field || defaultDateField || dateFields[0]?.id || "fecha";
   const activePreset = dateRange?.preset || "thisMonth";
@@ -74,7 +72,10 @@ export function DateRangeWellSection({
           <Calendar className="size-3.5 text-amber-500" />
           <span>Filtro de Fechas Relativas</span>
           {isTransactional && (
-            <Badge variant="outline" className="text-[9px] h-4 px-1 text-amber-600 border-amber-300">
+            <Badge
+              variant="outline"
+              className="text-[9px] h-4 px-1 text-amber-600 border-amber-300"
+            >
               Obligatorio
             </Badge>
           )}
@@ -130,8 +131,8 @@ export function DateRangeWellSection({
               <span className="text-[9px] text-muted-foreground">Desde:</span>
               <DatePicker
                 value={dateRange?.from || ""}
-                onChange={(from) => handleCustomDateChange(from, undefined)}
                 aria-label="Desde"
+                onChange={(value) => handleCustomDateChange(value, undefined)}
                 inputClassName="h-7 text-[11px]"
               />
             </div>
@@ -139,8 +140,8 @@ export function DateRangeWellSection({
               <span className="text-[9px] text-muted-foreground">Hasta:</span>
               <DatePicker
                 value={dateRange?.to || ""}
-                onChange={(to) => handleCustomDateChange(undefined, to)}
                 aria-label="Hasta"
+                onChange={(value) => handleCustomDateChange(undefined, value)}
                 inputClassName="h-7 text-[11px]"
               />
             </div>

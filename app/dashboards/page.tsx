@@ -1,16 +1,8 @@
-import React from "react";
+import { FolderOpen, Layers, Sparkles, TrendingUp } from "lucide-react";
 import { redirect } from "next/navigation";
-import {
-  Sparkles,
-  TrendingUp,
-  FolderOpen,
-  Layers,
-} from "lucide-react";
-import {
-  getSections,
-  getDashboards,
-} from "@/lib/services/settings/dashboard.service";
+import React from "react";
 import { DashboardSidebar } from "@/components/dashboards/DashboardSidebar";
+import { getDashboards, getSections } from "@/lib/services/settings/dashboard.service";
 
 export const dynamic = "force-dynamic";
 
@@ -51,8 +43,8 @@ export default async function DashboardsPage(props: DashboardsPageProps) {
               Selecciona un tablero para comenzar
             </h2>
             <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              Explora las secciones del panel lateral para visualizar métricas,
-              o crea un nuevo tablero para organizar los KPIs de tu pollería.
+              Explora las secciones del panel lateral para visualizar métricas, o crea un nuevo
+              tablero para organizar los KPIs de tu pollería.
             </p>
           </div>
 
@@ -87,7 +79,8 @@ export default async function DashboardsPage(props: DashboardsPageProps) {
             <div className="pt-2 text-xs text-muted-foreground flex items-center justify-center gap-1.5">
               <FolderOpen className="size-3.5" />
               <span>
-                {sections.length} {sections.length === 1 ? "sección disponible" : "secciones disponibles"}
+                {sections.length}{" "}
+                {sections.length === 1 ? "sección disponible" : "secciones disponibles"}
               </span>
             </div>
           )}

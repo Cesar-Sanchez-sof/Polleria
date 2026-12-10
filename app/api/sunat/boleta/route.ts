@@ -1,8 +1,8 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { emitirBoletaSunat, type SunatBoletaData } from '@/lib/sunat';
-import { authorize } from '@/lib/auth/permissions';
+import { NextRequest, NextResponse } from "next/server";
+import { authorize } from "@/lib/auth/permissions";
+import { emitirBoletaSunat, type SunatBoletaData } from "@/lib/sunat";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 export const maxDuration = 30; // Timeout de función serverless en Vercel
 
 /**
@@ -11,51 +11,51 @@ export const maxDuration = 30; // Timeout de función serverless en Vercel
  */
 function getDefaultPolleriaBoleta(): SunatBoletaData {
   const now = new Date();
-  const fechaEmision = now.toISOString().split('T')[0];
-  const horaEmision = now.toTimeString().split(' ')[0];
+  const fechaEmision = now.toISOString().split("T")[0];
+  const horaEmision = now.toTimeString().split(" ")[0];
 
   // 1 Pollo a la Brasa = S/ 78.50 (Inc. IGV)
   // Valor sin IGV = 78.50 / 1.18 = 66.5254 -> 66.53
   // IGV = 78.50 - 66.53 = 11.97
-  const precioUnitario = 78.50;
+  const precioUnitario = 78.5;
   const valorUnitario = 66.53;
   const igvItem = 11.97;
-  const total = 78.50;
+  const total = 78.5;
 
   return {
-    serie: 'B001',
+    serie: "B001",
     correlativo: Math.floor(Date.now() / 1000) % 100000000,
     fechaEmision,
     horaEmision,
-    moneda: 'PEN',
+    moneda: "PEN",
     emisor: {
-      ruc: process.env.SUNAT_RUC || '20000000001',
-      razonSocial: 'POLLERIA Y PARRILLAS EL SABOR PERUANO S.A.C.',
-      nombreComercial: 'EL SABOR PERUANO',
-      direccion: 'AV. LOS POLLOS 123 - LIMA',
-      departamento: 'LIMA',
-      provincia: 'LIMA',
-      distrito: 'MIRAFLORES',
-      ubigeo: '150122',
+      ruc: process.env.SUNAT_RUC || "20000000001",
+      razonSocial: "POLLERIA Y PARRILLAS EL SABOR PERUANO S.A.C.",
+      nombreComercial: "EL SABOR PERUANO",
+      direccion: "AV. LOS POLLOS 123 - LIMA",
+      departamento: "LIMA",
+      provincia: "LIMA",
+      distrito: "MIRAFLORES",
+      ubigeo: "150122",
     },
     cliente: {
-      tipoDoc: '1', // 1: DNI
-      numDoc: '72345678',
-      rznSocial: 'JUAN CARLOS PEREZ GOMEZ',
-      direccion: 'JR. LAS PAPAS 456',
+      tipoDoc: "1", // 1: DNI
+      numDoc: "72345678",
+      rznSocial: "JUAN CARLOS PEREZ GOMEZ",
+      direccion: "JR. LAS PAPAS 456",
     },
     items: [
       {
         id: 1,
-        codigo: 'POL-001',
-        descripcion: '1 Pollo a la Brasa + Papas Fritas + Ensalada Clásica',
-        unidadMedida: 'NIU',
+        codigo: "POL-001",
+        descripcion: "1 Pollo a la Brasa + Papas Fritas + Ensalada Clásica",
+        unidadMedida: "NIU",
         cantidad: 1,
         precioUnitario,
         valorUnitario,
         igv: igvItem,
         total,
-        codigoAfectacionIgv: '10', // Gravado - Operación Onerosa
+        codigoAfectacionIgv: "10", // Gravado - Operación Onerosa
       },
     ],
     subtotal: valorUnitario,
@@ -86,7 +86,8 @@ export async function POST(req: NextRequest) {
         ...defaultBoleta.emisor,
         ruc: restaurant.ruc || defaultBoleta.emisor.ruc,
         razonSocial: restaurant.name || defaultBoleta.emisor.razonSocial,
-        nombreComercial: restaurant.commercialName || restaurant.name || defaultBoleta.emisor.nombreComercial,
+        nombreComercial:
+          restaurant.commercialName || restaurant.name || defaultBoleta.emisor.nombreComercial,
         direccion: restaurant.address || defaultBoleta.emisor.direccion,
       };
     }
@@ -108,7 +109,7 @@ export async function POST(req: NextRequest) {
       mensaje: resultado.cdr.description,
       codigoSunat: resultado.cdr.code,
       documento: {
-        tipo: '03 (Boleta de Venta Electrónica)',
+        tipo: "03 (Boleta de Venta Electrónica)",
         serie: payload.serie,
         correlativo: payload.correlativo,
         archivo: resultado.fileName,
@@ -126,18 +127,18 @@ export async function POST(req: NextRequest) {
         codigoRespuesta: resultado.cdr.code,
         descripcion: resultado.cdr.description,
       },
-      xmlFirmadoPreview: resultado.xmlSigned.slice(0, 500) + '... (truncado)',
+      xmlFirmadoPreview: resultado.xmlSigned.slice(0, 500) + "... (truncado)",
     });
   } catch (error: unknown) {
-    console.error('[API SUNAT Boleta] Error en emisión serverless:', error);
+    console.error("[API SUNAT Boleta] Error en emisión serverless:", error);
     const mensaje = error instanceof Error ? error.message : String(error);
     return NextResponse.json(
       {
         success: false,
-        error: 'Error al procesar la boleta electrónica con SUNAT',
+        error: "Error al procesar la boleta electrónica con SUNAT",
         detalle: mensaje,
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -151,11 +152,13 @@ export async function GET() {
   if (!auth.ok) return auth.response;
 
   return NextResponse.json({
-    service: 'Microservicio Serverless de Facturación Electrónica SUNAT (UBL 2.1)',
-    version: '1.0.0',
-    ambiente: process.env.SUNAT_ENDPOINT?.includes('beta') ? 'BETA' : 'PRODUCCION',
-    endpointSunat: process.env.SUNAT_ENDPOINT || 'https://e-beta.sunat.gob.pe/ol-ti-itcpfegem-beta/billService',
-    metodosPermitidos: ['POST', 'GET'],
-    ejemploUso: 'Envía un POST a esta ruta con o sin body para emitir una boleta de Pollo a la brasa.',
+    service: "Microservicio Serverless de Facturación Electrónica SUNAT (UBL 2.1)",
+    version: "1.0.0",
+    ambiente: process.env.SUNAT_ENDPOINT?.includes("beta") ? "BETA" : "PRODUCCION",
+    endpointSunat:
+      process.env.SUNAT_ENDPOINT || "https://e-beta.sunat.gob.pe/ol-ti-itcpfegem-beta/billService",
+    metodosPermitidos: ["POST", "GET"],
+    ejemploUso:
+      "Envía un POST a esta ruta con o sin body para emitir una boleta de Pollo a la brasa.",
   });
 }

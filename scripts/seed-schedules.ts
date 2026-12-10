@@ -33,12 +33,17 @@ async function main() {
   const from = arg("from") ?? todayLima();
   const days = Number(arg("days") ?? 14);
   const start = /^\d{4}-\d{2}-\d{2}$/.test(from) ? parseUtcDate(from) : null;
-  if (!start || formatDateToIso(start) !== from) throw new Error(`--from inválido: ${from} (usa YYYY-MM-DD)`);
-  if (!Number.isInteger(days) || days < 1 || days > 366) throw new Error("--days debe ser un entero entre 1 y 366");
+  if (!start || formatDateToIso(start) !== from)
+    throw new Error(`--from inválido: ${from} (usa YYYY-MM-DD)`);
+  if (!Number.isInteger(days) || days < 1 || days > 366)
+    throw new Error("--days debe ser un entero entre 1 y 366");
 
   const prisma = new PrismaClient();
   try {
-    const dates = Array.from({ length: days }, (_, i) => new Date(start.getTime() + i * 86_400_000));
+    const dates = Array.from(
+      { length: days },
+      (_, i) => new Date(start.getTime() + i * 86_400_000),
+    );
     const existing = await prisma.shift.findMany({
       where: { date: { in: dates }, name: { in: STANDARD_SHIFTS.map((s) => s.name) } },
       select: { name: true, date: true },

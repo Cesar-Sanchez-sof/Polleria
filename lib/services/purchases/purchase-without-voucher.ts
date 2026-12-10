@@ -1,18 +1,14 @@
 "use server";
 
+import { ExpenseCategory, InformalPurchaseType, InventoryMovementType } from "@prisma/client";
+import { requirePermission } from "@/lib/auth/permissions";
 import { prisma } from "@/lib/prisma";
 import {
-  InventoryMovementType,
-  InformalPurchaseType,
-  ExpenseCategory,
-} from "@prisma/client";
-import { getOrCreateActiveEmployee } from "./employee-helper";
-import { requirePermission } from "@/lib/auth/permissions";
-import { auditPurchase, plain, sessionEmployeeId } from "./purchase-audit";
-import {
-  postInformalPurchaseJournalEntry,
   annulInformalPurchaseJournalEntry,
+  postInformalPurchaseJournalEntry,
 } from "@/lib/services/accounting/accounting-posting.service";
+import { getOrCreateActiveEmployee } from "./employee-helper";
+import { auditPurchase, plain, sessionEmployeeId } from "./purchase-audit";
 
 export interface PurchaseWithoutVoucherInput {
   purchaseType?: InformalPurchaseType | "InventoryItem" | "OperatingExpense";
@@ -130,8 +126,7 @@ export async function registerPurchaseWithoutVoucher(data: PurchaseWithoutVouche
 
     let newAverageCost = 0;
     if (newStock > 0) {
-      newAverageCost =
-        (currentStock * currentAverageCost + data.quantity! * unitCost) / newStock;
+      newAverageCost = (currentStock * currentAverageCost + data.quantity! * unitCost) / newStock;
     }
 
     await tx.product.update({
@@ -180,11 +175,7 @@ export async function registerPurchaseWithoutVoucher(data: PurchaseWithoutVouche
   };
 }
 
-export async function annulInformalPurchase(
-  id: number,
-  reason: string,
-  employeeId?: number
-) {
+export async function annulInformalPurchase(id: number, reason: string, employeeId?: number) {
   const session = await requirePermission("compras.eliminar");
   const actorEmployeeId = employeeId ?? (await sessionEmployeeId(session));
   if (!reason || reason.trim() === "") {
@@ -207,10 +198,7 @@ export async function annulInformalPurchase(
 
     const validEmployeeId = await getOrCreateActiveEmployee(tx, actorEmployeeId);
 
-    if (
-      purchase.purchaseType === InformalPurchaseType.InventoryItem &&
-      purchase.productId
-    ) {
+    if (purchase.purchaseType === InformalPurchaseType.InventoryItem && purchase.productId) {
       const product = await tx.product.findUnique({
         where: { id: purchase.productId },
       });
@@ -224,14 +212,12 @@ export async function annulInformalPurchase(
 
       if (currentStock < purchaseQty) {
         throw new Error(
-          `Stock insuficiente para revertir. Stock actual: ${currentStock}, necesario: ${purchaseQty}`
+          `Stock insuficiente para revertir. Stock actual: ${currentStock}, necesario: ${purchaseQty}`,
         );
       }
 
       const unitCost =
-        purchase.amountPaid && purchaseQty > 0
-          ? Number(purchase.amountPaid) / purchaseQty
-          : null;
+        purchase.amountPaid && purchaseQty > 0 ? Number(purchase.amountPaid) / purchaseQty : null;
 
       await tx.inventoryMovement.create({
         data: {

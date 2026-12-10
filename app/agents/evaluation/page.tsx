@@ -1,9 +1,16 @@
 "use client";
 
-import { SyntheticEvent, useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { AlertCircle, CircleStop, Play, ShieldCheck, Terminal } from "lucide-react";
-import { ModuleHeader } from "@/components/shared/ModuleHeader";
+import {
+  type KeyboardEvent,
+  SyntheticEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { usePermissions } from "@/components/personalized/PermissionsProvider";
+import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { Button } from "@/components/ui/button";
 
 type RunStatus = "running" | "completed" | "failed" | "cancelled";
@@ -40,12 +47,16 @@ async function readRun(response: Response): Promise<EvaluationRun> {
   }
   if (!response.ok) {
     const message =
-      typeof value === "object" && value !== null && "error" in value && typeof value.error === "string"
+      typeof value === "object" &&
+      value !== null &&
+      "error" in value &&
+      typeof value.error === "string"
         ? value.error
         : "No se pudo completar la solicitud.";
     throw new Error(message);
   }
-  if (!isEvaluationRun(value)) throw new Error("El servidor devolvió datos de ejecución inválidos.");
+  if (!isEvaluationRun(value))
+    throw new Error("El servidor devolvió datos de ejecución inválidos.");
   return value;
 }
 
@@ -79,7 +90,10 @@ export default function AgentEvaluationPage() {
       const newText = nextOutput.slice(previous.length);
       if (newText) setOutput((current) => current + newText);
     } else {
-      setOutput((current) => `${current}\n[La salida anterior fue recortada por el servicio]\n${nextOutput}`);
+      setOutput(
+        (current) =>
+          `${current}\n[La salida anterior fue recortada por el servicio]\n${nextOutput}`,
+      );
     }
     seenRunOutput.current = nextOutput;
   }, []);
@@ -95,9 +109,12 @@ export default function AgentEvaluationPage() {
 
     const poll = async () => {
       try {
-        const response = await fetch(`/api/agents/evaluations?id=${encodeURIComponent(run.runId)}`, {
-          cache: "no-store",
-        });
+        const response = await fetch(
+          `/api/agents/evaluations?id=${encodeURIComponent(run.runId)}`,
+          {
+            cache: "no-store",
+          },
+        );
         const updated = await readRun(response);
         if (!active) return;
         setRun(updated);
@@ -106,7 +123,9 @@ export default function AgentEvaluationPage() {
         if (updated.status === "running") timer = setTimeout(poll, 1200);
       } catch (error) {
         if (!active) return;
-        setRequestError(error instanceof Error ? error.message : "No se pudo consultar la ejecución.");
+        setRequestError(
+          error instanceof Error ? error.message : "No se pudo consultar la ejecución.",
+        );
         timer = setTimeout(poll, 3000);
       }
     };
@@ -188,15 +207,18 @@ export default function AgentEvaluationPage() {
             <div className="min-w-0">
               <h2 className="font-semibold text-foreground">Comandos permitidos</h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                La consola solo acepta el evaluador de agentes; no ejecuta PowerShell, Python arbitrario ni otros
-                programas. La misma validación se aplica localmente y en el servicio desplegado.
+                La consola solo acepta el evaluador de agentes; no ejecuta PowerShell, Python
+                arbitrario ni otros programas. La misma validación se aplica localmente y en el
+                servicio desplegado.
               </p>
               <code className="mt-3 block overflow-x-auto rounded-lg bg-muted px-3 py-2 font-mono text-xs text-foreground">
-                python -m test.agents.text-to-sql.evaluate_agents --provider gemini --report-number 1 --start-at 1 --limit 10
+                python -m test.agents.text-to-sql.evaluate_agents --provider gemini --report-number
+                1 --start-at 1 --limit 10
               </code>
               <p className="mt-2 text-xs text-muted-foreground">
-                El número de reporte es obligatorio. También puedes usar <code>--provider all|gemini|groq</code>,
-                <code> --cases 1 4 7</code>, o el rango con <code>--start-at</code> y <code>--limit</code>.
+                El número de reporte es obligatorio. También puedes usar{" "}
+                <code>--provider all|gemini|groq</code>,<code> --cases 1 4 7</code>, o el rango con{" "}
+                <code>--start-at</code> y <code>--limit</code>.
               </p>
             </div>
           </div>
@@ -205,13 +227,24 @@ export default function AgentEvaluationPage() {
         <section className="overflow-hidden rounded-xl border border-slate-800 bg-slate-950 shadow-lg">
           <div className="flex items-center justify-between border-b border-slate-800 px-4 py-3">
             <div className="flex items-center gap-2">
-              <span className={`h-2.5 w-2.5 rounded-full ${running ? "animate-pulse bg-amber-400" : "bg-emerald-400"}`} />
+              <span
+                className={`h-2.5 w-2.5 rounded-full ${running ? "animate-pulse bg-amber-400" : "bg-emerald-400"}`}
+              />
               <span className="font-mono text-xs text-slate-300">
-                {running ? "evaluación en curso" : run ? `estado: ${STATUS_LABELS[run.status]}` : "terminal lista"}
+                {running
+                  ? "evaluación en curso"
+                  : run
+                    ? `estado: ${STATUS_LABELS[run.status]}`
+                    : "terminal lista"}
               </span>
             </div>
             {running && canCancel ? (
-              <Button type="button" variant="destructive" size="sm" onClick={() => void cancelEvaluation()}>
+              <Button
+                type="button"
+                variant="destructive"
+                size="sm"
+                onClick={() => void cancelEvaluation()}
+              >
                 <CircleStop className="mr-1.5 h-4 w-4" />
                 Detener
               </Button>
@@ -260,7 +293,10 @@ export default function AgentEvaluationPage() {
         </section>
 
         {requestError ? (
-          <p role="alert" className="flex items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          <p
+            role="alert"
+            className="flex items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900"
+          >
             <AlertCircle className="h-4 w-4 shrink-0" />
             {requestError}
           </p>

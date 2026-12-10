@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { isAlphanumericText, sanitizeAlphanumericText, sanitizeOrderNote } from "@/lib/utils/text-input";
+import {
+  isAlphanumericText,
+  sanitizeAlphanumericText,
+  sanitizeOrderNote,
+} from "@/lib/utils/text-input";
 
 describe("sanitizeOrderNote", () => {
   it("quita símbolos del texto que escribe el mozo", () => {
@@ -7,7 +11,9 @@ describe("sanitizeOrderNote", () => {
   });
 
   it("conserva el prefijo del sistema [Mesas unidas: …] y su separador", () => {
-    expect(sanitizeOrderNote("[Mesas unidas: 2, 3] - con niños!")).toBe("[Mesas unidas: 2, 3] - con niños");
+    expect(sanitizeOrderNote("[Mesas unidas: 2, 3] - con niños!")).toBe(
+      "[Mesas unidas: 2, 3] - con niños",
+    );
     expect(sanitizeOrderNote("[Mesas unidas: 2]")).toBe("[Mesas unidas: 2]");
   });
 
@@ -18,11 +24,15 @@ describe("sanitizeOrderNote", () => {
 
 describe("sanitizeAlphanumericText", () => {
   it("conserva letras, tildes, ñ, números y espacios", () => {
-    expect(sanitizeAlphanumericText("Papas bien doradas 2 ñandú Ángel")).toBe("Papas bien doradas 2 ñandú Ángel");
+    expect(sanitizeAlphanumericText("Papas bien doradas 2 ñandú Ángel")).toBe(
+      "Papas bien doradas 2 ñandú Ángel",
+    );
   });
 
   it("elimina signos y símbolos (comas, guiones, barras, emojis, saltos de línea)", () => {
-    expect(sanitizeAlphanumericText("sin ají, <b>bien</b> dorado - 1/2 😀\nok")).toBe("sin ají bbienb dorado  12 ok");
+    expect(sanitizeAlphanumericText("sin ají, <b>bien</b> dorado - 1/2 😀\nok")).toBe(
+      "sin ají bbienb dorado  12 ok",
+    );
   });
 
   it("devuelve cadena vacía si solo hay símbolos", () => {

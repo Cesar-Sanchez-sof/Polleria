@@ -1,12 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { prisma } from "@/lib/prisma";
+import type { Dashboard, DashboardSection, DashboardShare, DashboardWidget } from "@prisma/client";
 import { Prisma } from "@prisma/client";
-import type {
-  Dashboard,
-  DashboardSection,
-  DashboardWidget,
-  DashboardShare,
-} from "@prisma/client";
+import { prisma } from "@/lib/prisma";
 
 // ============================================================================
 // Tipos e Interfaces
@@ -115,10 +110,7 @@ export async function getSections(): Promise<DashboardSection[]> {
 /**
  * Crea una nueva sección de tableros.
  */
-export async function createSection(
-  name: string,
-  order?: number
-): Promise<DashboardSection> {
+export async function createSection(name: string, order?: number): Promise<DashboardSection> {
   try {
     return await prisma.dashboardSection.create({
       data: {
@@ -135,10 +127,7 @@ export async function createSection(
 /**
  * Actualiza el nombre de una sección.
  */
-export async function updateSection(
-  id: string,
-  name: string
-): Promise<DashboardSection> {
+export async function updateSection(id: string, name: string): Promise<DashboardSection> {
   try {
     return await prisma.dashboardSection.update({
       where: { id },
@@ -154,7 +143,7 @@ export async function updateSection(
  * Actualiza el orden de múltiples secciones (Drag & Drop).
  */
 export async function reorderSections(
-  sectionOrders: { id: string; order: number }[]
+  sectionOrders: { id: string; order: number }[],
 ): Promise<void> {
   try {
     await prisma.$transaction(
@@ -162,8 +151,8 @@ export async function reorderSections(
         prisma.dashboardSection.update({
           where: { id },
           data: { order },
-        })
-      )
+        }),
+      ),
     );
   } catch (error) {
     console.error("Error al reordenar secciones:", error);
@@ -223,9 +212,7 @@ export async function getDashboards(): Promise<DashboardWithDetails[]> {
  * Crea un nuevo tablero usando una transacción para registrar Dashboard,
  * DashboardRoleAccess y DashboardUserAccess.
  */
-export async function createDashboard(
-  data: CreateDashboardData
-): Promise<DashboardWithDetails> {
+export async function createDashboard(data: CreateDashboardData): Promise<DashboardWithDetails> {
   try {
     return await prisma.$transaction(async (tx) => {
       const dashboard = await tx.dashboard.create({
@@ -281,7 +268,7 @@ export async function createDashboard(
  */
 export async function updateDashboard(
   id: string,
-  data: UpdateDashboardData
+  data: UpdateDashboardData,
 ): Promise<DashboardWithDetails> {
   try {
     return await prisma.$transaction(async (tx) => {
@@ -346,7 +333,7 @@ export async function updateDashboard(
  */
 export async function toggleDashboardPublished(
   id: string,
-  isPublished: boolean
+  isPublished: boolean,
 ): Promise<Dashboard> {
   try {
     return await prisma.dashboard.update({
@@ -364,7 +351,7 @@ export async function toggleDashboardPublished(
  */
 export async function duplicateDashboard(
   id: string,
-  createdById: number
+  createdById: number,
 ): Promise<DashboardWithDetails> {
   try {
     const original = await prisma.dashboard.findUniqueOrThrow({
@@ -458,9 +445,7 @@ export async function deleteDashboards(ids: string[]): Promise<number> {
  * Devuelve un tablero por su ID, incluyendo sus widgets ordenados por posición
  * (y: 'asc', x: 'asc'), datos de sección y accesos.
  */
-export async function getDashboardById(
-  id: string
-): Promise<DashboardWithWidgetsAndSection | null> {
+export async function getDashboardById(id: string): Promise<DashboardWithWidgetsAndSection | null> {
   try {
     return await prisma.dashboard.findUnique({
       where: { id },
@@ -484,7 +469,7 @@ export async function getDashboardById(
  */
 export async function updateDashboardWidgets(
   id: string,
-  widgetsData: DashboardWidgetInput[]
+  widgetsData: DashboardWidgetInput[],
 ): Promise<DashboardWidget[]> {
   try {
     return await prisma.$transaction(async (tx) => {
@@ -559,7 +544,7 @@ export async function getShareLinks(): Promise<DashboardShareWithDetails[]> {
 export async function createShareLink(
   dashboardId: string,
   name: string,
-  userId: number
+  userId: number,
 ): Promise<DashboardShare> {
   try {
     const token = randomUUID();
@@ -573,10 +558,7 @@ export async function createShareLink(
       },
     });
   } catch (error) {
-    console.error(
-      `Error al crear enlace compartido para el tablero con ID ${dashboardId}:`,
-      error
-    );
+    console.error(`Error al crear enlace compartido para el tablero con ID ${dashboardId}:`, error);
     throw error;
   }
 }
@@ -586,7 +568,7 @@ export async function createShareLink(
  */
 export async function toggleShareLinkActive(
   id: string,
-  isActive: boolean
+  isActive: boolean,
 ): Promise<DashboardShare> {
   try {
     return await prisma.dashboardShare.update({
@@ -697,8 +679,8 @@ export async function getUsersForAccess(): Promise<UserOption[]> {
 // Compatibilidad con Dashboard Contable (Accounting / Resumen Financiero)
 // ============================================================================
 
-import { getJson } from "@/lib/services/http";
 import type { DashboardPayload } from "@/lib/accounting/dashboard";
+import { getJson } from "@/lib/services/http";
 
 export type {
   DashboardPayload,
@@ -709,9 +691,8 @@ export type {
   TopAccount,
   Variation,
 } from "@/lib/accounting/dashboard";
-
-export { ApiError } from "@/lib/services/http";
 export { formatCutOffDate, formatPen } from "@/lib/services/accounting/balance-sheet.service";
+export { ApiError } from "@/lib/services/http";
 
 const ACCOUNTING_BASE_URL = "/api/accounting/dashboard";
 
@@ -724,10 +705,7 @@ export function buildDashboardQuery(from: string, to: string): string {
 }
 
 /** Obtiene el payload del dashboard contable para el rango dado. */
-export async function getDashboard(
-  from: string,
-  to: string
-): Promise<DashboardPayload> {
+export async function getDashboard(from: string, to: string): Promise<DashboardPayload> {
   const query = buildDashboardQuery(from, to);
   return getJson<DashboardPayload>(`${ACCOUNTING_BASE_URL}?${query}`);
 }

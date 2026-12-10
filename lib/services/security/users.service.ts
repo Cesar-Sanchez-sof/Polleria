@@ -1,10 +1,10 @@
 import { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
+import { invalidateAuthCache, resolveWithAuthCache } from "@/lib/auth/auth-cache";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { DomainError } from "@/lib/http/errors";
+import { prisma } from "@/lib/prisma";
+import { type AuditActor, logAudit } from "@/lib/services/security/audit.service";
 import { verifyAssignableRole, verifyModifiableUser } from "@/lib/services/security/roles.service";
-import { logAudit, type AuditActor } from "@/lib/services/security/audit.service";
-import { resolveWithAuthCache, invalidateAuthCache } from "@/lib/auth/auth-cache";
 
 /** Error de negocio con el código HTTP que debe devolver la API. */
 export class UserError extends DomainError {
@@ -321,9 +321,11 @@ export async function authenticate(identifier: string, password: string) {
 
   const valid = await verifyPassword(password, user?.password ?? HASH_FILLER).catch(() => false);
   if (!user || !valid) throw new UserError("Credenciales inválidas", 401);
-  if (!user.active) throw new UserError("Tu usuario está desactivado. Contacta al administrador", 403);
-  if (user.role.active === false) throw new UserError("Tu rol está desactivado. Contacta al administrador", 403);
-  
+  if (!user.active)
+    throw new UserError("Tu usuario está desactivado. Contacta al administrador", 403);
+  if (user.role.active === false)
+    throw new UserError("Tu rol está desactivado. Contacta al administrador", 403);
+
   await prisma.user.update({
     where: { id: user.id },
     data: { lastAccessAt: new Date() },
@@ -356,7 +358,9 @@ export async function createUserWithAudit(params: {
       entity: "Usuario",
       entityId: newUser.user_id,
       description: `Creó el usuario ${newUser.username}`,
-      details: { after: { username: newUser.username, email: newUser.email, role: newUser.role.name } },
+      details: {
+        after: { username: newUser.username, email: newUser.email, role: newUser.role.name },
+      },
       ipAddress: ipAddress ?? null,
     });
   }
@@ -368,12 +372,24 @@ export async function createUserWithAudit(params: {
  * administrador. Además: nadie cambia su propio rol (evita auto-ascensos y bloqueos) y no se puede
  * quitar el rol de sistema al único administrador activo.
  */
-async function verifyRoleChange(p: { userId: number; actorUserId: number | null; superuser: boolean; fromSystemRole: boolean }) {
-  if (!p.superuser) throw new UserError("Solo un administrador puede cambiar el rol de un usuario", 403);
+async function verifyRoleChange(p: {
+  userId: number;
+  actorUserId: number | null;
+  superuser: boolean;
+  fromSystemRole: boolean;
+}) {
+  if (!p.superuser)
+    throw new UserError("Solo un administrador puede cambiar el rol de un usuario", 403);
   if (p.actorUserId === p.userId) throw new UserError("No puedes cambiar tu propio rol", 403);
   if (p.fromSystemRole) {
-    const others = await prisma.user.count({ where: { id: { not: p.userId }, active: true, role: { isSystem: true } } });
-    if (others === 0) throw new UserError("No se puede quitar el rol de administrador al único administrador activo", 409);
+    const others = await prisma.user.count({
+      where: { id: { not: p.userId }, active: true, role: { isSystem: true } },
+    });
+    if (others === 0)
+      throw new UserError(
+        "No se puede quitar el rol de administrador al único administrador activo",
+        409,
+      );
   }
 }
 
@@ -393,7 +409,13 @@ export async function updateUserWithAudit(params: {
   });
   if (!previous) throw new UserError("Usuario no encontrado", 404);
   const roleChanged = Number(data.role_id) !== previous.roleId;
-  if (roleChanged) await verifyRoleChange({ userId: id, actorUserId: actor?.userId ?? null, superuser, fromSystemRole: previous.role.isSystem });
+  if (roleChanged)
+    await verifyRoleChange({
+      userId: id,
+      actorUserId: actor?.userId ?? null,
+      superuser,
+      fromSystemRole: previous.role.isSystem,
+    });
   const updated = await updateUser(id, data);
   if (actor) {
     await logAudit({

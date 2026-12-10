@@ -1,9 +1,17 @@
-import { describe, it, expect } from "vitest";
-import { sortDimensionKeys, calculateMatrixPivot } from "@/lib/dashboards/client-calculations";
+import { describe, expect, it } from "vitest";
+import { calculateMatrixPivot, sortDimensionKeys } from "@/lib/dashboards/client-calculations";
 
 describe("Ronda D1 - Item 4: Orden de Columnas en Heatmap y Matrix", () => {
   it("ordena días de la semana (weekday) estrictamente de Lunes a Domingo, nunca por orden de aparición", () => {
-    const randomWeekdays = ["Viernes", "Domingo", "Lunes", "Miércoles", "Martes", "Sábado", "Jueves"];
+    const randomWeekdays = [
+      "Viernes",
+      "Domingo",
+      "Lunes",
+      "Miércoles",
+      "Martes",
+      "Sábado",
+      "Jueves",
+    ];
     const sorted = sortDimensionKeys(randomWeekdays);
     expect(sorted).toEqual([
       "Lunes",
@@ -25,13 +33,7 @@ describe("Ronda D1 - Item 4: Orden de Columnas en Heatmap y Matrix", () => {
   it("ordena fechas en estricto orden cronológico ascendente (YYYY-MM-DD)", () => {
     const randomDates = ["2026-11-15", "2026-11-01", "2026-11-30", "2026-11-10", "2026-11-05"];
     const sorted = sortDimensionKeys(randomDates);
-    expect(sorted).toEqual([
-      "2026-11-01",
-      "2026-11-05",
-      "2026-11-10",
-      "2026-11-15",
-      "2026-11-30",
-    ]);
+    expect(sorted).toEqual(["2026-11-01", "2026-11-05", "2026-11-10", "2026-11-15", "2026-11-30"]);
   });
 
   it("calculateMatrixPivot ordena colKeys por weekday y rowKeys por hourOfDay", () => {

@@ -5,8 +5,8 @@
 import { ApiError, fetchJson } from "@/lib/services/http";
 import type { SireOutcome } from "@/lib/sire/purchases";
 
+export type { SireCurrencyTotal, SireOutcome, SirePurchaseDocument } from "@/lib/sire/purchases";
 export { ApiError };
-export type { SireOutcome, SirePurchaseDocument, SireCurrencyTotal } from "@/lib/sire/purchases";
 
 export interface SirePurchasesInput {
   ruc: string;
@@ -20,7 +20,10 @@ export interface SirePurchasesInput {
   ticket?: string;
 }
 
-export function consultSirePurchases(input: SirePurchasesInput, signal?: AbortSignal): Promise<SireOutcome> {
+export function consultSirePurchases(
+  input: SirePurchasesInput,
+  signal?: AbortSignal,
+): Promise<SireOutcome> {
   return fetchJson<SireOutcome>("/api/sire/purchases", {
     method: "POST",
     headers: { "Content-Type": "application/json" },

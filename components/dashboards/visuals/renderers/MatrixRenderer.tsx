@@ -1,7 +1,7 @@
 import React from "react";
 import { calculateMatrixPivot } from "@/lib/dashboards/client-calculations";
-import { type VisualRendererProps, getMetricFriendlyLabel } from "./renderer-types";
 import { cn } from "@/lib/utils";
+import { getMetricFriendlyLabel, type VisualRendererProps } from "./renderer-types";
 
 export function MatrixRenderer({
   data,
@@ -58,10 +58,13 @@ export function MatrixRenderer({
               <th className="p-1 sticky left-0 bg-muted/80 z-20 border-r border-border/60" />
               {pivot.colKeys.map((c) =>
                 metrics.map((m) => (
-                  <th key={`${c}_${m}`} className="p-1 text-right border-r border-border/40 font-medium">
+                  <th
+                    key={`${c}_${m}`}
+                    className="p-1 text-right border-r border-border/40 font-medium"
+                  >
                     {getMetricFriendlyLabel(m, fieldLabelsMap)}
                   </th>
-                ))
+                )),
               )}
               {metrics.map((m) => (
                 <th key={`total_${m}`} className="p-1 text-right font-medium">
@@ -76,7 +79,10 @@ export function MatrixRenderer({
             <tr
               key={r}
               onClick={() => handleAxisFilter(r)}
-              className={cn("hover:bg-muted/15 transition-colors", onCrossFilter && "cursor-pointer")}
+              className={cn(
+                "hover:bg-muted/15 transition-colors",
+                onCrossFilter && "cursor-pointer",
+              )}
               title={onCrossFilter ? `Filtrar por ${r}` : undefined}
             >
               <td className="p-1.5 font-semibold sticky left-0 bg-background/95 z-10 border-r border-border/60 whitespace-nowrap">
@@ -86,17 +92,29 @@ export function MatrixRenderer({
                 metrics.map((m) => {
                   const val = pivot.grid[r]?.[c]?.[m] ?? 0;
                   return (
-                    <td key={`${c}_${m}`} className="p-1.5 text-right tabular-nums border-r border-border/40">
-                      {val.toLocaleString("es-PE", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}
+                    <td
+                      key={`${c}_${m}`}
+                      className="p-1.5 text-right tabular-nums border-r border-border/40"
+                    >
+                      {val.toLocaleString("es-PE", {
+                        minimumFractionDigits: decimals,
+                        maximumFractionDigits: decimals,
+                      })}
                     </td>
                   );
-                })
+                }),
               )}
               {metrics.map((m) => {
                 const rowTot = pivot.rowTotals[r]?.[m] ?? 0;
                 return (
-                  <td key={`tot_${m}`} className="p-1.5 text-right font-bold tabular-nums bg-muted/20">
-                    {rowTot.toLocaleString("es-PE", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}
+                  <td
+                    key={`tot_${m}`}
+                    className="p-1.5 text-right font-bold tabular-nums bg-muted/20"
+                  >
+                    {rowTot.toLocaleString("es-PE", {
+                      minimumFractionDigits: decimals,
+                      maximumFractionDigits: decimals,
+                    })}
                   </td>
                 );
               })}
@@ -110,17 +128,29 @@ export function MatrixRenderer({
               metrics.map((m) => {
                 const cTot = pivot.colTotals[c]?.[m] ?? 0;
                 return (
-                  <td key={`col_tot_${c}_${m}`} className="p-1.5 text-right tabular-nums border-r border-border/40 font-black">
-                    {cTot.toLocaleString("es-PE", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}
+                  <td
+                    key={`col_tot_${c}_${m}`}
+                    className="p-1.5 text-right tabular-nums border-r border-border/40 font-black"
+                  >
+                    {cTot.toLocaleString("es-PE", {
+                      minimumFractionDigits: decimals,
+                      maximumFractionDigits: decimals,
+                    })}
                   </td>
                 );
-              })
+              }),
             )}
             {metrics.map((m) => {
               const gTot = pivot.grandTotals[m] ?? 0;
               return (
-                <td key={`grand_${m}`} className="p-1.5 text-right font-black tabular-nums bg-muted/80">
-                  {gTot.toLocaleString("es-PE", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}
+                <td
+                  key={`grand_${m}`}
+                  className="p-1.5 text-right font-black tabular-nums bg-muted/80"
+                >
+                  {gTot.toLocaleString("es-PE", {
+                    minimumFractionDigits: decimals,
+                    maximumFractionDigits: decimals,
+                  })}
                 </td>
               );
             })}

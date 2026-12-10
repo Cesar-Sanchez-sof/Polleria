@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   DRINK_REMINDER_AFTER_MS,
   DRINK_REMINDER_REPEAT_MS,
-  OWN_ORDERS_STORAGE_KEY,
   findDrinkReminders,
   isOwnOrder,
+  OWN_ORDERS_STORAGE_KEY,
   rememberOwnOrder,
 } from "@/lib/utils/waiter-alerts";
 

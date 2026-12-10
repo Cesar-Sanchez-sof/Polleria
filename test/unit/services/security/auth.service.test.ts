@@ -1,13 +1,13 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import * as permissionsModule from "@/lib/auth/permissions";
+import { UnauthorizedError, ValidationError } from "@/lib/http/route-handler";
+import * as auditService from "@/lib/services/security/audit.service";
 import {
+  getCurrentUserProfile,
   loginWithCredentials,
   logoutUser,
-  getCurrentUserProfile,
 } from "@/lib/services/security/auth.service";
 import * as usersService from "@/lib/services/security/users.service";
-import * as auditService from "@/lib/services/security/audit.service";
-import * as permissionsModule from "@/lib/auth/permissions";
-import { ValidationError, UnauthorizedError } from "@/lib/http/route-handler";
 
 describe("auth.service - Servicio de Autenticación de Dominio", () => {
   beforeEach(() => {
@@ -16,13 +16,13 @@ describe("auth.service - Servicio de Autenticación de Dominio", () => {
 
   describe("loginWithCredentials", () => {
     it("lanza ValidationError si falta el usuario o la contraseña", async () => {
-      await expect(
-        loginWithCredentials({ username: "", password: "123" })
-      ).rejects.toThrow(ValidationError);
+      await expect(loginWithCredentials({ username: "", password: "123" })).rejects.toThrow(
+        ValidationError,
+      );
 
-      await expect(
-        loginWithCredentials({ username: "admin", password: "" })
-      ).rejects.toThrow(ValidationError);
+      await expect(loginWithCredentials({ username: "admin", password: "" })).rejects.toThrow(
+        ValidationError,
+      );
     });
 
     it("autentica con éxito, firma sesión y registra auditoría LOGIN", async () => {
@@ -54,13 +54,13 @@ describe("auth.service - Servicio de Autenticación de Dominio", () => {
           entity: "Sesión",
           entityId: 1,
           ipAddress: "127.0.0.1",
-        })
+        }),
       );
     });
 
     it("registra LOGIN_FAILED cuando las credenciales son incorrectas", async () => {
       vi.spyOn(usersService, "authenticate").mockRejectedValueOnce(
-        new usersService.UserError("Credenciales inválidas", 401)
+        new usersService.UserError("Credenciales inválidas", 401),
       );
       const logAuditSpy = vi.spyOn(auditService, "logAudit").mockResolvedValueOnce(undefined);
 
@@ -69,7 +69,7 @@ describe("auth.service - Servicio de Autenticación de Dominio", () => {
           username: "admin",
           password: "WrongPassword",
           ipAddress: "192.168.1.50",
-        })
+        }),
       ).rejects.toThrow("Credenciales inválidas");
 
       expect(logAuditSpy).toHaveBeenCalledWith(
@@ -79,7 +79,7 @@ describe("auth.service - Servicio de Autenticación de Dominio", () => {
           entity: "Sesión",
           ipAddress: "192.168.1.50",
           details: { reason: "Credenciales inválidas" },
-        })
+        }),
       );
     });
   });
@@ -88,10 +88,7 @@ describe("auth.service - Servicio de Autenticación de Dominio", () => {
     it("registra LOGOUT y retorna configuración para expirar cookies", async () => {
       const logAuditSpy = vi.spyOn(auditService, "logAudit").mockResolvedValueOnce(undefined);
 
-      const result = await logoutUser(
-        { userId: 10, username: "cajero1" },
-        "10.0.0.1"
-      );
+      const result = await logoutUser({ userId: 10, username: "cajero1" }, "10.0.0.1");
 
       expect(result.ok).toBe(true);
       expect(result.cookiesToClear).toHaveLength(2);
@@ -102,7 +99,7 @@ describe("auth.service - Servicio de Autenticación de Dominio", () => {
           action: "LOGOUT",
           module: "Seguridad",
           entityId: 10,
-        })
+        }),
       );
     });
   });

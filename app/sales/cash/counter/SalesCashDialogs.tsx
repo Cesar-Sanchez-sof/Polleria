@@ -1,38 +1,34 @@
 "use client";
 
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@/components/ui/dialog";
-import {
-  CheckCircle2,
-  RefreshCw,
-  Printer,
-  ShieldCheck,
   AlertCircle,
-  Lock,
-  Unlock,
-  Coins,
   ArrowDownCircle,
+  CheckCircle2,
+  Coins,
+  Lock,
+  Printer,
+  RefreshCw,
+  ShieldCheck,
+  Unlock,
 } from "lucide-react";
-
-import { formatCurrency } from "@/lib/services/sales/tables.service";
-
-import { DenominationsCounter } from "@/components/restaurant/DenominationsCounter";
-
-import type { SalesManagementController } from "@/components/sales/useSalesManagement";
+import type { SalesManagementController } from "@/app/sales/_shared/useSalesManagement";
 import {
   CashClosingDetails,
   cashDifferenceAuditLabel,
   cashDifferenceTextColor,
-} from "@/components/sales/CashClosingDetails";
+} from "@/app/sales/cash/counter/CashClosingDetails";
+import { DenominationsCounter } from "@/components/restaurant/DenominationsCounter";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { formatCurrency } from "@/lib/services/sales/tables.service";
 
 export function SalesCashDialogs({
   controller,
@@ -96,9 +92,8 @@ export function SalesCashDialogs({
                   {cashSessionState.register?.name || "Caja Principal - Salón"}
                 </p>
                 <p className="text-[11px] text-emerald-800 mt-0.5">
-                  El arqueo inicial quedará registrado en el Libro Diario
-                  contable (Asiento de Caja y Bancos) para el control del
-                  contador.
+                  El arqueo inicial quedará registrado en el Libro Diario contable (Asiento de Caja
+                  y Bancos) para el control del contador.
                 </p>
               </div>
             </div>
@@ -112,9 +107,7 @@ export function SalesCashDialogs({
                 </h3>
                 <span className="text-[11px] text-slate-500">
                   Total calculado:{" "}
-                  <strong className="text-emerald-700 font-extrabold">
-                    S/ {initialCashInput}
-                  </strong>
+                  <strong className="text-emerald-700 font-extrabold">S/ {initialCashInput}</strong>
                 </span>
               </div>
 
@@ -136,9 +129,7 @@ export function SalesCashDialogs({
                 Monto Inicial Total en Gaveta (S/.)
               </label>
               <div className="relative">
-                <span className="absolute left-3 top-2.5 text-xs font-bold text-slate-400">
-                  S/
-                </span>
+                <span className="absolute left-3 top-2.5 text-xs font-bold text-slate-400">S/</span>
                 <Input
                   id="open-cash-amount"
                   type="number"
@@ -151,8 +142,7 @@ export function SalesCashDialogs({
                 />
               </div>
               <p className="text-[11px] text-slate-400 mt-1">
-                Puedes ajustar el total directamente o contar las unidades
-                arriba.
+                Puedes ajustar el total directamente o contar las unidades arriba.
               </p>
             </div>
 
@@ -288,9 +278,8 @@ export function SalesCashDialogs({
                   Descuento de Gaveta e Integración Contable
                 </p>
                 <p className="text-[11px] text-amber-800 mt-0.5">
-                  El monto retirado se descontará del saldo esperado en caja y
-                  generará automáticamente un asiento de gasto menor en el Libro
-                  Diario para el contador.
+                  El monto retirado se descontará del saldo esperado en caja y generará
+                  automáticamente un asiento de gasto menor en el Libro Diario para el contador.
                 </p>
               </div>
             </div>
@@ -298,13 +287,9 @@ export function SalesCashDialogs({
             {/* Saldo actual en gaveta */}
             {cashSessionState.activeSession && (
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-                <span className="text-slate-500 font-medium">
-                  Saldo actual en gaveta:
-                </span>
+                <span className="text-slate-500 font-medium">Saldo actual en gaveta:</span>
                 <span className="text-sm font-black text-slate-800">
-                  {formatCurrency(
-                    cashSessionState.activeSession.expectedAmount,
-                  )}
+                  {formatCurrency(cashSessionState.activeSession.expectedAmount)}
                 </span>
               </div>
             )}
@@ -318,9 +303,7 @@ export function SalesCashDialogs({
                 ¿Cuánto dinero sacaste? (S/.) *
               </label>
               <div className="relative">
-                <span className="absolute left-3 top-2.5 text-xs font-bold text-slate-400">
-                  S/
-                </span>
+                <span className="absolute left-3 top-2.5 text-xs font-bold text-slate-400">S/</span>
                 <Input
                   id="expense-amount"
                   type="number"
@@ -336,18 +319,16 @@ export function SalesCashDialogs({
 
               {/* Botones rápidos de monto */}
               <div className="flex gap-1.5 pt-2">
-                {["10.00", "20.00", "30.00", "50.00", "100.00"].map(
-                  (preset) => (
-                    <button
-                      key={preset}
-                      type="button"
-                      onClick={() => setExpenseAmount(preset)}
-                      className="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer border border-slate-200"
-                    >
-                      S/ {preset}
-                    </button>
-                  ),
-                )}
+                {["10.00", "20.00", "30.00", "50.00", "100.00"].map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => setExpenseAmount(preset)}
+                    className="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer border border-slate-200"
+                  >
+                    S/ {preset}
+                  </button>
+                ))}
               </div>
             </div>
 
@@ -403,9 +384,7 @@ export function SalesCashDialogs({
             <Button
               size="sm"
               onClick={handleRegisterExpense}
-              disabled={
-                savingExpense || !expenseAmount || !expenseReason.trim()
-              }
+              disabled={savingExpense || !expenseAmount || !expenseReason.trim()}
               className="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 cursor-pointer shadow-xs"
             >
               {savingExpense ? (
@@ -441,9 +420,7 @@ export function SalesCashDialogs({
                   <span className="font-extrabold text-slate-800">
                     {lastClosedAudit.registerName}
                   </span>
-                  <Badge className="bg-slate-700 text-white text-[10px]">
-                    CERRADA
-                  </Badge>
+                  <Badge className="bg-slate-700 text-white text-[10px]">CERRADA</Badge>
                 </div>
                 <div className="flex justify-between text-slate-600">
                   <span>Apertura:</span>
@@ -497,15 +474,11 @@ export function SalesCashDialogs({
                   className={`flex justify-between font-extrabold text-xs pt-1.5 border-t ${cashDifferenceTextColor(lastClosedAudit.difference)}`}
                 >
                   <span>Diferencia (Arqueo):</span>
-                  <span>
-                    {cashDifferenceAuditLabel(lastClosedAudit.difference)}
-                  </span>
+                  <span>{cashDifferenceAuditLabel(lastClosedAudit.difference)}</span>
                 </div>
                 {lastClosedAudit.denominationsSummary && (
                   <div className="text-[11px] text-slate-600 pt-2 border-t border-slate-200">
-                    <span className="font-bold text-slate-700 block mb-0.5">
-                      Desglose físico:
-                    </span>
+                    <span className="font-bold text-slate-700 block mb-0.5">Desglose físico:</span>
                     <span>{lastClosedAudit.denominationsSummary}</span>
                   </div>
                 )}
@@ -517,8 +490,8 @@ export function SalesCashDialogs({
                 <div className="mt-2 pt-2 border-t border-emerald-200/60 bg-emerald-50/50 p-2 rounded-lg text-[10px] text-emerald-800 flex items-center gap-1.5">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                   <span>
-                    Asientos contables comunicados y registrados en el Libro
-                    Diario para el contador.
+                    Asientos contables comunicados y registrados en el Libro Diario para el
+                    contador.
                   </span>
                 </div>
               </div>

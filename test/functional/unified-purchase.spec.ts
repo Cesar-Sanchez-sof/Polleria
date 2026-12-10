@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { ensureAuthenticated, openFiltersIfCollapsed } from "./helpers/e2e";
 
 test.describe("Escenario 2: Flujo de Compra Unificada", () => {
@@ -56,10 +56,13 @@ test.describe("Escenario 2: Flujo de Compra Unificada", () => {
     await saveButton.click();
 
     // Esperar a que se procese y redirija a la lista de compras
-    await page.waitForURL((url) => url.pathname.includes("/purchases/list") && !url.search.includes("tab=add"), {
-      timeout: 45000,
-      waitUntil: "domcontentloaded",
-    });
+    await page.waitForURL(
+      (url) => url.pathname.includes("/purchases/list") && !url.search.includes("tab=add"),
+      {
+        timeout: 45000,
+        waitUntil: "domcontentloaded",
+      },
+    );
 
     // 7. Ir a Kardex e Inventario -> Verificar que el stock aumentó
     await page.goto("/purchases/inventory");
@@ -68,7 +71,9 @@ test.describe("Escenario 2: Flujo de Compra Unificada", () => {
     await openFiltersIfCollapsed(page);
 
     // Buscar el insumo en el buscador (placeholder actual: "Buscar código, producto, tipo, unidad o afectación IGV...")
-    const searchInput = page.getByPlaceholder(/Buscar código, producto|Buscar por código, insumo|Buscar insumo|Buscar producto/i);
+    const searchInput = page.getByPlaceholder(
+      /Buscar código, producto|Buscar por código, insumo|Buscar insumo|Buscar producto/i,
+    );
     await expect(searchInput).toBeVisible({ timeout: 15000 });
     await searchInput.fill("Pollo entero");
 

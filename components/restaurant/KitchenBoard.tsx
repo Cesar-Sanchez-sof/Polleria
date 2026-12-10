@@ -1,11 +1,6 @@
 "use client";
 
 import {
-  SegmentedTabs,
-  type SegmentedTabItem,
-} from "@/components/shared/SegmentedTabs";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import {
   AlertTriangle,
   BellRing,
   CheckCircle2,
@@ -17,17 +12,20 @@ import {
   ShoppingBag,
   Utensils,
 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
+import { type SegmentedTabItem, SegmentedTabs } from "@/components/shared/SegmentedTabs";
 import { StatCard } from "@/components/shared/StatCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   listOrders,
-  updateOrderStatus,
   type OrderSummary,
+  updateOrderStatus,
 } from "@/lib/services/sales/tables.service";
 import { isBeverage } from "@/lib/utils/product-category";
+import styles from "./KitchenBoard.module.css";
 
 type KitchenFilter = "todos" | "Received" | "Preparing" | "Ready" | "Served";
 type KitchenStatus = "Received" | "Preparing" | "Ready" | "Served";
@@ -88,13 +86,10 @@ export function KitchenBoard({
     try {
       const data = await listOrders({ status: "activos" });
       setOrders(
-        data.filter((order) =>
-          ["Received", "Preparing", "Ready", "Served"].includes(order.status),
-        ),
+        data.filter((order) => ["Received", "Preparing", "Ready", "Served"].includes(order.status)),
       );
     } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : "No se pudo cargar la cocina.";
+      const message = err instanceof Error ? err.message : "No se pudo cargar la cocina.";
       if (!silent) toast.error(message);
     } finally {
       if (!silent) setLoading(false);
@@ -117,9 +112,7 @@ export function KitchenBoard({
 
   const kitchenOrders = useMemo(() => {
     if (!excludeBeverages) return orders;
-    return orders.filter((order) =>
-      order.items.some((it) => !isBeverage(it.name)),
-    );
+    return orders.filter((order) => order.items.some((it) => !isBeverage(it.name)));
   }, [orders, excludeBeverages]);
 
   const stats = useMemo(
@@ -151,13 +144,10 @@ export function KitchenBoard({
     try {
       setUpdatingId(order.id);
       await updateOrderStatus(order.id, next);
-      toast.success(
-        `Pedido #${order.code || order.id} → ${STATUS_LABEL[next]}`,
-      );
+      toast.success(`Pedido #${order.code || order.id} → ${STATUS_LABEL[next]}`);
       await loadOrders(true);
     } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : "No se pudo actualizar el estado.";
+      const message = err instanceof Error ? err.message : "No se pudo actualizar el estado.";
       toast.error(message);
     } finally {
       setUpdatingId(null);
@@ -193,9 +183,7 @@ export function KitchenBoard({
             onClick={() => void loadOrders()}
             disabled={loading}
           >
-            <RefreshCw
-              className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
-            />
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
             Actualizar
           </Button>
         )}
@@ -206,9 +194,7 @@ export function KitchenBoard({
   return (
     <div className="flex flex-col gap-5 w-full min-w-0">
       {!toolbarSlot && showToolbar && (
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          {toolbar}
-        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2">{toolbar}</div>
       )}
       {toolbarSlot && createPortal(toolbar, toolbarSlot)}
 
@@ -275,9 +261,7 @@ export function KitchenBoard({
               title="Alternar filtro de bebidas"
             >
               <span>
-                {excludeBeverages
-                  ? "🔥 Solo Cocina (Sin bebidas)"
-                  : "📋 Todas las Líneas"}
+                {excludeBeverages ? "🔥 Solo Cocina (Sin bebidas)" : "📋 Todas las Líneas"}
               </span>
             </button>
             <div className="mx-1 hidden h-4 w-px bg-slate-300 dark:bg-slate-700 sm:block" />
@@ -314,9 +298,7 @@ export function KitchenBoard({
                 <tr>
                   <td colSpan={6} className="py-12 text-center text-slate-500 dark:text-slate-400">
                     <CheckCircle2 className="mx-auto mb-2 h-8 w-8 text-slate-300 dark:text-slate-600" />
-                    <p className="text-xs font-bold">
-                      No hay pedidos en este estado.
-                    </p>
+                    <p className="text-xs font-bold">No hay pedidos en este estado.</p>
                     <p className="text-[11px] text-slate-400 dark:text-slate-500">
                       La cocina está al día.
                     </p>
@@ -328,8 +310,9 @@ export function KitchenBoard({
                   return (
                     <tr
                       key={order.id}
-                      className={`transition-colors hover:bg-slate-50 dark:text-slate-100 dark:hover:bg-slate-800 ${
-                        order.status === "Received" ? "bg-blue-50/20 dark:bg-blue-950/30" : "dark:bg-slate-900"
+                      data-status={order.status}
+                      className={`${styles.orderRow} transition-colors hover:bg-slate-50 dark:text-slate-100 ${
+                        order.status === "Received" ? "bg-blue-50/20" : ""
                       }`}
                     >
                       <td className="px-4 py-3 font-mono text-sm font-bold text-red-700 dark:text-rose-300">
@@ -357,10 +340,7 @@ export function KitchenBoard({
                       <td className="px-4 py-3">
                         <div className="flex flex-col gap-1.5">
                           {order.items
-                            .filter(
-                              (item) =>
-                                !excludeBeverages || !isBeverage(item.name),
-                            )
+                            .filter((item) => !excludeBeverages || !isBeverage(item.name))
                             .map((item, idx) => (
                               <div
                                 key={`${order.id}-${item.productId}-${idx}`}
@@ -384,18 +364,13 @@ export function KitchenBoard({
                             ))}
 
                           {excludeBeverages &&
-                            order.items.some((item) =>
-                              isBeverage(item.name),
-                            ) && (
+                            order.items.some((item) => isBeverage(item.name)) && (
                               <div className="mt-1 flex w-fit items-center gap-1.5 rounded-md border border-blue-200/80 bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-800 dark:border-blue-500/40 dark:bg-blue-500/15 dark:text-blue-200">
                                 <span>🥤</span>
                                 <span>
                                   {order.items
                                     .filter((item) => isBeverage(item.name))
-                                    .reduce(
-                                      (sum, it) => sum + it.quantity,
-                                      0,
-                                    )}{" "}
+                                    .reduce((sum, it) => sum + it.quantity, 0)}{" "}
                                   bebida(s) a cargo de mozo
                                 </span>
                               </div>
@@ -477,8 +452,8 @@ export function KitchenBoard({
         <div className="flex flex-col gap-2 rounded-xl bg-slate-50 p-3 text-xs text-slate-600 dark:border dark:border-slate-700/70 dark:bg-slate-800/60 dark:text-slate-300 sm:flex-row sm:items-center sm:justify-between">
           <span className="font-medium">
             Flujo: <strong>recibido</strong> → <strong>preparando</strong> →{" "}
-            <strong>listo para servir</strong> → <strong>servido</strong> (el
-            mozo marca «servido»; sin retroceso).
+            <strong>listo para servir</strong> → <strong>servido</strong> (el mozo marca «servido»;
+            sin retroceso).
           </span>
           <span className="font-mono text-[11px] text-slate-400 dark:text-slate-500">
             KDS Pollería

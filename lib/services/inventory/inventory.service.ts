@@ -1,6 +1,6 @@
 import { InventoryMovementType, type Prisma } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
 import { ConflictError, NotFoundError, ValidationError } from "@/lib/http/errors";
+import { prisma } from "@/lib/prisma";
 
 type Tx = Prisma.TransactionClient;
 
@@ -11,7 +11,7 @@ export class InsufficientStockError extends ConflictError {
     public readonly requested: number,
   ) {
     super(
-      `Stock insuficiente de «${productName}»: quedan ${available} unidad(es) y se piden ${requested}.`
+      `Stock insuficiente de «${productName}»: quedan ${available} unidad(es) y se piden ${requested}.`,
     );
     this.name = "InsufficientStockError";
   }
@@ -127,7 +127,9 @@ export async function restoreProductStock(tx: Tx, line: StockLine, reason: strin
 }
 
 /** Total de unidades por producto de una lista de líneas. */
-export function totalsByProduct(lines: ReadonlyArray<{ productId: number; quantity: number }>): Map<number, number> {
+export function totalsByProduct(
+  lines: ReadonlyArray<{ productId: number; quantity: number }>,
+): Map<number, number> {
   const totals = new Map<number, number>();
   for (const line of lines) {
     totals.set(line.productId, (totals.get(line.productId) ?? 0) + Math.floor(line.quantity));

@@ -1,10 +1,10 @@
 import { createApiHandler, ValidationError } from "@/lib/http/route-handler";
 import {
-  getProductByIdService,
-  updateProductService,
-  setProductActiveService,
   deleteProductService,
+  getProductByIdService,
+  setProductActiveService,
   type UpdateProductInput,
+  updateProductService,
 } from "@/lib/services/inventory/products.service";
 
 export const dynamic = "force-dynamic";

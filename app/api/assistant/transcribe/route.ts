@@ -1,8 +1,5 @@
 import { NextResponse } from "next/server";
-import { currentSession } from "@/lib/auth/current-session";
 import { readAssistantConfig } from "@/lib/ai-assistant/config";
-import { authorize } from "@/lib/auth/permissions";
-import { getDeveloperFlags } from "@/lib/services/settings/developer-settings.service";
 import {
   createRateLimiter,
   handleTranscribe,
@@ -11,6 +8,9 @@ import {
   VOICE_MESSAGES,
   VOICE_RATE_LIMIT,
 } from "@/lib/ai-assistant/transcribe";
+import { currentSession } from "@/lib/auth/current-session";
+import { authorize } from "@/lib/auth/permissions";
+import { getDeveloperFlags } from "@/lib/services/settings/developer-settings.service";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -33,7 +33,9 @@ export async function POST(request: Request) {
   if (Number.isFinite(declared) && declared > MAX_REQUEST_BYTES) {
     return toResponse({ status: 413, body: { error: VOICE_MESSAGES.tooLarge } });
   }
-  if (!(request.headers.get("content-type") ?? "").toLowerCase().startsWith("multipart/form-data")) {
+  if (
+    !(request.headers.get("content-type") ?? "").toLowerCase().startsWith("multipart/form-data")
+  ) {
     return toResponse({ status: 415, body: { error: VOICE_MESSAGES.unsupported } });
   }
   const form = await request.formData().catch(() => null);

@@ -36,8 +36,14 @@ vi.mock("@/lib/prisma", () => {
 const scheduleAhead = vi.hoisted(() => vi.fn().mockResolvedValue({ assignments: 12 }));
 vi.mock("@/lib/services/hr/schedules.service", () => ({ scheduleEmployeeAhead: scheduleAhead }));
 
-import { hireEmployee, normalizeEmployee, updateEmployee, verifyModifiableEmployee, type EmployeeData } from "@/lib/services/hr/employees.service";
 import type { ContractData } from "@/lib/services/hr/contracts.service";
+import {
+  type EmployeeData,
+  hireEmployee,
+  normalizeEmployee,
+  updateEmployee,
+  verifyModifiableEmployee,
+} from "@/lib/services/hr/employees.service";
 import { UserError } from "@/lib/services/security/users.service";
 
 const valid: EmployeeData = {
@@ -50,7 +56,13 @@ const valid: EmployeeData = {
 };
 
 const time = (hhmm: string) => new Date(`1970-01-01T${hhmm}:00.000Z`);
-const ATENCION = { id: 2, name: "Atención", startTime: time("18:00"), endTime: time("23:30"), active: true };
+const ATENCION = {
+  id: 2,
+  name: "Atención",
+  startTime: time("18:00"),
+  endTime: time("23:30"),
+  active: true,
+};
 
 /** Mesera a plazo indeterminado: Atención de lunes a sábado (33 h), descansa el domingo. */
 const contract: ContractData = {
@@ -87,8 +99,19 @@ const contractRow = {
   renewedBy: null,
   createdAt: new Date("2026-11-01T15:00:00Z"),
   salaryHistory: [],
-  employee: { id: 7, dni: "12345678", firstName: "Ana", middleName: null, paternalLastName: "Pérez", maternalLastName: null },
-  schedule: [0, 1, 2, 3, 4, 5].map((weekday) => ({ weekday, shiftTemplateId: 2, shiftTemplate: ATENCION })),
+  employee: {
+    id: 7,
+    dni: "12345678",
+    firstName: "Ana",
+    middleName: null,
+    paternalLastName: "Pérez",
+    maternalLastName: null,
+  },
+  schedule: [0, 1, 2, 3, 4, 5].map((weekday) => ({
+    weekday,
+    shiftTemplateId: 2,
+    shiftTemplate: ATENCION,
+  })),
 };
 
 const employeeRow = {
@@ -114,7 +137,11 @@ const employeeRow = {
 beforeEach(() => {
   vi.clearAllMocks();
   m.employeeFindFirst.mockResolvedValue(null);
-  m.employeeFindUnique.mockResolvedValue({ id: 7, active: true, hireDate: new Date("2026-11-02T00:00:00Z") });
+  m.employeeFindUnique.mockResolvedValue({
+    id: 7,
+    active: true,
+    hireDate: new Date("2026-11-02T00:00:00Z"),
+  });
   m.employeeCreate.mockResolvedValue({ id: 7 });
   m.employeeUpdate.mockResolvedValue(employeeRow);
   m.employeeFindUniqueOrThrow.mockResolvedValue(employeeRow);
@@ -145,20 +172,34 @@ describe("normalizeEmployee", () => {
     [{ birth_date: "2099-01-01" }, "no puede ser futura"],
     [{ birth_date: "2010-01-01" }, "mayor de 18"],
   ])("rechaza %j", (override, message) => {
-    expect(() => normalizeEmployee({ ...valid, ...override } as EmployeeData, "2026-11-02")).toThrow(message);
+    expect(() =>
+      normalizeEmployee({ ...valid, ...override } as EmployeeData, "2026-11-02"),
+    ).toThrow(message);
   });
 });
 
 describe("hireEmployee (contratación)", () => {
   it("registra empleado, contrato con su horario y EsSalud en una sola operación", async () => {
     const r = await hireEmployee(valid, contract, 1);
-    expect(m.employeeCreate.mock.calls[0][0].data).toMatchObject({ dni: "12345678", active: true, hireDate: new Date("2026-11-02T00:00:00Z") });
+    expect(m.employeeCreate.mock.calls[0][0].data).toMatchObject({
+      dni: "12345678",
+      active: true,
+      hireDate: new Date("2026-11-02T00:00:00Z"),
+    });
     const created = m.contractCreate.mock.calls[0][0].data;
-    expect(created).toMatchObject({ employeeId: 7, contractType: "Indeterminado", baseSalary: 1200, createdById: 1 });
+    expect(created).toMatchObject({
+      employeeId: 7,
+      contractType: "Indeterminado",
+      baseSalary: 1200,
+      createdById: 1,
+    });
     expect(created.schedule.create).toHaveLength(6);
     // Periodo de prueba de 3 meses por defecto
     expect(created.trialEndDate.toISOString()).toBe("2027-02-01T00:00:00.000Z");
-    expect(m.insuranceCreate.mock.calls[0][0].data).toMatchObject({ type: "EsSalud", monthlyCost: 108 });
+    expect(m.insuranceCreate.mock.calls[0][0].data).toMatchObject({
+      type: "EsSalud",
+      monthlyCost: 108,
+    });
     expect(r.contract).toMatchObject({ weekly_hours: 33, working_days: 6, position: "Mesera" });
     expect(r.employee.contract).toMatchObject({ position: "Mesera", weekly_hours: 33 });
     // Su horario pactado queda programado solo en Horarios laborales (sin reprogramar: es alta).
@@ -166,13 +207,18 @@ describe("hireEmployee (contratación)", () => {
   });
 
   it("no contrata si el horario no deja día de descanso", async () => {
-    const all = { ...contract, schedule: [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ weekday, template_ids: [2] })) };
+    const all = {
+      ...contract,
+      schedule: [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ weekday, template_ids: [2] })),
+    };
     await expect(hireEmployee(valid, all, 1)).rejects.toThrow("descanso semanal");
     expect(m.contractCreate).not.toHaveBeenCalled();
   });
 
   it("no contrata por debajo de la remuneración mínima", async () => {
-    await expect(hireEmployee(valid, { ...contract, base_salary: 900 }, 1)).rejects.toThrow("remuneración mínima");
+    await expect(hireEmployee(valid, { ...contract, base_salary: 900 }, 1)).rejects.toThrow(
+      "remuneración mínima",
+    );
   });
 
   it("rechaza un DNI repetido con 409 y orienta al reingreso si es ex empleado", async () => {
@@ -182,14 +228,19 @@ describe("hireEmployee (contratación)", () => {
   });
 
   it("exige mayoría de edad a la fecha de inicio del contrato", async () => {
-    await expect(hireEmployee({ ...valid, birth_date: "2008-12-01" }, contract, 1)).rejects.toThrow("mayor de 18");
+    await expect(hireEmployee({ ...valid, birth_date: "2008-12-01" }, contract, 1)).rejects.toThrow(
+      "mayor de 18",
+    );
   });
 });
 
 describe("updateEmployee", () => {
   it("edita excluyendo al propio empleado de la búsqueda de duplicados", async () => {
     await updateEmployee(7, valid);
-    expect(m.employeeFindFirst.mock.calls[0][0].where).toMatchObject({ dni: "12345678", NOT: { id: 7 } });
+    expect(m.employeeFindFirst.mock.calls[0][0].where).toMatchObject({
+      dni: "12345678",
+      NOT: { id: 7 },
+    });
   });
 
   it("editar un empleado inexistente da 404", async () => {

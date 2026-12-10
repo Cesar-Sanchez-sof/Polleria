@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
+import { useState } from "react";
 import { MONTH_NAMES, NAV_SELECT_CLASS, yearOptions } from "@/components/shared/CalendarMonthNav";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
@@ -57,7 +57,9 @@ export function MonthPicker({
   const maxParts = max ? parseMonth(max) : undefined;
   const firstYear = minParts?.year ?? today.getFullYear() - DEFAULT_YEARS_BACK;
   const lastYear = maxParts?.year ?? today.getFullYear() + DEFAULT_YEARS_AHEAD;
-  const [viewYear, setViewYear] = useState(current?.year ?? Math.min(today.getFullYear(), lastYear));
+  const [viewYear, setViewYear] = useState(
+    current?.year ?? Math.min(today.getFullYear(), lastYear),
+  );
 
   function isAllowed(year: number, month: number): boolean {
     const iso = toMonthValue(year, month);
@@ -83,7 +85,7 @@ export function MonthPicker({
         className={cn(
           "flex h-9 w-full items-center gap-2 rounded-md border border-input bg-transparent px-2.5 text-left text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 dark:bg-input/30",
           className,
-          inputClassName
+          inputClassName,
         )}
       >
         <CalendarDays className="size-4 shrink-0 text-muted-foreground" />
@@ -102,7 +104,12 @@ export function MonthPicker({
           >
             <ChevronLeft className="size-4" />
           </button>
-          <select aria-label="Año" value={viewYear} onChange={(event) => changeYear(Number(event.target.value))} className={cn(NAV_SELECT_CLASS, "min-w-0 flex-1")}>
+          <select
+            aria-label="Año"
+            value={viewYear}
+            onChange={(event) => changeYear(Number(event.target.value))}
+            className={cn(NAV_SELECT_CLASS, "min-w-0 flex-1")}
+          >
             {yearOptions(firstYear, lastYear).map((year) => (
               <option key={year} value={year}>
                 {year}
@@ -134,7 +141,7 @@ export function MonthPicker({
                 }}
                 className={cn(
                   "rounded-md px-1 py-2 text-xs font-medium transition-colors hover:bg-muted disabled:pointer-events-none disabled:opacity-35",
-                  isSelected && "bg-primary text-primary-foreground hover:bg-primary/90"
+                  isSelected && "bg-primary text-primary-foreground hover:bg-primary/90",
                 )}
               >
                 {name.slice(0, 3)}

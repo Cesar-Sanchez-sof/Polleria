@@ -20,7 +20,7 @@ export const GET = createApiHandler({
       console.error("[api/journal-entries/[id]] error al obtener el asiento:", error);
       return NextResponse.json(
         { error: "No se pudo obtener el detalle del asiento contable." },
-        { status: 500 }
+        { status: 500 },
       );
     }
   },

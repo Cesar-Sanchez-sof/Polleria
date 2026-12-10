@@ -55,7 +55,8 @@ La UI cambia el estado por `PATCH /api/orders/[id]` → `updateOrder`, que cambi
 |---|---|
 | Sonidos (Web Audio, doble tono «listo» y tono «recordatorio») | `lib/utils/alert-sound.ts` |
 | Pedidos propios (24 h) y recordatorios de bebidas | `lib/utils/waiter-alerts.ts` |
-| Conexión con eventos en tiempo real y temporizador de 30 s | `components/sales/useSalesManagement.tsx` |
+| Conexión con eventos en tiempo real y temporizador de 30 s | `app/sales/_shared/controller/useSalesManagementState.ts` |
+| Registro de los pedidos creados en el dispositivo | `app/sales/_shared/controller/salesManagementActions.ts` |
 
 - **Pedido listo**: cuando cocina marca `Ready`, suena solo en el dispositivo que creó el pedido.
 - **Recordatorio de bebidas**: una bebida propia con más de 3 minutos sin entregarse suena y muestra aviso en pantalla; se repite cada 3 minutos.
@@ -65,7 +66,7 @@ La UI cambia el estado por `PATCH /api/orders/[id]` → `updateOrder`, que cambi
 ## 5. Texto libre solo con letras y números
 
 - `lib/utils/text-input.ts`: `sanitizeAlphanumericText` (letras con tildes y ñ, números y espacios), `isAlphanumericText`, `sanitizeOrderNote`.
-- **Campos filtrados en pantalla** (`components/sales/SalesOrderDialogs.tsx`): observación del plato, observación adicional de bebidas, motivo de cancelación y **Observaciones de la Comanda / Mesa**.
+- **Campos filtrados en pantalla** (`app/sales/dining-room/orders/dialogs/`): observación del plato y observación adicional de bebidas (`NotesAndDrinkDialogs.tsx`), motivo de cancelación (`TicketAndCancelDialogs.tsx`) y **Observaciones de la Comanda / Mesa** (`OrderTakeDialog.tsx`).
 - `sanitizeOrderNote` conserva el prefijo del sistema `[Mesas unidas: …]` / `[Anexa a Mesa …]`, que el servidor lee después, y filtra solo el texto del mozo.
 - **Validación en servidor**: solo el motivo de cancelación (`cancelOrder` y `updateOrderStatus`) rechaza símbolos con `ValidationError`. Las observaciones de plato y comanda **no** se validan en servidor para no romper pedidos antiguos ni la nota compuesta de temperatura de bebidas (`Helada - texto`).
 
@@ -144,6 +145,7 @@ Ampliación de `app/globals.css` (+109 líneas, sin borrar reglas): el puente ex
 | Fixtures de cobro actualizados con `itemStatus: "Served"` | `register-large-order.test.ts`, `series-comprobantes.test.ts`, `sales-customers-payments.characterization.test.ts`, `mercadopago.test.ts` |
 
 ## 12. Verificación
+- La rama se integró con `develop` (refactor de la UI de ventas a `app/sales/**` y formato con Biome): los cambios de ventas se trasladaron a la estructura nueva y `biome check` pasa sobre los archivos modificados.
 - `npx tsc --noEmit -p .` y `npx eslint app components lib` sin errores.
 - `npx vitest run test/unit test/black-box test/white-box`: 1578 de 1579 pasan. El fallo restante (`external-resources-concurrency`, carga concurrente S3) es un *timeout* por carga del equipo y pasa al ejecutarlo solo (3,7 s).
 - **No verificado en navegador**: validar a mano cierre de caja con pedidos pendientes, cobro con plato sin servir, sonidos del mozo, modo oscuro y los selectores de fecha.

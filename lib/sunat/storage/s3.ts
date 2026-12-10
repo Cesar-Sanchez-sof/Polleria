@@ -1,4 +1,5 @@
-import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
+import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { errorMessage } from "@/lib/utils/error-message";
 
 export interface SunatS3UploadResult {
   xmlUrl: string;
@@ -13,26 +14,24 @@ export interface SunatS3UploadResult {
  * Cliente S3 Serverless en memoria.
  * Compatible con AWS S3, Cloudflare R2 y Neon Object Storage en Vercel.
  */
-function getS3Client(): { s3: S3Client | null; bucket: string; endpoint?: string; isConfigured: boolean } {
-  const accessKey =
-    process.env.AWS_ACCESS_KEY_ID ||
-    process.env.S3_ACCESS_KEY_ID;
+function getS3Client(): {
+  s3: S3Client | null;
+  bucket: string;
+  endpoint?: string;
+  isConfigured: boolean;
+} {
+  const accessKey = process.env.AWS_ACCESS_KEY_ID || process.env.S3_ACCESS_KEY_ID;
 
-  const secretKey =
-    process.env.AWS_SECRET_ACCESS_KEY ||
-    process.env.S3_SECRET_ACCESS_KEY;
+  const secretKey = process.env.AWS_SECRET_ACCESS_KEY || process.env.S3_SECRET_ACCESS_KEY;
 
   const bucket =
     process.env.AWS_S3_BUCKET ||
     process.env.S3_BUCKET ||
     process.env.AWS_S3_BUCKET_NAME ||
     process.env.NEON_S3_BUCKET ||
-    'comprobantes';
+    "comprobantes";
 
-  const region =
-    process.env.AWS_REGION ||
-    process.env.S3_REGION ||
-    'us-east-1';
+  const region = process.env.AWS_REGION || process.env.S3_REGION || "us-east-1";
 
   const endpoint =
     process.env.AWS_ENDPOINT_URL_S3 ||
@@ -71,13 +70,13 @@ function getS3Client(): { s3: S3Client | null; bucket: string; endpoint?: string
 export async function uploadSunatFilesToS3(
   fileName: string,
   xmlSigned: string,
-  cdrZipBuffer?: Buffer
+  cdrZipBuffer?: Buffer,
 ): Promise<SunatS3UploadResult> {
   const { s3, bucket, endpoint, isConfigured } = getS3Client();
 
   const now = new Date();
   const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const month = String(now.getMonth() + 1).padStart(2, "0");
 
   const xmlKey = `sunat/boletas/${year}/${month}/${fileName}.xml`;
   const cdrKey = `sunat/cdr/${year}/${month}/R-${fileName}.zip`;
@@ -97,7 +96,7 @@ export async function uploadSunatFilesToS3(
 
   // MODO SERVERLESS REAL: Envío en memoria con PutObjectCommand y fallback seguro
   try {
-    const uploadPromises: Promise<any>[] = [];
+    const uploadPromises: Promise<unknown>[] = [];
 
     // 1. Subir XML Firmado en memoria (Buffer UTF-8)
     uploadPromises.push(
@@ -105,10 +104,10 @@ export async function uploadSunatFilesToS3(
         new PutObjectCommand({
           Bucket: bucket,
           Key: xmlKey,
-          Body: Buffer.from(xmlSigned, 'utf8'),
-          ContentType: 'application/xml',
-        })
-      )
+          Body: Buffer.from(xmlSigned, "utf8"),
+          ContentType: "application/xml",
+        }),
+      ),
     );
 
     // 2. Subir CDR ZIP en memoria si existe
@@ -119,9 +118,9 @@ export async function uploadSunatFilesToS3(
             Bucket: bucket,
             Key: cdrKey,
             Body: cdrZipBuffer,
-            ContentType: 'application/zip',
-          })
-        )
+            ContentType: "application/zip",
+          }),
+        ),
       );
     }
 
@@ -135,8 +134,10 @@ export async function uploadSunatFilesToS3(
       bucket,
       isSimulated: false,
     };
-  } catch (error: any) {
-    console.warn(`[SUNAT S3 Storage] Aviso al subir a S3 remoto: ${error?.message || error}. Utilizando URL de resguardo.`);
+  } catch (error: unknown) {
+    console.warn(
+      `[SUNAT S3 Storage] Aviso al subir a S3 remoto: ${errorMessage(error, "Error de S3")}. Utilizando URL de resguardo.`,
+    );
     return {
       xmlUrl: `${baseUrl}/${xmlKey}`,
       cdrUrl: cdrZipBuffer ? `${baseUrl}/${cdrKey}` : undefined,

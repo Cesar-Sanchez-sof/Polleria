@@ -1,7 +1,7 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { getDashboardCatalogService } from "@/lib/services/settings/dashboard-catalog.service";
-import { GET } from "@/app/api/dashboards/catalog/route";
 import { NextRequest } from "next/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { GET } from "@/app/api/dashboards/catalog/route";
+import { getDashboardCatalogService } from "@/lib/services/settings/dashboard-catalog.service";
 
 // Mock de autenticación y permisos
 const permissionsForUserMock = vi.fn();

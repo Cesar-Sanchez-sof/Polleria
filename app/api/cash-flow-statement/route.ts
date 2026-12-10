@@ -22,7 +22,7 @@ export const GET = createApiHandler({
       console.error("[api/cash-flow-statement] error:", error);
       return NextResponse.json(
         { error: "No se pudo generar el Estado de Flujos de Efectivo." },
-        { status: 500 }
+        { status: 500 },
       );
     }
   },

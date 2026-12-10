@@ -1,8 +1,8 @@
 export {
-  InsufficientStockError,
-  deductProductStock,
   deductOrderItemStock,
+  deductProductStock,
+  InsufficientStockError,
   restoreProductStock,
-  totalsByProduct,
   type StockLine,
+  totalsByProduct,
 } from "./inventory.service";

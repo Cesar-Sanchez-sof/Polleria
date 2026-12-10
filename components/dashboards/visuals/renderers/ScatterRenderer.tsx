@@ -1,15 +1,15 @@
 import React from "react";
 import {
+  CartesianGrid,
   ResponsiveContainer,
-  ScatterChart,
   Scatter,
+  ScatterChart,
+  Tooltip,
   XAxis,
   YAxis,
   ZAxis,
-  CartesianGrid,
-  Tooltip,
 } from "recharts";
-import { type VisualRendererProps, getMetricFriendlyLabel } from "./renderer-types";
+import { getMetricFriendlyLabel, type VisualRendererProps } from "./renderer-types";
 
 export function ScatterRenderer({
   config,
@@ -58,7 +58,7 @@ export function ScatterRenderer({
         <ZAxis type="number" dataKey="z" range={[60, 400]} />
         <Tooltip
           cursor={{ strokeDasharray: "3 3" }}
-          formatter={(val: any, name: any) => [
+          formatter={(val: unknown, name: unknown) => [
             Number(val).toLocaleString("es-PE"),
             name === "x"
               ? getMetricFriendlyLabel(xKey, fieldLabelsMap)

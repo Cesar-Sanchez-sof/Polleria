@@ -7,7 +7,9 @@ import bcrypt from "bcryptjs";
 const [username, email, password, dni] = process.argv.slice(2);
 
 if (!username || !email || !password || !dni) {
-  console.error("Uso: node --env-file=.env scripts/create-admin.mjs <usuario> <correo> <contraseña> <dni>");
+  console.error(
+    "Uso: node --env-file=.env scripts/create-admin.mjs <usuario> <correo> <contraseña> <dni>",
+  );
   process.exit(1);
 }
 if (!/^[a-z0-9._-]{3,20}$/.test(username.toLowerCase())) {

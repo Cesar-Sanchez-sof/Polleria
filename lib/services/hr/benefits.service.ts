@@ -1,22 +1,38 @@
 import { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
-import { UserError } from "@/lib/services/security/users.service";
 import { formatDateToIso, parseUtcDate } from "@/lib/dates";
+import { prisma } from "@/lib/prisma";
 import { postSalaryAdvanceJournalEntry } from "@/lib/services/accounting/accounting-posting.service";
-import { contractCovering, dateOrNull, enumValue, fullName, isoDate, money, text, todayLimaIso } from "./common";
+import { UserError } from "@/lib/services/security/users.service";
+import {
+  contractCovering,
+  dateOrNull,
+  enumValue,
+  fullName,
+  isoDate,
+  money,
+  text,
+  todayLimaIso,
+} from "./common";
 import {
   ADVANCE_STATUS_LABEL,
-  INSURANCE_TYPE_LABEL,
-  MAX_ADVANCE_INSTALLMENTS,
-  installmentAmount,
-  maxAdvanceAmount,
   type AdvanceStatusCode,
+  INSURANCE_TYPE_LABEL,
   type InsuranceTypeCode,
+  installmentAmount,
+  MAX_ADVANCE_INSTALLMENTS,
+  maxAdvanceAmount,
 } from "./labor-rules";
 
 const INSURANCE_TYPES = Object.keys(INSURANCE_TYPE_LABEL) as InsuranceTypeCode[];
 const employeeSelect = {
-  select: { id: true, dni: true, firstName: true, middleName: true, paternalLastName: true, maternalLastName: true },
+  select: {
+    id: true,
+    dni: true,
+    firstName: true,
+    middleName: true,
+    paternalLastName: true,
+    maternalLastName: true,
+  },
 } as const;
 
 // ===========================================================================
@@ -86,7 +102,8 @@ export function normalizeInsurance(data: InsuranceData) {
   const type = enumValue(data?.type, INSURANCE_TYPES, "El tipo de seguro");
   const start = isoDate(data.start_date, "La fecha de inicio de cobertura", true)!;
   const end = isoDate(data.end_date, "La fecha de fin de cobertura");
-  if (end && end < start) throw new UserError("El fin de la cobertura no puede ser anterior al inicio");
+  if (end && end < start)
+    throw new UserError("El fin de la cobertura no puede ser anterior al inicio");
   const policy = text(data.policy_number, "El número de póliza", 40);
   if ((type === "VidaLey" || type === "SCTR" || type === "EPS") && !policy) {
     throw new UserError(`Indica el número de póliza del ${INSURANCE_TYPE_LABEL[type]}`);
@@ -97,26 +114,42 @@ export function normalizeInsurance(data: InsuranceData) {
     policyNumber: policy,
     startDate: parseUtcDate(start),
     endDate: end ? parseUtcDate(end) : null,
-    monthlyCost: data.monthly_cost === "" || data.monthly_cost == null ? 0 : money(data.monthly_cost, "El costo mensual"),
+    monthlyCost:
+      data.monthly_cost === "" || data.monthly_cost == null
+        ? 0
+        : money(data.monthly_cost, "El costo mensual"),
     coversDependents: Boolean(data.covers_dependents),
     notes: text(data.notes, "Las observaciones", 200),
   };
 }
 
 /** Una sola cobertura activa por tipo (no hay dos Vida Ley a la vez). */
-async function verifyUniqueType(db: Prisma.TransactionClient, employeeId: number, type: InsuranceTypeCode, excludeId?: number) {
+async function verifyUniqueType(
+  db: Prisma.TransactionClient,
+  employeeId: number,
+  type: InsuranceTypeCode,
+  excludeId?: number,
+) {
   const dup = await db.employeeInsurance.findFirst({
     where: { employeeId, type, active: true, ...(excludeId ? { NOT: { id: excludeId } } : {}) },
     select: { id: true },
   });
-  if (dup) throw new UserError(`El empleado ya tiene un ${INSURANCE_TYPE_LABEL[type]} activo: desactívalo o edítalo`, 409);
+  if (dup)
+    throw new UserError(
+      `El empleado ya tiene un ${INSURANCE_TYPE_LABEL[type]} activo: desactívalo o edítalo`,
+      409,
+    );
 }
 
-export async function listInsurances(f: { employee_id?: number | null; type?: string | null } = {}): Promise<InsuranceDto[]> {
+export async function listInsurances(
+  f: { employee_id?: number | null; type?: string | null } = {},
+): Promise<InsuranceDto[]> {
   const rows = await prisma.employeeInsurance.findMany({
     where: {
       ...(f.employee_id ? { employeeId: f.employee_id } : {}),
-      ...(f.type && (INSURANCE_TYPES as string[]).includes(f.type) ? { type: f.type as InsuranceTypeCode } : {}),
+      ...(f.type && (INSURANCE_TYPES as string[]).includes(f.type)
+        ? { type: f.type as InsuranceTypeCode }
+        : {}),
     },
     include: INS_INCLUDE,
     orderBy: [{ active: "desc" }, { employee: { paternalLastName: "asc" } }, { type: "asc" }],
@@ -131,14 +164,23 @@ export async function getInsurance(id: number): Promise<InsuranceDto> {
   return mapInsurance(i);
 }
 
-export async function createInsurance(employeeId: number, data: InsuranceData): Promise<InsuranceDto> {
+export async function createInsurance(
+  employeeId: number,
+  data: InsuranceData,
+): Promise<InsuranceDto> {
   const n = normalizeInsurance(data);
   return prisma.$transaction(async (tx) => {
-    const e = await tx.employee.findUnique({ where: { id: employeeId }, select: { id: true, active: true } });
+    const e = await tx.employee.findUnique({
+      where: { id: employeeId },
+      select: { id: true, active: true },
+    });
     if (!e) throw new UserError("Empleado no encontrado", 404);
     if (!e.active) throw new UserError("El empleado está dado de baja");
     await verifyUniqueType(tx, employeeId, n.type);
-    const created = await tx.employeeInsurance.create({ data: { ...n, employeeId }, include: INS_INCLUDE });
+    const created = await tx.employeeInsurance.create({
+      data: { ...n, employeeId },
+      include: INS_INCLUDE,
+    });
     return mapInsurance(created);
   });
 }
@@ -149,7 +191,11 @@ export async function updateInsurance(id: number, data: InsuranceData): Promise<
     const current = await tx.employeeInsurance.findUnique({ where: { id } });
     if (!current) throw new UserError("Seguro no encontrado", 404);
     if (current.active) await verifyUniqueType(tx, current.employeeId, n.type, id);
-    const updated = await tx.employeeInsurance.update({ where: { id }, data: n, include: INS_INCLUDE });
+    const updated = await tx.employeeInsurance.update({
+      where: { id },
+      data: n,
+      include: INS_INCLUDE,
+    });
     return mapInsurance(updated);
   });
 }
@@ -159,7 +205,11 @@ export async function setInsuranceActive(id: number, active: boolean): Promise<I
     const current = await tx.employeeInsurance.findUnique({ where: { id } });
     if (!current) throw new UserError("Seguro no encontrado", 404);
     if (active) await verifyUniqueType(tx, current.employeeId, current.type, id);
-    const updated = await tx.employeeInsurance.update({ where: { id }, data: { active }, include: INS_INCLUDE });
+    const updated = await tx.employeeInsurance.update({
+      where: { id },
+      data: { active },
+      include: INS_INCLUDE,
+    });
     return mapInsurance(updated);
   });
 }
@@ -197,7 +247,10 @@ export interface AdvanceDto {
   journal_entry_id: number | null;
 }
 
-const ADV_INCLUDE = { employee: employeeSelect, reviewedBy: { select: { username: true } } } satisfies Prisma.SalaryAdvanceInclude;
+const ADV_INCLUDE = {
+  employee: employeeSelect,
+  reviewedBy: { select: { username: true } },
+} satisfies Prisma.SalaryAdvanceInclude;
 type AdvanceRow = Prisma.SalaryAdvanceGetPayload<{ include: typeof ADV_INCLUDE }>;
 
 /** Estados en los que el adelanto sigue abierto (aún no se terminó de descontar). */
@@ -236,8 +289,13 @@ function mapAdvance(a: AdvanceRow): AdvanceDto {
  */
 export async function requestAdvance(employeeId: number, data: AdvanceData): Promise<AdvanceDto> {
   const amount = money(data?.amount, "El monto", { min: 1 });
-  const installments = data.installments == null || data.installments === "" ? 1 : Number(data.installments);
-  if (!Number.isInteger(installments) || installments < 1 || installments > MAX_ADVANCE_INSTALLMENTS) {
+  const installments =
+    data.installments == null || data.installments === "" ? 1 : Number(data.installments);
+  if (
+    !Number.isInteger(installments) ||
+    installments < 1 ||
+    installments > MAX_ADVANCE_INSTALLMENTS
+  ) {
     throw new UserError(`Las cuotas deben ser entre 1 y ${MAX_ADVANCE_INSTALLMENTS}`);
   }
   const reason = text(data.reason, "El motivo", 200, true)!;
@@ -248,18 +306,32 @@ export async function requestAdvance(employeeId: number, data: AdvanceData): Pro
       where: { employeeId, ...contractCovering(parseUtcDate(today)), employee: { active: true } },
       select: { contractType: true, baseSalary: true, endDate: true },
     });
-    if (!contract) throw new UserError("Solo se otorgan adelantos a trabajadores con contrato vigente");
-    if (contract.contractType === "LocacionServicios") throw new UserError("Los locadores de servicios no reciben adelantos de sueldo");
+    if (!contract)
+      throw new UserError("Solo se otorgan adelantos a trabajadores con contrato vigente");
+    if (contract.contractType === "LocacionServicios")
+      throw new UserError("Los locadores de servicios no reciben adelantos de sueldo");
     const max = maxAdvanceAmount(Number(contract.baseSalary));
-    if (amount > max) throw new UserError(`El adelanto no puede superar S/ ${max.toFixed(2)} (50 % del sueldo básico)`);
+    if (amount > max)
+      throw new UserError(
+        `El adelanto no puede superar S/ ${max.toFixed(2)} (50 % del sueldo básico)`,
+      );
     if (contract.endDate) {
-      const monthsLeft = Math.floor((Date.parse(formatDateToIso(contract.endDate)) - Date.parse(today)) / (30 * 86_400_000));
+      const monthsLeft = Math.floor(
+        (Date.parse(formatDateToIso(contract.endDate)) - Date.parse(today)) / (30 * 86_400_000),
+      );
       if (installments > Math.max(1, monthsLeft)) {
         throw new UserError("Las cuotas no pueden ir más allá del fin del contrato");
       }
     }
-    const open = await tx.salaryAdvance.findFirst({ where: { employeeId, status: { in: OPEN_STATUSES } }, select: { id: true } });
-    if (open) throw new UserError("El trabajador ya tiene un adelanto en curso: debe terminar de descontarse antes de pedir otro", 409);
+    const open = await tx.salaryAdvance.findFirst({
+      where: { employeeId, status: { in: OPEN_STATUSES } },
+      select: { id: true },
+    });
+    if (open)
+      throw new UserError(
+        "El trabajador ya tiene un adelanto en curso: debe terminar de descontarse antes de pedir otro",
+        409,
+      );
 
     const created = await tx.salaryAdvance.create({
       data: { employeeId, amount, installments, reason, requestDate: parseUtcDate(today) },
@@ -296,12 +368,22 @@ export async function updateAdvance(
     switch (input?.action) {
       case "approve":
         if (a.status !== "Pendiente") throw new UserError("Solo se aprueba un adelanto pendiente");
-        data = { status: "Aprobado", reviewedBy: actorUserId ? { connect: { id: actorUserId } } : undefined, reviewedAt: new Date(), reviewNote: text(input.note, "La observación", 255) };
+        data = {
+          status: "Aprobado",
+          reviewedBy: actorUserId ? { connect: { id: actorUserId } } : undefined,
+          reviewedAt: new Date(),
+          reviewNote: text(input.note, "La observación", 255),
+        };
         break;
       case "reject": {
         if (a.status !== "Pendiente") throw new UserError("Solo se rechaza un adelanto pendiente");
         const note = text(input.note, "El motivo del rechazo", 255, true);
-        data = { status: "Rechazado", reviewedBy: actorUserId ? { connect: { id: actorUserId } } : undefined, reviewedAt: new Date(), reviewNote: note };
+        data = {
+          status: "Rechazado",
+          reviewedBy: actorUserId ? { connect: { id: actorUserId } } : undefined,
+          reviewedAt: new Date(),
+          reviewNote: note,
+        };
         break;
       }
       case "pay": {
@@ -311,17 +393,28 @@ export async function updateAdvance(
         break;
       }
       case "deduct": {
-        if (a.status !== "Pagado") throw new UserError("Solo se descuenta un adelanto ya entregado");
+        if (a.status !== "Pagado")
+          throw new UserError("Solo se descuenta un adelanto ya entregado");
         const amount = money(input.amount, "El monto descontado", { min: 0.01 });
         const balance = Math.round((Number(a.amount) - Number(a.deductedAmount)) * 100) / 100;
-        if (amount > balance) throw new UserError(`El descuento no puede superar el saldo pendiente (S/ ${balance.toFixed(2)})`);
+        if (amount > balance)
+          throw new UserError(
+            `El descuento no puede superar el saldo pendiente (S/ ${balance.toFixed(2)})`,
+          );
         const deducted = Math.round((Number(a.deductedAmount) + amount) * 100) / 100;
-        data = { deductedAmount: deducted, ...(deducted >= Number(a.amount) ? { status: "Liquidado" } : {}) };
+        data = {
+          deductedAmount: deducted,
+          ...(deducted >= Number(a.amount) ? { status: "Liquidado" } : {}),
+        };
         break;
       }
       case "cancel":
-        if (a.status !== "Pendiente" && a.status !== "Aprobado") throw new UserError("Solo se anula un adelanto que aún no se entregó");
-        data = { status: "Anulado", reviewNote: text(input.note, "La observación", 255) ?? a.reviewNote };
+        if (a.status !== "Pendiente" && a.status !== "Aprobado")
+          throw new UserError("Solo se anula un adelanto que aún no se entregó");
+        data = {
+          status: "Anulado",
+          reviewNote: text(input.note, "La observación", 255) ?? a.reviewNote,
+        };
         break;
       default:
         throw new UserError("Acción no válida");
@@ -339,19 +432,29 @@ export async function updateAdvance(
           responsible: updated.reviewedBy?.username ?? "Recursos Humanos",
         });
       } catch (e) {
-        throw new UserError(e instanceof Error ? e.message : "No se pudo registrar el asiento del adelanto");
+        throw new UserError(
+          e instanceof Error ? e.message : "No se pudo registrar el asiento del adelanto",
+        );
       }
-      updated = await tx.salaryAdvance.update({ where: { id }, data: { journalEntryId: entryId }, include: ADV_INCLUDE });
+      updated = await tx.salaryAdvance.update({
+        where: { id },
+        data: { journalEntryId: entryId },
+        include: ADV_INCLUDE,
+      });
     }
     return { advance: mapAdvance(updated), before };
   });
 }
 
-export async function listAdvances(f: { employee_id?: number | null; status?: string | null } = {}): Promise<AdvanceDto[]> {
+export async function listAdvances(
+  f: { employee_id?: number | null; status?: string | null } = {},
+): Promise<AdvanceDto[]> {
   const rows = await prisma.salaryAdvance.findMany({
     where: {
       ...(f.employee_id ? { employeeId: f.employee_id } : {}),
-      ...(f.status && f.status in ADVANCE_STATUS_LABEL ? { status: f.status as AdvanceStatusCode } : {}),
+      ...(f.status && f.status in ADVANCE_STATUS_LABEL
+        ? { status: f.status as AdvanceStatusCode }
+        : {}),
     },
     include: ADV_INCLUDE,
     orderBy: [{ requestDate: "desc" }, { id: "desc" }],
@@ -366,7 +469,15 @@ export async function advanceLimitOf(employeeId: number) {
     where: { employeeId, ...contractCovering(parseUtcDate(todayLimaIso())) },
     select: { baseSalary: true, contractType: true },
   });
-  const open = await prisma.salaryAdvance.findFirst({ where: { employeeId, status: { in: OPEN_STATUSES } }, select: { id: true } });
-  if (!contract || contract.contractType === "LocacionServicios") return { eligible: false, max_amount: 0, has_open: Boolean(open) };
-  return { eligible: !open, max_amount: maxAdvanceAmount(Number(contract.baseSalary)), has_open: Boolean(open) };
+  const open = await prisma.salaryAdvance.findFirst({
+    where: { employeeId, status: { in: OPEN_STATUSES } },
+    select: { id: true },
+  });
+  if (!contract || contract.contractType === "LocacionServicios")
+    return { eligible: false, max_amount: 0, has_open: Boolean(open) };
+  return {
+    eligible: !open,
+    max_amount: maxAdvanceAmount(Number(contract.baseSalary)),
+    has_open: Boolean(open),
+  };
 }

@@ -1,9 +1,9 @@
 "use client";
 
-import { DatePicker } from "@/components/shared/DatePicker";
 import { FunnelX } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/shared/DatePicker";
 import { Typeahead } from "@/components/shared/Typeahead";
+import { Button } from "@/components/ui/button";
 import type { AccountingAccount } from "@/lib/services/accounting/general-ledger.service";
 
 interface Props {
@@ -40,9 +40,12 @@ export function LedgerFilters({
 }: Readonly<Props>) {
   return (
     <div className="flex flex-wrap items-center gap-2">
-       <label htmlFor="ledger-from" className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-          Cuenta
-        </label>
+      <label
+        htmlFor="ledger-from"
+        className="text-[11px] font-bold uppercase tracking-wider text-slate-500"
+      >
+        Cuenta
+      </label>
       <Typeahead
         items={accounts.map((account) => ({
           value: account.code,
@@ -61,7 +64,10 @@ export function LedgerFilters({
       />
 
       <div className="flex flex-row items-center gap-2">
-        <label htmlFor="ledger-from" className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+        <label
+          htmlFor="ledger-from"
+          className="text-[11px] font-bold uppercase tracking-wider text-slate-500"
+        >
           De
         </label>
         <DatePicker
@@ -74,7 +80,10 @@ export function LedgerFilters({
           className="w-40"
           inputClassName="rounded-lg border-slate-200 bg-white text-xs shadow-none"
         />
-        <label htmlFor="ledger-to" className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+        <label
+          htmlFor="ledger-to"
+          className="text-[11px] font-bold uppercase tracking-wider text-slate-500"
+        >
           A
         </label>
         <DatePicker

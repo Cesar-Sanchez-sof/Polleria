@@ -1,6 +1,12 @@
 import type { NextRequest } from "next/server";
 import { authorize } from "@/lib/auth/permissions";
-import { createSireGuard, parseSireQuery, consultPurchases, SireError, SIRE_MESSAGES } from "@/lib/sire/purchases";
+import {
+  consultPurchases,
+  createSireGuard,
+  parseSireQuery,
+  SIRE_MESSAGES,
+  SireError,
+} from "@/lib/sire/purchases";
 
 export const dynamic = "force-dynamic";
 // Token + ticket + descarga: la espera interna (40 s) queda por debajo del límite de la función.
@@ -11,7 +17,8 @@ const NO_STORE = { "Cache-Control": "no-store" } as const;
 /** 6 consultas por minuto y usuario; tras un rechazo de credenciales, 60 s de pausa (protege la clave SOL). */
 const guard = createSireGuard({ max: 6, windowMs: 60_000, lockMs: 60_000 });
 
-const fail = (status: number, error: string) => Response.json({ error }, { status, headers: NO_STORE });
+const fail = (status: number, error: string) =>
+  Response.json({ error }, { status, headers: NO_STORE });
 
 /**
  * @openapi
@@ -73,7 +80,10 @@ export async function POST(request: NextRequest) {
 
   const blocked = guard.check(auth.session.userId);
   if (blocked === "locked") {
-    return fail(429, "Espera un minuto antes de volver a intentar: SUNAT rechazó las credenciales y varios intentos pueden bloquear la clave SOL.");
+    return fail(
+      429,
+      "Espera un minuto antes de volver a intentar: SUNAT rechazó las credenciales y varios intentos pueden bloquear la clave SOL.",
+    );
   }
   if (blocked === "rate") return fail(429, "Demasiadas consultas seguidas. Espera un minuto.");
 

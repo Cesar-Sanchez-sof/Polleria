@@ -5,7 +5,10 @@
 
 export type AlertSoundKind = "ready" | "reminder";
 
-const TONES: Record<AlertSoundKind, ReadonlyArray<{ freq: number; start: number; duration: number }>> = {
+const TONES: Record<
+  AlertSoundKind,
+  ReadonlyArray<{ freq: number; start: number; duration: number }>
+> = {
   // Pedido listo para entregar: dos notas ascendentes.
   ready: [
     { freq: 880, start: 0, duration: 0.18 },
@@ -21,7 +24,9 @@ let sharedContext: AudioContext | null = null;
 export function playAlertSound(kind: AlertSoundKind): void {
   if (typeof window === "undefined") return;
   try {
-    const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    const Ctor =
+      window.AudioContext ??
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Ctor) return;
     sharedContext ??= new Ctor();
     const ctx = sharedContext;

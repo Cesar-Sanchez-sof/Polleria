@@ -25,6 +25,9 @@ export interface ModuleAccess {
 /** Módulos que el usuario puede consultar según sus permisos vigentes. */
 export function allowedModules(access: ModuleAccess): string[] {
   return Object.entries(ASSISTANT_MODULES)
-    .filter(([, permissions]) => access.superuser || permissions.some((code) => satisfiesPermission(access.codes, code)))
+    .filter(
+      ([, permissions]) =>
+        access.superuser || permissions.some((code) => satisfiesPermission(access.codes, code)),
+    )
     .map(([module]) => module);
 }

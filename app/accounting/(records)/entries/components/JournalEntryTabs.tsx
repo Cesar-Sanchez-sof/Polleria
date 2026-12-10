@@ -42,4 +42,3 @@ export function JournalEntryTabs({ journals, total, journal, onSelect }: Readonl
     </div>
   );
 }
-

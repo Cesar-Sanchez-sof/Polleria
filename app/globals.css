@@ -262,7 +262,10 @@ main > :last-child {
 .dark :is(.hover\:bg-slate-200:hover, .hover\:bg-slate-300:hover):not([class*="dark:bg-"]) {
   background-color: color-mix(in oklab, var(--muted) 70%, white);
 }
-.dark :is(.bg-slate-50\/50, .bg-slate-50\/70, .bg-slate-50\/80, .bg-slate-100\/70):not([class*="dark:bg-"]) {
+.dark
+  :is(.bg-slate-50\/50, .bg-slate-50\/70, .bg-slate-50\/80, .bg-slate-100\/70):not(
+    [class*="dark:bg-"]
+  ) {
   background-color: color-mix(in oklab, var(--muted) 45%, transparent);
 }
 .dark :is(.hover\:bg-slate-100\/70:hover):not([class*="dark:bg-"]) {
@@ -297,66 +300,215 @@ main > :last-child {
   background-color: #3a4d70;
 }
 
-.dark :is(.bg-amber-50, .bg-amber-50\/50, .bg-amber-50\/60, .bg-amber-50\/70, .bg-amber-50\/80, .bg-amber-50\/90):not([class*="dark:bg-"]) { background-color: color-mix(in oklab, #f59e0b 12%, var(--card)); }
-.dark :is(.bg-amber-100, .bg-amber-100\/60):not([class*="dark:bg-"]) { background-color: color-mix(in oklab, #f59e0b 18%, var(--card)); }
-.dark :is(.from-amber-50\/80):not([class*="dark:from-"]) { --tw-gradient-from: color-mix(in oklab, #f59e0b 12%, var(--card)); }
-.dark :is(.text-amber-800, .text-amber-900, .text-amber-950):not([class*="dark:text-"]) { color: #fde68a; }
-.dark :is(.text-amber-600, .text-amber-700, .text-amber-700\/80):not([class*="dark:text-"]) { color: #fcd34d; }
-.dark :is(.border-amber-200, .border-amber-200\/60, .border-amber-200\/70, .border-amber-200\/80, .border-amber-200\/90):not([class*="dark:border-"]) { border-color: color-mix(in oklab, #f59e0b 32%, transparent); }
-.dark :is(.border-amber-300):not([class*="dark:border-"]) { border-color: color-mix(in oklab, #f59e0b 44%, transparent); }
-.dark :is(.hover\:bg-amber-50:hover):not([class*="dark:bg-"]) { background-color: color-mix(in oklab, #f59e0b 16%, var(--card)); }
-.dark :is(.hover\:bg-amber-100:hover, .hover\:bg-amber-100\/70:hover, .hover\:bg-amber-100\/80:hover):not([class*="dark:bg-"]) { background-color: color-mix(in oklab, #f59e0b 22%, var(--card)); }
-.dark :is(.hover\:bg-amber-200:hover):not([class*="dark:bg-"]) { background-color: color-mix(in oklab, #f59e0b 30%, var(--card)); }
-.dark :is(.group:hover .group-hover\:text-amber-700):not([class*="dark:text-"]) { color: #fcd34d; }
-.dark :is(.bg-emerald-50, .bg-emerald-50\/50, .bg-emerald-50\/60, .bg-emerald-50\/70):not([class*="dark:bg-"]) { background-color: color-mix(in oklab, #10b981 12%, var(--card)); }
-.dark :is(.bg-emerald-100):not([class*="dark:bg-"]) { background-color: color-mix(in oklab, #10b981 18%, var(--card)); }
-.dark :is(.from-emerald-50\/70):not([class*="dark:from-"]) { --tw-gradient-from: color-mix(in oklab, #10b981 12%, var(--card)); }
-.dark :is(.text-emerald-800, .text-emerald-900, .text-emerald-950):not([class*="dark:text-"]) { color: #a7f3d0; }
-.dark :is(.text-emerald-600, .text-emerald-700):not([class*="dark:text-"]) { color: #6ee7b7; }
-.dark :is(.border-emerald-200, .border-emerald-200\/60, .border-emerald-200\/80):not([class*="dark:border-"]) { border-color: color-mix(in oklab, #10b981 32%, transparent); }
-.dark :is(.border-emerald-300):not([class*="dark:border-"]) { border-color: color-mix(in oklab, #10b981 44%, transparent); }
-.dark :is(.hover\:bg-emerald-100:hover, .hover\:bg-emerald-100\/70:hover):not([class*="dark:bg-"]) { background-color: color-mix(in oklab, #10b981 22%, var(--card)); }
-.dark :is(.hover\:text-emerald-700:hover):not([class*="dark:text-"]) { color: #6ee7b7; }
-.dark :is(.hover\:border-emerald-300:hover):not([class*="dark:border-"]) { border-color: color-mix(in oklab, #10b981 44%, transparent); }
-.dark :is(.bg-purple-50, .bg-purple-50\/40, .bg-purple-50\/70, .bg-purple-50\/80):not([class*="dark:bg-"]) { background-color: color-mix(in oklab, #a855f7 12%, var(--card)); }
-.dark :is(.bg-purple-100):not([class*="dark:bg-"]) { background-color: color-mix(in oklab, #a855f7 18%, var(--card)); }
-.dark :is(.from-purple-50):not([class*="dark:from-"]) { --tw-gradient-from: color-mix(in oklab, #a855f7 12%, var(--card)); }
-.dark :is(.text-purple-800, .text-purple-900, .text-purple-950):not([class*="dark:text-"]) { color: #e9d5ff; }
-.dark :is(.text-purple-600, .text-purple-700):not([class*="dark:text-"]) { color: #d8b4fe; }
-.dark :is(.border-purple-100):not([class*="dark:border-"]) { border-color: color-mix(in oklab, #a855f7 22%, transparent); }
-.dark :is(.border-purple-200):not([class*="dark:border-"]) { border-color: color-mix(in oklab, #a855f7 32%, transparent); }
-.dark :is(.border-purple-300):not([class*="dark:border-"]) { border-color: color-mix(in oklab, #a855f7 44%, transparent); }
-.dark :is(.hover\:bg-purple-100:hover):not([class*="dark:bg-"]) { background-color: color-mix(in oklab, #a855f7 22%, var(--card)); }
-.dark :is(.hover\:bg-purple-200:hover):not([class*="dark:bg-"]) { background-color: color-mix(in oklab, #a855f7 30%, var(--card)); }
-.dark :is(.bg-red-50, .bg-red-50\/80):not([class*="dark:bg-"]) { background-color: color-mix(in oklab, #ef4444 12%, var(--card)); }
-.dark :is(.bg-red-100):not([class*="dark:bg-"]) { background-color: color-mix(in oklab, #ef4444 18%, var(--card)); }
-.dark :is(.to-red-50\/40):not([class*="dark:to-"]) { --tw-gradient-to: color-mix(in oklab, #ef4444 12%, var(--card)); }
-.dark :is(.text-red-800):not([class*="dark:text-"]) { color: #fecaca; }
-.dark :is(.text-red-600, .text-red-700):not([class*="dark:text-"]) { color: #fca5a5; }
-.dark :is(.border-red-100):not([class*="dark:border-"]) { border-color: color-mix(in oklab, #ef4444 22%, transparent); }
-.dark :is(.border-red-200):not([class*="dark:border-"]) { border-color: color-mix(in oklab, #ef4444 32%, transparent); }
-.dark :is(.border-red-300):not([class*="dark:border-"]) { border-color: color-mix(in oklab, #ef4444 44%, transparent); }
-.dark :is(.hover\:bg-red-50:hover):not([class*="dark:bg-"]) { background-color: color-mix(in oklab, #ef4444 16%, var(--card)); }
-.dark :is(.hover\:text-red-600:hover, .hover\:text-red-700:hover):not([class*="dark:text-"]) { color: #fca5a5; }
-.dark :is(.hover\:border-red-300:hover):not([class*="dark:border-"]) { border-color: color-mix(in oklab, #ef4444 44%, transparent); }
-.dark :is(.bg-blue-50, .bg-blue-50\/70):not([class*="dark:bg-"]) { background-color: color-mix(in oklab, #3b82f6 12%, var(--card)); }
-.dark :is(.bg-blue-100):not([class*="dark:bg-"]) { background-color: color-mix(in oklab, #3b82f6 18%, var(--card)); }
-.dark :is(.from-blue-50, .from-blue-50\/80):not([class*="dark:from-"]) { --tw-gradient-from: color-mix(in oklab, #3b82f6 12%, var(--card)); }
-.dark :is(.text-blue-800, .text-blue-900, .text-blue-950):not([class*="dark:text-"]) { color: #bfdbfe; }
-.dark :is(.text-blue-600, .text-blue-700, .text-blue-700\/80):not([class*="dark:text-"]) { color: #93c5fd; }
-.dark :is(.border-blue-200):not([class*="dark:border-"]) { border-color: color-mix(in oklab, #3b82f6 32%, transparent); }
-.dark :is(.hover\:bg-blue-100:hover, .hover\:bg-blue-100\/80:hover):not([class*="dark:bg-"]) { background-color: color-mix(in oklab, #3b82f6 22%, var(--card)); }
-.dark :is(.hover\:bg-blue-200:hover):not([class*="dark:bg-"]) { background-color: color-mix(in oklab, #3b82f6 30%, var(--card)); }
-.dark :is(.group:hover .group-hover\:text-blue-700):not([class*="dark:text-"]) { color: #93c5fd; }
-.dark :is(.bg-rose-50):not([class*="dark:bg-"]) { background-color: color-mix(in oklab, #f43f5e 12%, var(--card)); }
-.dark :is(.text-rose-800, .text-rose-900):not([class*="dark:text-"]) { color: #fecdd3; }
-.dark :is(.text-rose-600, .text-rose-700):not([class*="dark:text-"]) { color: #fda4af; }
-.dark :is(.border-rose-200):not([class*="dark:border-"]) { border-color: color-mix(in oklab, #f43f5e 32%, transparent); }
-.dark :is(.hover\:bg-rose-50:hover):not([class*="dark:bg-"]) { background-color: color-mix(in oklab, #f43f5e 16%, var(--card)); }
-.dark :is(.hover\:text-rose-600:hover, .hover\:text-rose-700:hover):not([class*="dark:text-"]) { color: #fda4af; }
-.dark :is(.to-indigo-50\/60, .to-indigo-50\/70):not([class*="dark:to-"]) { --tw-gradient-to: color-mix(in oklab, #6366f1 12%, var(--card)); }
-.dark :is(.bg-cyan-100):not([class*="dark:bg-"]) { background-color: color-mix(in oklab, #06b6d4 18%, var(--card)); }
-.dark :is(.text-cyan-800):not([class*="dark:text-"]) { color: #a5f3fc; }
+.dark
+  :is(
+    .bg-amber-50,
+    .bg-amber-50\/50,
+    .bg-amber-50\/60,
+    .bg-amber-50\/70,
+    .bg-amber-50\/80,
+    .bg-amber-50\/90
+  ):not([class*="dark:bg-"]) {
+  background-color: color-mix(in oklab, #f59e0b 12%, var(--card));
+}
+.dark :is(.bg-amber-100, .bg-amber-100\/60):not([class*="dark:bg-"]) {
+  background-color: color-mix(in oklab, #f59e0b 18%, var(--card));
+}
+.dark :is(.from-amber-50\/80):not([class*="dark:from-"]) {
+  --tw-gradient-from: color-mix(in oklab, #f59e0b 12%, var(--card));
+}
+.dark :is(.text-amber-800, .text-amber-900, .text-amber-950):not([class*="dark:text-"]) {
+  color: #fde68a;
+}
+.dark :is(.text-amber-600, .text-amber-700, .text-amber-700\/80):not([class*="dark:text-"]) {
+  color: #fcd34d;
+}
+.dark
+  :is(
+    .border-amber-200,
+    .border-amber-200\/60,
+    .border-amber-200\/70,
+    .border-amber-200\/80,
+    .border-amber-200\/90
+  ):not([class*="dark:border-"]) {
+  border-color: color-mix(in oklab, #f59e0b 32%, transparent);
+}
+.dark :is(.border-amber-300):not([class*="dark:border-"]) {
+  border-color: color-mix(in oklab, #f59e0b 44%, transparent);
+}
+.dark :is(.hover\:bg-amber-50:hover):not([class*="dark:bg-"]) {
+  background-color: color-mix(in oklab, #f59e0b 16%, var(--card));
+}
+.dark
+  :is(
+    .hover\:bg-amber-100:hover,
+    .hover\:bg-amber-100\/70:hover,
+    .hover\:bg-amber-100\/80:hover
+  ):not([class*="dark:bg-"]) {
+  background-color: color-mix(in oklab, #f59e0b 22%, var(--card));
+}
+.dark :is(.hover\:bg-amber-200:hover):not([class*="dark:bg-"]) {
+  background-color: color-mix(in oklab, #f59e0b 30%, var(--card));
+}
+.dark :is(.group:hover .group-hover\:text-amber-700):not([class*="dark:text-"]) {
+  color: #fcd34d;
+}
+.dark
+  :is(.bg-emerald-50, .bg-emerald-50\/50, .bg-emerald-50\/60, .bg-emerald-50\/70):not(
+    [class*="dark:bg-"]
+  ) {
+  background-color: color-mix(in oklab, #10b981 12%, var(--card));
+}
+.dark :is(.bg-emerald-100):not([class*="dark:bg-"]) {
+  background-color: color-mix(in oklab, #10b981 18%, var(--card));
+}
+.dark :is(.from-emerald-50\/70):not([class*="dark:from-"]) {
+  --tw-gradient-from: color-mix(in oklab, #10b981 12%, var(--card));
+}
+.dark :is(.text-emerald-800, .text-emerald-900, .text-emerald-950):not([class*="dark:text-"]) {
+  color: #a7f3d0;
+}
+.dark :is(.text-emerald-600, .text-emerald-700):not([class*="dark:text-"]) {
+  color: #6ee7b7;
+}
+.dark
+  :is(.border-emerald-200, .border-emerald-200\/60, .border-emerald-200\/80):not(
+    [class*="dark:border-"]
+  ) {
+  border-color: color-mix(in oklab, #10b981 32%, transparent);
+}
+.dark :is(.border-emerald-300):not([class*="dark:border-"]) {
+  border-color: color-mix(in oklab, #10b981 44%, transparent);
+}
+.dark :is(.hover\:bg-emerald-100:hover, .hover\:bg-emerald-100\/70:hover):not([class*="dark:bg-"]) {
+  background-color: color-mix(in oklab, #10b981 22%, var(--card));
+}
+.dark :is(.hover\:text-emerald-700:hover):not([class*="dark:text-"]) {
+  color: #6ee7b7;
+}
+.dark :is(.hover\:border-emerald-300:hover):not([class*="dark:border-"]) {
+  border-color: color-mix(in oklab, #10b981 44%, transparent);
+}
+.dark
+  :is(.bg-purple-50, .bg-purple-50\/40, .bg-purple-50\/70, .bg-purple-50\/80):not(
+    [class*="dark:bg-"]
+  ) {
+  background-color: color-mix(in oklab, #a855f7 12%, var(--card));
+}
+.dark :is(.bg-purple-100):not([class*="dark:bg-"]) {
+  background-color: color-mix(in oklab, #a855f7 18%, var(--card));
+}
+.dark :is(.from-purple-50):not([class*="dark:from-"]) {
+  --tw-gradient-from: color-mix(in oklab, #a855f7 12%, var(--card));
+}
+.dark :is(.text-purple-800, .text-purple-900, .text-purple-950):not([class*="dark:text-"]) {
+  color: #e9d5ff;
+}
+.dark :is(.text-purple-600, .text-purple-700):not([class*="dark:text-"]) {
+  color: #d8b4fe;
+}
+.dark :is(.border-purple-100):not([class*="dark:border-"]) {
+  border-color: color-mix(in oklab, #a855f7 22%, transparent);
+}
+.dark :is(.border-purple-200):not([class*="dark:border-"]) {
+  border-color: color-mix(in oklab, #a855f7 32%, transparent);
+}
+.dark :is(.border-purple-300):not([class*="dark:border-"]) {
+  border-color: color-mix(in oklab, #a855f7 44%, transparent);
+}
+.dark :is(.hover\:bg-purple-100:hover):not([class*="dark:bg-"]) {
+  background-color: color-mix(in oklab, #a855f7 22%, var(--card));
+}
+.dark :is(.hover\:bg-purple-200:hover):not([class*="dark:bg-"]) {
+  background-color: color-mix(in oklab, #a855f7 30%, var(--card));
+}
+.dark :is(.bg-red-50, .bg-red-50\/80):not([class*="dark:bg-"]) {
+  background-color: color-mix(in oklab, #ef4444 12%, var(--card));
+}
+.dark :is(.bg-red-100):not([class*="dark:bg-"]) {
+  background-color: color-mix(in oklab, #ef4444 18%, var(--card));
+}
+.dark :is(.to-red-50\/40):not([class*="dark:to-"]) {
+  --tw-gradient-to: color-mix(in oklab, #ef4444 12%, var(--card));
+}
+.dark :is(.text-red-800):not([class*="dark:text-"]) {
+  color: #fecaca;
+}
+.dark :is(.text-red-600, .text-red-700):not([class*="dark:text-"]) {
+  color: #fca5a5;
+}
+.dark :is(.border-red-100):not([class*="dark:border-"]) {
+  border-color: color-mix(in oklab, #ef4444 22%, transparent);
+}
+.dark :is(.border-red-200):not([class*="dark:border-"]) {
+  border-color: color-mix(in oklab, #ef4444 32%, transparent);
+}
+.dark :is(.border-red-300):not([class*="dark:border-"]) {
+  border-color: color-mix(in oklab, #ef4444 44%, transparent);
+}
+.dark :is(.hover\:bg-red-50:hover):not([class*="dark:bg-"]) {
+  background-color: color-mix(in oklab, #ef4444 16%, var(--card));
+}
+.dark :is(.hover\:text-red-600:hover, .hover\:text-red-700:hover):not([class*="dark:text-"]) {
+  color: #fca5a5;
+}
+.dark :is(.hover\:border-red-300:hover):not([class*="dark:border-"]) {
+  border-color: color-mix(in oklab, #ef4444 44%, transparent);
+}
+.dark :is(.bg-blue-50, .bg-blue-50\/70):not([class*="dark:bg-"]) {
+  background-color: color-mix(in oklab, #3b82f6 12%, var(--card));
+}
+.dark :is(.bg-blue-100):not([class*="dark:bg-"]) {
+  background-color: color-mix(in oklab, #3b82f6 18%, var(--card));
+}
+.dark :is(.from-blue-50, .from-blue-50\/80):not([class*="dark:from-"]) {
+  --tw-gradient-from: color-mix(in oklab, #3b82f6 12%, var(--card));
+}
+.dark :is(.text-blue-800, .text-blue-900, .text-blue-950):not([class*="dark:text-"]) {
+  color: #bfdbfe;
+}
+.dark :is(.text-blue-600, .text-blue-700, .text-blue-700\/80):not([class*="dark:text-"]) {
+  color: #93c5fd;
+}
+.dark :is(.border-blue-200):not([class*="dark:border-"]) {
+  border-color: color-mix(in oklab, #3b82f6 32%, transparent);
+}
+.dark :is(.hover\:bg-blue-100:hover, .hover\:bg-blue-100\/80:hover):not([class*="dark:bg-"]) {
+  background-color: color-mix(in oklab, #3b82f6 22%, var(--card));
+}
+.dark :is(.hover\:bg-blue-200:hover):not([class*="dark:bg-"]) {
+  background-color: color-mix(in oklab, #3b82f6 30%, var(--card));
+}
+.dark :is(.group:hover .group-hover\:text-blue-700):not([class*="dark:text-"]) {
+  color: #93c5fd;
+}
+.dark :is(.bg-rose-50):not([class*="dark:bg-"]) {
+  background-color: color-mix(in oklab, #f43f5e 12%, var(--card));
+}
+.dark :is(.text-rose-800, .text-rose-900):not([class*="dark:text-"]) {
+  color: #fecdd3;
+}
+.dark :is(.text-rose-600, .text-rose-700):not([class*="dark:text-"]) {
+  color: #fda4af;
+}
+.dark :is(.border-rose-200):not([class*="dark:border-"]) {
+  border-color: color-mix(in oklab, #f43f5e 32%, transparent);
+}
+.dark :is(.hover\:bg-rose-50:hover):not([class*="dark:bg-"]) {
+  background-color: color-mix(in oklab, #f43f5e 16%, var(--card));
+}
+.dark :is(.hover\:text-rose-600:hover, .hover\:text-rose-700:hover):not([class*="dark:text-"]) {
+  color: #fda4af;
+}
+.dark :is(.to-indigo-50\/60, .to-indigo-50\/70):not([class*="dark:to-"]) {
+  --tw-gradient-to: color-mix(in oklab, #6366f1 12%, var(--card));
+}
+.dark :is(.bg-cyan-100):not([class*="dark:bg-"]) {
+  background-color: color-mix(in oklab, #06b6d4 18%, var(--card));
+}
+.dark :is(.text-cyan-800):not([class*="dark:text-"]) {
+  color: #a5f3fc;
+}
 
 /* =====================================================================
    REGLAS DE IMPRESIÓN PARA TICKETES TÉRMICOS DE 80MM (TICKETERA POS)
@@ -465,6 +617,9 @@ main > :last-child {
   border: 2px dashed hsl(var(--primary) / 0.5) !important;
   border-radius: 0.75rem !important; /* rounded-xl */
   opacity: 1 !important;
-  transition: transform 120ms ease, width 120ms ease, height 120ms ease !important;
+  transition:
+    transform 120ms ease,
+    width 120ms ease,
+    height 120ms ease !important;
   z-index: 2 !important;
 }

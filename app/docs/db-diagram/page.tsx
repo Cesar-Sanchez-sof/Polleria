@@ -1,12 +1,12 @@
-'use client';
+"use client";
 
-import { DbDiagram } from './db-diagram';
-import { ModuleHeader } from '@/components/shared/ModuleHeader';
-import { Database } from 'lucide-react';
+import { Database } from "lucide-react";
+import { ModuleHeader } from "@/components/shared/ModuleHeader";
+import { DbDiagram } from "./db-diagram";
 
 export default function DBDiagramPage() {
   return (
-    <main style={{ height: 'calc(100vh - 64px)', display: 'flex', flexDirection: 'column' }}>
+    <main style={{ height: "calc(100vh - 64px)", display: "flex", flexDirection: "column" }}>
       <ModuleHeader
         title="Diagrama de Base de Datos"
         subtitle="Entidades y relaciones del esquema PostgreSQL de la Pollería."

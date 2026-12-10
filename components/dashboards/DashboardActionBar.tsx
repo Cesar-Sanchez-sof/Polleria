@@ -1,35 +1,29 @@
 "use client";
 
-import React, { useState } from "react";
-import { useSWRConfig } from "swr";
 import {
   Calendar as CalendarIcon,
-  RefreshCw,
+  ChevronDown,
   Maximize,
   Minimize,
+  RefreshCw,
   SlidersHorizontal,
-  ChevronDown,
   X,
 } from "lucide-react";
+import React, { useState } from "react";
+import type { DateRange } from "react-day-picker";
+import { useSWRConfig } from "swr";
 import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import { Calendar } from "@/components/ui/calendar";
-import { es } from "react-day-picker/locale";
-import { CalendarMonthNav, firstOfMonth } from "@/components/shared/CalendarMonthNav";
-import { useDashboardEditorStore } from "@/lib/store/dashboard-editor-store";
-import type { DatePreset } from "@/lib/dashboards/widget-schema";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { formatUtcYmd } from "@/lib/dashboards/date-utils";
-import type { DateRange } from "react-day-picker";
+import type { DatePreset } from "@/lib/dashboards/widget-schema";
+import { useDashboardEditorStore } from "@/lib/store/dashboard-editor-store";
 import { cn } from "@/lib/utils";
 
 const DATE_OPTIONS: { preset: DatePreset; label: string }[] = [
@@ -65,9 +59,6 @@ export function DashboardActionBar({
   });
 
   const [popoverOpen, setPopoverOpen] = useState(false);
-  // Mes que muestra el calendario (el de la derecha es el siguiente); se elige con las listas de mes y año.
-  const [calendarMonth, setCalendarMonth] = useState<Date>(() => firstOfMonth(customRange?.from ?? new Date()));
-  const currentYear = new Date().getFullYear();
 
   // Etiqueta del botón actual de fecha
   const currentLabel = React.useMemo(() => {
@@ -112,19 +103,25 @@ export function DashboardActionBar({
       await mutate(
         (key) => {
           if (typeof key === "string") {
-            return key.includes("/api/dashboards/query") || key.includes("/widgets/") || key.includes("/data");
+            return (
+              key.includes("/api/dashboards/query") ||
+              key.includes("/widgets/") ||
+              key.includes("/data")
+            );
           }
           if (Array.isArray(key)) {
             return key.some(
               (k) =>
                 typeof k === "string" &&
-                (k.includes("/api/dashboards/query") || k.includes("/widgets/") || k.includes("/data"))
+                (k.includes("/api/dashboards/query") ||
+                  k.includes("/widgets/") ||
+                  k.includes("/data")),
             );
           }
           return false;
         },
         undefined,
-        { revalidate: true }
+        { revalidate: true },
       );
     } finally {
       setIsRefreshing(false);
@@ -145,7 +142,7 @@ export function DashboardActionBar({
           <DropdownMenuTrigger
             className={cn(
               "inline-flex items-center justify-center h-8 px-3 rounded-full text-xs font-medium gap-1.5 cursor-pointer bg-background hover:bg-muted/70 border border-border/80 shadow-xs transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              globalDateRange && "border-primary/50 bg-primary/5 text-primary font-semibold"
+              globalDateRange && "border-primary/50 bg-primary/5 text-primary font-semibold",
             )}
           >
             <CalendarIcon className="size-3.5 text-muted-foreground" />
@@ -159,7 +156,8 @@ export function DashboardActionBar({
                 onClick={() => handleSelectPreset(opt.preset)}
                 className={cn(
                   "text-xs cursor-pointer rounded-md font-medium px-2.5 py-1.5",
-                  globalDateRange?.preset === opt.preset && "bg-primary/10 text-primary font-semibold"
+                  globalDateRange?.preset === opt.preset &&
+                    "bg-primary/10 text-primary font-semibold",
                 )}
               >
                 {opt.label}
@@ -173,7 +171,8 @@ export function DashboardActionBar({
           <PopoverTrigger
             className={cn(
               "inline-flex items-center justify-center h-8 px-3 rounded-full text-xs font-medium gap-1.5 cursor-pointer bg-background hover:bg-muted/70 border border-border/80 shadow-xs transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              globalDateRange?.preset === "custom" && "border-primary/50 bg-primary/5 text-primary font-semibold"
+              globalDateRange?.preset === "custom" &&
+                "border-primary/50 bg-primary/5 text-primary font-semibold",
             )}
           >
             <CalendarIcon className="size-3.5 text-muted-foreground" />
@@ -182,21 +181,13 @@ export function DashboardActionBar({
           <PopoverContent align="start" className="w-auto p-3" sideOffset={6}>
             <div className="space-y-3">
               <div className="flex items-center justify-between pb-1 border-b border-border/60">
-                <span className="text-xs font-semibold text-foreground">Seleccionar Rango de Fechas</span>
+                <span className="text-xs font-semibold text-foreground">
+                  Seleccionar Rango de Fechas
+                </span>
                 <span className="text-[10px] text-muted-foreground">Zona horaria Lima (UTC-5)</span>
               </div>
-              <CalendarMonthNav
-                month={calendarMonth}
-                onMonthChange={setCalendarMonth}
-                firstMonth={new Date(currentYear - 10, 0, 1)}
-                lastMonth={new Date(currentYear + 1, 10, 1)}
-              />
               <Calendar
                 mode="range"
-                locale={es}
-                hideNavigation
-                month={calendarMonth}
-                onMonthChange={setCalendarMonth}
                 selected={customRange}
                 onSelect={handleApplyCustomRange}
                 numberOfMonths={2}
@@ -205,7 +196,8 @@ export function DashboardActionBar({
               {customRange?.from && (
                 <div className="flex items-center justify-between pt-1 text-xs text-muted-foreground">
                   <span>
-                    {formatUtcYmd(customRange.from)} {customRange.to ? `al ${formatUtcYmd(customRange.to)}` : "..."}
+                    {formatUtcYmd(customRange.from)}{" "}
+                    {customRange.to ? `al ${formatUtcYmd(customRange.to)}` : "..."}
                   </span>
                   <Button
                     size="sm"
@@ -254,7 +246,7 @@ export function DashboardActionBar({
           <RefreshCw
             className={cn(
               "size-3.5 text-muted-foreground transition-transform",
-              isRefreshing && "animate-spin text-primary"
+              isRefreshing && "animate-spin text-primary",
             )}
           />
           <span className="hidden sm:inline">Actualizar</span>
@@ -268,7 +260,7 @@ export function DashboardActionBar({
             onClick={onToggleFullscreen}
             className={cn(
               "h-8 px-3 rounded-full text-xs font-medium gap-1.5 cursor-pointer bg-background hover:bg-muted/70 border-border/80 shadow-xs",
-              isFullscreen && "bg-primary/10 text-primary border-primary/40 font-semibold"
+              isFullscreen && "bg-primary/10 text-primary border-primary/40 font-semibold",
             )}
             title={isFullscreen ? "Salir de pantalla completa" : "Pantalla completa"}
           >

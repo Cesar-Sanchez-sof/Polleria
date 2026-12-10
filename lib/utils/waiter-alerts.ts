@@ -24,8 +24,8 @@ function readOwnOrders(storage: StorageLike, now: number): OwnOrders {
     if (!parsed || typeof parsed !== "object") return {};
     return Object.fromEntries(
       Object.entries(parsed as Record<string, unknown>).filter(
-        ([, at]) => typeof at === "number" && now - at < OWN_ORDER_TTL_MS
-      ) as Array<[string, number]>
+        ([, at]) => typeof at === "number" && now - at < OWN_ORDER_TTL_MS,
+      ) as Array<[string, number]>,
     );
   } catch {
     return {};
@@ -61,7 +61,7 @@ export function findDrinkReminders(
   orders: ReminderOrder[],
   isOwn: (orderId: number) => boolean,
   now: number,
-  lastReminded: ReadonlyMap<number, number>
+  lastReminded: ReadonlyMap<number, number>,
 ): number[] {
   const due: number[] = [];
   for (const order of orders) {

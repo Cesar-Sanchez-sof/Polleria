@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import { createApiHandler } from "@/lib/http/route-handler";
 import {
   listDrinksDispatch,
-  updateDrinkItemStatus,
   type UpdateDrinkStatusInput,
+  updateDrinkItemStatus,
 } from "@/lib/services/sales/orders.service";
 
 export const dynamic = "force-dynamic";

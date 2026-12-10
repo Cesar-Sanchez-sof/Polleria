@@ -1,17 +1,9 @@
 "use client";
 
-import { DatePicker } from "@/components/shared/DatePicker";
+import { ImageIcon, Palette, Plus, RotateCcw, Save, Trash2, Upload } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  ImageIcon,
-  Palette,
-  Plus,
-  RotateCcw,
-  Save,
-  Trash2,
-  Upload,
-} from "lucide-react";
 import { toast } from "sonner";
+import { DatePicker } from "@/components/shared/DatePicker";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -21,11 +13,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   ASSET_LABELS,
   ASSET_SLOTS,
+  type AssetSlot,
+  type BrandingContent,
   DEFAULT_BRANDING,
   MAX_ASSET_BYTES,
   MAX_UPDATES,
-  type AssetSlot,
-  type BrandingContent,
   type UpdateEntry,
 } from "@/lib/branding/defaults";
 import type { BrandingDto } from "@/lib/services/settings/branding.service";
@@ -110,9 +102,7 @@ function Field({
         placeholder={placeholder}
         className="h-9 text-sm"
       />
-      {hint ? (
-        <p className="text-[11px] text-muted-foreground">{hint}</p>
-      ) : null}
+      {hint ? <p className="text-[11px] text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }
@@ -125,19 +115,14 @@ export default function PersonalizationPage() {
   const [saving, setSaving] = useState(false);
   const [busySlot, setBusySlot] = useState<AssetSlot | null>(null);
   const [reloadTick, setReloadTick] = useState(0);
-  const fileInputs = useRef<
-    Partial<Record<AssetSlot, HTMLInputElement | null>>
-  >({});
+  const fileInputs = useRef<Partial<Record<AssetSlot, HTMLInputElement | null>>>({});
 
   useEffect(() => {
     let active = true;
     fetch("/api/settings/branding")
       .then(async (res) => {
         const json = await res.json().catch(() => ({}));
-        if (!res.ok)
-          throw new Error(
-            json.error || "No se pudo cargar la personalización.",
-          );
+        if (!res.ok) throw new Error(json.error || "No se pudo cargar la personalización.");
         return json as { data: BrandingDto; canEdit?: boolean };
       })
       .then((json) => {
@@ -147,9 +132,7 @@ export default function PersonalizationPage() {
         setCanEdit(json.canEdit === true);
       })
       .catch(
-        (err) =>
-          active &&
-          toast.error(errorMessage(err, "Error al cargar la personalización.")),
+        (err) => active && toast.error(errorMessage(err, "Error al cargar la personalización.")),
       )
       .finally(() => active && setLoading(false));
     return () => {
@@ -162,8 +145,7 @@ export default function PersonalizationPage() {
     setReloadTick((tick) => tick + 1);
   };
 
-  const dirty =
-    data !== null && JSON.stringify(draft) !== JSON.stringify(data.content);
+  const dirty = data !== null && JSON.stringify(draft) !== JSON.stringify(data.content);
   const disabled = !canEdit || saving;
 
   const setTop = useCallback(
@@ -181,9 +163,7 @@ export default function PersonalizationPage() {
       ...d,
       home: {
         ...d.home,
-        updates: d.home.updates.map((item, i) =>
-          i === index ? { ...item, ...patch } : item,
-        ),
+        updates: d.home.updates.map((item, i) => (i === index ? { ...item, ...patch } : item)),
       },
     }));
   const addUpdate = () =>
@@ -222,9 +202,7 @@ export default function PersonalizationPage() {
       if (!res.ok) throw new Error(json.error || "No se pudo guardar.");
       setData(json.data);
       setDraft(json.data.content);
-      toast.success(
-        "Personalización guardada. El login y el inicio ya muestran los cambios.",
-      );
+      toast.success("Personalización guardada. El login y el inicio ya muestran los cambios.");
     } catch (err) {
       toast.error(errorMessage(err, "No se pudo guardar la personalización."));
     } finally {
@@ -235,9 +213,7 @@ export default function PersonalizationPage() {
   const uploadAsset = async (slot: AssetSlot, file: File | undefined) => {
     if (!file) return;
     if (file.size > MAX_ASSET_BYTES) {
-      toast.error(
-        `La imagen supera el máximo de ${MAX_ASSET_BYTES / 1024 / 1024} MB.`,
-      );
+      toast.error(`La imagen supera el máximo de ${MAX_ASSET_BYTES / 1024 / 1024} MB.`);
       return;
     }
     setBusySlot(slot);
@@ -276,8 +252,7 @@ export default function PersonalizationPage() {
         method: "DELETE",
       });
       const json = await res.json().catch(() => ({}));
-      if (!res.ok)
-        throw new Error(json.error || "No se pudo restaurar la imagen.");
+      if (!res.ok) throw new Error(json.error || "No se pudo restaurar la imagen.");
       setData((prev) =>
         prev
           ? {
@@ -323,9 +298,8 @@ export default function PersonalizationPage() {
 
       <main className="flex-1 p-4 sm:p-6 max-w-5xl mx-auto w-full space-y-4">
         <p className="text-xs text-muted-foreground">
-          Lo que edites aquí se muestra en el login y en el inicio. Los cambios
-          de texto se aplican al guardar; las imágenes, al subirlas. Todo queda
-          en la auditoría.
+          Lo que edites aquí se muestra en el login y en el inicio. Los cambios de texto se aplican
+          al guardar; las imágenes, al subirlas. Todo queda en la auditoría.
           {!canEdit && !loading ? " Solo tienes permiso de lectura." : ""}
           {dirty ? " Tienes cambios sin guardar." : ""}
         </p>
@@ -387,9 +361,7 @@ export default function PersonalizationPage() {
                     id={`home-${f.key}`}
                     label={f.label}
                     hint={
-                      f.kind === "href"
-                        ? "Ruta interna, por ejemplo /sales?tab=cashier"
-                        : undefined
+                      f.kind === "href" ? "Ruta interna, por ejemplo /sales?tab=cashier" : undefined
                     }
                     value={draft.home[f.key]}
                     onChange={(v) => setHome(f.key, v)}
@@ -402,13 +374,10 @@ export default function PersonalizationPage() {
             <Card className="p-4 sm:p-5 rounded-2xl border-border shadow-xs space-y-4">
               <div className="flex items-center justify-between gap-3 pb-2 border-b border-border">
                 <div>
-                  <h3 className="font-bold text-sm text-foreground">
-                    Últimas actualizaciones
-                  </h3>
+                  <h3 className="font-bold text-sm text-foreground">Últimas actualizaciones</h3>
                   <p className="text-[11px] text-muted-foreground">
-                    Se muestran sobre la foto del inicio, en el orden de esta
-                    lista. Hasta {MAX_UPDATES}; sin novedades el panel se
-                    oculta.
+                    Se muestran sobre la foto del inicio, en el orden de esta lista. Hasta{" "}
+                    {MAX_UPDATES}; sin novedades el panel se oculta.
                   </p>
                 </div>
                 {canEdit ? (
@@ -416,9 +385,7 @@ export default function PersonalizationPage() {
                     size="sm"
                     variant="outline"
                     onClick={addUpdate}
-                    disabled={
-                      saving || draft.home.updates.length >= MAX_UPDATES
-                    }
+                    disabled={saving || draft.home.updates.length >= MAX_UPDATES}
                     className="h-9 px-3 rounded-xl text-xs font-semibold cursor-pointer shrink-0"
                   >
                     <Plus className="w-3.5 h-3.5 mr-1.5" />
@@ -446,8 +413,9 @@ export default function PersonalizationPage() {
                     <DatePicker
                       id={`upd-${i}-date`}
                       value={item.date}
-                      onChange={(date) => setUpdate(i, { date })}
+                      onChange={(value) => setUpdate(i, { date: value })}
                       disabled={disabled}
+                      inputClassName="text-sm"
                     />
                   </div>
                   <Field
@@ -502,7 +470,6 @@ export default function PersonalizationPage() {
                     </div>
                     <div className="rounded-xl bg-muted/40 border border-border overflow-hidden h-48 flex items-center justify-center">
                       {data ? (
-                        // eslint-disable-next-line @next/next/no-img-element
                         <img
                           src={data.assets[slot]}
                           alt={ASSET_LABELS[slot]}
@@ -525,9 +492,7 @@ export default function PersonalizationPage() {
                           type="file"
                           accept="image/jpeg,image/png,image/webp"
                           className="hidden"
-                          onChange={(e) =>
-                            void uploadAsset(slot, e.target.files?.[0])
-                          }
+                          onChange={(e) => void uploadAsset(slot, e.target.files?.[0])}
                         />
                         <Button
                           size="sm"

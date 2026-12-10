@@ -1,10 +1,10 @@
-import { prisma } from "@/lib/prisma";
-import { Prisma, type JournalEntry } from "@prisma/client";
-import { formatDateToIso, parseUtcDate } from "@/lib/dates";
-import { generateJournalEntryCode } from "@/lib/journal-entry-code";
-import { logAudit } from "@/lib/services/security/audit.service";
+import { type JournalEntry, Prisma } from "@prisma/client";
 import { currentActor } from "@/lib/auth/audit-actor";
-import { ValidationError, NotFoundError } from "@/lib/http/errors";
+import { formatDateToIso, parseUtcDate } from "@/lib/dates";
+import { NotFoundError, ValidationError } from "@/lib/http/errors";
+import { generateJournalEntryCode } from "@/lib/journal-entry-code";
+import { prisma } from "@/lib/prisma";
+import { logAudit } from "@/lib/services/security/audit.service";
 
 export class JournalEntryValidationError extends ValidationError {
   constructor(public errors: string[]) {
@@ -15,10 +15,22 @@ export class JournalEntryValidationError extends ValidationError {
 export type JournalEntrySort = "fecha" | "numero" | "concepto" | "diario" | "estado" | "total";
 export type SortDirection = "asc" | "desc";
 
-const VALID_SORTS: JournalEntrySort[] = ["fecha", "numero", "concepto", "diario", "estado", "total"];
+const VALID_SORTS: JournalEntrySort[] = [
+  "fecha",
+  "numero",
+  "concepto",
+  "diario",
+  "estado",
+  "total",
+];
 const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
-function parseInteger(value: string | null, defaultValue: number, min: number, max: number): number {
+function parseInteger(
+  value: string | null,
+  defaultValue: number,
+  min: number,
+  max: number,
+): number {
   if (!value) return defaultValue;
   const parsed = Number.parseInt(value, 10);
   if (Number.isNaN(parsed)) return defaultValue;
@@ -99,7 +111,7 @@ function buildFilter(searchParams: URLSearchParams): Prisma.JournalEntryWhereInp
 
 function getOrderBy(
   sortField: JournalEntrySort,
-  direction: SortDirection
+  direction: SortDirection,
 ): Prisma.JournalEntryOrderByWithRelationInput {
   switch (sortField) {
     case "numero":
@@ -288,7 +300,8 @@ export async function createJournalEntryDomain(body: unknown, ipAddress?: string
 
   const description = trimString(raw.description);
   if (!description) errors.push("El concepto (glosa) del asiento es obligatorio.");
-  else if (description.length > 200) errors.push("El concepto no puede superar los 200 caracteres.");
+  else if (description.length > 200)
+    errors.push("El concepto no puede superar los 200 caracteres.");
 
   const book = trimString(raw.daily) || "Operaciones varias";
   if (book.length > 60) errors.push("El diario no puede superar los 60 caracteres.");
@@ -365,7 +378,7 @@ export async function createJournalEntryDomain(body: unknown, ipAddress?: string
   const totalCredit = roundToTwo(validatedLines.reduce((sum, line) => sum + line.credit, 0));
   if (validatedLines.length >= 2 && Math.abs(totalDebit - totalCredit) >= 0.005) {
     errors.push(
-      `El asiento no cuadra: el debe (${totalDebit.toFixed(2)}) no coincide con el haber (${totalCredit.toFixed(2)}).`
+      `El asiento no cuadra: el debe (${totalDebit.toFixed(2)}) no coincide con el haber (${totalCredit.toFixed(2)}).`,
     );
   }
 
@@ -380,7 +393,9 @@ export async function createJournalEntryDomain(body: unknown, ipAddress?: string
   });
   const foundAccountIds = new Set(existingAccounts.map((acc) => acc.id));
   if (uniqueAccountIds.some((id) => !foundAccountIds.has(id))) {
-    throw new ValidationError("Una o más cuentas contables del asiento no existen en el plan contable.");
+    throw new ValidationError(
+      "Una o más cuentas contables del asiento no existen en el plan contable.",
+    );
   }
 
   const accountingDate = parseUtcDate(dateStr);
@@ -439,7 +454,13 @@ export async function createJournalEntryDomain(body: unknown, ipAddress?: string
     entity: "Asiento contable",
     entityId: createdEntry.id,
     description: `Registró el asiento ${createdEntry.code}`,
-    details: { after: { code: createdEntry.code, daily: createdEntry.book, concept: createdEntry.description } },
+    details: {
+      after: {
+        code: createdEntry.code,
+        daily: createdEntry.book,
+        concept: createdEntry.description,
+      },
+    },
     ipAddress,
   });
 

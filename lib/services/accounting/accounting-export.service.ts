@@ -1,15 +1,16 @@
+import { errorMessage } from "@/lib/utils/error-message";
 /**
  * Servicio de exportación a XLSX para el Módulo Contable.
  * Genera reportes oficiales de Libro Diario, Contabilidad Caja y Asientos Contables.
  */
 
+import { toast } from "sonner";
 import * as XLSX from "xlsx";
 import {
-  listJournalEntries,
   type JournalEntriesFilter,
   type JournalEntrySummary,
+  listJournalEntries,
 } from "./journal-entries.service";
-import { toast } from "sonner";
 
 export interface ExportAccountingOptions {
   filters: JournalEntriesFilter;
@@ -19,9 +20,7 @@ export interface ExportAccountingOptions {
   fileNamePrefix?: string;
 }
 
-export async function exportJournalEntriesToExcel(
-  options: ExportAccountingOptions
-): Promise<void> {
+export async function exportJournalEntriesToExcel(options: ExportAccountingOptions): Promise<void> {
   const { filters, journalTitle, fileNamePrefix } = options;
 
   try {
@@ -50,11 +49,11 @@ export async function exportJournalEntriesToExcel(
     const rows: Array<Record<string, string | number>> = entries.map((entry, index) => ({
       "N°": index + 1,
       "Código Asiento": entry.number,
-      "Fecha": entry.date,
+      Fecha: entry.date,
       "Libro / Subdiario": entry.daily,
       "Glosa / Concepto": entry.concept,
-      "Responsable": entry.responsible || "Sistema",
-      "Estado": entry.status,
+      Responsable: entry.responsible || "Sistema",
+      Estado: entry.status,
       "Total (S/)": Number(entry.total.toFixed(2)),
     }));
 
@@ -65,11 +64,11 @@ export async function exportJournalEntriesToExcel(
     rows.push({
       "N°": "",
       "Código Asiento": "",
-      "Fecha": "",
+      Fecha: "",
       "Libro / Subdiario": "",
       "Glosa / Concepto": "TOTAL GENERAL (S/)",
-      "Responsable": "",
-      "Estado": "",
+      Responsable: "",
+      Estado: "",
       "Total (S/)": Number(totalSum.toFixed(2)),
     });
 
@@ -79,14 +78,14 @@ export async function exportJournalEntriesToExcel(
 
     // Ancho de columnas
     worksheet["!cols"] = [
-      { wch: 5 },   // N°
-      { wch: 18 },  // Código Asiento
-      { wch: 12 },  // Fecha
-      { wch: 18 },  // Libro / Subdiario
-      { wch: 50 },  // Glosa / Concepto
-      { wch: 18 },  // Responsable
-      { wch: 12 },  // Estado
-      { wch: 15 },  // Total (S/)
+      { wch: 5 }, // N°
+      { wch: 18 }, // Código Asiento
+      { wch: 12 }, // Fecha
+      { wch: 18 }, // Libro / Subdiario
+      { wch: 50 }, // Glosa / Concepto
+      { wch: 18 }, // Responsable
+      { wch: 12 }, // Estado
+      { wch: 15 }, // Total (S/)
     ];
 
     XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
@@ -94,16 +93,15 @@ export async function exportJournalEntriesToExcel(
     // Nombre dinámico del archivo
     const todayStr = new Date().toISOString().slice(0, 10);
     const prefix =
-      fileNamePrefix ||
-      (isCash ? "Reporte_Contabilidad_Caja" : "Reporte_Libro_Diario_Asientos");
+      fileNamePrefix || (isCash ? "Reporte_Contabilidad_Caja" : "Reporte_Libro_Diario_Asientos");
     const finalFileName = `${prefix}_${todayStr}.xlsx`;
 
     // Descargar en navegador
     XLSX.writeFile(workbook, finalFileName);
 
     toast.success(`Archivo "${finalFileName}" exportado exitosamente.`);
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("[accounting-export] Error al exportar XLSX:", error);
-    toast.error(error.message || "Error al generar el archivo Excel.");
+    toast.error(errorMessage(error, "Error al generar el archivo Excel."));
   }
 }

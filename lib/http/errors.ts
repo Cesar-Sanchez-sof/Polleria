@@ -5,7 +5,7 @@ export class DomainError extends Error {
   constructor(
     message: string,
     public statusCode: number = 400,
-    public details?: unknown
+    public details?: unknown,
   ) {
     super(message);
     this.name = "DomainError";

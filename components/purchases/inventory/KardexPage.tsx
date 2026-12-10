@@ -8,15 +8,6 @@ interface KardexProduct {
   unitOfMeasure: string;
 }
 
-export function KardexPage({
-  products,
-}: Readonly<{ products: KardexProduct[] }>) {
-  return (
-    <KardexDialog
-      inline
-      open
-      onOpenChange={() => undefined}
-      products={products}
-    />
-  );
+export function KardexPage({ products }: Readonly<{ products: KardexProduct[] }>) {
+  return <KardexDialog inline open onOpenChange={() => undefined} products={products} />;
 }

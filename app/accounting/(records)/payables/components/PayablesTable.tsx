@@ -1,22 +1,16 @@
 "use client";
 
-import { SegmentedTabs } from "@/components/shared/SegmentedTabs";
-import React, { useState, useMemo } from "react";
-import {
-  CreditCard,
-  Eye,
-  AlertCircle,
-  BookOpen,
-  Building2,
-} from "lucide-react";
-import type { PayableInvoice } from "@/lib/services/accounting/accounting-payables.service";
-import { DataTable, type DataTableColumn } from "@/components/shared/DataTable";
+import { AlertCircle, BookOpen, Building2, CreditCard, Eye } from "lucide-react";
+import React, { useMemo, useState } from "react";
 import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
+import { DataTable, type DataTableColumn } from "@/components/shared/DataTable";
 import { RowActions } from "@/components/shared/RowActions";
+import { SegmentedTabs } from "@/components/shared/SegmentedTabs";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Tag } from "@/components/shared/TagCell";
-import { PayablePaymentDialog } from "./PayablePaymentDialog";
+import type { PayableInvoice } from "@/lib/services/accounting/accounting-payables.service";
 import { PayableDetailDialog } from "./PayableDetailDialog";
+import { PayablePaymentDialog } from "./PayablePaymentDialog";
 import { filterPayables, type PayableStatusFilter, type PayablesFilters } from "./payables-filters";
 
 interface PayablesTableProps {
@@ -28,7 +22,14 @@ interface PayablesTableProps {
   filtersOpen: boolean;
 }
 
-export function PayablesTable({ invoices, paymentTypes, onRefresh, filters, onFiltersChange, filtersOpen }: PayablesTableProps) {
+export function PayablesTable({
+  invoices,
+  paymentTypes,
+  onRefresh,
+  filters,
+  onFiltersChange,
+  filtersOpen,
+}: PayablesTableProps) {
   const { search, status: statusFilter, onlyOverdue, sortOrder } = filters;
   const setStatusFilter = (status: PayableStatusFilter) => onFiltersChange({ ...filters, status });
   const setOnlyOverdue = (value: boolean) => onFiltersChange({ ...filters, onlyOverdue: value });
@@ -144,7 +145,10 @@ export function PayablesTable({ invoices, paymentTypes, onRefresh, filters, onFi
       header: "Estado",
       align: "center",
       cell: (inv) => (
-        <StatusBadge tone={inv.status === "Pagado" ? "success" : inv.status === "Parcial" ? "info" : "warning"} size="sm">
+        <StatusBadge
+          tone={inv.status === "Pagado" ? "success" : inv.status === "Parcial" ? "info" : "warning"}
+          size="sm"
+        >
           {inv.status === "Pagado" ? "Cancelado" : inv.status}
         </StatusBadge>
       ),
@@ -184,7 +188,13 @@ export function PayablesTable({ invoices, paymentTypes, onRefresh, filters, onFi
               hidden: inv.pendingBalance <= 0,
               onClick: () => handleOpenPayment(inv),
             },
-            { key: "detail", label: "Ver detalle del comprobante y asientos", icon: <Eye />, tone: "neutral", onClick: () => handleOpenDetail(inv) },
+            {
+              key: "detail",
+              label: "Ver detalle del comprobante y asientos",
+              icon: <Eye />,
+              tone: "neutral",
+              onClick: () => handleOpenDetail(inv),
+            },
           ]}
         />
       ),
@@ -193,16 +203,19 @@ export function PayablesTable({ invoices, paymentTypes, onRefresh, filters, onFi
 
   return (
     <>
-      {filtersOpen && <AdvancedFilterBar
-        search={search}
-        onSearchChange={(value) => onFiltersChange({ ...filters, search: value })}
-        searchPlaceholder="Buscar por proveedor, RUC o N° comprobante..."
-        activeFilterCount={Number(statusFilter !== "todos") + Number(onlyOverdue)}
-        hasActiveFilters={Boolean(search.trim()) || statusFilter !== "todos" || onlyOverdue}
-        onClear={() => onFiltersChange({ ...filters, search: "", status: "todos", onlyOverdue: false })}
-        resultCount={filtered.length}
-        itemLabel={`de ${invoices.length} comprobantes`}
-      >
+      {filtersOpen && (
+        <AdvancedFilterBar
+          search={search}
+          onSearchChange={(value) => onFiltersChange({ ...filters, search: value })}
+          searchPlaceholder="Buscar por proveedor, RUC o N° comprobante..."
+          activeFilterCount={Number(statusFilter !== "todos") + Number(onlyOverdue)}
+          hasActiveFilters={Boolean(search.trim()) || statusFilter !== "todos" || onlyOverdue}
+          onClear={() =>
+            onFiltersChange({ ...filters, search: "", status: "todos", onlyOverdue: false })
+          }
+          resultCount={filtered.length}
+          itemLabel={`de ${invoices.length} comprobantes`}
+        >
           <SegmentedTabs
             ariaLabel="Filtrar por estado"
             value={statusFilter}
@@ -210,9 +223,24 @@ export function PayablesTable({ invoices, paymentTypes, onRefresh, filters, onFi
             className="max-w-full overflow-x-auto"
             items={[
               { value: "todos", label: "Todos", count: invoices.length, tone: "brand" },
-              { value: "Pendiente", label: "Pendientes", count: invoices.filter((i) => i.status === "Pendiente").length, tone: "danger" },
-              { value: "Parcial", label: "Amortización Parcial", count: invoices.filter((i) => i.status === "Parcial").length, tone: "info" },
-              { value: "Pagado", label: "Cancelados", count: invoices.filter((i) => i.status === "Pagado").length, tone: "success" },
+              {
+                value: "Pendiente",
+                label: "Pendientes",
+                count: invoices.filter((i) => i.status === "Pendiente").length,
+                tone: "danger",
+              },
+              {
+                value: "Parcial",
+                label: "Amortización Parcial",
+                count: invoices.filter((i) => i.status === "Parcial").length,
+                tone: "info",
+              },
+              {
+                value: "Pagado",
+                label: "Cancelados",
+                count: invoices.filter((i) => i.status === "Pagado").length,
+                tone: "success",
+              },
             ]}
           />
 
@@ -231,7 +259,8 @@ export function PayablesTable({ invoices, paymentTypes, onRefresh, filters, onFi
           >
             Solo Vencidos (&gt; 30 días)
           </button>
-      </AdvancedFilterBar>}
+        </AdvancedFilterBar>
+      )}
 
       <DataTable
         columns={columns}

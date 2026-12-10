@@ -46,7 +46,10 @@ describe("buildClosingLines", () => {
 
     expect(closing.result).toBe(450);
     expect(closing.lines.map((l) => l.accountId)).toEqual([1, 2, 3, RETAINED]);
-    expect(closing.lines.find((l) => l.accountId === RETAINED)).toMatchObject({ credit: 450, debit: 0 });
+    expect(closing.lines.find((l) => l.accountId === RETAINED)).toMatchObject({
+      credit: 450,
+      debit: 0,
+    });
     const debit = closing.lines.reduce((s, l) => s + l.debit, 0);
     const credit = closing.lines.reduce((s, l) => s + l.credit, 0);
     expect(debit).toBe(credit);
@@ -62,11 +65,18 @@ describe("buildClosingLines", () => {
     )!;
 
     expect(closing.result).toBe(-150);
-    expect(closing.lines.find((l) => l.accountId === RETAINED)).toMatchObject({ debit: 150, credit: 0 });
+    expect(closing.lines.find((l) => l.accountId === RETAINED)).toMatchObject({
+      debit: 150,
+      credit: 0,
+    });
   });
 
   it("devuelve null si no hay saldos de resultados", () => {
-    expect(buildClosingLines([{ accountId: 9, type: "Activo", debit: 10, credit: 0 }], RETAINED)).toBeNull();
-    expect(buildClosingLines([{ accountId: 1, type: "Ingreso", debit: 5, credit: 5 }], RETAINED)).toBeNull();
+    expect(
+      buildClosingLines([{ accountId: 9, type: "Activo", debit: 10, credit: 0 }], RETAINED),
+    ).toBeNull();
+    expect(
+      buildClosingLines([{ accountId: 1, type: "Ingreso", debit: 5, credit: 5 }], RETAINED),
+    ).toBeNull();
   });
 });

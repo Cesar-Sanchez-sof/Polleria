@@ -12,9 +12,9 @@ import type { WidgetDateRange } from "./widget-schema";
 export interface LimaDateParts {
   year: number;
   month: number; // 1-12
-  day: number;   // 1-31
-  hour: number;  // 0-23
-  minute: number;// 0-59
+  day: number; // 1-31
+  hour: number; // 0-23
+  minute: number; // 0-59
 }
 
 /**
@@ -88,7 +88,7 @@ export function getLimaTodayRange(refDate: Date = new Date()): [string, string] 
  */
 export function resolveDateRange(
   dateRange: WidgetDateRange,
-  refDate: Date = new Date()
+  refDate: Date = new Date(),
 ): [string, string] {
   const parts = getLimaDateParts(refDate);
   const todayUtc = new Date(Date.UTC(parts.year, parts.month - 1, parts.day));
@@ -155,7 +155,7 @@ export function resolveDateRange(
  */
 export function resolvePreviousRange(
   dateRange: WidgetDateRange,
-  refDate: Date = new Date()
+  refDate: Date = new Date(),
 ): [string, string] {
   const parts = getLimaDateParts(refDate);
   const todayUtc = new Date(Date.UTC(parts.year, parts.month - 1, parts.day));
@@ -242,7 +242,7 @@ export function resolvePreviousRange(
  */
 export function resolveCrossFilterDateRange(
   rawVal: unknown,
-  granularity?: string
+  granularity?: string,
 ): [string, string] | null {
   const gran = granularity || "month";
   if (gran === "hour" || gran === "hourOfDay" || gran === "weekday") {

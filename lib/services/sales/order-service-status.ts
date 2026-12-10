@@ -26,7 +26,7 @@ function isPendingService(item: ServableItem): boolean {
 export function assertItemsServed(
   orderCode: string,
   items: ServableItem[],
-  orderStatus?: string
+  orderStatus?: string,
 ): void {
   // Un pedido marcado "Served" ya fue entregado completo (incluye pedidos anteriores a la sincronización de ítems).
   if (orderStatus === "Served") return;
@@ -36,6 +36,6 @@ export function assertItemsServed(
 
   const detail = pending.map((it) => `${it.product.name} x${it.quantity}`).join(", ");
   throw new ValidationError(
-    `No se puede cobrar el pedido ${orderCode}: aún no se ha servido ${detail}. Marque el pedido como servido antes de cobrar.`
+    `No se puede cobrar el pedido ${orderCode}: aún no se ha servido ${detail}. Marque el pedido como servido antes de cobrar.`,
   );
 }

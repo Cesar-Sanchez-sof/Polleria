@@ -1,8 +1,8 @@
 "use server";
 
-import { prisma } from "@/lib/prisma";
-import { ProductType, InventoryMovementType, AffectationIgv } from "@prisma/client";
+import { AffectationIgv, InventoryMovementType, ProductType } from "@prisma/client";
 import { requirePermission } from "@/lib/auth/permissions";
+import { prisma } from "@/lib/prisma";
 
 export interface ProductInput {
   name: string;
@@ -140,7 +140,7 @@ export async function registerInventoryAdjustment(
   productId: number,
   actualQuantity: number,
   reason: string,
-  movementType: InventoryMovementType = InventoryMovementType.Adjustment
+  movementType: InventoryMovementType = InventoryMovementType.Adjustment,
 ) {
   await requirePermission("inventario.editar");
   if (actualQuantity < 0) {

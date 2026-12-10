@@ -1,19 +1,15 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
-import { Button } from "@/components/ui/button";
-import { SupplierDialog } from "./SupplierDialog";
-import { setSupplierStatus } from "@/lib/services/purchases/supplier";
+import { Building2, Edit2, Mail, Phone, Plus, Power, User, Users } from "lucide-react";
+import React, { useMemo, useState } from "react";
 import { toast } from "sonner";
+import { AdvancedFilterBar, normalizeFilterText } from "@/components/shared/AdvancedFilterBar";
 import { DataTable, type DataTableColumn } from "@/components/shared/DataTable";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
-import {
-  AdvancedFilterBar,
-  normalizeFilterText,
-} from "@/components/shared/AdvancedFilterBar";
 import { RowActions } from "@/components/shared/RowActions";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Tag } from "@/components/shared/TagCell";
+import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
@@ -21,16 +17,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Plus,
-  Edit2,
-  Power,
-  Building2,
-  Phone,
-  Mail,
-  User,
-  Users,
-} from "lucide-react";
+import { setSupplierStatus } from "@/lib/services/purchases/supplier";
+import { errorMessage } from "@/lib/utils/error-message";
+import { SupplierDialog } from "./SupplierDialog";
 
 export interface Supplier {
   id: number;
@@ -143,15 +132,11 @@ export function SuppliersTable({ initialSuppliers }: SuppliersTableProps) {
     try {
       await setSupplierStatus(supplier.id, newStatus);
       setSuppliers((prev) =>
-        prev.map((p) =>
-          p.id === supplier.id ? { ...p, active: newStatus } : p
-        )
+        prev.map((p) => (p.id === supplier.id ? { ...p, active: newStatus } : p)),
       );
-      toast.success(
-        `Proveedor ${newStatus ? "activado" : "desactivado"} exitosamente`
-      );
-    } catch (err: any) {
-      toast.error(err.message || "Error al cambiar estado");
+      toast.success(`Proveedor ${newStatus ? "activado" : "desactivado"} exitosamente`);
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "Error al cambiar estado"));
     }
   };
 
@@ -226,12 +211,17 @@ export function SuppliersTable({ initialSuppliers }: SuppliersTableProps) {
             </div>
           ) : null}
           {p.email ? (
-            <div className="flex items-center gap-1.5 truncate text-muted-foreground" title={p.email}>
+            <div
+              className="flex items-center gap-1.5 truncate text-muted-foreground"
+              title={p.email}
+            >
               <Mail className="h-3 w-3 shrink-0 text-amber-600" />
               <span className="truncate">{p.email}</span>
             </div>
           ) : null}
-          {!p.phone && !p.email && <span className="text-muted-foreground/60">Sin canales registrados</span>}
+          {!p.phone && !p.email && (
+            <span className="text-muted-foreground/60">Sin canales registrados</span>
+          )}
         </div>
       ),
     },
@@ -257,7 +247,13 @@ export function SuppliersTable({ initialSuppliers }: SuppliersTableProps) {
         <RowActions
           size="sm"
           actions={[
-            { key: "edit", label: "Editar proveedor", icon: <Edit2 />, tone: "amber", onClick: () => handleEdit(p) },
+            {
+              key: "edit",
+              label: "Editar proveedor",
+              icon: <Edit2 />,
+              tone: "amber",
+              onClick: () => handleEdit(p),
+            },
             {
               key: "toggle",
               label: p.active ? "Desactivar proveedor" : "Activar proveedor",
@@ -284,98 +280,102 @@ export function SuppliersTable({ initialSuppliers }: SuppliersTableProps) {
         enableAddNew
         addNewLabel="Nuevo proveedor"
         onAddNew={handleNew}
-      >
-      </ModuleHeader>
+      ></ModuleHeader>
 
       <main className="relative flex-1 w-full min-w-0 p-3 sm:p-4 md:p-6">
         <div className="space-y-6">
-
-      {filtersOpen && <AdvancedFilterBar
-        search={search}
-        onSearchChange={setSearch}
-        searchPlaceholder="Buscar RUC, razón social, contacto, dirección o teléfono..."
-        activeFilterCount={activeFilterCount}
-        hasActiveFilters={hasActiveFilter}
-        onClear={clearFilters}
-        resultCount={filtered.length}
-        itemLabel={`de ${totalSuppliers} proveedores`}
-      >
-        <FilterSelect
-          label="Estado"
-          value={statusFilter}
-          onValueChange={(value) => setStatusFilter(value as typeof statusFilter)}
-          options={[
-            { value: "all", label: `Todos (${totalSuppliers})` },
-            { value: "active", label: `Activos (${activeSuppliers})` },
-            { value: "inactive", label: `Inactivos (${inactiveSuppliers})` },
-          ]}
-        />
-        <FilterSelect
-          label="Documento"
-          value={documentFilter}
-          onValueChange={(value) => setDocumentFilter(value as typeof documentFilter)}
-          options={[
-            { value: "all", label: "Todo documento" },
-            { value: "ruc", label: `RUC (${withRuc})` },
-            { value: "dni", label: "DNI / otros" },
-          ]}
-        />
-        <FilterSelect
-          label="Contacto"
-          value={contactFilter}
-          onValueChange={(value) => setContactFilter(value as typeof contactFilter)}
-          options={[
-            { value: "all", label: "Cualquier contacto" },
-            { value: "complete", label: "Teléfono y correo" },
-            { value: "incomplete", label: "Datos incompletos" },
-            { value: "without_phone", label: "Sin teléfono" },
-            { value: "without_email", label: "Sin correo" },
-          ]}
-        />
-      </AdvancedFilterBar>}
-
-      {/* ── Tabla de Proveedores ── */}
-      <DataTable
-        columns={columns}
-        rows={filtered}
-        rowKey={(p) => p.id}
-        defaultSort={{ key: "businessName", direction: "asc" }}
-        pageResetKey={`${search}|${statusFilter}|${documentFilter}|${contactFilter}`}
-        pagination={{ defaultPageSize: 15, itemLabel: "proveedores" }}
-        emptyState={{
-          icon: <Building2 className="h-7 w-7" />,
-          title: hasActiveFilter
-            ? "No se encontraron proveedores con esos filtros"
-            : "Aún no tienes proveedores registrados",
-          description: hasActiveFilter
-            ? "Prueba cambiando los términos de búsqueda o selecciona otro filtro."
-            : "Comienza registrando a tus distribuidores e intermediarios para compras.",
-          action: hasActiveFilter ? (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                clearFilters();
-              }}
-              className="text-xs rounded-xl"
+          {filtersOpen && (
+            <AdvancedFilterBar
+              search={search}
+              onSearchChange={setSearch}
+              searchPlaceholder="Buscar RUC, razón social, contacto, dirección o teléfono..."
+              activeFilterCount={activeFilterCount}
+              hasActiveFilters={hasActiveFilter}
+              onClear={clearFilters}
+              resultCount={filtered.length}
+              itemLabel={`de ${totalSuppliers} proveedores`}
             >
-              Limpiar filtros
-            </Button>
-          ) : (
-            <Button size="sm" onClick={handleNew} className="flex cursor-pointer items-center gap-1.5 rounded-xl text-xs">
-              <Plus className="h-3.5 w-3.5" /> Registrar Primer Proveedor
-            </Button>
-          ),
-        }}
-      />
+              <FilterSelect
+                label="Estado"
+                value={statusFilter}
+                onValueChange={(value) => setStatusFilter(value as typeof statusFilter)}
+                options={[
+                  { value: "all", label: `Todos (${totalSuppliers})` },
+                  { value: "active", label: `Activos (${activeSuppliers})` },
+                  { value: "inactive", label: `Inactivos (${inactiveSuppliers})` },
+                ]}
+              />
+              <FilterSelect
+                label="Documento"
+                value={documentFilter}
+                onValueChange={(value) => setDocumentFilter(value as typeof documentFilter)}
+                options={[
+                  { value: "all", label: "Todo documento" },
+                  { value: "ruc", label: `RUC (${withRuc})` },
+                  { value: "dni", label: "DNI / otros" },
+                ]}
+              />
+              <FilterSelect
+                label="Contacto"
+                value={contactFilter}
+                onValueChange={(value) => setContactFilter(value as typeof contactFilter)}
+                options={[
+                  { value: "all", label: "Cualquier contacto" },
+                  { value: "complete", label: "Teléfono y correo" },
+                  { value: "incomplete", label: "Datos incompletos" },
+                  { value: "without_phone", label: "Sin teléfono" },
+                  { value: "without_email", label: "Sin correo" },
+                ]}
+              />
+            </AdvancedFilterBar>
+          )}
 
-      {/* ── Dialog ── */}
-      <SupplierDialog
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
-        supplierToEdit={supplierToEdit}
-        onSuccess={handleSuccess}
-      />
+          {/* ── Tabla de Proveedores ── */}
+          <DataTable
+            columns={columns}
+            rows={filtered}
+            rowKey={(p) => p.id}
+            defaultSort={{ key: "businessName", direction: "asc" }}
+            pageResetKey={`${search}|${statusFilter}|${documentFilter}|${contactFilter}`}
+            pagination={{ defaultPageSize: 15, itemLabel: "proveedores" }}
+            emptyState={{
+              icon: <Building2 className="h-7 w-7" />,
+              title: hasActiveFilter
+                ? "No se encontraron proveedores con esos filtros"
+                : "Aún no tienes proveedores registrados",
+              description: hasActiveFilter
+                ? "Prueba cambiando los términos de búsqueda o selecciona otro filtro."
+                : "Comienza registrando a tus distribuidores e intermediarios para compras.",
+              action: hasActiveFilter ? (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    clearFilters();
+                  }}
+                  className="text-xs rounded-xl"
+                >
+                  Limpiar filtros
+                </Button>
+              ) : (
+                <Button
+                  size="sm"
+                  onClick={handleNew}
+                  className="flex cursor-pointer items-center gap-1.5 rounded-xl text-xs"
+                >
+                  <Plus className="h-3.5 w-3.5" /> Registrar Primer Proveedor
+                </Button>
+              ),
+            }}
+          />
+
+          {/* ── Dialog ── */}
+          <SupplierDialog
+            open={dialogOpen}
+            onOpenChange={setDialogOpen}
+            supplierToEdit={supplierToEdit}
+            onSuccess={handleSuccess}
+          />
         </div>
       </main>
     </>

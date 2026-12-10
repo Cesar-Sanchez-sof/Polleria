@@ -15,13 +15,18 @@
  */
 
 import fs from "node:fs";
-import path from "node:path";
 import os from "node:os";
+import path from "node:path";
 import { monitorEventLoopDelay, performance } from "node:perf_hooks";
+import {
+  DeleteObjectCommand,
+  HeadBucketCommand,
+  PutObjectCommand,
+  S3Client,
+} from "@aws-sdk/client-s3";
 import { PrismaClient } from "@prisma/client";
 import { Redis } from "@upstash/redis";
-import { S3Client, HeadBucketCommand, PutObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
-import { buildCatalogUrls, API_CATALOG } from "./api-catalog.mjs";
+import { API_CATALOG, buildCatalogUrls } from "./api-catalog.mjs";
 
 // ---------------------------------------------------------------------------
 // 1. Carga segura de variables de entorno (.env) sin exponer secretos en logs
@@ -186,31 +191,54 @@ async function discoverSampleIds(baseUrl, cookieHeader) {
     const arr = Array.isArray(json)
       ? json
       : Array.isArray(json?.data)
-      ? json.data
-      : Array.isArray(json?.items)
-      ? json.items
-      : Array.isArray(json?.entries)
-      ? json.entries
-      : [];
+        ? json.data
+        : Array.isArray(json?.items)
+          ? json.items
+          : Array.isArray(json?.entries)
+            ? json.entries
+            : [];
     return arr[0]?.id ?? null;
   };
 
-  const [account, order, product, employee, contract, payroll, schedule, role, sale, journalEntry, cashSession] =
-    await Promise.all([
-      extractFirstId("/api/accounts", firstFrom),
-      extractFirstId("/api/orders", firstFrom),
-      extractFirstId("/api/products", firstFrom),
-      extractFirstId("/api/employees", firstFrom),
-      extractFirstId("/api/contracts", firstFrom),
-      extractFirstId("/api/payroll", firstFrom),
-      extractFirstId("/api/schedules", firstFrom),
-      extractFirstId("/api/roles", firstFrom),
-      extractFirstId("/api/sales", firstFrom),
-      extractFirstId("/api/journal-entries", firstFrom),
-      extractFirstId("/api/cash-sessions", (json) => json?.activeSession?.id ?? null),
-    ]);
+  const [
+    account,
+    order,
+    product,
+    employee,
+    contract,
+    payroll,
+    schedule,
+    role,
+    sale,
+    journalEntry,
+    cashSession,
+  ] = await Promise.all([
+    extractFirstId("/api/accounts", firstFrom),
+    extractFirstId("/api/orders", firstFrom),
+    extractFirstId("/api/products", firstFrom),
+    extractFirstId("/api/employees", firstFrom),
+    extractFirstId("/api/contracts", firstFrom),
+    extractFirstId("/api/payroll", firstFrom),
+    extractFirstId("/api/schedules", firstFrom),
+    extractFirstId("/api/roles", firstFrom),
+    extractFirstId("/api/sales", firstFrom),
+    extractFirstId("/api/journal-entries", firstFrom),
+    extractFirstId("/api/cash-sessions", (json) => json?.activeSession?.id ?? null),
+  ]);
 
-  return { account, order, product, employee, contract, payroll, schedule, role, sale, journalEntry, cashSession };
+  return {
+    account,
+    order,
+    product,
+    employee,
+    contract,
+    payroll,
+    schedule,
+    role,
+    sale,
+    journalEntry,
+    cashSession,
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -232,7 +260,9 @@ async function sweepAllReadApis(baseUrl, cookieHeader, endpoints) {
         domain: ep.domain,
         status: res.status,
         ms: Number((performance.now() - started).toFixed(1)),
-        ok: (res.status >= 200 && res.status < 400) || ep.expectedStatuses?.includes(res.status) === true,
+        ok:
+          (res.status >= 200 && res.status < 400) ||
+          ep.expectedStatuses?.includes(res.status) === true,
         expectedNotFound: ep.expectedStatuses?.includes(res.status) === true,
       });
     } catch (err) {
@@ -282,7 +312,14 @@ async function runVuStage({ baseUrl, cookieHeader, urls, vus, durationSec, isStr
       if (totalDelta > 0) cpuPercent = ((totalDelta - idleDelta) / totalDelta) * 100;
     }
     const memory = process.memoryUsage();
-    hostSamples.push({ cpuTotal, cpuIdle, cpuPercent, rssBytes: memory.rss, heapUsedBytes: memory.heapUsed, freeMemoryBytes: os.freemem() });
+    hostSamples.push({
+      cpuTotal,
+      cpuIdle,
+      cpuPercent,
+      rssBytes: memory.rss,
+      heapUsedBytes: memory.heapUsed,
+      freeMemoryBytes: os.freemem(),
+    });
   };
   sampleHost();
   const sampleTimer = setInterval(sampleHost, 500);
@@ -326,11 +363,16 @@ async function runVuStage({ baseUrl, cookieHeader, urls, vus, durationSec, isStr
 
   const totalRequests = success2xx + client4xx + server5xx + netErrors;
   const failureCount = server5xx + netErrors;
-  const errorRatePct = totalRequests > 0 ? Number(((failureCount / totalRequests) * 100).toFixed(2)) : 100;
+  const errorRatePct =
+    totalRequests > 0 ? Number(((failureCount / totalRequests) * 100).toFixed(2)) : 100;
   const latencyStats = summarizeLatencies(latencies);
   const resourceSamples = hostSamples.slice(1);
-  const avg = (key) => resourceSamples.length ? resourceSamples.reduce((sum, sample) => sum + sample[key], 0) / resourceSamples.length : 0;
-  const peak = (key) => resourceSamples.length ? Math.max(...resourceSamples.map((sample) => sample[key])) : 0;
+  const avg = (key) =>
+    resourceSamples.length
+      ? resourceSamples.reduce((sum, sample) => sum + sample[key], 0) / resourceSamples.length
+      : 0;
+  const peak = (key) =>
+    resourceSamples.length ? Math.max(...resourceSamples.map((sample) => sample[key])) : 0;
   const hostResources = {
     scope: "host del generador de carga (Node.js), no incluye métricas internas de PostgreSQL/Neon",
     cpuAveragePercent: Number(avg("cpuPercent").toFixed(1)),
@@ -339,7 +381,9 @@ async function runVuStage({ baseUrl, cookieHeader, urls, vus, durationSec, isStr
     processRssPeakMb: Number((peak("rssBytes") / 1024 ** 2).toFixed(1)),
     processHeapAverageMb: Number((avg("heapUsedBytes") / 1024 ** 2).toFixed(1)),
     processHeapPeakMb: Number((peak("heapUsedBytes") / 1024 ** 2).toFixed(1)),
-    hostFreeRamMinimumGb: Number((Math.min(...resourceSamples.map((sample) => sample.freeMemoryBytes)) / 1024 ** 3).toFixed(2)),
+    hostFreeRamMinimumGb: Number(
+      (Math.min(...resourceSamples.map((sample) => sample.freeMemoryBytes)) / 1024 ** 3).toFixed(2),
+    ),
   };
   const rps = Number((totalRequests / totalWallSec).toFixed(1));
   const slaPassed = latencyStats.p95 <= 3000 && errorRatePct < 5;
@@ -383,15 +427,12 @@ async function runRealtimeSseStress(baseUrl, cookieHeader, clientCount) {
         // Leer primer bloque (evento 'connected') sin bloquear indefinidamente
         const reader = res.body?.getReader();
         if (reader) {
-          await Promise.race([
-            reader.read(),
-            new Promise((r) => setTimeout(r, 1500)),
-          ]);
+          await Promise.race([reader.read(), new Promise((r) => setTimeout(r, 1500))]);
         }
       } catch (err) {
         if (err.name !== "AbortError") openedStatuses.push(0);
       }
-    })
+    }),
   );
 
   // Enviar 5 broadcasts simultáneos mientras las conexiones SSE siguen abiertas
@@ -408,8 +449,10 @@ async function runRealtimeSseStress(baseUrl, cookieHeader, clientCount) {
           payload: { loadTestProbe: true, seq: idx + 1 },
         }),
         signal: AbortSignal.timeout(5_000),
-      }).then((r) => r.status).catch(() => 0)
-    )
+      })
+        .then((r) => r.status)
+        .catch(() => 0),
+    ),
   );
 
   for (const ac of controllers) ac.abort();
@@ -446,7 +489,7 @@ async function runAuthBcryptBurst(baseUrl, username, password, parallelCount) {
         latencies.push(performance.now() - t0);
         failed++;
       }
-    })
+    }),
   );
 
   const wallMs = Number((performance.now() - started).toFixed(1));
@@ -493,7 +536,7 @@ async function probeNeonConcurrency(levels) {
             if (err?.code === "P2024") p2024++;
             else otherErrors++;
           }
-        })
+        }),
       );
 
       results.push({
@@ -543,7 +586,7 @@ async function probeRedisConcurrency(levels) {
             latencies.push(performance.now() - t0);
             errors++;
           }
-        })
+        }),
       );
 
       waves.push({
@@ -595,7 +638,7 @@ async function probeS3Concurrency({ withS3Write }) {
         headLatencies.push(performance.now() - t0);
         headErrors++;
       }
-    })
+    }),
   );
 
   let writeProbe = null;
@@ -616,7 +659,7 @@ async function probeS3Concurrency({ withS3Write }) {
               Key: key,
               Body: Buffer.from(`probe-${idx}`),
               ContentType: "text/plain",
-            })
+            }),
           );
           keysToDelete.push(key);
           writeLatencies.push(performance.now() - t0);
@@ -625,12 +668,12 @@ async function probeS3Concurrency({ withS3Write }) {
           writeLatencies.push(performance.now() - t0);
           writeErrors++;
         }
-      })
+      }),
     );
 
     // Limpieza inmediata de objetos de prueba
     await Promise.allSettled(
-      keysToDelete.map((Key) => s3.send(new DeleteObjectCommand({ Bucket: bucket, Key })))
+      keysToDelete.map((Key) => s3.send(new DeleteObjectCommand({ Bucket: bucket, Key }))),
     );
 
     writeProbe = {
@@ -657,7 +700,8 @@ async function probeReniecConcurrency({ baseUrl, cookieHeader, withReniec }) {
   if (!withReniec) {
     return {
       executed: false,
-      reason: "Omitido por defecto para proteger tu cuota de json.pe (ejecuta con --with-reniec para incluir 3 consultas paralelas).",
+      reason:
+        "Omitido por defecto para proteger tu cuota de json.pe (ejecuta con --with-reniec para incluir 3 consultas paralelas).",
     };
   }
 
@@ -686,7 +730,7 @@ async function probeReniecConcurrency({ baseUrl, cookieHeader, withReniec }) {
         latencies.push(performance.now() - t0);
         errors++;
       }
-    })
+    }),
   );
 
   return {
@@ -709,64 +753,92 @@ function generateMarkdownReport(report) {
   lines.push(`- **Fecha de ejecución:** ${report.timestamp}`);
   lines.push(`- **Objetivo (URL):** \`${report.config.baseUrl}\``);
   lines.push(`- **Modo:** \`${report.config.mode}\``);
-  lines.push(`- **Hardware local:** ${report.hardware.cpus} núcleos CPU | ${report.hardware.totalMemoryGb} GB RAM | Node ${report.hardware.nodeVersion} (${report.hardware.platform})`);
+  lines.push(
+    `- **Hardware local:** ${report.hardware.cpus} núcleos CPU | ${report.hardware.totalMemoryGb} GB RAM | Node ${report.hardware.nodeVersion} (${report.hardware.platform})`,
+  );
   lines.push("");
   lines.push("## 1. Veredicto de Capacidad (¿Cuántos usuarios simultáneos soporta?)");
   lines.push("");
-  lines.push(`> **Capacidad máxima saludable (SLA p95 <= 3,000 ms y error < 5%):** **${report.verdict.maxHealthyVus} usuarios concurrentes activos (VUs)**`);
-  lines.push(`> **Punto de quiebre / degradación detectado:** ${report.verdict.breakpointVus ? `**${report.verdict.breakpointVus} VUs** (${report.verdict.breakpointReason})` : `No alcanzado hasta ${report.verdict.maxTestedVus} VUs (puedes subir con \`--mode=stress --stages=100,200,300,400\`)`}`);
+  lines.push(
+    `> **Capacidad máxima saludable (SLA p95 <= 3,000 ms y error < 5%):** **${report.verdict.maxHealthyVus} usuarios concurrentes activos (VUs)**`,
+  );
+  lines.push(
+    `> **Punto de quiebre / degradación detectado:** ${report.verdict.breakpointVus ? `**${report.verdict.breakpointVus} VUs** (${report.verdict.breakpointReason})` : `No alcanzado hasta ${report.verdict.maxTestedVus} VUs (puedes subir con \`--mode=stress --stages=100,200,300,400\`)`}`,
+  );
   lines.push("");
 
   lines.push("## 2. Escalado HTTP de Todas las APIs (CA-01)");
   lines.push("");
-  lines.push(`- **Rutas de lectura cubiertas en barrido inicial:** ${report.apiSweep.okCount}/${report.apiSweep.total} respondieron OK (<400)`);
+  lines.push(
+    `- **Rutas de lectura cubiertas en barrido inicial:** ${report.apiSweep.okCount}/${report.apiSweep.total} respondieron OK (<400)`,
+  );
   if (report.apiSweep.skippedCount > 0) {
-    lines.push(`- **Rutas por ID omitidas:** ${report.apiSweep.skippedCount} porque no había registros de muestra para consultar.`);
+    lines.push(
+      `- **Rutas por ID omitidas:** ${report.apiSweep.skippedCount} porque no había registros de muestra para consultar.`,
+    );
   }
   if (report.apiSweep.failedRoutes.length > 0) {
     lines.push("- **Rutas con error real durante el barrido:**");
     for (const failed of report.apiSweep.failedRoutes) {
-      lines.push(`  - \`${failed.route}\` → HTTP ${failed.status}${failed.error ? ` (${failed.error})` : ""} · ${failed.ms} ms`);
+      lines.push(
+        `  - \`${failed.route}\` → HTTP ${failed.status}${failed.error ? ` (${failed.error})` : ""} · ${failed.ms} ms`,
+      );
     }
   }
   if (report.apiSweep.expectedNotFoundCount > 0) {
-    lines.push(`- **Muestras de archivo ausentes (404 esperado):** ${report.apiSweep.expectedNotFoundCount}.`);
+    lines.push(
+      `- **Muestras de archivo ausentes (404 esperado):** ${report.apiSweep.expectedNotFoundCount}.`,
+    );
   }
   if (Array.isArray(report.apiSweep.slowestRoutes) && report.apiSweep.slowestRoutes.length > 0) {
     lines.push(
       `- **Endpoints más lentos en barrido:** ${report.apiSweep.slowestRoutes
         .slice(0, 5)
         .map((r) => `\`${r.route}\` (${r.ms} ms)`)
-        .join(", ")}`
+        .join(", ")}`,
     );
   }
   lines.push("");
-  lines.push("| VUs | Requests | RPS | p50 (ms) | p95 (ms) | p99 (ms) | Max (ms) | Error % | SLA |");
+  lines.push(
+    "| VUs | Requests | RPS | p50 (ms) | p95 (ms) | p99 (ms) | Max (ms) | Error % | SLA |",
+  );
   lines.push("| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |");
   for (const s of report.vuStages) {
     lines.push(
-      `| **${s.vus}** | ${s.totalRequests} | ${s.rps} | ${s.latency.p50} | ${s.latency.p95} | ${s.latency.p99} | ${s.latency.max} | ${s.errorRatePct}% | ${s.slaPassed ? "PASA" : "QUIEBRE"} |`
+      `| **${s.vus}** | ${s.totalRequests} | ${s.rps} | ${s.latency.p50} | ${s.latency.p95} | ${s.latency.p99} | ${s.latency.max} | ${s.errorRatePct}% | ${s.slaPassed ? "PASA" : "QUIEBRE"} |`,
     );
   }
   lines.push("");
   lines.push("### CPU y RAM durante cada escalón (host del generador de carga)");
-  lines.push("CPU/RAM de este equipo y del proceso Node del generador; no son métricas internas del servidor remoto ni de Neon.");
+  lines.push(
+    "CPU/RAM de este equipo y del proceso Node del generador; no son métricas internas del servidor remoto ni de Neon.",
+  );
   lines.push("");
-  lines.push("| VUs | CPU promedio / pico | RAM Node RSS promedio / pico | Heap Node pico | RAM libre mínima host |");
+  lines.push(
+    "| VUs | CPU promedio / pico | RAM Node RSS promedio / pico | Heap Node pico | RAM libre mínima host |",
+  );
   lines.push("| :---: | :---: | :---: | :---: | :---: |");
   for (const s of report.vuStages) {
-    lines.push(`| ${s.vus} | ${s.hostResources.cpuAveragePercent}% / ${s.hostResources.cpuPeakPercent}% | ${s.hostResources.processRssAverageMb} / ${s.hostResources.processRssPeakMb} MB | ${s.hostResources.processHeapPeakMb} MB | ${s.hostResources.hostFreeRamMinimumGb} GB |`);
+    lines.push(
+      `| ${s.vus} | ${s.hostResources.cpuAveragePercent}% / ${s.hostResources.cpuPeakPercent}% | ${s.hostResources.processRssAverageMb} / ${s.hostResources.processRssPeakMb} MB | ${s.hostResources.processHeapPeakMb} MB | ${s.hostResources.hostFreeRamMinimumGb} GB |`,
+    );
   }
   lines.push("");
-  lines.push(`- **Concurrencia SSE (\`/api/realtime\`):** ${report.sseStress.connectedOk}/${report.sseStress.requestedClients} clientes simultáneos conectados, ${report.sseStress.broadcastsOk}/5 broadcasts entregados (${report.sseStress.elapsedMs} ms).`);
+  lines.push(
+    `- **Concurrencia SSE (\`/api/realtime\`):** ${report.sseStress.connectedOk}/${report.sseStress.requestedClients} clientes simultáneos conectados, ${report.sseStress.broadcastsOk}/5 broadcasts entregados (${report.sseStress.elapsedMs} ms).`,
+  );
   lines.push("");
 
   lines.push("## 3. Concurrencia Asíncrona TypeScript / CPU (CA-02)");
   lines.push("");
-  lines.push(`- **Ráfaga paralela de Login (\`POST /api/auth/login\` con \`bcryptjs\` 12 rounds):**`);
+  lines.push(
+    `- **Ráfaga paralela de Login (\`POST /api/auth/login\` con \`bcryptjs\` 12 rounds):**`,
+  );
   lines.push(`  - Logins simultáneos: **${report.authBurst.parallelLogins}**`);
   lines.push(`  - Exitosos / Fallidos: **${report.authBurst.ok} / ${report.authBurst.failed}**`);
-  lines.push(`  - Throughput CPU auth: **${report.authBurst.rps} logins/seg** | p50: **${report.authBurst.latency.p50} ms** | p95: **${report.authBurst.latency.p95} ms**`);
+  lines.push(
+    `  - Throughput CPU auth: **${report.authBurst.rps} logins/seg** | p50: **${report.authBurst.latency.p50} ms** | p95: **${report.authBurst.latency.p95} ms**`,
+  );
   lines.push("");
 
   lines.push("## 4. Concurrencia a Base de Datos y Recursos Externos (CA-03)");
@@ -776,7 +848,9 @@ function generateMarkdownReport(report) {
     lines.push("| Concurrencia | OK | Error P2024 | Otros | Wall (ms) | p50 (ms) | p95 (ms) |");
     lines.push("| :---: | :---: | :---: | :---: | :---: | :---: | :---: |");
     for (const w of report.external.neon.waves) {
-      lines.push(`| ${w.concurrency} | ${w.ok} | ${w.p2024} | ${w.otherErrors} | ${w.wallMs} | ${w.latency.p50} | ${w.latency.p95} |`);
+      lines.push(
+        `| ${w.concurrency} | ${w.ok} | ${w.p2024} | ${w.otherErrors} | ${w.wallMs} | ${w.latency.p50} | ${w.latency.p95} |`,
+      );
     }
     lines.push("");
   }
@@ -785,22 +859,30 @@ function generateMarkdownReport(report) {
     lines.push("| Concurrencia | OK | Errores | Wall (ms) | p50 (ms) | p95 (ms) |");
     lines.push("| :---: | :---: | :---: | :---: | :---: | :---: | :---: |");
     for (const w of report.external.redis.waves) {
-      lines.push(`| ${w.concurrency} | ${w.ok} | ${w.errors} | ${w.wallMs} | ${w.latency.p50} | ${w.latency.p95} |`);
+      lines.push(
+        `| ${w.concurrency} | ${w.ok} | ${w.errors} | ${w.wallMs} | ${w.latency.p50} | ${w.latency.p95} |`,
+      );
     }
     lines.push("");
   }
   if (report.external.s3.configured) {
     lines.push("### 4.3. AWS S3 / Neon Object Storage");
     lines.push(`- **Bucket:** \`${report.external.s3.bucket}\``);
-    lines.push(`- **15 HeadBucket paralelos:** ${report.external.s3.headConcurrency15.ok}/15 OK | p50: ${report.external.s3.headConcurrency15.latency.p50} ms | p95: ${report.external.s3.headConcurrency15.latency.p95} ms`);
+    lines.push(
+      `- **15 HeadBucket paralelos:** ${report.external.s3.headConcurrency15.ok}/15 OK | p50: ${report.external.s3.headConcurrency15.latency.p50} ms | p95: ${report.external.s3.headConcurrency15.latency.p95} ms`,
+    );
     if (report.external.s3.writeProbe) {
-      lines.push(`- **10 PutObject paralelos (+ limpieza):** ${report.external.s3.writeProbe.ok}/10 OK | p95: ${report.external.s3.writeProbe.latency.p95} ms`);
+      lines.push(
+        `- **10 PutObject paralelos (+ limpieza):** ${report.external.s3.writeProbe.ok}/10 OK | p95: ${report.external.s3.writeProbe.latency.p95} ms`,
+      );
     }
     lines.push("");
   }
   lines.push("### 4.4. RENIEC / SUNAT (`json.pe`)");
   if (report.external.reniec.executed) {
-    lines.push(`- **3 consultas paralelas:** ${report.external.reniec.ok}/3 OK | Fuentes: ${report.external.reniec.sources.join(", ")} | p95: ${report.external.reniec.latency.p95} ms`);
+    lines.push(
+      `- **3 consultas paralelas:** ${report.external.reniec.ok}/3 OK | Fuentes: ${report.external.reniec.sources.join(", ")} | p95: ${report.external.reniec.latency.p95} ms`,
+    );
   } else {
     lines.push(`- ${report.external.reniec.reason}`);
   }
@@ -820,10 +902,12 @@ async function main() {
   console.log(" SEGUNDA EVALUACIÓN: CARGA, ESTRÉS Y CONCURRENCIA (LOCAL + EXTERNOS) ");
   console.log("======================================================================");
   console.log(`Target URL       : ${args.baseUrl}`);
-  console.log(`Modo             : ${args.mode} | VUs escalados: [${args.stages.join(" -> ")}] (${args.duration}s/escalón)`);
+  console.log(
+    `Modo             : ${args.mode} | VUs escalados: [${args.stages.join(" -> ")}] (${args.duration}s/escalón)`,
+  );
   console.log(`Catálogo APIs    : ${API_CATALOG.length} rutas totales en app/api/`);
   console.log(
-    `Servicios .env   : Neon=${envStatus.neon ? "OK" : "NO"} | S3=${envStatus.s3 ? "OK" : "NO"} | Redis=${envStatus.redis ? "OK" : "NO"} | RENIEC=${envStatus.reniec ? "OK" : "NO"}`
+    `Servicios .env   : Neon=${envStatus.neon ? "OK" : "NO"} | S3=${envStatus.s3 ? "OK" : "NO"} | Redis=${envStatus.redis ? "OK" : "NO"} | RENIEC=${envStatus.reniec ? "OK" : "NO"}`,
   );
 
   if (args.dryRun) {
@@ -861,7 +945,9 @@ async function main() {
   const skippedSampleRoutes = readEndpoints.filter((e) => !e.url);
   const safeReadEndpoints = readEndpoints.filter((e) => Boolean(e.url));
 
-  console.log(`\n[2/5] Barrido funcional de ${safeReadEndpoints.length} APIs de lectura seguras (CA-01)...`);
+  console.log(
+    `\n[2/5] Barrido funcional de ${safeReadEndpoints.length} APIs de lectura seguras (CA-01)...`,
+  );
   const sweep = await sweepAllReadApis(args.baseUrl, login.cookieHeader, safeReadEndpoints);
   const okUrls = sweep.filter((r) => r.ok).map((r) => r.url);
   const failedSweep = sweep.filter((r) => !r.ok);
@@ -871,20 +957,22 @@ async function main() {
     `      ⏱ Top más lentas en barrido: ${slowestSweepRoutes
       .slice(0, 4)
       .map((s) => `${s.route}(${s.ms}ms)`)
-      .join(", ")}`
+      .join(", ")}`,
   );
   if (failedSweep.length > 0) {
     console.log(
       `      ℹ Rutas con respuesta distinta de 2xx en barrido: ${failedSweep
         .slice(0, 6)
         .map((f) => `${f.route}(${f.status})`)
-        .join(", ")}${failedSweep.length > 6 ? "..." : ""}`
+        .join(", ")}${failedSweep.length > 6 ? "..." : ""}`,
     );
   }
 
   const targetUrls = okUrls.length > 0 ? okUrls : safeReadEndpoints.map((e) => e.url);
 
-  console.log(`\n[3/5] Escalado progresivo de Usuarios Virtuales para detectar capacidad y quiebre (CA-01)...`);
+  console.log(
+    `\n[3/5] Escalado progresivo de Usuarios Virtuales para detectar capacidad y quiebre (CA-01)...`,
+  );
   const vuStages = [];
   for (const vus of args.stages) {
     const stage = await runVuStage({
@@ -897,20 +985,22 @@ async function main() {
     });
     vuStages.push(stage);
     console.log(
-      `      VUs=${String(stage.vus).padStart(3)} | RPS=${String(stage.rps).padStart(5)} | p50=${String(stage.latency.p50).padStart(6)}ms | p95=${String(stage.latency.p95).padStart(6)}ms | err=${stage.errorRatePct}% | ${stage.slaPassed ? "PASA" : "QUIEBRE"}`
+      `      VUs=${String(stage.vus).padStart(3)} | RPS=${String(stage.rps).padStart(5)} | p50=${String(stage.latency.p50).padStart(6)}ms | p95=${String(stage.latency.p95).padStart(6)}ms | err=${stage.errorRatePct}% | ${stage.slaPassed ? "PASA" : "QUIEBRE"}`,
     );
   }
 
-  console.log(`\n[4/5] Concurrencia SSE (${args.sseClients} clientes) y ráfaga CPU bcrypt Login (CA-01 / CA-02)...`);
+  console.log(
+    `\n[4/5] Concurrencia SSE (${args.sseClients} clientes) y ráfaga CPU bcrypt Login (CA-01 / CA-02)...`,
+  );
   const sseStress = await runRealtimeSseStress(args.baseUrl, login.cookieHeader, args.sseClients);
   console.log(
-    `      ✔ SSE /api/realtime: ${sseStress.connectedOk}/${sseStress.requestedClients} conectados, ${sseStress.broadcastsOk}/5 broadcasts (${sseStress.elapsedMs} ms)`
+    `      ✔ SSE /api/realtime: ${sseStress.connectedOk}/${sseStress.requestedClients} conectados, ${sseStress.broadcastsOk}/5 broadcasts (${sseStress.elapsedMs} ms)`,
   );
 
   const authCount = args.mode === "stress" ? 12 : 6;
   const authBurst = await runAuthBcryptBurst(args.baseUrl, args.user, args.pass, authCount);
   console.log(
-    `      ✔ Auth Burst (${authCount} logins paralelos bcryptjs): ${authBurst.ok}/${authCount} OK | ${authBurst.rps} logins/s | p95=${authBurst.latency.p95}ms`
+    `      ✔ Auth Burst (${authCount} logins paralelos bcryptjs): ${authBurst.ok}/${authCount} OK | ${authBurst.rps} logins/s | p95=${authBurst.latency.p95}ms`,
   );
 
   console.log(`\n[5/5] Sonda de concurrencia real hacia servicios externos de .env (CA-03)...`);
@@ -920,21 +1010,25 @@ async function main() {
   const neonResult = await probeNeonConcurrency(neonLevels);
   if (neonResult.configured) {
     for (const w of neonResult.waves) {
-      console.log(`      ✔ Neon Pool x${w.concurrency}: ${w.ok}/${w.concurrency} OK | P2024=${w.p2024} | p95=${w.latency.p95}ms`);
+      console.log(
+        `      ✔ Neon Pool x${w.concurrency}: ${w.ok}/${w.concurrency} OK | P2024=${w.p2024} | p95=${w.latency.p95}ms`,
+      );
     }
   }
 
   const redisResult = await probeRedisConcurrency(redisLevels);
   if (redisResult.configured) {
     for (const w of redisResult.waves) {
-      console.log(`      ✔ Upstash Redis x${w.concurrency}: ${w.ok}/${w.concurrency} OK | p95=${w.latency.p95}ms`);
+      console.log(
+        `      ✔ Upstash Redis x${w.concurrency}: ${w.ok}/${w.concurrency} OK | p95=${w.latency.p95}ms`,
+      );
     }
   }
 
   const s3Result = await probeS3Concurrency({ withS3Write: args.withS3Write });
   if (s3Result.configured) {
     console.log(
-      `      ✔ S3 HeadBucket x15: ${s3Result.headConcurrency15.ok}/15 OK | p95=${s3Result.headConcurrency15.latency.p95}ms`
+      `      ✔ S3 HeadBucket x15: ${s3Result.headConcurrency15.ok}/15 OK | p95=${s3Result.headConcurrency15.latency.p95}ms`,
     );
   }
 
@@ -946,7 +1040,7 @@ async function main() {
   console.log(
     reniecResult.executed
       ? `      ✔ RENIEC json.pe x3: ${reniecResult.ok}/3 OK | p95=${reniecResult.latency.p95}ms`
-      : `      ℹ RENIEC: ${reniecResult.reason}`
+      : `      ℹ RENIEC: ${reniecResult.reason}`,
   );
 
   // Calcular veredicto
@@ -956,7 +1050,12 @@ async function main() {
 
   const report = {
     timestamp: new Date().toISOString(),
-    config: { baseUrl: args.baseUrl, mode: args.mode, stages: args.stages, durationSec: args.duration },
+    config: {
+      baseUrl: args.baseUrl,
+      mode: args.mode,
+      stages: args.stages,
+      durationSec: args.duration,
+    },
     hardware: {
       cpus: os.cpus().length,
       totalMemoryGb: Number((os.totalmem() / 1024 ** 3).toFixed(1)),
@@ -965,7 +1064,8 @@ async function main() {
       cpuModel: os.cpus()[0]?.model ?? "desconocido",
     },
     resourceMeasurement: {
-      scope: "CPU total del host y memoria del proceso Node.js que ejecuta la carga; no incluye el servidor remoto ni la base de datos Neon.",
+      scope:
+        "CPU total del host y memoria del proceso Node.js que ejecuta la carga; no incluye el servidor remoto ni la base de datos Neon.",
       samplingIntervalMs: 500,
     },
     verdict: {
@@ -981,7 +1081,11 @@ async function main() {
       okCount: okUrls.length,
       failedRoutes: failedSweep,
       skippedCount: skippedSampleRoutes.length,
-      skippedRoutes: skippedSampleRoutes.map((e) => ({ route: e.route, domain: e.domain, reason: "No existe un registro para usar como ID de muestra." })),
+      skippedRoutes: skippedSampleRoutes.map((e) => ({
+        route: e.route,
+        domain: e.domain,
+        reason: "No existe un registro para usar como ID de muestra.",
+      })),
       expectedNotFoundCount: sweep.filter((result) => result.expectedNotFound).length,
       slowestRoutes: slowestSweepRoutes,
     },
@@ -1005,9 +1109,13 @@ async function main() {
   fs.writeFileSync(jsonPath, JSON.stringify(report, null, 2), "utf8");
 
   console.log("\n======================================================================");
-  console.log(` VEREDICTO FINAL: Soporta ${report.verdict.maxHealthyVus} VUs saludables simultáneos`);
+  console.log(
+    ` VEREDICTO FINAL: Soporta ${report.verdict.maxHealthyVus} VUs saludables simultáneos`,
+  );
   if (report.verdict.breakpointVus) {
-    console.log(` PUNTO DE QUIEBRE: ${report.verdict.breakpointVus} VUs (${report.verdict.breakpointReason})`);
+    console.log(
+      ` PUNTO DE QUIEBRE: ${report.verdict.breakpointVus} VUs (${report.verdict.breakpointReason})`,
+    );
   }
   console.log(` Evidencia Markdown : ${mdPath}`);
   console.log(` Evidencia JSON     : ${jsonPath}`);

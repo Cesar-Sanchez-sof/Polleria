@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { NextRequest } from "next/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
   authorizeMock,
@@ -50,7 +50,11 @@ vi.mock("@/lib/prisma", () => {
       update: periodUpdateMock,
     },
     journalEntryDetail: { groupBy: detailGroupByMock },
-    journalEntry: { findMany: entryFindManyMock, updateMany: entryUpdateManyMock, create: entryCreateMock },
+    journalEntry: {
+      findMany: entryFindManyMock,
+      updateMany: entryUpdateManyMock,
+      create: entryCreateMock,
+    },
     cashSession: { count: cashSessionCountMock },
     accountingAccount: { findMany: accountFindManyMock },
   };
@@ -58,8 +62,8 @@ vi.mock("@/lib/prisma", () => {
   return { prisma: client };
 });
 
-import { POST, PATCH } from "@/app/api/accounting-periods/route";
 import { NextResponse } from "next/server";
+import { PATCH, POST } from "@/app/api/accounting-periods/route";
 
 function createJsonRequest(url: string, method: string, body: unknown): NextRequest {
   return new Request(url, {
@@ -80,7 +84,7 @@ describe("Accounting Periods API - Autenticación y Autorización (DEF-201)", ()
         ok: false,
         response: NextResponse.json(
           { error: "No tienes permiso para realizar esta acción" },
-          { status: 403 }
+          { status: 403 },
         ),
       });
 
@@ -123,7 +127,7 @@ describe("Accounting Periods API - Autenticación y Autorización (DEF-201)", ()
             userId: 42,
             status: "OPEN",
           }),
-        })
+        }),
       );
 
       // Verifica bitácora con actor real
@@ -132,7 +136,7 @@ describe("Accounting Periods API - Autenticación y Autorización (DEF-201)", ()
           actor: { userId: 42, username: "contador_real" },
           action: "CREATE",
           entityId: 101,
-        })
+        }),
       );
     });
   });
@@ -150,7 +154,7 @@ describe("Accounting Periods API - Autenticación y Autorización (DEF-201)", ()
         ok: false,
         response: NextResponse.json(
           { error: "No tienes permiso para realizar esta acción" },
-          { status: 403 }
+          { status: 403 },
         ),
       });
 
@@ -172,7 +176,11 @@ describe("Accounting Periods API - Autenticación y Autorización (DEF-201)", ()
         session: { userId: 99, username: "admin_real", role: "ADMIN" },
         superuser: true,
       });
-      periodFindUniqueMock.mockResolvedValueOnce({ id: 5, status: "OPEN", endDate: new Date("2026-10-31") });
+      periodFindUniqueMock.mockResolvedValueOnce({
+        id: 5,
+        status: "OPEN",
+        endDate: new Date("2026-10-31"),
+      });
       periodUpdateMock.mockImplementationOnce(async ({ data }) => ({
         id: 5,
         ...data,
@@ -194,7 +202,7 @@ describe("Accounting Periods API - Autenticación y Autorización (DEF-201)", ()
             status: "CLOSED",
             closedById: 99,
           }),
-        })
+        }),
       );
 
       expect(logAuditMock).toHaveBeenCalledWith(
@@ -202,7 +210,7 @@ describe("Accounting Periods API - Autenticación y Autorización (DEF-201)", ()
           actor: { userId: 99, username: "admin_real" },
           action: "STATUS_CHANGE",
           entityId: 5,
-        })
+        }),
       );
     });
 
@@ -212,7 +220,11 @@ describe("Accounting Periods API - Autenticación y Autorización (DEF-201)", ()
         session: { userId: 99, username: "admin_real", role: "ADMIN" },
         superuser: true,
       });
-      periodFindUniqueMock.mockResolvedValueOnce({ id: 5, status: "CLOSED", endDate: new Date("2026-10-31") });
+      periodFindUniqueMock.mockResolvedValueOnce({
+        id: 5,
+        status: "CLOSED",
+        endDate: new Date("2026-10-31"),
+      });
       periodUpdateMock.mockImplementationOnce(async ({ data }) => ({
         id: 5,
         ...data,
@@ -234,7 +246,7 @@ describe("Accounting Periods API - Autenticación y Autorización (DEF-201)", ()
             closedById: null,
             closedAt: null,
           }),
-        })
+        }),
       );
     });
 
@@ -248,11 +260,19 @@ describe("Accounting Periods API - Autenticación y Autorización (DEF-201)", ()
 
     it("no cierra el período si hay un asiento descuadrado y lo informa con 409", async () => {
       adminSession();
-      periodFindUniqueMock.mockResolvedValueOnce({ id: 5, status: "OPEN", endDate: new Date("2026-10-31") });
+      periodFindUniqueMock.mockResolvedValueOnce({
+        id: 5,
+        status: "OPEN",
+        endDate: new Date("2026-10-31"),
+      });
       detailGroupByMock.mockResolvedValueOnce([{ entryId: 7, _sum: { debit: 100, credit: 90 } }]);
-      entryFindManyMock.mockResolvedValueOnce([{ id: 7, code: "MISC/2026/10/0007" }]).mockResolvedValueOnce([]);
+      entryFindManyMock
+        .mockResolvedValueOnce([{ id: 7, code: "MISC/2026/10/0007" }])
+        .mockResolvedValueOnce([]);
 
-      const res = await PATCH(createJsonRequest("http://localhost/api/accounting-periods", "PATCH", { periodId: 5 }));
+      const res = await PATCH(
+        createJsonRequest("http://localhost/api/accounting-periods", "PATCH", { periodId: 5 }),
+      );
       const body = await res.json();
 
       expect(res.status).toBe(409);
@@ -262,10 +282,16 @@ describe("Accounting Periods API - Autenticación y Autorización (DEF-201)", ()
 
     it("no cierra el período si queda una sesión de caja abierta", async () => {
       adminSession();
-      periodFindUniqueMock.mockResolvedValueOnce({ id: 5, status: "OPEN", endDate: new Date("2026-10-31") });
+      periodFindUniqueMock.mockResolvedValueOnce({
+        id: 5,
+        status: "OPEN",
+        endDate: new Date("2026-10-31"),
+      });
       cashSessionCountMock.mockResolvedValueOnce(1);
 
-      const res = await PATCH(createJsonRequest("http://localhost/api/accounting-periods", "PATCH", { periodId: 5 }));
+      const res = await PATCH(
+        createJsonRequest("http://localhost/api/accounting-periods", "PATCH", { periodId: 5 }),
+      );
 
       expect(res.status).toBe(409);
       expect(periodUpdateMock).not.toHaveBeenCalled();
@@ -273,7 +299,11 @@ describe("Accounting Periods API - Autenticación y Autorización (DEF-201)", ()
 
     it("al cerrar diciembre registra el asiento de cierre del ejercicio", async () => {
       adminSession();
-      periodFindUniqueMock.mockResolvedValueOnce({ id: 12, status: "OPEN", endDate: new Date("2026-12-31") });
+      periodFindUniqueMock.mockResolvedValueOnce({
+        id: 12,
+        status: "OPEN",
+        endDate: new Date("2026-12-31"),
+      });
       // 1ª llamada: revisión de asientos (sin problemas); 2ª: saldos de resultados del año
       detailGroupByMock.mockResolvedValueOnce([]).mockResolvedValueOnce([
         { accountId: 70, _sum: { debit: 0, credit: 1000 } },
@@ -289,7 +319,9 @@ describe("Accounting Periods API - Autenticación y Autorización (DEF-201)", ()
       entryCreateMock.mockResolvedValueOnce({ id: 500 });
       periodUpdateMock.mockImplementationOnce(async ({ data }) => ({ id: 12, ...data }));
 
-      const res = await PATCH(createJsonRequest("http://localhost/api/accounting-periods", "PATCH", { periodId: 12 }));
+      const res = await PATCH(
+        createJsonRequest("http://localhost/api/accounting-periods", "PATCH", { periodId: 12 }),
+      );
       const body = await res.json();
 
       expect(res.status).toBe(200);
@@ -305,17 +337,26 @@ describe("Accounting Periods API - Autenticación y Autorización (DEF-201)", ()
 
     it("al reabrir anula el asiento de cierre del ejercicio", async () => {
       adminSession();
-      periodFindUniqueMock.mockResolvedValueOnce({ id: 12, status: "CLOSED", endDate: new Date("2026-12-31") });
+      periodFindUniqueMock.mockResolvedValueOnce({
+        id: 12,
+        status: "CLOSED",
+        endDate: new Date("2026-12-31"),
+      });
       entryUpdateManyMock.mockResolvedValueOnce({ count: 1 });
       periodUpdateMock.mockImplementationOnce(async ({ data }) => ({ id: 12, ...data }));
 
       const res = await PATCH(
-        createJsonRequest("http://localhost/api/accounting-periods", "PATCH", { periodId: 12, reopen: true }),
+        createJsonRequest("http://localhost/api/accounting-periods", "PATCH", {
+          periodId: 12,
+          reopen: true,
+        }),
       );
 
       expect(res.status).toBe(200);
       expect(entryUpdateManyMock).toHaveBeenCalledWith(
-        expect.objectContaining({ where: { periodId: 12, book: "Cierre del ejercicio", status: true } }),
+        expect.objectContaining({
+          where: { periodId: 12, book: "Cierre del ejercicio", status: true },
+        }),
       );
     });
   });

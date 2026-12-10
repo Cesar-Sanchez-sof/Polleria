@@ -1,10 +1,10 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { NextRequest } from "next/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { POST } from "@/app/api/dashboards/query/route";
 import {
   executeDashboardQueryService,
   formatSemanticDate,
 } from "@/lib/services/settings/dashboard-query.service";
-import { POST } from "@/app/api/dashboards/query/route";
-import { NextRequest } from "next/server";
 
 // Mock de Prisma
 const aggregateMock = vi.fn();
@@ -89,8 +89,8 @@ describe("Motor Analítico y API de Consulta Genérica (Power BI Engine)", () =>
           dataset: "contabilidad",
           values: [{ field: "debe", agg: "sum" }],
         },
-        { userId: 2, superuser: false }
-      )
+        { userId: 2, superuser: false },
+      ),
     ).rejects.toThrow(/Permiso insuficiente para consultar el dataset 'contabilidad'/);
   });
 
@@ -100,7 +100,7 @@ describe("Motor Analítico y API de Consulta Genérica (Power BI Engine)", () =>
         dataset: "ventas",
         values: [{ field: "total", agg: "sum" }],
         filters: [{ field: "campo_inyeccion", operator: "eq", value: "test" }],
-      })
+      }),
     ).rejects.toThrow(/Campo de filtro no permitido en la whitelist/);
   });
 
@@ -110,7 +110,7 @@ describe("Motor Analítico y API de Consulta Genérica (Power BI Engine)", () =>
         dataset: "ventas",
         values: [{ field: "total", agg: "sum" }],
         sort: { by: "contrasena", dir: "asc" },
-      })
+      }),
     ).rejects.toThrow(/Campo de ordenamiento no permitido en la whitelist/);
   });
 
@@ -121,7 +121,7 @@ describe("Motor Analítico y API de Consulta Genérica (Power BI Engine)", () =>
         axis: "cliente", // Relación -> exige motor en memoria
         values: [{ field: "total", agg: "sum" }],
         filters: [], // Sin filtro de fechas
-      })
+      }),
     ).rejects.toThrow(/requiere al menos un filtro de fechas/);
   });
 
@@ -134,7 +134,7 @@ describe("Motor Analítico y API de Consulta Genérica (Power BI Engine)", () =>
         axis: "cliente",
         values: [{ field: "total", agg: "sum" }],
         filters: [{ field: "fecha", operator: "gt", value: "2026-01-01" }],
-      })
+      }),
     ).rejects.toThrow(/supera el límite de seguridad de 50,000 registros/);
   });
 
@@ -202,16 +202,28 @@ describe("Motor Analítico y API de Consulta Genérica (Power BI Engine)", () =>
         where: expect.objectContaining({
           status: { notIn: ["Cancelled"] },
         }),
-      })
+      }),
     );
   });
 
   it("in_memory_hybrid: 1,500 comprobantes de 3 clientes deben devolver 3 filas con sumas exactas y truncated: false", async () => {
     const mockVentas = [];
     for (let i = 0; i < 500; i++) {
-      mockVentas.push({ id: i + 1, totalAmount: 10, customer: { firstName: "Juan", lastName: "Perez" } });
-      mockVentas.push({ id: i + 501, totalAmount: 20, customer: { firstName: "Maria", lastName: "Gomez" } });
-      mockVentas.push({ id: i + 1001, totalAmount: 30, customer: { firstName: "Carlos", lastName: "Lopez" } });
+      mockVentas.push({
+        id: i + 1,
+        totalAmount: 10,
+        customer: { firstName: "Juan", lastName: "Perez" },
+      });
+      mockVentas.push({
+        id: i + 501,
+        totalAmount: 20,
+        customer: { firstName: "Maria", lastName: "Gomez" },
+      });
+      mockVentas.push({
+        id: i + 1001,
+        totalAmount: 30,
+        customer: { firstName: "Carlos", lastName: "Lopez" },
+      });
     }
     findManyMock.mockResolvedValueOnce(mockVentas);
 
@@ -300,7 +312,7 @@ describe("Motor Analítico y API de Consulta Genérica (Power BI Engine)", () =>
         id: i + 1,
         totalAmount: 10,
         createdAt: new Date(Date.UTC(2020, 0, 1) + i * 86400000),
-      }))
+      })),
     );
 
     const result = await executeDashboardQueryService({
@@ -418,7 +430,7 @@ describe("Motor Analítico y API de Consulta Genérica (Power BI Engine)", () =>
           },
         },
         take: 4, // limit 3 + 1 para comprobar truncamiento
-      })
+      }),
     );
 
     expect(result.rows).toHaveLength(3);
@@ -521,7 +533,7 @@ describe("Motor Analítico y API de Consulta Genérica (Power BI Engine)", () =>
             },
           }),
         }),
-      })
+      }),
     );
 
     // 2. contabilidad: fecha -> entry.entryDate (hasTime: false)
@@ -544,7 +556,7 @@ describe("Motor Analítico y API de Consulta Genérica (Power BI Engine)", () =>
             },
           }),
         }),
-      })
+      }),
     );
 
     // 3. compras_detalle: fecha -> purchaseOrder.issuedAt (hasTime: false)
@@ -566,7 +578,7 @@ describe("Motor Analítico y API de Consulta Genérica (Power BI Engine)", () =>
             },
           },
         }),
-      })
+      }),
     );
   });
 
@@ -626,19 +638,19 @@ describe("Motor Analítico y API de Consulta Genérica (Power BI Engine)", () =>
     expect(result.rows).toHaveLength(3);
 
     const lunes12 = result.rows.find(
-      (r) => r.fechaHora === "12:00" && r.fechaHora_legend === "Lunes"
+      (r) => r.fechaHora === "12:00" && r.fechaHora_legend === "Lunes",
     );
     expect(lunes12).toBeDefined();
     expect(lunes12?.numPedidos_count).toBe(2);
 
     const martes12 = result.rows.find(
-      (r) => r.fechaHora === "12:00" && r.fechaHora_legend === "Martes"
+      (r) => r.fechaHora === "12:00" && r.fechaHora_legend === "Martes",
     );
     expect(martes12).toBeDefined();
     expect(martes12?.numPedidos_count).toBe(1);
 
     const sabado23 = result.rows.find(
-      (r) => r.fechaHora === "23:00" && r.fechaHora_legend === "Sábado"
+      (r) => r.fechaHora === "23:00" && r.fechaHora_legend === "Sábado",
     );
     expect(sabado23).toBeDefined();
     expect(sabado23?.numPedidos_count).toBe(1);

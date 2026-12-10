@@ -27,10 +27,7 @@ export const GET = createApiHandler({
     } catch (error) {
       if (error instanceof DomainError) throw error;
       console.error("[api/general-ledger] error al obtener el libro mayor:", error);
-      return NextResponse.json(
-        { error: "No se pudo obtener el libro mayor." },
-        { status: 500 }
-      );
+      return NextResponse.json({ error: "No se pudo obtener el libro mayor." }, { status: 500 });
     }
   },
 });

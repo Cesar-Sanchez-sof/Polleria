@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createVoucherAccessToken, readVoucherAccessToken } from "@/lib/services/sales/voucher-access-token";
+import {
+  createVoucherAccessToken,
+  readVoucherAccessToken,
+} from "@/lib/services/sales/voucher-access-token";
 
 describe("enlaces privados de comprobantes", () => {
   afterEach(() => vi.unstubAllEnvs());

@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readJson, errorResponse } from "@/lib/auth/responses";
 import { authorize } from "@/lib/auth/permissions";
-import { createContract, listContracts, type ContractData } from "@/lib/services/hr/contracts.service";
+import { errorResponse, readJson } from "@/lib/auth/responses";
+import {
+  type ContractData,
+  createContract,
+  listContracts,
+} from "@/lib/services/hr/contracts.service";
 import { verifyModifiableEmployee } from "@/lib/services/hr/employees.service";
 import { auditHr, badRequest, optionalInt } from "@/lib/services/hr/route-helpers";
 
@@ -57,10 +61,15 @@ export async function POST(request: NextRequest) {
     if (!auth.ok) return auth.response;
     const body = await readJson(request);
     const employeeId = Number(body?.employee_id);
-    if (!body || !Number.isInteger(employeeId) || employeeId <= 0) return badRequest("Indica el empleado");
+    if (!body || !Number.isInteger(employeeId) || employeeId <= 0)
+      return badRequest("Indica el empleado");
 
     await verifyModifiableEmployee(employeeId, auth.superuser);
-    const contract = await createContract(employeeId, body as unknown as ContractData, auth.session.userId);
+    const contract = await createContract(
+      employeeId,
+      body as unknown as ContractData,
+      auth.session.userId,
+    );
     await auditHr(auth.session, request, {
       action: "CREATE",
       module: "Contratos",

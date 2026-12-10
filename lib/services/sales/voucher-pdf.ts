@@ -1,4 +1,4 @@
-import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
 
 export interface VoucherPdfData {
   restaurant: { name: string; ruc: string; address: string; footer: string };
@@ -21,10 +21,14 @@ export async function createVoucherPdf(data: VoucherPdfData): Promise<Uint8Array
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
   const usableWidth = paperWidth - margin * 2;
-  const rows: Array<{ text: string; bold?: boolean; align?: "center" | "right"; gap?: number }> = [];
+  const rows: Array<{ text: string; bold?: boolean; align?: "center" | "right"; gap?: number }> =
+    [];
 
   const clean = (value: string) => value.replace(/[^\x20-\x7e\u00a1-\u00ff]/g, " ");
-  const addWrapped = (value: string, options: { bold?: boolean; align?: "center" | "right"; gap?: number } = {}) => {
+  const addWrapped = (
+    value: string,
+    options: { bold?: boolean; align?: "center" | "right"; gap?: number } = {},
+  ) => {
     const selectedFont = options.bold ? bold : font;
     const words = clean(value).split(/\s+/).filter(Boolean);
     let line = "";
@@ -43,7 +47,11 @@ export async function createVoucherPdf(data: VoucherPdfData): Promise<Uint8Array
   addWrapped(data.restaurant.name, { bold: true, align: "center" });
   addWrapped(`RUC: ${data.restaurant.ruc}`, { align: "center" });
   addWrapped(data.restaurant.address, { align: "center", gap: 7 });
-  addWrapped(`${data.voucherType.toUpperCase()} ${data.code}`, { bold: true, align: "center", gap: 7 });
+  addWrapped(`${data.voucherType.toUpperCase()} ${data.code}`, {
+    bold: true,
+    align: "center",
+    gap: 7,
+  });
   addWrapped(`Fecha: ${data.issuedAt.toLocaleString("es-PE", { timeZone: "America/Lima" })}`);
   addWrapped(`Cliente: ${data.customer.name}`);
   addWrapped(`Documento: ${data.customer.documentNumber}`, { gap: 7 });
@@ -57,7 +65,10 @@ export async function createVoucherPdf(data: VoucherPdfData): Promise<Uint8Array
   addWrapped(`Pago: ${data.paymentMethod}`, { gap: 7 });
   addWrapped(data.restaurant.footer, { align: "center", gap: 7 });
 
-  const height = Math.max(180, margin * 2 + rows.reduce((sum, row) => sum + 12 + (row.gap || 0), 0));
+  const height = Math.max(
+    180,
+    margin * 2 + rows.reduce((sum, row) => sum + 12 + (row.gap || 0), 0),
+  );
   const page = pdf.addPage([paperWidth, height]);
   let y = height - margin - 9;
   for (const row of rows) {
@@ -65,7 +76,12 @@ export async function createVoucherPdf(data: VoucherPdfData): Promise<Uint8Array
     const selectedFont = row.bold ? bold : font;
     const width = selectedFont.widthOfTextAtSize(row.text, 9);
     page.drawText(row.text, {
-      x: row.align === "center" ? (paperWidth - width) / 2 : row.align === "right" ? paperWidth - margin - width : margin,
+      x:
+        row.align === "center"
+          ? (paperWidth - width) / 2
+          : row.align === "right"
+            ? paperWidth - margin - width
+            : margin,
       y,
       size: 9,
       font: selectedFont,

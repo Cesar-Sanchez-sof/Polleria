@@ -1,15 +1,15 @@
 "use client";
 
-import { DatePicker } from "@/components/shared/DatePicker";
 import {
   CalendarDays,
-  RotateCcw,
   ChevronLeft,
   ChevronRight,
   Download,
   Printer,
   RefreshCw,
+  RotateCcw,
 } from "lucide-react";
+import { DatePicker } from "@/components/shared/DatePicker";
 import { Button } from "@/components/ui/button";
 import { getPresetRange, shiftRange } from "./dashboard-utils";
 
@@ -36,7 +36,9 @@ export function DashboardFilters({
   onRefresh,
   onExportCsv,
 }: Readonly<DashboardFiltersProps>) {
-  const handlePreset = (preset: "current_month" | "previous_month" | "current_quarter" | "ytd" | "last_6_months") => {
+  const handlePreset = (
+    preset: "current_month" | "previous_month" | "current_quarter" | "ytd" | "last_6_months",
+  ) => {
     const range = getPresetRange(preset);
     onChange(range.from, range.to);
   };
@@ -115,7 +117,9 @@ export function DashboardFilters({
               disabled={loading}
               title="Recargar datos contables"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin text-primary" : "text-muted-foreground"}`} />
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${loading ? "animate-spin text-primary" : "text-muted-foreground"}`}
+              />
               <span className="hidden sm:inline text-xs">Actualizar</span>
             </Button>
           )}

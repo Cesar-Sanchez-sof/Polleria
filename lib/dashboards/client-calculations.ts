@@ -1,6 +1,6 @@
 /**
  * Cálculos puros en cliente para visuales analíticos de Dashboards.
- * 
+ *
  * Reglas:
  * - Cascada: Acumulado progresivo, positivos/negativos con base flotante y total final.
  * - Pareto: Orden desc forzado, suma total, acumulado y porcentaje acumulado (0 - 100%).
@@ -57,7 +57,7 @@ export function calculateDeltaPercentage(current: number, previous: number): Del
 export interface WaterfallItem {
   category: string;
   value: number; // Altura de la barra visible
-  base: number;  // Altura de la base transparente (offset flotante)
+  base: number; // Altura de la base transparente (offset flotante)
   displayValue: number; // Valor original con signo
   isTotal?: boolean;
   type: "positive" | "negative" | "total";
@@ -71,7 +71,7 @@ export function calculateWaterfallData(
   rows: Record<string, unknown>[],
   categoryKey: string,
   valueKey: string,
-  totalLabel: string = "Total"
+  totalLabel: string = "Total",
 ): WaterfallItem[] {
   const result: WaterfallItem[] = [];
   let runningTotal = 0;
@@ -121,7 +121,7 @@ export interface ParetoItem {
 export function calculateParetoData(
   rows: Record<string, unknown>[],
   categoryKey: string,
-  valueKey: string
+  valueKey: string,
 ): ParetoItem[] {
   // 1. Extraer y ordenar forzosamente de mayor a menor
   const sorted = rows
@@ -224,7 +224,7 @@ export function calculateMatrixPivot(
   rows: Record<string, unknown>[],
   rowDimKey: string,
   colDimKey?: string,
-  metricKeys: string[] = []
+  metricKeys: string[] = [],
 ): MatrixPivotResult {
   const distinctRowSet = new Set<string>();
   const distinctColSet = new Set<string>();

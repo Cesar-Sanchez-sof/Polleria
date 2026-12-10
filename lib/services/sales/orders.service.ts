@@ -1,19 +1,15 @@
+import { ConflictError, NotFoundError, ValidationError } from "@/lib/http/route-handler";
 import { prisma } from "@/lib/prisma";
+import { broadcastRealtimeEvent } from "@/lib/realtime/event-emitter";
 import {
-  deductProductStock,
   deductOrderItemStock,
+  deductProductStock,
   restoreProductStock,
   totalsByProduct,
 } from "@/lib/services/inventory/product-stock.service";
+import { logAudit } from "@/lib/services/security/audit.service";
 import { isBeverage } from "@/lib/utils/product-category";
 import { isAlphanumericText } from "@/lib/utils/text-input";
-import { broadcastRealtimeEvent } from "@/lib/realtime/event-emitter";
-import { logAudit } from "@/lib/services/security/audit.service";
-import {
-  ValidationError,
-  ConflictError,
-  NotFoundError,
-} from "@/lib/http/route-handler";
 
 export const CLOSED_STATUSES = ["Closed", "Cancelled"];
 
@@ -157,7 +153,8 @@ export function mapOrderResponse(p: {
     notes: d.notes ?? "",
   }));
   const total = Math.round(items.reduce((acc, it) => acc + it.subtotal, 0) * 100) / 100;
-  const remainingTotal = Math.round(items.reduce((acc, it) => acc + it.remainingQuantity * it.unitPrice, 0) * 100) / 100;
+  const remainingTotal =
+    Math.round(items.reduce((acc, it) => acc + it.remainingQuantity * it.unitPrice, 0) * 100) / 100;
 
   return {
     id: p.id,
@@ -223,13 +220,15 @@ export async function createOrder(data: CreateOrderInput): Promise<{
   }
 
   // Validar que exista una sesión de caja abierta antes de registrar pedidos
-  const activeCashSession = await (prisma as any).cashSession.findFirst({
-    where: { status: "OPEN" },
-  }).catch(() => null);
+  const activeCashSession = await prisma.cashSession
+    .findFirst({
+      where: { status: "OPEN" },
+    })
+    .catch(() => null);
 
   if (!activeCashSession) {
     throw new ValidationError(
-      "No se puede registrar pedidos porque la caja se encuentra cerrada. Debe realizar la apertura de turno primero."
+      "No se puede registrar pedidos porque la caja se encuentra cerrada. Debe realizar la apertura de turno primero.",
     );
   }
 
@@ -238,11 +237,14 @@ export async function createOrder(data: CreateOrderInput): Promise<{
   const tableId = Number(data.tableId ?? data.table_id) || null;
   const additionalTablesRaw = data.additionalTables ?? data.additional_tables;
   const additionalTables = Array.isArray(additionalTablesRaw)
-    ? (additionalTablesRaw.map(Number).filter((n: number) => !Number.isNaN(n) && n !== tableId) as number[])
+    ? (additionalTablesRaw
+        .map(Number)
+        .filter((n: number) => !Number.isNaN(n) && n !== tableId) as number[])
     : [];
-  const tableNote = typeof (data.notes ?? data.observation) === "string"
-    ? String(data.notes ?? data.observation).trim()
-    : null;
+  const tableNote =
+    typeof (data.notes ?? data.observation) === "string"
+      ? String(data.notes ?? data.observation).trim()
+      : null;
   const items = Array.isArray(data.items) ? data.items : [];
 
   if (orderType === "Mesa" && (!tableId || Number.isNaN(tableId))) {
@@ -294,7 +296,7 @@ export async function createOrder(data: CreateOrderInput): Promise<{
       for (const m of additionalTablesDb) {
         if (m.orders.length > 0 || !m.active) {
           throw new ValidationError(
-            `La mesa adicional Mesa ${m.number} ya está ocupada o tiene un pedido activo.`
+            `La mesa adicional Mesa ${m.number} ya está ocupada o tiene un pedido activo.`,
           );
         }
       }
@@ -314,7 +316,7 @@ export async function createOrder(data: CreateOrderInput): Promise<{
     const quantity = resolveQuantity(item);
     if (!productsMap.has(productId)) {
       throw new ValidationError(
-        `El producto con ID ${productId} no existe, no está activo o no se vende.`
+        `El producto con ID ${productId} no existe, no está activo o no se vende.`,
       );
     }
     if (!quantity || quantity < 1) {
@@ -403,7 +405,7 @@ export async function createOrder(data: CreateOrderInput): Promise<{
         await deductProductStock(
           tx,
           { productId: product.id, quantity, orderItemId: createdItem.id },
-          `Venta pedido ${code}`
+          `Venta pedido ${code}`,
         );
       }
 
@@ -412,7 +414,7 @@ export async function createOrder(data: CreateOrderInput): Promise<{
     {
       maxWait: 10000,
       timeout: 30000,
-    }
+    },
   );
 
   const fullOrder = await prisma.salesOrder.findUnique({
@@ -484,7 +486,7 @@ async function syncItemsWithOrderStatus(
   tx: Pick<typeof prisma, "orderItem">,
   orderId: number,
   previousStatus: string,
-  newStatus: string
+  newStatus: string,
 ): Promise<void> {
   if (newStatus === "Served") {
     await tx.orderItem.updateMany({
@@ -502,10 +504,7 @@ async function syncItemsWithOrderStatus(
 /**
  * Actualiza un pedido en curso agregando ítems o modificando estado.
  */
-export async function updateOrder(
-  id: number,
-  data: UpdateOrderInput
-): Promise<MappedOrderDto> {
+export async function updateOrder(id: number, data: UpdateOrderInput): Promise<MappedOrderDto> {
   if (!Number.isInteger(id) || id <= 0) {
     throw new ValidationError("ID de pedido inválido.");
   }
@@ -538,7 +537,9 @@ export async function updateOrder(
     for (const item of newItems) {
       const productId = resolveProductId(item);
       if (!Number.isInteger(productId) || !productsMap.has(productId)) {
-        throw new ValidationError(`El producto con ID ${productId} no existe, no está activo o no se vende.`);
+        throw new ValidationError(
+          `El producto con ID ${productId} no existe, no está activo o no se vende.`,
+        );
       }
       if (!Number.isInteger(resolveQuantity(item)) || resolveQuantity(item) < 1) {
         throw new ValidationError("La cantidad de cada producto debe ser al menos 1.");
@@ -561,67 +562,73 @@ export async function updateOrder(
     if (!table) throw new NotFoundError("La mesa especificada no existe.");
   }
 
-  const primaryTable = existingOrder.tables.find((table) => !table.notes?.includes("[Anexa a Mesa")) ?? existingOrder.tables[0];
+  const primaryTable =
+    existingOrder.tables.find((table) => !table.notes?.includes("[Anexa a Mesa")) ??
+    existingOrder.tables[0];
   const tableNote = data.notes ?? data.observation ?? primaryTable?.notes ?? null;
-  const movedFromTableIds = requestedTableId === undefined ? [] : existingOrder.tables.map((table) => table.tableId);
-  await prisma.$transaction(async (tx) => {
-    if (newStatus && newStatus !== existingOrder.status) {
-      await tx.salesOrder.update({ where: { id }, data: { status: newStatus } });
-      await syncItemsWithOrderStatus(tx, id, existingOrder.status, newStatus);
-    } else if (newItems.length > 0 && existingOrder.status === "Served") {
-      // Platos nuevos en un pedido ya servido: vuelve a cocina para que no se cobre sin servirlos.
-      await tx.salesOrder.update({ where: { id }, data: { status: "Received" } });
-    }
+  const movedFromTableIds =
+    requestedTableId === undefined ? [] : existingOrder.tables.map((table) => table.tableId);
+  await prisma.$transaction(
+    async (tx) => {
+      if (newStatus && newStatus !== existingOrder.status) {
+        await tx.salesOrder.update({ where: { id }, data: { status: newStatus } });
+        await syncItemsWithOrderStatus(tx, id, existingOrder.status, newStatus);
+      } else if (newItems.length > 0 && existingOrder.status === "Served") {
+        // Platos nuevos en un pedido ya servido: vuelve a cocina para que no se cobre sin servirlos.
+        await tx.salesOrder.update({ where: { id }, data: { status: "Received" } });
+      }
 
-    for (const item of newItems) {
-      const productId = resolveProductId(item);
-      const quantity = resolveQuantity(item);
-      const product = productsMap.get(productId)!;
-      const unitPrice = Number(product.price);
-      const subtotal = unitPrice * quantity;
-      const itemNotes = item.notes ?? item.observations;
+      for (const item of newItems) {
+        const productId = resolveProductId(item);
+        const quantity = resolveQuantity(item);
+        const product = productsMap.get(productId)!;
+        const unitPrice = Number(product.price);
+        const subtotal = unitPrice * quantity;
+        const itemNotes = item.notes ?? item.observations;
 
-      const createdItem = await tx.orderItem.create({
-        data: {
-          orderId: id,
-          productId: product.id,
-          quantity,
-          unitPrice,
-          subtotal,
-          itemStatus: "Pending",
-          notes: itemNotes ? itemNotes.trim().slice(0, 100) : null,
-        },
-      });
+        const createdItem = await tx.orderItem.create({
+          data: {
+            orderId: id,
+            productId: product.id,
+            quantity,
+            unitPrice,
+            subtotal,
+            itemStatus: "Pending",
+            notes: itemNotes ? itemNotes.trim().slice(0, 100) : null,
+          },
+        });
 
-      await deductOrderItemStock(
-        tx,
-        { productId: product.id, quantity, orderItemId: createdItem.id },
-        `Adición al pedido ${existingOrder.code}`
-      );
-    }
+        await deductOrderItemStock(
+          tx,
+          { productId: product.id, quantity, orderItemId: createdItem.id },
+          `Adición al pedido ${existingOrder.code}`,
+        );
+      }
 
-    if (requestedTableId !== undefined) {
-      const occupied = await tx.orderTable.findFirst({
-        where: {
-          tableId: requestedTableId,
-          orderId: { not: id },
-          order: { status: { notIn: CLOSED_STATUSES } },
-        },
-        select: { id: true },
-      });
-      if (occupied) throw new ConflictError("La mesa seleccionada ya tiene un pedido activo.");
+      if (requestedTableId !== undefined) {
+        const occupied = await tx.orderTable.findFirst({
+          where: {
+            tableId: requestedTableId,
+            orderId: { not: id },
+            order: { status: { notIn: CLOSED_STATUSES } },
+          },
+          select: { id: true },
+        });
+        if (occupied) throw new ConflictError("La mesa seleccionada ya tiene un pedido activo.");
 
-      await tx.orderTable.deleteMany({ where: { orderId: id } });
-      await tx.orderTable.create({
-        data: {
-          orderId: id,
-          tableId: requestedTableId,
-          notes: typeof tableNote === "string" ? tableNote.trim().slice(0, 100) || null : null,
-        },
-      });
-      await tx.diningTable.update({ where: { id: requestedTableId }, data: { active: true } });
-    }
-  }, { maxWait: 10000, timeout: 30000 });
+        await tx.orderTable.deleteMany({ where: { orderId: id } });
+        await tx.orderTable.create({
+          data: {
+            orderId: id,
+            tableId: requestedTableId,
+            notes: typeof tableNote === "string" ? tableNote.trim().slice(0, 100) || null : null,
+          },
+        });
+        await tx.diningTable.update({ where: { id: requestedTableId }, data: { active: true } });
+      }
+    },
+    { maxWait: 10000, timeout: 30000 },
+  );
 
   const updated = await prisma.salesOrder.findUnique({
     where: { id },
@@ -643,7 +650,11 @@ export async function updateOrder(
       broadcastRealtimeEvent("TABLE_UPDATED", { tableId, reason: "PEDIDO_MOVIDO", orderId: id });
     }
     if (requestedTableId !== undefined) {
-      broadcastRealtimeEvent("TABLE_UPDATED", { tableId: requestedTableId, reason: "PEDIDO_MOVIDO", orderId: id });
+      broadcastRealtimeEvent("TABLE_UPDATED", {
+        tableId: requestedTableId,
+        reason: "PEDIDO_MOVIDO",
+        orderId: id,
+      });
     }
   } catch (rtErr) {
     console.warn("[orders.service] Error al emitir evento en tiempo real:", rtErr);
@@ -663,7 +674,7 @@ function assertValidCancelReason(reason: string | undefined): void {
  */
 export async function cancelOrder(
   id: number,
-  context?: { reason?: string; responsible?: string; actor?: { userId: number; username: string } }
+  context?: { reason?: string; responsible?: string; actor?: { userId: number; username: string } },
 ): Promise<{ message: string }> {
   if (!id || Number.isNaN(id)) {
     throw new ValidationError("ID de pedido inválido.");
@@ -700,17 +711,21 @@ export async function cancelOrder(
     });
 
     const orderItemIds = order.items.map((it) => it.id);
-    const saleMovements = orderItemIds.length > 0 && tx.inventoryMovement?.findMany
-      ? await tx.inventoryMovement.findMany({
-          where: { orderItemId: { in: orderItemIds }, movementType: "Sale" },
-          select: { productId: true, quantity: true },
-        })
-      : [];
+    const saleMovements =
+      orderItemIds.length > 0 && tx.inventoryMovement?.findMany
+        ? await tx.inventoryMovement.findMany({
+            where: { orderItemId: { in: orderItemIds }, movementType: "Sale" },
+            select: { productId: true, quantity: true },
+          })
+        : [];
 
     if (saleMovements.length > 0) {
       const totals = new Map<number, number>();
       for (const mov of saleMovements) {
-        totals.set(mov.productId, Math.round(((totals.get(mov.productId) ?? 0) + Number(mov.quantity)) * 100) / 100);
+        totals.set(
+          mov.productId,
+          Math.round(((totals.get(mov.productId) ?? 0) + Number(mov.quantity)) * 100) / 100,
+        );
       }
       for (const [productId, quantity] of totals.entries()) {
         await restoreProductStock(tx, { productId, quantity }, `Cancelación comanda ${order.code}`);
@@ -720,32 +735,31 @@ export async function cancelOrder(
         order.items.map((it) => ({
           productId: it.productId,
           quantity: it.quantity,
-        }))
+        })),
       );
 
       for (const [productId, quantity] of totals.entries()) {
-        await restoreProductStock(
-          tx,
-          { productId, quantity },
-          `Cancelación comanda ${order.code}`
-        );
+        await restoreProductStock(tx, { productId, quantity }, `Cancelación comanda ${order.code}`);
       }
     }
 
-    await logAudit({
-      actor: context?.actor ?? null,
-      action: "STATUS_CHANGE",
-      module: "Ventas",
-      entity: "SalesOrder",
-      entityId: id,
-      description: `Cancelación de comanda ${order.code}: ${context?.reason || "Sin motivo especificado"}`,
-      details: {
-        reason: context?.reason || null,
-        responsible: context?.responsible || null,
-        previousStatus: order.status,
-        newStatus: "Cancelled",
+    await logAudit(
+      {
+        actor: context?.actor ?? null,
+        action: "STATUS_CHANGE",
+        module: "Ventas",
+        entity: "SalesOrder",
+        entityId: id,
+        description: `Cancelación de comanda ${order.code}: ${context?.reason || "Sin motivo especificado"}`,
+        details: {
+          reason: context?.reason || null,
+          responsible: context?.responsible || null,
+          previousStatus: order.status,
+          newStatus: "Cancelled",
+        },
       },
-    }, tx);
+      tx,
+    );
   });
 
   try {
@@ -798,7 +812,7 @@ const VALID_ORDER_STATUSES = ["Received", "Preparing", "Ready", "Served", "Cance
  */
 export async function updateOrderStatus(
   id: number,
-  input: UpdateOrderStatusInput
+  input: UpdateOrderStatusInput,
 ): Promise<{ message: string }> {
   if (!id || Number.isNaN(id)) {
     throw new ValidationError("ID de pedido inválido.");
@@ -809,7 +823,7 @@ export async function updateOrderStatus(
 
   if (!VALID_ORDER_STATUSES.includes(newStatus)) {
     throw new ValidationError(
-      `Estado inválido. Los estados permitidos son: ${VALID_ORDER_STATUSES.join(", ")}.`
+      `Estado inválido. Los estados permitidos son: ${VALID_ORDER_STATUSES.join(", ")}.`,
     );
   }
 
@@ -851,9 +865,7 @@ export async function updateOrderStatus(
 
     if (newStatus === "Cancelled" && order.status !== "Cancelled") {
       const user =
-        typeof input?.user === "string" && input.user.trim()
-          ? input.user.trim()
-          : "Personal";
+        typeof input?.user === "string" && input.user.trim() ? input.user.trim() : "Personal";
       const cancelTag = `[CANCELADO por ${user}: ${cleanReason}]`;
 
       for (const pm of order.tables) {
@@ -893,7 +905,7 @@ export async function updateOrderStatus(
         await restoreProductStock(
           tx,
           { productId: d.productId, quantity: d.quantity },
-          `Devolución por cancelación del pedido ${order.code}`
+          `Devolución por cancelación del pedido ${order.code}`,
         );
       }
     }
@@ -949,23 +961,21 @@ export async function listDrinksDispatch(filters?: {
 
   for (const order of activeOrders) {
     const pm =
-      order.tables.find((t) => !t.notes?.includes("[Anexa a Mesa")) ??
-      order.tables[0] ??
-      null;
+      order.tables.find((t) => !t.notes?.includes("[Anexa a Mesa")) ?? order.tables[0] ?? null;
     const tableNumber = pm?.table?.number ?? null;
     const tableName =
       order.orderType === "Llevar"
         ? `Para Llevar (${order.code})`
         : tableNumber !== null
-        ? `Mesa ${tableNumber}`
-        : "Sin Mesa";
+          ? `Mesa ${tableNumber}`
+          : "Sin Mesa";
 
     if (tableParam && String(tableNumber) !== tableParam && !tableName.includes(tableParam)) {
       continue;
     }
 
     for (const item of order.items) {
-      if (isBeverage(item.product.name, (item.product as any).description)) {
+      if (isBeverage(item.product.name, item.product.description)) {
         const isDelivered = item.itemStatus === "Delivered" || item.itemStatus === "Served";
 
         if (filterStatus === "Pending" && isDelivered) continue;
@@ -995,7 +1005,7 @@ export async function listDrinksDispatch(filters?: {
   const totalPending = drinksList.filter((d) => !d.isDelivered).length;
   const totalDelivered = drinksList.filter((d) => d.isDelivered).length;
   const activeTables = Array.from(
-    new Set(drinksList.filter((d) => !d.isDelivered).map((d) => d.tableName))
+    new Set(drinksList.filter((d) => !d.isDelivered).map((d) => d.tableName)),
   ).length;
 
   return {
@@ -1048,7 +1058,7 @@ export async function updateDrinkItemStatus(data: UpdateDrinkStatusInput): Promi
     });
 
     const drinkItemIds = orderItems
-      .filter((it) => isBeverage(it.product.name, (it.product as any).description))
+      .filter((it) => isBeverage(it.product.name, it.product.description))
       .map((it) => it.id);
 
     if (drinkItemIds.length === 0) {

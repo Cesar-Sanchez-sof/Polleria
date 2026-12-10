@@ -1,24 +1,21 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
 import {
+  Calendar,
   ChevronDown,
   Database,
-  Type,
-  Calendar,
-  Hash,
-  Search,
   GripVertical,
+  Hash,
   Plus,
+  Search,
+  Type,
 } from "lucide-react";
+import React, { useMemo, useState } from "react";
+import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { toast } from "sonner";
 import { setDraggedField } from "@/lib/dashboards/drag-state";
-import {
-  validateFieldForWell,
-  type VisualWellDefinition,
-} from "@/lib/dashboards/visual-registry";
+import { type VisualWellDefinition, validateFieldForWell } from "@/lib/dashboards/visual-registry";
 import type { CatalogField } from "@/lib/hooks/use-visual-data";
 
 export function FieldsTreeSection({
@@ -53,7 +50,7 @@ export function FieldsTreeSection({
     if (!search.trim()) return dimensions;
     const q = search.toLowerCase();
     return dimensions.filter(
-      (d) => d.label.toLowerCase().includes(q) || d.id.toLowerCase().includes(q)
+      (d) => d.label.toLowerCase().includes(q) || d.id.toLowerCase().includes(q),
     );
   }, [dimensions, search]);
 
@@ -61,7 +58,7 @@ export function FieldsTreeSection({
     if (!search.trim()) return measures;
     const q = search.toLowerCase();
     return measures.filter(
-      (m) => m.label.toLowerCase().includes(q) || m.id.toLowerCase().includes(q)
+      (m) => m.label.toLowerCase().includes(q) || m.id.toLowerCase().includes(q),
     );
   }, [measures, search]);
 
@@ -90,7 +87,9 @@ export function FieldsTreeSection({
 
     // Si ambos están ocupados o no disponibles
     if (axisWellDef && currentAxis) {
-      toast.error(`El pozo "${axisWellDef.label}" ya contiene un campo. Arrástralo sobre el pozo o remueve el actual.`);
+      toast.error(
+        `El pozo "${axisWellDef.label}" ya contiene un campo. Arrástralo sobre el pozo o remueve el actual.`,
+      );
     } else {
       toast.error("Este visual no acepta más dimensiones.");
     }

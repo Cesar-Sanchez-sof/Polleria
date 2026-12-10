@@ -1,15 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  buildQuery,
   ApiError,
-  listJournalEntries,
-  registerJournalEntry,
-  type JournalEntrySummary,
-  type SortDirection,
-  type NewJournalEntryInput,
+  buildQuery,
   type JournalEntriesFilter,
-  type JournalEntrySort,
   type JournalEntriesPage,
+  type JournalEntrySort,
+  type JournalEntrySummary,
+  listJournalEntries,
+  type NewJournalEntryInput,
+  registerJournalEntry,
+  type SortDirection,
 } from "@/lib/services/accounting/journal-entries.service";
 
 const PAGE_DATA: JournalEntriesPage = {
@@ -72,7 +72,7 @@ describe("buildQuery (listar asientos)", () => {
         pageSize: 25,
         order: "total",
         dir: "asc",
-      })
+      }),
     );
 
     expect(params.get("desde")).toBe("2025-05-01");
@@ -100,7 +100,7 @@ describe("buildQuery (listar asientos)", () => {
 
   it("conserva un orden válido aunque la dirección sea distinta", () => {
     const params = new URLSearchParams(
-      buildQuery({ order: "concepto" as JournalEntrySort, dir: "asc" as SortDirection })
+      buildQuery({ order: "concepto" as JournalEntrySort, dir: "asc" as SortDirection }),
     );
 
     expect(params.get("orden")).toBe("concepto");
@@ -144,8 +144,8 @@ describe("listJournalEntries", () => {
     fetchMock.mockResolvedValue(
       createJsonResponse(
         { error: "No se pudo obtener el listado de asientos contables.", errors: ["detalle 1"] },
-        500
-      )
+        500,
+      ),
     );
 
     const error = await catchApiError(listJournalEntries());
@@ -174,7 +174,7 @@ describe("listJournalEntries", () => {
     fetchMock.mockResolvedValue(new Response("Internal Server Error", { status: 500 }));
 
     await expect(listJournalEntries()).rejects.toThrow(
-      "Error inesperado al consultar el servicio."
+      "Error inesperado al consultar el servicio.",
     );
   });
 });
@@ -236,15 +236,15 @@ describe("registerJournalEntry", () => {
             "Línea 2: los importes no pueden ser negativos.",
           ],
         },
-        400
-      )
+        400,
+      ),
     );
 
     const error = await catchApiError(registerJournalEntry(INPUT));
 
     expect(error).toBeInstanceOf(ApiError);
     expect(error.message).toBe(
-      "El asiento no cuadra: el debe (100.00) no coincide con el haber (90.00)."
+      "El asiento no cuadra: el debe (100.00) no coincide con el haber (90.00).",
     );
     expect(error.errors).toEqual([
       "El asiento no cuadra: el debe (100.00) no coincide con el haber (90.00).",
@@ -256,15 +256,15 @@ describe("registerJournalEntry", () => {
     fetchMock.mockResolvedValue(
       createJsonResponse(
         { error: "Una o más cuentas contables del asiento no existen en el plan contable." },
-        400
-      )
+        400,
+      ),
     );
 
     const error = await catchApiError(registerJournalEntry(INPUT));
 
     expect(error).toBeInstanceOf(ApiError);
     expect(error.message).toBe(
-      "Una o más cuentas contables del asiento no existen en el plan contable."
+      "Una o más cuentas contables del asiento no existen en el plan contable.",
     );
     expect(error.errors).toEqual([
       "Una o más cuentas contables del asiento no existen en el plan contable.",
@@ -275,7 +275,7 @@ describe("registerJournalEntry", () => {
     fetchMock.mockRejectedValue(new Error("network down"));
 
     await expect(registerJournalEntry(INPUT)).rejects.toThrow(
-      "No se pudo conectar con el servidor."
+      "No se pudo conectar con el servidor.",
     );
   });
 });

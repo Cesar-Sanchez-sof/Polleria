@@ -1,13 +1,16 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { useState } from "react";
+
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { DatePicker, type DatePickerProps } from "@/components/shared/DatePicker";
 import { MonthPicker } from "@/components/shared/MonthPicker";
 
 afterEach(cleanup);
 
-function ControlledDate(props: Partial<DatePickerProps> & { initial?: string; spy?: (iso: string) => void }) {
+function ControlledDate(
+  props: Partial<DatePickerProps> & { initial?: string; spy?: (iso: string) => void },
+) {
   const { initial = "", spy, ...rest } = props;
   const [value, setValue] = useState(initial);
   return (
@@ -80,7 +83,9 @@ describe("DatePicker: escritura directa DD/MM/AAAA", () => {
 
   it("con `name` envía el valor ISO en un campo oculto para formularios", () => {
     const { container } = render(<DatePicker name="date" value="2026-06-10" onChange={() => {}} />);
-    expect(container.querySelector<HTMLInputElement>('input[type="hidden"][name="date"]')!.value).toBe("2026-06-10");
+    expect(
+      container.querySelector<HTMLInputElement>('input[type="hidden"][name="date"]')!.value,
+    ).toBe("2026-06-10");
   });
 });
 
@@ -113,7 +118,9 @@ describe("MonthPicker", () => {
   });
 
   it("deshabilita los meses posteriores al máximo", () => {
-    render(<MonthPicker aria-label="Mes de prueba" value="2026-06" max="2026-06" onChange={() => {}} />);
+    render(
+      <MonthPicker aria-label="Mes de prueba" value="2026-06" max="2026-06" onChange={() => {}} />,
+    );
     fireEvent.click(screen.getByLabelText("Mes de prueba"));
     expect((screen.getByRole("button", { name: "Jul" }) as HTMLButtonElement).disabled).toBe(true);
     expect((screen.getByRole("button", { name: "Jun" }) as HTMLButtonElement).disabled).toBe(false);

@@ -67,10 +67,9 @@ export async function registerAccount(input: AccountInput): Promise<AccountingAc
 /** Updates data, hierarchy, or status of an existing account. */
 export async function updateAccount(
   id: number,
-  changes: AccountChanges
+  changes: AccountChanges,
 ): Promise<AccountingAccount> {
   return patchJson<AccountingAccount>(`${BASE_URL}/${id}`, changes);
 }
 
 export { ApiError };
-

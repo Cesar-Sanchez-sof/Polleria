@@ -1,8 +1,34 @@
 "use client";
 
-import { DatePicker } from "@/components/shared/DatePicker";
-import React, { useState, useMemo } from "react";
+import { AffectationIgv } from "@prisma/client";
+import {
+  Banknote,
+  Building2,
+  Calendar,
+  CheckCircle2,
+  CreditCard,
+  FileText,
+  Info,
+  Layers,
+  Mail,
+  MapPin,
+  Package,
+  PackagePlus,
+  Phone,
+  Plus,
+  Receipt,
+  Save,
+  ShoppingCart,
+  Trash2,
+  User,
+  UserPlus,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
+import React, { useMemo, useState } from "react";
+import { toast } from "sonner";
+import { ProductDialog } from "@/components/purchases/inventory/ProductDialog";
+import { SupplierDialog } from "@/components/purchases/suppliers/SupplierDialog";
+import { DatePicker } from "@/components/shared/DatePicker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,43 +39,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  TableHeader,
-  TableRow,
-  TableHead,
-  TableBody,
-  TableCell,
-} from "@/components/ui/table";
-import { SupplierDialog } from "@/components/purchases/suppliers/SupplierDialog";
-import { ProductDialog } from "@/components/purchases/inventory/ProductDialog";
-import { ProductSearchSelect, ProductItem } from "./ProductSearchSelect";
-import { SupplierSearchSelect } from "./SupplierSearchSelect";
-import { registerUnifiedPurchaseAction } from "@/lib/services/purchases/purchase-order";
-import { toast } from "sonner";
-import {
-  Building2,
-  FileText,
-  Package,
-  Plus,
-  Trash2,
-  Save,
-  UserPlus,
-  PackagePlus,
-  ShoppingCart,
-  MapPin,
-  User,
-  Phone,
-  Mail,
-  CreditCard,
-  Receipt,
-  Info,
-  CheckCircle2,
-  Calendar,
-  Layers,
-  Banknote,
-} from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
-import { AffectationIgv } from "@prisma/client";
+import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { registerUnifiedPurchaseAction } from "@/lib/services/purchases/purchase-order";
+import { errorMessage } from "@/lib/utils/error-message";
+import { ProductItem, ProductSearchSelect } from "./ProductSearchSelect";
+import { SupplierSearchSelect } from "./SupplierSearchSelect";
 
 interface Supplier {
   id: number;
@@ -104,9 +99,7 @@ export function PurchaseOrderForm({
     const day = String(d.getDate()).padStart(2, "0");
     return `${year}-${month}-${day}`;
   });
-  const [paymentCondition, setPaymentCondition] = useState<"Contado" | "Credito">(
-    "Contado"
-  );
+  const [paymentCondition, setPaymentCondition] = useState<"Contado" | "Credito">("Contado");
   const [dueDate, setDueDate] = useState<string>(() => {
     const d = new Date();
     d.setDate(d.getDate() + 30);
@@ -118,13 +111,11 @@ export function PurchaseOrderForm({
 
   // Excluir "Tarjeta / POS" según reglas del módulo
   const allowedPaymentTypes = useMemo(() => {
-    return paymentTypes.filter(
-      (pt) => pt.active !== false && !/tarjeta|pos/i.test(pt.name)
-    );
+    return paymentTypes.filter((pt) => pt.active !== false && !/tarjeta|pos/i.test(pt.name));
   }, [paymentTypes]);
 
   const [paymentTypeId, setPaymentTypeId] = useState<number | "">(
-    allowedPaymentTypes.length > 0 ? allowedPaymentTypes[0].id : ""
+    allowedPaymentTypes.length > 0 ? allowedPaymentTypes[0].id : "",
   );
 
   // Bloque C: Insumos
@@ -140,28 +131,22 @@ export function PurchaseOrderForm({
   const [targetLineIndex, setTargetLineIndex] = useState<number | null>(null);
 
   // Filtrar activos
-  const activeSuppliers = useMemo(
-    () => suppliers.filter((s) => s.active !== false),
-    [suppliers]
-  );
+  const activeSuppliers = useMemo(() => suppliers.filter((s) => s.active !== false), [suppliers]);
 
-  const activeProducts = useMemo(
-    () => products.filter((s) => s.active !== false),
-    [products]
-  );
+  const activeProducts = useMemo(() => products.filter((s) => s.active !== false), [products]);
 
   const selectedSupplier = useMemo(
     () => suppliers.find((s) => s.id === Number(supplierId)) || null,
-    [suppliers, supplierId]
+    [suppliers, supplierId],
   );
 
   const selectedPaymentType = useMemo(
     () => allowedPaymentTypes.find((pt) => pt.id === Number(paymentTypeId)) || null,
-    [allowedPaymentTypes, paymentTypeId]
+    [allowedPaymentTypes, paymentTypeId],
   );
 
   // Supplier Creation Handler
-  const handleSupplierCreated = (created: any) => {
+  const handleSupplierCreated = (created?: Supplier) => {
     if (created) {
       setSuppliers((prev) => [created, ...prev]);
       setSupplierId(created.id);
@@ -169,7 +154,7 @@ export function PurchaseOrderForm({
   };
 
   // Product Creation Handler
-  const handleProductCreated = (created: any) => {
+  const handleProductCreated = (created: ProductItem) => {
     if (created) {
       setProducts((prev) => [created, ...prev]);
       if (targetLineIndex !== null) {
@@ -216,7 +201,7 @@ export function PurchaseOrderForm({
   const handleLineValueChange = (
     index: number,
     field: "quantity" | "unitPrice" | "affectationIgv",
-    val: any
+    val: number | "" | AffectationIgv,
   ) => {
     setLines((prev) => {
       const copy = [...prev];
@@ -279,9 +264,7 @@ export function PurchaseOrderForm({
     if (!paymentTypeId) return false;
     // A crédito el vencimiento es obligatorio (antes lo exigía el navegador con `required`).
     if (paymentCondition === "Credito" && !dueDate) return false;
-    const validLines = lines.filter(
-      (l) => l.productId !== "" && Number(l.quantity) > 0
-    );
+    const validLines = lines.filter((l) => l.productId !== "" && Number(l.quantity) > 0);
     if (validLines.length === 0) return false;
     return true;
   }, [supplierId, voucherType, series, number, paymentTypeId, paymentCondition, dueDate, lines]);
@@ -297,11 +280,14 @@ export function PurchaseOrderForm({
         productId: Number(l.productId),
         quantity: Number(l.quantity),
         unitPrice: Number(l.unitPrice) || 0,
-        affectationIgv: l.affectationIgv === AffectationIgv.Included ? ("Included" as const) : ("Excluded" as const),
+        affectationIgv:
+          l.affectationIgv === AffectationIgv.Included
+            ? ("Included" as const)
+            : ("Excluded" as const),
       }));
 
     const numVal = parseInt(number, 10);
-    if (isNaN(numVal) || numVal <= 0 || numVal > 99999999) {
+    if (Number.isNaN(numVal) || numVal <= 0 || numVal > 99999999) {
       toast.error("El número de comprobante debe tener un máximo de 8 dígitos");
       return;
     }
@@ -328,8 +314,8 @@ export function PurchaseOrderForm({
       toast.success("Compra registrada exitosamente");
       router.push("/purchases/list");
       router.refresh();
-    } catch (err: any) {
-      toast.error(err.message || "Error al registrar la compra");
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "Error al registrar la compra"));
     } finally {
       setLoading(false);
     }
@@ -337,7 +323,6 @@ export function PurchaseOrderForm({
 
   return (
     <form onSubmit={handleSubmit} className="max-w-7xl mx-auto w-full space-y-6 pb-12">
-
       {/* BLOQUE A: Información del Proveedor */}
       <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-card p-6 shadow-xs space-y-5 transition-all">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800/80 pb-4">
@@ -346,8 +331,12 @@ export function PurchaseOrderForm({
               <Building2 className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-lg font-semibold text-foreground tracking-tight">Información del Proveedor</h2>
-              <p className="text-xs text-muted-foreground">Escribe el RUC o nombre comercial para vincular los datos del proveedor</p>
+              <h2 className="text-lg font-semibold text-foreground tracking-tight">
+                Información del Proveedor
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                Escribe el RUC o nombre comercial para vincular los datos del proveedor
+              </p>
             </div>
           </div>
           <Button
@@ -366,7 +355,10 @@ export function PurchaseOrderForm({
 
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="supplier" className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+            <Label
+              htmlFor="supplier"
+              className="text-xs font-semibold text-foreground flex items-center gap-1.5"
+            >
               <span>Buscar o Escribir RUC / Razón Social del Proveedor</span>
               <span className="text-rose-500">*</span>
             </Label>
@@ -478,8 +470,12 @@ export function PurchaseOrderForm({
             <Receipt className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-lg font-semibold text-foreground tracking-tight">Comprobante y Método de Pago</h2>
-            <p className="text-xs text-muted-foreground">Ingresa los datos fiscales del comprobante físico y la modalidad de pago</p>
+            <h2 className="text-lg font-semibold text-foreground tracking-tight">
+              Comprobante y Método de Pago
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              Ingresa los datos fiscales del comprobante físico y la modalidad de pago
+            </p>
           </div>
         </div>
 
@@ -502,9 +498,7 @@ export function PurchaseOrderForm({
                   onValueChange={(val) => setVoucherType(val || "Factura")}
                 >
                   <SelectTrigger id="voucherType" className="h-9 text-xs bg-background font-medium">
-                    <SelectValue placeholder="Seleccionar Comprobante">
-                      {voucherType}
-                    </SelectValue>
+                    <SelectValue placeholder="Seleccionar Comprobante">{voucherType}</SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="Factura">Factura</SelectItem>
@@ -515,7 +509,10 @@ export function PurchaseOrderForm({
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="issuedAt" className="text-xs font-medium text-foreground flex items-center gap-1">
+                <Label
+                  htmlFor="issuedAt"
+                  className="text-xs font-medium text-foreground flex items-center gap-1"
+                >
                   <Calendar className="h-3 w-3 text-muted-foreground" />
                   <span>Fecha de Emisión</span>
                   <span className="text-rose-500">*</span>
@@ -587,7 +584,9 @@ export function PurchaseOrderForm({
                         : "bg-background text-muted-foreground border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-900/60"
                     }`}
                   >
-                    <Banknote className={`h-3.5 w-3.5 ${paymentCondition === "Contado" ? "text-amber-700 dark:text-amber-400" : ""}`} />
+                    <Banknote
+                      className={`h-3.5 w-3.5 ${paymentCondition === "Contado" ? "text-amber-700 dark:text-amber-400" : ""}`}
+                    />
                     <span>Contado</span>
                   </button>
                   <button
@@ -599,7 +598,9 @@ export function PurchaseOrderForm({
                         : "bg-background text-muted-foreground border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-900/60"
                     }`}
                   >
-                    <Layers className={`h-3.5 w-3.5 ${paymentCondition === "Credito" ? "text-indigo-700 dark:text-indigo-400" : ""}`} />
+                    <Layers
+                      className={`h-3.5 w-3.5 ${paymentCondition === "Credito" ? "text-indigo-700 dark:text-indigo-400" : ""}`}
+                    />
                     <span>Crédito</span>
                   </button>
                 </div>
@@ -613,7 +614,10 @@ export function PurchaseOrderForm({
                   value={paymentTypeId ? String(paymentTypeId) : ""}
                   onValueChange={(val) => setPaymentTypeId(val ? Number(val) : "")}
                 >
-                  <SelectTrigger id="paymentTypeId" className="h-9 text-xs bg-background font-medium">
+                  <SelectTrigger
+                    id="paymentTypeId"
+                    className="h-9 text-xs bg-background font-medium"
+                  >
                     <SelectValue placeholder="Seleccionar tipo de pago">
                       {selectedPaymentType ? selectedPaymentType.name : undefined}
                     </SelectValue>
@@ -639,9 +643,9 @@ export function PurchaseOrderForm({
                   value={dueDate}
                   min={issuedAt || undefined}
                   onChange={setDueDate}
+                  required
                   className="max-w-xs"
                   inputClassName="text-xs bg-background"
-                  required
                 />
               </div>
             )}
@@ -666,8 +670,12 @@ export function PurchaseOrderForm({
               <Package className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-lg font-semibold text-foreground tracking-tight">Detalle de Insumos</h2>
-              <p className="text-xs text-muted-foreground">Agrega las líneas de insumos recibidos con sus cantidades, precios y afectación IGV</p>
+              <h2 className="text-lg font-semibold text-foreground tracking-tight">
+                Detalle de Insumos
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                Agrega las líneas de insumos recibidos con sus cantidades, precios y afectación IGV
+              </p>
             </div>
           </div>
           <Button
@@ -688,9 +696,15 @@ export function PurchaseOrderForm({
             </div>
             <div>
               <p className="font-semibold text-sm">No hay líneas de insumos agregadas</p>
-              <p className="text-xs text-muted-foreground mt-1">Agrega al menos una línea para poder registrar la compra.</p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Agrega al menos una línea para poder registrar la compra.
+              </p>
             </div>
-            <Button size="sm" onClick={handleAddLine} className="mt-1 flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white">
+            <Button
+              size="sm"
+              onClick={handleAddLine}
+              className="mt-1 flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white"
+            >
               <Plus className="h-3.5 w-3.5" /> Agregar Línea
             </Button>
           </div>
@@ -699,20 +713,39 @@ export function PurchaseOrderForm({
             <table className="w-full caption-bottom text-sm overflow-visible">
               <TableHeader>
                 <TableRow className="bg-slate-50/80 dark:bg-slate-900/50 border-b border-slate-200/80 dark:border-slate-800">
-                  <TableHead className="w-12 text-center text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">N°</TableHead>
-                  <TableHead className="min-w-[280px] text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Insumo / Producto</TableHead>
-                  <TableHead className="w-28 text-right text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Cantidad</TableHead>
-                  <TableHead className="w-32 text-right text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Precio Unit. (S/)</TableHead>
-                  <TableHead className="w-36 text-center text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Afectación IGV</TableHead>
-                  <TableHead className="w-28 text-right text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Subtotal</TableHead>
-                  <TableHead className="w-24 text-right text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">IGV (18%)</TableHead>
-                  <TableHead className="w-32 text-right text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Monto Final</TableHead>
+                  <TableHead className="w-12 text-center text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    N°
+                  </TableHead>
+                  <TableHead className="min-w-[280px] text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    Insumo / Producto
+                  </TableHead>
+                  <TableHead className="w-28 text-right text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    Cantidad
+                  </TableHead>
+                  <TableHead className="w-32 text-right text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    Precio Unit. (S/)
+                  </TableHead>
+                  <TableHead className="w-36 text-center text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    Afectación IGV
+                  </TableHead>
+                  <TableHead className="w-28 text-right text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    Subtotal
+                  </TableHead>
+                  <TableHead className="w-24 text-right text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    IGV (18%)
+                  </TableHead>
+                  <TableHead className="w-32 text-right text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    Monto Final
+                  </TableHead>
                   <TableHead className="w-12 text-center"></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody className="overflow-visible divide-y divide-slate-100 dark:divide-slate-800/60">
                 {calculatedLines.map((line, index) => (
-                  <TableRow key={index} className="h-16 hover:bg-slate-50/60 dark:hover:bg-slate-900/40 transition-colors overflow-visible">
+                  <TableRow
+                    key={index}
+                    className="h-16 hover:bg-slate-50/60 dark:hover:bg-slate-900/40 transition-colors overflow-visible"
+                  >
                     <TableCell className="text-center font-medium text-xs text-muted-foreground">
                       <span className="inline-flex items-center justify-center h-6 w-6 rounded-full bg-muted/60 text-[11px] font-semibold">
                         {index + 1}
@@ -724,7 +757,9 @@ export function PurchaseOrderForm({
                         <div className="flex-1 min-w-0 relative">
                           <ProductSearchSelect
                             selectedProductId={line.productId}
-                            onSelectProduct={(product) => handleProductSelectForLine(index, product)}
+                            onSelectProduct={(product) =>
+                              handleProductSelectForLine(index, product)
+                            }
                             onRequestCreateProduct={(suggestedName) =>
                               handleOpenProductDialog(index, suggestedName)
                             }
@@ -751,11 +786,7 @@ export function PurchaseOrderForm({
                         min="0.01"
                         value={line.quantity}
                         onChange={(e) =>
-                          handleLineValueChange(
-                            index,
-                            "quantity",
-                            parseFloat(e.target.value) || ""
-                          )
+                          handleLineValueChange(index, "quantity", parseFloat(e.target.value) || "")
                         }
                         className="h-9 text-right font-mono text-xs bg-background font-medium border-slate-200 dark:border-slate-800"
                       />
@@ -771,7 +802,7 @@ export function PurchaseOrderForm({
                           handleLineValueChange(
                             index,
                             "unitPrice",
-                            parseFloat(e.target.value) || ""
+                            parseFloat(e.target.value) || "",
                           )
                         }
                         className="h-9 text-right font-mono text-xs bg-background font-medium border-slate-200 dark:border-slate-800"
@@ -785,17 +816,21 @@ export function PurchaseOrderForm({
                           handleLineValueChange(
                             index,
                             "affectationIgv",
-                            (val as AffectationIgv) || AffectationIgv.Excluded
+                            (val as AffectationIgv) || AffectationIgv.Excluded,
                           )
                         }
                       >
-                        <SelectTrigger className={`h-9 text-xs w-[124px] mx-auto font-medium border ${
-                          line.affectationIgv === AffectationIgv.Included
-                            ? "bg-blue-50/50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-900"
-                            : "bg-slate-50/50 text-slate-700 border-slate-200 dark:bg-slate-900/40 dark:text-slate-300 dark:border-slate-800"
-                        }`}>
+                        <SelectTrigger
+                          className={`h-9 text-xs w-[124px] mx-auto font-medium border ${
+                            line.affectationIgv === AffectationIgv.Included
+                              ? "bg-blue-50/50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-900"
+                              : "bg-slate-50/50 text-slate-700 border-slate-200 dark:bg-slate-900/40 dark:text-slate-300 dark:border-slate-800"
+                          }`}
+                        >
                           <SelectValue>
-                            {line.affectationIgv === AffectationIgv.Included ? "Incluido" : "Excluido"}
+                            {line.affectationIgv === AffectationIgv.Included
+                              ? "Incluido"
+                              : "Excluido"}
                           </SelectValue>
                         </SelectTrigger>
                         <SelectContent>
@@ -850,7 +885,8 @@ export function PurchaseOrderForm({
               <span>Cálculo matemático en tiempo real</span>
             </div>
             <p className="text-[11px] text-muted-foreground pl-6">
-              Los subtotales e impuestos se calculan automáticamente según la afectación IGV de cada ítem.
+              Los subtotales e impuestos se calculan automáticamente según la afectación IGV de cada
+              ítem.
             </p>
           </div>
 
@@ -893,11 +929,7 @@ export function PurchaseOrderForm({
           disabled={loading || !isValid}
           className="h-11 px-8 rounded-xl bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white font-semibold text-sm shadow-md hover:shadow-lg shadow-amber-600/20 transition-all flex items-center gap-2.5 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {loading ? (
-            <Spinner className="h-4 w-4" />
-          ) : (
-            <Save className="h-4 w-4" />
-          )}
+          {loading ? <Spinner className="h-4 w-4" /> : <Save className="h-4 w-4" />}
           Guardar Compra
         </Button>
       </div>

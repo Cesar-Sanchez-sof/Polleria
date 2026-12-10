@@ -13,26 +13,30 @@
  * 9. Tecla Esc: acordiones data-state="open" SÍ quitan filtro, Dialog/AlertDialog NO.
  * 10. ShareModeContext: default false, desactiva onCrossFilter.
  */
+
+import { fireEvent, render, screen } from "@testing-library/react";
 import React from "react";
-import { describe, it, expect, beforeEach, afterEach, vi, beforeAll } from "vitest";
-import { render, fireEvent, screen } from "@testing-library/react";
-import { useDashboardEditorStore, type CrossFilterState } from "@/lib/store/dashboard-editor-store";
-import {
-  filterRuleSchema,
-  type FilterRule,
-  type WidgetDateRange,
-  type WidgetConfig,
-  createDefaultWidgetConfig,
-} from "@/lib/dashboards/widget-schema";
-import { resolveCrossFilterDateRange, resolveDateRange } from "@/lib/dashboards/date-utils";
-import { buildDateCondition, buildWhereClause } from "@/lib/services/settings/dashboard-query.service";
-import { getDashboardCatalogService } from "@/lib/services/settings/dashboard-catalog.service";
-import { SEMANTIC_DATASETS } from "@/lib/dashboards/semantic-model";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { CrossFilterChip } from "@/components/dashboards/CrossFilterChip";
 import { ShareModeContext, useShareMode } from "@/components/dashboards/share-mode-context";
 import { DynamicVisual } from "@/components/dashboards/visuals/DynamicVisual";
-import { MatrixRenderer } from "@/components/dashboards/visuals/renderers/MatrixRenderer";
 import { HeatmapRenderer } from "@/components/dashboards/visuals/renderers/HeatmapRenderer";
+import { MatrixRenderer } from "@/components/dashboards/visuals/renderers/MatrixRenderer";
+import { resolveCrossFilterDateRange, resolveDateRange } from "@/lib/dashboards/date-utils";
+import { SEMANTIC_DATASETS } from "@/lib/dashboards/semantic-model";
+import {
+  createDefaultWidgetConfig,
+  type FilterRule,
+  filterRuleSchema,
+  type WidgetConfig,
+  type WidgetDateRange,
+} from "@/lib/dashboards/widget-schema";
+import { getDashboardCatalogService } from "@/lib/services/settings/dashboard-catalog.service";
+import {
+  buildDateCondition,
+  buildWhereClause,
+} from "@/lib/services/settings/dashboard-query.service";
+import { type CrossFilterState, useDashboardEditorStore } from "@/lib/store/dashboard-editor-store";
 
 beforeAll(() => {
   global.ResizeObserver = class ResizeObserver {
@@ -47,7 +51,7 @@ function applyCrossFilterToPayload(
   currentFilters: FilterRule[],
   crossFilter: CrossFilterState | null,
   widgetDataset: string,
-  widgetId: string
+  widgetId: string,
 ): FilterRule[] {
   const filters = [...currentFilters];
   if (!crossFilter || !widgetDataset) return filters;
@@ -118,7 +122,12 @@ describe("1. Inyección de filtro cruzado por dataset y widget origen", () => {
 
   it("el filtro se inyecta en un visual del MISMO dataset cuando no es el origen", () => {
     const baseFilters: FilterRule[] = [];
-    const result = applyCrossFilterToPayload(baseFilters, activeFilter, "ventas", "widget_destino_2");
+    const result = applyCrossFilterToPayload(
+      baseFilters,
+      activeFilter,
+      "ventas",
+      "widget_destino_2",
+    );
 
     expect(result).toHaveLength(1);
     expect(result[0]).toEqual({
@@ -130,14 +139,24 @@ describe("1. Inyección de filtro cruzado por dataset y widget origen", () => {
 
   it("el filtro NO se inyecta en el widget de origen (mantiene sus propios datos)", () => {
     const baseFilters: FilterRule[] = [];
-    const result = applyCrossFilterToPayload(baseFilters, activeFilter, "ventas", "widget_origen_1");
+    const result = applyCrossFilterToPayload(
+      baseFilters,
+      activeFilter,
+      "ventas",
+      "widget_origen_1",
+    );
 
     expect(result).toHaveLength(0);
   });
 
   it("el filtro NO se inyecta en visuales de OTRO dataset", () => {
     const baseFilters: FilterRule[] = [];
-    const result = applyCrossFilterToPayload(baseFilters, activeFilter, "pedidos", "widget_destino_3");
+    const result = applyCrossFilterToPayload(
+      baseFilters,
+      activeFilter,
+      "pedidos",
+      "widget_destino_3",
+    );
 
     expect(result).toHaveLength(0);
   });
@@ -243,7 +262,14 @@ describe("5. Toggle y descarte de filtro cruzado", () => {
 describe("6. Exclusión de rawValue / axisRawValue / legendRawValue en columnas de tablas", () => {
   it("las columnas técnicas no se deben presentar como cabeceras en el visual", () => {
     const technicalKeys = new Set(["rawValue", "axisRawValue", "legendRawValue"]);
-    const rawHeaders = ["fecha", "metodoPago", "total_sum", "rawValue", "axisRawValue", "legendRawValue"];
+    const rawHeaders = [
+      "fecha",
+      "metodoPago",
+      "total_sum",
+      "rawValue",
+      "axisRawValue",
+      "legendRawValue",
+    ];
     const displayHeaders = rawHeaders.filter((h) => !technicalKeys.has(h));
 
     expect(displayHeaders).toEqual(["fecha", "metodoPago", "total_sum"]);
@@ -434,7 +460,7 @@ describe("9. ShareModeContext: default false", () => {
     render(
       <ShareModeContext.Provider value={true}>
         <Consumer />
-      </ShareModeContext.Provider>
+      </ShareModeContext.Provider>,
     );
     expect(mode).toBe(true);
   });
@@ -470,7 +496,7 @@ describe("10. buildWhereClause no muta objetos compartidos (baseFilter congelado
     const where1 = buildWhereClause(
       [{ field: "fechaHora", operator: "between", value: ["2026-11-01", "2026-11-05"] }],
       fieldMapPlatos,
-      platosDataset.baseFilter
+      platosDataset.baseFilter,
     );
     expect(where1).toBeDefined();
 
@@ -478,11 +504,11 @@ describe("10. buildWhereClause no muta objetos compartidos (baseFilter congelado
     const where2 = buildWhereClause(
       [{ field: "fechaHora", operator: "between", value: ["2026-11-15", "2026-11-20"] }],
       fieldMapPlatos,
-      platosDataset.baseFilter
+      platosDataset.baseFilter,
     );
 
     // where2 solo debe contener su propio rango, no el anterior
-    const orderWhere2 = where2.order as Record<string, any>;
+    const orderWhere2 = where2.order as { orderedAt: { gte: Date } };
     expect(orderWhere2.orderedAt).toBeDefined();
     expect(orderWhere2.orderedAt.gte.toISOString()).toBe("2026-11-15T05:00:00.000Z");
     expect(platosDataset.baseFilter).toEqual(originalPlatosBase);
@@ -491,7 +517,7 @@ describe("10. buildWhereClause no muta objetos compartidos (baseFilter congelado
     const whereConta1 = buildWhereClause(
       [{ field: "fecha", operator: "between", value: ["2026-10-01", "2026-10-10"] }],
       fieldMapConta,
-      contaDataset.baseFilter
+      contaDataset.baseFilter,
     );
     expect(whereConta1).toBeDefined();
 
@@ -499,10 +525,10 @@ describe("10. buildWhereClause no muta objetos compartidos (baseFilter congelado
     const whereConta2 = buildWhereClause(
       [{ field: "fecha", operator: "between", value: ["2026-11-01", "2026-11-05"] }],
       fieldMapConta,
-      contaDataset.baseFilter
+      contaDataset.baseFilter,
     );
 
-    const entryWhere2 = whereConta2.entry as Record<string, any>;
+    const entryWhere2 = whereConta2.entry as { entryDate: { gte: Date } };
     expect(entryWhere2.entryDate).toBeDefined();
     expect(entryWhere2.entryDate.gte.toISOString()).toBe("2026-11-01T00:00:00.000Z");
     expect(contaDataset.baseFilter).toEqual(originalContaBase);
@@ -543,7 +569,7 @@ describe("11. Intersección vacía: no hace petición HTTP y renderiza 'Sin dato
     // No se ejecutó fetch para este visual con intersección vacía
     expect(fetchSpy).not.toHaveBeenCalledWith(
       expect.stringContaining("/api/dashboards/query"),
-      expect.anything()
+      expect.anything(),
     );
 
     // El filtro cruzado sigue activo y visible en el store
@@ -585,7 +611,7 @@ describe("12. Heatmap y Matrix despachan siempre la dimensión del eje (axisRawV
         palette={["#3b82f6"]}
         fieldLabelsMap={new Map()}
         onCrossFilter={onCrossFilter}
-      />
+      />,
     );
 
     const cell = screen.getByText("Boleta");
@@ -606,7 +632,7 @@ describe("12. Heatmap y Matrix despachan siempre la dimensión del eje (axisRawV
         palette={["#3b82f6"]}
         fieldLabelsMap={new Map()}
         onCrossFilter={onCrossFilter}
-      />
+      />,
     );
 
     const cell = screen.getByText("Boleta");

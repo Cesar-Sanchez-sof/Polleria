@@ -1,6 +1,6 @@
-import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { SESSION_COOKIE, COOKIE_OPTIONS, verifySession } from "@/lib/auth/session";
+import { NextResponse } from "next/server";
+import { COOKIE_OPTIONS, SESSION_COOKIE, verifySession } from "@/lib/auth/session";
 
 /**
  * ISO/IEC 27001:2022 - Controles A.5.15, A.8.3, A.8.20
@@ -44,7 +44,11 @@ export async function proxy(request: NextRequest) {
   } catch {
     // Una ruta mal codificada tampoco debe abrir archivos estáticos.
   }
-  if (/^\/(?:storage\/comprobantes|api\/storage)\/(?:boletas|facturas|tickets)(?:\/|$)/i.test(storagePath)) {
+  if (
+    /^\/(?:storage\/comprobantes|api\/storage)\/(?:boletas|facturas|tickets)(?:\/|$)/i.test(
+      storagePath,
+    )
+  ) {
     return applySecurityHeaders(NextResponse.json({ error: "No encontrado" }, { status: 404 }));
   }
 
@@ -53,12 +57,8 @@ export async function proxy(request: NextRequest) {
     return applySecurityHeaders(NextResponse.next());
   }
 
-
   // Recursos estáticos públicos e imágenes de marca
-  if (
-    pathname.match(/\.(png|jpg|jpeg|svg|webp|ico|css|js)$/i) ||
-    pathname.startsWith("/images/")
-  ) {
+  if (pathname.match(/\.(png|jpg|jpeg|svg|webp|ico|css|js)$/i) || pathname.startsWith("/images/")) {
     return NextResponse.next();
   }
 
@@ -79,7 +79,7 @@ export async function proxy(request: NextRequest) {
   if (pathname.startsWith("/api/")) {
     const errorResponse = NextResponse.json(
       { error: "No autenticado", code: "UNAUTHORIZED_ACCESS" },
-      { status: 401 }
+      { status: 401 },
     );
     return applySecurityHeaders(errorResponse);
   }
@@ -90,7 +90,7 @@ export async function proxy(request: NextRequest) {
     loginUrl.searchParams.set("callbackUrl", sanitizeCallbackUrl(pathname));
   }
   const redirectResponse = NextResponse.redirect(loginUrl);
-  
+
   // Si traía una cookie inválida o expirada, se purga del navegador
   if (rawCookie) {
     redirectResponse.cookies.set(SESSION_COOKIE, "", {

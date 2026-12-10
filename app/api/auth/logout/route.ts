@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { createApiHandler } from "@/lib/http/route-handler";
 import { currentActor } from "@/lib/auth/audit-actor";
+import { createApiHandler } from "@/lib/http/route-handler";
 import { requestIp } from "@/lib/services/security/audit.service";
 import { logoutUser } from "@/lib/services/security/auth.service";
 

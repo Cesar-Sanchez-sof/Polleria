@@ -1,18 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { CalendarRange, LayoutDashboard, Printer } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ReportInterpreterButton } from "@/components/accounting/ReportInterpreterButton";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import {
+  type ExecutiveSummary,
+  formatYear,
+  getExecutiveSummary,
+} from "@/lib/services/accounting/executive-summary.service";
 import { ExecutiveSummaryFilters } from "./components/ExecutiveSummaryFilters";
 import { ExecutiveSummaryPanel } from "./components/ExecutiveSummaryPanel";
-import { ReportInterpreterButton } from "@/components/accounting/ReportInterpreterButton";
-import {
-  getExecutiveSummary,
-  formatYear,
-  type ExecutiveSummary,
-} from "@/lib/services/accounting/executive-summary.service";
 
 /** Años ofrecidos en el selector: 5 atrás, el actual y el siguiente. */
 function yearOptions(current: number): number[] {
@@ -46,11 +46,7 @@ export default function ExecutiveSummaryPage() {
     } catch (e) {
       if (request !== requestRef.current) return;
       setSummary(null);
-      setError(
-        e instanceof Error
-          ? e.message
-          : "No se pudo generar el Resumen Ejecutivo.",
-      );
+      setError(e instanceof Error ? e.message : "No se pudo generar el Resumen Ejecutivo.");
     } finally {
       if (request === requestRef.current) setLoading(false);
     }
@@ -124,11 +120,7 @@ export default function ExecutiveSummaryPage() {
               onYear={setYear}
               currentYear={currentYear}
             />
-            <ExecutiveSummaryPanel
-              summary={summary}
-              loading={loading}
-              error={error}
-            />
+            <ExecutiveSummaryPanel summary={summary} loading={loading} error={error} />
           </Card>
         </div>
       </main>

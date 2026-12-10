@@ -1,8 +1,8 @@
 import { ProductType } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
 import { ConflictError, NotFoundError, ValidationError } from "@/lib/http/errors";
-import { determineCategory } from "@/lib/utils/product-category";
+import { prisma } from "@/lib/prisma";
 import { mapRecipe, type RecipeRow } from "@/lib/services/inventory/product-recipe";
+import { determineCategory } from "@/lib/utils/product-category";
 
 export interface ListProductsFilter {
   q?: string;
@@ -54,7 +54,11 @@ export async function listProductsService(filter: ListProductsFilter = {}) {
   const productsDb = await prisma.product.findMany({
     where: {
       ...(includeInactive ? {} : { active: true }),
-      ...(sellable === "true" ? { sellable: true } : sellable === "false" ? { sellable: false } : {}),
+      ...(sellable === "true"
+        ? { sellable: true }
+        : sellable === "false"
+          ? { sellable: false }
+          : {}),
       ...(q ? { name: { contains: q, mode: "insensitive" } } : {}),
     },
     include: includeRecipes ? { recipe: { include: { ingredient: true } } } : undefined,
@@ -126,7 +130,8 @@ export async function createProductService(input: CreateProductInput) {
   const description = String(input.description ?? "").trim();
   const price = input.price !== undefined && input.price !== null ? Number(input.price) : null;
   const unitOfMeasure = String(input.unitOfMeasure ?? "UND").trim() || "UND";
-  const type = input.type === ProductType.RawMaterial ? ProductType.RawMaterial : ProductType.FinishedProduct;
+  const type =
+    input.type === ProductType.RawMaterial ? ProductType.RawMaterial : ProductType.FinishedProduct;
   const sellable = input.sellable !== undefined ? Boolean(input.sellable) : true;
   const active = input.active !== undefined ? Boolean(input.active) : true;
   const rawIngredients = input.recipe ?? input.ingredients ?? [];
@@ -186,10 +191,12 @@ export async function updateProductService(id: number, input: UpdateProductInput
   }
 
   const name = input.name !== undefined ? String(input.name).trim() : undefined;
-  const description = input.description !== undefined ? String(input.description).trim() : undefined;
+  const description =
+    input.description !== undefined ? String(input.description).trim() : undefined;
   const price = input.price !== undefined && input.price !== null ? Number(input.price) : undefined;
   const active = input.active !== undefined ? Boolean(input.active) : undefined;
-  const unitOfMeasure = input.unitOfMeasure !== undefined ? String(input.unitOfMeasure).trim() : undefined;
+  const unitOfMeasure =
+    input.unitOfMeasure !== undefined ? String(input.unitOfMeasure).trim() : undefined;
   const type =
     input.type === ProductType.RawMaterial || input.type === ProductType.FinishedProduct
       ? input.type
@@ -217,7 +224,9 @@ export async function updateProductService(id: number, input: UpdateProductInput
   if (type !== undefined && type !== existing.type) {
     const movements = await prisma.inventoryMovement.count({ where: { productId: id } });
     if (movements > 0) {
-      throw new ConflictError("No se puede cambiar el tipo de un producto que ya tiene movimientos de inventario.");
+      throw new ConflictError(
+        "No se puede cambiar el tipo de un producto que ya tiene movimientos de inventario.",
+      );
     }
   }
 

@@ -1,38 +1,27 @@
-import { prisma } from "@/lib/prisma";
-import { parseUtcDate, formatDateToIso } from "@/lib/dates";
-import { CLOSING_BOOK } from "@/lib/accounting/closing";
-import { ValidationError, NotFoundError } from "@/lib/http/errors";
-
 import {
-  buildBalanceSheet,
-  signedBalance,
   type AccountBalanceInput,
   type AccountType,
+  buildBalanceSheet,
+  signedBalance,
 } from "@/lib/accounting/balance-sheet";
-
+import { buildCashFlowStatement, type PeriodMovement } from "@/lib/accounting/cash-flow-statement";
+import { CLOSING_BOOK } from "@/lib/accounting/closing";
 import {
-  buildCashFlowStatement,
-  type PeriodMovement,
-} from "@/lib/accounting/cash-flow-statement";
-
+  type AccountMovement,
+  buildDashboard,
+  type MonthlyRow,
+  type PreviousAggregates,
+  resolvePreviousRange,
+  validateRange,
+} from "@/lib/accounting/dashboard";
 import {
   buildExecutiveSummary,
   type ExecutiveAccountInput,
 } from "@/lib/accounting/executive-summary";
-
-import {
-  buildTrialBalance,
-  type TrialBalanceAccountInput,
-} from "@/lib/accounting/trial-balance";
-
-import {
-  buildDashboard,
-  resolvePreviousRange,
-  validateRange,
-  type AccountMovement,
-  type MonthlyRow,
-  type PreviousAggregates,
-} from "@/lib/accounting/dashboard";
+import { buildTrialBalance, type TrialBalanceAccountInput } from "@/lib/accounting/trial-balance";
+import { formatDateToIso, parseUtcDate } from "@/lib/dates";
+import { NotFoundError, ValidationError } from "@/lib/http/errors";
+import { prisma } from "@/lib/prisma";
 
 const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 const YEAR_REGEX = /^\d{4}$/;
@@ -44,7 +33,7 @@ function round2(n: number): number {
 function todayIsoUtc(): string {
   const now = new Date();
   return formatDateToIso(
-    new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
+    new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())),
   );
 }
 
@@ -60,7 +49,7 @@ function firstDayOfMonthIso(iso: string): string {
 /** Convierte los agregados groupBy de Prisma a AccountMovement usando el catálogo. */
 function toMovements(
   aggregates: Array<{ accountId: number; _sum: { debit: unknown; credit: unknown } }>,
-  accountsById: Map<number, AccountMovement>
+  accountsById: Map<number, AccountMovement>,
 ): AccountMovement[] {
   return aggregates.flatMap((row) => {
     const account = accountsById.get(row.accountId);
@@ -137,7 +126,7 @@ export async function generateBalanceSheetReport(rawAsOfParam?: string | null) {
         debit: Number(row._sum.debit ?? 0),
         credit: Number(row._sum.credit ?? 0),
       },
-    ])
+    ]),
   );
 
   const periodByAccount = new Map(
@@ -147,15 +136,12 @@ export async function generateBalanceSheetReport(rawAsOfParam?: string | null) {
         debit: Number(row._sum.debit ?? 0),
         credit: Number(row._sum.credit ?? 0),
       },
-    ])
+    ]),
   );
 
   const balanceSheetAccounts: AccountBalanceInput[] = accounts.map((account) => {
-    const pnl =
-      account.type === "Ingreso" || account.type === "Gasto" || account.type === "Costo";
-    const sums = pnl
-      ? periodByAccount.get(account.id)
-      : balanceByAccount.get(account.id);
+    const pnl = account.type === "Ingreso" || account.type === "Gasto" || account.type === "Costo";
+    const sums = pnl ? periodByAccount.get(account.id) : balanceByAccount.get(account.id);
 
     return {
       code: account.code,
@@ -181,7 +167,10 @@ export async function generateBalanceSheetReport(rawAsOfParam?: string | null) {
 /* ========================================================================== */
 /* 2. CASH FLOW STATEMENT (Estado de Flujos de Efectivo)                     */
 /* ========================================================================== */
-export async function generateCashFlowStatementReport(fromParam?: string | null, toParam?: string | null) {
+export async function generateCashFlowStatementReport(
+  fromParam?: string | null,
+  toParam?: string | null,
+) {
   const from = (fromParam ?? "").trim();
   const to = (toParam ?? "").trim();
 
@@ -206,7 +195,9 @@ export async function generateCashFlowStatementReport(fromParam?: string | null,
   });
 
   if (accounts.length === 0) {
-    throw new NotFoundError("No hay cuentas contables activas para elaborar el estado de flujos de efectivo.");
+    throw new NotFoundError(
+      "No hay cuentas contables activas para elaborar el estado de flujos de efectivo.",
+    );
   }
 
   const accountIds = accounts.map((a) => a.id);
@@ -224,7 +215,11 @@ export async function generateCashFlowStatementReport(fromParam?: string | null,
       by: ["accountId"],
       where: {
         accountId: { in: accountIds },
-        entry: { status: true, book: { not: CLOSING_BOOK }, entryDate: { gte: startDate, lte: endDate } },
+        entry: {
+          status: true,
+          book: { not: CLOSING_BOOK },
+          entryDate: { gte: startDate, lte: endDate },
+        },
       },
       _sum: { debit: true, credit: true },
     }),
@@ -241,7 +236,7 @@ export async function generateCashFlowStatementReport(fromParam?: string | null,
   const accountById = new Map(accounts.map((a) => [a.id, a]));
 
   const balancesOf = (
-    rows: Array<{ accountId: number; _sum: { debit: unknown; credit: unknown } }>
+    rows: Array<{ accountId: number; _sum: { debit: unknown; credit: unknown } }>,
   ): Record<string, number> => {
     const balances: Record<string, number> = {};
     for (const row of rows) {
@@ -250,7 +245,7 @@ export async function generateCashFlowStatementReport(fromParam?: string | null,
       balances[account.code] = signedBalance(
         account.type,
         Number(row._sum.debit ?? 0),
-        Number(row._sum.credit ?? 0)
+        Number(row._sum.credit ?? 0),
       );
     }
     return balances;
@@ -314,7 +309,11 @@ export async function generateExecutiveSummaryReport(rawYearParam?: string | nul
       by: ["accountId"],
       where: {
         accountId: { in: accountIds },
-        entry: { status: true, book: { not: CLOSING_BOOK }, entryDate: { gte: fromUtc, lte: toUtc } },
+        entry: {
+          status: true,
+          book: { not: CLOSING_BOOK },
+          entryDate: { gte: fromUtc, lte: toUtc },
+        },
       },
       _sum: { debit: true, credit: true },
     }),
@@ -332,13 +331,13 @@ export async function generateExecutiveSummaryReport(rawYearParam?: string | nul
     periodAggregates.map((row) => [
       row.accountId,
       { debit: Number(row._sum.debit ?? 0), credit: Number(row._sum.credit ?? 0) },
-    ])
+    ]),
   );
   const balanceByAccount = new Map(
     balanceAggregates.map((row) => [
       row.accountId,
       { debit: Number(row._sum.debit ?? 0), credit: Number(row._sum.credit ?? 0) },
-    ])
+    ]),
   );
 
   const executiveAccounts: ExecutiveAccountInput[] = accounts.map((account) => {
@@ -373,7 +372,10 @@ export async function generateExecutiveSummaryReport(rawYearParam?: string | nul
 /* ========================================================================== */
 /* 4. TRIAL BALANCE (Balance de Comprobación)                                 */
 /* ========================================================================== */
-export async function generateTrialBalanceReport(rawFromParam?: string | null, rawToParam?: string | null) {
+export async function generateTrialBalanceReport(
+  rawFromParam?: string | null,
+  rawToParam?: string | null,
+) {
   const rawTo = (rawToParam ?? "").trim() || todayIsoUtc();
   const rawFrom = (rawFromParam ?? "").trim() || firstDayOfMonthIso(rawTo);
 
@@ -397,7 +399,9 @@ export async function generateTrialBalanceReport(rawFromParam?: string | null, r
   });
 
   if (accounts.length === 0) {
-    throw new NotFoundError("No hay cuentas contables activas para elaborar el balance de comprobación.");
+    throw new NotFoundError(
+      "No hay cuentas contables activas para elaborar el balance de comprobación.",
+    );
   }
 
   const accountIds = accounts.map((a) => a.id);
@@ -428,7 +432,7 @@ export async function generateTrialBalanceReport(rawFromParam?: string | null, r
         debit: Number(row._sum.debit ?? 0),
         credit: Number(row._sum.credit ?? 0),
       },
-    ])
+    ]),
   );
   const periodByAccount = new Map(
     periodAggregates.map((row) => [
@@ -437,7 +441,7 @@ export async function generateTrialBalanceReport(rawFromParam?: string | null, r
         debit: Number(row._sum.debit ?? 0),
         credit: Number(row._sum.credit ?? 0),
       },
-    ])
+    ]),
   );
 
   const trialBalanceAccounts: TrialBalanceAccountInput[] = accounts.map((account) => {
@@ -471,7 +475,10 @@ export async function generateTrialBalanceReport(rawFromParam?: string | null, r
 /* ========================================================================== */
 /* 5. ACCOUNTING DASHBOARD                                                   */
 /* ========================================================================== */
-export async function generateAccountingDashboardReport(fromParam?: string | null, toParam?: string | null) {
+export async function generateAccountingDashboardReport(
+  fromParam?: string | null,
+  toParam?: string | null,
+) {
   const from = (fromParam ?? "").trim();
   const to = (toParam ?? "").trim();
 
@@ -494,7 +501,7 @@ export async function generateAccountingDashboardReport(fromParam?: string | nul
   }
 
   const accountsById = new Map<number, AccountMovement>(
-    accounts.map((a) => [a.id, { code: a.code, name: a.name, type: a.type, debit: 0, credit: 0 }])
+    accounts.map((a) => [a.id, { code: a.code, name: a.name, type: a.type, debit: 0, credit: 0 }]),
   );
   const accountIds = accounts.map((a) => a.id);
 
@@ -513,7 +520,11 @@ export async function generateAccountingDashboardReport(fromParam?: string | nul
       by: ["accountId"],
       where: {
         accountId: { in: accountIds },
-        entry: { status: true, book: { not: CLOSING_BOOK }, entryDate: { gte: fromDate, lte: toDate } },
+        entry: {
+          status: true,
+          book: { not: CLOSING_BOOK },
+          entryDate: { gte: fromDate, lte: toDate },
+        },
       },
       _sum: { debit: true, credit: true },
     }),
