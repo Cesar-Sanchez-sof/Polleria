@@ -27,7 +27,7 @@ Validar el ciclo completo de incorporación (*onboarding*) de un trabajador en e
 
 | Ruta | Propósito en la prueba | Selectores / Controles principales |
 | :--- | :--- | :--- |
-| `/hr/employees` | Asistente de alta, búsqueda y acceso a ficha | Botón `Contratar personal`, `#p-dni`, `#p-first_name`, `#p-paternal_last_name`, `#p-phone`, `#p-email`, `#position`, `#area`, `#base_salary`, `Copiar lunes a lun–sáb`, `Confirmar contratación`, link `Ver ficha` |
+| `/hr/employees` | Asistente de alta, búsqueda y acceso a ficha | Botón `Contratar personal`, `#p-dni`, botón `Consultar RENIEC`, `#p-first_name` y `#p-paternal_last_name` (solo lectura), `#p-phone`, `#p-email`, combos buscables `#position` y `#area`, `#base_salary`, `Copiar lunes a lun–sáb`, `Confirmar contratación`, link `Ver ficha` |
 | `/hr/contracts` | Verificación del contrato vigente generado | `openFiltersIfCollapsed`, buscador por DNI, fila con apellido y `Mozo` |
 | `/hr/attendance` | Corrección y persistencia de marcación diaria | Botón `Corregir`, `#c-in`, `#c-out`, `#c-notes`, `Guardar` |
 | `/hr/directory` | Visibilidad en directorio institucional | Buscador por DNI, presencia del apellido |
@@ -39,8 +39,8 @@ Validar el ciclo completo de incorporación (*onboarding*) de un trabajador en e
 
 1. **Asistente `Contratar personal` (`/hr/employees`):**
    * Genera identificadores únicos: `dni = uniqueDni()` (`8xxxxxxx`), `firstName = "Carlos"` y `lastName = uniqueTag("Quispe")` sanitizado.
-   * **Paso 1 (Datos personales):** Llena `#p-dni`, `#p-first_name`, `#p-paternal_last_name`, `#p-phone` (`987654321`) y `#p-email` (`${dni}@e2e.pe`); pulsa `Continuar`.
-   * **Paso 2 (Contrato):** Llena `#position` (`Mozo(a)`), `#area` (`Salón`) y `#base_salary` (`1130`); pulsa `Continuar`.
+   * **Paso 1 (Datos personales):** Llena `#p-dni`. Los nombres y apellidos son de solo lectura (verifica que `#p-first_name` no es editable) y se completan con `Consultar RENIEC`: la prueba intercepta `**/api/document-lookup**` con la respuesta simulada de json.pe (nombre `Carlos`, apellido paterno `lastName`) para ser determinista y no consumir cuota del proveedor. Verifica que `#p-first_name` y `#p-paternal_last_name` quedan completos y bloqueados; luego llena `#p-phone` (`987654321`) y `#p-email` (`${dni}@e2e.pe`) y pulsa `Continuar`.
+   * **Paso 2 (Contrato):** Elige `Mozo(a)` en el combo buscable `#position` y `Salón` en `#area` (`pickTypeaheadOption`: escribe para filtrar y pulsa la opción), llena `#base_salary` (`1130`) y pulsa `Continuar`.
    * **Paso 3 (Horario):** Marca el primer turno del lunes en la tabla, pulsa `Copiar lunes a lun–sáb`, verifica que aparece `Jornada de ...` y pulsa `Continuar`.
    * **Paso 4 (Acceso al sistema, opcional):** Si el checkbox de creación de acceso aparece visible y marcado, lo desmarca para evitar colisiones de nombre de usuario y avanza con `Continuar`.
    * **Paso 5 (Confirmación):** Pulsa `Confirmar contratación` y espera el cierre del asistente.

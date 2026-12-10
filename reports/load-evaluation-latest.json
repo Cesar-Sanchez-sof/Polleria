@@ -1,0 +1,410 @@
+{
+  "timestamp": "2026-11-11T05:37:24.678Z",
+  "config": {
+    "baseUrl": "http://localhost:3000",
+    "mode": "stress",
+    "stages": [
+      10,
+      25,
+      50,
+      100,
+      150,
+      200,
+      300
+    ],
+    "durationSec": 10
+  },
+  "hardware": {
+    "cpus": 12,
+    "totalMemoryGb": 16,
+    "nodeVersion": "v24.22.0",
+    "platform": "win32"
+  },
+  "verdict": {
+    "maxHealthyVus": 150,
+    "maxTestedVus": 300,
+    "breakpointVus": 200,
+    "breakpointReason": "p95=3202.6ms, error=0%"
+  },
+  "apiSweep": {
+    "total": 63,
+    "okCount": 63,
+    "failedRoutes": [],
+    "slowestRoutes": [
+      {
+        "route": "/api/attendance",
+        "url": "/api/attendance?date=2026-11-11",
+        "domain": "hr",
+        "status": 200,
+        "ms": 2521.5,
+        "ok": true
+      },
+      {
+        "route": "/api/ple/[book]",
+        "url": "/api/ple/sales-register?year=2026&month=11&mode=preview",
+        "domain": "accounting",
+        "status": 200,
+        "ms": 1658.6,
+        "ok": true
+      },
+      {
+        "route": "/api/me",
+        "url": "/api/me",
+        "domain": "hr",
+        "status": 200,
+        "ms": 1639.7,
+        "ok": true
+      },
+      {
+        "route": "/api/general-ledger",
+        "url": "/api/general-ledger?codigo=101&desde=2026-11-01&hasta=2026-11-11",
+        "domain": "accounting",
+        "status": 200,
+        "ms": 1532.9,
+        "ok": true
+      },
+      {
+        "route": "/api/employees",
+        "url": "/api/employees",
+        "domain": "hr",
+        "status": 200,
+        "ms": 1453.4,
+        "ok": true
+      },
+      {
+        "route": "/api/contracts/alerts",
+        "url": "/api/contracts/alerts",
+        "domain": "hr",
+        "status": 200,
+        "ms": 1413.5,
+        "ok": true
+      },
+      {
+        "route": "/api/settings/restaurant/qr",
+        "url": "/api/settings/restaurant/qr",
+        "domain": "settings",
+        "status": 200,
+        "ms": 1135.6,
+        "ok": true
+      },
+      {
+        "route": "/api/sales",
+        "url": "/api/sales",
+        "domain": "sales",
+        "status": 200,
+        "ms": 1098.2,
+        "ok": true
+      }
+    ]
+  },
+  "vuStages": [
+    {
+      "vus": 10,
+      "durationSec": 11.9,
+      "totalRequests": 209,
+      "rps": 17.6,
+      "success2xx": 209,
+      "client4xx": 0,
+      "server5xx": 0,
+      "netErrors": 0,
+      "errorRatePct": 0,
+      "latency": {
+        "min": 1.4,
+        "p50": 331.5,
+        "p95": 1565.9,
+        "p99": 2076,
+        "max": 2505.9
+      },
+      "clientEventLoopP95Ms": 33,
+      "slaPassed": true,
+      "statusCounts": {
+        "200": 209
+      }
+    },
+    {
+      "vus": 25,
+      "durationSec": 12.3,
+      "totalRequests": 514,
+      "rps": 41.8,
+      "success2xx": 514,
+      "client4xx": 0,
+      "server5xx": 0,
+      "netErrors": 0,
+      "errorRatePct": 0,
+      "latency": {
+        "min": 1,
+        "p50": 327.9,
+        "p95": 1751,
+        "p99": 3033.7,
+        "max": 3169.3
+      },
+      "clientEventLoopP95Ms": 32.34,
+      "slaPassed": true,
+      "statusCounts": {
+        "200": 514
+      }
+    },
+    {
+      "vus": 50,
+      "durationSec": 12.2,
+      "totalRequests": 962,
+      "rps": 78.7,
+      "success2xx": 962,
+      "client4xx": 0,
+      "server5xx": 0,
+      "netErrors": 0,
+      "errorRatePct": 0,
+      "latency": {
+        "min": 0.9,
+        "p50": 330.7,
+        "p95": 1736.4,
+        "p99": 2541.7,
+        "max": 3316.5
+      },
+      "clientEventLoopP95Ms": 32.19,
+      "slaPassed": true,
+      "statusCounts": {
+        "200": 962
+      }
+    },
+    {
+      "vus": 100,
+      "durationSec": 12.6,
+      "totalRequests": 1491,
+      "rps": 118.5,
+      "success2xx": 1491,
+      "client4xx": 0,
+      "server5xx": 0,
+      "netErrors": 0,
+      "errorRatePct": 0,
+      "latency": {
+        "min": 0.8,
+        "p50": 524.1,
+        "p95": 2059.8,
+        "p99": 2658.4,
+        "max": 3570.5
+      },
+      "clientEventLoopP95Ms": 32.15,
+      "slaPassed": true,
+      "statusCounts": {
+        "200": 1491
+      }
+    },
+    {
+      "vus": 150,
+      "durationSec": 11.9,
+      "totalRequests": 1599,
+      "rps": 134.6,
+      "success2xx": 1599,
+      "client4xx": 0,
+      "server5xx": 0,
+      "netErrors": 0,
+      "errorRatePct": 0,
+      "latency": {
+        "min": 1,
+        "p50": 858.8,
+        "p95": 2588.8,
+        "p99": 3530.8,
+        "max": 4368.2
+      },
+      "clientEventLoopP95Ms": 31.69,
+      "slaPassed": true,
+      "statusCounts": {
+        "200": 1599
+      }
+    },
+    {
+      "vus": 200,
+      "durationSec": 13.1,
+      "totalRequests": 1818,
+      "rps": 138.7,
+      "success2xx": 1818,
+      "client4xx": 0,
+      "server5xx": 0,
+      "netErrors": 0,
+      "errorRatePct": 0,
+      "latency": {
+        "min": 0.7,
+        "p50": 935.4,
+        "p95": 3202.6,
+        "p99": 4412.2,
+        "max": 5350.8
+      },
+      "clientEventLoopP95Ms": 31.82,
+      "slaPassed": false,
+      "statusCounts": {
+        "200": 1818
+      }
+    },
+    {
+      "vus": 300,
+      "durationSec": 13.5,
+      "totalRequests": 1767,
+      "rps": 130.5,
+      "success2xx": 1767,
+      "client4xx": 0,
+      "server5xx": 0,
+      "netErrors": 0,
+      "errorRatePct": 0,
+      "latency": {
+        "min": 0.8,
+        "p50": 1552.1,
+        "p95": 4063,
+        "p99": 6519.3,
+        "max": 8131.7
+      },
+      "clientEventLoopP95Ms": 32.08,
+      "slaPassed": false,
+      "statusCounts": {
+        "200": 1767
+      }
+    }
+  ],
+  "sseStress": {
+    "requestedClients": 40,
+    "connectedOk": 40,
+    "broadcastsOk": 5,
+    "elapsedMs": 128.7
+  },
+  "authBurst": {
+    "parallelLogins": 12,
+    "ok": 12,
+    "failed": 0,
+    "totalWallMs": 2332.3,
+    "rps": 5.15,
+    "latency": {
+      "min": 2061.4,
+      "p50": 2167.5,
+      "p95": 2331.8,
+      "p99": 2331.8,
+      "max": 2331.8
+    }
+  },
+  "external": {
+    "neon": {
+      "configured": true,
+      "waves": [
+        {
+          "concurrency": 5,
+          "ok": 5,
+          "p2024": 0,
+          "otherErrors": 0,
+          "wallMs": 994.5,
+          "latency": {
+            "min": 218.2,
+            "p50": 981.7,
+            "p95": 994,
+            "p99": 994,
+            "max": 994
+          }
+        },
+        {
+          "concurrency": 15,
+          "ok": 15,
+          "p2024": 0,
+          "otherErrors": 0,
+          "wallMs": 1002.1,
+          "latency": {
+            "min": 109.6,
+            "p50": 988,
+            "p95": 1001.9,
+            "p99": 1001.9,
+            "max": 1001.9
+          }
+        },
+        {
+          "concurrency": 30,
+          "ok": 30,
+          "p2024": 0,
+          "otherErrors": 0,
+          "wallMs": 323.9,
+          "latency": {
+            "min": 108.9,
+            "p50": 216.2,
+            "p95": 323.6,
+            "p99": 323.7,
+            "max": 323.7
+          }
+        },
+        {
+          "concurrency": 50,
+          "ok": 50,
+          "p2024": 0,
+          "otherErrors": 0,
+          "wallMs": 440.3,
+          "latency": {
+            "min": 108.6,
+            "p50": 222.1,
+            "p95": 436.1,
+            "p99": 440,
+            "max": 440
+          }
+        }
+      ]
+    },
+    "redis": {
+      "configured": true,
+      "waves": [
+        {
+          "concurrency": 10,
+          "ok": 10,
+          "errors": 0,
+          "wallMs": 709.9,
+          "latency": {
+            "min": 709.5,
+            "p50": 709.5,
+            "p95": 709.8,
+            "p99": 709.8,
+            "max": 709.8
+          }
+        },
+        {
+          "concurrency": 30,
+          "ok": 30,
+          "errors": 0,
+          "wallMs": 677.4,
+          "latency": {
+            "min": 677.2,
+            "p50": 677.3,
+            "p95": 677.3,
+            "p99": 677.3,
+            "max": 677.3
+          }
+        },
+        {
+          "concurrency": 60,
+          "ok": 60,
+          "errors": 0,
+          "wallMs": 270.4,
+          "latency": {
+            "min": 270.3,
+            "p50": 270.3,
+            "p95": 270.4,
+            "p99": 270.4,
+            "max": 270.4
+          }
+        }
+      ]
+    },
+    "s3": {
+      "configured": true,
+      "bucket": "comprobantes",
+      "headConcurrency15": {
+        "ok": 15,
+        "errors": 0,
+        "latency": {
+          "min": 397.4,
+          "p50": 402.4,
+          "p95": 406.4,
+          "p99": 406.4,
+          "max": 406.4
+        }
+      },
+      "writeProbe": null
+    },
+    "reniec": {
+      "executed": false,
+      "reason": "Omitido por defecto para proteger tu cuota de json.pe (ejecuta con --with-reniec para incluir 3 consultas paralelas)."
+    }
+  }
+}

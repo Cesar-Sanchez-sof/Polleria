@@ -13,6 +13,7 @@ import {
   updateOrderStatus,
 } from "@/lib/services/sales/tables.service";
 
+import { isOrderDelivered } from "@/lib/utils/order-delivery";
 import { calculateChangeAmount, calculateTotals } from "@/lib/utils/sales-helpers";
 
 import { generateDynamicYapeQR } from "@/lib/utils/yape-qr";
@@ -239,7 +240,7 @@ export function useSalesManagementSelectors(state: SalesManagementState) {
           remainingTotal: m.activeOrder.remainingTotal,
           editable: m.activeOrder.editable,
         };
-        const isDelivered = deliveredOrderIds.has(m.activeOrder.id);
+        const isDelivered = isOrderDelivered(m.activeOrder, deliveredOrderIds);
         list.push({
           orderId: m.activeOrder.id,
           code: m.activeOrder.code,
@@ -270,7 +271,7 @@ export function useSalesManagementSelectors(state: SalesManagementState) {
         if (clientName.toLowerCase().startsWith("cliente:")) {
           clientName = clientName.substring(8).trim();
         }
-        const isDelivered = deliveredOrderIds.has(p.id);
+        const isDelivered = isOrderDelivered(p, deliveredOrderIds);
         list.push({
           orderId: p.id,
           code: p.code,
