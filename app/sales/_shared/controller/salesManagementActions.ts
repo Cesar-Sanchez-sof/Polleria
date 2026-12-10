@@ -24,12 +24,12 @@ import {
 } from "@/lib/services/sales/tables.service";
 
 import { isBeverage } from "@/lib/utils/product-category";
-
 import {
   calculateChangeAmount,
   canEditOrder,
   validateCustomerDocument,
 } from "@/lib/utils/sales-helpers";
+import { rememberOwnOrder } from "@/lib/utils/waiter-alerts";
 
 import {
   buildOrderSuccessMessage,
@@ -378,7 +378,7 @@ export function createSalesManagementActions(
         });
         toast.success("Comanda actualizada. Nuevos platos registrados y enviados.");
       } else {
-        await createOrder({
+        const created = await createOrder({
           orderType: isTakeaway ? "Llevar" : "Mesa",
           tableId: isTakeaway ? undefined : selectedTable?.id,
           additionalTables:
@@ -390,6 +390,10 @@ export function createSalesManagementActions(
             notes: it.notes,
           })),
         });
+        // Este dispositivo recibirá los avisos sonoros de este pedido (listo para entregar / bebidas).
+        if (created.order?.id) {
+          rememberOwnOrder(window.localStorage, created.order.id);
+        }
         toast.success(
           buildOrderSuccessMessage(isTakeaway, selectedTable?.number, additionalTables.length),
         );

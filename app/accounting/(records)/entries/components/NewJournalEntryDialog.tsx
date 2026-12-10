@@ -2,6 +2,7 @@
 
 import { AlertCircle, Plus, Trash2 } from "lucide-react";
 import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { DatePicker } from "@/components/shared/DatePicker";
 import { Typeahead } from "@/components/shared/Typeahead";
 import { Button } from "@/components/ui/button";
 import {
@@ -271,12 +272,11 @@ export function NewJournalEntryDialog({
               <label htmlFor="entry-date" className={labelClasses}>
                 Fecha contable
               </label>
-              <Input
+              <DatePicker
                 id="entry-date"
-                type="date"
                 value={entryDate}
-                onChange={(e) => setEntryDate(e.target.value)}
-                className={inputClasses}
+                onChange={setEntryDate}
+                inputClassName={inputClasses}
                 disabled={isSaving}
               />
             </div>

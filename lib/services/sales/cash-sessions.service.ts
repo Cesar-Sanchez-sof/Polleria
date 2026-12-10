@@ -16,6 +16,7 @@ import {
   formatDenominationsSummary,
 } from "@/lib/services/sales/cash-register.service";
 import { logAudit } from "@/lib/services/security/audit.service";
+import { isBeverage } from "@/lib/utils/product-category";
 
 export interface CashRegisterDto {
   id: number;
@@ -492,6 +493,80 @@ export async function createCashMovement(data: CreateCashMovementInput): Promise
   };
 }
 
+const INACTIVE_ORDER_STATUSES = ["Closed", "Cancelled"];
+// Un plato sigue pendiente hasta que se sirve: en cocina (Pending/Preparing) o listo sin entregar (Ready).
+const KITCHEN_PENDING_ITEM_STATUSES = ["Pending", "Preparing", "Ready"];
+const BEVERAGE_DONE_ITEM_STATUSES = ["Delivered", "Served", "Cancelled"];
+const MAX_CODES_IN_MESSAGE = 5;
+
+function summarizeCodes(codes: string[]): string {
+  const unique = Array.from(new Set(codes));
+  const shown = unique.slice(0, MAX_CODES_IN_MESSAGE).join(", ");
+  const rest = unique.length - MAX_CODES_IN_MESSAGE;
+  return rest > 0 ? `${shown} y ${rest} más` : shown;
+}
+
+/**
+ * Impide cerrar la caja mientras existan pedidos activos (mesa o llevar),
+ * bebidas pendientes de entrega o productos en preparación.
+ * Los ítems pendientes se acotan a los pedidos realizados desde la apertura de la sesión.
+ */
+async function assertNoPendingOperations(sessionOpenedAt: Date): Promise<void> {
+  const [activeOrders, pendingItems] = await Promise.all([
+    prisma.salesOrder.findMany({
+      where: { status: { notIn: INACTIVE_ORDER_STATUSES } },
+      select: { code: true },
+    }),
+    prisma.orderItem.findMany({
+      where: {
+        // Un pedido ya servido o cobrado no tiene ítems por entregar (los activos se informan aparte).
+        order: {
+          status: { notIn: ["Cancelled", "Served", "Closed"] },
+          orderedAt: { gte: sessionOpenedAt },
+        },
+        itemStatus: { notIn: BEVERAGE_DONE_ITEM_STATUSES },
+      },
+      select: {
+        itemStatus: true,
+        order: { select: { code: true } },
+        product: { select: { name: true, description: true } },
+      },
+    }),
+  ]);
+
+  const pendingDrinks = pendingItems.filter((it) =>
+    isBeverage(it.product.name, it.product.description),
+  );
+  const inPreparation = pendingItems.filter(
+    (it) =>
+      !isBeverage(it.product.name, it.product.description) &&
+      KITCHEN_PENDING_ITEM_STATUSES.includes(it.itemStatus),
+  );
+
+  const problems: string[] = [];
+  if (activeOrders.length > 0) {
+    problems.push(
+      `${activeOrders.length} pedido(s) activo(s) (${summarizeCodes(activeOrders.map((o) => o.code))})`,
+    );
+  }
+  if (pendingDrinks.length > 0) {
+    problems.push(
+      `${pendingDrinks.length} bebida(s) en espera de entrega (${summarizeCodes(pendingDrinks.map((i) => i.order.code))})`,
+    );
+  }
+  if (inPreparation.length > 0) {
+    problems.push(
+      `${inPreparation.length} producto(s) en preparación (${summarizeCodes(inPreparation.map((i) => i.order.code))})`,
+    );
+  }
+
+  if (problems.length > 0) {
+    throw new ValidationError(
+      `No se puede cerrar la caja: hay ${problems.join("; ")}. Finalice, cobre o cancele estos pedidos antes de cerrar.`,
+    );
+  }
+}
+
 /**
  * Cierra y arquea una sesión de caja calculando diferencias y disparando asientos de cierre.
  */
@@ -542,6 +617,8 @@ export async function closeCashSession(
       `La sesión de caja #${sessionId} ya fue cerrada previamente el ${existingSession.closedAt?.toLocaleString("es-PE") ?? "fecha no disponible"}.`,
     );
   }
+
+  await assertNoPendingOperations(existingSession.openedAt);
 
   const initialAmount = Number(existingSession.initialAmount) || 0;
   const salesCash = Number(existingSession.salesCash) || 0;

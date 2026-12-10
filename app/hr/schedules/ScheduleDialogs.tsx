@@ -4,6 +4,7 @@ import { CalendarClock, Edit2, Trash2, UserPlus } from "lucide-react";
 import { FormEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { AppButton } from "@/components/shared/AppButton";
+import { DatePicker } from "@/components/shared/DatePicker";
 import { Tag } from "@/components/shared/TagCell";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -174,6 +175,12 @@ export function ScheduleDetailDialog({
 }
 
 /** Alta y edición del horario (nombre, fecha y franja). */
+/** Fecha del horario dentro del formulario con FormData: el valor viaja en un campo oculto `date`. */
+function ScheduleDateField({ initial }: { initial: string }) {
+  const [date, setDate] = useState(initial);
+  return <DatePicker id="date" name="date" value={date} onChange={setDate} required />;
+}
+
 export function ScheduleForm({
   open,
   schedule,
@@ -321,13 +328,7 @@ export function ScheduleForm({
             <Label htmlFor="date">
               Fecha <span className="text-red-500">*</span>
             </Label>
-            <Input
-              id="date"
-              name="date"
-              type="date"
-              defaultValue={schedule?.date ?? defaultDate}
-              required
-            />
+            <ScheduleDateField initial={schedule?.date ?? defaultDate} />
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="start_time">

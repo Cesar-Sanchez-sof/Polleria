@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { TablePagination } from "@/components/purchases/shared/TablePagination";
+import { DatePicker } from "@/components/shared/DatePicker";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -327,26 +328,30 @@ export function KardexDialog({
                 Rango de fechas
               </span>
               <div className="flex items-center gap-1.5">
-                <Input
-                  type="date"
+                <DatePicker
                   value={startDate}
                   title="Desde"
-                  onChange={(e) => {
-                    setStartDate(e.target.value);
+                  aria-label="Desde"
+                  max={endDate || undefined}
+                  onChange={(value) => {
+                    setStartDate(value);
                     resetPage();
                   }}
-                  className="h-9 text-[11px] px-2 flex-1"
+                  className="flex-1"
+                  inputClassName="text-[11px]"
                 />
                 <span className="text-xs text-muted-foreground font-medium shrink-0">-</span>
-                <Input
-                  type="date"
+                <DatePicker
                   value={endDate}
                   title="Hasta"
-                  onChange={(e) => {
-                    setEndDate(e.target.value);
+                  aria-label="Hasta"
+                  min={startDate || undefined}
+                  onChange={(value) => {
+                    setEndDate(value);
                     resetPage();
                   }}
-                  className="h-9 text-[11px] px-2 flex-1"
+                  className="flex-1"
+                  inputClassName="text-[11px]"
                 />
               </div>
             </div>

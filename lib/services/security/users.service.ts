@@ -320,7 +320,7 @@ export async function authenticate(identifier: string, password: string) {
     : null;
 
   const valid = await verifyPassword(password, user?.password ?? HASH_FILLER).catch(() => false);
-  if (!user || !valid) throw new UserError("Usuario o contraseña incorrectos", 401);
+  if (!user || !valid) throw new UserError("Credenciales inválidas", 401);
   if (!user.active)
     throw new UserError("Tu usuario está desactivado. Contacta al administrador", 403);
   if (user.role.active === false)

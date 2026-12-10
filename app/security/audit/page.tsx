@@ -4,6 +4,7 @@ import { Eye, ShieldCheck } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
 import { DataTable, type DataTableColumn } from "@/components/shared/DataTable";
+import { DatePicker } from "@/components/shared/DatePicker";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { RowActions } from "@/components/shared/RowActions";
 import { Badge } from "@/components/ui/badge";
@@ -173,19 +174,19 @@ export default function AuditPage() {
               onClear={clear}
               actions={<Button type="submit">Filtrar</Button>}
             >
-              <Input
-                type="date"
-                className="w-36"
+              <DatePicker
                 aria-label="Desde"
                 value={filters.from}
-                onChange={change("from")}
+                max={filters.to || undefined}
+                onChange={(from) => setFilters((f) => ({ ...f, from }))}
+                className="w-40"
               />
-              <Input
-                type="date"
-                className="w-36"
+              <DatePicker
                 aria-label="Hasta"
                 value={filters.to}
-                onChange={change("to")}
+                min={filters.from || undefined}
+                onChange={(to) => setFilters((f) => ({ ...f, to }))}
+                className="w-40"
               />
               <Input
                 className="w-32"

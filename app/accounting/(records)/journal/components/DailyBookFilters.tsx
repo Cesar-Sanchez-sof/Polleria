@@ -2,6 +2,7 @@
 
 import { Download, RefreshCw } from "lucide-react";
 import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
+import { DatePicker } from "@/components/shared/DatePicker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -88,26 +89,24 @@ export function DailyBookFilters({
       >
         <label className="flex min-w-36.25 flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
           Desde
-          <Input
+          <DatePicker
             id="journal-from"
-            type="date"
             value={from}
             max={to || undefined}
-            onChange={(e) => onFrom(e.target.value)}
+            onChange={onFrom}
             aria-label="Fecha inicial del periodo"
-            className="h-9 w-full rounded-lg bg-background text-xs font-normal normal-case tracking-normal"
+            inputClassName="rounded-lg bg-background text-xs font-normal normal-case tracking-normal"
           />
         </label>
         <label className="flex min-w-36.25 flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
           Hasta
-          <Input
+          <DatePicker
             id="journal-to"
-            type="date"
             value={to}
             min={from || undefined}
-            onChange={(e) => onTo(e.target.value)}
+            onChange={onTo}
             aria-label="Fecha final del periodo"
-            className="h-9 w-full rounded-lg bg-background text-xs font-normal normal-case tracking-normal"
+            inputClassName="rounded-lg bg-background text-xs font-normal normal-case tracking-normal"
           />
         </label>
         <label className="flex min-w-37.5 flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">

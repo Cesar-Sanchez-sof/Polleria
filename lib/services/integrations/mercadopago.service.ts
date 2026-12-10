@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { broadcastRealtimeEvent } from "@/lib/realtime/event-emitter";
 import { postSaleJournalEntries } from "@/lib/services/accounting/accounting-posting.service";
 import { uploadVoucherToS3 } from "@/lib/services/integrations/s3-storage.service";
+import { assertItemsServed } from "@/lib/services/sales/order-service-status";
 import { getRestaurantGlobalConfig } from "@/lib/services/settings/restaurant-config.service";
 import { errorMessage } from "@/lib/utils/error-message";
 
@@ -943,6 +944,8 @@ export async function createOrderPreference(
     throw new ValidationError("El pedido ya fue pagado y cerrado anteriormente.");
   }
 
+  assertItemsServed(order.code, order.items, order.status);
+
   const total = order.items.reduce((acc, it) => acc + Number(it.subtotal), 0);
   const roundedTotal = Math.round(total * 100) / 100;
 
@@ -1117,6 +1120,8 @@ export async function createOrderYapePayment(
   if (order.status === "Closed") {
     throw new ValidationError("El pedido ya fue pagado y cerrado anteriormente.");
   }
+
+  assertItemsServed(order.code, order.items, order.status);
 
   const total = order.items.reduce((acc, it) => acc + Number(it.subtotal), 0);
   const roundedTotal = Math.round(total * 100) / 100;

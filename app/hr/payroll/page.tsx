@@ -19,7 +19,9 @@ import { usePermissions } from "@/components/personalized/PermissionsProvider";
 import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
 import { AppButton } from "@/components/shared/AppButton";
 import { DataTable, type DataTableColumn } from "@/components/shared/DataTable";
+import { DatePicker } from "@/components/shared/DatePicker";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
+import { MonthPicker } from "@/components/shared/MonthPicker";
 import { RowActions } from "@/components/shared/RowActions";
 import { StatCard } from "@/components/shared/StatCard";
 import { StatusBadge } from "@/components/shared/StatusBadge";
@@ -359,13 +361,13 @@ export default function PayrollPage() {
             resultCount={visibleLines.length}
             itemLabel="boletas"
           >
-            <Input
-              type="month"
+            <MonthPicker
               value={month}
               max={todayIso().slice(0, 7)}
-              onChange={(e) => e.target.value && setMonth(e.target.value)}
-              className="h-9 w-44 text-xs"
+              onChange={(value) => value && setMonth(value)}
               aria-label="Mes de la planilla"
+              className="w-44"
+              inputClassName="text-xs"
             />
           </AdvancedFilterBar>
         )}
@@ -613,13 +615,7 @@ function PayDialog({
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="pp-date">Fecha de pago</Label>
-            <Input
-              id="pp-date"
-              type="date"
-              value={date}
-              max={todayIso()}
-              onChange={(e) => setDate(e.target.value)}
-            />
+            <DatePicker id="pp-date" value={date} max={todayIso()} onChange={setDate} />
           </div>
         </div>
         {error && <p className="text-sm font-medium text-rose-600">{error}</p>}

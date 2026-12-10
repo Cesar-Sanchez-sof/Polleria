@@ -23,10 +23,10 @@ import { usePermissions } from "@/components/personalized/PermissionsProvider";
 import { AppButton } from "@/components/shared/AppButton";
 import { DataTable, type DataTableColumn } from "@/components/shared/DataTable";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
+import { MonthPicker } from "@/components/shared/MonthPicker";
 import { SegmentedTabs } from "@/components/shared/SegmentedTabs";
 import { StatCard } from "@/components/shared/StatCard";
 import { StatusBadge } from "@/components/shared/StatusBadge";
-import { Input } from "@/components/ui/input";
 import type { AttendanceRowDto, AttendanceTotals } from "@/lib/services/hr/attendance.service";
 import type { AdvanceDto, InsuranceDto } from "@/lib/services/hr/benefits.service";
 import type { ContractDto } from "@/lib/services/hr/contracts.service";
@@ -617,13 +617,7 @@ function AttendanceTab({ employeeId }: { employeeId: number }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-2">
-        <Input
-          type="month"
-          value={month}
-          onChange={(e) => setMonth(e.target.value)}
-          className="h-9 w-44"
-          aria-label="Mes"
-        />
+        <MonthPicker value={month} onChange={setMonth} aria-label="Mes" className="w-44" />
       </div>
       {error && <p className="text-sm text-rose-600">{error}</p>}
       {data && (

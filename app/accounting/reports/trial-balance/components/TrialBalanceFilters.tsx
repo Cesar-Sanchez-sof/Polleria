@@ -1,8 +1,8 @@
 "use client";
 
 import { CalendarRange, Printer } from "lucide-react";
+import { DatePicker } from "@/components/shared/DatePicker";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 
 interface Props {
   from: string;
@@ -42,14 +42,14 @@ export function TrialBalanceFilters({
           >
             Desde
           </label>
-          <Input
+          <DatePicker
             id="trial-balance-from"
-            type="date"
             value={from}
             max={to || undefined}
-            onChange={(e) => onFrom(e.target.value)}
+            onChange={onFrom}
             aria-label="Fecha inicial del periodo"
-            className="h-9 w-40 rounded-lg border-slate-200 bg-white text-xs shadow-none"
+            className="w-40"
+            inputClassName="rounded-lg border-slate-200 bg-white text-xs shadow-none"
           />
           <label
             htmlFor="trial-balance-to"
@@ -57,14 +57,14 @@ export function TrialBalanceFilters({
           >
             Hasta
           </label>
-          <Input
+          <DatePicker
             id="trial-balance-to"
-            type="date"
             value={to}
             min={from || undefined}
-            onChange={(e) => onTo(e.target.value)}
+            onChange={onTo}
             aria-label="Fecha final del periodo"
-            className="h-9 w-40 rounded-lg border-slate-200 bg-white text-xs shadow-none"
+            className="w-40"
+            inputClassName="rounded-lg border-slate-200 bg-white text-xs shadow-none"
           />
         </div>
 

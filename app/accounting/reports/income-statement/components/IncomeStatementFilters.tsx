@@ -1,8 +1,8 @@
 "use client";
 
 import { CalendarRange, Printer } from "lucide-react";
+import { DatePicker } from "@/components/shared/DatePicker";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 
 interface Props {
   /** Fecha inicial del periodo (YYYY-MM-DD). */
@@ -43,14 +43,14 @@ export function IncomeStatementFilters({
           >
             Desde
           </label>
-          <Input
+          <DatePicker
             id="income-statement-desde"
-            type="date"
             value={from}
             max={to || undefined}
-            onChange={(e) => onFrom(e.target.value)}
+            onChange={onFrom}
             aria-label="Fecha inicial del periodo"
-            className="h-9 w-36 rounded-lg border-slate-200 bg-white text-xs shadow-none"
+            className="w-40"
+            inputClassName="rounded-lg border-slate-200 bg-white text-xs shadow-none"
           />
           <label
             htmlFor="income-statement-hasta"
@@ -58,14 +58,14 @@ export function IncomeStatementFilters({
           >
             Hasta
           </label>
-          <Input
+          <DatePicker
             id="income-statement-hasta"
-            type="date"
             value={to}
             min={from || undefined}
-            onChange={(e) => onTo(e.target.value)}
+            onChange={onTo}
             aria-label="Fecha final del periodo"
-            className="h-9 w-36 rounded-lg border-slate-200 bg-white text-xs shadow-none"
+            className="w-40"
+            inputClassName="rounded-lg border-slate-200 bg-white text-xs shadow-none"
           />
         </div>
 
