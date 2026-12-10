@@ -82,3 +82,79 @@ export async function selectAdaptiveOption(container: Locator, matcher: RegExp):
   expect(targetValue).not.toBe("");
   await nativeSelect.selectOption(targetValue);
 }
+
+/** "2026-12-10" → "10/12/2026": los campos de fecha de la app se escriben como DD/MM/AAAA. */
+export function isoToDisplayDate(iso: string): string {
+  const [year, month, day] = iso.split("-");
+  return `${day}/${month}/${year}`;
+}
+
+/** Escribe una fecha ISO (AAAA-MM-DD) en un campo `DatePicker`, que la recibe como DD/MM/AAAA. */
+export async function fillDateField(field: Locator, iso: string): Promise<void> {
+  const display = isoToDisplayDate(iso);
+  await field.fill(display);
+  await expect(field).toHaveValue(display);
+}
+
+/** Selecciona un mes (AAAA-MM) en un `MonthPicker`: abre el selector, elige el año y pulsa el mes. */
+export async function pickMonthField(page: Page, label: string, isoMonth: string): Promise<void> {
+  const [year, month] = isoMonth.split("-").map(Number);
+  const trigger = page.getByLabel(label);
+  await expect(trigger).toBeVisible({ timeout: 15000 });
+  await trigger.click();
+
+  const yearSelect = page.locator("select[aria-label='Año']:visible");
+  await expect(yearSelect).toBeVisible({ timeout: 10000 });
+  await yearSelect.selectOption(String(year));
+  // Los 12 botones de mes son los únicos con aria-pressed dentro del selector abierto.
+  await yearSelect
+    .locator("xpath=../..")
+    .locator("button[aria-pressed]")
+    .nth(month - 1)
+    .click();
+  await expect(trigger).toContainText(String(year));
+}
+
+/** Elige una opción de un `Typeahead` (combobox con búsqueda): escribe para filtrar y pulsa la opción. */
+export async function pickTypeaheadOption(input: Locator, label: string): Promise<void> {
+  const page = input.page();
+  const exactLabel = new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i");
+  // La lista se vuelve a dibujar al filtrar: se reintenta hasta lograr el clic.
+  await expect(async () => {
+    await input.click();
+    await input.fill(label);
+    await page.getByRole("option", { name: exactLabel }).first().click({ timeout: 5000 });
+  }).toPass({ timeout: 30000 });
+  await expect(input).toHaveValue(label);
+}
+
+/**
+ * En «Pedidos Listos» el mozo marca como entregada la comanda de la mesa: el cobro exige que los
+ * platos estén servidos. Requiere tener abierta la pestaña `/sales?tab=kitchen`.
+ */
+export async function markTableOrdersServed(page: Page, tableNumber: number): Promise<void> {
+  const allActive = page.getByRole("button", { name: /Todos los Activos/i });
+  if (await allActive.isVisible().catch(() => false)) {
+    await allActive.click();
+  }
+
+  const pendingCards = page
+    .locator("[data-slot='card']")
+    .filter({
+      has: page.locator("span", { hasText: new RegExp(`^\\s*Mesa\\s+${tableNumber}\\s*$`) }),
+    })
+    .filter({ has: page.getByRole("button", { name: /Marcar como Entregado/i }) });
+  await expect(pendingCards.first()).toBeVisible({ timeout: 20000 });
+
+  // La mesa puede tener varias comandas abiertas (corridas previas sobre la misma base de CI).
+  let remaining = await pendingCards.count();
+  while (remaining > 0) {
+    await pendingCards
+      .first()
+      .getByRole("button", { name: /Marcar como Entregado/i })
+      .click();
+    await expect(pendingCards).toHaveCount(remaining - 1, { timeout: 15000 });
+    remaining = await pendingCards.count();
+  }
+  await expect(page.getByText(/Entregado a Mesa/i).first()).toBeVisible({ timeout: 10000 });
+}

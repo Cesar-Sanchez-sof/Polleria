@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { ensureAuthenticated } from "./helpers/e2e";
+import { ensureAuthenticated, markTableOrdersServed } from "./helpers/e2e";
 
 test.describe("Escenario 1: Flujo de Venta Completo", () => {
   test("debe iniciar sesión, abrir mesa 1, agregar producto, enviar a cocina, cobrar en caja y verificar asiento contable", async ({
@@ -74,6 +74,9 @@ test.describe("Escenario 1: Flujo de Venta Completo", () => {
       new RegExp(selectedProductText.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"),
       { timeout: 20000 },
     );
+
+    // 4b. El mozo marca la comanda como entregada: el cobro exige que los platos estén servidos.
+    await markTableOrdersServed(page, 1);
 
     // 5. Ir a Caja -> Cobrar en Efectivo -> Emitir Boleta
     await page.goto("/sales?tab=cashier");

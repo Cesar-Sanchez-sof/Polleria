@@ -28,8 +28,8 @@ Validar el flujo integrado entre la gestión de ausencias laborales, el cálculo
 
 | Ruta | Propósito en la prueba | Selectores / Controles principales |
 | :--- | :--- | :--- |
-| `/hr/leaves` | Registro y aprobación de permiso personal | `Registrar solicitud`, `button#employee` / `select#employee`, `button#l-type` / `select#l-type`, `#l-reason`, `#l-start`, `#l-end`, `^Registrar$`, `^Aprobar$`, `#r-note`, tab `Aprobadas` |
-| `/hr/payroll` | Recálculo, inspección de boleta y contabilización | Label `Mes de la planilla`, `Recalcular` / `Calcular planilla`, `Ver boleta`, modal `Boleta de pago`, `Aprobar y contabilizar`, texto `Impacto contable` |
+| `/hr/leaves` | Registro y aprobación de permiso personal | `Registrar solicitud`, `button#employee` / `select#employee`, `button#l-type` / `select#l-type`, `#l-reason`, `#l-start` y `#l-end` (campos de fecha `DD/MM/AAAA`), `^Registrar$`, `^Aprobar$`, `#r-note`, tab `Aprobadas` |
+| `/hr/payroll` | Recálculo, inspección de boleta y contabilización | Selector de mes `Mes de la planilla` (año en lista y 12 meses en cuadrícula), `Recalcular` / `Calcular planilla`, `Ver boleta`, modal `Boleta de pago`, `Aprobar y contabilizar`, texto `Impacto contable` |
 | `/accounting/entries` | Confirmación del asiento de planilla | `openFiltersIfCollapsed`, buscador `Número, concepto, cuenta o responsable` (`"Planilla"`) |
 
 ---
@@ -41,12 +41,12 @@ Validar el flujo integrado entre la gestión de ausencias laborales, el cálculo
    * Espera a que `EmployeePicker` cargue opciones (`> 2` opciones en el `<select>` subyacente).
    * Selecciona explícitamente a un trabajador con contrato `Indeterminado` (`Carmen Torres`, `Rosa Quispe`, `Mariela Vega` o `Pedro Castillo`), evitando cuentas sin contrato como `Administrador del Sistema`.
    * Selecciona el tipo `Permiso personal` (`PermisoPersonal`), ingresa `leaveReason = uniqueTag("Permiso E2E")` en `#l-reason` y desmarca la casilla de auto-aprobación si estuviera marcada.
-   * Recorre la lista de fechas candidatas del mes actual (`21..28, 19..15`) probando `#l-start` y `#l-end` iguales hasta lograr el cierre del modal; si aparece una alerta de cruce (`Se cruza con...` / `fin del contrato`), avanza automáticamente al siguiente día candidato.
+   * Recorre la lista de fechas candidatas del mes actual (`21..28, 19..15`) escribiendo `#l-start` y `#l-end` iguales en formato `DD/MM/AAAA` (`fillDateField` convierte la fecha ISO) hasta lograr el cierre del modal; si aparece una alerta de cruce (`Se cruza con...` / `fin del contrato`), avanza automáticamente al siguiente día candidato.
 2. **Aprobación y verificación de estado:**
    * Ubica la fila con `leaveReason` en la tabla, pulsa `Aprobar`, completa `#r-note` (`Aprobado en prueba E2E`) en el modal `Aprobar solicitud` y confirma.
    * Abre filtros (`openFiltersIfCollapsed`), cambia a la pestaña `Aprobadas` y verifica que `leaveReason` aparece listado.
 3. **Planilla de Sueldos y Boleta de Pago (`/hr/payroll`):**
-   * Abre `/hr/payroll`, despliega filtros, selecciona el mes en curso (`YYYY-MM`) en `Mes de la planilla` y espera las filas de trabajadores.
+   * Abre `/hr/payroll`, despliega filtros, abre el selector `Mes de la planilla`, elige el año y pulsa el mes en curso (`pickMonthField`) y espera las filas de trabajadores.
    * Si la planilla admite cálculo (`Recalcular` / `Calcular planilla`), ejecuta el recálculo para incorporar novedades.
    * En la primera fila, pulsa `Ver boleta` y valida que el modal `Boleta de pago` muestra las secciones `Jornada del mes` e `Ingresos`; cierra con `Escape`.
 4. **Aprobación contable de la planilla y verificación en Libro Diario:**

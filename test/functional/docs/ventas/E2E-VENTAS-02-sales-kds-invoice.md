@@ -34,6 +34,7 @@ Validar el flujo operativo multi-estación completo de una orden mixta (plato de
 | `/sales?tab=tables` | Selección de mesa libre, unión y estado ocupado/libre | `[data-testid^="mesa-"]`, `Tomar Pedido`, `+\s*Mesa\s+\d+`, `[data-testid="enviar-cocina-btn"]` |
 | `/sales/kitchen/kds` | Avance de preparación en KDS | Heading `Lista de pedidos`, `Avanzar → Preparando`, `Avanzar → Listo para servir` |
 | `/sales?tab=drinks` | Despacho de bebida por mozo | Tarjeta por `Mesa <N>` y nombre de bebida, `Entregar Todo` / `Entregar` |
+| `/sales?tab=kitchen` | Entrega del plato por el mozo (previa al cobro) | `Todos los Activos`, `Marcar como Entregado`, `Entregado a Mesa` |
 | `/sales?tab=cashier` | Emisión de Factura con Yape QR | `^Factura$`, placeholder `Ej: 20601234567`, `Yape QR`, `[data-testid="cobrar-emitir-btn"]` |
 | `/sales?tab=invoices` | Auditoría en historial de comprobantes | `openFiltersIfCollapsed`, input `Buscar comprobante, cliente` |
 
@@ -56,6 +57,7 @@ Validar el flujo operativo multi-estación completo de una orden mixta (plato de
 4. **Despacho de bebidas (`/sales?tab=drinks`):**
    * Ubica la tarjeta agrupada para `Mesa <mainTableNumber>` y la bebida seleccionada (`drinkName`).
    * Pulsa `Entregar Todo` (o `Entregar`) y valida confirmación de entrega (`entregad` / `Todo Entregado`).
+   * **Entrega del plato (`/sales?tab=kitchen`):** abre `Pedidos Listos` y marca la comanda de `Mesa <mainTableNumber>` con `Marcar como Entregado` (`markTableOrdersServed`), verificando `Entregado a Mesa`. El sistema bloquea el cobro de un pedido con platos sin servir.
 5. **Cobro en Ventanilla con Factura y Yape QR (`/sales?tab=cashier`):**
    * Espera `TURNO ABIERTO` y selecciona `[data-testid="cuenta-pendiente-mesa-<mainTableNumber>"]`.
    * Cambia el comprobante a `Factura` y valida que el campo RUC precarga `20601234567`.
