@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AdaptiveSelect } from "@/components/ui/searchable-select";
 import { formatCurrency } from "@/lib/services/sales/tables.service";
+import { readYapeProofImage } from "@/lib/utils/yape-proof-image";
 import { generateDynamicYapeQR } from "@/lib/utils/yape-qr";
 import { renderWaiterMixedBadge } from "./orderDialogHelpers";
 
@@ -228,22 +229,19 @@ export function WaiterMixedPayment({
                     accept="image/*"
                     capture="environment"
                     className="hidden"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
+                    onChange={async (e) => {
+                      const input = e.target;
+                      const file = input.files?.[0];
+                      input.value = "";
                       if (!file) return;
-                      if (file.size > 5 * 1024 * 1024) {
-                        toast.error("La imagen no debe superar los 5MB.");
-                        return;
+                      try {
+                        setWaiterYapeProofImage(await readYapeProofImage(file));
+                        toast.success("Foto del comprobante capturada.");
+                      } catch (error) {
+                        toast.error(
+                          error instanceof Error ? error.message : "No se pudo leer la imagen.",
+                        );
                       }
-                      const reader = new FileReader();
-                      reader.onload = (ev) => {
-                        const b64 = ev.target?.result as string;
-                        if (b64) {
-                          setWaiterYapeProofImage(b64);
-                          toast.success("Foto del comprobante capturada.");
-                        }
-                      };
-                      reader.readAsDataURL(file);
                     }}
                   />
                 </label>

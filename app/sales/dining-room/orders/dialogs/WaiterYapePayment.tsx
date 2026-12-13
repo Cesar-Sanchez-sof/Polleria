@@ -6,6 +6,7 @@ import type { SalesManagementController } from "@/app/sales/_shared/useSalesMana
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { formatCurrency } from "@/lib/services/sales/tables.service";
+import { readYapeProofImage } from "@/lib/utils/yape-proof-image";
 
 export function WaiterYapePayment({
   controller,
@@ -136,22 +137,19 @@ export function WaiterYapePayment({
                       accept="image/*"
                       capture="environment"
                       className="hidden"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
+                      onChange={async (e) => {
+                        const input = e.target;
+                        const file = input.files?.[0];
+                        input.value = "";
                         if (!file) return;
-                        if (file.size > 5 * 1024 * 1024) {
-                          toast.error("La imagen no debe superar los 5MB.");
-                          return;
+                        try {
+                          setWaiterYapeProofImage(await readYapeProofImage(file));
+                          toast.success("Foto del comprobante Yape capturada con éxito.");
+                        } catch (error) {
+                          toast.error(
+                            error instanceof Error ? error.message : "No se pudo leer la imagen.",
+                          );
                         }
-                        const reader = new FileReader();
-                        reader.onload = (ev) => {
-                          const b64 = ev.target?.result as string;
-                          if (b64) {
-                            setWaiterYapeProofImage(b64);
-                            toast.success("Foto del comprobante Yape capturada con éxito.");
-                          }
-                        };
-                        reader.readAsDataURL(file);
                       }}
                     />
                   </label>
@@ -182,18 +180,21 @@ export function WaiterYapePayment({
                             accept="image/*"
                             capture="environment"
                             className="hidden"
-                            onChange={(e) => {
-                              const file = e.target.files?.[0];
+                            onChange={async (e) => {
+                              const input = e.target;
+                              const file = input.files?.[0];
+                              input.value = "";
                               if (!file) return;
-                              const reader = new FileReader();
-                              reader.onload = (ev) => {
-                                const b64 = ev.target?.result as string;
-                                if (b64) {
-                                  setWaiterYapeProofImage(b64);
-                                  toast.success("Foto reemplazada correctamente.");
-                                }
-                              };
-                              reader.readAsDataURL(file);
+                              try {
+                                setWaiterYapeProofImage(await readYapeProofImage(file));
+                                toast.success("Foto reemplazada correctamente.");
+                              } catch (error) {
+                                toast.error(
+                                  error instanceof Error
+                                    ? error.message
+                                    : "No se pudo leer la imagen.",
+                                );
+                              }
                             }}
                           />
                         </label>
