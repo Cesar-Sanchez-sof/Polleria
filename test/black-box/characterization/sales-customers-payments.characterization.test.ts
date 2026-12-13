@@ -116,6 +116,15 @@ vi.mock("@/lib/services/integrations/s3-storage.service", () => ({
 }));
 
 vi.mock("@/lib/realtime/event-emitter", () => ({
+  REALTIME_EVENT_TYPES: [
+    "ORDER_CREATED",
+    "ORDER_STATUS_CHANGED",
+    "DRINK_DISPATCHED",
+    "TABLE_UPDATED",
+    "PAYMENT_RECEIVED",
+    "MERCADO_PAGO_APPROVED",
+    "PING",
+  ],
   broadcastRealtimeEvent: m.broadcastRealtimeEvent,
   realtimeHub: {
     addClient: vi.fn(),

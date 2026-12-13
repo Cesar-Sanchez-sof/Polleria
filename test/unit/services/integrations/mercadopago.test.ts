@@ -356,6 +356,35 @@ describe("Módulo de Mercado Pago - Pruebas Unitarias y de Integración", () => 
       expect(result.reason).toContain("no configurado");
     });
 
+    it("debe rechazar el webhook en producción si no hay MERCADO_PAGO_WEBHOOK_SECRET (falla cerrado)", () => {
+      delete process.env.MERCADO_PAGO_WEBHOOK_SECRET;
+      vi.stubEnv("NODE_ENV", "production");
+
+      try {
+        const result = verifyMercadoPagoWebhookSignature({
+          xSignatureHeader: null,
+          xRequestIdHeader: null,
+          dataId: "123456",
+        });
+
+        expect(result.isValid).toBe(false);
+        expect(result.reason).toContain("producción");
+      } finally {
+        vi.unstubAllEnvs();
+      }
+    });
+
+    it("no debe devolver un pago aprobado simulado en producción cuando falta el Access Token", async () => {
+      delete process.env.MERCADO_PAGO_ACCESS_TOKEN;
+      vi.stubEnv("NODE_ENV", "production");
+
+      try {
+        expect(await getMercadoPagoPayment("12345")).toBeNull();
+      } finally {
+        vi.unstubAllEnvs();
+      }
+    });
+
     it("debe verificar exitosamente una firma legítima de Mercado Pago con el secret configurado", () => {
       const secret = "mi_clave_secreta_webhook_12345";
       process.env.MERCADO_PAGO_WEBHOOK_SECRET = secret;
