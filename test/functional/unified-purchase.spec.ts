@@ -9,18 +9,20 @@ test.describe("Escenario 2: Flujo de Compra Unificada", () => {
     await ensureAuthenticated(page, "/purchases/list?tab=add");
 
     // 3. Seleccionar proveedor (ej. San Fernando)
-    const supplierInput = page.getByPlaceholder(/Escribir RUC, DNI o Razón Social/i);
+    // El proveedor es un combo box: solo se elige entre los registrados y se filtra al escribir
+    const supplierInput = page.getByPlaceholder(/Seleccionar proveedor registrado/i);
     await expect(supplierInput).toBeVisible({ timeout: 20000 });
     await supplierInput.click();
     await supplierInput.fill("San Fernando");
 
     // Seleccionar de la lista desplegable
     const supplierOption = page
-      .locator("div")
+      .locator("#supplier-options button")
       .filter({ hasText: /San Fernando|20100154308/i })
-      .last();
+      .first();
     await expect(supplierOption).toBeVisible({ timeout: 10000 });
     await supplierOption.click();
+    await expect(supplierInput).toHaveValue(/San Fernando/i);
 
     // 4. Datos del comprobante
     const seriesInput = page.getByPlaceholder(/Ej: F001 \/ B001/i);
