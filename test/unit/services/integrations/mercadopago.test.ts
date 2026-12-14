@@ -64,6 +64,7 @@ function salesInvoiceFixture(overrides: Partial<SalesInvoice>): SalesInvoice {
     createdAt: new Date(),
     status: "Issued",
     s3Url: null,
+    yapeProofKey: null,
     cashSessionId: null,
     ...overrides,
   };

@@ -84,6 +84,9 @@ export interface PaymentMethodItem {
 export interface IssuedVoucher {
   id: number;
   voucherUrl?: string;
+  /** Enlace autenticado a la foto del comprobante de Yape (solo si la venta la tiene). */
+  yapeProofUrl?: string | null;
+  hasYapeProof?: boolean;
   voucherType: "Boleta" | "Factura" | "Ticket";
   series: string;
   number: number;

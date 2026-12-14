@@ -29,12 +29,14 @@ export const POST = createApiHandler<RegisterSaleInput>({
     const rawBody = body !== undefined ? body : await req.json().catch(() => null);
     const result = await registerSale(rawBody);
     const { s3Url: _s3Url, ...invoice } = result.invoice;
+    const voucherUrl = `/api/sales/voucher/${createVoucherAccessToken(invoice.id, session!.userId)}`;
     return NextResponse.json(
       {
         ...result,
         invoice: {
           ...invoice,
-          voucherUrl: `/api/sales/voucher/${createVoucherAccessToken(invoice.id, session!.userId)}`,
+          voucherUrl,
+          yapeProofUrl: invoice.hasYapeProof ? `${voucherUrl}/yape-proof` : null,
         },
       },
       { status: 201 },
@@ -50,10 +52,14 @@ export const GET = createApiHandler({
     const result = await listSalesVouchers({ date: dateParam, customerId: customerIdParam });
     return NextResponse.json({
       ...result,
-      data: result.data.map(({ s3Url: _s3Url, ...voucher }) => ({
-        ...voucher,
-        voucherUrl: `/api/sales/voucher/${createVoucherAccessToken(voucher.id, session!.userId)}`,
-      })),
+      data: result.data.map(({ s3Url: _s3Url, ...voucher }) => {
+        const voucherUrl = `/api/sales/voucher/${createVoucherAccessToken(voucher.id, session!.userId)}`;
+        return {
+          ...voucher,
+          voucherUrl,
+          yapeProofUrl: voucher.hasYapeProof ? `${voucherUrl}/yape-proof` : null,
+        };
+      }),
     });
   },
 });

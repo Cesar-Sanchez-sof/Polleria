@@ -294,6 +294,7 @@ export function useSalesManagementState() {
   // ESTADO TICKET IMPRIMIBLE (80MM TÉRMICO)
   // ---------------------------------------------------------------------------
   const [ticketModalOpen, setTicketModalOpen] = useState<boolean>(false);
+  const [yapeProofModalOpen, setYapeProofModalOpen] = useState<boolean>(false);
   const [issuedVoucher, setIssuedVoucher] = useState<IssuedVoucher | null>(null);
   const issuedVoucherItems = keyedVoucherItems(issuedVoucher?.items ?? []);
   // ---------------------------------------------------------------------------
@@ -377,6 +378,8 @@ export function useSalesManagementState() {
     lookupIdentityDocument,
     ticketModalOpen,
     setTicketModalOpen,
+    yapeProofModalOpen,
+    setYapeProofModalOpen,
     issuedVoucher,
     setIssuedVoucher,
     issuedVoucherItems,

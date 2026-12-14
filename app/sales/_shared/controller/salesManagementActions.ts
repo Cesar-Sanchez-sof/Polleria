@@ -619,6 +619,9 @@ export function createSalesManagementActions(
       setProcessingSale(true);
       const res = await registerSale(salePayload);
       toast.success(res.message);
+      if (salePayload.yapeProofImage && !res.invoice.hasYapeProof) {
+        toast.warning("La venta se registró, pero no se pudo guardar la foto de Yape.");
+      }
       setIssuedVoucher(res.invoice);
       setTicketModalOpen(true);
       if (res.remainingItems.length > 0) {
@@ -785,6 +788,9 @@ export function createSalesManagementActions(
       setProcessingWaiterPayment(true);
       const res = await registerSale(waiterSalePayload);
       toast.success(`¡Cobro realizado por el Mozo! Mesa liberada con éxito.`);
+      if (waiterSalePayload.yapeProofImage && !res.invoice.hasYapeProof) {
+        toast.warning("La venta se registró, pero no se pudo guardar la foto de Yape.");
+      }
       setIssuedVoucher(res.invoice);
       setWaiterPaymentModalOpen(false);
       setWaiterYapeProofImage("");
