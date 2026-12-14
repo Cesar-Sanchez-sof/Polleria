@@ -335,7 +335,8 @@ export function PurchaseOrderForm({
                 Información del Proveedor
               </h2>
               <p className="text-xs text-muted-foreground">
-                Escribe el RUC o nombre comercial para vincular los datos del proveedor
+                Elige un proveedor de la lista; si te equivocas, toca el campo y escribe para
+                filtrar
               </p>
             </div>
           </div>
@@ -359,7 +360,7 @@ export function PurchaseOrderForm({
               htmlFor="supplier"
               className="text-xs font-semibold text-foreground flex items-center gap-1.5"
             >
-              <span>Buscar o Escribir RUC / Razón Social del Proveedor</span>
+              <span>Proveedor registrado</span>
               <span className="text-rose-500">*</span>
             </Label>
             <SupplierSearchSelect
@@ -367,10 +368,7 @@ export function PurchaseOrderForm({
               onSelectSupplier={(supplier) => {
                 setSupplierId(supplier.id);
               }}
-              onRequestCreateSupplier={(suggestedQuery) => {
-                setPrefilledSupplierQuery(suggestedQuery);
-                setSupplierDialogOpen(true);
-              }}
+              onClearSupplier={() => setSupplierId("")}
               initialSuppliersList={activeSuppliers}
             />
           </div>
@@ -503,7 +501,6 @@ export function PurchaseOrderForm({
                   <SelectContent>
                     <SelectItem value="Factura">Factura</SelectItem>
                     <SelectItem value="Boleta">Boleta</SelectItem>
-                    <SelectItem value="Otro">Otro Documento</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -536,7 +533,9 @@ export function PurchaseOrderForm({
                   placeholder="Ej: F001 / B001"
                   maxLength={4}
                   value={series}
-                  onChange={(e) => setSeries(e.target.value.toUpperCase())}
+                  onChange={(e) =>
+                    setSeries(e.target.value.replace(/[^A-Za-z0-9]/g, "").toUpperCase())
+                  }
                   className="h-9 font-mono uppercase text-xs bg-background font-semibold"
                 />
               </div>

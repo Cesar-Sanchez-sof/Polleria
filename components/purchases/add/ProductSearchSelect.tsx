@@ -5,6 +5,7 @@ import { Check, Loader2, Plus, Search } from "lucide-react";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { searchProducts } from "@/lib/services/purchases/product";
+import { sanitizeAlphanumericText } from "@/lib/utils/text-input";
 
 export interface ProductItem {
   id: number;
@@ -153,7 +154,7 @@ export function ProductSearchSelect({
           placeholder="Buscar insumo por nombre..."
           value={query}
           onChange={(e) => {
-            setQuery(e.target.value);
+            setQuery(sanitizeAlphanumericText(e.target.value));
             if (!isOpen) setIsOpen(true);
           }}
           onFocus={() => {

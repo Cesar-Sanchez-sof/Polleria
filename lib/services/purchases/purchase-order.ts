@@ -143,10 +143,15 @@ export async function createPurchaseOrder(data: PurchaseOrderInput) {
   return created;
 }
 
+const ALLOWED_PURCHASE_VOUCHER_TYPES = ["Factura", "Boleta"];
+
 export async function registerUnifiedPurchase(data: UnifiedPurchaseInput) {
   // Validate items presence
   if (!data.items || data.items.length === 0) {
     throw new Error("La orden debe tener al menos una línea de insumo");
+  }
+  if (!ALLOWED_PURCHASE_VOUCHER_TYPES.includes(data.voucherType)) {
+    throw new Error("El tipo de comprobante debe ser Factura o Boleta");
   }
   // Permission check for creating a purchase
   const session = await requirePermission("compras.crear");

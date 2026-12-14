@@ -29,6 +29,7 @@ import {
   updateSupplier,
 } from "@/lib/services/purchases/supplier";
 import { errorMessage } from "@/lib/utils/error-message";
+import { sanitizeAlphanumericText } from "@/lib/utils/text-input";
 
 interface Supplier {
   id: number;
@@ -111,9 +112,11 @@ export function SupplierDialog({
       }
 
       const { data } = result;
-      const newBusinessName = data.businessName || "";
+      const newBusinessName = sanitizeAlphanumericText(data.businessName || "");
       const newAddress = data.address
-        ? [data.address, data.district, data.province, data.department].filter(Boolean).join(", ")
+        ? sanitizeAlphanumericText(
+            [data.address, data.district, data.province, data.department].filter(Boolean).join(" "),
+          )
         : "";
 
       // Solo sobreescribir campos vacíos; si ya tienen contenido preguntar
@@ -262,7 +265,9 @@ export function SupplierDialog({
               id="businessName"
               placeholder="Ej: Distribuidora Avícola San Fernando S.A.C."
               value={formData.businessName}
-              onChange={(e) => setFormData({ ...formData, businessName: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, businessName: sanitizeAlphanumericText(e.target.value) })
+              }
               required
             />
           </div>
@@ -273,7 +278,12 @@ export function SupplierDialog({
               id="contactPerson"
               placeholder="Ej: Juan Carlos Pérez (Asesor Comercial)"
               value={formData.contactPerson}
-              onChange={(e) => setFormData({ ...formData, contactPerson: e.target.value })}
+              onChange={(e) =>
+                setFormData({
+                  ...formData,
+                  contactPerson: sanitizeAlphanumericText(e.target.value),
+                })
+              }
             />
           </div>
 
@@ -309,7 +319,9 @@ export function SupplierDialog({
               id="address"
               placeholder="Av. Naranjal 456, Los Olivos, Lima"
               value={formData.address}
-              onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, address: sanitizeAlphanumericText(e.target.value) })
+              }
             />
           </div>
 
