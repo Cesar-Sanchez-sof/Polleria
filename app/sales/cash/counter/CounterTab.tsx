@@ -22,6 +22,10 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import type { SalesManagementController } from "@/app/sales/_shared/useSalesManagement";
+import {
+  CARD_SIM_BUTTON_CLASSES,
+  renderCardSimContent,
+} from "@/app/sales/dining-room/orders/dialogs/orderDialogHelpers";
 import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -31,6 +35,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { AdaptiveSelect } from "@/components/ui/searchable-select";
 import { INITIAL_DENOMINATIONS } from "@/lib/services/sales/cash-register.service";
 import { formatCurrency } from "@/lib/services/sales/tables.service";
+import { readYapeProofImage } from "@/lib/utils/yape-proof-image";
 import { generateDynamicYapeQR } from "@/lib/utils/yape-qr";
 import { PendingAccountsList } from "./PendingAccountsList";
 
@@ -353,6 +358,9 @@ export function CounterTab({ controller }: Readonly<{ controller: SalesManagemen
     updatePaymentPart,
     autofillRemaining,
     executeCounterPayment,
+    counterSimulatingCard,
+    counterCardSimStep,
+    handleSimulateCounterCardPayment,
   } = controller;
   if (activeTab !== "cashier") return null;
   return (
@@ -868,22 +876,21 @@ export function CounterTab({ controller }: Readonly<{ controller: SalesManagemen
                                 accept="image/*"
                                 capture="environment"
                                 className="hidden"
-                                onChange={(e) => {
-                                  const file = e.target.files?.[0];
+                                onChange={async (e) => {
+                                  const input = e.target;
+                                  const file = input.files?.[0];
+                                  input.value = "";
                                   if (!file) return;
-                                  if (file.size > 5 * 1024 * 1024) {
-                                    toast.error("La imagen no debe superar los 5MB.");
-                                    return;
+                                  try {
+                                    setCounterYapeProofImage(await readYapeProofImage(file));
+                                    toast.success("Foto del comprobante capturada.");
+                                  } catch (error) {
+                                    toast.error(
+                                      error instanceof Error
+                                        ? error.message
+                                        : "No se pudo leer la imagen.",
+                                    );
                                   }
-                                  const reader = new FileReader();
-                                  reader.onload = (ev) => {
-                                    const b64 = ev.target?.result as string;
-                                    if (b64) {
-                                      setCounterYapeProofImage(b64);
-                                      toast.success("Foto del comprobante capturada.");
-                                    }
-                                  };
-                                  reader.readAsDataURL(file);
                                 }}
                               />
                             </label>
@@ -936,9 +943,23 @@ export function CounterTab({ controller }: Readonly<{ controller: SalesManagemen
                       <p className="text-[11px] text-slate-600">
                         Pasa la tarjeta de débito o crédito por tu terminal POS físico (Izipay,
                         Niubiz, etc.). Una vez verificado el voucher impreso del POS, presiona{" "}
-                        <strong>&quot;Cobrar y Emitir Comprobante&quot;</strong>.
+                        <strong>&quot;Cobrar y Emitir Comprobante&quot;</strong>, o pulsa el botón
+                        para simular la lectura de la tarjeta.
                       </p>
                     </div>
+
+                    <button
+                      type="button"
+                      data-testid="simular-tarjeta-btn"
+                      onClick={() => void handleSimulateCounterCardPayment()}
+                      disabled={counterSimulatingCard || processingSale}
+                      className={`w-full max-w-md py-3 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer disabled:cursor-not-allowed ${
+                        CARD_SIM_BUTTON_CLASSES[counterCardSimStep] ??
+                        "bg-blue-600 hover:bg-blue-700 text-white"
+                      }`}
+                    >
+                      {renderCardSimContent(counterCardSimStep, counterPaymentTotal)}
+                    </button>
                   </div>
                 )}
 
@@ -1210,22 +1231,21 @@ export function CounterTab({ controller }: Readonly<{ controller: SalesManagemen
                               accept="image/*"
                               capture="environment"
                               className="hidden"
-                              onChange={(e) => {
-                                const file = e.target.files?.[0];
+                              onChange={async (e) => {
+                                const input = e.target;
+                                const file = input.files?.[0];
+                                input.value = "";
                                 if (!file) return;
-                                if (file.size > 5 * 1024 * 1024) {
-                                  toast.error("La imagen no debe superar los 5MB.");
-                                  return;
+                                try {
+                                  setCounterYapeProofImage(await readYapeProofImage(file));
+                                  toast.success("Foto del comprobante capturada.");
+                                } catch (error) {
+                                  toast.error(
+                                    error instanceof Error
+                                      ? error.message
+                                      : "No se pudo leer la imagen.",
+                                  );
                                 }
-                                const reader = new FileReader();
-                                reader.onload = (ev) => {
-                                  const b64 = ev.target?.result as string;
-                                  if (b64) {
-                                    setCounterYapeProofImage(b64);
-                                    toast.success("Foto del comprobante capturada.");
-                                  }
-                                };
-                                reader.readAsDataURL(file);
                               }}
                             />
                           </label>
@@ -1349,7 +1369,7 @@ export function CounterTab({ controller }: Readonly<{ controller: SalesManagemen
                 <Button
                   data-testid="cobrar-emitir-btn"
                   onClick={() => void executeCounterPayment()}
-                  disabled={processingSale}
+                  disabled={processingSale || counterSimulatingCard}
                   className="w-full bg-red-700 hover:bg-red-800 text-white font-bold text-sm h-11 rounded-xl flex items-center justify-center gap-2 shadow-md cursor-pointer"
                 >
                   {processingSale ? (

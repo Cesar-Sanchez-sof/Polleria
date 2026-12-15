@@ -435,6 +435,38 @@ export async function getVoucherPresignedUrl(
   }
 }
 
+/** Ruta de la copia local privada (fuera de `public/`) de un archivo de comprobante. */
+function privateProofPath(s3Key: string): string {
+  return path.join(process.cwd(), "storage", "private", "comprobantes", s3Key);
+}
+
+/**
+ * Decodifica una imagen `data:image/...;base64,` aceptando solo PNG, JPG y WEBP, y comprueba
+ * que los primeros bytes correspondan al formato (no se confía en el prefijo que envía el cliente).
+ */
+export function decodeProofImage(
+  dataUrl: string,
+): { buffer: Buffer; ext: "jpg" | "png" | "webp" } | null {
+  const match = /^data:image\/(png|jpe?g|webp);base64,([A-Za-z0-9+/=\s]+)$/.exec(dataUrl.trim());
+  if (!match) return null;
+
+  const buffer = Buffer.from(match[2], "base64");
+  if (buffer.length < 12) return null;
+
+  const isJpeg = buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+  const isPng = buffer
+    .subarray(0, 8)
+    .equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+  const isWebp =
+    buffer.subarray(0, 4).toString("ascii") === "RIFF" &&
+    buffer.subarray(8, 12).toString("ascii") === "WEBP";
+
+  if (isJpeg) return { buffer, ext: "jpg" };
+  if (isPng) return { buffer, ext: "png" };
+  if (isWebp) return { buffer, ext: "webp" };
+  return null;
+}
+
 export interface PaymentProofUploadResult {
   s3Key: string;
   publicUrl: string;
@@ -459,41 +491,32 @@ export async function uploadPaymentProofToS3({
 }): Promise<PaymentProofUploadResult> {
   const { bucket, endpoint, accessKey, secretKey, region } = getS3Config();
 
-  let cleanBase64 = imageBase64;
-  let ext = "jpg";
-  if (imageBase64.includes("data:image/png")) {
-    ext = "png";
-    cleanBase64 = imageBase64.replace(/^data:image\/png;base64,/, "");
-  } else if (imageBase64.includes("data:image/jpeg") || imageBase64.includes("data:image/jpg")) {
-    ext = "jpg";
-    cleanBase64 = imageBase64.replace(/^data:image\/jpe?g;base64,/, "");
-  } else if (imageBase64.includes("data:image/webp")) {
-    ext = "webp";
-    cleanBase64 = imageBase64.replace(/^data:image\/webp;base64,/, "");
-  } else if (imageBase64.includes(";base64,")) {
-    cleanBase64 = imageBase64.split(";base64,")[1];
+  const decoded = decodeProofImage(imageBase64);
+  if (!decoded) {
+    return {
+      s3Key: "",
+      publicUrl: "",
+      bucket,
+      status: "error",
+      message: "La imagen del comprobante de Yape no es un PNG, JPG o WEBP válido.",
+    };
   }
-
-  const buffer = Buffer.from(cleanBase64, "base64");
+  const { buffer, ext } = decoded;
   const now = new Date();
   const year = now.getFullYear();
   const month = String(now.getMonth() + 1).padStart(2, "0");
   const day = String(now.getDate()).padStart(2, "0");
   const s3Key = `yape-vouchers/${year}/${month}/${day}/${serie}-${String(number).padStart(6, "0")}-proof-${Date.now()}.${ext}`;
-  const localUrl = `/storage/comprobantes/${s3Key}`;
+  const localUrl = `private://comprobantes/${s3Key}`;
 
-  // 1. Guardar copia local en disco
+  // 1. Copia local fuera de public/: la captura muestra nombre y operación del cliente, así que
+  //    solo debe leerse a través del endpoint autenticado.
+  let storedLocally = false;
   try {
-    const localDir = path.join(
-      process.cwd(),
-      "public",
-      "storage",
-      "comprobantes",
-      path.dirname(s3Key),
-    );
-    fs.mkdirSync(localDir, { recursive: true });
-    const localFilePath = path.join(process.cwd(), "public", "storage", "comprobantes", s3Key);
+    const localFilePath = privateProofPath(s3Key);
+    fs.mkdirSync(path.dirname(localFilePath), { recursive: true });
     fs.writeFileSync(localFilePath, buffer);
+    storedLocally = true;
   } catch (fsErr) {
     console.warn("[uploadPaymentProofToS3] Aviso al guardar localmente:", fsErr);
   }
@@ -508,13 +531,21 @@ export async function uploadPaymentProofToS3({
   );
 
   if (!hasValidRemoteCreds) {
-    return {
-      s3Key,
-      publicUrl: localUrl,
-      bucket,
-      status: "guardado",
-      message: `Comprobante de Yape archivado localmente en '${localUrl}'.`,
-    };
+    return storedLocally
+      ? {
+          s3Key,
+          publicUrl: localUrl,
+          bucket,
+          status: "guardado",
+          message: `Comprobante de Yape archivado localmente en '${localUrl}'.`,
+        }
+      : {
+          s3Key,
+          publicUrl: "",
+          bucket,
+          status: "error",
+          message: "No hay almacenamiento disponible para guardar el comprobante de Yape.",
+        };
   }
 
   try {
@@ -553,13 +584,72 @@ export async function uploadPaymentProofToS3({
       "[uploadPaymentProofToS3] Error al subir a S3 remoto, usando fallback local:",
       error,
     );
-    return {
-      s3Key,
-      publicUrl: localUrl,
-      bucket,
-      status: "guardado",
-      message: `Comprobante de Yape archivado localmente (${errorMessage(error, "S3 no disponible")}).`,
-    };
+    return storedLocally
+      ? {
+          s3Key,
+          publicUrl: localUrl,
+          bucket,
+          status: "guardado",
+          message: `Comprobante de Yape archivado localmente (${errorMessage(error, "S3 no disponible")}).`,
+        }
+      : {
+          s3Key,
+          publicUrl: "",
+          bucket,
+          status: "error",
+          message: `No se pudo guardar el comprobante de Yape (${errorMessage(error, "S3 no disponible")}).`,
+        };
+  }
+}
+
+const PROOF_KEY_PATTERN = /^yape-vouchers\/\d{4}\/\d{2}\/\d{2}\/[A-Za-z0-9_-]+\.(jpg|png|webp)$/;
+const PROOF_CONTENT_TYPES = {
+  jpg: "image/jpeg",
+  png: "image/png",
+  webp: "image/webp",
+} as const;
+
+/**
+ * Lee la foto de un comprobante de Yape: del bucket remoto si hay credenciales y, si no está
+ * allí (o no hay credenciales), de la copia privada local. Devuelve `null` si no existe o si la
+ * clave no tiene el formato esperado (evita recorrer rutas arbitrarias).
+ */
+export async function readPaymentProof(
+  s3Key: string,
+): Promise<{ body: Buffer; contentType: string } | null> {
+  const match = PROOF_KEY_PATTERN.exec(s3Key);
+  if (!match) return null;
+  const contentType = PROOF_CONTENT_TYPES[match[1] as keyof typeof PROOF_CONTENT_TYPES];
+
+  const { bucket, endpoint, accessKey, secretKey, region } = getS3Config();
+  const hasRemoteCreds = Boolean(
+    accessKey &&
+      secretKey &&
+      !accessKey.includes("TU_KEY") &&
+      endpoint &&
+      endpoint.startsWith("http"),
+  );
+
+  if (hasRemoteCreds) {
+    try {
+      const s3 = new S3Client({
+        endpoint,
+        region: region || "us-east-2",
+        credentials: { accessKeyId: accessKey!, secretAccessKey: secretKey! },
+        forcePathStyle: true,
+      });
+      const res = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: s3Key }));
+      const bytes = await res.Body?.transformToByteArray();
+      if (bytes && bytes.length > 0) return { body: Buffer.from(bytes), contentType };
+    } catch (error) {
+      console.warn("[readPaymentProof] No se pudo leer de S3, probando copia local:", error);
+    }
+  }
+
+  try {
+    return { body: fs.readFileSync(privateProofPath(s3Key)), contentType };
+  } catch {
+    return null;
   }
 }
 

@@ -988,6 +988,8 @@ model SalesInvoice {
   createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamp(6)
   status         String         @default("Issued") @db.VarChar(15)
   s3Url          String?        @map("s3_url") @db.VarChar(300)
+  /// Clave (en el almacenamiento privado) de la foto/captura del comprobante de pago con Yape.
+  yapeProofKey   String?        @map("yape_proof_key") @db.VarChar(300)
   order          SalesOrder     @relation(fields: [orderId], references: [id], onDelete: Restrict)
   customer       Customer       @relation(fields: [customerId], references: [id], onDelete: Restrict)
   payments       SalesPayment[]

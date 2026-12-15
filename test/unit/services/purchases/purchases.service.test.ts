@@ -427,6 +427,24 @@ describe("Modulo Compras Services", () => {
     });
   });
 
+  describe("Tipo de comprobante de compra", () => {
+    it.each(["Otro", "Guía", ""])(
+      "rechaza el tipo «%s»: solo Factura o Boleta",
+      async (voucherType) => {
+        await expect(
+          registerUnifiedPurchase({
+            supplierId: 1,
+            items: [{ productId: 1, quantityOrdered: 1, unitPrice: 10 }],
+            voucherType,
+            series: "F001",
+            number: "1",
+            paymentCondition: "Contado",
+          } as any),
+        ).rejects.toThrow("El tipo de comprobante debe ser Factura o Boleta");
+      },
+    );
+  });
+
   describe("Módulo 4: Comprobantes y Facturas", () => {
     it("debe crear comprobante al contado y generar su pago automático", async () => {
       (prisma.purchaseInvoice.findFirst as any).mockResolvedValue(null);

@@ -303,6 +303,9 @@ export const USE_CASES: Record<string, UseCaseEntry> = {
     ],
   },
   "GET /api/sales/voucher/{id}": { uses: ["Reimprimir el comprobante o ticket de una venta."] },
+  "GET /api/sales/voucher/{id}/yape-proof": {
+    uses: ["Ver la captura del pago con Yape para verificar el nombre y la operación."],
+  },
   "GET /api/tables": { uses: ["El mozo ve el mapa del salón con mesas libres y ocupadas."] },
   "POST /api/tables": { uses: ["Agregar mesas nuevas al área «Terraza»."] },
   "PUT /api/tables/{id}": { uses: ["Cambiar capacidad o área de una mesa."] },

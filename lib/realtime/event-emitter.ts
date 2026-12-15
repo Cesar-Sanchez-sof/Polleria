@@ -8,14 +8,17 @@
  * 4. Caja / Cobros (pagos aprobados por Mercado Pago o en efectivo, liberación de mesas).
  */
 
-export type RealtimeEventType =
-  | "ORDER_CREATED"
-  | "ORDER_STATUS_CHANGED"
-  | "DRINK_DISPATCHED"
-  | "TABLE_UPDATED"
-  | "PAYMENT_RECEIVED"
-  | "MERCADO_PAGO_APPROVED"
-  | "PING";
+export const REALTIME_EVENT_TYPES = [
+  "ORDER_CREATED",
+  "ORDER_STATUS_CHANGED",
+  "DRINK_DISPATCHED",
+  "TABLE_UPDATED",
+  "PAYMENT_RECEIVED",
+  "MERCADO_PAGO_APPROVED",
+  "PING",
+] as const;
+
+export type RealtimeEventType = (typeof REALTIME_EVENT_TYPES)[number];
 
 export interface RealtimeEvent<T = Record<string, unknown>> {
   id?: string;

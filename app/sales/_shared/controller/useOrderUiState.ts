@@ -8,6 +8,11 @@ export function useOrderUiState() {
   const [yapeOperationCode, setYapeOperationCode] = useState<string>("");
   const [waiterYapeProofImage, setWaiterYapeProofImage] = useState<string>("");
   const [counterYapeProofImage, setCounterYapeProofImage] = useState<string>("");
+  // Simulación de lectura de tarjeta en caja (hasta contar con el lector NFC/POS real)
+  const [counterSimulatingCard, setCounterSimulatingCard] = useState<boolean>(false);
+  const [counterCardSimStep, setCounterCardSimStep] = useState<"idle" | "reading" | "approved">(
+    "idle",
+  );
   // ---------------------------------------------------------------------------
   // ESTADO MODAL COMANDA (TOMAR / EDITAR PEDIDO)
   // ---------------------------------------------------------------------------
@@ -68,6 +73,10 @@ export function useOrderUiState() {
     setWaiterYapeProofImage,
     counterYapeProofImage,
     setCounterYapeProofImage,
+    counterSimulatingCard,
+    setCounterSimulatingCard,
+    counterCardSimStep,
+    setCounterCardSimStep,
     orderModalOpen,
     setOrderModalOpen,
     isEditing,
