@@ -1,8 +1,8 @@
 import { CHART_OF_ACCOUNTS_CODE } from "../constants";
 import { formatPeriod } from "../format";
 import type { JournalLine } from "../journal";
-import type { PleSnapshot } from "../snapshot";
 import { IssueCollector } from "../serializer";
+import type { PleSnapshot } from "../snapshot";
 import type { BookDefinition, PleRecord } from "../types";
 import { field } from "./fields";
 
@@ -28,17 +28,21 @@ export const CHART_OF_ACCOUNTS_DEFINITION: BookDefinition = {
 export function buildChartOfAccountsRecords(
   lines: readonly JournalLine[],
   snapshot: PleSnapshot,
-  collector: IssueCollector
+  collector: IssueCollector,
 ): PleRecord[] {
   const names = new Map(snapshot.accounts.map((account) => [account.code, account.name]));
   const used = [...new Set(lines.map((line) => line.accountCode))].sort((a, b) =>
-    a.localeCompare(b, "en", { numeric: true })
+    a.localeCompare(b, "en", { numeric: true }),
   );
 
   return used.map((code) => {
     const name = names.get(code);
     if (!name) {
-      collector.error(code, "Account used in the journal is missing from the chart of accounts.", 2);
+      collector.error(
+        code,
+        "Account used in the journal is missing from the chart of accounts.",
+        2,
+      );
     }
     if (code.length < 3) {
       collector.error(code, "Account codes must have at least three digits.", 2);

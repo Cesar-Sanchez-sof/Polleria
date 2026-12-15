@@ -31,8 +31,18 @@ export interface AssistantReply {
 }
 
 const MONTHS = [
-  "enero", "febrero", "marzo", "abril", "mayo", "junio",
-  "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
+  "enero",
+  "febrero",
+  "marzo",
+  "abril",
+  "mayo",
+  "junio",
+  "julio",
+  "agosto",
+  "septiembre",
+  "octubre",
+  "noviembre",
+  "diciembre",
 ];
 
 /** Mensajes sencillos para errores del proxy o del servicio (sin detalles técnicos). */
@@ -56,7 +66,8 @@ export const SERVICE_AUTH_CODE = "SERVICE_AUTH";
  * reconocen estos códigos: cualquier otro valor se ignora y se usa `MESSAGES.unavailable`.
  */
 export const COMPONENT_MESSAGES: Readonly<Record<string, string>> = Object.freeze({
-  MODEL_UNAVAILABLE: "El modelo de interpretación (OpenAI) no respondió. Intenta de nuevo en unos minutos.",
+  MODEL_UNAVAILABLE:
+    "El modelo de interpretación (OpenAI) no respondió. Intenta de nuevo en unos minutos.",
   SQLGEN_UNAVAILABLE: "El modelo de SQL (XiYanSQL) no está disponible en este momento.",
   SQLGEN_TIMEOUT: "El modelo de SQL (XiYanSQL) tardó demasiado en responder.",
   SQLEXEC_UNAVAILABLE: "La base de datos no está disponible en este momento.",
@@ -68,7 +79,10 @@ export const COMPONENT_MESSAGES: Readonly<Record<string, string>> = Object.freez
 /** Primer código reconocido de `errores` (o `null`). */
 export function componentCode(errores: unknown): string | null {
   if (!Array.isArray(errores)) return null;
-  const known = errores.find((code) => typeof code === "string" && Object.prototype.hasOwnProperty.call(COMPONENT_MESSAGES, code));
+  const known = errores.find(
+    (code) =>
+      typeof code === "string" && Object.prototype.hasOwnProperty.call(COMPONENT_MESSAGES, code),
+  );
   return typeof known === "string" ? known : null;
 }
 
@@ -134,17 +148,33 @@ export function toAssistantReply(response: QueryResponse): AssistantReply {
       if (!figure) throw new Error("Etiqueta sin cifra verificada");
       return { etiqueta, valor: formatFigure(figure.valor, figure.unidad) };
     });
-    const periodo = detail.periodo ? periodText(detail.periodo.desde, detail.periodo.hasta) : "Sin período (estado actual)";
-    detalle = detail.tipo === "consulta"
-      ? { cuenta: detail.titulo ?? "Consulta", periodo, filas, nota: detail.nota, tipo: "consulta" }
-      : {
-          cuenta: detail.cuenta_nombre ? `${detail.cuenta_nombre} (cuenta ${detail.cuenta})` : `Cuenta ${detail.cuenta}`,
-          periodo,
-          filas,
-          nota: detail.nota,
-        };
+    const periodo = detail.periodo
+      ? periodText(detail.periodo.desde, detail.periodo.hasta)
+      : "Sin período (estado actual)";
+    detalle =
+      detail.tipo === "consulta"
+        ? {
+            cuenta: detail.titulo ?? "Consulta",
+            periodo,
+            filas,
+            nota: detail.nota,
+            tipo: "consulta",
+          }
+        : {
+            cuenta: detail.cuenta_nombre
+              ? `${detail.cuenta_nombre} (cuenta ${detail.cuenta})`
+              : `Cuenta ${detail.cuenta}`,
+            periodo,
+            filas,
+            nota: detail.nota,
+          };
   }
-  const reply: AssistantReply = { id_traza: response.id_traza, estado: response.estado, texto: response.texto, detalle };
+  const reply: AssistantReply = {
+    id_traza: response.id_traza,
+    estado: response.estado,
+    texto: response.texto,
+    detalle,
+  };
   if (response.diagnostico) reply.diagnostico = response.diagnostico;
   return reply;
 }

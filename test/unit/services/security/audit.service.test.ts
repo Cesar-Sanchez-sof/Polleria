@@ -10,7 +10,12 @@ vi.mock("@/lib/prisma", () => ({
   prisma: { auditLog: { create: m.create, count: m.count, findMany: m.findMany } },
 }));
 
-import { buildFilter, listAudit, logAudit, sanitizeDetails } from "@/lib/services/security/audit.service";
+import {
+  buildFilter,
+  listAudit,
+  logAudit,
+  sanitizeDetails,
+} from "@/lib/services/security/audit.service";
 
 beforeEach(() => vi.clearAllMocks());
 
@@ -44,23 +49,43 @@ describe("registrarAuditoria", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-11-11T15:30:00.000Z")); // 10:30 en Lima
     try {
-      await logAudit({ actor: null, action: "LOGIN", module: "Seguridad", entity: "Sesión", description: "x" });
+      await logAudit({
+        actor: null,
+        action: "LOGIN",
+        module: "Seguridad",
+        entity: "Sesión",
+        description: "x",
+      });
     } finally {
       vi.useRealTimers();
     }
     const { createdAt } = m.create.mock.calls[0][0].data;
     expect(createdAt).toEqual(new Date("2026-11-11T15:30:00.000Z"));
-    expect(createdAt.toLocaleTimeString("es-PE", { timeZone: "America/Lima", hour12: false })).toBe("10:30:00");
+    expect(createdAt.toLocaleTimeString("es-PE", { timeZone: "America/Lima", hour12: false })).toBe(
+      "10:30:00",
+    );
   });
 
   it("usa 'sistema' sin actor y no lanza si la BD falla", async () => {
     m.create.mockRejectedValueOnce(new Error("db caída"));
     vi.spyOn(console, "error").mockImplementation(() => {});
     await expect(
-      logAudit({ actor: null, action: "LOGIN_FAILED", module: "Seguridad", entity: "Sesión", description: "x" }),
+      logAudit({
+        actor: null,
+        action: "LOGIN_FAILED",
+        module: "Seguridad",
+        entity: "Sesión",
+        description: "x",
+      }),
     ).resolves.toBeUndefined();
     m.create.mockResolvedValueOnce({});
-    await logAudit({ actor: null, action: "LOGOUT", module: "Seguridad", entity: "Sesión", description: "x" });
+    await logAudit({
+      actor: null,
+      action: "LOGOUT",
+      module: "Seguridad",
+      entity: "Sesión",
+      description: "x",
+    });
     expect(m.create.mock.calls[1][0].data.username).toBe("sistema");
   });
 });
@@ -120,6 +145,10 @@ describe("listarAuditoria", () => {
     const r = await listAudit({ page: 2, perPage: 20 });
     expect(m.findMany).toHaveBeenCalledWith(expect.objectContaining({ skip: 20, take: 20 }));
     expect(r.totalPages).toBe(3);
-    expect(r.data[0]).toMatchObject({ user: "andy", action: "UPDATE", date: "2026-10-07T10:00:00.000Z" });
+    expect(r.data[0]).toMatchObject({
+      user: "andy",
+      action: "UPDATE",
+      date: "2026-10-07T10:00:00.000Z",
+    });
   });
 });

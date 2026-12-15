@@ -22,16 +22,27 @@ vi.mock("@/lib/prisma", () => {
     employee: { update: m.employeeUpdate },
     shiftTemplate: { findMany: m.shiftTemplateFindMany },
   };
-  return { prisma: { ...tx, $transaction: (callback: (transaction: typeof tx) => unknown) => callback(tx) } };
+  return {
+    prisma: {
+      ...tx,
+      $transaction: (callback: (transaction: typeof tx) => unknown) => callback(tx),
+    },
+  };
 });
 
 const scheduleAhead = vi.hoisted(() => vi.fn().mockResolvedValue({ assignments: 12 }));
 vi.mock("@/lib/services/hr/schedules.service", () => ({ scheduleEmployeeAhead: scheduleAhead }));
 
-import { updateContract, type ContractData } from "@/lib/services/hr/contracts.service";
+import { type ContractData, updateContract } from "@/lib/services/hr/contracts.service";
 
 const time = (hhmm: string) => new Date(`1970-01-01T${hhmm}:00.000Z`);
-const shift = { id: 2, name: "Atención", startTime: time("18:00"), endTime: time("23:30"), active: true };
+const shift = {
+  id: 2,
+  name: "Atención",
+  startTime: time("18:00"),
+  endTime: time("23:30"),
+  active: true,
+};
 const contract: ContractData = {
   contract_type: "Indeterminado",
   labor_regime: "Micro",
@@ -64,21 +75,36 @@ const contractRow = (baseSalary: string, salaryHistory: Array<Record<string, unk
   notes: null,
   renewedFromId: null,
   createdAt: new Date("2026-11-01T15:00:00Z"),
-  employee: { id: 7, dni: "12345678", firstName: "Ana", middleName: null, paternalLastName: "Pérez", maternalLastName: null },
+  employee: {
+    id: 7,
+    dni: "12345678",
+    firstName: "Ana",
+    middleName: null,
+    paternalLastName: "Pérez",
+    maternalLastName: null,
+  },
   renewedBy: null,
   salaryHistory,
-  schedule: [0, 1, 2, 3, 4, 5].map((weekday) => ({ weekday, shiftTemplateId: 2, shiftTemplate: shift })),
+  schedule: [0, 1, 2, 3, 4, 5].map((weekday) => ({
+    weekday,
+    shiftTemplateId: 2,
+    shiftTemplate: shift,
+  })),
 });
 
 beforeEach(() => {
   vi.clearAllMocks();
   m.employmentContractFindUnique.mockResolvedValue(contractRow("1200.00", []));
   m.employmentContractFindFirst.mockResolvedValue(null);
-  m.employmentContractUpdate.mockResolvedValue(contractRow("1300.00", [{
-    previousSalary: "1200.00",
-    newSalary: "1300.00",
-    changedAt: new Date("2026-11-05T12:00:00Z"),
-  }]));
+  m.employmentContractUpdate.mockResolvedValue(
+    contractRow("1300.00", [
+      {
+        previousSalary: "1200.00",
+        newSalary: "1300.00",
+        changedAt: new Date("2026-11-05T12:00:00Z"),
+      },
+    ]),
+  );
   m.shiftTemplateFindMany.mockResolvedValue([shift]);
 });
 
@@ -94,10 +120,12 @@ describe("updateContract salary history", () => {
         changedById: 42,
       },
     });
-    expect(updated.salary_history).toEqual([{
-      previous_salary: 1200,
-      new_salary: 1300,
-      changed_at: "2026-11-05T12:00:00.000Z",
-    }]);
+    expect(updated.salary_history).toEqual([
+      {
+        previous_salary: 1200,
+        new_salary: 1300,
+        changed_at: "2026-11-05T12:00:00.000Z",
+      },
+    ]);
   });
 });

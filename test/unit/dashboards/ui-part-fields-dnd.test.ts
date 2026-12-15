@@ -1,11 +1,11 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
+import { getDraggedField, setDraggedField } from "@/lib/dashboards/drag-state";
 import {
-  VISUAL_REGISTRY,
   getVisualRegistryEntry,
-  validateFieldForWell,
+  VISUAL_REGISTRY,
   type VisualWellDefinition,
+  validateFieldForWell,
 } from "@/lib/dashboards/visual-registry";
-import { setDraggedField, getDraggedField } from "@/lib/dashboards/drag-state";
 import type { CatalogField } from "@/lib/hooks/use-visual-data";
 
 describe("UI: Validación al soltar un campo según el registro (wells.accepts y max)", () => {
@@ -212,7 +212,7 @@ describe("UI: Validación al soltar un campo según el registro (wells.accepts y
         for (const well of entry.wells) {
           expect(
             ["dimension", "measure"],
-            `Pozo ${well.role} en ${vType} debe tener accepts 'dimension' o 'measure'`
+            `Pozo ${well.role} en ${vType} debe tener accepts 'dimension' o 'measure'`,
           ).toContain(well.accepts);
 
           if (well.accepts === "dimension") {

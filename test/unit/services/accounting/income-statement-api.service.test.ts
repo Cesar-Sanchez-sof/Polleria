@@ -49,7 +49,7 @@ const fetchMock = vi.fn();
 describe("buildIncomeStatementQuery", () => {
   it("serializa el periodo completo", () => {
     const params = new URLSearchParams(
-      buildIncomeStatementQuery({ from: "2026-01-01", to: "2026-01-31" })
+      buildIncomeStatementQuery({ from: "2026-01-01", to: "2026-01-31" }),
     );
     expect(params.get("desde")).toBe("2026-01-01");
     expect(params.get("hasta")).toBe("2026-01-31");
@@ -79,7 +79,7 @@ describe("getIncomeStatement", () => {
     expect(result).toEqual(RESULT);
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/income-statement?desde=2026-01-01&hasta=2026-01-31",
-      { cache: "no-store" }
+      { cache: "no-store" },
     );
   });
 
@@ -87,17 +87,15 @@ describe("getIncomeStatement", () => {
     fetchMock.mockResolvedValue(
       createJsonResponse(
         { error: "La fecha inicial es obligatoria y debe tener el formato AAAA-MM-DD." },
-        400
-      )
+        400,
+      ),
     );
 
-    const error = await catchApiError(
-      getIncomeStatement({ from: "", to: "2026-01-31" })
-    );
+    const error = await catchApiError(getIncomeStatement({ from: "", to: "2026-01-31" }));
 
     expect(error).toBeInstanceOf(ApiError);
     expect(error.message).toBe(
-      "La fecha inicial es obligatoria y debe tener el formato AAAA-MM-DD."
+      "La fecha inicial es obligatoria y debe tener el formato AAAA-MM-DD.",
     );
     expect(error.errors).toEqual([
       "La fecha inicial es obligatoria y debe tener el formato AAAA-MM-DD.",
@@ -108,7 +106,7 @@ describe("getIncomeStatement", () => {
 describe("formatPeriodLabel", () => {
   it("etiqueta el periodo en español sin corrimiento de zona horaria", () => {
     expect(formatPeriodLabel("2026-01-01", "2026-01-31")).toBe(
-      "Del 01 de enero de 2026 al 31 de enero de 2026"
+      "Del 01 de enero de 2026 al 31 de enero de 2026",
     );
   });
 

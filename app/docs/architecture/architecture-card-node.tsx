@@ -1,36 +1,36 @@
-'use client';
+"use client";
 
-import React from 'react';
-import { Handle, Position, type NodeProps } from '@xyflow/react';
+import { Handle, type NodeProps, Position } from "@xyflow/react";
 import {
-  Monitor,
-  Smartphone,
-  ChefHat,
-  LayoutDashboard,
-  Printer,
-  Globe,
-  Server,
-  KeyRound,
-  ShoppingBag,
-  Boxes,
-  Truck,
   BookOpen,
-  Users,
-  ShieldCheck,
-  Settings,
-  PlugZap,
-  Brain,
   Bot,
-  Database,
-  Lock,
-  FileText,
-  CreditCard,
-  Cloud,
+  Boxes,
+  Brain,
+  ChefHat,
   ChevronRight,
-  ShieldAlert,
+  Cloud,
+  CreditCard,
+  Database,
+  FileText,
+  Globe,
+  KeyRound,
+  LayoutDashboard,
+  Lock,
   type LucideIcon,
-} from 'lucide-react';
-import type { ArchitectureNodeData } from './architecture-data';
+  Monitor,
+  PlugZap,
+  Printer,
+  Server,
+  Settings,
+  ShieldAlert,
+  ShieldCheck,
+  ShoppingBag,
+  Smartphone,
+  Truck,
+  Users,
+} from "lucide-react";
+import React from "react";
+import type { ArchitectureNodeData } from "./architecture-data";
 
 const ICON_MAP: Record<string, LucideIcon> = {
   Monitor,
@@ -66,8 +66,8 @@ export function ArchitectureCardNode({ data, selected }: Readonly<NodeProps>) {
     <div
       className={`group relative w-[320px] rounded-xl border bg-card text-card-foreground shadow-md transition-all duration-200 select-none ${
         selected
-          ? 'ring-2 ring-primary border-primary shadow-lg scale-[1.02]'
-          : 'hover:border-foreground/40 hover:shadow-lg'
+          ? "ring-2 ring-primary border-primary shadow-lg scale-[1.02]"
+          : "hover:border-foreground/40 hover:shadow-lg"
       }`}
       style={{
         borderTopWidth: 4,
@@ -75,10 +75,30 @@ export function ArchitectureCardNode({ data, selected }: Readonly<NodeProps>) {
       }}
     >
       {/* Handles */}
-      <Handle type="target" position={Position.Top} id="top" className="!w-3 !h-3 !bg-primary !border-2 !border-background" />
-      <Handle type="source" position={Position.Bottom} id="bottom" className="!w-3 !h-3 !bg-primary !border-2 !border-background" />
-      <Handle type="target" position={Position.Left} id="left" className="!w-3 !h-3 !bg-primary !border-2 !border-background" />
-      <Handle type="source" position={Position.Right} id="right" className="!w-3 !h-3 !bg-primary !border-2 !border-background" />
+      <Handle
+        type="target"
+        position={Position.Top}
+        id="top"
+        className="!w-3 !h-3 !bg-primary !border-2 !border-background"
+      />
+      <Handle
+        type="source"
+        position={Position.Bottom}
+        id="bottom"
+        className="!w-3 !h-3 !bg-primary !border-2 !border-background"
+      />
+      <Handle
+        type="target"
+        position={Position.Left}
+        id="left"
+        className="!w-3 !h-3 !bg-primary !border-2 !border-background"
+      />
+      <Handle
+        type="source"
+        position={Position.Right}
+        id="right"
+        className="!w-3 !h-3 !bg-primary !border-2 !border-background"
+      />
 
       {/* Header */}
       <div className="p-3.5 pb-2.5">
@@ -142,7 +162,10 @@ export function ArchitectureCardNode({ data, selected }: Readonly<NodeProps>) {
         </p>
         <ul className="space-y-1">
           {nodeData.responsibilities.slice(0, 3).map((item, idx) => (
-            <li key={idx} className="flex items-start gap-1.5 text-xs text-foreground/80 leading-tight">
+            <li
+              key={idx}
+              className="flex items-start gap-1.5 text-xs text-foreground/80 leading-tight"
+            >
               <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground mt-0.5" />
               <span className="line-clamp-1">{item}</span>
             </li>

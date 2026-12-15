@@ -1,6 +1,6 @@
 import React from "react";
-import { ResponsiveContainer, Treemap, Tooltip } from "recharts";
-import { type VisualRendererProps, getMetricFriendlyLabel } from "./renderer-types";
+import { ResponsiveContainer, Tooltip, Treemap } from "recharts";
+import { getMetricFriendlyLabel, type VisualRendererProps } from "./renderer-types";
 
 interface TreemapEntry {
   x?: number;

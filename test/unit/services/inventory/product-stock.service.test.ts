@@ -24,7 +24,11 @@ describe("deductProductStock", () => {
   it("descuenta y registra un movimiento de venta con el costo promedio", async () => {
     const tx = fakeTx({ updatedRows: [{ average_cost: 2.5 }] });
 
-    await deductProductStock(tx as never, { productId: 7, quantity: 3, orderItemId: 11 }, "Venta pedido PED-1");
+    await deductProductStock(
+      tx as never,
+      { productId: 7, quantity: 3, orderItemId: 11 },
+      "Venta pedido PED-1",
+    );
 
     expect(tx.inventoryMovement.create).toHaveBeenCalledWith({
       data: {
@@ -39,7 +43,10 @@ describe("deductProductStock", () => {
   });
 
   it("lanza InsufficientStockError con el stock disponible cuando no alcanza", async () => {
-    const tx = fakeTx({ updatedRows: [], product: { name: "1/4 Pollo a la Brasa", currentStock: 2 } });
+    const tx = fakeTx({
+      updatedRows: [],
+      product: { name: "1/4 Pollo a la Brasa", currentStock: 2 },
+    });
 
     const attempt = deductProductStock(tx as never, { productId: 7, quantity: 3 }, "Venta");
 

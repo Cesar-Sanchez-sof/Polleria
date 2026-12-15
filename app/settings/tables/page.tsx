@@ -1,25 +1,15 @@
 "use client";
 
-import { AdaptiveSelect } from "@/components/ui/searchable-select";
+import { Armchair, CheckCircle2, Edit2, Power, RefreshCw, Users, Utensils } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  Armchair,
-  RefreshCw,
-  CheckCircle2,
-  Users,
-  Edit2,
-  Power,
-  Utensils,
-} from "lucide-react";
 import { toast } from "sonner";
-import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
-import { StatCard } from "@/components/shared/StatCard";
+import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { SegmentedTabs } from "@/components/shared/SegmentedTabs";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { StatCard } from "@/components/shared/StatCard";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -28,6 +18,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { AdaptiveSelect } from "@/components/ui/searchable-select";
+import { errorMessage } from "@/lib/utils/error-message";
 
 const FLAT = { enableGradient: false, enableHover: false } as const;
 
@@ -55,7 +48,9 @@ export default function TablesManagementPage() {
   const [tables, setTables] = useState<TableData[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState<"todos" | "disponible" | "ocupada" | "inactiva">("todos");
+  const [statusFilter, setStatusFilter] = useState<"todos" | "disponible" | "ocupada" | "inactiva">(
+    "todos",
+  );
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   // Modal Crear / Editar Mesa
@@ -67,12 +62,10 @@ export default function TablesManagementPage() {
   const [saving, setSaving] = useState(false);
 
   // Salones y Áreas
-  const [areas, setAreas] = useState<Array<{ id: string; name: string; tableNumbers: number[] }>>([]);
+  const [areas, setAreas] = useState<Array<{ id: string; name: string; tableNumbers: number[] }>>(
+    [],
+  );
   const [selectedAreaId, setSelectedAreaId] = useState<string>("todos");
-
-  // Modal Confirmar Desactivación
-  const [deactivateModalOpen, setDeactivateModalOpen] = useState(false);
-  const [tableToDeactivate, setTableToDeactivate] = useState<TableData | null>(null);
 
   const loadTables = useCallback(async () => {
     setLoading(true);
@@ -90,8 +83,8 @@ export default function TablesManagementPage() {
         const jsonAreas = await resAreas.json();
         setAreas(jsonAreas.data || []);
       }
-    } catch (err: any) {
-      toast.error(err.message || "Error al cargar las mesas del restaurante.");
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "Error al cargar las mesas del restaurante."));
     } finally {
       setLoading(false);
     }
@@ -160,12 +153,14 @@ export default function TablesManagementPage() {
       }
 
       toast.success(
-        editingTable ? `Mesa #${number} actualizada exitosamente.` : `Mesa #${number} registrada en el salón.`
+        editingTable
+          ? `Mesa #${number} actualizada exitosamente.`
+          : `Mesa #${number} registrada en el salón.`,
       );
       setModalOpen(false);
       void loadTables();
-    } catch (err: any) {
-      toast.error(err.message || "No se pudo guardar la mesa.");
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "No se pudo guardar la mesa."));
     } finally {
       setSaving(false);
     }
@@ -173,7 +168,9 @@ export default function TablesManagementPage() {
 
   const handleToggleTableActive = async (table: TableData) => {
     if (table.occupied && table.active) {
-      toast.error(`La Mesa #${table.number} está ocupada con pedidos activos y no puede desactivarse.`);
+      toast.error(
+        `La Mesa #${table.number} está ocupada con pedidos activos y no puede desactivarse.`,
+      );
       return;
     }
 
@@ -188,29 +185,13 @@ export default function TablesManagementPage() {
       if (!res.ok) throw new Error(json.error || "Error al actualizar mesa.");
 
       toast.success(
-        nextState ? `Mesa #${table.number} activada en el salón.` : `Mesa #${table.number} desactivada.`
+        nextState
+          ? `Mesa #${table.number} activada en el salón.`
+          : `Mesa #${table.number} desactivada.`,
       );
       void loadTables();
-    } catch (err: any) {
-      toast.error(err.message || "Error al cambiar estado.");
-    }
-  };
-
-  const handleConfirmDeactivate = async () => {
-    if (!tableToDeactivate) return;
-    try {
-      const res = await fetch(`/api/tables/${tableToDeactivate.id}`, {
-        method: "DELETE",
-      });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || "Error al desactivar mesa.");
-
-      toast.success(`Mesa #${tableToDeactivate.number} desactivada del salón.`);
-      setDeactivateModalOpen(false);
-      setTableToDeactivate(null);
-      void loadTables();
-    } catch (err: any) {
-      toast.error(err.message || "No se pudo desactivar la mesa.");
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "Error al cambiar estado."));
     }
   };
 
@@ -237,9 +218,7 @@ export default function TablesManagementPage() {
     const occupied = tables.filter((t) => t.active && t.occupied).length;
     const available = tables.filter((t) => t.active && !t.occupied).length;
     const inactive = tables.filter((t) => !t.active).length;
-    const totalCapacity = tables
-      .filter((t) => t.active)
-      .reduce((sum, t) => sum + t.capacity, 0);
+    const totalCapacity = tables.filter((t) => t.active).reduce((sum, t) => sum + t.capacity, 0);
 
     return { total, occupied, available, inactive, totalCapacity };
   }, [tables]);
@@ -265,10 +244,37 @@ export default function TablesManagementPage() {
       <main className="flex-1 p-4 sm:p-6 flex flex-col gap-5 max-w-7xl mx-auto w-full">
         {/* KPI Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-          <StatCard {...FLAT} tone="neutral" icon={<Armchair />} label="Total Mesas" value={metrics.total} />
-          <StatCard {...FLAT} tone="emerald" icon={<CheckCircle2 />} label="Mesas Disponibles" value={metrics.available} colorValue />
-          <StatCard {...FLAT} tone="rose" icon={<Utensils />} label="Mesas Ocupadas" value={metrics.occupied} colorValue />
-          <StatCard {...FLAT} tone="blue" icon={<Users />} label="Aforo Salón (Sillas)" value={metrics.totalCapacity} colorValue />
+          <StatCard
+            {...FLAT}
+            tone="neutral"
+            icon={<Armchair />}
+            label="Total Mesas"
+            value={metrics.total}
+          />
+          <StatCard
+            {...FLAT}
+            tone="emerald"
+            icon={<CheckCircle2 />}
+            label="Mesas Disponibles"
+            value={metrics.available}
+            colorValue
+          />
+          <StatCard
+            {...FLAT}
+            tone="rose"
+            icon={<Utensils />}
+            label="Mesas Ocupadas"
+            value={metrics.occupied}
+            colorValue
+          />
+          <StatCard
+            {...FLAT}
+            tone="blue"
+            icon={<Users />}
+            label="Aforo Salón (Sillas)"
+            value={metrics.totalCapacity}
+            colorValue
+          />
         </div>
 
         {filtersOpen && (
@@ -276,8 +282,12 @@ export default function TablesManagementPage() {
             search={search}
             onSearchChange={setSearch}
             searchPlaceholder="Buscar por número de mesa..."
-            activeFilterCount={Number(statusFilter !== "todos") + Number(selectedAreaId !== "todos")}
-            hasActiveFilters={Boolean(search.trim()) || statusFilter !== "todos" || selectedAreaId !== "todos"}
+            activeFilterCount={
+              Number(statusFilter !== "todos") + Number(selectedAreaId !== "todos")
+            }
+            hasActiveFilters={
+              Boolean(search.trim()) || statusFilter !== "todos" || selectedAreaId !== "todos"
+            }
             onClear={() => {
               setSearch("");
               setStatusFilter("todos");
@@ -332,7 +342,6 @@ export default function TablesManagementPage() {
             {filteredTables.map((t) => {
               const isOccupied = t.active && t.occupied;
               const isAvailable = t.active && !t.occupied;
-              const isInactive = !t.active;
 
               return (
                 <Card
@@ -341,8 +350,8 @@ export default function TablesManagementPage() {
                     isOccupied
                       ? "border-red-300 bg-red-50/50 dark:bg-red-950/20"
                       : isAvailable
-                      ? "border-emerald-200 bg-emerald-50/30 dark:bg-emerald-950/10 hover:border-emerald-400"
-                      : "border-slate-200 bg-slate-100/60 dark:bg-slate-900/40 opacity-60"
+                        ? "border-emerald-200 bg-emerald-50/30 dark:bg-emerald-950/10 hover:border-emerald-400"
+                        : "border-slate-200 bg-slate-100/60 dark:bg-slate-900/40 opacity-60"
                   }`}
                 >
                   {/* Status Indicator */}
@@ -352,8 +361,8 @@ export default function TablesManagementPage() {
                         isOccupied
                           ? "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
                           : isAvailable
-                          ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200"
-                          : "bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                            ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200"
+                            : "bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
                       }`}
                     >
                       {isOccupied ? "Ocupada" : isAvailable ? "Libre" : "Inactiva"}
@@ -372,8 +381,8 @@ export default function TablesManagementPage() {
                         isOccupied
                           ? "bg-red-600 text-white"
                           : isAvailable
-                          ? "bg-emerald-600 text-white"
-                          : "bg-slate-300 text-slate-600 dark:bg-slate-700 dark:text-slate-300"
+                            ? "bg-emerald-600 text-white"
+                            : "bg-slate-300 text-slate-600 dark:bg-slate-700 dark:text-slate-300"
                       }`}
                     >
                       #{t.number}
@@ -456,7 +465,8 @@ export default function TablesManagementPage() {
               <span>{editingTable ? "Editar Mesa" : "Registrar Nueva Mesa"}</span>
             </DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground">
-              Defina el número identificador de la mesa y la cantidad de comensales que puede albergar.
+              Defina el número identificador de la mesa y la cantidad de comensales que puede
+              albergar.
             </DialogDescription>
           </DialogHeader>
 
@@ -532,7 +542,9 @@ export default function TablesManagementPage() {
               className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-xs cursor-pointer"
             >
               <Armchair className="w-3.5 h-3.5" />
-              <span>{saving ? "Guardando..." : editingTable ? "Actualizar Mesa" : "Guardar Mesa"}</span>
+              <span>
+                {saving ? "Guardando..." : editingTable ? "Actualizar Mesa" : "Guardar Mesa"}
+              </span>
             </Button>
           </DialogFooter>
         </DialogContent>

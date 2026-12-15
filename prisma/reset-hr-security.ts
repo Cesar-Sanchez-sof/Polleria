@@ -18,7 +18,16 @@
 import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient({ log: ["error"] });
-const BASE_ROLES = ["ADMIN", "CAJERO", "MESERO", "COCINERO", "CONTADOR", "RRHH", "GERENTE", "EMPLEADO"];
+const BASE_ROLES = [
+  "ADMIN",
+  "CAJERO",
+  "MESERO",
+  "COCINERO",
+  "CONTADOR",
+  "RRHH",
+  "GERENTE",
+  "EMPLEADO",
+];
 
 function target(): string {
   try {
@@ -31,19 +40,26 @@ function target(): string {
 
 async function main() {
   if (!process.argv.includes("--yes")) {
-    console.error("Este comando borra datos de RR. HH. y Seguridad. Vuelve a ejecutarlo con --yes para confirmar.");
+    console.error(
+      "Este comando borra datos de RR. HH. y Seguridad. Vuelve a ejecutarlo con --yes para confirmar.",
+    );
     process.exitCode = 1;
     return;
   }
   console.log(`Limpiando RR. HH. y Seguridad en: ${target()}`);
 
-  const admin = await prisma.user.findUnique({ where: { username: "admin" }, select: { id: true, employeeId: true } });
+  const admin = await prisma.user.findUnique({
+    where: { username: "admin" },
+    select: { id: true, employeeId: true },
+  });
   if (!admin) throw new Error("No existe el usuario «admin»: ejecuta primero `npm run db:seed`.");
 
   const result = await prisma.$transaction(
     async (tx) => {
       // Asientos de planilla: referencian a la planilla con Restrict, hay que quitarlos antes.
-      const entries = await tx.journalEntry.deleteMany({ where: { OR: [{ payrollId: { not: null } }, { payrollPeriodId: { not: null } }] } });
+      const entries = await tx.journalEntry.deleteMany({
+        where: { OR: [{ payrollId: { not: null } }, { payrollPeriodId: { not: null } }] },
+      });
       const periods = await tx.payrollPeriod.deleteMany({});
       const payrolls = await tx.payroll.deleteMany({});
       const shifts = await tx.shift.deleteMany({});
@@ -55,7 +71,17 @@ async function main() {
       // Roles: fuera los que no son base; los base conservan su fila y pierden permisos (se re-asignan en el seed).
       const roles = await tx.role.deleteMany({ where: { name: { notIn: BASE_ROLES } } });
       const perms = await tx.rolePermission.deleteMany({ where: { role: { isSystem: false } } });
-      return { entries: entries.count, periods: periods.count, payrolls: payrolls.count, shifts: shifts.count, templates: templates.count, employees: employees.count, users: users.count, roles: roles.count, perms: perms.count };
+      return {
+        entries: entries.count,
+        periods: periods.count,
+        payrolls: payrolls.count,
+        shifts: shifts.count,
+        templates: templates.count,
+        employees: employees.count,
+        users: users.count,
+        roles: roles.count,
+        perms: perms.count,
+      };
     },
     { maxWait: 20000, timeout: 120000 },
   );

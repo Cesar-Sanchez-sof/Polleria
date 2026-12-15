@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
+import { createApiHandler, ValidationError } from "@/lib/http/route-handler";
 import {
   getPrinterConfig,
-  updatePrinterConfig,
   type PrinterConfig,
+  updatePrinterConfig,
 } from "@/lib/services/settings/restaurant-config.service";
 import { isValidVoucherSeries } from "@/lib/utils/series-validation";
-import { createApiHandler, ValidationError } from "@/lib/http/route-handler";
 
 export const dynamic = "force-dynamic";
 
@@ -40,12 +40,15 @@ export const PUT = createApiHandler<Partial<PrinterConfig>>({
     if (body.series) {
       if (body.series.boleta !== undefined && !isValidVoucherSeries(body.series.boleta, "Boleta")) {
         throw new ValidationError(
-          `Serie de boleta inválida "${body.series.boleta}". Debe cumplir con el formato B### (ej. B001, B002).`
+          `Serie de boleta inválida "${body.series.boleta}". Debe cumplir con el formato B### (ej. B001, B002).`,
         );
       }
-      if (body.series.factura !== undefined && !isValidVoucherSeries(body.series.factura, "Factura")) {
+      if (
+        body.series.factura !== undefined &&
+        !isValidVoucherSeries(body.series.factura, "Factura")
+      ) {
         throw new ValidationError(
-          `Serie de factura inválida "${body.series.factura}". Debe cumplir con el formato F### (ej. F001, F002).`
+          `Serie de factura inválida "${body.series.factura}". Debe cumplir con el formato F### (ej. F001, F002).`,
         );
       }
     }

@@ -1,10 +1,10 @@
 "use client";
 
-import React, { Suspense } from "react";
 import { usePathname } from "next/navigation";
-import Sidebar from "@/components/personalized/Sidebar";
-import { RouteGuard } from "@/components/personalized/RouteGuard";
+import React, { Suspense } from "react";
 import { PermissionsProvider } from "@/components/personalized/PermissionsProvider";
+import { RouteGuard } from "@/components/personalized/RouteGuard";
+import Sidebar from "@/components/personalized/Sidebar";
 
 interface AppLayoutShellProps {
   children: React.ReactNode;

@@ -1,22 +1,33 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
 import { Ban, CalendarRange, CheckCircle2, Clock, Umbrella, XCircle } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { AppButton } from "@/components/shared/AppButton";
+import { usePermissions } from "@/components/personalized/PermissionsProvider";
 import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
+import { AppButton } from "@/components/shared/AppButton";
 import { DataTable, type DataTableColumn } from "@/components/shared/DataTable";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { RowActions } from "@/components/shared/RowActions";
 import { SegmentedTabs } from "@/components/shared/SegmentedTabs";
 import { StatCard } from "@/components/shared/StatCard";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { usePermissions } from "@/components/personalized/PermissionsProvider";
+import {
+  LEAVE_TYPE_LABEL,
+  type LeaveTypeCode,
+  type RequestStatusCode,
+} from "@/lib/services/hr/labor-rules";
 import type { LeaveDto } from "@/lib/services/hr/leaves.service";
-import { LEAVE_TYPE_LABEL, type LeaveTypeCode, type RequestStatusCode } from "@/lib/services/hr/labor-rules";
 import { RequestBadge } from "../_components/HrBadges";
 import { LeaveDialog } from "../_components/RequestDialogs";
 import { api, fmtDate, fmtDateTime } from "../_lib/hr-client";
@@ -47,7 +58,6 @@ export default function LeavesPage() {
   }, []);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- carga inicial de datos remotos
     load();
   }, [load]);
 
@@ -56,14 +66,17 @@ export default function LeavesPage() {
     () => ({
       pending: leaves.filter((l) => l.status === "Pendiente").length,
       approved: leaves.filter((l) => l.status === "Aprobada").length,
-      onLeaveToday: leaves.filter((l) => l.status === "Aprobada" && l.start_date <= today && today <= l.end_date).length,
+      onLeaveToday: leaves.filter(
+        (l) => l.status === "Aprobada" && l.start_date <= today && today <= l.end_date,
+      ).length,
       upcoming: leaves.filter((l) => l.status === "Aprobada" && l.start_date > today).length,
     }),
     [leaves, today],
   );
 
   const rows = useMemo(
-    () => leaves.filter((l) => (status === "all" || l.status === status) && (!type || l.type === type)),
+    () =>
+      leaves.filter((l) => (status === "all" || l.status === status) && (!type || l.type === type)),
     [leaves, status, type],
   );
 
@@ -74,7 +87,13 @@ export default function LeavesPage() {
       width: "min-w-[200px]",
       sortable: true,
       sortValue: (l) => l.employee_name,
-      primary: { title: (l) => l.employee_name, subtitle: (l) => `DNI ${l.employee_dni}`, icon: <Umbrella />, iconTone: "blue", href: (l) => `/hr/employees/${l.employee_id}` },
+      primary: {
+        title: (l) => l.employee_name,
+        subtitle: (l) => `DNI ${l.employee_dni}`,
+        icon: <Umbrella />,
+        iconTone: "blue",
+        href: (l) => `/hr/employees/${l.employee_id}`,
+      },
     },
     {
       key: "type",
@@ -82,7 +101,9 @@ export default function LeavesPage() {
       cell: (l) => (
         <div className="flex flex-col">
           <span className="text-xs font-semibold">{l.type_label}</span>
-          {l.is_advance && <span className="text-[11px] font-semibold text-amber-600">Adelanto de vacaciones</span>}
+          {l.is_advance && (
+            <span className="text-[11px] font-semibold text-amber-600">Adelanto de vacaciones</span>
+          )}
           {!l.paid && <span className="text-[11px] text-muted-foreground">Sin goce de haber</span>}
         </div>
       ),
@@ -104,7 +125,11 @@ export default function LeavesPage() {
     {
       key: "reason",
       header: "Motivo / sustento",
-      cell: (l) => <span className="text-xs text-muted-foreground">{[l.reason, l.document_ref].filter(Boolean).join(" · ") || "—"}</span>,
+      cell: (l) => (
+        <span className="text-xs text-muted-foreground">
+          {[l.reason, l.document_ref].filter(Boolean).join(" · ") || "—"}
+        </span>
+      ),
     },
     {
       key: "status",
@@ -117,7 +142,11 @@ export default function LeavesPage() {
               {l.reviewed_by} · {fmtDateTime(l.reviewed_at)}
             </span>
           )}
-          {l.review_note && <span className="max-w-48 truncate text-[11px] text-muted-foreground">{l.review_note}</span>}
+          {l.review_note && (
+            <span className="max-w-48 truncate text-[11px] text-muted-foreground">
+              {l.review_note}
+            </span>
+          )}
         </div>
       ),
     },
@@ -129,14 +158,30 @@ export default function LeavesPage() {
         <RowActions
           size="sm"
           actions={[
-            { key: "approve", label: "Aprobar", icon: <CheckCircle2 />, tone: "emerald", hidden: l.status !== "Pendiente" || !can("vacaciones.editar"), onClick: () => setReview({ leave: l, action: "approve" }) },
-            { key: "reject", label: "Rechazar", icon: <XCircle />, tone: "rose", hidden: l.status !== "Pendiente" || !can("vacaciones.editar"), onClick: () => setReview({ leave: l, action: "reject" }) },
+            {
+              key: "approve",
+              label: "Aprobar",
+              icon: <CheckCircle2 />,
+              tone: "emerald",
+              hidden: l.status !== "Pendiente" || !can("vacaciones.editar"),
+              onClick: () => setReview({ leave: l, action: "approve" }),
+            },
+            {
+              key: "reject",
+              label: "Rechazar",
+              icon: <XCircle />,
+              tone: "rose",
+              hidden: l.status !== "Pendiente" || !can("vacaciones.editar"),
+              onClick: () => setReview({ leave: l, action: "reject" }),
+            },
             {
               key: "cancel",
               label: "Anular",
               icon: <Ban />,
               tone: "neutral",
-              hidden: !can("vacaciones.editar") || !(l.status === "Pendiente" || (l.status === "Aprobada" && l.start_date > today)),
+              hidden:
+                !can("vacaciones.editar") ||
+                !(l.status === "Pendiente" || (l.status === "Aprobada" && l.start_date > today)),
               onClick: () => setReview({ leave: l, action: "cancel" }),
             },
           ]}
@@ -160,10 +205,37 @@ export default function LeavesPage() {
       />
       <main className="flex min-w-0 flex-1 flex-col gap-5 p-4 sm:p-6">
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          <StatCard layout="label-first" tone="amber" icon={<Clock />} label="Por revisar" value={metrics.pending} colorValue />
-          <StatCard layout="label-first" tone="blue" icon={<Umbrella />} label="Ausentes hoy" value={metrics.onLeaveToday} colorValue />
-          <StatCard layout="label-first" tone="emerald" icon={<CalendarRange />} label="Próximas aprobadas" value={metrics.upcoming} colorValue />
-          <StatCard layout="label-first" tone="neutral" icon={<CheckCircle2 />} label="Aprobadas (total)" value={metrics.approved} />
+          <StatCard
+            layout="label-first"
+            tone="amber"
+            icon={<Clock />}
+            label="Por revisar"
+            value={metrics.pending}
+            colorValue
+          />
+          <StatCard
+            layout="label-first"
+            tone="blue"
+            icon={<Umbrella />}
+            label="Ausentes hoy"
+            value={metrics.onLeaveToday}
+            colorValue
+          />
+          <StatCard
+            layout="label-first"
+            tone="emerald"
+            icon={<CalendarRange />}
+            label="Próximas aprobadas"
+            value={metrics.upcoming}
+            colorValue
+          />
+          <StatCard
+            layout="label-first"
+            tone="neutral"
+            icon={<CheckCircle2 />}
+            label="Aprobadas (total)"
+            value={metrics.approved}
+          />
         </div>
         {filtersOpen && (
           <AdvancedFilterBar
@@ -180,7 +252,12 @@ export default function LeavesPage() {
             resultCount={rows.length}
             itemLabel="solicitudes"
           >
-            <NativeSelect value={type} onChange={(e) => setType(e.target.value)} aria-label="Tipo" className="h-9 w-48 rounded-xl text-xs">
+            <NativeSelect
+              value={type}
+              onChange={(e) => setType(e.target.value)}
+              aria-label="Tipo"
+              className="h-9 w-48 rounded-xl text-xs"
+            >
               <NativeSelectOption value="">Todos los tipos</NativeSelectOption>
               {(Object.keys(LEAVE_TYPE_LABEL) as LeaveTypeCode[]).map((t) => (
                 <NativeSelectOption key={t} value={t}>
@@ -193,7 +270,12 @@ export default function LeavesPage() {
               value={status}
               onValueChange={setStatus}
               items={[
-                { value: "Pendiente", label: "Por revisar", count: metrics.pending, tone: "warning" },
+                {
+                  value: "Pendiente",
+                  label: "Por revisar",
+                  count: metrics.pending,
+                  tone: "warning",
+                },
                 { value: "Aprobada", label: "Aprobadas", count: metrics.approved, tone: "success" },
                 { value: "all", label: "Todas", count: leaves.length, tone: "brand" },
               ]}
@@ -208,7 +290,10 @@ export default function LeavesPage() {
           loadingMode="auto"
           pageResetKey={`${status}|${type}`}
           pagination={{ defaultPageSize: 15, itemLabel: "solicitudes" }}
-          emptyState={{ icon: <Umbrella className="h-7 w-7" />, title: status === "Pendiente" ? "No hay solicitudes por revisar" : "Sin solicitudes" }}
+          emptyState={{
+            icon: <Umbrella className="h-7 w-7" />,
+            title: status === "Pendiente" ? "No hay solicitudes por revisar" : "Sin solicitudes",
+          }}
         />
       </main>
       {creating && (
@@ -238,7 +323,15 @@ export default function LeavesPage() {
   );
 }
 
-function ReviewDialog({ review, onClose, onDone }: { review: Review; onClose: () => void; onDone: (msg: string) => void }) {
+function ReviewDialog({
+  review,
+  onClose,
+  onDone,
+}: {
+  review: Review;
+  onClose: () => void;
+  onDone: (msg: string) => void;
+}) {
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -249,7 +342,10 @@ function ReviewDialog({ review, onClose, onDone }: { review: Review; onClose: ()
     setSaving(true);
     setError(null);
     try {
-      const res = await api<{ shifts_released?: number }>(`/api/leaves/${leave.leave_id}`, { method: "PATCH", body: { action, note } });
+      const res = await api<{ shifts_released?: number }>(`/api/leaves/${leave.leave_id}`, {
+        method: "PATCH",
+        body: { action, note },
+      });
       onDone(
         action === "approve"
           ? `Solicitud aprobada${res.shifts_released ? `: se liberaron ${res.shifts_released} horario(s) de ${leave.employee_name}` : ""}`
@@ -270,23 +366,35 @@ function ReviewDialog({ review, onClose, onDone }: { review: Review; onClose: ()
         <DialogHeader>
           <DialogTitle>{verb} solicitud</DialogTitle>
           <DialogDescription>
-            {leave.type_label} de {leave.employee_name}: {fmtDate(leave.start_date)} → {fmtDate(leave.end_date)} ({leave.days} días)
+            {leave.type_label} de {leave.employee_name}: {fmtDate(leave.start_date)} →{" "}
+            {fmtDate(leave.end_date)} ({leave.days} días)
             {leave.is_advance ? " · incluye adelanto de vacaciones" : ""}.
-            {action === "approve" && " El trabajador saldrá de los horarios programados en esas fechas."}
+            {action === "approve" &&
+              " El trabajador saldrá de los horarios programados en esas fechas."}
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="r-note">
-            {action === "reject" ? "Motivo del rechazo" : "Observación"} {action === "reject" && <span className="text-red-500">*</span>}
+            {action === "reject" ? "Motivo del rechazo" : "Observación"}{" "}
+            {action === "reject" && <span className="text-red-500">*</span>}
           </Label>
-          <Input id="r-note" maxLength={255} value={note} onChange={(e) => setNote(e.target.value)} />
+          <Input
+            id="r-note"
+            maxLength={255}
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+          />
         </div>
         {error && <p className="text-sm font-medium text-rose-600">{error}</p>}
         <DialogFooter>
           <AppButton variant="secondary" onClick={onClose} disabled={saving}>
             Cancelar
           </AppButton>
-          <AppButton variant={action === "approve" ? "success" : "danger"} loading={saving} onClick={submit}>
+          <AppButton
+            variant={action === "approve" ? "success" : "danger"}
+            loading={saving}
+            onClick={submit}
+          >
             {verb}
           </AppButton>
         </DialogFooter>

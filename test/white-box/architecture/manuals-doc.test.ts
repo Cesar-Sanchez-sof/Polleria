@@ -1,18 +1,18 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { VALID_CODES } from "@/lib/auth/permissions-catalog";
-import { linkPermission, requiredPermissions, SECTIONS } from "@/lib/auth/route-permissions";
-import {
-  ROLE_PREVIEW_PRESETS,
-  USER_MANUAL_SECTIONS,
-  filterManualSections,
-} from "@/app/docs/user-manual/manual-data";
 import {
   DEPLOYMENT_ENV_VARS,
   DEPLOYMENT_SECTIONS,
   DEPLOYMENT_TROUBLESHOOTING,
 } from "@/app/docs/deployment/deployment-data";
+import {
+  filterManualSections,
+  ROLE_PREVIEW_PRESETS,
+  USER_MANUAL_SECTIONS,
+} from "@/app/docs/user-manual/manual-data";
+import { VALID_CODES } from "@/lib/auth/permissions-catalog";
+import { linkPermission, requiredPermissions, SECTIONS } from "@/lib/auth/route-permissions";
 
 const ROOT = process.cwd();
 
@@ -40,11 +40,16 @@ describe("Manual de Usuario y Manual de Despliegue (/docs)", () => {
   it("todos los códigos de permiso usados en el Manual de Usuario existen en VALID_CODES", () => {
     for (const section of USER_MANUAL_SECTIONS) {
       for (const perm of section.requiredPermissions) {
-        expect(VALID_CODES.has(perm), `Permiso desconocido en sección ${section.id}: ${perm}`).toBe(true);
+        expect(VALID_CODES.has(perm), `Permiso desconocido en sección ${section.id}: ${perm}`).toBe(
+          true,
+        );
       }
       for (const step of section.steps) {
         if (step.actionPermission) {
-          expect(VALID_CODES.has(step.actionPermission), `Permiso desconocido en paso ${step.title}: ${step.actionPermission}`).toBe(true);
+          expect(
+            VALID_CODES.has(step.actionPermission),
+            `Permiso desconocido en paso ${step.title}: ${step.actionPermission}`,
+          ).toBe(true);
         }
       }
     }
@@ -52,7 +57,9 @@ describe("Manual de Usuario y Manual de Despliegue (/docs)", () => {
     for (const preset of ROLE_PREVIEW_PRESETS) {
       if (!preset.permissions) continue;
       for (const perm of preset.permissions) {
-        expect(VALID_CODES.has(perm), `Permiso desconocido en preset ${preset.id}: ${perm}`).toBe(true);
+        expect(VALID_CODES.has(perm), `Permiso desconocido en preset ${preset.id}: ${perm}`).toBe(
+          true,
+        );
       }
     }
   });
@@ -62,7 +69,13 @@ describe("Manual de Usuario y Manual de Despliegue (/docs)", () => {
     expect(generalSections.length).toBeGreaterThanOrEqual(1);
 
     // Usuario Mesero: ve sección general + salón/cocina, pero NO contabilidad ni seguridad
-    const meseroPerms = new Set(["pedidos.ver", "bebidas.ver", "listos.ver", "platos.ver", "manual.ver"]);
+    const meseroPerms = new Set([
+      "pedidos.ver",
+      "bebidas.ver",
+      "listos.ver",
+      "platos.ver",
+      "manual.ver",
+    ]);
     const meseroVisible = filterManualSections(USER_MANUAL_SECTIONS, {
       superuser: false,
       canAny: (codes) => codes.some((c) => meseroPerms.has(c)),
@@ -103,7 +116,10 @@ describe("Manual de Usuario y Manual de Despliegue (/docs)", () => {
   });
 
   it("restringe Imprimir/PDF solo al Administrador (superuser) y configura reglas A4 sin romper tickets 80mm", () => {
-    const toolbarSource = readFileSync(join(ROOT, "components/docs/ManualPrintToolbar.tsx"), "utf8");
+    const toolbarSource = readFileSync(
+      join(ROOT, "components/docs/ManualPrintToolbar.tsx"),
+      "utf8",
+    );
     const userManualSource = readFileSync(join(ROOT, "app/docs/user-manual/page.tsx"), "utf8");
     const deploymentSource = readFileSync(join(ROOT, "app/docs/deployment/page.tsx"), "utf8");
     const globalsCss = readFileSync(join(ROOT, "app/globals.css"), "utf8");

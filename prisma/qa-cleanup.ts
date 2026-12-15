@@ -13,8 +13,15 @@ async function main() {
     where: { OR: [{ dni: { startsWith: "999" } }, { dni: { startsWith: "99" }, firstName: "QA" }] },
   });
   const users = await prisma.user.deleteMany({ where: { username: { startsWith: "qa." } } });
-  const roles = await prisma.role.deleteMany({ where: { name: { startsWith: "QA " }, isSystem: false } });
-  console.log("Datos de QA eliminados:", { shifts: shifts.count, employees: employees.count, users: users.count, roles: roles.count });
+  const roles = await prisma.role.deleteMany({
+    where: { name: { startsWith: "QA " }, isSystem: false },
+  });
+  console.log("Datos de QA eliminados:", {
+    shifts: shifts.count,
+    employees: employees.count,
+    users: users.count,
+    roles: roles.count,
+  });
 }
 
 main()

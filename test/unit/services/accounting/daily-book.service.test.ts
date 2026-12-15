@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  buildDailyBookQuery,
   ApiError,
-  listDailyBookEntries,
+  buildDailyBookQuery,
   type DailyBookPage,
+  listDailyBookEntries,
 } from "@/lib/services/accounting/daily-book.service";
 
 const PAGE_DATA: DailyBookPage = {
@@ -67,7 +67,7 @@ describe("buildDailyBookQuery (libro diario)", () => {
         book: "Ventas",
         page: 2,
         pageSize: 25,
-      })
+      }),
     );
 
     expect(params.get("desde")).toBe("2025-05-01");
@@ -112,7 +112,7 @@ describe("listDailyBookEntries", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/daily-book?desde=2025-05-01&q=Caja+101&estado=registrado&libro=Ventas&page=2",
-      { cache: "no-store" }
+      { cache: "no-store" },
     );
   });
 
@@ -126,10 +126,15 @@ describe("listDailyBookEntries", () => {
 
   it("propaga el error del servidor como ErrorApi con sus validaciones", async () => {
     fetchMock.mockResolvedValue(
-      createJsonResponse({ error: "La fecha inicial no puede ser posterior a la fecha final." }, 400)
+      createJsonResponse(
+        { error: "La fecha inicial no puede ser posterior a la fecha final." },
+        400,
+      ),
     );
 
-    const error = await catchApiError(listDailyBookEntries({ from: "2025-06-30", to: "2025-05-01" }));
+    const error = await catchApiError(
+      listDailyBookEntries({ from: "2025-06-30", to: "2025-05-01" }),
+    );
 
     expect(error).toBeInstanceOf(ApiError);
     expect(error.message).toBe("La fecha inicial no puede ser posterior a la fecha final.");

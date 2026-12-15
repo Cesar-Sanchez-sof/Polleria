@@ -15,11 +15,35 @@
  */
 import { PrismaClient } from "@prisma/client";
 import { PERMISSIONS_CATALOG } from "../lib/auth/permissions-catalog";
+import { configureDatabaseUrl } from "../lib/database-url";
 
 // Cliente compartido: los servicios del sistema (importados por el seed de demostración) reutilizan este mismo.
+// Usa la misma URL ajustada que la app (pool_timeout de 20 s): con el valor por defecto de Prisma (10 s)
+// el arranque fallaba con «Timed out fetching a new connection» cuando Neon tardaba en despertar.
 const g = globalThis as unknown as { prisma?: PrismaClient };
-g.prisma = new PrismaClient({ log: ["warn", "error"] });
+g.prisma = new PrismaClient({
+  datasourceUrl: configureDatabaseUrl(process.env.DATABASE_URL),
+  log: ["warn", "error"],
+});
 const prisma = g.prisma;
+
+const AUTO_CHECK_ATTEMPTS = 3;
+const AUTO_CHECK_RETRY_MS = 3000;
+
+/** Reintenta la consulta de arranque: una base remota recién despertada puede tardar en responder. */
+async function alreadySeededWithRetry(): Promise<boolean> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await alreadySeeded();
+    } catch (error) {
+      if (attempt >= AUTO_CHECK_ATTEMPTS) throw error;
+      console.warn(
+        `⏳ La base de datos aún no responde (intento ${attempt}/${AUTO_CHECK_ATTEMPTS}); reintentando…`,
+      );
+      await new Promise((resolve) => setTimeout(resolve, AUTO_CHECK_RETRY_MS));
+    }
+  }
+}
 
 /** ¿Ya está sembrada la configuración mínima? (consulta barata para el arranque automático) */
 async function alreadySeeded(): Promise<boolean> {
@@ -36,7 +60,7 @@ async function main() {
   const args = process.argv.slice(2);
   const only = args.find((a) => a.startsWith("--only="))?.split("=")[1];
 
-  if (args.includes("--auto") && (await alreadySeeded())) {
+  if (args.includes("--auto") && (await alreadySeededWithRetry())) {
     console.log("🌱 Base de datos ya inicializada: no hace falta sembrar.");
     return;
   }
@@ -51,7 +75,9 @@ async function main() {
   if (!only || only === "demo") await seedDemo(prisma);
 
   console.log("\n✨ Seeds completados.");
-  console.log("   Usuario administrador: admin / contraseña inicial «Password123!» (cámbiala al ingresar).");
+  console.log(
+    "   Usuario administrador: admin / contraseña inicial «Password123!» (cámbiala al ingresar).",
+  );
 }
 
 main()

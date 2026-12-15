@@ -1,6 +1,6 @@
-import { Prisma, type AuditAction } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
+import { type AuditAction, Prisma } from "@prisma/client";
 import { ForbiddenError } from "@/lib/http/errors";
+import { prisma } from "@/lib/prisma";
 
 /** Módulos del sistema que generan registros de auditoría. */
 export const AUDIT_MODULES = [
@@ -139,7 +139,8 @@ export function buildFilter(f: AuditFilters): Prisma.AuditLogWhereInput {
   if (range.gte || range.lt) where.createdAt = range;
 
   if (f.user?.trim()) where.username = { contains: f.user.trim(), mode: "insensitive" };
-  if (f.action && (AUDIT_ACTIONS as string[]).includes(f.action)) where.action = f.action as AuditAction;
+  if (f.action && (AUDIT_ACTIONS as string[]).includes(f.action))
+    where.action = f.action as AuditAction;
   if (f.module?.trim()) where.module = f.module.trim();
   if (f.q?.trim()) {
     const q = f.q.trim();
@@ -191,7 +192,7 @@ export async function listAudit(f: AuditFilters = {}): Promise<AuditListDto> {
 
 export async function listAuditLogsService(
   filters: AuditFilters,
-  sessionUserRole?: string
+  sessionUserRole?: string,
 ): Promise<AuditListDto & { modules: typeof AUDIT_MODULES; actions: typeof AUDIT_ACTIONS }> {
   const role = (sessionUserRole || "").toUpperCase();
   if (!["ADMIN", "ADMINISTRADOR"].includes(role)) {

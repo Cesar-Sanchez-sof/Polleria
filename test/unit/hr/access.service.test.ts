@@ -25,7 +25,14 @@ const valid = { username: " RQuispe ", email: "Rosa@Demo.pe", role_id: 3, passwo
 beforeEach(() => {
   vi.clearAllMocks();
   m.userFindFirst.mockResolvedValue(null);
-  m.userCreate.mockImplementation(({ data }) => Promise.resolve({ id: 9, username: data.username, email: data.email, role: { name: "CAJERO" } }));
+  m.userCreate.mockImplementation(({ data }) =>
+    Promise.resolve({
+      id: 9,
+      username: data.username,
+      email: data.email,
+      role: { name: "CAJERO" },
+    }),
+  );
   m.employeeFindUnique.mockResolvedValue({ active: true });
   m.verifyRole.mockResolvedValue(undefined);
 });
@@ -33,7 +40,12 @@ beforeEach(() => {
 describe("acceso al sistema del trabajador", () => {
   it("normaliza usuario y correo, valida la contraseña y la cifra", async () => {
     const a = await prepareAccess(valid, false);
-    expect(a).toEqual({ username: "rquispe", email: "rosa@demo.pe", roleId: 3, password: "hash(Clave2026)" });
+    expect(a).toEqual({
+      username: "rquispe",
+      email: "rosa@demo.pe",
+      roleId: 3,
+      password: "hash(Clave2026)",
+    });
   });
 
   it.each([
@@ -46,14 +58,20 @@ describe("acceso al sistema del trabajador", () => {
   });
 
   it("solo un administrador asigna un rol de sistema (regla de Usuarios)", async () => {
-    m.verifyRole.mockRejectedValue(new Error("Solo un administrador puede asignar un rol de sistema"));
+    m.verifyRole.mockRejectedValue(
+      new Error("Solo un administrador puede asignar un rol de sistema"),
+    );
     await expect(prepareAccess(valid, false)).rejects.toThrow("rol de sistema");
   });
 
   it("crea el usuario vinculado al empleado existente", async () => {
     const u = await grantAccess(7, valid, false);
     expect(u).toEqual({ user_id: 9, username: "rquispe", email: "rosa@demo.pe", role: "CAJERO" });
-    expect(m.userCreate.mock.calls[0][0].data).toMatchObject({ employeeId: 7, roleId: 3, active: true });
+    expect(m.userCreate.mock.calls[0][0].data).toMatchObject({
+      employeeId: 7,
+      roleId: 3,
+      active: true,
+    });
   });
 
   it("un empleado tiene un solo usuario y no se repiten usuario ni correo", async () => {

@@ -1,10 +1,10 @@
 import type { LucideIcon } from "lucide-react";
 import { Plus, RefreshCw } from "lucide-react";
 import type { ReactNode } from "react";
-import { cn } from "@/lib/utils";
 import { AdvancedFilterToggle } from "@/components/shared/AdvancedFilterToggle";
 import { ModuleHeaderClock } from "@/components/shared/ModuleHeaderClock";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 interface ModuleHeaderProps {
   title: string;
@@ -66,7 +66,13 @@ export function ModuleHeader({
 }: Readonly<ModuleHeaderProps>) {
   return (
     <div className={fixed ? "h-[65px] shrink-0 sm:h-[73px]" : undefined}>
-      <header className={cn(fixed ? "fixed inset-x-0 top-0 md:left-64" : "sticky top-0", "z-30 bg-background/90 backdrop-blur-md border-b border-border pl-12 pr-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between shadow-xs", className)}>
+      <header
+        className={cn(
+          fixed ? "fixed inset-x-0 top-0 md:left-64" : "sticky top-0",
+          "z-30 bg-background/90 backdrop-blur-md border-b border-border pl-12 pr-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between shadow-xs",
+          className,
+        )}
+      >
         <div className="flex items-center gap-3 min-w-0">
           <div
             className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${iconClassName}`}
@@ -79,7 +85,12 @@ export function ModuleHeader({
           </div>
         </div>
 
-        {enableRealTime || enableFilter || enableRefresh || enableAddNew || primaryButton || children ? (
+        {enableRealTime ||
+        enableFilter ||
+        enableRefresh ||
+        enableAddNew ||
+        primaryButton ||
+        children ? (
           <div className="flex items-center gap-2 shrink-0">
             {enableRealTime ? <ModuleHeaderClock /> : null}
             {enableFilter && onFilterToggle ? (

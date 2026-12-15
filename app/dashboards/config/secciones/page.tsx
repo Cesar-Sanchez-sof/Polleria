@@ -1,6 +1,6 @@
 import React from "react";
-import { getSections } from "@/lib/services/settings/dashboard.service";
 import { SectionsTable } from "@/components/dashboards/config/SectionsTable";
+import { getSections } from "@/lib/services/settings/dashboard.service";
 
 export const dynamic = "force-dynamic";
 

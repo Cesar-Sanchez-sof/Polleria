@@ -1,7 +1,7 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { UserError } from "@/lib/services/security/users.service";
-import { RE_TIME, formatTime, text, toTimeColumn, type Tx } from "./common";
+import { formatTime, RE_TIME, type Tx, text, toTimeColumn } from "./common";
 import { shiftWindow, type TemplateTimes } from "./labor-rules";
 
 export interface ShiftTemplateData {
@@ -18,7 +18,9 @@ export interface ShiftTemplateDto extends TemplateTimes {
   contracts_in_use: number;
 }
 
-type Row = Prisma.ShiftTemplateGetPayload<{ include: { contractDays: { select: { contractId: true } } } }>;
+type Row = Prisma.ShiftTemplateGetPayload<{
+  include: { contractDays: { select: { contractId: true } } };
+}>;
 
 function mapTemplate(t: Row): ShiftTemplateDto {
   const start = formatTime(t.startTime);
@@ -45,7 +47,8 @@ export function normalizeTemplate(data: ShiftTemplateData) {
   if (!RE_TIME.test(data.start_time ?? "") || !RE_TIME.test(data.end_time ?? "")) {
     throw new UserError("La hora de inicio y de fin deben tener el formato HH:MM");
   }
-  if (data.start_time === data.end_time) throw new UserError("La hora de fin debe ser distinta de la de inicio");
+  if (data.start_time === data.end_time)
+    throw new UserError("La hora de fin debe ser distinta de la de inicio");
   return { name, startTime: toTimeColumn(data.start_time), endTime: toTimeColumn(data.end_time) };
 }
 
@@ -59,9 +62,22 @@ export async function listShiftTemplates(onlyActive = false): Promise<ShiftTempl
 }
 
 /** Turnos base activos indexados por id (para validar horarios de contratos). */
-export async function templateMap(db: Tx | typeof prisma, ids: number[]): Promise<Map<number, TemplateTimes>> {
+export async function templateMap(
+  db: Tx | typeof prisma,
+  ids: number[],
+): Promise<Map<number, TemplateTimes>> {
   const rows = await db.shiftTemplate.findMany({ where: { id: { in: ids }, active: true } });
-  return new Map(rows.map((t) => [t.id, { id: t.id, name: t.name, start_time: formatTime(t.startTime), end_time: formatTime(t.endTime) }]));
+  return new Map(
+    rows.map((t) => [
+      t.id,
+      {
+        id: t.id,
+        name: t.name,
+        start_time: formatTime(t.startTime),
+        end_time: formatTime(t.endTime),
+      },
+    ]),
+  );
 }
 
 function translate(e: unknown): never {
@@ -85,14 +101,18 @@ export async function createShiftTemplate(data: ShiftTemplateData): Promise<Shif
  * Cambiar las horas de un turno que ya usan contratos vigentes alteraría la jornada pactada
  * sin adenda: solo se permite renombrarlo. Para otro horario, crea un turno nuevo.
  */
-export async function updateShiftTemplate(id: number, data: ShiftTemplateData): Promise<ShiftTemplateDto> {
+export async function updateShiftTemplate(
+  id: number,
+  data: ShiftTemplateData,
+): Promise<ShiftTemplateDto> {
   const n = normalizeTemplate(data);
   try {
     return await prisma.$transaction(async (tx) => {
       const current = await tx.shiftTemplate.findUnique({ where: { id }, include: include() });
       if (!current) throw new UserError("Turno base no encontrado", 404);
       const timesChanged =
-        formatTime(current.startTime) !== formatTime(n.startTime) || formatTime(current.endTime) !== formatTime(n.endTime);
+        formatTime(current.startTime) !== formatTime(n.startTime) ||
+        formatTime(current.endTime) !== formatTime(n.endTime);
       if (timesChanged && (current as Row).contractDays.length > 0) {
         throw new UserError(
           "Este turno está pactado en contratos vigentes: no se pueden cambiar sus horas. Crea un turno nuevo y actualiza los contratos",
@@ -107,12 +127,22 @@ export async function updateShiftTemplate(id: number, data: ShiftTemplateData): 
   }
 }
 
-export async function setShiftTemplateActive(id: number, active: boolean): Promise<ShiftTemplateDto> {
+export async function setShiftTemplateActive(
+  id: number,
+  active: boolean,
+): Promise<ShiftTemplateDto> {
   const current = await prisma.shiftTemplate.findUnique({ where: { id }, include: include() });
   if (!current) throw new UserError("Turno base no encontrado", 404);
   if (!active && (current as Row).contractDays.length > 0) {
-    throw new UserError("No se puede desactivar: hay contratos vigentes que lo usan en su horario", 409);
+    throw new UserError(
+      "No se puede desactivar: hay contratos vigentes que lo usan en su horario",
+      409,
+    );
   }
-  const t = await prisma.shiftTemplate.update({ where: { id }, data: { active }, include: include() });
+  const t = await prisma.shiftTemplate.update({
+    where: { id },
+    data: { active },
+    include: include(),
+  });
   return mapTemplate(t as Row);
 }

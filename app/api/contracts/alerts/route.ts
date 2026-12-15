@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { errorResponse } from "@/lib/auth/responses";
 import { authorize } from "@/lib/auth/permissions";
+import { errorResponse } from "@/lib/auth/responses";
 import { hrAlerts } from "@/lib/services/hr/contracts.service";
 
 export const dynamic = "force-dynamic";

@@ -1,9 +1,9 @@
-import React from "react";
 import { notFound, redirect } from "next/navigation";
-import { getDashboardById } from "@/lib/services/settings/dashboard.service";
+import React from "react";
 import { DashboardCanvas } from "@/components/dashboards/DashboardCanvas";
 import { currentSession } from "@/lib/auth/current-session";
 import { getDashboardAccess } from "@/lib/services/dashboards/dashboard-access.service";
+import { getDashboardById } from "@/lib/services/settings/dashboard.service";
 
 export const dynamic = "force-dynamic";
 

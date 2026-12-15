@@ -41,10 +41,7 @@ function safeText(value) {
 }
 
 function escapePdf(value) {
-  return safeText(value)
-    .replace(/\\/g, "\\\\")
-    .replace(/\(/g, "\\(")
-    .replace(/\)/g, "\\)");
+  return safeText(value).replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
 }
 
 function wrap(text, maxWidth, fontSize = 10) {
@@ -78,18 +75,9 @@ function getReportData(source, title) {
     countFrom(source, /Resumen smoke:\s*([\d,]+)\s*\//i);
   const failed =
     countFrom(source, /Tests\s+[\d,]+ passed(?:,\s*([\d,]+) failed)?/i) ??
-    countFrom(
-      source,
-      /Resultados Vitest:\s*[\d,]+ correctas,\s*([\d,]+) fallidas/i,
-    ) ??
-    countFrom(
-      source,
-      /Resultados E2E:\s*[\d,]+ correctas,\s*([\d,]+) fallidas/i,
-    ) ??
-    countFrom(
-      source,
-      /Resumen smoke:\s*[\d,]+\s*\/\s*[\d,]+ correctas,\s*([\d,]+) fallidas/i,
-    ) ??
+    countFrom(source, /Resultados Vitest:\s*[\d,]+ correctas,\s*([\d,]+) fallidas/i) ??
+    countFrom(source, /Resultados E2E:\s*[\d,]+ correctas,\s*([\d,]+) fallidas/i) ??
+    countFrom(source, /Resumen smoke:\s*[\d,]+\s*\/\s*[\d,]+ correctas,\s*([\d,]+) fallidas/i) ??
     0;
   const skipped =
     countFrom(
@@ -106,15 +94,10 @@ function getReportData(source, title) {
       result: "APROBADO",
     });
   }
-  const testCases = [...source.matchAll(/^\s*- (?:OK|PASSED):\s+(.+)$/gm)].map(
-    (match) => match[1],
-  );
-  const failures = [...source.matchAll(/^\s*- FALLÓ:\s+(.+)$/gm)].map(
-    (match) => match[1],
-  );
+  const testCases = [...source.matchAll(/^\s*- (?:OK|PASSED):\s+(.+)$/gm)].map((match) => match[1]);
+  const failures = [...source.matchAll(/^\s*- FALLÓ:\s+(.+)$/gm)].map((match) => match[1]);
   const duration = source.match(/Duration\s+([\d.]+s)/)?.[1] ?? null;
-  const mode =
-    source.match(/\*\*Modo:\*\*\s*`?([^`\r\n]+)`?/)?.[1]?.trim() ?? null;
+  const mode = source.match(/\*\*Modo:\*\*\s*`?([^`\r\n]+)`?/)?.[1]?.trim() ?? null;
   const capacity = source.match(
     /Capacidad máxima saludable[^\n]*?\*\*(\d+)\s+usuarios? concurrentes/i,
   )?.[1];
@@ -141,9 +124,7 @@ function getReportData(source, title) {
         ? "APROBADO"
         : "FALLIDO";
   return {
-    title:
-      titleByName[reportName] ??
-      `Informe de ${reportName.replaceAll("-", " ")}`,
+    title: titleByName[reportName] ?? `Informe de ${reportName.replaceAll("-", " ")}`,
     status,
     passed,
     failed,
@@ -194,23 +175,9 @@ function createPdf(report) {
     if (isCover) {
       rect(0, 0, PAGE_WIDTH, 198, COLORS.navy);
       rect(0, 0, 8, 198, COLORS.red);
-      text(
-        "POLLERIA  /  CALIDAD DE SOFTWARE",
-        MARGIN,
-        40,
-        9,
-        "F2",
-        [0.85, 0.89, 0.96],
-      );
+      text("POLLERIA  /  CALIDAD DE SOFTWARE", MARGIN, 40, 9, "F2", [0.85, 0.89, 0.96]);
       text(report.title, MARGIN, 86, 25, "F2", COLORS.white);
-      text(
-        "Informe automatizado de ejecucion",
-        MARGIN,
-        109,
-        11,
-        "F1",
-        [0.8, 0.84, 0.9],
-      );
+      text("Informe automatizado de ejecucion", MARGIN, 109, 11, "F1", [0.8, 0.84, 0.9]);
       text(
         `Generado: ${new Date().toLocaleString("es-PE", { timeZone: "America/Lima" })}`,
         MARGIN,
@@ -226,22 +193,8 @@ function createPdf(report) {
             ? COLORS.red
             : COLORS.muted;
       const badgeWidth = report.status === "COMPLETADO" ? 112 : 82;
-      rect(
-        PAGE_WIDTH - MARGIN - badgeWidth,
-        57,
-        badgeWidth,
-        28,
-        badgeColor,
-        null,
-      );
-      text(
-        report.status,
-        PAGE_WIDTH - MARGIN - badgeWidth + 14,
-        75,
-        10,
-        "F2",
-        COLORS.white,
-      );
+      rect(PAGE_WIDTH - MARGIN - badgeWidth, 57, badgeWidth, 28, badgeColor, null);
+      text(report.status, PAGE_WIDTH - MARGIN - badgeWidth + 14, 75, 10, "F2", COLORS.white);
       cursorY = 226;
     } else {
       rect(0, 0, PAGE_WIDTH, 8, COLORS.red);
@@ -269,14 +222,7 @@ function createPdf(report) {
       "F1",
       COLORS.muted,
     );
-    text(
-      `Pagina ${pageNumber}`,
-      PAGE_WIDTH - MARGIN - 50,
-      PAGE_HEIGHT - 25,
-      8,
-      "F2",
-      COLORS.muted,
-    );
+    text(`Pagina ${pageNumber}`, PAGE_WIDTH - MARGIN - 50, PAGE_HEIGHT - 25, 8, "F2", COLORS.muted);
   }
 
   function ensureSpace(height) {
@@ -300,28 +246,17 @@ function createPdf(report) {
 
   function drawMetricCards() {
     const metrics = [];
-    if (report.passed !== null)
-      metrics.push(["CORRECTAS", String(report.passed), COLORS.green]);
+    if (report.passed !== null) metrics.push(["CORRECTAS", String(report.passed), COLORS.green]);
     if (report.failed !== null)
-      metrics.push([
-        "FALLIDAS",
-        String(report.failed),
-        report.failed ? COLORS.red : COLORS.green,
-      ]);
+      metrics.push(["FALLIDAS", String(report.failed), report.failed ? COLORS.red : COLORS.green]);
     if (report.skipped !== null && (report.skipped > 0 || metrics.length < 3))
       metrics.push(["OMITIDAS", String(report.skipped), COLORS.muted]);
     if (report.testFiles.length)
       metrics.push(["ARCHIVOS", String(report.testFiles.length), COLORS.navy]);
-    if (report.duration)
-      metrics.push(["DURACION", report.duration, COLORS.navy]);
+    if (report.duration) metrics.push(["DURACION", report.duration, COLORS.navy]);
     if (report.capacity)
-      metrics.push([
-        "CAPACIDAD SALUDABLE",
-        `${report.capacity} usuarios`,
-        COLORS.navy,
-      ]);
-    if (report.mode)
-      metrics.push(["MODO", report.mode.toUpperCase(), COLORS.navy]);
+      metrics.push(["CAPACIDAD SALUDABLE", `${report.capacity} usuarios`, COLORS.navy]);
+    if (report.mode) metrics.push(["MODO", report.mode.toUpperCase(), COLORS.navy]);
     if (!metrics.length)
       metrics.push([
         "ESTADO",
@@ -348,15 +283,10 @@ function createPdf(report) {
   function drawTable(headers, rows, widths) {
     if (!rows.length) return;
     const rowHeight = 27;
-    const headerLines = headers.map((header, index) =>
-      wrap(header, widths[index] - 16, 7.2),
-    );
+    const headerLines = headers.map((header, index) => wrap(header, widths[index] - 16, 7.2));
     const headerHeight = Math.max(
       28,
-      Math.min(
-        42,
-        Math.max(...headerLines.map((lines) => lines.length)) * 9 + 10,
-      ),
+      Math.min(42, Math.max(...headerLines.map((lines) => lines.length)) * 9 + 10),
     );
     const drawHeader = () => {
       rect(
@@ -369,14 +299,7 @@ function createPdf(report) {
       let x = MARGIN;
       headerLines.forEach((lines, index) => {
         lines.forEach((header, lineIndex) => {
-          text(
-            header,
-            x + 8,
-            cursorY + 12 + lineIndex * 9,
-            7.2,
-            "F2",
-            COLORS.white,
-          );
+          text(header, x + 8, cursorY + 12 + lineIndex * 9, 7.2, "F2", COLORS.white);
         });
         x += widths[index];
       });
@@ -411,7 +334,7 @@ function createPdf(report) {
             ? COLORS.green
             : column === row.length - 1 && cell === "FALLIDO"
               ? COLORS.red
-            : COLORS.ink,
+              : COLORS.ink,
         );
         x += widths[column];
       });
@@ -443,11 +366,7 @@ function createPdf(report) {
         file.duration,
         file.result,
       ]);
-      drawTable(
-        ["ARCHIVO DE PRUEBA", "CASOS", "TIEMPO", "ESTADO"],
-        rows,
-        [326, 54, 72, 76],
-      );
+      drawTable(["ARCHIVO DE PRUEBA", "CASOS", "TIEMPO", "ESTADO"], rows, [326, 54, 72, 76]);
     }
 
     if (report.testCases.length) {
@@ -461,38 +380,26 @@ function createPdf(report) {
 
     if (report.failures.length) {
       sectionHeading("Errores que requieren atencion");
-      report.failures.forEach((failure) =>
-        drawParagraph(failure, { fill: COLORS.red, indent: 8 }),
-      );
+      report.failures.forEach((failure) => drawParagraph(failure, { fill: COLORS.red, indent: 8 }));
     }
 
     const markdownStart = report.source.indexOf("# Reporte de");
     if (markdownStart >= 0)
       addMarkdownDetails(
-        report.source
-          .slice(markdownStart)
-          .split(/Código de salida del comando:/i)[0],
+        report.source.slice(markdownStart).split(/Código de salida del comando:/i)[0],
       );
 
-    if (
-      !report.testFiles.length &&
-      !report.testCases.length &&
-      markdownStart < 0
-    ) {
+    if (!report.testFiles.length && !report.testCases.length && markdownStart < 0) {
       sectionHeading("Resumen de ejecucion");
       const summaryLine = report.source.match(
         /(?:Resultados Vitest|Resultados E2E|Resumen smoke):[^\n]*/,
       )?.[0];
       if (summaryLine) drawParagraph(summaryLine, { font: "F2", size: 11 });
-      const smokeChecks = [...report.source.matchAll(/^\s*([✔✘])\s+(.+)$/gm)].map(
-        (match) => [match[2], match[1] === "✔" ? "APROBADO" : "FALLIDO"],
-      );
-      if (smokeChecks.length)
-        drawTable(
-          ["COMPROBACION", "ESTADO"],
-          smokeChecks,
-          [450, 78],
-        );
+      const smokeChecks = [...report.source.matchAll(/^\s*([✔✘])\s+(.+)$/gm)].map((match) => [
+        match[2],
+        match[1] === "✔" ? "APROBADO" : "FALLIDO",
+      ]);
+      if (smokeChecks.length) drawTable(["COMPROBACION", "ESTADO"], smokeChecks, [450, 78]);
       if (!summaryLine && !smokeChecks.length)
         drawParagraph(
           "El comando finalizo. Consulta la salida de la terminal para revisar mensajes de diagnostico.",
@@ -527,17 +434,13 @@ function createPdf(report) {
               current
                 .split("|")
                 .slice(1, -1)
-                .map((cell) =>
-                  cell.trim().replace(/\*\*/g, "").replace(/`/g, ""),
-                ),
+                .map((cell) => cell.trim().replace(/\*\*/g, "").replace(/`/g, "")),
             );
           }
           index += 1;
         }
         if (tableLines.length > 1) {
-          const headers = tableLines[0].map((cell) =>
-            cell.toUpperCase().slice(0, 22),
-          );
+          const headers = tableLines[0].map((cell) => cell.toUpperCase().slice(0, 22));
           const columnWidth = (PAGE_WIDTH - MARGIN * 2) / headers.length;
           drawTable(
             headers,
@@ -572,14 +475,9 @@ function createPdf(report) {
 
   beginPage(true);
   drawMetricCards();
-  sectionHeading(
-    "Resumen de ejecucion",
-    "Indicadores consolidados y resultado del comando.",
-  );
+  sectionHeading("Resumen de ejecucion", "Indicadores consolidados y resultado del comando.");
   if (report.passed !== null) {
-    const noun = report.title.toLowerCase().includes("e2e")
-      ? "escenarios"
-      : "pruebas";
+    const noun = report.title.toLowerCase().includes("e2e") ? "escenarios" : "pruebas";
     drawParagraph(
       `${report.passed} ${noun} correctas, ${report.failed ?? 0} fallidas y ${report.skipped ?? 0} omitidas.`,
       { font: "F2", size: 11 },
@@ -629,9 +527,6 @@ function createPdf(report) {
 
 const [reportPath, title = "Informe de pruebas"] = process.argv.slice(2);
 fs.mkdirSync(outputDir, { recursive: true });
-const source =
-  reportPath && fs.existsSync(reportPath)
-    ? fs.readFileSync(reportPath, "utf8")
-    : "";
+const source = reportPath && fs.existsSync(reportPath) ? fs.readFileSync(reportPath, "utf8") : "";
 fs.writeFileSync(outputFile, createPdf(getReportData(source, title)));
 console.log(`PDF generado: ${outputFile}`);

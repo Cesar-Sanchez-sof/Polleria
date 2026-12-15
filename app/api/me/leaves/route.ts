@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readJson, errorResponse } from "@/lib/auth/responses";
-import { cancelLeave, requestLeave, type LeaveData } from "@/lib/services/hr/leaves.service";
+import { errorResponse, readJson } from "@/lib/auth/responses";
+import { cancelLeave, type LeaveData, requestLeave } from "@/lib/services/hr/leaves.service";
 import { auditHr, badRequest, requireSelf } from "@/lib/services/hr/route-helpers";
 
 export const dynamic = "force-dynamic";
@@ -29,10 +29,14 @@ export async function POST(request: NextRequest) {
     if (!self.ok) return self.response;
     const body = await readJson(request);
     if (!body) return badRequest();
-    const { leave } = await requestLeave(self.employeeId, { ...(body as unknown as LeaveData), approve: false }, {
-      userId: self.session.userId,
-      selfService: true,
-    });
+    const { leave } = await requestLeave(
+      self.employeeId,
+      { ...(body as unknown as LeaveData), approve: false },
+      {
+        userId: self.session.userId,
+        selfService: true,
+      },
+    );
     await auditHr(self.session, request, {
       action: "CREATE",
       module: "Vacaciones",
@@ -54,7 +58,11 @@ export async function PATCH(request: NextRequest) {
     const body = await readJson(request);
     const id = Number(body?.leave_id);
     if (!Number.isInteger(id) || id <= 0) return badRequest("Indica la solicitud");
-    const leave = await cancelLeave(id, { userId: self.session.userId, selfService: true, employeeId: self.employeeId });
+    const leave = await cancelLeave(id, {
+      userId: self.session.userId,
+      selfService: true,
+      employeeId: self.employeeId,
+    });
     await auditHr(self.session, request, {
       action: "STATUS_CHANGE",
       module: "Vacaciones",

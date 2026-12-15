@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readJson, errorResponse } from "@/lib/auth/responses";
 import { authorize } from "@/lib/auth/permissions";
-import { listLeaves, requestLeave, vacationBalanceOf, type LeaveData } from "@/lib/services/hr/leaves.service";
+import { errorResponse, readJson } from "@/lib/auth/responses";
+import {
+  type LeaveData,
+  listLeaves,
+  requestLeave,
+  vacationBalanceOf,
+} from "@/lib/services/hr/leaves.service";
 import { auditHr, badRequest, optionalInt } from "@/lib/services/hr/route-helpers";
 
 export const dynamic = "force-dynamic";
@@ -53,17 +58,22 @@ export async function POST(request: NextRequest) {
     if (!auth.ok) return auth.response;
     const body = await readJson(request);
     const employeeId = Number(body?.employee_id);
-    if (!body || !Number.isInteger(employeeId) || employeeId <= 0) return badRequest("Indica el empleado");
+    if (!body || !Number.isInteger(employeeId) || employeeId <= 0)
+      return badRequest("Indica el empleado");
 
     // Registrar ya aprobada equivale a aprobar: exige también el permiso de aprobación.
     if (body.approve === true) {
       const approver = await authorize("vacaciones.editar");
       if (!approver.ok) return approver.response;
     }
-    const { leave, shifts_released } = await requestLeave(employeeId, body as unknown as LeaveData, {
-      userId: auth.session.userId,
-      selfService: false,
-    });
+    const { leave, shifts_released } = await requestLeave(
+      employeeId,
+      body as unknown as LeaveData,
+      {
+        userId: auth.session.userId,
+        selfService: false,
+      },
+    );
     await auditHr(auth.session, request, {
       action: "CREATE",
       module: "Vacaciones",
@@ -71,7 +81,13 @@ export async function POST(request: NextRequest) {
       entityId: leave.leave_id,
       description: `Registró ${leave.type_label.toLowerCase()} de ${leave.employee_name} (${leave.start_date} al ${leave.end_date}, ${leave.days} días)${leave.status === "Aprobada" ? " ya aprobada" : ""}`,
       details: {
-        after: { type: leave.type, days: leave.days, is_advance: leave.is_advance, status: leave.status, document_ref: leave.document_ref },
+        after: {
+          type: leave.type,
+          days: leave.days,
+          is_advance: leave.is_advance,
+          status: leave.status,
+          document_ref: leave.document_ref,
+        },
         shifts_released,
       },
     });

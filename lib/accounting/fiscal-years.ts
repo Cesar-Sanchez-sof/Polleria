@@ -49,7 +49,7 @@ export function statusLabel(status: string): string {
  */
 export function filterByFiscalYear(
   periods: readonly AccountingPeriod[],
-  year: number | null | undefined
+  year: number | null | undefined,
 ): AccountingPeriod[] {
   if (year === null || year === undefined || Number.isNaN(year)) return [...periods];
   return periods.filter((p) => fiscalYearOf(p.startDate) === year);
@@ -60,9 +60,7 @@ export function filterByFiscalYear(
  * Los períodos de cada grupo quedan ordenados por `startDate` ascendente.
  * Los períodos con fecha inválida se descartan.
  */
-export function groupByFiscalYear(
-  periods: readonly AccountingPeriod[]
-): FiscalYearGroup[] {
+export function groupByFiscalYear(periods: readonly AccountingPeriod[]): FiscalYearGroup[] {
   const groups = new Map<number, FiscalYearGroup>();
 
   for (const period of periods) {
@@ -79,9 +77,7 @@ export function groupByFiscalYear(
   return [...groups.values()]
     .map((group) => ({
       ...group,
-      periods: [...group.periods].sort(
-        (a, b) => Date.parse(a.startDate) - Date.parse(b.startDate)
-      ),
+      periods: [...group.periods].sort((a, b) => Date.parse(a.startDate) - Date.parse(b.startDate)),
     }))
     .sort((a, b) => b.year - a.year);
 }
@@ -92,7 +88,7 @@ export function groupByFiscalYear(
  */
 export function availableFiscalYears(
   periods: readonly AccountingPeriod[],
-  now: Date = new Date()
+  now: Date = new Date(),
 ): number[] {
   const years = new Set<number>([currentFiscalYear(now)]);
   for (const period of periods) {

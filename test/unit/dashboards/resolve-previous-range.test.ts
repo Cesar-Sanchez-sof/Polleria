@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import { resolvePreviousRange } from "@/lib/dashboards/date-utils";
 
 describe("Ronda D1 - Item 5: resolvePreviousRange con Reloj Fijo", () => {

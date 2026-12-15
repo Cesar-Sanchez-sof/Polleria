@@ -1,43 +1,36 @@
 "use client";
 
-import { AdaptiveSelect } from "@/components/ui/searchable-select";
-import React, { useState, useMemo, useTransition } from "react";
+import type { DashboardSection } from "@prisma/client";
+import { Eye, LayoutDashboard, Plus, Shield, Sliders, Users } from "lucide-react";
 import Link from "next/link";
+import React, { useMemo, useState, useTransition } from "react";
+import { toast } from "sonner";
 import {
-  LayoutDashboard,
-  Eye,
-  Sliders,
-  Plus,
-  Shield,
-  Users,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+  createDashboardAction,
+  deleteDashboardsAction,
+  duplicateDashboardAction,
+  toggleDashboardPublishedAction,
+  updateDashboardAction,
+} from "@/app/dashboards/config/actions";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
-  DialogHeader,
-  DialogTitle,
   DialogDescription,
   DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { AdaptiveSelect } from "@/components/ui/searchable-select";
+import type { DashboardWithDetails } from "@/lib/services/settings/dashboard.service";
 import { ConfigTableLayout } from "./ConfigTableLayout";
 import {
-  PermissionSelector,
-  type PermissionSelection,
   type PermissionItem,
+  type PermissionSelection,
+  PermissionSelector,
 } from "./PermissionSelector";
-import {
-  createDashboardAction,
-  updateDashboardAction,
-  toggleDashboardPublishedAction,
-  deleteDashboardsAction,
-  duplicateDashboardAction,
-} from "@/app/dashboards/config/actions";
-import type { DashboardSection } from "@prisma/client";
-import type { DashboardWithDetails } from "@/lib/services/settings/dashboard.service";
-import { toast } from "sonner";
 
 interface DashboardsTableProps {
   initialDashboards: DashboardWithDetails[];
@@ -76,8 +69,7 @@ export function DashboardsTable({
     const q = searchQuery.toLowerCase();
     return dashboards.filter(
       (d) =>
-        d.name.toLowerCase().includes(q) ||
-        (d.section && d.section.name.toLowerCase().includes(q))
+        d.name.toLowerCase().includes(q) || (d.section && d.section.name.toLowerCase().includes(q)),
     );
   }, [dashboards, searchQuery]);
 
@@ -132,7 +124,7 @@ export function DashboardsTable({
         id: ra.roleId,
         canView: ra.canView,
         canEdit: ra.canEdit,
-      }))
+      })),
     );
 
     // Mapear userAccess
@@ -141,7 +133,7 @@ export function DashboardsTable({
         id: ua.userId,
         canView: ua.canView,
         canEdit: ua.canEdit,
-      }))
+      })),
     );
 
     setModalOpen(true);
@@ -174,9 +166,7 @@ export function DashboardsTable({
         });
 
         if (res.success && res.data) {
-          setDashboards((prev) =>
-            prev.map((d) => (d.id === editingId ? res.data : d))
-          );
+          setDashboards((prev) => prev.map((d) => (d.id === editingId ? res.data : d)));
           toast.success("Tablero actualizado exitosamente");
           setModalOpen(false);
         } else {
@@ -212,29 +202,21 @@ export function DashboardsTable({
   };
 
   // Toggle Switch Publicado
-  const handleTogglePublished = (
-    id: string,
-    currentVal: boolean,
-    e: React.MouseEvent
-  ) => {
+  const handleTogglePublished = (id: string, currentVal: boolean, e: React.MouseEvent) => {
     e.stopPropagation();
     const nextVal = !currentVal;
 
     // Optimista
-    setDashboards((prev) =>
-      prev.map((d) => (d.id === id ? { ...d, isPublished: nextVal } : d))
-    );
+    setDashboards((prev) => prev.map((d) => (d.id === id ? { ...d, isPublished: nextVal } : d)));
 
     startTransition(async () => {
       const res = await toggleDashboardPublishedAction(id, nextVal);
       if (res.success) {
-        toast.success(
-          nextVal ? "Tablero publicado" : "Tablero marcado como borrador"
-        );
+        toast.success(nextVal ? "Tablero publicado" : "Tablero marcado como borrador");
       } else {
         // Revertir
         setDashboards((prev) =>
-          prev.map((d) => (d.id === id ? { ...d, isPublished: currentVal } : d))
+          prev.map((d) => (d.id === id ? { ...d, isPublished: currentVal } : d)),
         );
         toast.error("Error al actualizar estado");
       }
@@ -281,8 +263,7 @@ export function DashboardsTable({
     }
   };
 
-  const allOnPageSelected =
-    paginated.length > 0 && paginated.every((d) => selectedIds.has(d.id));
+  const allOnPageSelected = paginated.length > 0 && paginated.every((d) => selectedIds.has(d.id));
 
   return (
     <>
@@ -346,16 +327,11 @@ export function DashboardsTable({
                     key={d.id}
                     onClick={() => openEditModal(d)}
                     className={`group transition-colors cursor-pointer ${
-                      isSelected
-                        ? "bg-primary/5 hover:bg-primary/10"
-                        : "hover:bg-muted/40"
+                      isSelected ? "bg-primary/5 hover:bg-primary/10" : "hover:bg-muted/40"
                     }`}
                   >
                     {/* Checkbox */}
-                    <td
-                      className="px-3 py-2.5 text-center"
-                      onClick={(e) => e.stopPropagation()}
-                    >
+                    <td className="px-3 py-2.5 text-center" onClick={(e) => e.stopPropagation()}>
                       <input
                         type="checkbox"
                         checked={isSelected}
@@ -413,7 +389,9 @@ export function DashboardsTable({
                                 className="text-[10px] gap-1 px-1.5 h-4.5 font-normal"
                               >
                                 <Users className="size-2.5 text-primary" />
-                                <span>{userCount} {userCount === 1 ? "usuario" : "usuarios"}</span>
+                                <span>
+                                  {userCount} {userCount === 1 ? "usuario" : "usuarios"}
+                                </span>
                               </Badge>
                             )}
                             {roleCount > 2 && (
@@ -427,17 +405,18 @@ export function DashboardsTable({
                     </td>
 
                     {/* Publicado (Toggle Switch) */}
-                    <td
-                      className="px-3 py-2.5 text-center"
-                      onClick={(e) => e.stopPropagation()}
-                    >
+                    <td className="px-3 py-2.5 text-center" onClick={(e) => e.stopPropagation()}>
                       <button
                         type="button"
                         onClick={(e) => handleTogglePublished(d.id, d.isPublished, e)}
                         className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                           d.isPublished ? "bg-primary" : "bg-muted-foreground/30"
                         }`}
-                        title={d.isPublished ? "Publicado (clic para despublicar)" : "Borrador (clic para publicar)"}
+                        title={
+                          d.isPublished
+                            ? "Publicado (clic para despublicar)"
+                            : "Borrador (clic para publicar)"
+                        }
                       >
                         <span
                           className={`pointer-events-none inline-block size-4 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${
@@ -448,10 +427,7 @@ export function DashboardsTable({
                     </td>
 
                     {/* Botones "Ver" y "Editar diseño" */}
-                    <td
-                      className="px-3 py-2.5 text-right"
-                      onClick={(e) => e.stopPropagation()}
-                    >
+                    <td className="px-3 py-2.5 text-right" onClick={(e) => e.stopPropagation()}>
                       <div className="flex items-center justify-end gap-1.5">
                         <Link href={`/dashboards/${d.id}`}>
                           <Button
@@ -498,8 +474,7 @@ export function DashboardsTable({
                 {isEditing ? "Editar Tablero" : "Nuevo Tablero"}
               </DialogTitle>
               <DialogDescription className="text-xs">
-                Configura los parámetros principales y la asignación de permisos
-                para este tablero.
+                Configura los parámetros principales y la asignación de permisos para este tablero.
               </DialogDescription>
             </DialogHeader>
 
@@ -563,9 +538,7 @@ export function DashboardsTable({
               {/* 5. Toggle "Publicado" */}
               <div className="pt-2 border-t border-border/80 flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-semibold text-foreground">
-                    Publicado
-                  </p>
+                  <p className="text-xs font-semibold text-foreground">Publicado</p>
                   <p className="text-[11px] text-muted-foreground">
                     Si está desactivado, el tablero quedará guardado como borrador.
                   </p>
@@ -587,12 +560,7 @@ export function DashboardsTable({
             </div>
 
             <DialogFooter className="gap-2 sm:justify-end">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setModalOpen(false)}
-              >
+              <Button type="button" variant="outline" size="sm" onClick={() => setModalOpen(false)}>
                 Cancelar
               </Button>
               <Button type="submit" size="sm" disabled={isPending}>

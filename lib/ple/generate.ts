@@ -1,4 +1,3 @@
-import { FIELD_SEPARATOR, RECORD_TERMINATOR, type PleBookId } from "./constants";
 import { buildCashBookRecords, CASH_BOOK_DEFINITION, selectCashLines } from "./books/cash-book";
 import {
   buildChartOfAccountsRecords,
@@ -22,6 +21,7 @@ import {
   salesRowsToRecords,
   validateSalesRows,
 } from "./books/sales-register";
+import { FIELD_SEPARATOR, type PleBookId, RECORD_TERMINATOR } from "./constants";
 import { buildPleFileName } from "./file-name";
 import { toCents } from "./format";
 import { buildJournalLines } from "./journal";
@@ -42,11 +42,7 @@ function sumCents(records: readonly PleRecord[], key: string): number {
   }, 0);
 }
 
-function buildBook(
-  book: PleBookId,
-  snapshot: PleSnapshot,
-  collector: IssueCollector
-): BookBuild {
+function buildBook(book: PleBookId, snapshot: PleSnapshot, collector: IssueCollector): BookBuild {
   switch (book) {
     case "sales-register": {
       const rows = buildSalesRegisterRows(snapshot, collector);
@@ -151,7 +147,7 @@ export function generatePleBook(book: PleBookId, snapshot: PleSnapshot): PleResu
   } catch (error) {
     collector.error(
       "FILE",
-      error instanceof Error ? error.message : "The file name could not be built."
+      error instanceof Error ? error.message : "The file name could not be built.",
     );
   }
 

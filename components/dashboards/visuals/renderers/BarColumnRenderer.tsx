@@ -1,23 +1,23 @@
 import React from "react";
 import {
-  ResponsiveContainer,
-  BarChart,
   Bar,
-  Cell,
-  XAxis,
-  YAxis,
+  BarChart,
   CartesianGrid,
-  Tooltip,
+  Cell,
+  LabelList,
   Legend,
   ReferenceLine,
-  LabelList,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
 } from "recharts";
-import { type VisualRendererProps, getLegendProps, getMetricFriendlyLabel } from "./renderer-types";
 import {
   calculateBarCategoryGap,
   calculateYAxisDomain,
   evaluateConditionalColor,
 } from "@/lib/dashboards/format-utils";
+import { getLegendProps, getMetricFriendlyLabel, type VisualRendererProps } from "./renderer-types";
 
 export function BarColumnRenderer({
   visualType,
@@ -55,18 +55,21 @@ export function BarColumnRenderer({
   const hasRefLine = refLine?.show && !isPercent;
 
   const hasConditionalColors = Boolean(
-    format.conditionalColors && format.conditionalColors.length > 0 && !isStacked && !isPercent
+    format.conditionalColors && format.conditionalColors.length > 0 && !isStacked && !isPercent,
   );
 
   const dataLabelsShow = format.dataLabels?.show;
-  const dataLabelPos = (format.dataLabels?.position as "top" | "center" | "bottom" | "outside") || (isBar ? "right" : "top");
+  const dataLabelPos =
+    (format.dataLabels?.position as "top" | "center" | "bottom" | "outside") ||
+    (isBar ? "right" : "top");
   const dataLabelColor = format.dataLabels?.color || "#64748b";
   const dataLabelFontSize = format.dataLabels?.fontSize || 11;
 
   const handleBarClick = (entry: Record<string, unknown>) => {
     if (!onCrossFilter) return;
     const field = axisKey;
-    const rawVal = entry.rawValue !== undefined && entry.rawValue !== null ? entry.rawValue : entry[field];
+    const rawVal =
+      entry.rawValue !== undefined && entry.rawValue !== null ? entry.rawValue : entry[field];
     const displayVal = String(entry[field] ?? rawVal);
     onCrossFilter(field, rawVal, displayVal);
   };
@@ -98,12 +101,7 @@ export function BarColumnRenderer({
             tick={{ fontSize: 11 }}
             tickFormatter={isPercent ? (v) => `${Math.round(v * 100)}%` : undefined}
           />
-          <YAxis
-            dataKey={axisKey}
-            type="category"
-            tick={{ fontSize: 11 }}
-            width={85}
-          />
+          <YAxis dataKey={axisKey} type="category" tick={{ fontSize: 11 }} width={85} />
           <Tooltip
             formatter={(val: unknown, name: unknown) => [
               isPercent
@@ -151,7 +149,7 @@ export function BarColumnRenderer({
                   const evaluated = evaluateConditionalColor(
                     val,
                     format.conditionalColors,
-                    palette[idx % palette.length]
+                    palette[idx % palette.length],
                   );
                   return <Cell key={`bar-cell-${rIdx}`} fill={evaluated} />;
                 })}
@@ -205,9 +203,7 @@ export function BarColumnRenderer({
         />
         <Tooltip
           formatter={(val: unknown, name: unknown) => [
-            isPercent
-              ? `${(Number(val) * 100).toFixed(1)}%`
-              : Number(val).toLocaleString("es-PE"),
+            isPercent ? `${(Number(val) * 100).toFixed(1)}%` : Number(val).toLocaleString("es-PE"),
             getMetricFriendlyLabel(String(name), fieldLabelsMap),
           ]}
         />
@@ -250,7 +246,7 @@ export function BarColumnRenderer({
                 const evaluated = evaluateConditionalColor(
                   val,
                   format.conditionalColors,
-                  palette[idx % palette.length]
+                  palette[idx % palette.length],
                 );
                 return <Cell key={`col-cell-${rIdx}`} fill={evaluated} />;
               })}

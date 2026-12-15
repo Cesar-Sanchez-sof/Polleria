@@ -20,7 +20,7 @@ export const TICKET_SERIES_REGEX = /^T\d{3}$/;
  */
 export function isValidVoucherSeries(
   series: unknown,
-  voucherType?: "Boleta" | "Factura" | "Ticket" | string
+  voucherType?: "Boleta" | "Factura" | "Ticket" | string,
 ): boolean {
   if (typeof series !== "string") return false;
   const cleanSeries = series.trim().toUpperCase();

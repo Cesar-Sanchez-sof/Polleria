@@ -1,6 +1,6 @@
-import { describe, it, expect } from "vitest";
-import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { describe, expect, it } from "vitest";
 
 const ROOT = process.cwd();
 
@@ -64,7 +64,7 @@ describe("Arquitectura por Dominio - Cierre y Reforzamiento (6/6)", () => {
 
     expect(
       violations,
-      `Se encontraron archivos en app/ que importan @/lib/prisma: ${violations.join(", ")}`
+      `Se encontraron archivos en app/ que importan @/lib/prisma: ${violations.join(", ")}`,
     ).toEqual([]);
   });
 
@@ -87,13 +87,13 @@ describe("Arquitectura por Dominio - Cierre y Reforzamiento (6/6)", () => {
       const domainPath = join(servicesDir, domain);
       expect(
         existsSync(domainPath),
-        `El subdirectorio de dominio '${domain}' debe existir en lib/services/`
+        `El subdirectorio de dominio '${domain}' debe existir en lib/services/`,
       ).toBe(true);
 
       const files = readdirSync(domainPath);
       expect(
         files.length,
-        `El subdirectorio '${domain}' debe contener servicios de negocio`
+        `El subdirectorio '${domain}' debe contener servicios de negocio`,
       ).toBeGreaterThan(0);
     }
   });

@@ -1,6 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Prisma } from "@prisma/client";
 import type { NextRequest } from "next/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { findManyMock, findUniqueMock, createMock } = vi.hoisted(() => ({
   findManyMock: vi.fn(),
@@ -50,7 +50,7 @@ function createAccountRow(
     parentId?: number | null;
     active?: boolean;
     usages?: number;
-  } = {}
+  } = {},
 ) {
   return {
     id,
@@ -71,9 +71,8 @@ function configureLookups({
   existingCode?: { id: number } | null;
   parent?: { id: number; type: string; active: boolean } | null;
 } = {}) {
-  findUniqueMock.mockImplementation(
-    async (argument: { where: Record<string, unknown> }) =>
-      "code" in argument.where ? existingCode : parent
+  findUniqueMock.mockImplementation(async (argument: { where: Record<string, unknown> }) =>
+    "code" in argument.where ? existingCode : parent,
   );
 }
 
@@ -133,13 +132,11 @@ describe("POST /api/accounts (registrar cuenta contable)", () => {
     vi.resetAllMocks();
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     configureLookups();
-    createMock.mockImplementation(
-      async (argument: { data: Record<string, unknown> }) => ({
-        id: 40,
-        _count: { entryDetails: 0 },
-        ...argument.data,
-      })
-    );
+    createMock.mockImplementation(async (argument: { data: Record<string, unknown> }) => ({
+      id: 40,
+      _count: { entryDetails: 0 },
+      ...argument.data,
+    }));
   });
 
   it("registra una cuenta raíz y la devuelve con su id", async () => {
@@ -173,7 +170,7 @@ describe("POST /api/accounts (registrar cuenta contable)", () => {
     });
 
     const response = await POST(
-      createRequest(validBody({ code: "101", name: "Caja", parentId: 1 }))
+      createRequest(validBody({ code: "101", name: "Caja", parentId: 1 })),
     );
 
     expect(response.status).toBe(201);
@@ -206,14 +203,12 @@ describe("POST /api/accounts (registrar cuenta contable)", () => {
     {
       caseDescription: "el código tiene espacios o caracteres no permitidos",
       body: validBody({ code: "1 01" }),
-      message:
-        "El código sólo puede tener hasta 10 caracteres con letras, números, punto o guion.",
+      message: "El código sólo puede tener hasta 10 caracteres con letras, números, punto o guion.",
     },
     {
       caseDescription: "el código pasa de 10 caracteres",
       body: validBody({ code: "12345678901" }),
-      message:
-        "El código sólo puede tener hasta 10 caracteres con letras, números, punto o guion.",
+      message: "El código sólo puede tener hasta 10 caracteres con letras, números, punto o guion.",
     },
     {
       caseDescription: "falta el nombre",
@@ -290,7 +285,7 @@ describe("POST /api/accounts (registrar cuenta contable)", () => {
       new Prisma.PrismaClientKnownRequestError("Unique constraint failed on codigo", {
         code: "P2002",
         clientVersion: "6.19.3",
-      })
+      }),
     );
 
     const response = await POST(createRequest(validBody()));
@@ -321,7 +316,7 @@ describe("POST /api/accounts (registrar cuenta contable)", () => {
 
     expect(response.status).toBe(400);
     expect(body.errors).toContain(
-      "La cuenta padre está inactiva: actívala antes de crear subcuentas."
+      "La cuenta padre está inactiva: actívala antes de crear subcuentas.",
     );
     expect(createMock).not.toHaveBeenCalled();
   });
@@ -331,13 +326,13 @@ describe("POST /api/accounts (registrar cuenta contable)", () => {
       parent: { id: 1, type: "Pasivo", active: true },
     });
 
-    const response = await POST(
-      createRequest(validBody({ parentId: 1, type: "Activo" }))
-    );
+    const response = await POST(createRequest(validBody({ parentId: 1, type: "Activo" })));
     const body = await response.json();
 
     expect(response.status).toBe(400);
-    expect(body.errors).toContain("La subcuenta debe tener el mismo tipo que su cuenta padre (Pasivo).");
+    expect(body.errors).toContain(
+      "La subcuenta debe tener el mismo tipo que su cuenta padre (Pasivo).",
+    );
     expect(createMock).not.toHaveBeenCalled();
   });
 

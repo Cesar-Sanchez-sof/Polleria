@@ -1,7 +1,7 @@
-import { generatePleBook } from "@/lib/ple/generate";
 import type { PleBookId } from "@/lib/ple/constants";
-import type { PleIssue, PleTotals } from "@/lib/ple/types";
+import { generatePleBook } from "@/lib/ple/generate";
 import type { PleSnapshot } from "@/lib/ple/snapshot";
+import type { PleIssue, PleTotals } from "@/lib/ple/types";
 
 export type SireTestBook = Extract<PleBookId, "sales-register" | "purchases-register">;
 
@@ -28,7 +28,7 @@ export function isSireTestBook(book: string): book is SireTestBook {
  */
 export function simulateSireSubmission(
   book: SireTestBook,
-  snapshot: PleSnapshot
+  snapshot: PleSnapshot,
 ): SireTestSubmission {
   const result = generatePleBook(book, snapshot);
   const period = `${snapshot.period.year}${String(snapshot.period.month).padStart(2, "0")}`;

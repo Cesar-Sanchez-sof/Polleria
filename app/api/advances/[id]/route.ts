@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readJson, errorResponse } from "@/lib/auth/responses";
 import { authorize } from "@/lib/auth/permissions";
-import { updateAdvance, type AdvanceAction } from "@/lib/services/hr/benefits.service";
+import { errorResponse, readJson } from "@/lib/auth/responses";
+import { type AdvanceAction, updateAdvance } from "@/lib/services/hr/benefits.service";
 import { employeeIdOfUser } from "@/lib/services/hr/employees.service";
-import { auditHr, badRequest, routeId, type IdContext } from "@/lib/services/hr/route-helpers";
+import { auditHr, badRequest, type IdContext, routeId } from "@/lib/services/hr/route-helpers";
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +38,8 @@ export async function PATCH(request: NextRequest, ctx: IdContext) {
     if (!auth.ok) return auth.response;
     const id = await routeId(ctx);
     const body = await readJson(request);
-    if (!id || !body || typeof body.action !== "string" || !(body.action in VERB)) return badRequest("Acción no válida");
+    if (!id || !body || typeof body.action !== "string" || !(body.action in VERB))
+      return badRequest("Acción no válida");
 
     const { advance, before } = await updateAdvance(
       id,
@@ -54,7 +55,12 @@ export async function PATCH(request: NextRequest, ctx: IdContext) {
       description: `${VERB[body.action]} adelanto de S/ ${advance.amount.toFixed(2)} de ${advance.employee_name}`,
       details: {
         before: { status: before },
-        after: { status: advance.status, deducted_amount: advance.deducted_amount, payment_method: advance.payment_method, note: advance.review_note },
+        after: {
+          status: advance.status,
+          deducted_amount: advance.deducted_amount,
+          payment_method: advance.payment_method,
+          note: advance.review_note,
+        },
       },
     });
     return NextResponse.json(advance);

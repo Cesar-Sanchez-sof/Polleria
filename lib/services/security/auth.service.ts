@@ -1,11 +1,15 @@
-import { authenticate, UserError } from "@/lib/services/security/users.service";
-import { signSession, SESSION_COOKIE, COOKIE_OPTIONS } from "@/lib/auth/session";
-import { logAudit, type AuditActor } from "@/lib/services/security/audit.service";
 import { permissionsForUser } from "@/lib/auth/permissions";
-import { ValidationError, UnauthorizedError } from "@/lib/http/route-handler";
 import type { SessionPayload } from "@/lib/auth/session";
-import { checkInOnLogin, markAttendance, type LoginMarkResult } from "@/lib/services/hr/attendance.service";
+import { COOKIE_OPTIONS, SESSION_COOKIE, signSession } from "@/lib/auth/session";
+import { UnauthorizedError, ValidationError } from "@/lib/http/route-handler";
+import {
+  checkInOnLogin,
+  type LoginMarkResult,
+  markAttendance,
+} from "@/lib/services/hr/attendance.service";
 import { employeeIdOfUser } from "@/lib/services/hr/employees.service";
+import { type AuditActor, logAudit } from "@/lib/services/security/audit.service";
+import { authenticate, UserError } from "@/lib/services/security/users.service";
 
 export interface LoginParams {
   username?: string | null;
@@ -73,7 +77,11 @@ export async function loginWithCredentials(params: LoginParams): Promise<LoginRe
     });
 
     // Asistencia: al entrar con sus credenciales se registra la entrada del turno de hoy.
-    const attendance = await checkInOnLogin(session.userId, { username: session.username, ip, userAgent: params.userAgent });
+    const attendance = await checkInOnLogin(session.userId, {
+      username: session.username,
+      ip,
+      userAgent: params.userAgent,
+    });
     if (attendance.status === "marked") {
       await logAudit({
         actor: { userId: session.userId, username: session.username },
@@ -148,7 +156,10 @@ export async function logoutUser(
         });
       }
     } catch (e) {
-      attendance = { marked: false, message: e instanceof Error ? e.message : "No se pudo registrar la salida" };
+      attendance = {
+        marked: false,
+        message: e instanceof Error ? e.message : "No se pudo registrar la salida",
+      };
     }
   }
   if (actor) {
@@ -182,7 +193,9 @@ export async function logoutUser(
 /**
  * Obtiene el perfil vigente de la sesión activa con sus permisos y estado de superusuario.
  */
-export async function getCurrentUserProfile(session: SessionPayload | null | undefined): Promise<UserProfileResult> {
+export async function getCurrentUserProfile(
+  session: SessionPayload | null | undefined,
+): Promise<UserProfileResult> {
   if (!session) {
     throw new UnauthorizedError("No autenticado");
   }

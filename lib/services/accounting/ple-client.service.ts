@@ -2,9 +2,10 @@
  * Frontend service for the SUNAT electronic books (PLE): preview and TXT download
  * through `/api/ple/[book]`.
  */
-import { ApiError, getJson } from "@/lib/services/http";
+
 import type { PleBookId } from "@/lib/ple/constants";
 import type { PleColumn, PleIssue, PleTotals } from "@/lib/ple/types";
+import { ApiError, getJson } from "@/lib/services/http";
 
 export { ApiError };
 
@@ -39,7 +40,7 @@ function buildUrl(
   year: number,
   month: number,
   mode: "preview" | "download",
-  format: PleDownloadFormat = "txt"
+  format: PleDownloadFormat = "txt",
 ) {
   const params = new URLSearchParams({
     year: String(year),
@@ -53,7 +54,7 @@ function buildUrl(
 export async function getPlePreview(
   book: PleBookId,
   year: number,
-  month: number
+  month: number,
 ): Promise<PlePreview> {
   return getJson<PlePreview>(buildUrl(book, year, month, "preview"));
 }
@@ -62,7 +63,7 @@ export async function getPlePreview(
 export async function simulateSireTest(
   book: Extract<PleBookId, "sales-register" | "purchases-register">,
   year: number,
-  month: number
+  month: number,
 ): Promise<SireTestResult> {
   const response = await fetch(`/api/sire/test/${book}`, {
     method: "POST",
@@ -82,9 +83,11 @@ export async function downloadPle(
   book: PleBookId,
   year: number,
   month: number,
-  format: PleDownloadFormat = "txt"
+  format: PleDownloadFormat = "txt",
 ): Promise<string> {
-  const response = await fetch(buildUrl(book, year, month, "download", format), { cache: "no-store" });
+  const response = await fetch(buildUrl(book, year, month, "download", format), {
+    cache: "no-store",
+  });
   if (!response.ok) {
     let message = "The file could not be generated.";
     try {

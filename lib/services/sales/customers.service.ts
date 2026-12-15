@@ -1,14 +1,11 @@
+import { ConflictError, NotFoundError, ValidationError } from "@/lib/http/errors";
 import { prisma } from "@/lib/prisma";
-import { PERSON_NAME_PATTERN } from "@/lib/utils/person-name";
 import { isValidOptionalPhone } from "@/lib/utils/input-constraints";
+import { PERSON_NAME_PATTERN } from "@/lib/utils/person-name";
 import { validateCustomerDocument } from "@/lib/utils/sales-helpers";
-import {
-  ValidationError,
-  ConflictError,
-  NotFoundError,
-} from "@/lib/http/errors";
 
 export type PersonTypeValue = "Natural" | "Legal";
+export type RawPersonTypeInput = "Natural" | "Legal" | "Juridico";
 
 export function normalizePersonType(value: unknown): PersonTypeValue {
   if (value === "Legal" || value === "Juridico") return "Legal";
@@ -35,8 +32,8 @@ export interface CreateCustomerInput {
   lastName?: string;
   last_name?: string;
   phone?: string;
-  personType?: "Natural" | "Legal" | "Juridico";
-  person_type?: "Natural" | "Legal" | "Juridico";
+  personType?: RawPersonTypeInput;
+  person_type?: RawPersonTypeInput;
 }
 
 /**
@@ -130,8 +127,15 @@ export async function createCustomer(data: CreateCustomerInput | null): Promise<
   if (!firstName) {
     throw new ValidationError("El nombre o razón social es obligatorio.");
   }
-  if (personType === "Natural" && (!PERSON_NAME_PATTERN.test(firstName) || (String(lastName ?? "").trim() && !PERSON_NAME_PATTERN.test(String(lastName).trim())))) {
-    throw new ValidationError("Los nombres y apellidos solo admiten letras, espacios, apóstrofo y guion.");
+  const trimmedLastName = typeof lastName === "string" ? lastName.trim() : "";
+  if (
+    personType === "Natural" &&
+    (!PERSON_NAME_PATTERN.test(firstName) ||
+      (trimmedLastName && !PERSON_NAME_PATTERN.test(trimmedLastName)))
+  ) {
+    throw new ValidationError(
+      "Los nombres y apellidos solo admiten letras, espacios, apóstrofo y guion.",
+    );
   }
 
   // Validar formato de documento según tipo de persona
@@ -152,7 +156,9 @@ export async function createCustomer(data: CreateCustomerInput | null): Promise<
     });
 
     if (exists) {
-      throw new ConflictError(`Ya existe un cliente registrado con el documento ${documentNumber}.`);
+      throw new ConflictError(
+        `Ya existe un cliente registrado con el documento ${documentNumber}.`,
+      );
     }
   }
 
@@ -194,12 +200,14 @@ export async function findOrCreateCustomerForSale(customerInput?: {
   document_number?: string;
   firstName?: string;
   name?: string;
-  personType?: "Natural" | "Legal" | "Juridico";
-  person_type?: "Natural" | "Legal" | "Juridico";
+  personType?: RawPersonTypeInput;
+  person_type?: RawPersonTypeInput;
   phone?: string;
 }): Promise<{ id: number; name: string; document: string; personType: PersonTypeValue }> {
-  const customerDoc = (customerInput?.documentNumber ?? customerInput?.document_number)?.trim() || "00000000";
-  const customerName = (customerInput?.firstName ?? customerInput?.name)?.trim() || "CLIENTES VARIOS";
+  const customerDoc =
+    (customerInput?.documentNumber ?? customerInput?.document_number)?.trim() || "00000000";
+  const customerName =
+    (customerInput?.firstName ?? customerInput?.name)?.trim() || "CLIENTES VARIOS";
   const personType = normalizePersonType(customerInput?.personType ?? customerInput?.person_type);
   if (!isValidOptionalPhone(customerInput?.phone)) {
     throw new ValidationError("El teléfono solo admite dígitos y un + opcional al inicio.");

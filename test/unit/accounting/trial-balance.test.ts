@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   buildTrialBalance,
   formatPeriodLabel,
@@ -9,7 +9,7 @@ function account(
   code: string,
   name: string,
   type: string,
-  amounts: Partial<Omit<TrialBalanceAccountInput, "code" | "name" | "type">> = {}
+  amounts: Partial<Omit<TrialBalanceAccountInput, "code" | "name" | "type">> = {},
 ): TrialBalanceAccountInput {
   return {
     code,

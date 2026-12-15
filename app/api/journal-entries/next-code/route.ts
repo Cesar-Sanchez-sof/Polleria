@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
+import { authorize } from "@/lib/auth/permissions";
 import { parseUtcDate } from "@/lib/dates";
 import { generateJournalEntryCode } from "@/lib/journal-entry-code";
-import { authorize } from "@/lib/auth/permissions";
 
 /**
  * @openapi
@@ -55,7 +55,7 @@ export async function GET(request: NextRequest) {
     console.error("[api/journal-entries/next-code] error al sugerir el número:", error);
     return Response.json(
       { error: "No se pudo obtener el número sugerido del asiento." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

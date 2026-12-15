@@ -39,11 +39,18 @@ export function fmtMinutes(min: number): string {
 
 export function fmtDateTime(iso: string | null | undefined): string {
   if (!iso) return "—";
-  return new Date(iso).toLocaleString("es-PE", { timeZone: "America/Lima", dateStyle: "medium", timeStyle: "short" });
+  return new Date(iso).toLocaleString("es-PE", {
+    timeZone: "America/Lima",
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
 }
 
 /** Origen de una marcación de asistencia (mismo catálogo que el servidor). */
-export const MARK_SOURCE: Record<string, { label: string; short: string; tone: "blue" | "emerald" | "amber" | "indigo" | "neutral" }> = {
+export const MARK_SOURCE: Record<
+  string,
+  { label: string; short: string; tone: "blue" | "emerald" | "amber" | "indigo" | "neutral" }
+> = {
   InicioSesion: { label: "Inicio de sesión", short: "Login", tone: "blue" },
   CierreSesion: { label: "Cierre de sesión", short: "Logout", tone: "blue" },
   Autoservicio: { label: "Autoservicio (Mi horario)", short: "Autoserv.", tone: "emerald" },

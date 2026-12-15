@@ -1,11 +1,17 @@
 import type { AccountingPeriod, Prisma } from "@prisma/client";
 import { findEntryIssues, isYearEndPeriod, PeriodClosingError } from "@/lib/accounting/closing";
-import { annulYearEndClosingEntry, postYearEndClosingEntry } from "@/lib/services/accounting/accounting-posting.service";
+import {
+  annulYearEndClosingEntry,
+  postYearEndClosingEntry,
+} from "@/lib/services/accounting/accounting-posting.service";
 
 type Tx = Prisma.TransactionClient;
 
 /** Problemas que impiden cerrar el periodo (lista vacía si puede cerrarse). */
-export async function collectClosingIssues(tx: Tx, period: Pick<AccountingPeriod, "id" | "endDate">): Promise<string[]> {
+export async function collectClosingIssues(
+  tx: Tx,
+  period: Pick<AccountingPeriod, "id" | "endDate">,
+): Promise<string[]> {
   const totals = await tx.journalEntryDetail.groupBy({
     by: ["entryId"],
     where: { entry: { periodId: period.id, status: true } },
@@ -17,7 +23,10 @@ export async function collectClosingIssues(tx: Tx, period: Pick<AccountingPeriod
 
   const [unbalanced, empty, openSessions] = await Promise.all([
     unbalancedIds.length > 0
-      ? tx.journalEntry.findMany({ where: { id: { in: unbalancedIds } }, select: { id: true, code: true } })
+      ? tx.journalEntry.findMany({
+          where: { id: { in: unbalancedIds } },
+          select: { id: true, code: true },
+        })
       : Promise.resolve([]),
     tx.journalEntry.findMany({
       where: { periodId: period.id, status: true, entryDetails: { none: {} } },
@@ -54,7 +63,11 @@ export async function closeAccountingPeriod(
   if (issues.length > 0) throw new PeriodClosingError(issues);
 
   const closingEntry = isYearEndPeriod(period.endDate)
-    ? await postYearEndClosingEntry(tx, { periodId: period.id, endDate: period.endDate, responsible: actor.username })
+    ? await postYearEndClosingEntry(tx, {
+        periodId: period.id,
+        endDate: period.endDate,
+        responsible: actor.username,
+      })
     : null;
 
   const updated = await tx.accountingPeriod.update({

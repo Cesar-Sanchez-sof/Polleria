@@ -1,22 +1,17 @@
 import React from "react";
 import {
-  ResponsiveContainer,
-  RadarChart,
-  PolarGrid,
+  Legend,
   PolarAngleAxis,
+  PolarGrid,
   PolarRadiusAxis,
   Radar,
+  RadarChart,
+  ResponsiveContainer,
   Tooltip,
-  Legend,
 } from "recharts";
-import { type VisualRendererProps, getLegendProps, getMetricFriendlyLabel } from "./renderer-types";
+import { getLegendProps, getMetricFriendlyLabel, type VisualRendererProps } from "./renderer-types";
 
-export function RadarRenderer({
-  data,
-  format,
-  palette,
-  fieldLabelsMap,
-}: VisualRendererProps) {
+export function RadarRenderer({ data, format, palette, fieldLabelsMap }: VisualRendererProps) {
   const rows = data.rows;
   const axisKey = data.meta.axis || "axis";
   const metrics = data.meta.metrics;
@@ -29,7 +24,7 @@ export function RadarRenderer({
         <PolarAngleAxis dataKey={axisKey} tick={{ fontSize: 10 }} />
         <PolarRadiusAxis tick={{ fontSize: 9 }} />
         <Tooltip
-          formatter={(val: any, name: any) => [
+          formatter={(val: unknown, name: unknown) => [
             Number(val).toLocaleString("es-PE"),
             getMetricFriendlyLabel(String(name), fieldLabelsMap),
           ]}

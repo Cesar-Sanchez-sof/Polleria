@@ -1,7 +1,7 @@
 "use client";
 
+import { FileText, Mail, MapPin, Phone, User } from "lucide-react";
 import React from "react";
-import { FileText, MapPin, User, Phone, Mail } from "lucide-react";
 
 interface SupplierInfoCardProps {
   supplier: {
@@ -62,7 +62,9 @@ export function SupplierInfoCard({ supplier }: SupplierInfoCardProps) {
           <div>
             <span className="text-[11px] text-muted-foreground block">Contacto Directo</span>
             <span className="font-medium text-xs text-foreground">
-              {[supplier.phone && `Tel: ${supplier.phone}`, supplier.email].filter(Boolean).join(" • ")}
+              {[supplier.phone && `Tel: ${supplier.phone}`, supplier.email]
+                .filter(Boolean)
+                .join(" • ")}
             </span>
           </div>
         </div>

@@ -1,7 +1,9 @@
 "use client";
 
-import { Fragment, useMemo, useState, type ReactNode } from "react";
 import { AlertCircle, ArrowDown, ArrowUp, ArrowUpDown, Inbox, Info, RefreshCw } from "lucide-react";
+import { Fragment, type ReactNode, useMemo, useState } from "react";
+import { TablePagination } from "@/components/purchases/shared/TablePagination";
+import { PrimaryCell, type PrimaryCellTone } from "@/components/shared/PrimaryCell";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Table,
@@ -11,8 +13,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { PrimaryCell, type PrimaryCellTone } from "@/components/shared/PrimaryCell";
-import { TablePagination } from "@/components/purchases/shared/TablePagination";
 import { cn } from "@/lib/utils";
 
 export type DataTableAlign = "left" | "center" | "right";
@@ -176,7 +176,10 @@ function compareValues(a: unknown, b: unknown): number {
   return String(a).localeCompare(String(b), "es", { numeric: true, sensitivity: "base" });
 }
 
-function HeaderInfo({ content, placement }: Readonly<{ content: ReactNode; placement: "top" | "bottom" }>) {
+function HeaderInfo({
+  content,
+  placement,
+}: Readonly<{ content: ReactNode; placement: "top" | "bottom" }>) {
   return (
     <span className="group/info relative inline-flex normal-case tracking-normal">
       <button
@@ -191,7 +194,7 @@ function HeaderInfo({ content, placement }: Readonly<{ content: ReactNode; place
         role="tooltip"
         className={cn(
           "pointer-events-none invisible absolute left-1/2 z-30 w-max max-w-xs -translate-x-1/2 rounded-xl bg-slate-900 px-4 py-3 text-left text-xs font-normal leading-relaxed text-slate-100 opacity-0 shadow-lg transition-opacity group-hover/info:visible group-hover/info:opacity-100 group-focus-within/info:visible group-focus-within/info:opacity-100",
-          placement === "top" ? "bottom-full mb-2" : "top-full mt-2"
+          placement === "top" ? "bottom-full mb-2" : "top-full mt-2",
         )}
       >
         {content}
@@ -243,7 +246,11 @@ export function DataTable<T>({
   className,
 }: Readonly<DataTableProps<T>>) {
   const isPaginated = Boolean(pagination);
-  const paginationOptions: DataTablePagination | null = pagination ? (pagination === true ? {} : pagination) : null;
+  const paginationOptions: DataTablePagination | null = pagination
+    ? pagination === true
+      ? {}
+      : pagination
+    : null;
 
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(paginationOptions?.defaultPageSize ?? 15);
@@ -265,7 +272,9 @@ export function DataTable<T>({
     if (!enableSorting || !sort || manualSort) return rows;
     const column = columns.find((item) => item.key === sort.key);
     if (!column) return rows;
-    const read = column.sortValue ?? ((row: T) => (row as Record<string, unknown>)[column.key] as string | number);
+    const read =
+      column.sortValue ??
+      ((row: T) => (row as Record<string, unknown>)[column.key] as string | number);
     const factor = sort.direction === "asc" ? 1 : -1;
     return [...rows].sort((a, b) => factor * compareValues(read(a), read(b)));
   }, [rows, columns, sort, enableSorting, manualSort]);
@@ -278,7 +287,8 @@ export function DataTable<T>({
   }, [sortedRows, page, pageSize, isPaginated]);
 
   const cellPadding = DENSITY[density];
-  const showSkeleton = loading && (loadingMode === "skeleton" || (loadingMode === "auto" && rows.length === 0));
+  const showSkeleton =
+    loading && (loadingMode === "skeleton" || (loadingMode === "auto" && rows.length === 0));
   const dimmed = loading && !showSkeleton;
   const showError = Boolean(error) && !loading;
   const showEmpty = !loading && !showError && rows.length === 0;
@@ -337,18 +347,25 @@ export function DataTable<T>({
   return (
     <div
       className={cn(
-        enableCard && "overflow-hidden rounded-2xl border border-slate-200/80 bg-card shadow-xs dark:border-slate-800",
-        className
+        enableCard &&
+          "overflow-hidden rounded-2xl border border-slate-200/80 bg-card shadow-xs dark:border-slate-800",
+        className,
       )}
     >
       {/* The base Table wraps <table> in its own overflow-x-auto box, which would capture the sticky
           header; it is made visible so this div is the only scroll container. */}
-      <div className={cn("overflow-auto transition-opacity [&_[data-slot=table-container]]:overflow-visible", maxHeight, dimmed && "opacity-60")}>
+      <div
+        className={cn(
+          "overflow-auto transition-opacity [&_[data-slot=table-container]]:overflow-visible",
+          maxHeight,
+          dimmed && "opacity-60",
+        )}
+      >
         <Table className={cn("min-w-max", tableClassName)}>
           <TableHeader
             className={cn(
               stickyHeader &&
-                "sticky top-0 z-10 bg-card shadow-[0_1px_0_0_rgb(226_232_240)] dark:shadow-[0_1px_0_0_rgb(30_41_59)]"
+                "sticky top-0 z-10 bg-card shadow-[0_1px_0_0_rgb(226_232_240)] dark:shadow-[0_1px_0_0_rgb(30_41_59)]",
             )}
           >
             <TableRow className="border-b border-slate-200/80 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-900/50">
@@ -366,12 +383,21 @@ export function DataTable<T>({
                 const align = column.align ?? "left";
                 const canSort = enableSorting && column.sortable;
                 const active = Boolean(canSort) && sort?.key === column.key;
-                const SortIcon = active ? (sort?.direction === "asc" ? ArrowUp : ArrowDown) : ArrowUpDown;
+                const SortIcon = active
+                  ? sort?.direction === "asc"
+                    ? ArrowUp
+                    : ArrowDown
+                  : ArrowUpDown;
                 const label = (
                   <>
                     <span>{column.header}</span>
                     {canSort ? (
-                      <SortIcon className={cn("h-3.5 w-3.5 shrink-0", active ? "text-red-700" : "text-muted-foreground/70")} />
+                      <SortIcon
+                        className={cn(
+                          "h-3.5 w-3.5 shrink-0",
+                          active ? "text-red-700" : "text-muted-foreground/70",
+                        )}
+                      />
                     ) : null}
                   </>
                 );
@@ -379,13 +405,15 @@ export function DataTable<T>({
                 return (
                   <TableHead
                     key={column.key}
-                    aria-sort={active ? (sort?.direction === "asc" ? "ascending" : "descending") : undefined}
+                    aria-sort={
+                      active ? (sort?.direction === "asc" ? "ascending" : "descending") : undefined
+                    }
                     className={cn(
                       "text-[11px] font-semibold uppercase tracking-wider text-muted-foreground",
                       cellPadding,
                       ALIGN[align],
                       column.width,
-                      active && "text-red-700"
+                      active && "text-red-700",
                     )}
                   >
                     <span className={cn("inline-flex w-full items-center gap-1.5", JUSTIFY[align])}>
@@ -401,9 +429,16 @@ export function DataTable<T>({
                         <span className="inline-flex items-center gap-1.5">{label}</span>
                       )}
                       {column.headerIcon ? (
-                        <span className="inline-flex text-muted-foreground [&_svg]:size-3.5">{column.headerIcon}</span>
+                        <span className="inline-flex text-muted-foreground [&_svg]:size-3.5">
+                          {column.headerIcon}
+                        </span>
                       ) : null}
-                      {column.info ? <HeaderInfo content={column.info} placement={column.infoPlacement ?? "bottom"} /> : null}
+                      {column.info ? (
+                        <HeaderInfo
+                          content={column.info}
+                          placement={column.infoPlacement ?? "bottom"}
+                        />
+                      ) : null}
                     </span>
                   </TableHead>
                 );
@@ -454,9 +489,13 @@ export function DataTable<T>({
                       {emptyState?.icon ?? <Inbox className="h-7 w-7" />}
                     </div>
                     <div>
-                      <p className="text-sm font-semibold text-foreground">{emptyState?.title ?? "Sin registros"}</p>
+                      <p className="text-sm font-semibold text-foreground">
+                        {emptyState?.title ?? "Sin registros"}
+                      </p>
                       {emptyState?.description ? (
-                        <p className="mt-1 text-xs text-muted-foreground">{emptyState.description}</p>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {emptyState.description}
+                        </p>
                       ) : null}
                     </div>
                     {emptyState?.action}
@@ -471,49 +510,60 @@ export function DataTable<T>({
                   const selected = selectionSet.has(key);
                   const groupKey = groupBy ? groupBy(row) : null;
                   const startsGroup =
-                    groupBy !== undefined && (index === 0 || groupBy(visibleRows[index - 1]) !== groupKey);
+                    groupBy !== undefined &&
+                    (index === 0 || groupBy(visibleRows[index - 1]) !== groupKey);
                   return (
                     <Fragment key={key}>
                       {startsGroup && groupKey !== null ? (
                         <TableRow className="bg-muted/60 hover:bg-muted/60">
                           <TableCell colSpan={columnCount} className="px-4 py-2">
                             {renderGroupHeader
-                              ? renderGroupHeader(groupKey, sortedRows.filter((item) => groupBy?.(item) === groupKey))
+                              ? renderGroupHeader(
+                                  groupKey,
+                                  sortedRows.filter((item) => groupBy?.(item) === groupKey),
+                                )
                               : String(groupKey)}
                           </TableCell>
                         </TableRow>
                       ) : null}
-                    <TableRow
-                      data-state={selected ? "selected" : undefined}
-                      title={rowTitle}
-                      onClick={onRowClick ? () => onRowClick(row) : undefined}
-                      className={cn(
-                        "group transition-colors",
-                        hoverable && "hover:bg-slate-50/60 dark:hover:bg-slate-900/40",
-                        striped && "even:bg-slate-50/40 dark:even:bg-slate-900/30",
-                        selected && "bg-red-50/40 dark:bg-red-950/20",
-                        onRowClick && "cursor-pointer",
-                        rowClassName?.(row)
-                      )}
-                    >
-                      {selectable ? (
-                        <TableCell className={cn("w-10", cellPadding)} onClick={(event) => event.stopPropagation()}>
-                          <Checkbox
-                            aria-label="Seleccionar fila"
-                            checked={selected}
-                            onCheckedChange={(checked) => toggleRow(key, Boolean(checked))}
-                          />
-                        </TableCell>
-                      ) : null}
-                      {columns.map((column) => (
-                        <TableCell
-                          key={column.key}
-                          className={cn(cellPadding, ALIGN[column.align ?? "left"], column.cellClassName)}
-                        >
-                          {renderCell(column, row, index)}
-                        </TableCell>
-                      ))}
-                    </TableRow>
+                      <TableRow
+                        data-state={selected ? "selected" : undefined}
+                        title={rowTitle}
+                        onClick={onRowClick ? () => onRowClick(row) : undefined}
+                        className={cn(
+                          "group transition-colors",
+                          hoverable && "hover:bg-slate-50/60 dark:hover:bg-slate-900/40",
+                          striped && "even:bg-slate-50/40 dark:even:bg-slate-900/30",
+                          selected && "bg-red-50/40 dark:bg-red-950/20",
+                          onRowClick && "cursor-pointer",
+                          rowClassName?.(row),
+                        )}
+                      >
+                        {selectable ? (
+                          <TableCell
+                            className={cn("w-10", cellPadding)}
+                            onClick={(event) => event.stopPropagation()}
+                          >
+                            <Checkbox
+                              aria-label="Seleccionar fila"
+                              checked={selected}
+                              onCheckedChange={(checked) => toggleRow(key, Boolean(checked))}
+                            />
+                          </TableCell>
+                        ) : null}
+                        {columns.map((column) => (
+                          <TableCell
+                            key={column.key}
+                            className={cn(
+                              cellPadding,
+                              ALIGN[column.align ?? "left"],
+                              column.cellClassName,
+                            )}
+                          >
+                            {renderCell(column, row, index)}
+                          </TableCell>
+                        ))}
+                      </TableRow>
                     </Fragment>
                   );
                 })

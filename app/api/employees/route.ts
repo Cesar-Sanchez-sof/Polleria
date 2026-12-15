@@ -1,11 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readJson, errorResponse } from "@/lib/auth/responses";
 import { authorize } from "@/lib/auth/permissions";
-import { hireEmployee, listEmployees, type EmployeeData } from "@/lib/services/hr/employees.service";
+import { errorResponse, readJson } from "@/lib/auth/responses";
+import { type AccessData, prepareAccess } from "@/lib/services/hr/access.service";
 import type { ContractData } from "@/lib/services/hr/contracts.service";
-import { prepareAccess, type AccessData } from "@/lib/services/hr/access.service";
-import { logAudit, requestIp } from "@/lib/services/security/audit.service";
+import {
+  type EmployeeData,
+  hireEmployee,
+  listEmployees,
+} from "@/lib/services/hr/employees.service";
 import { auditHr, badRequest } from "@/lib/services/hr/route-helpers";
+import { logAudit, requestIp } from "@/lib/services/security/audit.service";
 
 export const dynamic = "force-dynamic";
 
@@ -43,7 +47,8 @@ export async function POST(request: NextRequest) {
     if (!auth.ok) return auth.response;
 
     const body = await readJson(request);
-    if (!body?.personal || !body?.contract) return badRequest("Envía los datos personales y del contrato");
+    if (!body?.personal || !body?.contract)
+      return badRequest("Envía los datos personales y del contrato");
 
     // Quien contrata también entrega el acceso: el rol elegido define los permisos del trabajador.
     // Un rol de sistema (ADMIN) solo lo asigna un administrador (lo valida prepareAccess).
@@ -85,7 +90,14 @@ export async function POST(request: NextRequest) {
         entity: "Usuario",
         entityId: user.user_id,
         description: `Creó el usuario ${user.username} (${user.role}) al contratar a ${employee.full_name}`,
-        details: { after: { username: user.username, email: user.email, role: user.role, employee_id: employee.employee_id } },
+        details: {
+          after: {
+            username: user.username,
+            email: user.email,
+            role: user.role,
+            employee_id: employee.employee_id,
+          },
+        },
         ipAddress: requestIp(request),
       });
     }
@@ -97,7 +109,14 @@ export async function POST(request: NextRequest) {
 
 export async function GET(request: NextRequest) {
   try {
-    const auth = await authorize(["empleados.ver", "asistencia.ver", "vacaciones.ver", "seguros.ver", "anticipos.ver", "contratos.ver"]);
+    const auth = await authorize([
+      "empleados.ver",
+      "asistencia.ver",
+      "vacaciones.ver",
+      "seguros.ver",
+      "anticipos.ver",
+      "contratos.ver",
+    ]);
     if (!auth.ok) return auth.response;
 
     const sp = new URL(request.url).searchParams;

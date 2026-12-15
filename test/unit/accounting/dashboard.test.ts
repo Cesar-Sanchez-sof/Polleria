@@ -1,18 +1,18 @@
 import { describe, expect, it } from "vitest";
 import {
+  type AccountMovement,
   buildDashboard,
   buildDashboardKpis,
   buildExpenseBreakdown,
   buildMonthlySeries,
   buildTopAccounts,
   computeVariation,
+  type DashboardInput,
   formatRangeLabel,
+  type MonthlyRow,
   resolveDefaultRange,
   resolvePreviousRange,
   validateRange,
-  type AccountMovement,
-  type DashboardInput,
-  type MonthlyRow,
 } from "@/lib/accounting/dashboard";
 
 /* ------------------------------------------------------------------ *
@@ -80,7 +80,13 @@ describe("buildDashboardKpis", () => {
         { code: "701", name: "Ventas", type: "Ingreso", debit: 0, credit: 444.23 },
         { code: "691", name: "Costo de ventas", type: "Costo", debit: 749.57, credit: 0 },
         { code: "659", name: "Otros gastos", type: "Gasto", debit: 300, credit: 0 },
-        { code: "621", name: "Sueldos fuera del reporte", type: "Gasto", debit: 15047.76, credit: 0 },
+        {
+          code: "621",
+          name: "Sueldos fuera del reporte",
+          type: "Gasto",
+          debit: 15047.76,
+          credit: 0,
+        },
       ],
     });
 
@@ -141,7 +147,7 @@ describe("buildDashboardKpis", () => {
           balanceAccounts: previousBalanceAccounts,
           entryCount: 10,
         },
-      })
+      }),
     );
 
     expect(previousPeriod).toEqual({ from: "2026-02-01", to: "2026-02-28" });
@@ -208,16 +214,16 @@ describe("validateRange", () => {
 
   it("rechaza fechas ausentes o mal formadas", () => {
     expect(validateRange(undefined, "2026-01-31")).toBe(
-      "Las fechas deben tener el formato YYYY-MM-DD."
+      "Las fechas deben tener el formato YYYY-MM-DD.",
     );
     expect(validateRange("31/01/2026", "2026-01-31")).toBe(
-      "Las fechas deben tener el formato YYYY-MM-DD."
+      "Las fechas deben tener el formato YYYY-MM-DD.",
     );
   });
 
   it("rechaza rangos invertidos", () => {
     expect(validateRange("2026-02-01", "2026-01-31")).toBe(
-      "Las fechas deben tener el formato YYYY-MM-DD y desde no puede ser posterior a hasta."
+      "Las fechas deben tener el formato YYYY-MM-DD y desde no puede ser posterior a hasta.",
     );
   });
 });
@@ -266,7 +272,7 @@ describe("computeVariation", () => {
 describe("formatRangeLabel", () => {
   it("usa el año final cuando inicia en otro año", () => {
     expect(formatRangeLabel("2025-12-01", "2026-01-15")).toBe(
-      "01 de diciembre de 2025 — 15 de enero de 2026"
+      "01 de diciembre de 2025 — 15 de enero de 2026",
     );
   });
 });
@@ -389,10 +395,7 @@ describe("buildTopAccounts", () => {
 describe("resolveDefaultRange", () => {
   it("usa el periodo contable abierto cuando existe", () => {
     expect(
-      resolveDefaultRange(
-        { startDate: "2026-03-01", endDate: "2026-03-31" },
-        "2026-03-15"
-      )
+      resolveDefaultRange({ startDate: "2026-03-01", endDate: "2026-03-31" }, "2026-03-15"),
     ).toEqual({ from: "2026-03-01", to: "2026-03-31" });
   });
 
@@ -405,7 +408,7 @@ describe("resolveDefaultRange", () => {
 
   it("ignora un periodo abierto con fechas inválidas", () => {
     expect(
-      resolveDefaultRange({ startDate: "31/03/2026", endDate: "2026-03-31" }, "2026-03-15")
+      resolveDefaultRange({ startDate: "31/03/2026", endDate: "2026-03-31" }, "2026-03-15"),
     ).toEqual({ from: "2025-03-15", to: "2026-03-15" });
   });
 });

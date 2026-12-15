@@ -1,7 +1,7 @@
 /**
  * Generador de Código QR Dinámico para Yape / BCP conforme al estándar oficial
  * EMVCo MPM (Merchant-Presented Mode) e Interoperabilidad del BCRP en Perú.
- * 
+ *
  * Permite que al escanear el QR desde la app de Yape en el celular del comensal:
  * 1. Se abra automáticamente la pantalla de pago de Yape.
  * 2. El MONTO EXACTO aparezca ya precargado (el usuario no tiene que tipear el total).
@@ -125,15 +125,14 @@ export function generateDynamicYapeQR(input: DynamicYapeQRInput): DynamicYapeQRR
   const qrImageUrl = isCustomImage
     ? input.customQrImageUrl!.trim()
     : `https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=2&data=${encodeURIComponent(
-        emvcoPayload
+        emvcoPayload,
       )}`;
 
   // Enlace directo universal para dispositivos móviles
   const deepLink = `yape://pay?phone=${phoneClean}&amount=${amountStr}&ref=${encodeURIComponent(orderRef)}`;
 
-  const phoneDisplay = phoneClean.length === 9
-    ? phoneClean.replace(/(\d{3})(\d{3})(\d{3})/, "$1 $2 $3")
-    : phoneClean;
+  const phoneDisplay =
+    phoneClean.length === 9 ? phoneClean.replace(/(\d{3})(\d{3})(\d{3})/, "$1 $2 $3") : phoneClean;
 
   return {
     emvcoPayload,

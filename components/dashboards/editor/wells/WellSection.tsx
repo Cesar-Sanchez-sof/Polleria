@@ -1,15 +1,12 @@
 "use client";
 
+import { AlertCircle, CheckCircle2, Plus, Type, X } from "lucide-react";
 import React, { useState } from "react";
-import { Plus, X, Type, AlertCircle, CheckCircle2 } from "lucide-react";
+import { toast } from "sonner";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { toast } from "sonner";
-import {
-  validateFieldForWell,
-  type VisualWellDefinition,
-} from "@/lib/dashboards/visual-registry";
 import { getDraggedField } from "@/lib/dashboards/drag-state";
+import { type VisualWellDefinition, validateFieldForWell } from "@/lib/dashboards/visual-registry";
 import type { CatalogField } from "@/lib/hooks/use-visual-data";
 
 export function WellSection({
@@ -33,7 +30,9 @@ export function WellSection({
 }) {
   const currentField = availableFields.find((f) => f.id === currentValue);
   const [isDragOver, setIsDragOver] = useState(false);
-  const [dragFeedback, setDragFeedback] = useState<{ valid: boolean; message?: string } | null>(null);
+  const [dragFeedback, setDragFeedback] = useState<{ valid: boolean; message?: string } | null>(
+    null,
+  );
 
   const currentCount = currentValue ? 1 : 0;
 
@@ -129,9 +128,7 @@ export function WellSection({
       {isDragOver && dragFeedback && (
         <div
           className={`text-[10px] flex items-center gap-1 font-medium py-1 px-2 rounded-md ${
-            dragFeedback.valid
-              ? "text-primary bg-primary/15"
-              : "text-destructive bg-destructive/15"
+            dragFeedback.valid ? "text-primary bg-primary/15" : "text-destructive bg-destructive/15"
           }`}
         >
           {dragFeedback.valid ? (
@@ -148,7 +145,10 @@ export function WellSection({
           <div className="flex items-center justify-between gap-1.5 p-1.5 bg-background border border-border/90 rounded-md text-xs shadow-2xs">
             <div className="flex items-center gap-1.5 min-w-0 flex-1">
               <Type className="size-3 text-blue-500 shrink-0" />
-              <span className="truncate font-medium text-[11px]" title={currentField?.label || currentValue}>
+              <span
+                className="truncate font-medium text-[11px]"
+                title={currentField?.label || currentValue}
+              >
                 {currentField?.label || currentValue}
               </span>
             </div>

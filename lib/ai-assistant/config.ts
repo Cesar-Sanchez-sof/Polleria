@@ -53,7 +53,11 @@ export type AssistantMode = "demo" | "eval";
 /** Interruptores de desarrollador que gobiernan el asistente. */
 export type AssistantFlags = Pick<
   DeveloperFlags,
-  "assistant.demo" | "assistant.eval" | "assistant.allow_production_eval" | "assistant.real_data" | "assistant.diagnostics"
+  | "assistant.demo"
+  | "assistant.eval"
+  | "assistant.allow_production_eval"
+  | "assistant.real_data"
+  | "assistant.diagnostics"
 >;
 
 /** Destino y credencial del proxy hacia un servicio de IA. */
@@ -100,7 +104,11 @@ export const EVAL_TIMEOUT_MS = 55_000;
  * Conexión opcional: sin URL no hay servicio (`null`); con URL, la URL y el token deben ser válidos
  * (`undefined` = configuración inválida, falla cerrado).
  */
-function connection(url: string, token: string, urlOk: (url: string) => boolean): ServiceConnection | null | undefined {
+function connection(
+  url: string,
+  token: string,
+  urlOk: (url: string) => boolean,
+): ServiceConnection | null | undefined {
   if (!url) return null;
   return urlOk(url) && TOKEN_RE.test(token) ? { serviceUrl: url, token } : undefined;
 }
@@ -111,17 +119,32 @@ function localPortOk(url: string): boolean {
 }
 
 /** `agents-service`: Render en ambos modos; el puerto local solo en la demostración. */
-export function agentsConnection(env: Record<string, string | undefined>, mode: AssistantMode): ServiceConnection | null | undefined {
+export function agentsConnection(
+  env: Record<string, string | undefined>,
+  mode: AssistantMode,
+): ServiceConnection | null | undefined {
   const urlOk = (url: string) => AGENTS_URL_RE.test(url) || (mode === "demo" && localPortOk(url));
-  return connection(env.AGENTS_SERVICE_URL?.trim() ?? "", env.AGENTS_SERVICE_INTERNAL_TOKEN?.trim() ?? "", urlOk);
+  return connection(
+    env.AGENTS_SERVICE_URL?.trim() ?? "",
+    env.AGENTS_SERVICE_INTERNAL_TOKEN?.trim() ?? "",
+    urlOk,
+  );
 }
 
 /** La clave de identidad (P-9) es independiente de los tokens de cada servicio configurado. */
-function identityDistinct(identityKey: string, ...connections: (ServiceConnection | null)[]): boolean {
-  return connections.every((c) => c === null || c.token.toLowerCase() !== identityKey.toLowerCase());
+function identityDistinct(
+  identityKey: string,
+  ...connections: (ServiceConnection | null)[]
+): boolean {
+  return connections.every(
+    (c) => c === null || c.token.toLowerCase() !== identityKey.toLowerCase(),
+  );
 }
 
-function readEvalConfig(flags: AssistantFlags, env: Record<string, string | undefined>): AssistantConfig {
+function readEvalConfig(
+  flags: AssistantFlags,
+  env: Record<string, string | undefined>,
+): AssistantConfig {
   // Preview de Vercel, o Production solo con la segunda bandera explícita (deshabilitado por defecto).
   const allowed =
     env.VERCEL_ENV === "preview" ||
@@ -132,7 +155,11 @@ function readEvalConfig(flags: AssistantFlags, env: Record<string, string | unde
   const usersText = (env.AI_ASSISTANT_EVAL_USER_IDS ?? "").replace(/\s/g, "");
   if (usersText && !USER_IDS_RE.test(usersText)) return { enabled: false, reason: "misconfigured" };
   const allowedUserIds = usersText ? usersText.split(",").map(Number) : null;
-  const modelR = connection(env.AI_SERVICE_URL?.trim() ?? "", env.AI_SERVICE_INTERNAL_TOKEN?.trim() ?? "", isEvalTunnelUrl);
+  const modelR = connection(
+    env.AI_SERVICE_URL?.trim() ?? "",
+    env.AI_SERVICE_INTERNAL_TOKEN?.trim() ?? "",
+    isEvalTunnelUrl,
+  );
   const agents = agentsConnection(env, "eval");
   if (
     modelR === undefined ||
@@ -146,8 +173,16 @@ function readEvalConfig(flags: AssistantFlags, env: Record<string, string | unde
     return { enabled: false, reason: "misconfigured" };
   }
   return {
-    enabled: true, serviceUrl: modelR?.serviceUrl ?? null, token: modelR?.token ?? null, agents, identityKey, realData, demo: false,
-    mode: "eval", timeoutMs: EVAL_TIMEOUT_MS, allowedUserIds,
+    enabled: true,
+    serviceUrl: modelR?.serviceUrl ?? null,
+    token: modelR?.token ?? null,
+    agents,
+    identityKey,
+    realData,
+    demo: false,
+    mode: "eval",
+    timeoutMs: EVAL_TIMEOUT_MS,
+    allowedUserIds,
     diagnostics: diagnosticsEnabled(flags, identityKey, allowedUserIds),
   };
 }
@@ -158,33 +193,51 @@ function readEvalConfig(flags: AssistantFlags, env: Record<string, string | unde
  * (`AI_SERVICE_DIAGNOSTICS=1`) y verifica la identidad: los tres candados deben coincidir.
  */
 function diagnosticsEnabled(
-  flags: AssistantFlags, identityKey: string | null, allowedUserIds: readonly number[] | null,
+  flags: AssistantFlags,
+  identityKey: string | null,
+  allowedUserIds: readonly number[] | null,
 ): boolean {
   if (!flags["assistant.diagnostics"] || !identityKey) return false;
   return !flags["assistant.eval"] || allowedUserIds !== null;
 }
 
 export function readAssistantConfig(
-  flags: AssistantFlags, env: Record<string, string | undefined> = process.env,
+  flags: AssistantFlags,
+  env: Record<string, string | undefined> = process.env,
 ): AssistantConfig {
   if (flags["assistant.eval"]) return readEvalConfig(flags, env);
   if (env.NODE_ENV === "production") return { enabled: false, reason: "production" };
   if (!flags["assistant.demo"]) return { enabled: false, reason: "disabled" };
   const identityKey = env.AI_ASSISTANT_IDENTITY_KEY?.trim() || null;
   const realData = flags["assistant.real_data"];
-  const modelR = connection(env.AI_SERVICE_URL?.trim() ?? "", env.AI_SERVICE_INTERNAL_TOKEN?.trim() ?? "", localPortOk);
+  const modelR = connection(
+    env.AI_SERVICE_URL?.trim() ?? "",
+    env.AI_SERVICE_INTERNAL_TOKEN?.trim() ?? "",
+    localPortOk,
+  );
   const agents = agentsConnection(env, "demo");
   if (modelR === undefined || agents === undefined || (modelR === null && agents === null)) {
     return { enabled: false, reason: "misconfigured" };
   }
-  if (identityKey !== null && (!TOKEN_RE.test(identityKey) || !identityDistinct(identityKey, modelR, agents))) {
+  if (
+    identityKey !== null &&
+    (!TOKEN_RE.test(identityKey) || !identityDistinct(identityKey, modelR, agents))
+  ) {
     return { enabled: false, reason: "misconfigured" };
   }
   if (realData && identityKey === null) return { enabled: false, reason: "misconfigured" }; // P-9 obligatorio
   if (agents !== null && identityKey === null) return { enabled: false, reason: "misconfigured" }; // los agentes exigen P-9
   return {
-    enabled: true, serviceUrl: modelR?.serviceUrl ?? null, token: modelR?.token ?? null, agents, identityKey, realData, demo: true,
-    mode: "demo", timeoutMs: DEMO_TIMEOUT_MS, allowedUserIds: null,
+    enabled: true,
+    serviceUrl: modelR?.serviceUrl ?? null,
+    token: modelR?.token ?? null,
+    agents,
+    identityKey,
+    realData,
+    demo: true,
+    mode: "demo",
+    timeoutMs: DEMO_TIMEOUT_MS,
+    allowedUserIds: null,
     diagnostics: diagnosticsEnabled(flags, identityKey, null),
   };
 }
@@ -196,7 +249,9 @@ export function readAssistantConfig(
 const DEMO_ROLE_MAP: Readonly<Record<string, string>> = Object.freeze({ ADMIN: "contador_demo" });
 
 export function assistantRoleFor(erpRole: string): string | null {
-  return Object.prototype.hasOwnProperty.call(DEMO_ROLE_MAP, erpRole) ? DEMO_ROLE_MAP[erpRole] : null;
+  return Object.prototype.hasOwnProperty.call(DEMO_ROLE_MAP, erpRole)
+    ? DEMO_ROLE_MAP[erpRole]
+    : null;
 }
 
 /** Preguntas que el backend puede responder con los datos ficticios de la demostración. */

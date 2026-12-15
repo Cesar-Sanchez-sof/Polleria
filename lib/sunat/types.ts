@@ -14,7 +14,7 @@ export interface SunatCompany {
 }
 
 export interface SunatCustomer {
-  tipoDoc: '0' | '1' | '4' | '6' | '7'; // 1: DNI, 6: RUC, 0: Doc Trib No Dom / Sin doc
+  tipoDoc: "0" | "1" | "4" | "6" | "7"; // 1: DNI, 6: RUC, 0: Doc Trib No Dom / Sin doc
   numDoc: string;
   rznSocial: string;
   direccion?: string;
@@ -27,29 +27,29 @@ export interface SunatItem {
   unidadMedida: string; // NIU para unidades, ZZ para servicios, etc.
   cantidad: number;
   precioUnitario: number; // Con IGV
-  valorUnitario: number;  // Sin IGV
+  valorUnitario: number; // Sin IGV
   igv: number;
   total: number;
   codigoAfectacionIgv?: string; // '10' Gravado - Operación Onerosa
 }
 
 export interface SunatBoletaData {
-  serie: string;          // Ej: B001
-  correlativo: number;    // Ej: 124
-  fechaEmision: string;   // YYYY-MM-DD
-  horaEmision: string;    // HH:mm:ss
-  moneda: string;         // 'PEN' | 'USD'
+  serie: string; // Ej: B001
+  correlativo: number; // Ej: 124
+  fechaEmision: string; // YYYY-MM-DD
+  horaEmision: string; // HH:mm:ss
+  moneda: string; // 'PEN' | 'USD'
   emisor: SunatCompany;
   cliente: SunatCustomer;
   items: SunatItem[];
-  subtotal: number;       // Base imponible gravada
-  igv: number;            // Total IGV 18%
-  total: number;          // Total a pagar
+  subtotal: number; // Base imponible gravada
+  igv: number; // Total IGV 18%
+  total: number; // Total a pagar
 }
 
 export interface SunatCdrResponse {
   success: boolean;
-  code: string;           // '0' para aceptado
+  code: string; // '0' para aceptado
   description: string;
   notes?: string[];
   rawCdrXml?: string;
@@ -69,20 +69,20 @@ export interface SunatSendResult {
  * Emitida por la Pollería a personas naturales sin RUC/negocio (ej: campesinos, avicultores).
  */
 export interface SunatLiquidacionCompraData {
-  serie: string;                  // Ej: E001
-  correlativo: number;            // Ej: 1
-  fechaEmision: string;           // YYYY-MM-DD
-  horaEmision: string;            // HH:mm:ss
-  moneda: string;                 // 'PEN'
-  emisor: SunatCompany;           // La Pollería (comprador)
-  vendedor: SunatCustomer;        // Persona Natural vendedora (DNI)
-  items: SunatItem[];             // Insumos comprados (pollo vivo, papas, etc.)
-  subtotal: number;               // Valor de compra gravado
-  igv: number;                    // IGV 18%
+  serie: string; // Ej: E001
+  correlativo: number; // Ej: 1
+  fechaEmision: string; // YYYY-MM-DD
+  horaEmision: string; // HH:mm:ss
+  moneda: string; // 'PEN'
+  emisor: SunatCompany; // La Pollería (comprador)
+  vendedor: SunatCustomer; // Persona Natural vendedora (DNI)
+  items: SunatItem[]; // Insumos comprados (pollo vivo, papas, etc.)
+  subtotal: number; // Valor de compra gravado
+  igv: number; // IGV 18%
   retencionRentaPorcentaje?: number; // Ej: 1.5%
   retencionRentaMonto?: number;
-  total: number;                  // Importe total (subtotal + igv)
-  totalPagar: number;             // Total a pagar al vendedor (total - retenciones)
+  total: number; // Importe total (subtotal + igv)
+  totalPagar: number; // Total a pagar al vendedor (total - retenciones)
 }
 
 /**
@@ -122,4 +122,3 @@ export interface ParsedSupplierInvoice {
   digestValue?: string;
   rawXml?: string;
 }
-

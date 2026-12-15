@@ -1,22 +1,11 @@
 "use client";
 
+import { CreditCard, Flame, Printer, Receipt, Save, Sliders, Usb, Wifi, Wine } from "lucide-react";
 import { useEffect, useState } from "react";
-import {
-  Printer,
-  Receipt,
-  Save,
-  Sliders,
-  Wifi,
-  Usb,
-  Flame,
-  Wine,
-  CreditCard,
-} from "lucide-react";
 import { toast } from "sonner";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
-import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -25,7 +14,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import type { PrinterConfig } from "@/lib/services/settings/restaurant-config.service";
+import { errorMessage } from "@/lib/utils/error-message";
 import { isValidVoucherSeries } from "@/lib/utils/series-validation";
 
 export default function RestaurantPrintersSettingsPage() {
@@ -63,26 +54,21 @@ export default function RestaurantPrintersSettingsPage() {
   });
 
   const isBoletaInvalid =
-    Boolean(config.series.boleta) &&
-    !isValidVoucherSeries(config.series.boleta, "Boleta");
+    Boolean(config.series.boleta) && !isValidVoucherSeries(config.series.boleta, "Boleta");
   const isFacturaInvalid =
-    Boolean(config.series.factura) &&
-    !isValidVoucherSeries(config.series.factura, "Factura");
+    Boolean(config.series.factura) && !isValidVoucherSeries(config.series.factura, "Factura");
 
   const loadData = async () => {
     setLoading(true);
     try {
       const res = await fetch("/api/settings/printers");
-      if (!res.ok)
-        throw new Error("No se pudo cargar la configuración de impresión.");
+      if (!res.ok) throw new Error("No se pudo cargar la configuración de impresión.");
       const json = await res.json();
       if (json.data) {
         setConfig(json.data);
       }
-    } catch (err: any) {
-      toast.error(
-        err.message || "Error al cargar configuración de impresoras.",
-      );
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "Error al cargar configuración de impresoras."));
     } finally {
       setLoading(false);
     }
@@ -116,13 +102,11 @@ export default function RestaurantPrintersSettingsPage() {
 
       if (!res.ok) {
         const errJson = await res.json().catch(() => ({}));
-        throw new Error(
-          errJson.error || "Error al guardar la configuración de impresoras.",
-        );
+        throw new Error(errJson.error || "Error al guardar la configuración de impresoras.");
       }
       toast.success("¡Configuración de comprobantes e impresoras actualizada!");
-    } catch (err: any) {
-      toast.error(err.message || "No se pudo guardar la configuración.");
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "No se pudo guardar la configuración."));
     } finally {
       setSaving(false);
     }
@@ -160,9 +144,7 @@ export default function RestaurantPrintersSettingsPage() {
           <Card className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border-border shadow-xs space-y-4">
             <div className="flex items-center gap-2 pb-2 border-b border-border">
               <Receipt className="w-5 h-5 text-primary" />
-              <h3 className="font-bold text-sm text-foreground">
-                Series Oficiales de Facturación
-              </h3>
+              <h3 className="font-bold text-sm text-foreground">Series Oficiales de Facturación</h3>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -283,9 +265,7 @@ export default function RestaurantPrintersSettingsPage() {
                     <button
                       key={w}
                       type="button"
-                      onClick={() =>
-                        setConfig((prev) => ({ ...prev, paperWidth: w }))
-                      }
+                      onClick={() => setConfig((prev) => ({ ...prev, paperWidth: w }))}
                       className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                         config.paperWidth === w
                           ? "bg-primary text-white shadow-xs"
@@ -305,9 +285,7 @@ export default function RestaurantPrintersSettingsPage() {
                 </span>
                 <button
                   type="button"
-                  onClick={() =>
-                    setConfig((prev) => ({ ...prev, autoCut: !prev.autoCut }))
-                  }
+                  onClick={() => setConfig((prev) => ({ ...prev, autoCut: !prev.autoCut }))}
                   className={`w-full py-1.5 mt-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     config.autoCut
                       ? "bg-emerald-600 text-white shadow-xs"
@@ -343,9 +321,7 @@ export default function RestaurantPrintersSettingsPage() {
 
               {/* Copia para el Mozo */}
               <div className="p-3 rounded-xl border border-border bg-slate-50 dark:bg-slate-800/40 flex flex-col justify-between">
-                <span className="text-xs font-bold text-foreground block">
-                  Imprimir Copia Mozo
-                </span>
+                <span className="text-xs font-bold text-foreground block">Imprimir Copia Mozo</span>
                 <button
                   type="button"
                   onClick={() =>
@@ -464,9 +440,7 @@ export default function RestaurantPrintersSettingsPage() {
                       <Wine className="w-4 h-4" />
                     </div>
                     <div>
-                      <span className="text-xs font-bold text-foreground block">
-                        Comandera Bar
-                      </span>
+                      <span className="text-xs font-bold text-foreground block">Comandera Bar</span>
                       <span className="text-[10px] text-muted-foreground">
                         Bebidas y coctelería
                       </span>
@@ -625,9 +599,7 @@ export default function RestaurantPrintersSettingsPage() {
           >
             <Save className="w-4 h-4" />
             <span>
-              {saving
-                ? "Guardando configuración..."
-                : "Guardar Configuración de Impresión"}
+              {saving ? "Guardando configuración..." : "Guardar Configuración de Impresión"}
             </span>
           </Button>
         </form>
@@ -641,26 +613,19 @@ export default function RestaurantPrintersSettingsPage() {
                 <span>Ticket de Prueba ({config.paperWidth})</span>
               </DialogTitle>
               <DialogDescription className="text-xs text-muted-foreground">
-                Comprueba el formato térmico y alineación antes de enviar a
-                comanderas.
+                Comprueba el formato térmico y alineación antes de enviar a comanderas.
               </DialogDescription>
             </DialogHeader>
 
             <div
               className={`my-3 p-4 bg-white dark:bg-slate-900 border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-xl font-mono text-[10px] text-slate-800 dark:text-slate-200 space-y-2 ${
-                config.paperWidth === "58mm"
-                  ? "max-w-[220px] mx-auto text-[9px]"
-                  : ""
+                config.paperWidth === "58mm" ? "max-w-[220px] mx-auto text-[9px]" : ""
               }`}
             >
               <div className="text-center border-b border-dashed border-slate-300 pb-1">
-                <span className="font-bold block text-xs">
-                  EL BUEN SABOR A LA BRASA
-                </span>
+                <span className="font-bold block text-xs">EL BUEN SABOR A LA BRASA</span>
                 <span>TEST DE IMPRESIÓN</span>
-                <span className="block">
-                  {new Date().toLocaleString("es-PE")}
-                </span>
+                <span className="block">{new Date().toLocaleString("es-PE")}</span>
               </div>
 
               <div className="py-1 space-y-1">
@@ -682,9 +647,7 @@ export default function RestaurantPrintersSettingsPage() {
                 </div>
                 <div className="flex justify-between">
                   <span>CORTE AUTO:</span>
-                  <span className="font-bold">
-                    {config.autoCut ? "SÍ" : "NO"}
-                  </span>
+                  <span className="font-bold">{config.autoCut ? "SÍ" : "NO"}</span>
                 </div>
               </div>
 

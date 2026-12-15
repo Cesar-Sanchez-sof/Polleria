@@ -1,6 +1,6 @@
 import React from "react";
-import type { VisualRendererProps } from "./renderer-types";
 import { evaluateConditionalColor } from "@/lib/dashboards/format-utils";
+import type { VisualRendererProps } from "./renderer-types";
 
 export function CardRenderer({ data, format }: VisualRendererProps) {
   const rows = data.rows;
@@ -20,7 +20,10 @@ export function CardRenderer({ data, format }: VisualRendererProps) {
     } else if (Math.abs(num) >= 1_000) {
       displayStr = `${(num / 1_000).toLocaleString("es-PE", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}K`;
     } else {
-      displayStr = num.toLocaleString("es-PE", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+      displayStr = num.toLocaleString("es-PE", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+      });
     }
   } else {
     displayStr = num.toLocaleString("es-PE", {
@@ -40,7 +43,9 @@ export function CardRenderer({ data, format }: VisualRendererProps) {
         {prefix && (
           <span
             className="text-xl font-semibold"
-            style={conditionalColor ? { color: conditionalColor } : { color: "var(--muted-foreground)" }}
+            style={
+              conditionalColor ? { color: conditionalColor } : { color: "var(--muted-foreground)" }
+            }
           >
             {prefix}
           </span>

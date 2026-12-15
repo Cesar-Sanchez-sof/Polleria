@@ -3,8 +3,8 @@
  */
 
 import { formatDateToIso, parseUtcDate } from "@/lib/dates";
-import { formatPen } from "@/lib/services/settings/dashboard.service";
 import type { DashboardPayload } from "@/lib/services/settings/dashboard.service";
+import { formatPen } from "@/lib/services/settings/dashboard.service";
 
 export interface FinancialHealth {
   margin: number;
@@ -117,7 +117,13 @@ export function calculateFinancialHealth(payload: DashboardPayload | null): Fina
 
 /** Preajustes rápidos de fecha */
 export function getPresetRange(
-  preset: "current_month" | "previous_month" | "current_quarter" | "ytd" | "last_6_months" | "last_12_months"
+  preset:
+    | "current_month"
+    | "previous_month"
+    | "current_quarter"
+    | "ytd"
+    | "last_6_months"
+    | "last_12_months",
 ): { from: string; to: string } {
   const now = new Date();
   const year = now.getFullYear();
@@ -174,7 +180,7 @@ export function getPresetRange(
 export function shiftRange(
   from: string,
   to: string,
-  direction: "prev" | "next"
+  direction: "prev" | "next",
 ): { from: string; to: string } {
   const start = parseUtcDate(from).getTime();
   const end = parseUtcDate(to).getTime();
@@ -211,7 +217,9 @@ export function exportDashboardCsv(payload: DashboardPayload) {
   lines.push("INDICADOR CONTABLE,VALOR,TIPO,VARIACIÓN VS PERÍODO PREVIO");
   for (const kpi of payload.kpis) {
     const val = kpi.kind === "currency" ? kpi.value.toFixed(2) : String(kpi.value);
-    const varText = kpi.variation ? `${kpi.variation.percent}% (${kpi.variation.direction})` : "N/A";
+    const varText = kpi.variation
+      ? `${kpi.variation.percent}% (${kpi.variation.direction})`
+      : "N/A";
     lines.push(`"${kpi.label}",${val},"${kpi.kind}","${varText}"`);
   }
   lines.push("");
@@ -221,7 +229,9 @@ export function exportDashboardCsv(payload: DashboardPayload) {
   lines.push("MES,INGRESOS (PEN),GASTOS (PEN),UTILIDAD NETA (PEN),MARGEN (%)");
   for (const pt of payload.monthlySeries) {
     const margin = pt.income > 0 ? ((pt.profit / pt.income) * 100).toFixed(1) : "0.0";
-    lines.push(`"${pt.label}",${pt.income.toFixed(2)},${pt.expenses.toFixed(2)},${pt.profit.toFixed(2)},${margin}%`);
+    lines.push(
+      `"${pt.label}",${pt.income.toFixed(2)},${pt.expenses.toFixed(2)},${pt.profit.toFixed(2)},${margin}%`,
+    );
   }
   lines.push("");
 
@@ -243,7 +253,10 @@ export function exportDashboardCsv(payload: DashboardPayload) {
   const csvContent = "data:text/csv;charset=utf-8,\uFEFF" + encodeURIComponent(lines.join("\n"));
   const link = document.createElement("a");
   link.setAttribute("href", csvContent);
-  link.setAttribute("download", `dashboard_contable_${payload.period.from}_${payload.period.to}.csv`);
+  link.setAttribute(
+    "download",
+    `dashboard_contable_${payload.period.from}_${payload.period.to}.csv`,
+  );
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

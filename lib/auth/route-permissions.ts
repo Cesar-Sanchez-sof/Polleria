@@ -5,10 +5,25 @@
  * pantallas y enlaces a los que el usuario no tiene acceso.
  */
 
-const SALES_VIEWS = ["pedidos.ver", "bebidas.ver", "listos.ver", "ventas.ver", "caja.ver", "clientes.ver", "facturas.ver"];
+const SALES_VIEWS = [
+  "pedidos.ver",
+  "bebidas.ver",
+  "listos.ver",
+  "ventas.ver",
+  "caja.ver",
+  "clientes.ver",
+  "facturas.ver",
+];
 const RECORD_VIEWS = ["asientos.ver", "pagar.ver", "cuentas.ver", "periodos.ver"];
 const REPORT_VIEWS = [
-  "comprobacion.ver", "balance.ver", "dashboard.ver", "resultados.ver", "flujo.ver", "mayor.ver", "ple.ver", "resumen.ver",
+  "comprobacion.ver",
+  "balance.ver",
+  "dashboard.ver",
+  "resultados.ver",
+  "flujo.ver",
+  "mayor.ver",
+  "ple.ver",
+  "resumen.ver",
 ];
 const DOC_VIEWS = ["manual.ver", "despliegue.ver", "endpoints.ver", "diagrama.ver", "estilos.ver"];
 
@@ -18,13 +33,37 @@ export const SECTIONS: Record<string, string[]> = {
   restaurant: [...SALES_VIEWS, "cocina.ver", "platos.ver"],
   sales: ["mesas.ver", ...SALES_VIEWS],
   kitchen: ["cocina.ver", "platos.ver"],
-  purchases: ["dashcompras.ver", "compras.ver", "inventario.ver", "transformacion.ver", "proveedores.ver"],
+  purchases: [
+    "dashcompras.ver",
+    "compras.ver",
+    "inventario.ver",
+    "transformacion.ver",
+    "proveedores.ver",
+  ],
   records: RECORD_VIEWS,
   reports: REPORT_VIEWS,
   accounting: [...RECORD_VIEWS, ...REPORT_VIEWS],
-  hr: ["empleados.ver", "contratos.ver", "horarios.ver", "asistencia.ver", "vacaciones.ver", "seguros.ver", "anticipos.ver", "planilla.ver"],
+  hr: [
+    "empleados.ver",
+    "contratos.ver",
+    "horarios.ver",
+    "asistencia.ver",
+    "vacaciones.ver",
+    "seguros.ver",
+    "anticipos.ver",
+    "planilla.ver",
+  ],
   security: ["usuarios.ver", "roles.ver", "auditoria.ver"],
-  settings: ["mesas.ver", "configuracion.ver", "datos.ver", "areas.ver", "guia.ver", "desarrollador.ver", "personalizacion.ver", "tableros.ver"],
+  settings: [
+    "mesas.ver",
+    "configuracion.ver",
+    "datos.ver",
+    "areas.ver",
+    "guia.ver",
+    "desarrollador.ver",
+    "personalizacion.ver",
+    "tableros.ver",
+  ],
   documentation: DOC_VIEWS,
   agentEvaluations: ["evaluaciones.ver"],
 };
@@ -161,6 +200,8 @@ const ROUTE_RULES: Array<{ prefix: string; permissions: string[] }> = [
 /** Permisos que abren esta ruta (cualquiera de ellos), o `null` si cualquier usuario con sesión puede entrar. */
 export function requiredPermissions(pathname: string | null): string[] | null {
   if (!pathname) return null;
-  const rule = ROUTE_RULES.find((r) => pathname === r.prefix || pathname.startsWith(r.prefix + "/"));
+  const rule = ROUTE_RULES.find(
+    (r) => pathname === r.prefix || pathname.startsWith(r.prefix + "/"),
+  );
   return rule ? rule.permissions : null;
 }

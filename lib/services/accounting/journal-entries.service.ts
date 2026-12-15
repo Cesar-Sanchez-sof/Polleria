@@ -160,7 +160,7 @@ export function buildQuery(filters: JournalEntriesFilter): string {
 
 /** Lists journal entries applying given filters, order, and pagination. */
 export async function listJournalEntries(
-  filters: JournalEntriesFilter = {}
+  filters: JournalEntriesFilter = {},
 ): Promise<JournalEntriesPage> {
   return getJson<JournalEntriesPage>(`${BASE_URL}?${buildQuery(filters)}`);
 }
@@ -190,7 +190,7 @@ export async function getNextJournalEntryCode(date: string): Promise<string> {
 
 /** Registers a manual journal entry and returns its summary. */
 export async function registerJournalEntry(
-  input: NewJournalEntryInput
+  input: NewJournalEntryInput,
 ): Promise<JournalEntrySummary> {
   return postJson<JournalEntrySummary>(BASE_URL, input);
 }
@@ -241,4 +241,3 @@ export function formatTimePeru(iso: string | Date | null | undefined): string {
     hour12: false,
   }).format(date);
 }
-

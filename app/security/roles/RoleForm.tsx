@@ -14,8 +14,19 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { PERMISSION_MODULES, type Action, type PermissionModule } from "@/lib/auth/permissions-catalog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  type Action,
+  PERMISSION_MODULES,
+  type PermissionModule,
+} from "@/lib/auth/permissions-catalog";
 
 export interface RoleRow {
   role_id: number;
@@ -48,7 +59,12 @@ interface Props {
 }
 
 const ACTIONS: Action[] = ["ver", "crear", "editar", "eliminar"];
-const COLUMN: Record<Action, string> = { ver: "Ver", crear: "Crear", editar: "Editar", eliminar: "Eliminar" };
+const COLUMN: Record<Action, string> = {
+  ver: "Ver",
+  crear: "Crear",
+  editar: "Editar",
+  eliminar: "Eliminar",
+};
 const GROUPS = [...new Set(PERMISSION_MODULES.map((m) => m.group))];
 
 export function RoleForm({ open, role, onClose, onSaved }: Props) {
@@ -89,11 +105,15 @@ function Content({ role, onClose, onSaved }: Omit<Props, "open">) {
     fetch("/api/roles/dashboards", { cache: "no-store" })
       .then(async (res) => {
         const body = await res.json().catch(() => null);
-        if (!res.ok) throw new Error((body as { error?: string } | null)?.error ?? "No se pudieron cargar los tableros");
+        if (!res.ok)
+          throw new Error(
+            (body as { error?: string } | null)?.error ?? "No se pudieron cargar los tableros",
+          );
         if (!cancelled) setDashOptions(Array.isArray(body) ? body : []);
       })
       .catch((e: unknown) => {
-        if (!cancelled) setDashError(e instanceof Error ? e.message : "No se pudieron cargar los tableros");
+        if (!cancelled)
+          setDashError(e instanceof Error ? e.message : "No se pudieron cargar los tableros");
       });
     return () => {
       cancelled = true;
@@ -227,7 +247,10 @@ function Content({ role, onClose, onSaved }: Omit<Props, "open">) {
             {GROUPS.map((group) => (
               <Fragment key={group}>
                 <TableRow>
-                  <TableCell colSpan={6} className="bg-muted/50 text-xs font-semibold uppercase tracking-wide">
+                  <TableCell
+                    colSpan={6}
+                    className="bg-muted/50 text-xs font-semibold uppercase tracking-wide"
+                  >
                     {group}
                   </TableCell>
                 </TableRow>
@@ -275,11 +298,17 @@ function Content({ role, onClose, onSaved }: Omit<Props, "open">) {
           </span>
         </div>
         {isSystem ? (
-          <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">El rol de sistema ve y edita todos los tableros.</p>
+          <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">
+            El rol de sistema ve y edita todos los tableros.
+          </p>
         ) : dashError ? (
-          <p className="text-sm text-destructive">{dashError}. El acceso a tableros no se modificará al guardar.</p>
+          <p className="text-sm text-destructive">
+            {dashError}. El acceso a tableros no se modificará al guardar.
+          </p>
         ) : dashOptions.length === 0 ? (
-          <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">Aún no hay tableros creados.</p>
+          <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">
+            Aún no hay tableros creados.
+          </p>
         ) : (
           <Table>
             <TableHeader>
@@ -293,7 +322,10 @@ function Content({ role, onClose, onSaved }: Omit<Props, "open">) {
               {[...new Set(dashOptions.map((d) => d.section))].map((section) => (
                 <Fragment key={section}>
                   <TableRow>
-                    <TableCell colSpan={3} className="bg-muted/50 text-xs font-semibold uppercase tracking-wide">
+                    <TableCell
+                      colSpan={3}
+                      className="bg-muted/50 text-xs font-semibold uppercase tracking-wide"
+                    >
                       {section}
                     </TableCell>
                   </TableRow>

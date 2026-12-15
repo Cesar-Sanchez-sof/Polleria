@@ -1,13 +1,10 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
-  getLimaDateParts,
   getLimaCurrentMonthRange,
+  getLimaDateParts,
   getLimaTodayRange,
 } from "@/lib/dashboards/date-utils";
-import {
-  adaptLegacyWidget,
-  createConfigForDataset,
-} from "@/lib/dashboards/legacy-adapter";
+import { adaptLegacyWidget, createConfigForDataset } from "@/lib/dashboards/legacy-adapter";
 import { widgetConfigSchema } from "@/lib/dashboards/widget-schema";
 
 describe("UI Parte A: Utilidades de Fechas en Lima (Intl.DateTimeFormat)", () => {

@@ -1,22 +1,27 @@
 "use client";
 
-import React, { useState } from "react";
+import type { DashboardSection } from "@prisma/client";
+import { BarChart3, LayoutDashboard, Sliders } from "lucide-react";
 import Link from "next/link";
-import { LayoutDashboard, Sliders, BarChart3 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import React, { useState } from "react";
+import { CrossFilterChip } from "@/components/dashboards/CrossFilterChip";
+import { CrossFilterClearButton } from "@/components/dashboards/CrossFilterClearButton";
+import { DashboardActionBar } from "@/components/dashboards/DashboardActionBar";
 import { DashboardSidebar } from "@/components/dashboards/DashboardSidebar";
 import { WidgetRenderer } from "@/components/dashboards/WidgetRenderer";
-import { CrossFilterClearButton } from "@/components/dashboards/CrossFilterClearButton";
-import { CrossFilterChip } from "@/components/dashboards/CrossFilterChip";
-import { DashboardActionBar } from "@/components/dashboards/DashboardActionBar";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import type {
+  DashboardWithSection,
+  DashboardWithWidgetsAndSection,
+} from "@/lib/services/settings/dashboard.service";
 import { cn } from "@/lib/utils";
 
 interface DashboardDetailClientViewProps {
-  sections: any[];
-  dashboards: any[];
-  dashboard: any;
+  sections: DashboardSection[];
+  dashboards: DashboardWithSection[];
+  dashboard: DashboardWithWidgetsAndSection;
   canEdit: boolean;
 }
 
@@ -32,9 +37,7 @@ export function DashboardDetailClientView({
   return (
     <div className="flex flex-1 w-full h-full overflow-hidden">
       {/* 1. Sidebar Dinámico Izquierdo (Ocultable en Pantalla Completa) */}
-      {!isFullscreen && (
-        <DashboardSidebar sections={sections} dashboards={dashboards} />
-      )}
+      {!isFullscreen && <DashboardSidebar sections={sections} dashboards={dashboards} />}
 
       {/* 2. Área Principal de Lectura */}
       <main className="flex-1 flex flex-col h-full overflow-y-auto bg-muted/15 select-none">
@@ -48,7 +51,11 @@ export function DashboardDetailClientView({
             fixed={false}
           >
             <div className="flex items-center gap-2">
-              {dashboard.section && <Badge variant="outline" className="hidden sm:inline-flex text-[11px] font-normal">{dashboard.section.name}</Badge>}
+              {dashboard.section && (
+                <Badge variant="outline" className="hidden sm:inline-flex text-[11px] font-normal">
+                  {dashboard.section.name}
+                </Badge>
+              )}
               <Badge
                 variant="outline"
                 className={`hidden sm:inline-flex text-[10px] h-4.5 px-2 font-medium ${
@@ -104,14 +111,17 @@ export function DashboardDetailClientView({
                 Lienzo de widgets listo
               </h3>
               <p className="text-xs text-muted-foreground max-w-md mb-5 leading-relaxed">
-                Este tablero no contiene widgets configurados todavía. Pasa al modo
-                de edición interactivo para arrastrar y soltar tus indicadores clave,
-                gráficos de ventas y tablas de control.
+                Este tablero no contiene widgets configurados todavía. Pasa al modo de edición
+                interactivo para arrastrar y soltar tus indicadores clave, gráficos de ventas y
+                tablas de control.
               </p>
 
               {canEdit && (
                 <Link href={`/dashboards/${dashboard.id}/edit`}>
-                  <Button size="sm" className="h-8 gap-1.5 text-xs font-medium cursor-pointer shadow-xs">
+                  <Button
+                    size="sm"
+                    className="h-8 gap-1.5 text-xs font-medium cursor-pointer shadow-xs"
+                  >
                     <Sliders className="size-3.5" />
                     <span>Configurar Widgets</span>
                   </Button>
@@ -127,16 +137,14 @@ export function DashboardDetailClientView({
                 gridAutoRows: "80px",
               }}
             >
-              {widgets.map((widget: any) => {
+              {widgets.map((widget) => {
                 const colStart = (widget.x ?? 0) + 1;
                 const colSpan = widget.w ?? 4;
                 const rowStart = (widget.y ?? 0) + 1;
                 const rowSpan = widget.h ?? 2;
 
                 const isDesignWidget =
-                  widget.type === "text" ||
-                  widget.type === "divider" ||
-                  widget.type === "image";
+                  widget.type === "text" || widget.type === "divider" || widget.type === "image";
 
                 return (
                   <div
@@ -145,7 +153,7 @@ export function DashboardDetailClientView({
                       "rounded-xl overflow-hidden flex flex-col",
                       isDesignWidget
                         ? "bg-transparent border-none shadow-none"
-                        : "border border-border bg-card shadow-xs"
+                        : "border border-border bg-card shadow-xs",
                     )}
                     style={{
                       gridColumn: `${colStart} / span ${colSpan}`,

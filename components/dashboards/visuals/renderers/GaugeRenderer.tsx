@@ -1,13 +1,9 @@
 import React from "react";
-import { ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
-import type { VisualRendererProps } from "./renderer-types";
+import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
 import { evaluateConditionalColor } from "@/lib/dashboards/format-utils";
+import type { VisualRendererProps } from "./renderer-types";
 
-export function GaugeRenderer({
-  data,
-  format,
-  palette,
-}: VisualRendererProps) {
+export function GaugeRenderer({ data, format, palette }: VisualRendererProps) {
   const rows = data.rows;
   const metrics = data.meta.metrics;
   const firstRow = rows[0] || {};
@@ -78,15 +74,22 @@ export function GaugeRenderer({
           </span>
           {targetVal !== undefined && (
             <span className="text-[10px] text-muted-foreground/80">
-              Meta: {prefix}{targetVal}
+              Meta: {prefix}
+              {targetVal}
             </span>
           )}
         </div>
       </div>
 
       <div className="w-full flex justify-between px-6 text-[10px] font-bold text-muted-foreground -mt-3">
-        <span>{prefix}{minVal}</span>
-        <span>{prefix}{Math.round(maxVal)}</span>
+        <span>
+          {prefix}
+          {minVal}
+        </span>
+        <span>
+          {prefix}
+          {Math.round(maxVal)}
+        </span>
       </div>
     </div>
   );

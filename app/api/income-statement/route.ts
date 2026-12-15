@@ -1,9 +1,9 @@
 import type { NextRequest } from "next/server";
+import { authorize } from "@/lib/auth/permissions";
 import {
   ErrorIncomeStatement,
   getIncomeStatement,
 } from "@/lib/services/accounting/income-statement.service";
-import { authorize } from "@/lib/auth/permissions";
 
 export const dynamic = "force-dynamic";
 
@@ -76,9 +76,6 @@ export async function GET(request: NextRequest) {
       return Response.json({ error: error.message }, { status: error.status });
     }
     console.error("[api/income-statement] error:", error);
-    return Response.json(
-      { error: "No se pudo generar el Estado de Resultados." },
-      { status: 500 }
-    );
+    return Response.json({ error: "No se pudo generar el Estado de Resultados." }, { status: 500 });
   }
 }

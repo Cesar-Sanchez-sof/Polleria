@@ -1,12 +1,12 @@
 import { CURRENCY_CODE, PURCHASE_CREDIT_WINDOW_MONTHS } from "../constants";
 import { formatPeriod, isoInMonth, monthsBetween, toCents } from "../format";
 import { formatVoucherNumber, resolveInvoiceLinks } from "../journal";
-import type { PleSnapshot } from "../snapshot";
 import { IssueCollector } from "../serializer";
+import type { PleSnapshot } from "../snapshot";
 import {
   givesTaxCredit,
-  identityDocFromNumber,
   IDENTITY_DOC,
+  identityDocFromNumber,
   VOUCHER_TYPE,
   voucherTypeCode,
 } from "../tables";
@@ -94,7 +94,7 @@ export function purchaseStatus(
   voucherType: string,
   issuedAt: string,
   year: number,
-  month: number
+  month: number,
 ): PurchaseRegisterRow["status"] | null {
   if (!givesTaxCredit(voucherType)) return "0";
   const periodStart = `${year}-${String(month).padStart(2, "0")}-01`;
@@ -106,7 +106,7 @@ export function purchaseStatus(
 
 export function buildPurchaseRegisterRows(
   snapshot: PleSnapshot,
-  collector: IssueCollector
+  collector: IssueCollector,
 ): PurchaseRegisterRow[] {
   const { year, month } = snapshot.period;
   const period = formatPeriod(year, month);
@@ -134,7 +134,7 @@ export function buildPurchaseRegisterRows(
       collector.warning(
         ref,
         `Voucher type "${invoice.voucherType}" is reported as 00 (Other) without tax credit.`,
-        6
+        6,
       );
     }
 
@@ -157,7 +157,7 @@ export function buildPurchaseRegisterRows(
       collector.warning(
         ref,
         "Voucher total differs from taxable base plus IGV; the register uses base plus IGV.",
-        24
+        24,
       );
     }
 

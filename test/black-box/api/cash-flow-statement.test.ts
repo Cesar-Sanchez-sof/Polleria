@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { NextRequest } from "next/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { accountFindManyMock, detailGroupByMock } = vi.hoisted(() => ({
   accountFindManyMock: vi.fn(),
@@ -37,12 +37,14 @@ function mockGroupBy({
   period = [] as unknown[],
   final = [] as unknown[],
 } = {}) {
-  detailGroupByMock.mockImplementation(async ({ where }: { where: { entry: { entryDate: Record<string, unknown> } } }) => {
-    const range = where.entry.entryDate;
-    if ("gte" in range) return period;
-    if ("lt" in range) return initial;
-    return final;
-  });
+  detailGroupByMock.mockImplementation(
+    async ({ where }: { where: { entry: { entryDate: Record<string, unknown> } } }) => {
+      const range = where.entry.entryDate;
+      if ("gte" in range) return period;
+      if ("lt" in range) return initial;
+      return final;
+    },
+  );
 }
 
 const sum = (rows: Array<{ accountId: number; debit: number; credit: number }>) =>
@@ -147,12 +149,13 @@ describe("GET /api/cash-flow-statement (estado de flujos de efectivo)", () => {
     await GET(createRequest("?desde=2026-01-01&hasta=2026-01-31"));
 
     expect(accountFindManyMock).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { active: true } })
+      expect.objectContaining({ where: { active: true } }),
     );
     expect(detailGroupByMock).toHaveBeenCalledTimes(3);
 
     const [initialArgs, periodArgs, finalArgs] = detailGroupByMock.mock.calls.map(
-      ([args]) => args as { where: { entry: { status: boolean; entryDate: Record<string, unknown> } } }
+      ([args]) =>
+        args as { where: { entry: { status: boolean; entryDate: Record<string, unknown> } } },
     );
 
     // Saldo inicial: estrictamente anterior a `desde`

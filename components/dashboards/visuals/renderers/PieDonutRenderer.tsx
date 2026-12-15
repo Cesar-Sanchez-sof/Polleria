@@ -1,7 +1,7 @@
 import React from "react";
-import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip, Legend } from "recharts";
-import { type VisualRendererProps, getLegendProps, getMetricFriendlyLabel } from "./renderer-types";
+import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { calculateDonutAngles } from "@/lib/dashboards/format-utils";
+import { getLegendProps, getMetricFriendlyLabel, type VisualRendererProps } from "./renderer-types";
 
 export function PieDonutRenderer({
   visualType,
@@ -22,7 +22,7 @@ export function PieDonutRenderer({
   const innerRadiusStr = isDonut ? `${customInner ?? 60}%` : "0%";
 
   const { startAngle, endAngle } = calculateDonutAngles(
-    format.chartSpecific?.donut?.startAngle ?? 90
+    format.chartSpecific?.donut?.startAngle ?? 90,
   );
 
   const pieData = rows.map((r, i) => {
@@ -78,7 +78,12 @@ export function PieDonutRenderer({
               : false
           }
           labelLine={dataLabelsShow && dataLabelPos !== "center"}
-          onClick={(entry: { name?: string; _field?: string; _rawValue?: unknown; _display?: string }) => {
+          onClick={(entry: {
+            name?: string;
+            _field?: string;
+            _rawValue?: unknown;
+            _display?: string;
+          }) => {
             if (onCrossFilter && entry._field) {
               onCrossFilter(entry._field, entry._rawValue, entry._display || entry.name);
             }

@@ -105,12 +105,11 @@ export function determineCategory(
   }
 
   const text = `${name} ${description || ""}`.toLowerCase().trim();
-  // El plato principal define la categoría aunque incluya guarniciones en su descripción.
-  if (text.includes("pollo") || text.includes("mostrito") || text.includes("brasa") || text.includes("alitas")) {
-    return "pollos";
-  }
   if (text.includes("porción") || text.includes("porcion")) {
     return "adicionales";
+  }
+  if (text.includes("pollo") || text.includes("mostrito") || text.includes("alitas")) {
+    return "pollos";
   }
   return "otros";
 }

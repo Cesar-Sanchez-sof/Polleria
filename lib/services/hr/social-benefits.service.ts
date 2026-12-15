@@ -1,11 +1,12 @@
+import { formatDateToIso, parseUtcDate } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
 import { UserError } from "@/lib/services/security/users.service";
-import { formatDateToIso, parseUtcDate } from "@/lib/dates";
-import { fullName, isoDate, todayLimaIso } from "./common";
-import { MINIMUM_WAGE, addDaysIso, type ContractTypeCode } from "./labor-rules";
 import { employeeAttendance } from "./attendance.service";
+import { fullName, isoDate, todayLimaIso } from "./common";
+import { addDaysIso, type ContractTypeCode, MINIMUM_WAGE } from "./labor-rules";
 import { familyAllowanceAmount } from "./payroll-rules";
 import {
+  type BenefitPeriod,
   calculateCts,
   calculateGratification,
   calculateSettlement,
@@ -14,7 +15,6 @@ import {
   gratificationFactor,
   gratificationPeriod,
   periodsAt,
-  type BenefitPeriod,
   type SettlementResult,
 } from "./social-benefits-rules";
 
@@ -54,10 +54,12 @@ export interface BenefitListDto {
 }
 
 function validPeriod(kindRaw: unknown, yearRaw: unknown, halfRaw: unknown) {
-  if (kindRaw !== "gratificacion" && kindRaw !== "cts") throw new UserError("El tipo debe ser «gratificacion» o «cts»");
+  if (kindRaw !== "gratificacion" && kindRaw !== "cts")
+    throw new UserError("El tipo debe ser «gratificacion» o «cts»");
   const year = Number(yearRaw);
   const half = Number(halfRaw);
-  if (!Number.isInteger(year) || year < 2000 || year > 2100) throw new UserError("El año no es válido");
+  if (!Number.isInteger(year) || year < 2000 || year > 2100)
+    throw new UserError("El año no es válido");
   if (half !== 1 && half !== 2) throw new UserError("El semestre debe ser 1 o 2");
   return { kind: kindRaw as BenefitKind, year, half: half as 1 | 2 };
 }
@@ -66,21 +68,30 @@ function validPeriod(kindRaw: unknown, yearRaw: unknown, halfRaw: unknown) {
 const ABSENCE_CHUNK_DAYS = 60;
 
 /** Faltas injustificadas de un trabajador en un rango (hasta hoy como máximo). */
-async function absencesIn(employeeId: number, from: string, to: string, today: string): Promise<number> {
+async function absencesIn(
+  employeeId: number,
+  from: string,
+  to: string,
+  today: string,
+): Promise<number> {
   const end = to < today ? to : today;
   if (end < from) return 0;
   // employeeAttendance rechaza rangos de más de 62 días y un semestre dura ~180: se consulta por tramos.
   const ranges: Array<[string, string]> = [];
-  for (let chunkFrom = from; chunkFrom <= end; chunkFrom = addDaysIso(chunkFrom, ABSENCE_CHUNK_DAYS)) {
+  for (
+    let chunkFrom = from;
+    chunkFrom <= end;
+    chunkFrom = addDaysIso(chunkFrom, ABSENCE_CHUNK_DAYS)
+  ) {
     const last = addDaysIso(chunkFrom, ABSENCE_CHUNK_DAYS - 1);
     ranges.push([chunkFrom, last < end ? last : end]);
   }
   const attendanceChunks = await Promise.all(
-    ranges.map(([chunkFrom, chunkTo]) => employeeAttendance(employeeId, chunkFrom, chunkTo))
+    ranges.map(([chunkFrom, chunkTo]) => employeeAttendance(employeeId, chunkFrom, chunkTo)),
   );
   return attendanceChunks.reduce(
     (total, attendance) => total + attendance.days.filter((day) => day.status === "Falta").length,
-    0
+    0,
   );
 }
 
@@ -96,7 +107,12 @@ async function usedVacationDays(employeeId: number): Promise<number> {
  * Gratificaciones o CTS de un semestre: cuánto se debe pagar/depositar a cada trabajador
  * con contrato en planilla durante el periodo (sirve de provisión y de reporte para el pago).
  */
-export async function listSocialBenefits(kindRaw: unknown, yearRaw: unknown, halfRaw: unknown, now = new Date()): Promise<BenefitListDto> {
+export async function listSocialBenefits(
+  kindRaw: unknown,
+  yearRaw: unknown,
+  halfRaw: unknown,
+  now = new Date(),
+): Promise<BenefitListDto> {
   const { kind, year, half } = validPeriod(kindRaw, yearRaw, halfRaw);
   const period = kind === "gratificacion" ? gratificationPeriod(year, half) : ctsPeriod(year, half);
   const today = todayLimaIso(now);
@@ -108,53 +124,120 @@ export async function listSocialBenefits(kindRaw: unknown, yearRaw: unknown, hal
       OR: [{ endDate: null }, { endDate: { gte: parseUtcDate(period.from) } }],
     },
     orderBy: [{ startDate: "desc" }],
-    include: { employee: { select: { id: true, dni: true, firstName: true, middleName: true, paternalLastName: true, maternalLastName: true } } },
+    include: {
+      employee: {
+        select: {
+          id: true,
+          dni: true,
+          firstName: true,
+          middleName: true,
+          paternalLastName: true,
+          maternalLastName: true,
+        },
+      },
+    },
   });
 
   // Un trabajador con renovación aparece una vez: el servicio corre desde su primer contrato.
   const byEmployee = new Map<number, typeof contracts>();
-  for (const c of contracts) byEmployee.set(c.employeeId, [...(byEmployee.get(c.employeeId) ?? []), c]);
+  for (const c of contracts)
+    byEmployee.set(c.employeeId, [...(byEmployee.get(c.employeeId) ?? []), c]);
 
   const employeeEntries = [...byEmployee.entries()];
   const lines: BenefitLineDto[] = [];
   // Limita a cinco trabajadores a la vez; cada uno puede requerir varios tramos de asistencia.
   for (let offset = 0; offset < employeeEntries.length; offset += 5) {
     const batch = employeeEntries.slice(offset, offset + 5);
-    const batchLines: Array<BenefitLineDto | null> = await Promise.all(batch.map(async ([employeeId, list]): Promise<BenefitLineDto | null> => {
-      const c = list[0];
-      const base = n(c.baseSalary);
-      if (base <= 0) return null;
-      const start = formatDateToIso(list[list.length - 1].startDate);
-      const endDate = c.terminationDate ?? c.endDate;
-      const end = endDate ? formatDateToIso(endDate) : null;
-      const familyAllowance = c.familyAllowance ? familyAllowanceAmount() : 0;
-      const absenceDays = await absencesIn(employeeId, period.from > start ? period.from : start, period.to, today);
-      const type = c.contractType as ContractTypeCode;
+    const batchLines: Array<BenefitLineDto | null> = await Promise.all(
+      batch.map(async ([employeeId, list]): Promise<BenefitLineDto | null> => {
+        const c = list[0];
+        const base = n(c.baseSalary);
+        if (base <= 0) return null;
+        const start = formatDateToIso(list[list.length - 1].startDate);
+        const endDate = c.terminationDate ?? c.endDate;
+        const end = endDate ? formatDateToIso(endDate) : null;
+        const familyAllowance = c.familyAllowance ? familyAllowanceAmount() : 0;
+        const absenceDays = await absencesIn(
+          employeeId,
+          period.from > start ? period.from : start,
+          period.to,
+          today,
+        );
+        const type = c.contractType as ContractTypeCode;
 
-      let line: Omit<BenefitLineDto, "employee_id" | "employee_name" | "employee_dni" | "contract_id" | "regime" | "contract_type" | "base_salary" | "absence_days">;
-      if (kind === "gratificacion") {
-        const computable = computableRemuneration({ baseSalary: base, familyAllowance });
-        const g = calculateGratification({ regime: c.laborRegime, type, computable, serviceStart: start, serviceEnd: end, period, absenceDays });
-        line = { computable, months: g.months, days: 0, amount: g.amount, bonus: g.bonus, total: g.total, notes: g.notes };
-      } else {
-        const lastGratification = computableRemuneration({ baseSalary: base, familyAllowance }) * gratificationFactor(c.laborRegime, type);
-        const computable = computableRemuneration({ baseSalary: base, familyAllowance, lastGratification });
-        const t = calculateCts({ regime: c.laborRegime, type, computable, serviceStart: start, serviceEnd: end, period, absenceDays });
-        line = { computable, months: t.months, days: t.days, amount: t.amount, bonus: 0, total: t.amount, notes: t.notes };
-      }
-      if (!line.total && line.notes.length === 0) return null;
-      return {
-        employee_id: employeeId,
-        employee_name: fullName(c.employee),
-        employee_dni: c.employee.dni,
-        contract_id: c.id,
-        regime: c.laborRegime,
-        contract_type: c.contractType,
-        base_salary: base,
-        absence_days: absenceDays,
-        ...line,
-      } satisfies BenefitLineDto;
-    }));
+        let line: Omit<
+          BenefitLineDto,
+          | "employee_id"
+          | "employee_name"
+          | "employee_dni"
+          | "contract_id"
+          | "regime"
+          | "contract_type"
+          | "base_salary"
+          | "absence_days"
+        >;
+        if (kind === "gratificacion") {
+          const computable = computableRemuneration({ baseSalary: base, familyAllowance });
+          const g = calculateGratification({
+            regime: c.laborRegime,
+            type,
+            computable,
+            serviceStart: start,
+            serviceEnd: end,
+            period,
+            absenceDays,
+          });
+          line = {
+            computable,
+            months: g.months,
+            days: 0,
+            amount: g.amount,
+            bonus: g.bonus,
+            total: g.total,
+            notes: g.notes,
+          };
+        } else {
+          const lastGratification =
+            computableRemuneration({ baseSalary: base, familyAllowance }) *
+            gratificationFactor(c.laborRegime, type);
+          const computable = computableRemuneration({
+            baseSalary: base,
+            familyAllowance,
+            lastGratification,
+          });
+          const t = calculateCts({
+            regime: c.laborRegime,
+            type,
+            computable,
+            serviceStart: start,
+            serviceEnd: end,
+            period,
+            absenceDays,
+          });
+          line = {
+            computable,
+            months: t.months,
+            days: t.days,
+            amount: t.amount,
+            bonus: 0,
+            total: t.amount,
+            notes: t.notes,
+          };
+        }
+        if (!line.total && line.notes.length === 0) return null;
+        return {
+          employee_id: employeeId,
+          employee_name: fullName(c.employee),
+          employee_dni: c.employee.dni,
+          contract_id: c.id,
+          regime: c.laborRegime,
+          contract_type: c.contractType,
+          base_salary: base,
+          absence_days: absenceDays,
+          ...line,
+        } satisfies BenefitLineDto;
+      }),
+    );
     lines.push(...batchLines.filter((line): line is BenefitLineDto => line !== null));
   }
   lines.sort((a, b) => a.employee_name.localeCompare(b.employee_name, "es"));
@@ -197,25 +280,45 @@ export interface SettlementDto extends SettlementResult {
 }
 
 /** Liquidación de beneficios sociales de un contrato (al cese o simulada a una fecha). */
-export async function contractSettlement(contractId: number, opts: SettlementOptions = {}, now = new Date()): Promise<SettlementDto> {
+export async function contractSettlement(
+  contractId: number,
+  opts: SettlementOptions = {},
+  now = new Date(),
+): Promise<SettlementDto> {
   const contract = await prisma.employmentContract.findUnique({
     where: { id: contractId },
-    include: { employee: { select: { id: true, dni: true, firstName: true, middleName: true, paternalLastName: true, maternalLastName: true } } },
+    include: {
+      employee: {
+        select: {
+          id: true,
+          dni: true,
+          firstName: true,
+          middleName: true,
+          paternalLastName: true,
+          maternalLastName: true,
+        },
+      },
+    },
   });
   if (!contract) throw new UserError("Contrato no encontrado", 404);
-  if (contract.contractType === "LocacionServicios") throw new UserError("La locación de servicios no genera beneficios sociales");
+  if (contract.contractType === "LocacionServicios")
+    throw new UserError("La locación de servicios no genera beneficios sociales");
 
   const today = todayLimaIso(now);
   const registered = contract.terminationDate ? formatDateToIso(contract.terminationDate) : null;
   const cutoff = isoDate(opts.cutoff, "La fecha de cese") ?? registered ?? today;
   const start = formatDateToIso(contract.startDate);
-  if (cutoff < start) throw new UserError("La fecha de cese no puede ser anterior al inicio del contrato");
+  if (cutoff < start)
+    throw new UserError("La fecha de cese no puede ser anterior al inicio del contrato");
 
   // El servicio continuo se cuenta desde el primer contrato de la cadena de renovaciones.
   let serviceStart = start;
   let prevId = contract.renewedFromId;
   while (prevId) {
-    const prev = await prisma.employmentContract.findUnique({ where: { id: prevId }, select: { startDate: true, renewedFromId: true } });
+    const prev = await prisma.employmentContract.findUnique({
+      where: { id: prevId },
+      select: { startDate: true, renewedFromId: true },
+    });
     if (!prev) break;
     serviceStart = formatDateToIso(prev.startDate);
     prevId = prev.renewedFromId;
@@ -228,11 +331,17 @@ export async function contractSettlement(contractId: number, opts: SettlementOpt
     absencesIn(contract.employeeId, sixthStart(periods.gratification), cutoff, today),
     absencesIn(contract.employeeId, sixthStart(periods.cts), cutoff, today),
     usedVacationDays(contract.employeeId),
-    prisma.salaryAdvance.findMany({ where: { employeeId: contract.employeeId, status: "Pagado" }, select: { amount: true, deductedAmount: true } }),
+    prisma.salaryAdvance.findMany({
+      where: { employeeId: contract.employeeId, status: "Pagado" },
+      select: { amount: true, deductedAmount: true },
+    }),
   ]);
-  const pendingAdvances = r2(advances.reduce((s, a) => s + Math.max(0, n(a.amount) - n(a.deductedAmount)), 0));
+  const pendingAdvances = r2(
+    advances.reduce((s, a) => s + Math.max(0, n(a.amount) - n(a.deductedAmount)), 0),
+  );
   const other = Number(opts.other_deductions ?? 0);
-  if (!Number.isFinite(other) || other < 0) throw new UserError("Otros descuentos debe ser un monto válido");
+  if (!Number.isFinite(other) || other < 0)
+    throw new UserError("Otros descuentos debe ser un monto válido");
 
   const result = calculateSettlement({
     regime: contract.laborRegime,

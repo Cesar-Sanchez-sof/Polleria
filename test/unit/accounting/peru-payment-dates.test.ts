@@ -1,6 +1,9 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import { toPeruDateOnly } from "@/lib/services/accounting/accounting-posting.service";
-import { formatDateTimePeru, formatTimePeru } from "@/lib/services/accounting/journal-entries.service";
+import {
+  formatDateTimePeru,
+  formatTimePeru,
+} from "@/lib/services/accounting/journal-entries.service";
 
 describe("Verificación de Fechas de Cobro y Asientos Contables (Huso Horario Perú America/Lima)", () => {
   it("debe calcular la fecha exacta de Perú para ventas en horario de tarde/noche (ej: 21:00 Perú)", () => {
@@ -68,4 +71,3 @@ describe("Verificación de Fechas de Cobro y Asientos Contables (Huso Horario Pe
     expect(formattedTime).toBe("17:30:15");
   });
 });
-

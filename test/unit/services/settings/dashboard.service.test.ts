@@ -73,19 +73,19 @@ vi.mock("@/lib/prisma", () => ({
 }));
 
 import {
-  getSections,
-  createSection,
-  reorderSections,
-  deleteSections,
-  getDashboards,
   createDashboard,
-  toggleDashboardPublished,
+  createSection,
   deleteDashboards,
-  getShareLinks,
-  toggleShareLinkActive,
+  deleteSections,
   deleteShareLinks,
+  getDashboards,
   getRolesForAccess,
+  getSections,
+  getShareLinks,
   getUsersForAccess,
+  reorderSections,
+  toggleDashboardPublished,
+  toggleShareLinkActive,
 } from "@/lib/services/settings/dashboard.service";
 
 describe("Dashboard Service (Módulo de Tableros)", () => {
@@ -276,9 +276,7 @@ describe("Dashboard Service (Módulo de Tableros)", () => {
 
   describe("getRolesForAccess y getUsersForAccess", () => {
     it("obtiene la lista de roles formateada", async () => {
-      mocks.roleFindMany.mockResolvedValue([
-        { id: 1, name: "Admin", description: "All" },
-      ]);
+      mocks.roleFindMany.mockResolvedValue([{ id: 1, name: "Admin", description: "All" }]);
       const roles = await getRolesForAccess();
       expect(roles).toHaveLength(1);
       expect(roles[0].name).toBe("Admin");

@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
-import { unauthorized } from "@/lib/auth/responses";
+import { primeAuthCache, resolveWithAuthCache } from "@/lib/auth/auth-cache";
 import { currentSession } from "@/lib/auth/current-session";
 import { satisfiesPermission } from "@/lib/auth/permissions-catalog";
+import { unauthorized } from "@/lib/auth/responses";
 import type { SessionPayload } from "@/lib/auth/session";
-import { resolveWithAuthCache, primeAuthCache } from "@/lib/auth/auth-cache";
+import { prisma } from "@/lib/prisma";
 
 export interface AccessUser {
   /** Rol de sistema (ADMIN): tiene todos los permisos. */
@@ -61,7 +61,10 @@ export async function authorize(code: string | string[]): Promise<AuthorizationR
   if (!codes.some((c) => hasPermission(access, c))) {
     return {
       ok: false,
-      response: NextResponse.json({ error: "No tienes permiso para realizar esta acción" }, { status: 403 }),
+      response: NextResponse.json(
+        { error: "No tienes permiso para realizar esta acción" },
+        { status: 403 },
+      ),
     };
   }
   return { ok: true, session, superuser: access.superuser };
@@ -74,7 +77,11 @@ export async function authorize(code: string | string[]): Promise<AuthorizationR
 export async function requirePermission(code: string | string[]): Promise<SessionPayload> {
   const auth = await authorize(code);
   if (!auth.ok) {
-    throw new Error(auth.response.status === 401 ? "No autenticado" : "No tienes permiso para realizar esta acción");
+    throw new Error(
+      auth.response.status === 401
+        ? "No autenticado"
+        : "No tienes permiso para realizar esta acción",
+    );
   }
   return auth.session;
 }

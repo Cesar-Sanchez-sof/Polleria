@@ -1,8 +1,8 @@
 "use server";
 
-import { prisma } from "@/lib/prisma";
-import { ProductType, InventoryMovementType, AffectationIgv } from "@prisma/client";
+import { AffectationIgv, InventoryMovementType, ProductType } from "@prisma/client";
 import { requirePermission } from "@/lib/auth/permissions";
+import { prisma } from "@/lib/prisma";
 
 export interface ProductInput {
   name: string;
@@ -28,6 +28,7 @@ export async function getProducts() {
       minimumStock: Number(s.minimumStock),
       lastCost: Number(s.lastCost),
       averageCost: Number(s.averageCost),
+      price: s.price === null ? null : Number(s.price),
     }));
   } catch (error) {
     console.error("Error al obtener insumos:", error);
@@ -69,6 +70,7 @@ export async function createProduct(data: ProductInput) {
     minimumStock: Number(res.minimumStock),
     lastCost: Number(res.lastCost),
     averageCost: Number(res.averageCost),
+    price: res.price === null ? null : Number(res.price),
   };
 }
 
@@ -99,6 +101,7 @@ export async function updateProductMinimum(productId: number, minimumStock: numb
     minimumStock: Number(updated.minimumStock),
     lastCost: Number(updated.lastCost),
     averageCost: Number(updated.averageCost),
+    price: updated.price === null ? null : Number(updated.price),
   };
 }
 
@@ -129,6 +132,7 @@ export async function updateProductUnit(productId: number, unitOfMeasure: string
     minimumStock: Number(updated.minimumStock),
     lastCost: Number(updated.lastCost),
     averageCost: Number(updated.averageCost),
+    price: updated.price === null ? null : Number(updated.price),
   };
 }
 
@@ -136,7 +140,7 @@ export async function registerInventoryAdjustment(
   productId: number,
   actualQuantity: number,
   reason: string,
-  movementType: InventoryMovementType = InventoryMovementType.Adjustment
+  movementType: InventoryMovementType = InventoryMovementType.Adjustment,
 ) {
   await requirePermission("inventario.editar");
   if (actualQuantity < 0) {
@@ -183,6 +187,7 @@ export async function registerInventoryAdjustment(
         minimumStock: Number(updatedProduct.minimumStock),
         lastCost: Number(updatedProduct.lastCost),
         averageCost: Number(updatedProduct.averageCost),
+        price: updatedProduct.price === null ? null : Number(updatedProduct.price),
       },
     };
   });
@@ -209,6 +214,7 @@ export async function setProductStatus(productId: number, active: boolean) {
     minimumStock: Number(updated.minimumStock),
     lastCost: Number(updated.lastCost),
     averageCost: Number(updated.averageCost),
+    price: updated.price === null ? null : Number(updated.price),
   };
 }
 

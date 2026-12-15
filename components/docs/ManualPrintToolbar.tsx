@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Printer } from "lucide-react";
+import { useEffect, useState } from "react";
 import { usePermissions } from "@/components/personalized/PermissionsProvider";
 import { Button } from "@/components/ui/button";
 import { ASSET_FALLBACKS, DEFAULT_BRANDING } from "@/lib/branding/defaults";
@@ -196,7 +196,7 @@ export function ManualPrintHeader({
         <div className="flex items-center justify-between gap-4 border-b border-[#f0e2de] px-5 py-4">
           <div className="flex items-center gap-3.5">
             <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#e7d4cf] bg-[#fff8f6] p-1">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {}
               <img
                 src={logoSrc}
                 alt={corporate.fullName}
@@ -212,7 +212,7 @@ export function ManualPrintHeader({
                 {corporate.fullName}
               </h2>
               <p className="text-[10.5px] italic text-[#5d4a48]">{corporate.slogan}</p>
-              {(corporate.ruc || corporate.businessName || corporate.address) ? (
+              {corporate.ruc || corporate.businessName || corporate.address ? (
                 <p className="mt-1 text-[9.5px] text-slate-600">
                   {[
                     corporate.businessName,
@@ -231,12 +231,8 @@ export function ManualPrintHeader({
             <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#9a0001]">
               {docCode}
             </p>
-            {scopeLabel ? (
-              <p className="mt-0.5 font-bold text-[#0d1c2e]">{scopeLabel}</p>
-            ) : null}
-            {generatedAt ? (
-              <p className="mt-0.5 text-slate-600">Emisión: {generatedAt}</p>
-            ) : null}
+            {scopeLabel ? <p className="mt-0.5 font-bold text-[#0d1c2e]">{scopeLabel}</p> : null}
+            {generatedAt ? <p className="mt-0.5 text-slate-600">Emisión: {generatedAt}</p> : null}
             <p className="mt-0.5 text-[9px] uppercase tracking-wider text-slate-500">
               Documento Oficial
             </p>
@@ -244,7 +240,7 @@ export function ManualPrintHeader({
         </div>
 
         {/* Bloque principal del título del manual */}
-        <div className="bg-gradient-to-r from-[#fff8f6] via-white to-[#fffbeb] px-5 py-4">
+        <div className="bg-linear-to-r from-[#fff8f6] via-white to-[#fffbeb] px-5 py-4">
           <p className="text-[9.5px] font-bold uppercase tracking-[0.18em] text-[#b45309]">
             Manual Corporativo de Operaciones
           </p>
@@ -261,7 +257,10 @@ export function ManualPrintHeader({
           </p>
           <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-[11px]">
             {tocItems.map((item, idx) => (
-              <div key={item.id} className="flex items-baseline justify-between gap-2 border-b border-dotted border-slate-300 py-1">
+              <div
+                key={item.id}
+                className="flex items-baseline justify-between gap-2 border-b border-dotted border-slate-300 py-1"
+              >
                 <span className="font-semibold text-[#0d1c2e]">
                   <span className="mr-1.5 font-bold text-[#9a0001]">{idx + 1}.</span>
                   {item.title}
@@ -291,7 +290,8 @@ export function ManualPrintFooter({ docCode }: Readonly<{ docCode: string }>) {
     <footer className="hidden print:block manual-print-avoid-break mt-6 border-t-2 border-[#9a0001]/30 pt-3 text-[10px] text-slate-600">
       <div className="flex items-center justify-between gap-4">
         <p>
-          <span className="font-bold text-[#9a0001]">{corporate.fullName}</span> · {corporate.slogan}
+          <span className="font-bold text-[#9a0001]">{corporate.fullName}</span> ·{" "}
+          {corporate.slogan}
         </p>
         <p className="font-medium text-slate-500">
           {docCode} · {corporate.rights}

@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { Download, Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
 import {
   AppButton,
   type AppButtonRounded,
@@ -13,27 +13,81 @@ import {
   CodeBlock,
   DocPage,
   Panel,
+  type PropDoc,
   PropsTable,
   Section,
   TextField,
   Toggle,
-  type PropDoc,
   UsedByViews,
 } from "@/components/style-guide/doc-kit";
 
 const PROPS: readonly PropDoc[] = [
-  { name: "children", type: "ReactNode", description: "Texto del botón. Sin texto, el botón es solo icono (cuadrado) y requiere ariaLabel." },
-  { name: "icon / iconPosition", type: "ReactNode / \"start\" | \"end\"", default: "\"start\"", description: "Icono y su lado (el «+» de «Nuevo Proveedor»)." },
-  { name: "variant", type: "\"primary\" | \"secondary\" | \"soft\" | \"ghost\" | \"danger\" | \"success\"", default: "\"primary\"", description: "Primary es la acción principal (rojo de acento); secondary con borde; soft tintado; ghost sin fondo." },
-  { name: "size", type: "\"sm\" | \"md\" | \"lg\"", default: "\"md\"", description: "Alto y tamaño del texto (h-8, h-10, h-11)." },
-  { name: "rounded", type: "\"lg\" | \"xl\" | \"full\"", default: "\"xl\"", description: "Radio de las esquinas." },
-  { name: "loading", type: "boolean", default: "false", description: "Muestra un spinner y bloquea los clics." },
+  {
+    name: "children",
+    type: "ReactNode",
+    description:
+      "Texto del botón. Sin texto, el botón es solo icono (cuadrado) y requiere ariaLabel.",
+  },
+  {
+    name: "icon / iconPosition",
+    type: 'ReactNode / "start" | "end"',
+    default: '"start"',
+    description: "Icono y su lado (el «+» de «Nuevo Proveedor»).",
+  },
+  {
+    name: "variant",
+    type: '"primary" | "secondary" | "soft" | "ghost" | "danger" | "success"',
+    default: '"primary"',
+    description:
+      "Primary es la acción principal (rojo de acento); secondary con borde; soft tintado; ghost sin fondo.",
+  },
+  {
+    name: "size",
+    type: '"sm" | "md" | "lg"',
+    default: '"md"',
+    description: "Alto y tamaño del texto (h-8, h-10, h-11).",
+  },
+  {
+    name: "rounded",
+    type: '"lg" | "xl" | "full"',
+    default: '"xl"',
+    description: "Radio de las esquinas.",
+  },
+  {
+    name: "loading",
+    type: "boolean",
+    default: "false",
+    description: "Muestra un spinner y bloquea los clics.",
+  },
   { name: "disabled", type: "boolean", default: "false", description: "Deshabilita el botón." },
-  { name: "fullWidth", type: "boolean", default: "false", description: "Ocupa todo el ancho del contenedor." },
-  { name: "enableIcon", type: "boolean", default: "true", description: "Muestra u oculta el icono." },
-  { name: "enableShadow", type: "boolean", default: "true en primary", description: "Sombra suave de los botones de barra de herramientas." },
-  { name: "href", type: "string", description: "Renderiza un enlace de Next.js en lugar de un botón." },
-  { name: "type / onClick / ariaLabel / className", type: "—", description: "Atributos estándar del botón." },
+  {
+    name: "fullWidth",
+    type: "boolean",
+    default: "false",
+    description: "Ocupa todo el ancho del contenedor.",
+  },
+  {
+    name: "enableIcon",
+    type: "boolean",
+    default: "true",
+    description: "Muestra u oculta el icono.",
+  },
+  {
+    name: "enableShadow",
+    type: "boolean",
+    default: "true en primary",
+    description: "Sombra suave de los botones de barra de herramientas.",
+  },
+  {
+    name: "href",
+    type: "string",
+    description: "Renderiza un enlace de Next.js en lugar de un botón.",
+  },
+  {
+    name: "type / onClick / ariaLabel / className",
+    type: "—",
+    description: "Atributos estándar del botón.",
+  },
 ];
 
 const VARIANTS = ["primary", "secondary", "soft", "ghost", "danger", "success"] as const;
@@ -65,7 +119,10 @@ function ButtonDemo() {
 
   return (
     <>
-      <Section title="Botón principal" description="El botón de acción principal de una barra de herramientas («+ Nuevo Proveedor»). Se declara texto e icono; el componente construye colores, estados y foco.">
+      <Section
+        title="Botón principal"
+        description="El botón de acción principal de una barra de herramientas («+ Nuevo Proveedor»). Se declara texto e icono; el componente construye colores, estados y foco."
+      >
         <Panel title="Vista previa">
           <div className="flex min-h-14 items-center">
             <AppButton
@@ -97,7 +154,12 @@ function ButtonDemo() {
             <Choice label="variant" value={variant} options={VARIANTS} onChange={setVariant} />
             <Choice label="size" value={size} options={SIZES} onChange={setSize} />
             <Choice label="rounded" value={rounded} options={ROUNDS} onChange={setRounded} />
-            <Choice label="iconPosition" value={position} options={POSITIONS} onChange={setPosition} />
+            <Choice
+              label="iconPosition"
+              value={position}
+              options={POSITIONS}
+              onChange={setPosition}
+            />
             <Toggle label="enableIcon" checked={enableIcon} onChange={setEnableIcon} />
             <Toggle label="enableShadow" checked={enableShadow} onChange={setEnableShadow} />
             <Toggle label="loading" checked={loading} onChange={setLoading} />
@@ -105,7 +167,12 @@ function ButtonDemo() {
             <Toggle label="fullWidth" checked={fullWidth} onChange={setFullWidth} />
             <Toggle label="solo icono (sin children)" checked={iconOnly} onChange={setIconOnly} />
             <Toggle label="href" checked={asLink} onChange={setAsLink} />
-            <Choice label="type" value={type} options={["button", "submit", "reset"] as const} onChange={setType} />
+            <Choice
+              label="type"
+              value={type}
+              options={["button", "submit", "reset"] as const}
+              onChange={setType}
+            />
             <TextField label="children" value={text} onChange={setText} width="w-40" />
             <TextField label="ariaLabel" value={ariaLabel} onChange={setAriaLabel} width="w-40" />
             <TextField label="className" value={extraClass} onChange={setExtraClass} width="w-32" />
@@ -119,12 +186,24 @@ function ButtonDemo() {
           {SIZES.map((value) => (
             <div key={value} className="flex flex-wrap items-center gap-3">
               <code className="w-8 font-mono text-xs text-muted-foreground">{value}</code>
-              <AppButton size={value} icon={<Plus />}>Nuevo</AppButton>
-              <AppButton size={value} variant="secondary" icon={<Download />}>Exportar</AppButton>
-              <AppButton size={value} variant="soft">Detalle</AppButton>
-              <AppButton size={value} variant="ghost">Cancelar</AppButton>
-              <AppButton size={value} variant="danger" icon={<Trash2 />}>Eliminar</AppButton>
-              <AppButton size={value} variant="success">Guardar</AppButton>
+              <AppButton size={value} icon={<Plus />}>
+                Nuevo
+              </AppButton>
+              <AppButton size={value} variant="secondary" icon={<Download />}>
+                Exportar
+              </AppButton>
+              <AppButton size={value} variant="soft">
+                Detalle
+              </AppButton>
+              <AppButton size={value} variant="ghost">
+                Cancelar
+              </AppButton>
+              <AppButton size={value} variant="danger" icon={<Trash2 />}>
+                Eliminar
+              </AppButton>
+              <AppButton size={value} variant="success">
+                Guardar
+              </AppButton>
             </div>
           ))}
         </div>

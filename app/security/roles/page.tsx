@@ -1,16 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import { Eye, Pencil, ShieldCheck, Trash2 } from "lucide-react";
-import { ModuleHeader } from "@/components/shared/ModuleHeader";
-import { AdvancedFilterBar, normalizeFilterText } from "@/components/shared/AdvancedFilterBar";
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { usePermissions } from "@/components/personalized/PermissionsProvider";
-import { Button } from "@/components/ui/button";
+import { AdvancedFilterBar, normalizeFilterText } from "@/components/shared/AdvancedFilterBar";
 import { DataTable, type DataTableColumn } from "@/components/shared/DataTable";
+import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { RowActions } from "@/components/shared/RowActions";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Tag } from "@/components/shared/TagCell";
+import { Button } from "@/components/ui/button";
 import { RoleForm, type RoleRow } from "./RoleForm";
 
 export default function RolesPage() {
@@ -27,7 +27,9 @@ export default function RolesPage() {
     try {
       const res = await fetch("/api/roles?detalle=1", { cache: "no-store" });
       if (!res.ok) {
-        throw new Error((await res.json().catch(() => ({}))).error ?? "No se pudo cargar la lista de roles");
+        throw new Error(
+          (await res.json().catch(() => ({}))).error ?? "No se pudo cargar la lista de roles",
+        );
       }
       setRoles(await res.json());
       setError(null);
@@ -39,7 +41,6 @@ export default function RolesPage() {
   }, []);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- carga inicial de datos remotos
     load();
   }, [load]);
 
@@ -54,15 +55,16 @@ export default function RolesPage() {
 
     return roles.filter((role) =>
       [role.name, role.description ?? "", ...role.permissions].some((value) =>
-        normalizeFilterText(value).includes(query)
-      )
+        normalizeFilterText(value).includes(query),
+      ),
     );
   }, [roles, search]);
 
   async function removeRole(r: RoleRow) {
     if (!window.confirm(`¿Eliminar el rol ${r.name}? Esta acción no se puede deshacer.`)) return;
     const res = await fetch(`/api/roles/${r.role_id}`, { method: "DELETE" });
-    if (!res.ok) setError((await res.json().catch(() => ({}))).error ?? "No se pudo eliminar el rol");
+    if (!res.ok)
+      setError((await res.json().catch(() => ({}))).error ?? "No se pudo eliminar el rol");
     else setError(null);
     await load();
   }
@@ -117,9 +119,30 @@ export default function RolesPage() {
       cell: (r) => (
         <RowActions
           actions={[
-            { key: "view", label: "Ver", icon: <Eye />, tone: "blue", hidden: !can("roles.editar") || !r.is_system, onClick: () => abrir(r) },
-            { key: "edit", label: "Editar", icon: <Pencil />, tone: "amber", hidden: !can("roles.editar") || r.is_system, onClick: () => abrir(r) },
-            { key: "delete", label: "Eliminar", icon: <Trash2 />, tone: "rose", hidden: !can("roles.eliminar") || r.is_system, onClick: () => removeRole(r) },
+            {
+              key: "view",
+              label: "Ver",
+              icon: <Eye />,
+              tone: "blue",
+              hidden: !can("roles.editar") || !r.is_system,
+              onClick: () => abrir(r),
+            },
+            {
+              key: "edit",
+              label: "Editar",
+              icon: <Pencil />,
+              tone: "amber",
+              hidden: !can("roles.editar") || r.is_system,
+              onClick: () => abrir(r),
+            },
+            {
+              key: "delete",
+              label: "Eliminar",
+              icon: <Trash2 />,
+              tone: "rose",
+              hidden: !can("roles.eliminar") || r.is_system,
+              onClick: () => removeRole(r),
+            },
           ]}
         />
       ),
@@ -146,44 +169,43 @@ export default function RolesPage() {
         </div>
       </ModuleHeader>
       <main className="relative flex-1 w-full min-w-0 p-3 sm:p-4 md:p-6 flex flex-col gap-4">
+        {error && (
+          <p role="alert" className="mb-4 text-sm text-destructive">
+            {error}
+          </p>
+        )}
 
-      {error && (
-        <p role="alert" className="mb-4 text-sm text-destructive">
-          {error}
-        </p>
-      )}
+        {filtersOpen && (
+          <AdvancedFilterBar
+            search={search}
+            onSearchChange={setSearch}
+            searchPlaceholder="Buscar rol, descripción o permiso..."
+            activeFilterCount={0}
+            hasActiveFilters={Boolean(search.trim())}
+            onClear={() => setSearch("")}
+            resultCount={filteredRoles.length}
+            itemLabel="roles"
+          />
+        )}
 
-      {filtersOpen && (
-        <AdvancedFilterBar
-          search={search}
-          onSearchChange={setSearch}
-          searchPlaceholder="Buscar rol, descripción o permiso..."
-          activeFilterCount={0}
-          hasActiveFilters={Boolean(search.trim())}
-          onClear={() => setSearch("")}
-          resultCount={filteredRoles.length}
-          itemLabel="roles"
+        <DataTable
+          columns={columns}
+          rows={filteredRoles}
+          rowKey={(r) => r.role_id}
+          loading={loading}
+          loadingMode="auto"
+          emptyState={{ title: "No hay roles registrados." }}
         />
-      )}
 
-      <DataTable
-        columns={columns}
-        rows={filteredRoles}
-        rowKey={(r) => r.role_id}
-        loading={loading}
-        loadingMode="auto"
-        emptyState={{ title: "No hay roles registrados." }}
-      />
-
-      <RoleForm
-        open={formOpen}
-        role={editing}
-        onClose={() => setFormOpen(false)}
-        onSaved={() => {
-          setFormOpen(false);
-          load();
-        }}
-      />
+        <RoleForm
+          open={formOpen}
+          role={editing}
+          onClose={() => setFormOpen(false)}
+          onSaved={() => {
+            setFormOpen(false);
+            load();
+          }}
+        />
       </main>
     </>
   );

@@ -1,15 +1,17 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { Search } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogFooter,
-  DialogDescription,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -19,11 +21,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { createSupplierAction, updateSupplier, SupplierInput } from "@/lib/services/purchases/supplier";
-import { lookupDocument } from "@/lib/services/purchases/document-lookup";
-import { toast } from "sonner";
 import { Spinner } from "@/components/ui/spinner";
-import { Search } from "lucide-react";
+import { lookupDocument } from "@/lib/services/purchases/document-lookup";
+import {
+  createSupplierAction,
+  SupplierInput,
+  updateSupplier,
+} from "@/lib/services/purchases/supplier";
+import { errorMessage } from "@/lib/utils/error-message";
+import { sanitizeAlphanumericText } from "@/lib/utils/text-input";
 
 interface Supplier {
   id: number;
@@ -93,8 +99,7 @@ export function SupplierDialog({
   }, [supplierToEdit, open, prefilledRucOrName]);
 
   const docLength = documentType === "RUC" ? 11 : 8;
-  const canLookup =
-    formData.ruc.trim().length === docLength && !lookupLoading && !loading;
+  const canLookup = formData.ruc.trim().length === docLength && !lookupLoading && !loading;
 
   const handleLookup = async () => {
     if (!canLookup) return;
@@ -107,11 +112,11 @@ export function SupplierDialog({
       }
 
       const { data } = result;
-      const newBusinessName = data.businessName || "";
+      const newBusinessName = sanitizeAlphanumericText(data.businessName || "");
       const newAddress = data.address
-        ? [data.address, data.district, data.province, data.department]
-            .filter(Boolean)
-            .join(", ")
+        ? sanitizeAlphanumericText(
+            [data.address, data.district, data.province, data.department].filter(Boolean).join(" "),
+          )
         : "";
 
       // Solo sobreescribir campos vacíos; si ya tienen contenido preguntar
@@ -120,8 +125,7 @@ export function SupplierDialog({
 
       const willOverwriteBusinessName =
         currentBusinessName !== "" && currentBusinessName !== newBusinessName;
-      const willOverwriteAddress =
-        currentAddress !== "" && currentAddress !== newAddress;
+      const willOverwriteAddress = currentAddress !== "" && currentAddress !== newAddress;
 
       if (willOverwriteBusinessName || willOverwriteAddress) {
         // Rellenar solo los campos vacíos, no sobrescribir los que ya tienen valor
@@ -130,10 +134,9 @@ export function SupplierDialog({
           businessName: prev.businessName.trim() === "" ? newBusinessName : prev.businessName,
           address: (prev.address || "").trim() === "" ? newAddress : prev.address,
         }));
-        toast.success(
-          "Datos encontrados. Los campos con datos existentes no fueron modificados.",
-          { duration: 4000 }
-        );
+        toast.success("Datos encontrados. Los campos con datos existentes no fueron modificados.", {
+          duration: 4000,
+        });
       } else {
         setFormData((prev) => ({
           ...prev,
@@ -170,8 +173,8 @@ export function SupplierDialog({
         onSuccess(res.data as unknown as Supplier);
       }
       onOpenChange(false);
-    } catch (err: any) {
-      toast.error(err.message || "Error al guardar proveedor");
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "Error al guardar proveedor"));
     } finally {
       setLoading(false);
     }
@@ -181,9 +184,7 @@ export function SupplierDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[550px]">
         <DialogHeader>
-          <DialogTitle>
-            {supplierToEdit ? "Editar Proveedor" : "Nuevo Proveedor"}
-          </DialogTitle>
+          <DialogTitle>{supplierToEdit ? "Editar Proveedor" : "Nuevo Proveedor"}</DialogTitle>
           <DialogDescription>
             {supplierToEdit
               ? "Modifica los datos del proveedor seleccionado."
@@ -245,11 +246,7 @@ export function SupplierDialog({
                   }
                   className="shrink-0"
                 >
-                  {lookupLoading ? (
-                    <Spinner className="h-4 w-4" />
-                  ) : (
-                    <Search className="h-4 w-4" />
-                  )}
+                  {lookupLoading ? <Spinner className="h-4 w-4" /> : <Search className="h-4 w-4" />}
                 </Button>
               </div>
               <p className="text-[11px] text-muted-foreground">
@@ -268,7 +265,9 @@ export function SupplierDialog({
               id="businessName"
               placeholder="Ej: Distribuidora Avícola San Fernando S.A.C."
               value={formData.businessName}
-              onChange={(e) => setFormData({ ...formData, businessName: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, businessName: sanitizeAlphanumericText(e.target.value) })
+              }
               required
             />
           </div>
@@ -279,7 +278,12 @@ export function SupplierDialog({
               id="contactPerson"
               placeholder="Ej: Juan Carlos Pérez (Asesor Comercial)"
               value={formData.contactPerson}
-              onChange={(e) => setFormData({ ...formData, contactPerson: e.target.value })}
+              onChange={(e) =>
+                setFormData({
+                  ...formData,
+                  contactPerson: sanitizeAlphanumericText(e.target.value),
+                })
+              }
             />
           </div>
 
@@ -292,7 +296,9 @@ export function SupplierDialog({
                 maxLength={9}
                 placeholder="987654321"
                 value={formData.phone}
-                onChange={(e) => setFormData({ ...formData, phone: e.target.value.replace(/\D/g, "") })}
+                onChange={(e) =>
+                  setFormData({ ...formData, phone: e.target.value.replace(/\D/g, "") })
+                }
               />
             </div>
             <div className="space-y-1.5">
@@ -313,7 +319,9 @@ export function SupplierDialog({
               id="address"
               placeholder="Av. Naranjal 456, Los Olivos, Lima"
               value={formData.address}
-              onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, address: sanitizeAlphanumericText(e.target.value) })
+              }
             />
           </div>
 

@@ -1,8 +1,5 @@
 "use client";
 
-import { AdaptiveSelect } from "@/components/ui/searchable-select";
-import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import {
   AlertTriangle,
   ArrowUpRight,
@@ -15,7 +12,8 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
-import { ModuleHeader } from "@/components/shared/ModuleHeader";
+import Link from "next/link";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ManualPrintButton,
   ManualPrintFooter,
@@ -23,20 +21,16 @@ import {
   ManualPrintPageStyle,
 } from "@/components/docs/ManualPrintToolbar";
 import { usePermissions } from "@/components/personalized/PermissionsProvider";
+import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { AdaptiveSelect } from "@/components/ui/searchable-select";
 import {
-  ROLE_PREVIEW_PRESETS,
-  USER_MANUAL_SECTIONS,
   filterManualSections,
   type ManualSection,
+  ROLE_PREVIEW_PRESETS,
+  USER_MANUAL_SECTIONS,
 } from "./manual-data";
 
 /**
@@ -52,9 +46,7 @@ export default function UserManualPage() {
   const contentScrollRef = useRef<HTMLDivElement>(null);
 
   const activePreset = useMemo(
-    () =>
-      ROLE_PREVIEW_PRESETS.find((p) => p.id === previewRoleId) ??
-      ROLE_PREVIEW_PRESETS[0],
+    () => ROLE_PREVIEW_PRESETS.find((p) => p.id === previewRoleId) ?? ROLE_PREVIEW_PRESETS[0],
     [previewRoleId],
   );
 
@@ -72,16 +64,11 @@ export default function UserManualPage() {
   );
 
   const categories = useMemo(
-    () => [
-      "Todas",
-      ...Array.from(new Set(permittedSections.map((s) => s.category))),
-    ],
+    () => ["Todas", ...Array.from(new Set(permittedSections.map((s) => s.category)))],
     [permittedSections],
   );
 
-  const effectiveCategory = categories.includes(selectedCategory)
-    ? selectedCategory
-    : "Todas";
+  const effectiveCategory = categories.includes(selectedCategory) ? selectedCategory : "Todas";
 
   const visibleSections = useMemo(
     () =>
@@ -97,8 +84,7 @@ export default function UserManualPage() {
 
   const canUseAction = (permission?: string) => {
     if (!permission) return true;
-    if (previewPermissions !== null)
-      return previewPermissions.includes(permission);
+    if (previewPermissions !== null) return previewPermissions.includes(permission);
     return can(permission);
   };
 
@@ -151,9 +137,7 @@ export default function UserManualPage() {
         subtitle="Instructivo operativo personalizado según los permisos de tu rol en el sistema."
         icon={BookOpenCheck}
         iconClassName="bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
-        primaryButton={
-          <ManualPrintButton documentTitle="Manual_de_Usuario_Polleria_ERP" />
-        }
+        primaryButton={<ManualPrintButton documentTitle="Manual_de_Usuario_Polleria_ERP" />}
       />
 
       <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-4 px-4 py-5 sm:px-6 lg:min-h-0 print:block print:max-w-none print:px-0 print:py-0">
@@ -236,9 +220,7 @@ export default function UserManualPage() {
                     >
                       {idx + 1}. {sec.category}
                     </span>
-                    <span className="line-clamp-2 leading-snug">
-                      {sec.title}
-                    </span>
+                    <span className="line-clamp-2 leading-snug">{sec.title}</span>
                   </button>
                 );
               })}
@@ -262,8 +244,7 @@ export default function UserManualPage() {
                     </span>
                     {superuser && previewPermissions === null ? (
                       <Badge variant="secondary" className="gap-1">
-                        <Sparkles className="h-3 w-3" /> Acceso total de
-                        Administrador
+                        <Sparkles className="h-3 w-3" /> Acceso total de Administrador
                       </Badge>
                     ) : null}
                     {previewPermissions !== null ? (
@@ -271,8 +252,7 @@ export default function UserManualPage() {
                         variant="outline"
                         className="gap-1 border-amber-400 text-amber-700 dark:text-amber-300"
                       >
-                        <Eye className="h-3 w-3" /> Vista previa:{" "}
-                        {activePreset.label}
+                        <Eye className="h-3 w-3" /> Vista previa: {activePreset.label}
                       </Badge>
                     ) : null}
                   </div>
@@ -315,18 +295,13 @@ export default function UserManualPage() {
                     No se encontraron instructivos para tu búsqueda actual.
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Prueba limpiando el texto de búsqueda o cambiando la
-                    categoría seleccionada.
+                    Prueba limpiando el texto de búsqueda o cambiando la categoría seleccionada.
                   </p>
                 </CardContent>
               </Card>
             ) : (
               visibleSections.map((section) => (
-                <ManualSectionCard
-                  key={section.id}
-                  section={section}
-                  canUseAction={canUseAction}
-                />
+                <ManualSectionCard key={section.id} section={section} canUseAction={canUseAction} />
               ))
             )}
 
@@ -438,8 +413,7 @@ function ManualSectionCard({
                             variant="outline"
                             className="gap-1 text-[10px] text-muted-foreground"
                           >
-                            <Lock className="h-2.5 w-2.5" /> Solo lectura (
-                            {step.actionPermission})
+                            <Lock className="h-2.5 w-2.5" /> Solo lectura ({step.actionPermission})
                           </Badge>
                         )
                       ) : null}
@@ -482,9 +456,7 @@ function ManualSectionCard({
                   key={item.problem}
                   className="manual-print-avoid-break rounded-xl border border-border bg-muted/20 p-3.5 print:bg-slate-50 print:border-slate-300"
                 >
-                  <p className="text-xs font-bold text-foreground">
-                    {item.problem}
-                  </p>
+                  <p className="text-xs font-bold text-foreground">{item.problem}</p>
                   <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                     {item.solution}
                   </p>

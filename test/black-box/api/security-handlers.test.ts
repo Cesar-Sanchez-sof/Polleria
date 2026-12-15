@@ -1,19 +1,18 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
 import { NextRequest } from "next/server";
-import * as authService from "@/lib/services/security/auth.service";
-import * as usersService from "@/lib/services/security/users.service";
-import * as auditService from "@/lib/services/security/audit.service";
-import * as authPermissions from "@/lib/auth/permissions";
-import * as authCurrentSession from "@/lib/auth/current-session";
-
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { GET as auditLogsGet } from "@/app/api/audit-logs/route";
 // Import Route Handlers
 import { POST as loginPost } from "@/app/api/auth/login/route";
 import { POST as logoutPost } from "@/app/api/auth/logout/route";
 import { GET as meGet } from "@/app/api/auth/me/route";
+import { PATCH as userPatch, PUT as userPut } from "@/app/api/users/[id]/route";
 import { GET as usersGet, POST as usersPost } from "@/app/api/users/route";
-import { PUT as userPut, PATCH as userPatch } from "@/app/api/users/[id]/route";
-import { GET as auditLogsGet } from "@/app/api/audit-logs/route";
+import * as authCurrentSession from "@/lib/auth/current-session";
+import * as authPermissions from "@/lib/auth/permissions";
 import { COOKIE_OPTIONS, SESSION_COOKIE } from "@/lib/auth/session";
+import * as auditService from "@/lib/services/security/audit.service";
+import * as authService from "@/lib/services/security/auth.service";
+import * as usersService from "@/lib/services/security/users.service";
 
 describe("Security Domain Handlers (users, auth, audit-logs)", () => {
   beforeEach(() => {

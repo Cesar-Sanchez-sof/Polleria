@@ -1,7 +1,8 @@
 "use server";
 
-import { prisma } from "@/lib/prisma";
 import { requirePermission } from "@/lib/auth/permissions";
+import { prisma } from "@/lib/prisma";
+import { errorMessage } from "@/lib/utils/error-message";
 import { auditPurchase } from "./purchase-audit";
 
 export interface SupplierInput {
@@ -67,15 +68,14 @@ export async function createSupplier(data: SupplierInput) {
 
 export async function createSupplierAction(data: SupplierInput) {
   // Ensure permission check is performed at the action level
-  const session = await requirePermission('proveedores.crear');
+  await requirePermission("proveedores.crear");
   try {
     const created = await createSupplier(data);
     return { success: true as const, data: created };
-  } catch (err: any) {
-    return { success: false as const, error: err?.message || 'Error al registrar proveedor' };
+  } catch (err: unknown) {
+    return { success: false as const, error: errorMessage(err, "Error al registrar proveedor") };
   }
 }
-
 
 export async function updateSupplier(id: number, data: SupplierInput) {
   const session = await requirePermission("proveedores.editar");
@@ -133,7 +133,6 @@ export async function updateSupplier(id: number, data: SupplierInput) {
   return updated;
 }
 
-
 export async function setSupplierStatus(id: number, active: boolean) {
   const session = await requirePermission("proveedores.editar");
   const updated = await prisma.supplier.update({
@@ -149,4 +148,3 @@ export async function setSupplierStatus(id: number, active: boolean) {
   });
   return updated;
 }
-

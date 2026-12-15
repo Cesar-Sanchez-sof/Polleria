@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readJson, errorResponse } from "@/lib/auth/responses";
 import { authorize } from "@/lib/auth/permissions";
-import { calculatePayrollPeriod, findPayrollPeriod, listPayrollPeriods } from "@/lib/services/hr/payroll.service";
+import { errorResponse, readJson } from "@/lib/auth/responses";
+import {
+  calculatePayrollPeriod,
+  findPayrollPeriod,
+  listPayrollPeriods,
+} from "@/lib/services/hr/payroll.service";
 import { auditHr, badRequest } from "@/lib/services/hr/route-helpers";
 
 export const dynamic = "force-dynamic";
@@ -53,7 +57,14 @@ export async function POST(request: NextRequest) {
       entity: "Planilla",
       entityId: period.period_id,
       description: `Calculó la planilla de ${period.label} (${period.workers} trabajadores, neto S/ ${period.total_net.toFixed(2)})`,
-      details: { after: { gross: period.total_gross, deductions: period.total_deductions, net: period.total_net, employer: period.total_employer } },
+      details: {
+        after: {
+          gross: period.total_gross,
+          deductions: period.total_deductions,
+          net: period.total_net,
+          employer: period.total_employer,
+        },
+      },
     });
     return NextResponse.json(period);
   } catch (e) {

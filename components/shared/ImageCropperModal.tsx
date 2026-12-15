@@ -1,16 +1,7 @@
 "use client";
 
-import React, { useEffect, useRef, useState, useCallback } from "react";
-import {
-  Crop,
-  RotateCw,
-  ZoomIn,
-  ZoomOut,
-  Maximize2,
-  Check,
-  X,
-  RefreshCw,
-} from "lucide-react";
+import { Check, Crop, Maximize2, RefreshCw, RotateCw, X, ZoomIn, ZoomOut } from "lucide-react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 
 interface ImageCropperModalProps {
@@ -140,7 +131,7 @@ export function ImageCropperModal({
     ctx.lineTo(cropX + CROP_SIZE, cropY + CROP_SIZE);
     ctx.lineTo(cropX + CROP_SIZE, cropY + CROP_SIZE - bracketSize);
     ctx.stroke();
-  }, [image, zoom, offset, rotation]);
+  }, [image, zoom, offset, rotation, CENTER]);
 
   // Dibujar preview en miniatura
   const drawPreview = useCallback(() => {
@@ -156,7 +147,10 @@ export function ImageCropperModal({
 
     ctx.save();
     const scaleRatio = PREVIEW_SIZE / CROP_SIZE;
-    ctx.translate(PREVIEW_SIZE / 2 + offset.x * scaleRatio, PREVIEW_SIZE / 2 + offset.y * scaleRatio);
+    ctx.translate(
+      PREVIEW_SIZE / 2 + offset.x * scaleRatio,
+      PREVIEW_SIZE / 2 + offset.y * scaleRatio,
+    );
     ctx.rotate((rotation * Math.PI) / 180);
     ctx.scale(zoom * scaleRatio, zoom * scaleRatio);
     ctx.drawImage(image, -image.width / 2, -image.height / 2, image.width, image.height);

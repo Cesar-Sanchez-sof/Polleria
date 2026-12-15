@@ -25,7 +25,9 @@ interface Placed {
 
 /** Coloca los turnos del día en carriles para que los que se cruzan queden lado a lado. */
 function layoutDay(day: ScheduleRow[], startMin: number): Placed[] {
-  const sorted = [...day].sort((a, b) => toMin(a.start_time) - toMin(b.start_time) || a.shift_id - b.shift_id);
+  const sorted = [...day].sort(
+    (a, b) => toMin(a.start_time) - toMin(b.start_time) || a.shift_id - b.shift_id,
+  );
   const laneEnds: number[] = [];
   const placed = sorted.map((schedule) => {
     const start = toMin(schedule.start_time);
@@ -96,7 +98,9 @@ export function WeekGrid({ monday, today, schedules, canCreate, onCreate, onOpen
               )}
             >
               <div className="flex items-center gap-2">
-                <span className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{DAYS_SHORT[i]}</span>
+                <span className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
+                  {DAYS_SHORT[i]}
+                </span>
                 <span
                   className={cn(
                     "flex size-7 items-center justify-center rounded-full text-sm font-bold",
@@ -143,7 +147,10 @@ export function WeekGrid({ monday, today, schedules, canCreate, onCreate, onOpen
           return (
             <div
               key={day}
-              className={cn("relative border-l border-slate-200/80 dark:border-slate-800", day === today && "bg-red-50/40 dark:bg-red-950/10")}
+              className={cn(
+                "relative border-l border-slate-200/80 dark:border-slate-800",
+                day === today && "bg-red-50/40 dark:bg-red-950/10",
+              )}
               style={{ height: bodyHeight }}
             >
               {hours.map((h, i) => (
@@ -177,14 +184,28 @@ export function WeekGrid({ monday, today, schedules, canCreate, onCreate, onOpen
                     }}
                   >
                     <span className="flex items-center justify-between gap-1">
-                      <span className={cn("truncate font-bold leading-tight", lanes > 1 ? "text-[11px]" : "text-xs")}>{s.name}</span>
+                      <span
+                        className={cn(
+                          "truncate font-bold leading-tight",
+                          lanes > 1 ? "text-[11px]" : "text-xs",
+                        )}
+                      >
+                        {s.name}
+                      </span>
                       {compact && <Count staffed={staffed} n={s.employees.length} narrow />}
                     </span>
-                    <span className={cn("truncate font-mono leading-tight", lanes > 1 ? "text-[10px]" : "text-[11px]")}>
+                    <span
+                      className={cn(
+                        "truncate font-mono leading-tight",
+                        lanes > 1 ? "text-[10px]" : "text-[11px]",
+                      )}
+                    >
                       {s.start_time}–{s.end_time}
                       {s.overnight ? " (+1)" : ""}
                     </span>
-                    {!compact && <Count staffed={staffed} n={s.employees.length} narrow={lanes > 1} />}
+                    {!compact && (
+                      <Count staffed={staffed} n={s.employees.length} narrow={lanes > 1} />
+                    )}
                   </button>
                 );
               })}

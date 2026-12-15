@@ -85,19 +85,57 @@ export function UserForm({ open, user, roles, roleLock = null, onClose, onSaved 
           <DialogDescription>Datos del empleado y credenciales de acceso.</DialogDescription>
         </DialogHeader>
         {/* `key` reinicia los campos al cambiar entre alta y distintos usuarios */}
-        <form key={user?.user_id ?? "nuevo"} onSubmit={submit} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <form
+          key={user?.user_id ?? "nuevo"}
+          onSubmit={submit}
+          className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+        >
           <Field id="first_name" label="Nombre" value={e?.first_name} required />
           <Field id="middle_name" label="Segundo nombre" value={e?.middle_name} />
-          <Field id="paternal_last_name" label="Apellido paterno" value={e?.paternal_last_name} required />
+          <Field
+            id="paternal_last_name"
+            label="Apellido paterno"
+            value={e?.paternal_last_name}
+            required
+          />
           <Field id="maternal_last_name" label="Apellido materno" value={e?.maternal_last_name} />
-          <Field id="dni" label="Documento (DNI)" value={e?.dni} required pattern="\d{8}" maxLength={8} inputMode="numeric" />
-          <Field id="email" label="Correo" type="email" value={user?.email} required maxLength={80} />
-          <Field id="username" label="Nombre de usuario" value={user?.username} required minLength={3} maxLength={20} />
+          <Field
+            id="dni"
+            label="Documento (DNI)"
+            value={e?.dni}
+            required
+            pattern="\d{8}"
+            maxLength={8}
+            inputMode="numeric"
+          />
+          <Field
+            id="email"
+            label="Correo"
+            type="email"
+            value={user?.email}
+            required
+            maxLength={80}
+          />
+          <Field
+            id="username"
+            label="Nombre de usuario"
+            value={user?.username}
+            required
+            minLength={3}
+            maxLength={20}
+          />
           <div className="flex flex-col gap-2">
             <Label htmlFor="role_id">Rol</Label>
             {/* Un campo deshabilitado no se envía: el rol actual viaja en un campo oculto. */}
             {roleLock && <input type="hidden" name="role_id" value={user?.role.role_id ?? ""} />}
-            <NativeSelect id="role_id" name={roleLock ? undefined : "role_id"} defaultValue={user?.role.role_id ?? ""} required disabled={Boolean(roleLock)} className="w-full">
+            <NativeSelect
+              id="role_id"
+              name={roleLock ? undefined : "role_id"}
+              defaultValue={user?.role.role_id ?? ""}
+              required
+              disabled={Boolean(roleLock)}
+              className="w-full"
+            >
               <NativeSelectOption value="" disabled>
                 Selecciona un rol
               </NativeSelectOption>
@@ -156,11 +194,22 @@ function Field({
   required?: boolean;
   pattern?: string;
   help?: string;
-} & Omit<React.ComponentProps<typeof Input>, "id" | "name" | "type" | "required" | "pattern" | "value" | "defaultValue">) {
+} & Omit<
+  React.ComponentProps<typeof Input>,
+  "id" | "name" | "type" | "required" | "pattern" | "value" | "defaultValue"
+>) {
   return (
     <div className="flex flex-col gap-2">
       <Label htmlFor={id}>{label}</Label>
-      <Input id={id} name={id} type={type} defaultValue={value ?? ""} required={required} pattern={pattern} {...rest} />
+      <Input
+        id={id}
+        name={id}
+        type={type}
+        defaultValue={value ?? ""}
+        required={required}
+        pattern={pattern}
+        {...rest}
+      />
       {help && <p className="text-xs text-muted-foreground">{help}</p>}
     </div>
   );

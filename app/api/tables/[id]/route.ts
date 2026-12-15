@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { createApiHandler, ValidationError } from "@/lib/http/route-handler";
 import {
-  updateDiningTable,
   deactivateDiningTable,
+  updateDiningTable,
 } from "@/lib/services/sales/dining-tables.service";
 
 export const dynamic = "force-dynamic";

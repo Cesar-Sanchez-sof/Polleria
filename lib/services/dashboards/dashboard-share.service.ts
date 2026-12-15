@@ -1,9 +1,9 @@
-import { prisma } from "@/lib/prisma";
-import type { DashboardShare, DashboardRoleAccess, DashboardUserAccess } from "@prisma/client";
-import { logAudit } from "@/lib/services/security/audit.service";
+import type { DashboardRoleAccess, DashboardShare, DashboardUserAccess } from "@prisma/client";
 import { NotFoundError } from "@/lib/http/errors";
+import { prisma } from "@/lib/prisma";
+import { logAudit } from "@/lib/services/security/audit.service";
 
-export type { DashboardShare, DashboardRoleAccess, DashboardUserAccess };
+export type { DashboardRoleAccess, DashboardShare, DashboardUserAccess };
 
 // ============================================================================
 // Share Links
@@ -16,7 +16,7 @@ export type { DashboardShare, DashboardRoleAccess, DashboardUserAccess };
 export async function getOrCreateShareLink(
   dashboardId: string,
   createdById: number,
-  name: string
+  name: string,
 ): Promise<DashboardShare> {
   const existing = await prisma.dashboardShare.findFirst({
     where: { dashboardId, isActive: true },
@@ -53,10 +53,7 @@ export async function getOrCreateShareLink(
  * Desactiva un share link (lo marca isActive=false).
  * No lo elimina para mantener historial de auditoría.
  */
-export async function deactivateShareLink(
-  shareId: string,
-  actorId?: number
-): Promise<void> {
+export async function deactivateShareLink(shareId: string, actorId?: number): Promise<void> {
   const share = await prisma.dashboardShare.findUnique({ where: { id: shareId } });
   if (!share) throw new NotFoundError("Enlace compartido no encontrado");
 
@@ -106,7 +103,7 @@ export interface AccessEntry {
  */
 export async function setDashboardAccess(
   dashboardId: string,
-  entries: AccessEntry[]
+  entries: AccessEntry[],
 ): Promise<void> {
   await prisma.$transaction(async (tx) => {
     for (const entry of entries) {
@@ -131,7 +128,7 @@ export async function setDashboardAccess(
 /** Elimina la entrada de acceso de un rol o usuario. */
 export async function removeDashboardAccess(
   dashboardId: string,
-  entry: { type: "role" | "user"; id: number }
+  entry: { type: "role" | "user"; id: number },
 ): Promise<void> {
   if (entry.type === "role") {
     await prisma.dashboardRoleAccess.deleteMany({

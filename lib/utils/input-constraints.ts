@@ -8,6 +8,9 @@ export function sanitizePhone(value: string): string {
 }
 
 export function isValidOptionalPhone(value: unknown): boolean {
-  return value === undefined || value === null ||
-    (typeof value === "string" && (value.trim() === "" || /^\+?[0-9]+$/.test(value.trim())));
+  return (
+    value === undefined ||
+    value === null ||
+    (typeof value === "string" && (value.trim() === "" || /^\+?[0-9]+$/.test(value.trim())))
+  );
 }

@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useMemo } from "react";
+import { Building2, Check, ChevronsUpDown, X } from "lucide-react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
-import { Search, Plus, Check, Building2 } from "lucide-react";
+import { sanitizeAlphanumericText } from "@/lib/utils/text-input";
 
 export interface SupplierItem {
   id: number;
@@ -18,110 +19,150 @@ export interface SupplierItem {
 interface SupplierSearchSelectProps {
   selectedSupplierId: number | "";
   onSelectSupplier: (supplier: SupplierItem) => void;
-  onRequestCreateSupplier: (suggestedQuery: string) => void;
+  /** Se invoca al borrar la selección actual para volver a elegir. */
+  onClearSupplier: () => void;
   initialSuppliersList?: SupplierItem[];
 }
 
+const supplierLabel = (supplier: SupplierItem) => `${supplier.businessName} (${supplier.ruc})`;
+
+/** Minúsculas y sin tildes, para que «avicola» encuentre «Avícola». */
+const normalize = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+/**
+ * Combo box de proveedores ya registrados: solo permite elegir de la lista. Al tocar el campo con
+ * un proveedor elegido se borra la selección para buscar otro filtrando mientras se escribe; si se
+ * abandona sin elegir nada, se restaura el proveedor anterior.
+ */
 export function SupplierSearchSelect({
   selectedSupplierId,
   onSelectSupplier,
-  onRequestCreateSupplier,
+  onClearSupplier,
   initialSuppliersList = [],
 }: SupplierSearchSelectProps) {
   const [query, setQuery] = useState("");
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const previousSupplierRef = useRef<SupplierItem | null>(null);
 
-  // Synchronize query display when closed
-  const selectedSupplier = useMemo(() => {
-    return initialSuppliersList.find((s) => s.id === Number(selectedSupplierId)) || null;
-  }, [selectedSupplierId, initialSuppliersList]);
+  const selectedSupplier = useMemo(
+    () => initialSuppliersList.find((s) => s.id === Number(selectedSupplierId)) || null,
+    [selectedSupplierId, initialSuppliersList],
+  );
+
+  // Con la lista cerrada el campo muestra el proveedor elegido (o queda vacío).
+  useEffect(() => {
+    if (!isOpen) setQuery(selectedSupplier ? supplierLabel(selectedSupplier) : "");
+  }, [selectedSupplier, isOpen]);
+
+  const closeWithoutChoice = () => {
+    setIsOpen(false);
+    const previous = previousSupplierRef.current;
+    previousSupplierRef.current = null;
+    if (previous && !selectedSupplierId) onSelectSupplier(previous);
+  };
 
   useEffect(() => {
-    if (!isOpen) {
-      if (selectedSupplier) {
-        setQuery(`${selectedSupplier.businessName} (${selectedSupplier.ruc})`);
-      } else if (!selectedSupplierId) {
-        setQuery("");
-      }
-    }
-  }, [selectedSupplier, selectedSupplierId, isOpen]);
-
-  // Click outside to close
-  useEffect(() => {
+    if (!isOpen) return;
     const handleClickOutside = (e: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setIsOpen(false);
-        if (selectedSupplier) {
-          setQuery(`${selectedSupplier.businessName} (${selectedSupplier.ruc})`);
-        } else if (!selectedSupplierId) {
-          setQuery("");
-        }
+        closeWithoutChoice();
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [selectedSupplier, selectedSupplierId]);
+  });
 
-  const cleanQuery = query.trim().toLowerCase();
-
-  // Instant local filtering by RUC, DNI or Business Name
   const displayedResults = useMemo(() => {
     const activeList = initialSuppliersList.filter((s) => s.active !== false);
-    if (!cleanQuery) {
-      return activeList.slice(0, 10);
+    const cleanQuery = normalize(query.trim());
+    if (!cleanQuery) return activeList;
+    return activeList.filter((s) =>
+      [s.ruc, s.businessName, s.contactPerson ?? ""].some((field) =>
+        normalize(field).includes(cleanQuery),
+      ),
+    );
+  }, [query, initialSuppliersList]);
+
+  const startEditing = () => {
+    if (selectedSupplier) {
+      previousSupplierRef.current = selectedSupplier;
+      onClearSupplier();
+      setQuery("");
     }
-    return activeList
-      .filter((s) => {
-        const rucMatch = s.ruc.toLowerCase().includes(cleanQuery);
-        const nameMatch = s.businessName.toLowerCase().includes(cleanQuery);
-        const contactMatch = s.contactPerson?.toLowerCase().includes(cleanQuery);
-        return rucMatch || nameMatch || contactMatch;
-      })
-      .slice(0, 10);
-  }, [cleanQuery, initialSuppliersList]);
+    setIsOpen(true);
+  };
 
   const handleSelect = (supplier: SupplierItem) => {
-    setQuery(`${supplier.businessName} (${supplier.ruc})`);
+    previousSupplierRef.current = null;
     onSelectSupplier(supplier);
     setIsOpen(false);
   };
 
-  const handleCreateNew = () => {
-    const textToPass = query.trim();
-    setIsOpen(false);
-    onRequestCreateSupplier(textToPass);
+  const handleClear = () => {
+    previousSupplierRef.current = null;
+    onClearSupplier();
+    setQuery("");
+    setIsOpen(true);
   };
 
   return (
     <div ref={containerRef} className="relative w-full">
       <div className="relative flex items-center">
-        <Search className="absolute left-3 h-4 w-4 text-muted-foreground pointer-events-none" />
+        <Building2 className="absolute left-3 h-4 w-4 text-muted-foreground pointer-events-none" />
         <Input
           type="text"
+          role="combobox"
+          aria-expanded={isOpen}
+          aria-controls="supplier-options"
           autoComplete="off"
           autoCorrect="off"
           spellCheck={false}
-          placeholder="Escribir RUC, DNI o Razón Social del proveedor..."
+          placeholder="Seleccionar proveedor registrado..."
           value={query}
           onChange={(e) => {
-            setQuery(e.target.value);
-            if (!isOpen) setIsOpen(true);
-          }}
-          onFocus={() => {
+            setQuery(sanitizeAlphanumericText(e.target.value));
             setIsOpen(true);
           }}
+          onFocus={startEditing}
           onClick={() => {
-            if (!isOpen) setIsOpen(true);
+            if (!isOpen) startEditing();
           }}
-          className="pl-9 pr-4 h-10 text-xs bg-background font-medium focus-visible:ring-blue-500/20"
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              closeWithoutChoice();
+            } else if (e.key === "Enter") {
+              e.preventDefault();
+              if (isOpen && displayedResults.length > 0) handleSelect(displayedResults[0]);
+            }
+          }}
+          className="pl-9 pr-16 h-10 text-xs bg-background font-medium focus-visible:ring-blue-500/20"
         />
+        <div className="absolute right-2 flex items-center gap-1">
+          {(selectedSupplier || query) && (
+            <button
+              type="button"
+              aria-label="Borrar proveedor"
+              onMouseDown={(e) => {
+                e.preventDefault();
+                handleClear();
+              }}
+              className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
+          <ChevronsUpDown className="h-4 w-4 text-muted-foreground pointer-events-none" />
+        </div>
       </div>
 
       {isOpen && (
-        <div className="absolute z-[9999] left-0 top-full mt-1 max-h-64 overflow-y-auto rounded-lg border bg-popover p-1.5 text-popover-foreground shadow-2xl space-y-1 min-w-[320px] w-full">
+        <div
+          id="supplier-options"
+          className="absolute z-[9999] left-0 top-full mt-1 max-h-64 overflow-y-auto rounded-lg border bg-popover p-1.5 text-popover-foreground shadow-2xl space-y-1 min-w-[320px] w-full"
+        >
           <div className="px-2 py-1 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider border-b">
-            Proveedores disponibles ({displayedResults.length})
+            Proveedores registrados ({displayedResults.length})
           </div>
 
           {displayedResults.length > 0 ? (
@@ -165,22 +206,11 @@ export function SupplierSearchSelect({
             })
           ) : (
             <div className="px-3 py-3 text-xs text-muted-foreground text-center">
-              No se encontró ningún proveedor con &quot;{query.trim()}&quot;
+              {query.trim()
+                ? `Ningún proveedor registrado coincide con "${query.trim()}".`
+                : "Aún no hay proveedores registrados."}{" "}
+              Usa «+ Nuevo Proveedor» para registrarlo.
             </div>
-          )}
-
-          {query.trim() !== "" && (
-            <button
-              type="button"
-              onMouseDown={(e) => {
-                e.preventDefault();
-                handleCreateNew();
-              }}
-              className="flex w-full items-center gap-2 px-3 py-2 text-xs text-blue-600 font-semibold rounded-md hover:bg-blue-50 text-left border-t mt-1 transition-colors cursor-pointer"
-            >
-              <Plus className="h-4 w-4 text-blue-600 shrink-0" />
-              <span className="truncate">Registrar nuevo proveedor &quot;{query.trim()}&quot;</span>
-            </button>
           )}
         </div>
       )}

@@ -1,5 +1,5 @@
-import { describe, it, expect, afterEach, vi } from "vitest";
 import { Redis } from "@upstash/redis";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { lookupIdentityDocument } from "@/lib/services/integrations/document-lookup.service";
 import { uploadVouchersBatch } from "@/lib/services/integrations/s3-storage.service";
 
@@ -23,12 +23,10 @@ describe("Evaluación CA-03: Concurrencia de Accesos a Base de Datos y Recursos 
       let activeConnections = 0;
       let peakConnections = 0;
 
-      async function simulatedPrismaTransaction<T>(
-        fn: () => Promise<T>
-      ): Promise<T> {
+      async function simulatedPrismaTransaction<T>(fn: () => Promise<T>): Promise<T> {
         if (activeConnections >= POOL_LIMIT) {
           const err = new Error(
-            "Timed out fetching a new connection from the connection pool."
+            "Timed out fetching a new connection from the connection pool.",
           ) as Error & { code: string };
           err.code = "P2024";
           throw err;
@@ -48,8 +46,8 @@ describe("Evaluación CA-03: Concurrencia de Accesos a Base de Datos y Recursos 
           simulatedPrismaTransaction(async () => {
             await new Promise((r) => setTimeout(r, 15));
             return { txId: i + 1 };
-          })
-        )
+          }),
+        ),
       );
 
       const succeeded = wave1.filter((r) => r.status === "fulfilled");
@@ -66,8 +64,8 @@ describe("Evaluación CA-03: Concurrencia de Accesos a Base de Datos y Recursos 
       expect(activeConnections).toBe(0);
       const wave2 = await Promise.all(
         Array.from({ length: 5 }, (_, i) =>
-          simulatedPrismaTransaction(async () => ({ recoveredId: i + 1 }))
-        )
+          simulatedPrismaTransaction(async () => ({ recoveredId: i + 1 })),
+        ),
       );
       expect(wave2).toHaveLength(5);
       expect(activeConnections).toBe(0);
@@ -143,7 +141,7 @@ describe("Evaluación CA-03: Concurrencia de Accesos a Base de Datos y Recursos 
                 apellido_materno: "GARCIA",
               },
             }),
-            { status: 200, headers: { "Content-Type": "application/json" } }
+            { status: 200, headers: { "Content-Type": "application/json" } },
           );
         }
 
@@ -155,18 +153,18 @@ describe("Evaluación CA-03: Concurrencia de Accesos a Base de Datos y Recursos 
               condicion: "HABIDO",
             },
           }),
-          { status: 200, headers: { "Content-Type": "application/json" } }
+          { status: 200, headers: { "Content-Type": "application/json" } },
         );
       }) as typeof fetch;
 
       const queries = Array.from({ length: 40 }, (_, i) => {
         const isDni = i % 2 === 0;
-        const docNumber = isDni
-          ? String(40000000 + i)
-          : String(20600000000 + i);
-        return lookupIdentityDocument(isDni ? "dni" : "ruc", docNumber).then(
-          (res) => ({ expectedNum: docNumber, isDni, res })
-        );
+        const docNumber = isDni ? String(40000000 + i) : String(20600000000 + i);
+        return lookupIdentityDocument(isDni ? "dni" : "ruc", docNumber).then((res) => ({
+          expectedNum: docNumber,
+          isDni,
+          res,
+        }));
       });
 
       const outcomes = await Promise.all(queries);
@@ -230,7 +228,7 @@ describe("Evaluación CA-03: Concurrencia de Accesos a Base de Datos y Recursos 
 
       // 1. 100 incrementos paralelos (simulación de Rate Limiter o CUO atómico)
       const incrResults = await Promise.all(
-        Array.from({ length: 100 }, () => redis.incr("rate:api:orders"))
+        Array.from({ length: 100 }, () => redis.incr("rate:api:orders")),
       );
       expect(Math.max(...incrResults)).toBe(100);
       expect(new Set(incrResults).size).toBe(100);
@@ -238,8 +236,8 @@ describe("Evaluación CA-03: Concurrencia de Accesos a Base de Datos y Recursos 
       // 2. 50 intentos simultáneos de adquirir un lock exclusivo (cobro único de mesa)
       const lockAttempts = await Promise.all(
         Array.from({ length: 50 }, (_, i) =>
-          redis.set("lock:order:999", `worker-${i}`, { nx: true, ex: 10 })
-        )
+          redis.set("lock:order:999", `worker-${i}`, { nx: true, ex: 10 }),
+        ),
       );
       const winners = lockAttempts.filter((res) => res === "OK");
       expect(winners).toHaveLength(1);

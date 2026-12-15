@@ -33,7 +33,10 @@ const METHODS = ["get", "post", "put", "patch", "delete"] as const;
  * Añade a cada operación sus casos de uso, el permiso requerido y las respuestas de error
  * comunes. `permissions` es "MÉTODO /ruta" → permisos (de `extractPermissions`).
  */
-export function enrichOperations(spec: OpenAPIV3.Document, permissions: ReadonlyMap<string, string[]>) {
+export function enrichOperations(
+  spec: OpenAPIV3.Document,
+  permissions: ReadonlyMap<string, string[]>,
+) {
   for (const [urlPath, item] of Object.entries(spec.paths ?? {})) {
     for (const method of METHODS) {
       const op = (item as Record<string, OpenAPIV3.OperationObject | undefined>)[method];
@@ -49,12 +52,18 @@ export function enrichOperations(spec: OpenAPIV3.Document, permissions: Readonly
           ? `**Permiso requerido:** ${perms.map((p) => `\`${p}\``).join(" o ")}`
           : "**Permiso requerido:** ninguno específico (endpoint abierto o con validación propia).",
       );
-      if (entry?.uses.length) parts.push(`**Casos de uso:**\n${entry.uses.map((u) => `- ${u}`).join("\n")}`);
+      if (entry?.uses.length)
+        parts.push(`**Casos de uso:**\n${entry.uses.map((u) => `- ${u}`).join("\n")}`);
       op.description = parts.join("\n\n");
 
-      if (!op.summary || op.summary === "Auto-generated endpoint") op.summary = entry?.summary ?? entry?.uses[0] ?? op.summary;
+      if (!op.summary || op.summary === "Auto-generated endpoint")
+        op.summary = entry?.summary ?? entry?.uses[0] ?? op.summary;
       if (!op.tags?.length) {
-        op.tags = [entry?.tag ?? DEFAULT_TAG_BY_PREFIX.find(([prefix]) => urlPath.startsWith(prefix))?.[1] ?? "General"];
+        op.tags = [
+          entry?.tag ??
+            DEFAULT_TAG_BY_PREFIX.find(([prefix]) => urlPath.startsWith(prefix))?.[1] ??
+            "General",
+        ];
       }
 
       op.responses = op.responses ?? {};

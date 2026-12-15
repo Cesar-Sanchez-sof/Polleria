@@ -1,10 +1,11 @@
 /**
  * Frontend service for Estado de Situación Financiera (Balance General).
  */
-import { getJson } from "@/lib/services/http";
-import type { BalanceSheetStatement } from "@/lib/accounting/balance-sheet";
 
-export type { BalanceSheetStatement, BalanceSheetLine } from "@/lib/accounting/balance-sheet";
+import type { BalanceSheetStatement } from "@/lib/accounting/balance-sheet";
+import { getJson } from "@/lib/services/http";
+
+export type { BalanceSheetLine, BalanceSheetStatement } from "@/lib/accounting/balance-sheet";
 
 const BASE_URL = "/api/balance-sheet";
 

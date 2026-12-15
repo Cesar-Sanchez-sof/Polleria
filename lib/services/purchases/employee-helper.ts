@@ -1,11 +1,11 @@
-import { prisma } from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
 
 type PrismaTx = Prisma.TransactionClient | typeof prisma;
 
 export async function getOrCreateActiveEmployee(
   tx: PrismaTx = prisma,
-  requestedEmployeeId?: number
+  requestedEmployeeId?: number,
 ): Promise<number> {
   if (!tx || !tx.employee) {
     return requestedEmployeeId || 1;

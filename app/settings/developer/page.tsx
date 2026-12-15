@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
 import { Check, RefreshCw, ShieldAlert, TerminalSquare } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import {
@@ -50,9 +50,7 @@ function modeFromSettings(settings: DeveloperSettingDto[]): AssistantModeValue {
     settings.filter((setting) => setting.enabled).map((setting) => setting.key),
   );
   if (enabled.has("assistant.eval"))
-    return enabled.has("assistant.allow_production_eval")
-      ? "production"
-      : "preview";
+    return enabled.has("assistant.allow_production_eval") ? "production" : "preview";
   return enabled.has("assistant.demo") ? "demo" : "off";
 }
 
@@ -62,8 +60,7 @@ export default function DeveloperSettingsPage() {
   const [loading, setLoading] = useState(true);
   const [pendingKey, setPendingKey] = useState<string | null>(null);
   const [confirmProduction, setConfirmProduction] = useState(false);
-  const [assistantModeDraft, setAssistantModeDraft] =
-    useState<AssistantModeValue | null>(null);
+  const [assistantModeDraft, setAssistantModeDraft] = useState<AssistantModeValue | null>(null);
 
   const [reloadTick, setReloadTick] = useState(0);
 
@@ -72,8 +69,7 @@ export default function DeveloperSettingsPage() {
     fetch("/api/settings/developer")
       .then(async (res) => {
         const json = await res.json().catch(() => ({}));
-        if (!res.ok)
-          throw new Error(json.error || "No se pudo cargar la configuración.");
+        if (!res.ok) throw new Error(json.error || "No se pudo cargar la configuración.");
         return json as { data: DeveloperSettingDto[]; canEdit?: boolean };
       })
       .then((json) => {
@@ -81,11 +77,7 @@ export default function DeveloperSettingsPage() {
         setSettings(json.data);
         setCanEdit(json.canEdit === true);
       })
-      .catch(
-        (err) =>
-          active &&
-          toast.error(errorMessage(err, "Error al cargar la configuración.")),
-      )
+      .catch((err) => active && toast.error(errorMessage(err, "Error al cargar la configuración.")))
       .finally(() => active && setLoading(false));
     return () => {
       active = false;
@@ -100,17 +92,11 @@ export default function DeveloperSettingsPage() {
   const groups = useMemo(() => {
     const byGroup = new Map<string, DeveloperSettingDto[]>();
     for (const setting of settings)
-      byGroup.set(setting.group, [
-        ...(byGroup.get(setting.group) ?? []),
-        setting,
-      ]);
+      byGroup.set(setting.group, [...(byGroup.get(setting.group) ?? []), setting]);
     return [...byGroup.entries()];
   }, [settings]);
 
-  const savedAssistantMode = useMemo(
-    () => modeFromSettings(settings),
-    [settings],
-  );
+  const savedAssistantMode = useMemo(() => modeFromSettings(settings), [settings]);
   const assistantMode = assistantModeDraft ?? savedAssistantMode;
 
   const setAssistantMode = async (mode: AssistantModeValue) => {
@@ -137,9 +123,7 @@ export default function DeveloperSettingsPage() {
       );
       const changed = orderedKeys.flatMap((key) => {
         const current = settings.find((setting) => setting.key === key);
-        return !current || current.enabled === target[key]
-          ? []
-          : [{ key, current }];
+        return !current || current.enabled === target[key] ? [] : [{ key, current }];
       });
       let latest = settings;
       for (const { key, current } of changed) {
@@ -149,10 +133,7 @@ export default function DeveloperSettingsPage() {
           body: JSON.stringify({ key, enabled: target[key] }),
         });
         const json = await res.json().catch(() => ({}));
-        if (!res.ok)
-          throw new Error(
-            json.error || `No se pudo actualizar ${current.label}.`,
-          );
+        if (!res.ok) throw new Error(json.error || `No se pudo actualizar ${current.label}.`);
         latest = json.data as DeveloperSettingDto[];
       }
       setSettings(latest);
@@ -164,9 +145,7 @@ export default function DeveloperSettingsPage() {
       };
       toast.success(`Modo del asistente: ${labels[mode]}.`);
     } catch (err) {
-      toast.error(
-        errorMessage(err, "No se pudo guardar el modo del asistente."),
-      );
+      toast.error(errorMessage(err, "No se pudo guardar el modo del asistente."));
       reload();
     } finally {
       setAssistantModeDraft(null);
@@ -183,8 +162,7 @@ export default function DeveloperSettingsPage() {
         body: JSON.stringify({ key: setting.key, enabled }),
       });
       const json = await res.json().catch(() => ({}));
-      if (!res.ok)
-        throw new Error(json.error || "No se pudo guardar la opción.");
+      if (!res.ok) throw new Error(json.error || "No se pudo guardar la opción.");
       setSettings(json.data);
       toast.success(`${setting.label}: ${enabled ? "encendido" : "apagado"}.`);
     } catch (err) {
@@ -203,8 +181,7 @@ export default function DeveloperSettingsPage() {
         body: JSON.stringify({ key: setting.key, value }),
       });
       const json = await res.json().catch(() => ({}));
-      if (!res.ok)
-        throw new Error(json.error || "No se pudo guardar el modelo.");
+      if (!res.ok) throw new Error(json.error || "No se pudo guardar el modelo.");
       setSettings(json.data);
       toast.success(
         `${setting.label}: ${setting.options?.find((option) => option.value === value)?.label ?? value}.`,
@@ -230,8 +207,8 @@ export default function DeveloperSettingsPage() {
 
       <main className="flex-1 p-4 sm:p-6 max-w-7xl mx-auto w-full space-y-4">
         <p className="text-xs text-muted-foreground">
-          Los cambios se aplican en segundos y quedan en la auditoría. Las
-          claves, tokens y URLs siguen en el entorno del servidor.
+          Los cambios se aplican en segundos y quedan en la auditoría. Las claves, tokens y URLs
+          siguen en el entorno del servidor.
           {!canEdit && !loading ? " Solo tienes permiso de lectura." : ""}
         </p>
 
@@ -264,10 +241,7 @@ export default function DeveloperSettingsPage() {
                           </Badge>
                         ) : null}
                       </div>
-                      <div
-                        className="space-y-2"
-                        aria-busy={pendingKey === "assistant-mode"}
-                      >
+                      <div className="space-y-2" aria-busy={pendingKey === "assistant-mode"}>
                         <div className="grid grid-cols-4 gap-1.5 px-1">
                           {ASSISTANT_MODES.map((mode) => {
                             const selected = assistantMode === mode.value;
@@ -277,12 +251,8 @@ export default function DeveloperSettingsPage() {
                                 title={mode.label}
                                 className={`flex min-h-9 flex-col items-center justify-center rounded-md px-0.5 py-1 text-center text-xs font-semibold leading-tight transition-colors ${selected ? "text-foreground" : "text-muted-foreground"}`}
                               >
-                                <span className="block sm:hidden">
-                                  {mode.shortLabel}
-                                </span>
-                                <span className="hidden sm:block">
-                                  {mode.label}
-                                </span>
+                                <span className="block sm:hidden">{mode.shortLabel}</span>
+                                <span className="hidden sm:block">{mode.label}</span>
                                 <span
                                   className={`mx-auto mt-1 block h-1 w-1 rounded-full transition-colors ${selected ? "bg-primary" : "bg-transparent"}`}
                                   aria-hidden="true"
@@ -333,26 +303,21 @@ export default function DeveloperSettingsPage() {
                                 role="radio"
                                 aria-checked={assistantMode === mode.value}
                                 aria-label={mode.label}
-                                disabled={
-                                  !canEdit || loading || pendingKey !== null
-                                }
+                                disabled={!canEdit || loading || pendingKey !== null}
                                 onClick={() =>
-                                  assistantMode !== mode.value &&
-                                  void setAssistantMode(mode.value)
+                                  assistantMode !== mode.value && void setAssistantMode(mode.value)
                                 }
                                 className="rounded-full cursor-pointer disabled:cursor-not-allowed"
                               />
                             ))}
                           </div>
                         </div>
-                        {assistantModeDraft &&
-                        pendingKey === "assistant-mode" ? (
+                        {assistantModeDraft && pendingKey === "assistant-mode" ? (
                           <p className="flex items-center gap-1 text-[11px] text-muted-foreground">
                             <Check className="h-3 w-3" /> Guardando{" "}
                             {
-                              ASSISTANT_MODES.find(
-                                (mode) => mode.value === assistantModeDraft,
-                              )?.label
+                              ASSISTANT_MODES.find((mode) => mode.value === assistantModeDraft)
+                                ?.label
                             }
                             …
                           </p>
@@ -401,9 +366,7 @@ export default function DeveloperSettingsPage() {
                                 </Badge>
                               ) : null}
                             </div>
-                            <p className="text-xs text-muted-foreground">
-                              {setting.description}
-                            </p>
+                            <p className="text-xs text-muted-foreground">{setting.description}</p>
                             <p className="text-[11px] text-muted-foreground/80 break-words">
                               <code>{setting.key}</code>
                               {setting.updatedAt
@@ -413,15 +376,9 @@ export default function DeveloperSettingsPage() {
                           </div>
                           {setting.options ? (
                             <Select
-                              value={
-                                setting.value ?? setting.options[0]?.value ?? ""
-                              }
-                              disabled={
-                                !canEdit || loading || pendingKey !== null
-                              }
-                              onValueChange={(value) =>
-                                value && void saveValue(setting, value)
-                              }
+                              value={setting.value ?? setting.options[0]?.value ?? ""}
+                              disabled={!canEdit || loading || pendingKey !== null}
+                              onValueChange={(value) => value && void saveValue(setting, value)}
                             >
                               <SelectTrigger
                                 id={setting.key}
@@ -429,9 +386,8 @@ export default function DeveloperSettingsPage() {
                                 className="mt-1 h-9 max-w-48 rounded-lg bg-background text-xs font-medium shadow-sm"
                               >
                                 <SelectValue>
-                                  {setting.options.find(
-                                    (option) => option.value === setting.value,
-                                  )?.label ??
+                                  {setting.options.find((option) => option.value === setting.value)
+                                    ?.label ??
                                     setting.options[0]?.label ??
                                     "Selecciona un modelo"}
                                 </SelectValue>
@@ -452,14 +408,8 @@ export default function DeveloperSettingsPage() {
                             <Switch
                               id={setting.key}
                               checked={setting.enabled}
-                              disabled={
-                                !canEdit ||
-                                loading ||
-                                pendingKey === setting.key
-                              }
-                              onCheckedChange={(checked) =>
-                                void save(setting, checked)
-                              }
+                              disabled={!canEdit || loading || pendingKey === setting.key}
+                              onCheckedChange={(checked) => void save(setting, checked)}
                               className="mt-1 shrink-0 cursor-pointer"
                             />
                           )}
@@ -468,10 +418,7 @@ export default function DeveloperSettingsPage() {
                   </>
                 ) : (
                   items.map((setting) => (
-                    <li
-                      key={setting.key}
-                      className="flex items-start justify-between gap-4 py-3"
-                    >
+                    <li key={setting.key} className="flex items-start justify-between gap-4 py-3">
                       <div className="min-w-0 space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <label
@@ -489,9 +436,7 @@ export default function DeveloperSettingsPage() {
                             </Badge>
                           ) : null}
                         </div>
-                        <p className="text-xs text-muted-foreground">
-                          {setting.description}
-                        </p>
+                        <p className="text-xs text-muted-foreground">{setting.description}</p>
                         <p className="text-[11px] text-muted-foreground/80 break-words">
                           <code>{setting.key}</code>
                           {setting.updatedAt
@@ -501,13 +446,9 @@ export default function DeveloperSettingsPage() {
                       </div>
                       {setting.options ? (
                         <Select
-                          value={
-                            setting.value ?? setting.options[0]?.value ?? ""
-                          }
+                          value={setting.value ?? setting.options[0]?.value ?? ""}
                           disabled={!canEdit || loading || pendingKey !== null}
-                          onValueChange={(value) =>
-                            value && void saveValue(setting, value)
-                          }
+                          onValueChange={(value) => value && void saveValue(setting, value)}
                         >
                           <SelectTrigger
                             id={setting.key}
@@ -515,9 +456,8 @@ export default function DeveloperSettingsPage() {
                             className="mt-1 h-9 max-w-48 rounded-lg bg-background text-xs font-medium shadow-sm"
                           >
                             <SelectValue>
-                              {setting.options.find(
-                                (option) => option.value === setting.value,
-                              )?.label ??
+                              {setting.options.find((option) => option.value === setting.value)
+                                ?.label ??
                                 setting.options[0]?.label ??
                                 "Selecciona un modelo"}
                             </SelectValue>
@@ -538,12 +478,8 @@ export default function DeveloperSettingsPage() {
                         <Switch
                           id={setting.key}
                           checked={setting.enabled}
-                          disabled={
-                            !canEdit || loading || pendingKey === setting.key
-                          }
-                          onCheckedChange={(checked) =>
-                            void save(setting, checked)
-                          }
+                          disabled={!canEdit || loading || pendingKey === setting.key}
+                          onCheckedChange={(checked) => void save(setting, checked)}
                           className="mt-1 shrink-0 cursor-pointer"
                         />
                       )}
@@ -559,13 +495,10 @@ export default function DeveloperSettingsPage() {
       <AlertDialog open={confirmProduction} onOpenChange={setConfirmProduction}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>
-              ¿Habilitar la evaluación en producción?
-            </AlertDialogTitle>
+            <AlertDialogTitle>¿Habilitar la evaluación en producción?</AlertDialogTitle>
             <AlertDialogDescription>
-              Se activarán el modo evaluación y el permiso de producción. Sólo
-              podrán usarlo las cuentas configuradas en
-              AI_ASSISTANT_EVAL_USER_IDS. El asistente sigue sujeto a
+              Se activarán el modo evaluación y el permiso de producción. Sólo podrán usarlo las
+              cuentas configuradas en AI_ASSISTANT_EVAL_USER_IDS. El asistente sigue sujeto a
               autenticación y permisos del ERP.
             </AlertDialogDescription>
           </AlertDialogHeader>

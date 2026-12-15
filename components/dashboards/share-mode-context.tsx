@@ -15,9 +15,5 @@ export function ShareModeProvider({
   value?: boolean;
   children: React.ReactNode;
 }) {
-  return (
-    <ShareModeContext.Provider value={value}>
-      {children}
-    </ShareModeContext.Provider>
-  );
+  return <ShareModeContext.Provider value={value}>{children}</ShareModeContext.Provider>;
 }

@@ -2,8 +2,8 @@
 
 import React, { useEffect } from "react";
 import { Badge } from "@/components/ui/badge";
-import { useDashboardEditorStore } from "@/lib/store/dashboard-editor-store";
 import { useDashboardCatalog } from "@/lib/hooks/use-visual-data";
+import { useDashboardEditorStore } from "@/lib/store/dashboard-editor-store";
 
 export function CrossFilterChip() {
   const crossFilters = useDashboardEditorStore((s) => s.crossFilters);
@@ -25,8 +25,8 @@ export function CrossFilterChip() {
 
         const hasOpenDialog = Boolean(
           document.querySelector(
-            '[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"]'
-          )
+            '[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"]',
+          ),
         );
         if (hasOpenDialog) return;
 

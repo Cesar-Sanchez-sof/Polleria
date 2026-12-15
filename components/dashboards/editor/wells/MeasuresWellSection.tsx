@@ -1,16 +1,13 @@
 "use client";
 
-import { AdaptiveSelect } from "@/components/ui/searchable-select";
+import { AlertCircle, CheckCircle2, Hash, Plus, X } from "lucide-react";
 import React, { useState } from "react";
-import { Hash, Plus, X, AlertCircle, CheckCircle2 } from "lucide-react";
+import { toast } from "sonner";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { toast } from "sonner";
-import {
-  validateFieldForWell,
-  type VisualWellDefinition,
-} from "@/lib/dashboards/visual-registry";
+import { AdaptiveSelect } from "@/components/ui/searchable-select";
 import { getDraggedField } from "@/lib/dashboards/drag-state";
+import { type VisualWellDefinition, validateFieldForWell } from "@/lib/dashboards/visual-registry";
 import type { MeasureAggregation, WidgetValueField } from "@/lib/dashboards/widget-schema";
 import type { CatalogField } from "@/lib/hooks/use-visual-data";
 
@@ -48,7 +45,9 @@ export function MeasuresWellSection({
     : measures.map((m, originalIdx) => ({ ...m, originalIdx }));
 
   const [isDragOver, setIsDragOver] = useState(false);
-  const [dragFeedback, setDragFeedback] = useState<{ valid: boolean; message?: string } | null>(null);
+  const [dragFeedback, setDragFeedback] = useState<{ valid: boolean; message?: string } | null>(
+    null,
+  );
 
   const currentCount = displayedMeasures.length;
   const isMaxReached = wellDef?.max !== undefined && currentCount >= wellDef.max;
@@ -153,9 +152,7 @@ export function MeasuresWellSection({
       {isDragOver && dragFeedback && (
         <div
           className={`text-[10px] flex items-center gap-1 font-medium py-1 px-2 rounded-md ${
-            dragFeedback.valid
-              ? "text-primary bg-primary/15"
-              : "text-destructive bg-destructive/15"
+            dragFeedback.valid ? "text-primary bg-primary/15" : "text-destructive bg-destructive/15"
           }`}
         >
           {dragFeedback.valid ? (
@@ -188,7 +185,10 @@ export function MeasuresWellSection({
               >
                 <div className="flex items-center gap-1.5 min-w-0 flex-1">
                   <Hash className="size-3 text-primary shrink-0" />
-                  <span className="truncate font-medium text-[11px]" title={catalogField?.label || val.field}>
+                  <span
+                    className="truncate font-medium text-[11px]"
+                    title={catalogField?.label || val.field}
+                  >
                     {catalogField?.label || val.field}
                   </span>
                 </div>
@@ -239,7 +239,9 @@ export function MeasuresWellSection({
         </div>
       ) : (
         <p className="text-[11px] text-muted-foreground/80 italic mt-1">
-          {required ? "Sin medidas asignadas. Agrega al menos una." : "Opcional. Haz clic en '+' para agregar."}
+          {required
+            ? "Sin medidas asignadas. Agrega al menos una."
+            : "Opcional. Haz clic en '+' para agregar."}
         </p>
       )}
     </div>

@@ -52,7 +52,7 @@ export async function resolveWithAuthCache<T>(
   namespace: AuthCacheNamespace,
   userId: number,
   loader: () => Promise<T>,
-  options?: { forceEnable?: boolean; ttlMs?: number }
+  options?: { forceEnable?: boolean; ttlMs?: number },
 ): Promise<T> {
   if (isCacheDisabled(options?.forceEnable)) {
     return loader();
@@ -95,7 +95,7 @@ export function primeAuthCache<T>(
   namespace: AuthCacheNamespace,
   userId: number,
   value: T,
-  options?: { forceEnable?: boolean; ttlMs?: number }
+  options?: { forceEnable?: boolean; ttlMs?: number },
 ): void {
   if (isCacheDisabled(options?.forceEnable)) return;
   const ttlMs = options?.ttlMs ?? getAuthCacheTtlMs();

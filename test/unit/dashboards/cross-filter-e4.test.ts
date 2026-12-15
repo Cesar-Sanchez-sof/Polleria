@@ -2,7 +2,7 @@
  * E4 Tests: Cross-Filter field compatibility in useVisualData logic
  * Tests the pure logic of filtering crossFilter fields against a dataset catalog.
  */
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { CatalogDataset } from "@/lib/hooks/use-visual-data";
 
 // ---------------------------------------------------------------------------
@@ -19,7 +19,7 @@ function buildFiltersWithCrossFilter(
   baseFilters: Filter[],
   crossFilters: Record<string, unknown> | null,
   dataset: string | undefined,
-  catalog: CatalogDataset[]
+  catalog: CatalogDataset[],
 ): Filter[] {
   let filters = [...baseFilters];
   if (!crossFilters || !dataset) return filters;
@@ -43,7 +43,7 @@ function buildFiltersWithCrossFilter(
 function evaluateCompatibility(
   crossFilters: Record<string, unknown> | null,
   dataset: string | undefined,
-  catalog: CatalogDataset[]
+  catalog: CatalogDataset[],
 ): { hasIncompatibleCrossFilter: boolean; hasCrossFilterApplied: boolean } {
   if (!crossFilters || !dataset) {
     return { hasIncompatibleCrossFilter: false, hasCrossFilterApplied: false };
@@ -55,7 +55,8 @@ function evaluateCompatibility(
   const filterFields = Object.keys(crossFilters);
 
   return {
-    hasIncompatibleCrossFilter: filterFields.length > 0 && filterFields.every((f) => !fieldIds.has(f)),
+    hasIncompatibleCrossFilter:
+      filterFields.length > 0 && filterFields.every((f) => !fieldIds.has(f)),
     hasCrossFilterApplied: filterFields.some((f) => fieldIds.has(f)),
   };
 }
@@ -96,7 +97,7 @@ describe("Cross-Filter field validation – buildFiltersWithCrossFilter", () => 
       [],
       { metodoPago: "Efectivo" },
       "ventas",
-      mockCatalog
+      mockCatalog,
     );
     expect(result).toHaveLength(1);
     expect(result[0]).toEqual({ field: "metodoPago", operator: "eq", value: "Efectivo" });
@@ -107,7 +108,7 @@ describe("Cross-Filter field validation – buildFiltersWithCrossFilter", () => 
       [],
       { tipoComprobante: "Boleta" }, // campo del dataset 'comprobantes', no de 'ventas'
       "ventas",
-      mockCatalog
+      mockCatalog,
     );
     expect(result).toHaveLength(0);
   });
@@ -117,7 +118,7 @@ describe("Cross-Filter field validation – buildFiltersWithCrossFilter", () => 
       [],
       { tipoComprobante: "Boleta" },
       "ventas",
-      [] // catálogo vacío = no cargado aún
+      [], // catálogo vacío = no cargado aún
     );
     // Sin catálogo no se puede validar → pasa todos los filtros
     expect(result).toHaveLength(1);
@@ -128,7 +129,7 @@ describe("Cross-Filter field validation – buildFiltersWithCrossFilter", () => 
       [],
       { metodoPago: "Efectivo", tipoComprobante: "Boleta" },
       "ventas",
-      mockCatalog
+      mockCatalog,
     );
     // 'metodoPago' existe en ventas, 'tipoComprobante' no
     expect(result).toHaveLength(1);
@@ -136,7 +137,9 @@ describe("Cross-Filter field validation – buildFiltersWithCrossFilter", () => 
   });
 
   it("devuelve null crossFilters sin modificar los filtros base", () => {
-    const base: Filter[] = [{ field: "fecha", operator: "between", value: ["2024-01-01", "2024-12-31"] }];
+    const base: Filter[] = [
+      { field: "fecha", operator: "between", value: ["2024-01-01", "2024-12-31"] },
+    ];
     const result = buildFiltersWithCrossFilter(base, null, "ventas", mockCatalog);
     expect(result).toEqual(base);
   });
@@ -150,7 +153,7 @@ describe("Cross-Filter compatibility indicators", () => {
     const { hasIncompatibleCrossFilter, hasCrossFilterApplied } = evaluateCompatibility(
       { tipoComprobante: "Boleta" },
       "ventas",
-      mockCatalog
+      mockCatalog,
     );
     expect(hasIncompatibleCrossFilter).toBe(true);
     expect(hasCrossFilterApplied).toBe(false);
@@ -160,7 +163,7 @@ describe("Cross-Filter compatibility indicators", () => {
     const { hasIncompatibleCrossFilter, hasCrossFilterApplied } = evaluateCompatibility(
       { metodoPago: "Efectivo" },
       "ventas",
-      mockCatalog
+      mockCatalog,
     );
     expect(hasIncompatibleCrossFilter).toBe(false);
     expect(hasCrossFilterApplied).toBe(true);

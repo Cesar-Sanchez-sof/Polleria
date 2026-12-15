@@ -1,26 +1,27 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import {
-  createSection,
-  updateSection,
-  reorderSections,
-  deleteSections,
-  createDashboard,
-  updateDashboard,
-  toggleDashboardPublished,
-  deleteDashboards,
-  duplicateDashboard,
-  createShareLink,
-  toggleShareLinkActive,
-  deleteShareLinks,
-  updateDashboardWidgets,
-  type CreateDashboardData,
-  type UpdateDashboardData,
-  type DashboardWidgetInput,
-} from "@/lib/services/settings/dashboard.service";
 import { currentSession } from "@/lib/auth/current-session";
 import { getDashboardAccess } from "@/lib/services/dashboards/dashboard-access.service";
+import {
+  type CreateDashboardData,
+  createDashboard,
+  createSection,
+  createShareLink,
+  type DashboardWidgetInput,
+  deleteDashboards,
+  deleteSections,
+  deleteShareLinks,
+  duplicateDashboard,
+  reorderSections,
+  toggleDashboardPublished,
+  toggleShareLinkActive,
+  type UpdateDashboardData,
+  updateDashboard,
+  updateDashboardWidgets,
+  updateSection,
+} from "@/lib/services/settings/dashboard.service";
+import { errorMessage } from "@/lib/utils/error-message";
 
 // ============================================================================
 // Server Actions para Secciones
@@ -32,8 +33,8 @@ export async function createSectionAction(name: string, order?: number) {
     revalidatePath("/dashboards");
     revalidatePath("/dashboards/config/secciones");
     return { success: true, data: section };
-  } catch (error: any) {
-    return { success: false, error: error.message || "Error al crear sección" };
+  } catch (error: unknown) {
+    return { success: false, error: errorMessage(error, "Error al crear sección") };
   }
 }
 
@@ -43,21 +44,19 @@ export async function updateSectionAction(id: string, name: string) {
     revalidatePath("/dashboards");
     revalidatePath("/dashboards/config/secciones");
     return { success: true, data: section };
-  } catch (error: any) {
-    return { success: false, error: error.message || "Error al actualizar sección" };
+  } catch (error: unknown) {
+    return { success: false, error: errorMessage(error, "Error al actualizar sección") };
   }
 }
 
-export async function reorderSectionsAction(
-  sectionOrders: { id: string; order: number }[]
-) {
+export async function reorderSectionsAction(sectionOrders: { id: string; order: number }[]) {
   try {
     await reorderSections(sectionOrders);
     revalidatePath("/dashboards");
     revalidatePath("/dashboards/config/secciones");
     return { success: true };
-  } catch (error: any) {
-    return { success: false, error: error.message || "Error al reordenar secciones" };
+  } catch (error: unknown) {
+    return { success: false, error: errorMessage(error, "Error al reordenar secciones") };
   }
 }
 
@@ -67,8 +66,8 @@ export async function deleteSectionsAction(ids: string[]) {
     revalidatePath("/dashboards");
     revalidatePath("/dashboards/config/secciones");
     return { success: true, count };
-  } catch (error: any) {
-    return { success: false, error: error.message || "Error al eliminar secciones" };
+  } catch (error: unknown) {
+    return { success: false, error: errorMessage(error, "Error al eliminar secciones") };
   }
 }
 
@@ -82,8 +81,8 @@ export async function createDashboardAction(data: CreateDashboardData) {
     revalidatePath("/dashboards");
     revalidatePath("/dashboards/config/tableros");
     return { success: true, data: dashboard };
-  } catch (error: any) {
-    return { success: false, error: error.message || "Error al crear tablero" };
+  } catch (error: unknown) {
+    return { success: false, error: errorMessage(error, "Error al crear tablero") };
   }
 }
 
@@ -93,22 +92,19 @@ export async function updateDashboardAction(id: string, data: UpdateDashboardDat
     revalidatePath("/dashboards");
     revalidatePath("/dashboards/config/tableros");
     return { success: true, data: dashboard };
-  } catch (error: any) {
-    return { success: false, error: error.message || "Error al actualizar tablero" };
+  } catch (error: unknown) {
+    return { success: false, error: errorMessage(error, "Error al actualizar tablero") };
   }
 }
 
-export async function toggleDashboardPublishedAction(
-  id: string,
-  isPublished: boolean
-) {
+export async function toggleDashboardPublishedAction(id: string, isPublished: boolean) {
   try {
     const dashboard = await toggleDashboardPublished(id, isPublished);
     revalidatePath("/dashboards");
     revalidatePath("/dashboards/config/tableros");
     return { success: true, data: dashboard };
-  } catch (error: any) {
-    return { success: false, error: error.message || "Error al cambiar estado" };
+  } catch (error: unknown) {
+    return { success: false, error: errorMessage(error, "Error al cambiar estado") };
   }
 }
 
@@ -118,8 +114,8 @@ export async function duplicateDashboardAction(id: string, userId: number = 1) {
     revalidatePath("/dashboards");
     revalidatePath("/dashboards/config/tableros");
     return { success: true, data: duplicated };
-  } catch (error: any) {
-    return { success: false, error: error.message || "Error al duplicar tablero" };
+  } catch (error: unknown) {
+    return { success: false, error: errorMessage(error, "Error al duplicar tablero") };
   }
 }
 
@@ -129,8 +125,8 @@ export async function deleteDashboardsAction(ids: string[]) {
     revalidatePath("/dashboards");
     revalidatePath("/dashboards/config/tableros");
     return { success: true, count };
-  } catch (error: any) {
-    return { success: false, error: error.message || "Error al eliminar tableros" };
+  } catch (error: unknown) {
+    return { success: false, error: errorMessage(error, "Error al eliminar tableros") };
   }
 }
 
@@ -138,17 +134,13 @@ export async function deleteDashboardsAction(ids: string[]) {
 // Server Actions para Enlaces Compartidos
 // ============================================================================
 
-export async function createShareLinkAction(
-  dashboardId: string,
-  name: string,
-  userId: number = 1
-) {
+export async function createShareLinkAction(dashboardId: string, name: string, userId: number = 1) {
   try {
     const link = await createShareLink(dashboardId, name, userId);
     revalidatePath("/dashboards/config/enlaces");
     return { success: true, data: link };
-  } catch (error: any) {
-    return { success: false, error: error.message || "Error al crear enlace" };
+  } catch (error: unknown) {
+    return { success: false, error: errorMessage(error, "Error al crear enlace") };
   }
 }
 
@@ -157,8 +149,8 @@ export async function toggleShareLinkActiveAction(id: string, isActive: boolean)
     const link = await toggleShareLinkActive(id, isActive);
     revalidatePath("/dashboards/config/enlaces");
     return { success: true, data: link };
-  } catch (error: any) {
-    return { success: false, error: error.message || "Error al cambiar estado" };
+  } catch (error: unknown) {
+    return { success: false, error: errorMessage(error, "Error al cambiar estado") };
   }
 }
 
@@ -167,8 +159,8 @@ export async function deleteShareLinksAction(ids: string[]) {
     const count = await deleteShareLinks(ids);
     revalidatePath("/dashboards/config/enlaces");
     return { success: true, count };
-  } catch (error: any) {
-    return { success: false, error: error.message || "Error al eliminar enlaces" };
+  } catch (error: unknown) {
+    return { success: false, error: errorMessage(error, "Error al eliminar enlaces") };
   }
 }
 
@@ -178,7 +170,7 @@ export async function deleteShareLinksAction(ids: string[]) {
 
 export async function updateDashboardWidgetsAction(
   dashboardId: string,
-  widgetsData: DashboardWidgetInput[]
+  widgetsData: DashboardWidgetInput[],
 ) {
   try {
     // Verificar autenticación y permiso de edición
@@ -205,7 +197,7 @@ export async function updateDashboardWidgetsAction(
     const validated = z.array(serverWidgetInputSchema).parse(widgetsData);
     const updated = await updateDashboardWidgets(
       dashboardId,
-      validated as unknown as DashboardWidgetInput[]
+      validated as unknown as DashboardWidgetInput[],
     );
     revalidatePath("/dashboards");
     revalidatePath(`/dashboards/${dashboardId}`);
@@ -213,9 +205,7 @@ export async function updateDashboardWidgetsAction(
     return { success: true, data: updated };
   } catch (error: unknown) {
     const message =
-      error instanceof Error
-        ? error.message
-        : "Error al actualizar los widgets del tablero";
+      error instanceof Error ? error.message : "Error al actualizar los widgets del tablero";
     return {
       success: false,
       error: message,
@@ -239,9 +229,7 @@ export async function uploadDashboardImageAction(formData: FormData) {
     const contentType = file.type || "image/png";
     const filename = file.name || "dashboard-image.png";
 
-    const { uploadDashboardImage } = await import(
-      "@/lib/services/integrations/s3-storage.service"
-    );
+    const { uploadDashboardImage } = await import("@/lib/services/integrations/s3-storage.service");
     const result = await uploadDashboardImage(filename, buffer, contentType);
 
     return {
@@ -251,9 +239,7 @@ export async function uploadDashboardImageAction(formData: FormData) {
     };
   } catch (error: unknown) {
     const message =
-      error instanceof Error
-        ? error.message
-        : "Error al subir la imagen al almacenamiento S3";
+      error instanceof Error ? error.message : "Error al subir la imagen al almacenamiento S3";
     return {
       success: false,
       error: message,

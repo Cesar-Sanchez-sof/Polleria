@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { FileText, FolderTree, Home, Settings } from "lucide-react";
+import { useState } from "react";
 import {
   NavTree,
   type NavTreeDefaultOpen,
@@ -14,27 +14,86 @@ import {
   CodeBlock,
   DocPage,
   Panel,
+  type PropDoc,
   PropsTable,
   Section,
   TextField,
   Toggle,
-  type PropDoc,
   UsedByViews,
 } from "@/components/style-guide/doc-kit";
 
 const TREE_PROPS: readonly PropDoc[] = [
-  { name: "nodes", type: "NavTreeNode[]", description: "Árbol: { key, label, icon?, href?, children?, badge?, disabled? }. Un nodo con children es un grupo desplegable; sin href, la hoja llama a onSelect." },
-  { name: "activeKey", type: "string", description: "Hoja activa. Si se omite se deduce de la ruta actual y el href de cada hoja." },
-  { name: "matchMode", type: "\"exact\" | \"prefix\"", default: "\"exact\"", description: "Cómo se compara la ruta con el href: igual o por prefijo (/reports activa /reports/ledger)." },
-  { name: "onSelect", type: "(node) => void", description: "Se llama al elegir una hoja (con o sin href)." },
-  { name: "defaultOpen", type: "\"active\" | \"all\" | \"none\"", default: "\"active\"", description: "Grupos abiertos al inicio: el que contiene la hoja activa, todos o ninguno. Al navegar se abre el grupo de la nueva hoja activa." },
-  { name: "accordion", type: "boolean", default: "false", description: "Mantiene un solo grupo abierto a la vez." },
-  { name: "collapsible", type: "boolean", default: "true", description: "Permite plegar grupos. En false todos quedan siempre abiertos." },
-  { name: "enableIcons", type: "boolean", default: "true", description: "Muestra los iconos de los nodos." },
-  { name: "enableGuide", type: "boolean", default: "true", description: "Línea vertical junto a los hijos." },
-  { name: "enableBadges", type: "boolean", default: "true", description: "Muestra el badge de las hojas." },
-  { name: "size", type: "\"sm\" | \"md\"", default: "\"md\"", description: "Tamaño del texto y del espaciado." },
-  { name: "ariaLabel / className", type: "string", description: "Accesibilidad y clases extra del contenedor." },
+  {
+    name: "nodes",
+    type: "NavTreeNode[]",
+    description:
+      "Árbol: { key, label, icon?, href?, children?, badge?, disabled? }. Un nodo con children es un grupo desplegable; sin href, la hoja llama a onSelect.",
+  },
+  {
+    name: "activeKey",
+    type: "string",
+    description: "Hoja activa. Si se omite se deduce de la ruta actual y el href de cada hoja.",
+  },
+  {
+    name: "matchMode",
+    type: '"exact" | "prefix"',
+    default: '"exact"',
+    description:
+      "Cómo se compara la ruta con el href: igual o por prefijo (/reports activa /reports/ledger).",
+  },
+  {
+    name: "onSelect",
+    type: "(node) => void",
+    description: "Se llama al elegir una hoja (con o sin href).",
+  },
+  {
+    name: "defaultOpen",
+    type: '"active" | "all" | "none"',
+    default: '"active"',
+    description:
+      "Grupos abiertos al inicio: el que contiene la hoja activa, todos o ninguno. Al navegar se abre el grupo de la nueva hoja activa.",
+  },
+  {
+    name: "accordion",
+    type: "boolean",
+    default: "false",
+    description: "Mantiene un solo grupo abierto a la vez.",
+  },
+  {
+    name: "collapsible",
+    type: "boolean",
+    default: "true",
+    description: "Permite plegar grupos. En false todos quedan siempre abiertos.",
+  },
+  {
+    name: "enableIcons",
+    type: "boolean",
+    default: "true",
+    description: "Muestra los iconos de los nodos.",
+  },
+  {
+    name: "enableGuide",
+    type: "boolean",
+    default: "true",
+    description: "Línea vertical junto a los hijos.",
+  },
+  {
+    name: "enableBadges",
+    type: "boolean",
+    default: "true",
+    description: "Muestra el badge de las hojas.",
+  },
+  {
+    name: "size",
+    type: '"sm" | "md"',
+    default: '"md"',
+    description: "Tamaño del texto y del espaciado.",
+  },
+  {
+    name: "ariaLabel / className",
+    type: "string",
+    description: "Accesibilidad y clases extra del contenedor.",
+  },
 ];
 
 const SIZES = ["sm", "md"] as const;
@@ -100,7 +159,10 @@ function NavTreeDemo() {
 
   return (
     <>
-      <Section title="Árbol de navegación" description="Menú interno de esta guía: grupos con icono y flecha, hoja activa resaltada, línea guía, badges y modo acordeón. Es el mismo componente que usa el menú de la izquierda.">
+      <Section
+        title="Árbol de navegación"
+        description="Menú interno de esta guía: grupos con icono y flecha, hoja activa resaltada, línea guía, badges y modo acordeón. Es el mismo componente que usa el menú de la izquierda."
+      >
         <Panel title="Vista previa">
           <div className="max-w-xs rounded-xl border border-slate-200/80 bg-card p-3 dark:border-slate-800">
             <NavTree
@@ -126,7 +188,12 @@ function NavTreeDemo() {
         </Panel>
         <Panel title="Parámetros">
           <div className="flex flex-wrap gap-x-6 gap-y-3">
-            <Choice label="defaultOpen" value={defaultOpen} options={OPEN} onChange={setDefaultOpen} />
+            <Choice
+              label="defaultOpen"
+              value={defaultOpen}
+              options={OPEN}
+              onChange={setDefaultOpen}
+            />
             <Choice label="size" value={size} options={SIZES} onChange={setSize} />
             <Choice label="matchMode" value={matchMode} options={MATCH} onChange={setMatchMode} />
             <Toggle label="accordion" checked={accordion} onChange={setAccordion} />

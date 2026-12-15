@@ -1,11 +1,29 @@
 import { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
-import { UserError } from "@/lib/services/security/users.service";
 import { formatDateToIso, parseUtcDate } from "@/lib/dates";
-import { dateOrNull, formatTime, fullName, isoDate, text, todayLimaDate, todayLimaIso } from "@/lib/services/hr/common";
+import { prisma } from "@/lib/prisma";
+import {
+  type AccessDto,
+  createAccessTx,
+  type prepareAccess,
+} from "@/lib/services/hr/access.service";
+import {
+  dateOrNull,
+  formatTime,
+  fullName,
+  isoDate,
+  text,
+  todayLimaDate,
+  todayLimaIso,
+} from "@/lib/services/hr/common";
+import {
+  type ContractData,
+  type ContractDto,
+  type ContractPhase,
+  contractPhase,
+  createContractTx,
+} from "@/lib/services/hr/contracts.service";
 import { CONTRACT_TYPE_LABEL } from "@/lib/services/hr/labor-rules";
-import { contractPhase, createContractTx, type ContractData, type ContractDto, type ContractPhase } from "@/lib/services/hr/contracts.service";
-import { createAccessTx, type AccessDto, type prepareAccess } from "@/lib/services/hr/access.service";
+import { UserError } from "@/lib/services/security/users.service";
 
 export { formatTime };
 
@@ -63,7 +81,13 @@ export interface EmployeeDto {
   area: string | null;
   /** Horarios asignados de hoy en adelante (un empleado puede tener varios). */
   upcoming_shifts: number;
-  next_shift: { shift_id: number; name: string; date: string; start_time: string; end_time: string } | null;
+  next_shift: {
+    shift_id: number;
+    name: string;
+    date: string;
+    start_time: string;
+    end_time: string;
+  } | null;
 }
 
 export interface EmployeeFilters {
@@ -95,7 +119,8 @@ type EmployeeRow = Prisma.EmployeeGetPayload<{ include: ReturnType<typeof employ
 
 function weeklyHours(schedule: EmployeeRow["contracts"][number]["schedule"]): number {
   const minutes = schedule.reduce((sum, d) => {
-    const s = d.shiftTemplate.startTime.getUTCHours() * 60 + d.shiftTemplate.startTime.getUTCMinutes();
+    const s =
+      d.shiftTemplate.startTime.getUTCHours() * 60 + d.shiftTemplate.startTime.getUTCMinutes();
     const e = d.shiftTemplate.endTime.getUTCHours() * 60 + d.shiftTemplate.endTime.getUTCMinutes();
     return sum + (e > s ? e - s : e - s + 1440);
   }, 0);
@@ -105,7 +130,8 @@ function weeklyHours(schedule: EmployeeRow["contracts"][number]["schedule"]): nu
 function mapEmployee(e: EmployeeRow, today = todayLimaIso()): EmployeeDto {
   const next = e.shifts[0]?.shift ?? null;
   // El vigente hoy; si aún no empieza ninguno, el próximo.
-  const c = e.contracts.find((x) => formatDateToIso(x.startDate) <= today) ?? e.contracts[0] ?? null;
+  const c =
+    e.contracts.find((x) => formatDateToIso(x.startDate) <= today) ?? e.contracts[0] ?? null;
   const contract: EmployeeContractSummary | null = c
     ? {
         contract_id: c.id,
@@ -117,7 +143,11 @@ function mapEmployee(e: EmployeeRow, today = todayLimaIso()): EmployeeDto {
         start_date: formatDateToIso(c.startDate),
         end_date: dateOrNull(c.endDate),
         phase: contractPhase(
-          { status: c.status, startDate: formatDateToIso(c.startDate), endDate: dateOrNull(c.endDate) },
+          {
+            status: c.status,
+            startDate: formatDateToIso(c.startDate),
+            endDate: dateOrNull(c.endDate),
+          },
           today,
         ),
         weekly_hours: weeklyHours(c.schedule),
@@ -176,7 +206,8 @@ export function normalizeEmployee(data: EmployeeData, hireDate: string = todayLi
   if (!/^\d{8}$/.test(dni)) throw new UserError("El documento debe tener 8 dígitos");
 
   const phone = text(data.phone, "El teléfono", 9);
-  if (phone && !/^9\d{8}$/.test(phone)) throw new UserError("El teléfono debe tener 9 dígitos y empezar con 9");
+  if (phone && !/^9\d{8}$/.test(phone))
+    throw new UserError("El teléfono debe tener 9 dígitos y empezar con 9");
   const emergencyPhone = text(data.emergency_phone, "El teléfono de emergencia", 9);
   if (emergencyPhone && !/^9\d{8}$/.test(emergencyPhone)) {
     throw new UserError("El teléfono de emergencia debe tener 9 dígitos y empezar con 9");
@@ -242,7 +273,11 @@ export async function listEmployees(filters: EmployeeFilters = {}): Promise<Empl
             { middleName: { contains: q, mode: "insensitive" } },
             { paternalLastName: { contains: q, mode: "insensitive" } },
             { maternalLastName: { contains: q, mode: "insensitive" } },
-            { contracts: { some: { status: "Vigente", position: { contains: q, mode: "insensitive" } } } },
+            {
+              contracts: {
+                some: { status: "Vigente", position: { contains: q, mode: "insensitive" } },
+              },
+            },
           ],
         }
       : {}),
@@ -276,14 +311,22 @@ export async function hireEmployee(
   const start = isoDate(contract?.start_date, "La fecha de inicio", true)!;
   const n = normalizeEmployee(personal, start);
   try {
-    return await prisma.$transaction(async (tx) => {
-      await verifyDni(tx, n.dni);
-      const e = await tx.employee.create({ data: { ...n, hireDate: parseUtcDate(start), active: true } });
-      const created = await createContractTx(tx, e.id, contract, actorUserId);
-      const user = access ? await createAccessTx(tx, e.id, access) : null;
-      const full = await tx.employee.findUniqueOrThrow({ where: { id: e.id }, include: employeeInclude() });
-      return { employee: mapEmployee(full), contract: created, user };
-    }, { timeout: 30_000 });
+    return await prisma.$transaction(
+      async (tx) => {
+        await verifyDni(tx, n.dni);
+        const e = await tx.employee.create({
+          data: { ...n, hireDate: parseUtcDate(start), active: true },
+        });
+        const created = await createContractTx(tx, e.id, contract, actorUserId);
+        const user = access ? await createAccessTx(tx, e.id, access) : null;
+        const full = await tx.employee.findUniqueOrThrow({
+          where: { id: e.id },
+          include: employeeInclude(),
+        });
+        return { employee: mapEmployee(full), contract: created, user };
+      },
+      { timeout: 30_000 },
+    );
   } catch (e) {
     return translateError(e);
   }
@@ -293,7 +336,10 @@ export async function hireEmployee(
 export async function updateEmployee(id: number, data: EmployeeData): Promise<EmployeeDto> {
   try {
     return await prisma.$transaction(async (tx) => {
-      const current = await tx.employee.findUnique({ where: { id }, select: { id: true, hireDate: true } });
+      const current = await tx.employee.findUnique({
+        where: { id },
+        select: { id: true, hireDate: true },
+      });
       if (!current) throw new UserError("Empleado no encontrado", 404);
       const n = normalizeEmployee(data, formatDateToIso(current.hireDate));
       await verifyDni(tx, n.dni, id);
@@ -308,7 +354,10 @@ export async function updateEmployee(id: number, data: EmployeeData): Promise<Em
 /** Solo un administrador puede tocar a un empleado cuyo usuario tiene rol de sistema (misma regla que Usuarios). */
 export async function verifyModifiableEmployee(id: number, isSuperuser: boolean): Promise<void> {
   if (isSuperuser) return;
-  const admin = await prisma.user.findFirst({ where: { employeeId: id, role: { isSystem: true } }, select: { id: true } });
+  const admin = await prisma.user.findFirst({
+    where: { employeeId: id, role: { isSystem: true } },
+    select: { id: true },
+  });
   if (admin) throw new UserError("Solo un administrador puede modificar a un administrador", 403);
 }
 

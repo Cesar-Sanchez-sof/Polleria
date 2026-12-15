@@ -1,18 +1,18 @@
-import React from "react";
-import { redirect } from "next/navigation";
+import { AlertCircle, ArrowLeft, LayoutDashboard, Lock } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LayoutDashboard, AlertCircle, ArrowLeft, Lock } from "lucide-react";
-import { currentSession } from "@/lib/auth/current-session";
-import { getDashboardAccess } from "@/lib/services/dashboards/dashboard-access.service";
-import { logAudit } from "@/lib/services/security/audit.service";
-import { getShareWithDashboard } from "@/lib/services/dashboards/dashboard-share-reader.service";
+import { redirect } from "next/navigation";
+import React from "react";
+import { CrossFilterChip } from "@/components/dashboards/CrossFilterChip";
+import { CrossFilterClearButton } from "@/components/dashboards/CrossFilterClearButton";
 import { ShareModeProvider } from "@/components/dashboards/share-mode-context";
 import { WidgetRenderer } from "@/components/dashboards/WidgetRenderer";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { Button } from "@/components/ui/button";
-import { CrossFilterChip } from "@/components/dashboards/CrossFilterChip";
-import { CrossFilterClearButton } from "@/components/dashboards/CrossFilterClearButton";
+import { currentSession } from "@/lib/auth/current-session";
+import { getDashboardAccess } from "@/lib/services/dashboards/dashboard-access.service";
+import { getShareWithDashboard } from "@/lib/services/dashboards/dashboard-share-reader.service";
+import { logAudit } from "@/lib/services/security/audit.service";
 import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -91,7 +91,8 @@ export default async function SharePage(props: SharePageProps) {
             Acceso no autorizado
           </h1>
           <p className="text-sm text-muted-foreground leading-relaxed mb-6">
-            No tienes los permisos requeridos para visualizar la información de este tablero compartido.
+            No tienes los permisos requeridos para visualizar la información de este tablero
+            compartido.
           </p>
           <Link href="/dashboards">
             <Button variant="outline" className="gap-2 cursor-pointer">
@@ -135,7 +136,9 @@ export default async function SharePage(props: SharePageProps) {
           {widgets.length === 0 ? (
             <div className="min-h-[420px] border-2 border-dashed border-border/70 rounded-2xl bg-card/30 flex flex-col items-center justify-center text-center p-8">
               <LayoutDashboard className="size-10 text-muted-foreground mb-4" />
-              <p className="text-sm text-muted-foreground">Este tablero no contiene widgets configurados.</p>
+              <p className="text-sm text-muted-foreground">
+                Este tablero no contiene widgets configurados.
+              </p>
             </div>
           ) : (
             <div
@@ -152,9 +155,7 @@ export default async function SharePage(props: SharePageProps) {
                 const rowSpan = widget.h ?? 2;
 
                 const isDesignWidget =
-                  widget.type === "text" ||
-                  widget.type === "divider" ||
-                  widget.type === "image";
+                  widget.type === "text" || widget.type === "divider" || widget.type === "image";
 
                 return (
                   <div
@@ -163,7 +164,7 @@ export default async function SharePage(props: SharePageProps) {
                       "rounded-xl overflow-hidden flex flex-col",
                       isDesignWidget
                         ? "bg-transparent border-none shadow-none"
-                        : "border border-border bg-card shadow-xs"
+                        : "border border-border bg-card shadow-xs",
                     )}
                     style={{
                       gridColumn: `${colStart} / span ${colSpan}`,

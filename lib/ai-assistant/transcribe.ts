@@ -16,12 +16,13 @@
  * navegador como texto para que el usuario la revise; nunca se envía sola al asistente (Whisper puede
  * equivocarse con cifras y nombres). La clave nunca se devuelve y los errores de Groq no se reenvían.
  */
-import type { SessionPayload } from "@/lib/auth/session";
+
 import type { AssistantConfig } from "@/lib/ai-assistant/config";
-import type { DeveloperFlags } from "@/lib/developer-settings/catalog";
 import { MAX_MESSAGE_CHARS } from "@/lib/ai-assistant/contract";
-import { authorizeAssistant, type ProxyResult } from "@/lib/ai-assistant/proxy";
 import { MESSAGES } from "@/lib/ai-assistant/presentation";
+import { authorizeAssistant, type ProxyResult } from "@/lib/ai-assistant/proxy";
+import type { SessionPayload } from "@/lib/auth/session";
+import type { DeveloperFlags } from "@/lib/developer-settings/catalog";
 
 export const DEFAULT_WHISPER_MODEL = "whisper-large-v3-turbo";
 const ENDPOINT = "https://api.groq.com/openai/v1/audio/transcriptions";
@@ -42,7 +43,8 @@ export type VoiceConfig = { enabled: true; apiKey: string } | { enabled: false }
 const KEY_RE = /^[A-Za-z0-9_-]{20,200}$/;
 
 export function readVoiceConfig(
-  flags: Pick<DeveloperFlags, "assistant.voice">, env: Record<string, string | undefined> = process.env,
+  flags: Pick<DeveloperFlags, "assistant.voice">,
+  env: Record<string, string | undefined> = process.env,
 ): VoiceConfig {
   if (!flags["assistant.voice"]) return { enabled: false };
   const apiKey = env.GROQ_API_KEY?.trim() ?? "";
@@ -72,7 +74,10 @@ export const VOICE_MESSAGES = {
   unavailable: "El dictado no está disponible en este momento. Escribe tu pregunta.",
 } as const;
 
-const failure = (status: number, message: string): ProxyResult => ({ status, body: { error: message } });
+const failure = (status: number, message: string): ProxyResult => ({
+  status,
+  body: { error: message },
+});
 
 /** Límite por usuario en memoria (ventana deslizante); por instancia del servidor, así que es un tope aproximado. */
 export function createRateLimiter(max: number, windowMs: number, now: () => number = Date.now) {
@@ -86,7 +91,8 @@ export function createRateLimiter(max: number, windowMs: number, now: () => numb
     }
     recent.push(t);
     hits.set(userId, recent);
-    if (hits.size > 1000) for (const [id, list] of hits) if (list.every((at) => t - at >= windowMs)) hits.delete(id);
+    if (hits.size > 1000)
+      for (const [id, list] of hits) if (list.every((at) => t - at >= windowMs)) hits.delete(id);
     return true;
   };
 }
@@ -100,14 +106,18 @@ export interface TranscribeDeps {
 }
 
 /** POST: audio grabado → texto (`{ texto }`). El texto vuelve al navegador; no se envía al asistente. */
-export async function handleTranscribe(form: FormData | null, deps: TranscribeDeps): Promise<ProxyResult> {
+export async function handleTranscribe(
+  form: FormData | null,
+  deps: TranscribeDeps,
+): Promise<ProxyResult> {
   if (!deps.config.enabled || !deps.voice.enabled) return failure(404, MESSAGES.disabled);
   const checked = await authorizeAssistant(deps.config, deps.session);
   if (!checked.ok) return checked.result;
   const voice = deps.voice;
 
   const audio = form?.get("audio");
-  if (!form || !(audio instanceof Blob) || audio.size === 0) return failure(400, VOICE_MESSAGES.invalid);
+  if (!form || !(audio instanceof Blob) || audio.size === 0)
+    return failure(400, VOICE_MESSAGES.invalid);
   if ([...form.keys()].some((key) => key !== "audio")) return failure(400, VOICE_MESSAGES.invalid);
   if (audio.size > MAX_AUDIO_BYTES) return failure(413, VOICE_MESSAGES.tooLarge);
   const extension = AUDIO_TYPES[audio.type.split(";")[0].trim().toLowerCase()];
@@ -134,7 +144,9 @@ export async function handleTranscribe(form: FormData | null, deps: TranscribeDe
     });
   } catch (exc) {
     const name = exc instanceof Error ? exc.name : "";
-    return name === "TimeoutError" || name === "AbortError" ? failure(504, VOICE_MESSAGES.timeout) : failure(503, VOICE_MESSAGES.unavailable);
+    return name === "TimeoutError" || name === "AbortError"
+      ? failure(504, VOICE_MESSAGES.timeout)
+      : failure(503, VOICE_MESSAGES.unavailable);
   }
   if (response.status === 429) return failure(429, VOICE_MESSAGES.rateLimited);
   if (response.status !== 200) return failure(503, VOICE_MESSAGES.unavailable); // sin reenviar el detalle de Groq
@@ -145,7 +157,8 @@ export async function handleTranscribe(form: FormData | null, deps: TranscribeDe
   } catch {
     return failure(502, VOICE_MESSAGES.unavailable);
   }
-  const text = typeof data === "object" && data !== null ? (data as { text?: unknown }).text : undefined;
+  const text =
+    typeof data === "object" && data !== null ? (data as { text?: unknown }).text : undefined;
   if (typeof text !== "string") return failure(502, VOICE_MESSAGES.unavailable);
   const texto = text.replace(/\s+/g, " ").trim().slice(0, MAX_MESSAGE_CHARS);
   if (!texto) return failure(422, VOICE_MESSAGES.empty);

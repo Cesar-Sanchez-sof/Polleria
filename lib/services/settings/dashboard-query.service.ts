@@ -1,16 +1,13 @@
-import { prisma } from "@/lib/prisma";
-import { ValidationError, ForbiddenError } from "@/lib/http/errors";
-import { permissionsForUser, hasPermission } from "@/lib/auth/permissions";
+import { hasPermission, permissionsForUser } from "@/lib/auth/permissions";
 import {
+  type DateGranularity,
   SEMANTIC_DATASETS,
   type SemanticDataset,
   type SemanticField,
-  type DateGranularity,
 } from "@/lib/dashboards/semantic-model";
-import type {
-  WidgetDataConfig,
-  FilterRule,
-} from "@/lib/dashboards/widget-schema";
+import type { FilterRule, WidgetDataConfig } from "@/lib/dashboards/widget-schema";
+import { ForbiddenError, ValidationError } from "@/lib/http/errors";
+import { prisma } from "@/lib/prisma";
 
 export interface QueryUserContext {
   userId?: number;
@@ -39,7 +36,7 @@ export const MAX_MEMORY_ROWS = 50000;
  */
 export function toLimaDate(val: Date | string | number): Date {
   const d = new Date(val);
-  if (isNaN(d.getTime())) return d;
+  if (Number.isNaN(d.getTime())) return d;
   return new Date(d.getTime() - 5 * 3600 * 1000);
 }
 
@@ -71,10 +68,10 @@ export const WEEKDAY_ORDER: Record<string, number> = {
 export function formatSemanticDate(
   dateVal: Date | string | number,
   hasTime: boolean = false,
-  granularity?: DateGranularity
+  granularity?: DateGranularity,
 ): string {
   const d = hasTime ? toLimaDate(dateVal) : new Date(dateVal);
-  if (isNaN(d.getTime())) return String(dateVal);
+  if (Number.isNaN(d.getTime())) return String(dateVal);
 
   const year = d.getUTCFullYear();
   const monthNum = d.getUTCMonth() + 1;
@@ -105,7 +102,10 @@ export function formatSemanticDate(
 }
 
 /** Helper de compatibilidad para formateo de fechas */
-export function formatDateLima(dateVal: Date | string | number, granularity?: DateGranularity): string {
+export function formatDateLima(
+  dateVal: Date | string | number,
+  granularity?: DateGranularity,
+): string {
   return formatSemanticDate(dateVal, true, granularity);
 }
 
@@ -119,7 +119,7 @@ function parseFilterValue(value: unknown, dataType: string): unknown {
   }
   if (dataType === "number") {
     const num = Number(value);
-    return isNaN(num) ? 0 : num;
+    return Number.isNaN(num) ? 0 : num;
   }
   if (dataType === "date") {
     return new Date(String(value));
@@ -137,7 +137,7 @@ function toNumber(val: unknown): number {
     return (val as { toNumber: () => number }).toNumber();
   }
   const parsed = Number(val);
-  return isNaN(parsed) ? 0 : parsed;
+  return Number.isNaN(parsed) ? 0 : parsed;
 }
 
 function parseYMD(val: unknown): { y: number; m: number; d: number } | null {
@@ -147,7 +147,7 @@ function parseYMD(val: unknown): { y: number; m: number; d: number } | null {
       return { y: parseInt(match[1], 10), m: parseInt(match[2], 10), d: parseInt(match[3], 10) };
     }
   }
-  if (val instanceof Date && !isNaN(val.getTime())) {
+  if (val instanceof Date && !Number.isNaN(val.getTime())) {
     return { y: val.getUTCFullYear(), m: val.getUTCMonth() + 1, d: val.getUTCDate() };
   }
   return null;
@@ -160,11 +160,7 @@ function parseYMD(val: unknown): { y: number; m: number; d: number } | null {
  *   fin = 00:00:00 Lima del día siguiente al final (05:00 UTC, excluyente con 'lt').
  * - hasTime === false (@db.Date): Se comparan fechas UTC directas (inclusive con 'gte' y 'lte').
  */
-export function buildDateCondition(
-  operator: string,
-  rawVal: unknown,
-  hasTime: boolean
-): unknown {
+export function buildDateCondition(operator: string, rawVal: unknown, hasTime: boolean): unknown {
   if (hasTime) {
     if (operator === "between" && Array.isArray(rawVal) && rawVal.length === 2) {
       const startYmd = parseYMD(rawVal[0]);
@@ -265,7 +261,7 @@ function buildCondition(operator: string, parsedVal: unknown): unknown {
 export function buildWhereClause(
   filters: FilterRule[],
   fieldMap: Map<string, SemanticField>,
-  baseFilter?: Record<string, unknown>
+  baseFilter?: Record<string, unknown>,
 ): Record<string, unknown> {
   const where: Record<string, unknown> = baseFilter ? structuredClone(baseFilter) : {};
 
@@ -333,7 +329,7 @@ export function buildWhereClause(
  */
 export function extractRawDimensionValue(
   row: Record<string, unknown>,
-  field: SemanticField
+  field: SemanticField,
 ): unknown {
   let rawValue: unknown;
 
@@ -365,7 +361,7 @@ export function extractRawDimensionValue(
 function extractDimensionValue(
   row: Record<string, unknown>,
   field: SemanticField,
-  granularity?: DateGranularity
+  granularity?: DateGranularity,
 ): string {
   const rawValue = extractRawDimensionValue(row, field);
 
@@ -405,7 +401,7 @@ export function validateQueryConfigWhitelist(queryData: WidgetDataConfig): void 
     const axisField = fieldMap.get(queryData.axis);
     if (!axisField) {
       throw new ValidationError(
-        `El campo de eje '${queryData.axis}' no existe en la whitelist del dataset '${dataset.id}'.`
+        `El campo de eje '${queryData.axis}' no existe en la whitelist del dataset '${dataset.id}'.`,
       );
     }
   }
@@ -414,7 +410,7 @@ export function validateQueryConfigWhitelist(queryData: WidgetDataConfig): void 
     const legendField = fieldMap.get(queryData.legend);
     if (!legendField) {
       throw new ValidationError(
-        `El campo de leyenda '${queryData.legend}' no existe en la whitelist del dataset '${dataset.id}'.`
+        `El campo de leyenda '${queryData.legend}' no existe en la whitelist del dataset '${dataset.id}'.`,
       );
     }
   }
@@ -433,7 +429,7 @@ export function validateQueryConfigWhitelist(queryData: WidgetDataConfig): void 
     }
     if (f.allowedAggregations && !f.allowedAggregations.includes(v.agg)) {
       throw new ValidationError(
-        `La agregación '${v.agg}' no está permitida para el campo '${v.field}'.`
+        `La agregación '${v.agg}' no está permitida para el campo '${v.field}'.`,
       );
     }
   }
@@ -441,7 +437,9 @@ export function validateQueryConfigWhitelist(queryData: WidgetDataConfig): void 
   if (queryData.filters && queryData.filters.length > 0) {
     for (const filter of queryData.filters) {
       if (!fieldMap.has(filter.field)) {
-        throw new ValidationError(`Campo de filtro no permitido en la whitelist: '${filter.field}'.`);
+        throw new ValidationError(
+          `Campo de filtro no permitido en la whitelist: '${filter.field}'.`,
+        );
       }
     }
   }
@@ -454,7 +452,9 @@ export function validateQueryConfigWhitelist(queryData: WidgetDataConfig): void 
       ...queryData.values.map((v) => v.field),
     ]);
     if (!allowedSort.has(queryData.sort.by)) {
-      throw new ValidationError(`Campo de ordenamiento no permitido en la whitelist: '${queryData.sort.by}'.`);
+      throw new ValidationError(
+        `Campo de ordenamiento no permitido en la whitelist: '${queryData.sort.by}'.`,
+      );
     }
   }
 }
@@ -464,7 +464,7 @@ export function validateQueryConfigWhitelist(queryData: WidgetDataConfig): void 
  */
 export async function executeDashboardQueryService(
   queryData: WidgetDataConfig,
-  userContext?: QueryUserContext
+  userContext?: QueryUserContext,
 ): Promise<NormalizedQueryResult> {
   const dataset: SemanticDataset | undefined = SEMANTIC_DATASETS[queryData.dataset];
   if (!dataset) {
@@ -476,7 +476,7 @@ export async function executeDashboardQueryService(
     const access = await permissionsForUser(userContext.userId);
     if (!access || !hasPermission(access, dataset.requiredPermission)) {
       throw new ForbiddenError(
-        `Permiso insuficiente para consultar el dataset '${dataset.id}'. Se requiere: '${dataset.requiredPermission}'.`
+        `Permiso insuficiente para consultar el dataset '${dataset.id}'. Se requiere: '${dataset.requiredPermission}'.`,
       );
     }
   }
@@ -601,7 +601,10 @@ export async function executeDashboardQueryService(
   // --------------------------------------------------------------------------
   if (!requiresInMemory && axisField && modelDelegate.groupBy) {
     const groupByFields: string[] = [axisField.prismaField || axisField.id];
-    if (legendField && (legendField.prismaField || legendField.id) !== (axisField.prismaField || axisField.id)) {
+    if (
+      legendField &&
+      (legendField.prismaField || legendField.id) !== (axisField.prismaField || axisField.id)
+    ) {
       groupByFields.push(legendField.prismaField || legendField.id);
     }
 
@@ -617,7 +620,7 @@ export async function executeDashboardQueryService(
     const sortCandidate = queryData.sort?.by;
     const matchedMetric = queryData.sort
       ? queryData.values.find(
-          (v) => v.field === sortCandidate || `${v.field}_${v.agg}` === sortCandidate
+          (v) => v.field === sortCandidate || `${v.field}_${v.agg}` === sortCandidate,
         )
       : undefined;
 
@@ -631,7 +634,9 @@ export async function executeDashboardQueryService(
       };
     } else {
       const matchedDim = sortCandidate
-        ? groupByFields.find((f) => f === sortCandidate || f === fieldMap.get(sortCandidate)?.prismaField)
+        ? groupByFields.find(
+            (f) => f === sortCandidate || f === fieldMap.get(sortCandidate)?.prismaField,
+          )
         : undefined;
 
       if (matchedDim && queryData.sort) {
@@ -682,10 +687,18 @@ export async function executeDashboardQueryService(
       const rawAxisVal = g[axisKey];
       let axisLabel: string;
 
-      if (axisField.dataType === "date" && (rawAxisVal instanceof Date || typeof rawAxisVal === "string")) {
-        axisLabel = formatSemanticDate(rawAxisVal, axisField.hasTime === true, queryData.granularity);
+      if (
+        axisField.dataType === "date" &&
+        (rawAxisVal instanceof Date || typeof rawAxisVal === "string")
+      ) {
+        axisLabel = formatSemanticDate(
+          rawAxisVal,
+          axisField.hasTime === true,
+          queryData.granularity,
+        );
       } else {
-        const rawStr = rawAxisVal !== null && rawAxisVal !== undefined ? String(rawAxisVal) : "(Vacío)";
+        const rawStr =
+          rawAxisVal !== null && rawAxisVal !== undefined ? String(rawAxisVal) : "(Vacío)";
         axisLabel = axisField.valueLabels?.[rawStr] || rawStr;
       }
 
@@ -693,10 +706,18 @@ export async function executeDashboardQueryService(
       if (legendField) {
         const legendKey = legendField.prismaField || legendField.id;
         const rawLegendVal = g[legendKey];
-        if (legendField.dataType === "date" && (rawLegendVal instanceof Date || typeof rawLegendVal === "string")) {
-          legendLabel = formatSemanticDate(rawLegendVal, legendField.hasTime === true, queryData.legendGranularity);
+        if (
+          legendField.dataType === "date" &&
+          (rawLegendVal instanceof Date || typeof rawLegendVal === "string")
+        ) {
+          legendLabel = formatSemanticDate(
+            rawLegendVal,
+            legendField.hasTime === true,
+            queryData.legendGranularity,
+          );
         } else {
-          const rawStr = rawLegendVal !== null && rawLegendVal !== undefined ? String(rawLegendVal) : "(Vacío)";
+          const rawStr =
+            rawLegendVal !== null && rawLegendVal !== undefined ? String(rawLegendVal) : "(Vacío)";
           legendLabel = legendField.valueLabels?.[rawStr] || rawStr;
         }
       }
@@ -711,7 +732,9 @@ export async function executeDashboardQueryService(
       if (!mapGrouped.has(groupKey)) {
         const rawAxisNormalized =
           rawAxisVal !== undefined && rawAxisVal !== null
-            ? (rawAxisVal instanceof Date ? rawAxisVal.toISOString() : (rawAxisVal as string | number | boolean))
+            ? rawAxisVal instanceof Date
+              ? rawAxisVal.toISOString()
+              : (rawAxisVal as string | number | boolean)
             : axisLabel;
 
         const newRow: Record<string, string | number | boolean | null> = {
@@ -721,10 +744,14 @@ export async function executeDashboardQueryService(
         };
         if (legendKey && legendLabel !== undefined) {
           newRow[legendKey] = legendLabel;
-          const rawLegendVal = legendField ? g[legendField.prismaField || legendField.id] : undefined;
+          const rawLegendVal = legendField
+            ? g[legendField.prismaField || legendField.id]
+            : undefined;
           const rawLegendNormalized =
             rawLegendVal !== undefined && rawLegendVal !== null
-              ? (rawLegendVal instanceof Date ? rawLegendVal.toISOString() : (rawLegendVal as string | number | boolean))
+              ? rawLegendVal instanceof Date
+                ? rawLegendVal.toISOString()
+                : (rawLegendVal as string | number | boolean)
               : legendLabel;
           newRow.legendRawValue = rawLegendNormalized;
         }
@@ -739,7 +766,7 @@ export async function executeDashboardQueryService(
         const field = fieldMap.get(v.field)!;
         const aggKey = `_${v.agg}`;
         const metricVal = toNumber(
-          (g[aggKey] as Record<string, unknown> | undefined)?.[field.prismaField || field.id]
+          (g[aggKey] as Record<string, unknown> | undefined)?.[field.prismaField || field.id],
         );
         const currentVal = (targetRow[`${v.field}_${v.agg}`] as number) || 0;
         targetRow[`${v.field}_${v.agg}`] = Math.round((currentVal + metricVal) * 100) / 100;
@@ -771,7 +798,9 @@ export async function executeDashboardQueryService(
       let valA = a[sortKey];
       let valB = b[sortKey];
       if (valA === undefined) {
-        const matchingKey = Object.keys(a).find((k) => k === sortKey || k.startsWith(`${sortKey}_`));
+        const matchingKey = Object.keys(a).find(
+          (k) => k === sortKey || k.startsWith(`${sortKey}_`),
+        );
         if (matchingKey) {
           valA = a[matchingKey];
           valB = b[matchingKey];
@@ -810,11 +839,11 @@ export async function executeDashboardQueryService(
   // Exigir filtro de fechas en datasets transaccionales para procesar en memoria
   if (dataset.isTransactional) {
     const hasDateFilter = queryData.filters?.some(
-      (f) => fieldMap.get(f.field)?.dataType === "date"
+      (f) => fieldMap.get(f.field)?.dataType === "date",
     );
     if (!hasDateFilter) {
       throw new ValidationError(
-        `El dataset transaccional '${dataset.id}' requiere al menos un filtro de fechas para ejecutarse en memoria.`
+        `El dataset transaccional '${dataset.id}' requiere al menos un filtro de fechas para ejecutarse en memoria.`,
       );
     }
   }
@@ -837,7 +866,7 @@ export async function executeDashboardQueryService(
     const totalCount = await modelDelegate.count({ where });
     if (totalCount > MAX_MEMORY_ROWS) {
       throw new ValidationError(
-        `La consulta supera el límite de seguridad de ${MAX_MEMORY_ROWS.toLocaleString("es-PE")} registros (${totalCount.toLocaleString("es-PE")} filas encontradas). Por favor acote el rango de fechas o aplique más filtros.`
+        `La consulta supera el límite de seguridad de ${MAX_MEMORY_ROWS.toLocaleString("es-PE")} registros (${totalCount.toLocaleString("es-PE")} filas encontradas). Por favor acote el rango de fechas o aplique más filtros.`,
       );
     }
   }
@@ -850,7 +879,7 @@ export async function executeDashboardQueryService(
 
   if (rawRows.length > MAX_MEMORY_ROWS) {
     throw new ValidationError(
-      `La consulta superó el tope máximo de ${MAX_MEMORY_ROWS.toLocaleString("es-PE")} filas para procesamiento en memoria.`
+      `La consulta superó el tope máximo de ${MAX_MEMORY_ROWS.toLocaleString("es-PE")} filas para procesamiento en memoria.`,
     );
   }
 
@@ -921,10 +950,8 @@ export async function executeDashboardQueryService(
       }
 
       acc.sums[metricKey] = (acc.sums[metricKey] || 0) + rowVal;
-      acc.mins[metricKey] =
-        metricKey in acc.mins ? Math.min(acc.mins[metricKey], rowVal) : rowVal;
-      acc.maxs[metricKey] =
-        metricKey in acc.maxs ? Math.max(acc.maxs[metricKey], rowVal) : rowVal;
+      acc.mins[metricKey] = metricKey in acc.mins ? Math.min(acc.mins[metricKey], rowVal) : rowVal;
+      acc.maxs[metricKey] = metricKey in acc.maxs ? Math.max(acc.maxs[metricKey], rowVal) : rowVal;
     }
   }
 
@@ -941,7 +968,9 @@ export async function executeDashboardQueryService(
       rowRecord[axisField.id] = acc.axisLabel;
       const rawAxisNormalized =
         acc.rawAxisValue !== undefined && acc.rawAxisValue !== null
-          ? (acc.rawAxisValue instanceof Date ? acc.rawAxisValue.toISOString() : (acc.rawAxisValue as string | number | boolean))
+          ? acc.rawAxisValue instanceof Date
+            ? acc.rawAxisValue.toISOString()
+            : (acc.rawAxisValue as string | number | boolean)
           : acc.axisLabel;
       rowRecord.rawValue = rawAxisNormalized;
       rowRecord.axisRawValue = rawAxisNormalized;
@@ -950,7 +979,9 @@ export async function executeDashboardQueryService(
       rowRecord[resolvedLegendKey] = acc.legendLabel;
       const rawLegendNormalized =
         acc.rawLegendValue !== undefined && acc.rawLegendValue !== null
-          ? (acc.rawLegendValue instanceof Date ? acc.rawLegendValue.toISOString() : (acc.rawLegendValue as string | number | boolean))
+          ? acc.rawLegendValue instanceof Date
+            ? acc.rawLegendValue.toISOString()
+            : (acc.rawLegendValue as string | number | boolean)
           : acc.legendLabel;
       rowRecord.legendRawValue = rawLegendNormalized;
     }
@@ -1087,7 +1118,9 @@ export async function executeDashboardQueryService(
       let valA = a[sortKey];
       let valB = b[sortKey];
       if (valA === undefined) {
-        const matchingKey = Object.keys(a).find((k) => k === sortKey || k.startsWith(`${sortKey}_`));
+        const matchingKey = Object.keys(a).find(
+          (k) => k === sortKey || k.startsWith(`${sortKey}_`),
+        );
         if (matchingKey) {
           valA = a[matchingKey];
           valB = b[matchingKey];

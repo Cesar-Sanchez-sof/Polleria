@@ -44,7 +44,7 @@ export function trimText(value: unknown): string {
  */
 export function validateAccount(
   body: Record<string, unknown>,
-  mode: "create" | "edit"
+  mode: "create" | "edit",
 ): { errors: string[]; values: AccountValues } {
   const errors: string[] = [];
   const values: AccountValues = {};
@@ -56,7 +56,7 @@ export function validateAccount(
       errors.push("El código de la cuenta es obligatorio.");
     } else if (!ACCOUNT_CODE_REGEX.test(code)) {
       errors.push(
-        "El código sólo puede tener hasta 10 caracteres con letras, números, punto o guion."
+        "El código sólo puede tener hasta 10 caracteres con letras, números, punto o guion.",
       );
     } else {
       values.code = code;
@@ -78,7 +78,7 @@ export function validateAccount(
     const type = trimText(body.type);
     if (!(VALID_ACCOUNT_TYPES as readonly string[]).includes(type)) {
       errors.push(
-        `El tipo de cuenta no es válido (valores admitidos: ${VALID_ACCOUNT_TYPES.join(", ")}).`
+        `El tipo de cuenta no es válido (valores admitidos: ${VALID_ACCOUNT_TYPES.join(", ")}).`,
       );
     } else {
       values.type = type;
@@ -126,7 +126,7 @@ export function validationResponse(errors: string[]): Response {
 export function duplicateCodeResponse(code: string): Response {
   return Response.json(
     { error: `Ya existe una cuenta contable con el código ${code}.` },
-    { status: 409 }
+    { status: 409 },
   );
 }
 

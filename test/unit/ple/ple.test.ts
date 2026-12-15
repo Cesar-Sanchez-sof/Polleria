@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { purchaseStatus } from "@/lib/ple/books/purchases-register";
 import { buildPleFileName } from "@/lib/ple/file-name";
 import { formatCents, formatDate, formatMoney, sanitizeText, toCents } from "@/lib/ple/format";
 import { generatePleBook } from "@/lib/ple/generate";
-import { purchaseStatus } from "@/lib/ple/books/purchases-register";
 import type { PleSnapshot } from "@/lib/ple/snapshot";
 
 const RUC = "20608976543";
@@ -233,7 +233,7 @@ describe("buildPleFileName", () => {
 
   it("rejects an invalid RUC", () => {
     expect(() =>
-      buildPleFileName({ book: "cash-book", ruc: "123", year: 2026, month: 1, hasContent: true })
+      buildPleFileName({ book: "cash-book", ruc: "123", year: 2026, month: 1, hasContent: true }),
     ).toThrow();
   });
 });

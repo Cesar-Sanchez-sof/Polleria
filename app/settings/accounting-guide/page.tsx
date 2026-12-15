@@ -1,22 +1,22 @@
 "use client";
 
-import { useState, useMemo } from "react";
 import {
   Calculator,
-  Search,
-  Copy,
   Check,
+  Copy,
   Lightbulb,
-  TrendingUp,
-  ShoppingBag,
-  RotateCcw,
   Receipt,
+  RotateCcw,
   Scale,
+  Search,
+  ShoppingBag,
+  TrendingUp,
 } from "lucide-react";
+import { useMemo, useState } from "react";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { SegmentedTabs } from "@/components/shared/SegmentedTabs";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 
 type CategoryFilter = "all" | "basics" | "sales" | "purchases" | "credit_notes" | "advances";
 
@@ -47,12 +47,14 @@ const GUIDE_ENTRIES: AccountingGuideEntry[] = [
       },
       {
         side: "HABER",
-        account: "40 Tributos, contraprestaciones y aportes al sistema público de pensiones y de salud por pagar (Subcuenta 40111 IGV – Cuenta propia)",
+        account:
+          "40 Tributos, contraprestaciones y aportes al sistema público de pensiones y de salud por pagar (Subcuenta 40111 IGV – Cuenta propia)",
         detail: "Por el IGV generado en la venta (18%).",
       },
       {
         side: "HABER",
-        account: "70 Ventas (Subcuenta 701 Mercaderías, 702 Productos terminados o 703 Servicios terminados)",
+        account:
+          "70 Ventas (Subcuenta 701 Mercaderías, 702 Productos terminados o 703 Servicios terminados)",
         detail: "Por el valor neto de la venta (sin impuestos).",
       },
     ],
@@ -105,12 +107,14 @@ const GUIDE_ENTRIES: AccountingGuideEntry[] = [
       },
       {
         side: "DEBE",
-        account: "40 Tributos, contraprestaciones y aportes al sistema público de pensiones y de salud por pagar (Subcuenta 40111 IGV – Cuenta propia)",
+        account:
+          "40 Tributos, contraprestaciones y aportes al sistema público de pensiones y de salud por pagar (Subcuenta 40111 IGV – Cuenta propia)",
         detail: "Por el IGV generado en la compra (18%).",
       },
       {
         side: "HABER",
-        account: "42 Cuentas por pagar comerciales – Terceros (Subcuenta 421 Facturas, boletas y otros comprobantes por pagar)",
+        account:
+          "42 Cuentas por pagar comerciales – Terceros (Subcuenta 421 Facturas, boletas y otros comprobantes por pagar)",
         detail: "Por el precio total a pagar al proveedor.",
       },
     ],
@@ -144,7 +148,8 @@ const GUIDE_ENTRIES: AccountingGuideEntry[] = [
       },
       {
         side: "HABER",
-        account: "10 Efectivo y equivalentes de efectivo (Subcuenta 104 Cuentas corrientes o 101 Caja)",
+        account:
+          "10 Efectivo y equivalentes de efectivo (Subcuenta 104 Cuentas corrientes o 101 Caja)",
         detail: "Por la salida de efectivo o transferencia bancaria.",
       },
     ],
@@ -158,12 +163,14 @@ const GUIDE_ENTRIES: AccountingGuideEntry[] = [
     lines: [
       {
         side: "DEBE",
-        account: "74 Descuentos, rebajas y bonificaciones concedidos (o 709 Devoluciones sobre ventas)",
+        account:
+          "74 Descuentos, rebajas y bonificaciones concedidos (o 709 Devoluciones sobre ventas)",
         detail: "Por el valor neto del descuento o devolución.",
       },
       {
         side: "DEBE",
-        account: "40 Tributos, contraprestaciones y aportes por pagar (Subcuenta 40111 IGV – Cuenta propia)",
+        account:
+          "40 Tributos, contraprestaciones y aportes por pagar (Subcuenta 40111 IGV – Cuenta propia)",
         detail: "Por el ajuste/crédito del IGV (18%).",
       },
       {
@@ -204,12 +211,14 @@ const GUIDE_ENTRIES: AccountingGuideEntry[] = [
       },
       {
         side: "HABER",
-        account: "40 Tributos, contraprestaciones y aportes por pagar (Subcuenta 40111 IGV – Cuenta propia)",
+        account:
+          "40 Tributos, contraprestaciones y aportes por pagar (Subcuenta 40111 IGV – Cuenta propia)",
         detail: "Por el IGV generado en el anticipo.",
       },
       {
         side: "HABER",
-        account: "12 Cuentas por cobrar comerciales – Terceros (Subcuenta 122 Anticipos de clientes)",
+        account:
+          "12 Cuentas por cobrar comerciales – Terceros (Subcuenta 122 Anticipos de clientes)",
         detail: "Por el valor neto del adelanto.",
       },
     ],
@@ -221,7 +230,8 @@ const GUIDE_ENTRIES: AccountingGuideEntry[] = [
     lines: [
       {
         side: "DEBE",
-        account: "12 Cuentas por cobrar comerciales – Terceros (Subcuenta 122 Anticipos de clientes)",
+        account:
+          "12 Cuentas por cobrar comerciales – Terceros (Subcuenta 122 Anticipos de clientes)",
         detail: "Por el valor neto anticipado previamente.",
       },
       {
@@ -255,8 +265,7 @@ export default function AccountingGuidePage() {
 
   const filteredEntries = useMemo(() => {
     return GUIDE_ENTRIES.filter((entry) => {
-      const matchCategory =
-        selectedCategory === "all" || entry.category === selectedCategory;
+      const matchCategory = selectedCategory === "all" || entry.category === selectedCategory;
       if (!matchCategory) return false;
 
       if (!searchQuery.trim()) return true;
@@ -264,7 +273,7 @@ export default function AccountingGuidePage() {
       const matchTitle = entry.title.toLowerCase().includes(q);
       const matchCategoryText = entry.categoryLabel.toLowerCase().includes(q);
       const matchLines = entry.lines.some(
-        (l) => l.account.toLowerCase().includes(q) || l.detail.toLowerCase().includes(q)
+        (l) => l.account.toLowerCase().includes(q) || l.detail.toLowerCase().includes(q),
       );
       return matchTitle || matchCategoryText || matchLines;
     });
@@ -305,7 +314,12 @@ export default function AccountingGuidePage() {
             { value: "basics", label: "Conceptos Básicos", icon: <Scale />, tone: "info" },
             { value: "sales", label: "Ventas", icon: <TrendingUp />, tone: "success" },
             { value: "purchases", label: "Compras", icon: <ShoppingBag />, tone: "danger" },
-            { value: "credit_notes", label: "Notas de Crédito", icon: <RotateCcw />, tone: "warning" },
+            {
+              value: "credit_notes",
+              label: "Notas de Crédito",
+              icon: <RotateCcw />,
+              tone: "warning",
+            },
             { value: "advances", label: "Anticipos de Clientes", icon: <Receipt />, tone: "cyan" },
           ]}
         />
@@ -351,7 +365,9 @@ export default function AccountingGuidePage() {
                   </div>
                   <div>
                     <h2 className="text-base font-bold text-foreground">Conceptos básicos</h2>
-                    <p className="text-xs text-muted-foreground">Fundamentos de la partida doble y dinámica de cuentas</p>
+                    <p className="text-xs text-muted-foreground">
+                      Fundamentos de la partida doble y dinámica de cuentas
+                    </p>
                   </div>
                 </div>
 
@@ -477,7 +493,8 @@ export default function AccountingGuidePage() {
                   </p>
                 </div>
                 <span className="text-xs font-semibold text-muted-foreground">
-                  {filteredEntries.length} asiento{filteredEntries.length === 1 ? "" : "s"} disponible{filteredEntries.length === 1 ? "" : "s"}
+                  {filteredEntries.length} asiento{filteredEntries.length === 1 ? "" : "s"}{" "}
+                  disponible{filteredEntries.length === 1 ? "" : "s"}
                 </span>
               </div>
 
@@ -494,9 +511,7 @@ export default function AccountingGuidePage() {
                         <span className="rounded-md bg-muted px-2 py-0.5 text-[10px] font-bold text-muted-foreground uppercase">
                           {entry.categoryLabel}
                         </span>
-                        <h3 className="text-sm font-bold text-foreground">
-                          {entry.title}
-                        </h3>
+                        <h3 className="text-sm font-bold text-foreground">{entry.title}</h3>
                       </div>
                       <Button
                         type="button"
@@ -509,7 +524,9 @@ export default function AccountingGuidePage() {
                         {copiedTitle === entry.title ? (
                           <>
                             <Check className="h-3 w-3 text-emerald-600" />
-                            <span className="text-emerald-600 font-semibold text-[11px]">Copiado</span>
+                            <span className="text-emerald-600 font-semibold text-[11px]">
+                              Copiado
+                            </span>
                           </>
                         ) : (
                           <>
@@ -527,27 +544,25 @@ export default function AccountingGuidePage() {
                         return (
                           <div
                             key={idx}
-                            className={`flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2.5 rounded-xl p-2.5 transition-colors ${isDebit
-                              ? "bg-emerald-500/5 border border-emerald-500/15"
-                              : "bg-blue-500/5 border border-blue-500/15 sm:ml-5"
-                              }`}
+                            className={`flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2.5 rounded-xl p-2.5 transition-colors ${
+                              isDebit
+                                ? "bg-emerald-500/5 border border-emerald-500/15"
+                                : "bg-blue-500/5 border border-blue-500/15 sm:ml-5"
+                            }`}
                           >
                             <span
-                              className={`inline-flex items-center justify-center rounded-md px-2 py-0.5 text-[10px] font-black shrink-0 tracking-wider ${isDebit
-                                ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
-                                : "bg-blue-500/20 text-blue-700 dark:text-blue-300"
-                                }`}
+                              className={`inline-flex items-center justify-center rounded-md px-2 py-0.5 text-[10px] font-black shrink-0 tracking-wider ${
+                                isDebit
+                                  ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
+                                  : "bg-blue-500/20 text-blue-700 dark:text-blue-300"
+                              }`}
                             >
                               {line.side}
                             </span>
                             <div className="flex-1 text-xs">
-                              <span className="font-bold text-foreground">
-                                {line.account}
-                              </span>
+                              <span className="font-bold text-foreground">{line.account}</span>
                               <span className="text-muted-foreground mx-1.5">—</span>
-                              <span className="text-muted-foreground">
-                                {line.detail}
-                              </span>
+                              <span className="text-muted-foreground">{line.detail}</span>
                             </div>
                           </div>
                         );
@@ -558,8 +573,12 @@ export default function AccountingGuidePage() {
 
                 {filteredEntries.length === 0 && (
                   <Card className="p-8 text-center bg-card border border-dashed border-border rounded-2xl">
-                    <p className="text-sm font-semibold text-foreground">No se encontraron asientos coincidentes</p>
-                    <p className="text-xs text-muted-foreground mt-1">Prueba con otra palabra clave o selecciona otra categoría.</p>
+                    <p className="text-sm font-semibold text-foreground">
+                      No se encontraron asientos coincidentes
+                    </p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Prueba con otra palabra clave o selecciona otra categoría.
+                    </p>
                   </Card>
                 )}
               </div>

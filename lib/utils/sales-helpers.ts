@@ -3,10 +3,10 @@
  */
 
 export {
-  isValidVoucherSeries,
-  formatVoucherCode,
   BOLETA_SERIES_REGEX,
   FACTURA_SERIES_REGEX,
+  formatVoucherCode,
+  isValidVoucherSeries,
   TICKET_SERIES_REGEX,
 } from "./series-validation";
 
@@ -50,7 +50,7 @@ export function calculateTotals(items: CalculationItem[]): CalculatedTotals {
  */
 export function calculateChangeAmount(
   total: number,
-  amountReceived: number
+  amountReceived: number,
 ): { changeGiven: number; isValid: boolean; error?: string } {
   const totalAmount = Math.round((total || 0) * 100) / 100;
   const received = Math.round((amountReceived || 0) * 100) / 100;
@@ -73,7 +73,7 @@ export function calculateChangeAmount(
  */
 export function validateCustomerDocument(
   personType: "Natural" | "Legal" | "Juridico",
-  documentNumber: string
+  documentNumber: string,
 ): { isValid: boolean; error?: string } {
   const document = (documentNumber || "").trim();
   const normalizedType = personType === "Juridico" ? "Legal" : personType;

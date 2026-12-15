@@ -17,13 +17,13 @@
  * Las tasas y topes cambian por norma: actualízalos aquí.
  */
 import {
-  ESSALUD_RATE,
   addDaysIso,
   addMonthsIso,
   annualVacationDays,
-  daysInclusive,
-  fullMonthsBetween,
   type ContractTypeCode,
+  daysInclusive,
+  ESSALUD_RATE,
+  fullMonthsBetween,
   type LaborRegimeCode,
   type PensionSystemCode,
 } from "./labor-rules";
@@ -57,7 +57,9 @@ export function computableRemuneration(p: {
   variableAverage?: number;
   lastGratification?: number;
 }): number {
-  return r2(p.baseSalary + p.familyAllowance + (p.variableAverage ?? 0) + (p.lastGratification ?? 0) / 6);
+  return r2(
+    p.baseSalary + p.familyAllowance + (p.variableAverage ?? 0) + (p.lastGratification ?? 0) / 6,
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -75,15 +77,35 @@ export interface BenefitPeriod {
 /** Semestre de gratificación: 1 = ene–jun (se paga el 15-jul), 2 = jul–dic (se paga el 15-dic). */
 export function gratificationPeriod(year: number, half: 1 | 2): BenefitPeriod {
   return half === 1
-    ? { from: `${year}-01-01`, to: `${year}-06-30`, label: `Gratificación de julio ${year}`, deadline: `${year}-07-15` }
-    : { from: `${year}-07-01`, to: `${year}-12-31`, label: `Gratificación de diciembre ${year}`, deadline: `${year}-12-15` };
+    ? {
+        from: `${year}-01-01`,
+        to: `${year}-06-30`,
+        label: `Gratificación de julio ${year}`,
+        deadline: `${year}-07-15`,
+      }
+    : {
+        from: `${year}-07-01`,
+        to: `${year}-12-31`,
+        label: `Gratificación de diciembre ${year}`,
+        deadline: `${year}-12-15`,
+      };
 }
 
 /** Semestre de CTS: 1 = nov(año-1)–abr (depósito 15-may), 2 = may–oct (depósito 15-nov). */
 export function ctsPeriod(year: number, half: 1 | 2): BenefitPeriod {
   return half === 1
-    ? { from: `${year - 1}-11-01`, to: `${year}-04-30`, label: `CTS de mayo ${year}`, deadline: `${year}-05-15` }
-    : { from: `${year}-05-01`, to: `${year}-10-31`, label: `CTS de noviembre ${year}`, deadline: `${year}-11-15` };
+    ? {
+        from: `${year - 1}-11-01`,
+        to: `${year}-04-30`,
+        label: `CTS de mayo ${year}`,
+        deadline: `${year}-05-15`,
+      }
+    : {
+        from: `${year}-05-01`,
+        to: `${year}-10-31`,
+        label: `CTS de noviembre ${year}`,
+        deadline: `${year}-11-15`,
+      };
 }
 
 /** Intersección del servicio del trabajador con un periodo; `null` si no se cruzan. */
@@ -133,7 +155,16 @@ export interface GratificationResult {
 export function calculateGratification(i: GratificationInput): GratificationResult {
   const notes: string[] = [];
   const factor = gratificationFactor(i.regime, i.type);
-  const empty: GratificationResult = { eligible: false, months: 0, full_amount: 0, absence_discount: 0, amount: 0, bonus: 0, total: 0, notes };
+  const empty: GratificationResult = {
+    eligible: false,
+    months: 0,
+    full_amount: 0,
+    absence_discount: 0,
+    amount: 0,
+    bonus: 0,
+    total: 0,
+    notes,
+  };
   if (factor === 0) {
     notes.push("Este régimen o tipo de contrato no genera gratificación");
     return empty;
@@ -152,7 +183,16 @@ export function calculateGratification(i: GratificationInput): GratificationResu
   const bonus = r2(amount * GRATIFICATION_BONUS_RATE);
   if (months < 6) notes.push(`Proporcional: ${months}/6 meses completos`);
   if (discount > 0) notes.push(`Descuento por ${i.absenceDays} falta(s) injustificada(s)`);
-  return { eligible: true, months, full_amount: full, absence_discount: r2(discount), amount, bonus, total: r2(amount + bonus), notes };
+  return {
+    eligible: true,
+    months,
+    full_amount: full,
+    absence_discount: r2(discount),
+    amount,
+    bonus,
+    total: r2(amount + bonus),
+    notes,
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -186,12 +226,20 @@ export function calculateCts(i: CtsInput): CtsResult {
     return { eligible: false, months: 0, days: 0, amount: 0, notes };
   }
   const span = overlap(i.period, i.serviceStart, i.serviceEnd);
-  if (!span) return { eligible: false, months: 0, days: 0, amount: 0, notes: ["Sin servicios en el semestre"] };
+  if (!span)
+    return {
+      eligible: false,
+      months: 0,
+      days: 0,
+      amount: 0,
+      notes: ["Sin servicios en el semestre"],
+    };
   const { months, days } = monthsAndDays(span.from, span.to);
   const absences = Math.max(0, i.absenceDays ?? 0);
   const countedDays = Math.max(0, months * 30 + days - absences);
   if (absences > 0) notes.push(`Se descuentan ${absences} día(s) de faltas injustificadas`);
-  if (i.regime === "Pequena") notes.push("Pequeña empresa: 15 remuneraciones diarias por año (50 % de la CTS general)");
+  if (i.regime === "Pequena")
+    notes.push("Pequeña empresa: 15 remuneraciones diarias por año (50 % de la CTS general)");
   // computable/12 por mes y /360 por día = computable/360 por día de base 30.
   const amount = r2((i.computable / 360) * countedDays * factor);
   return { eligible: true, months, days, amount, notes };
@@ -229,7 +277,17 @@ export interface VacationPayResult {
 export function calculateVacationPay(i: VacationPayInput): VacationPayResult {
   const annual = annualVacationDays(i.regime, i.type);
   const notes: string[] = [];
-  const empty = { eligible: false, annual_days: 0, unused_days: 0, truncated_days: 0, daily_value: 0, unused_amount: 0, truncated_amount: 0, total: 0, notes };
+  const empty = {
+    eligible: false,
+    annual_days: 0,
+    unused_days: 0,
+    truncated_days: 0,
+    daily_value: 0,
+    unused_amount: 0,
+    truncated_amount: 0,
+    total: 0,
+    notes,
+  };
   if (annual === 0) {
     notes.push("Este tipo de contrato no genera vacaciones");
     return empty;
@@ -251,9 +309,14 @@ export function calculateVacationPay(i: VacationPayInput): VacationPayResult {
   const unusedAmount = r2(daily * unused);
   const truncatedAmount = r2(daily * truncated);
   if (unused > 0) {
-    notes.push(`${unused} día(s) ganados sin gozar: si el descanso ya venció (más de 1 año) puede corresponder el triple pago (D. Leg. 713, art. 23)`);
+    notes.push(
+      `${unused} día(s) ganados sin gozar: si el descanso ya venció (más de 1 año) puede corresponder el triple pago (D. Leg. 713, art. 23)`,
+    );
   }
-  if (used > earned) notes.push(`Se gozaron ${used - earned} día(s) como adelanto: se descuentan de la parte trunca`);
+  if (used > earned)
+    notes.push(
+      `Se gozaron ${used - earned} día(s) como adelanto: se descuentan de la parte trunca`,
+    );
   return {
     eligible: true,
     annual_days: annual,
@@ -293,12 +356,19 @@ export function dismissalIndemnity(i: DismissalInput): { amount: number; notes: 
   if (i.regime === "General") {
     if (i.type === "PlazoFijo" && i.contractEnd && i.contractEnd > i.cutoff) {
       const remaining = monthsAndDays(addDaysIso(i.cutoff, 1), i.contractEnd);
-      const amount = Math.min(12 * i.monthlySalary, 1.5 * i.monthlySalary * (remaining.months + remaining.days / 30));
-      notes.push("Plazo fijo: 1.5 remuneraciones por cada mes que faltaba hasta el término (tope 12)");
+      const amount = Math.min(
+        12 * i.monthlySalary,
+        1.5 * i.monthlySalary * (remaining.months + remaining.days / 30),
+      );
+      notes.push(
+        "Plazo fijo: 1.5 remuneraciones por cada mes que faltaba hasta el término (tope 12)",
+      );
       return { amount: r2(amount), notes };
     }
     const amount = Math.min(12 * i.monthlySalary, 1.5 * i.monthlySalary * yearsOfService);
-    notes.push("Plazo indeterminado: 1.5 remuneraciones por año de servicio (tope 12). Tras el periodo de prueba");
+    notes.push(
+      "Plazo indeterminado: 1.5 remuneraciones por año de servicio (tope 12). Tras el periodo de prueba",
+    );
     return { amount: r2(amount), notes };
   }
   const perYear = i.regime === "Pequena" ? 20 : 10;
@@ -356,17 +426,25 @@ export function periodsAt(date: string): { gratification: BenefitPeriod; cts: Be
   const month = Number(date.slice(5, 7));
   const gratification = gratificationPeriod(year, month <= 6 ? 1 : 2);
   // CTS: nov–abr → semestre 1 del año siguiente si la fecha es noviembre/diciembre.
-  const cts = month >= 11 ? ctsPeriod(year + 1, 1) : month <= 4 ? ctsPeriod(year, 1) : ctsPeriod(year, 2);
+  const cts =
+    month >= 11 ? ctsPeriod(year + 1, 1) : month <= 4 ? ctsPeriod(year, 1) : ctsPeriod(year, 2);
   return { gratification, cts };
 }
 
 export function calculateSettlement(i: SettlementInput): SettlementResult {
   const warnings: string[] = [];
   const periods = periodsAt(i.cutoff);
-  const computable = computableRemuneration({ baseSalary: i.baseSalary, familyAllowance: i.familyAllowance });
+  const computable = computableRemuneration({
+    baseSalary: i.baseSalary,
+    familyAllowance: i.familyAllowance,
+  });
   // Estimación de la última gratificación: la completa del régimen (a falta de la boleta de gratificación).
   const lastGratification = computable * gratificationFactor(i.regime, i.type);
-  const withGrat = computableRemuneration({ baseSalary: i.baseSalary, familyAllowance: i.familyAllowance, lastGratification });
+  const withGrat = computableRemuneration({
+    baseSalary: i.baseSalary,
+    familyAllowance: i.familyAllowance,
+    lastGratification,
+  });
 
   const gratification = {
     ...calculateGratification({
@@ -401,17 +479,31 @@ export function calculateSettlement(i: SettlementInput): SettlementResult {
     usedDays: i.usedVacationDays,
   });
   const indemnity = i.arbitraryDismissal
-    ? dismissalIndemnity({ regime: i.regime, type: i.type, monthlySalary: computable, serviceStart: i.serviceStart, cutoff: i.cutoff, contractEnd: i.contractEnd })
+    ? dismissalIndemnity({
+        regime: i.regime,
+        type: i.type,
+        monthlySalary: computable,
+        serviceStart: i.serviceStart,
+        cutoff: i.cutoff,
+        contractEnd: i.contractEnd,
+      })
     : { amount: 0, notes: [] as string[] };
 
   const totalIncome = r2(cts.amount + gratification.total + vacations.total + indemnity.amount);
   // Solo las vacaciones son remuneración afecta a ONP/AFP; CTS, gratificación e indemnización no.
-  const pension = i.type === "Practicas" ? { amount: 0, detail: {} } : pensionDeduction(vacations.total, i.pensionSystem, i.afpName);
+  const pension =
+    i.type === "Practicas"
+      ? { amount: 0, detail: {} }
+      : pensionDeduction(vacations.total, i.pensionSystem, i.afpName);
   const advances = r2(Math.min(Math.max(0, i.pendingAdvances ?? 0), totalIncome - pension.amount));
-  if ((i.pendingAdvances ?? 0) > advances) warnings.push("El saldo de adelantos supera la liquidación: queda deuda pendiente del trabajador");
+  if ((i.pendingAdvances ?? 0) > advances)
+    warnings.push(
+      "El saldo de adelantos supera la liquidación: queda deuda pendiente del trabajador",
+    );
   const other = r2(Math.max(0, i.otherDeductions ?? 0));
   const deductions = r2(pension.amount + advances + other);
-  if (i.pensionSystem === "AFP" && !i.afpName) warnings.push("El contrato está en AFP sin nombre de AFP: se aplicó la comisión por defecto");
+  if (i.pensionSystem === "AFP" && !i.afpName)
+    warnings.push("El contrato está en AFP sin nombre de AFP: se aplicó la comisión por defecto");
   return {
     computable,
     computable_with_gratification: withGrat,

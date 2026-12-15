@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import {
-  getRestaurantInfo,
-  updateRestaurantInfo,
-  type RestaurantInfo,
-} from "@/lib/services/settings/restaurant-config.service";
+import { createApiHandler, ValidationError } from "@/lib/http/route-handler";
 import { getVoucherPresignedUrl } from "@/lib/services/integrations/s3-storage.service";
 import { requestIp } from "@/lib/services/security/audit.service";
-import { createApiHandler, ValidationError } from "@/lib/http/route-handler";
+import {
+  getRestaurantInfo,
+  type RestaurantInfo,
+  updateRestaurantInfo,
+} from "@/lib/services/settings/restaurant-config.service";
 
 export const dynamic = "force-dynamic";
 

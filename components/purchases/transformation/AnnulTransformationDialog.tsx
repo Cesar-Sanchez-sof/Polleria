@@ -1,6 +1,10 @@
 "use client";
 
+import { AlertCircle, Ban, Loader2, Package, Sparkles } from "lucide-react";
+import { useRouter } from "next/navigation";
 import React, { useState } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -9,14 +13,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { AlertCircle, Ban, Loader2, Package, Sparkles } from "lucide-react";
-import { TransformationDetailRecord } from "./TransformationDetailDialog";
+import { Textarea } from "@/components/ui/textarea";
 import { annulTransformation } from "@/lib/services/purchases/transformation";
-import { toast } from "sonner";
-import { useRouter } from "next/navigation";
+import { errorMessage } from "@/lib/utils/error-message";
+import { TransformationDetailRecord } from "./TransformationDetailDialog";
 
 interface AnnulTransformationDialogProps {
   transformation: TransformationDetailRecord | null;
@@ -52,7 +53,7 @@ export function AnnulTransformationDialog({
       setIsSubmitting(true);
       await annulTransformation(transformation.id, reason.trim());
       toast.success(
-        `Transformación TR-${transformation.id.toString().padStart(4, "0")} anulada correctamente`
+        `Transformación TR-${transformation.id.toString().padStart(4, "0")} anulada correctamente`,
       );
       setReason("");
       onOpenChange(false);
@@ -61,9 +62,9 @@ export function AnnulTransformationDialog({
       } else {
         router.refresh();
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Error al anular transformación:", error);
-      toast.error(error?.message || "Error al anular la transformación");
+      toast.error(errorMessage(error, "Error al anular la transformación"));
     } finally {
       setIsSubmitting(false);
     }
@@ -86,7 +87,8 @@ export function AnnulTransformationDialog({
             Anular Transformación TR-{transformation.id.toString().padStart(4, "0")}
           </DialogTitle>
           <DialogDescription>
-            Esta acción revertirá el stock de los insumos involucrados y marcará el registro como anulado.
+            Esta acción revertirá el stock de los insumos involucrados y marcará el registro como
+            anulado.
           </DialogDescription>
         </DialogHeader>
 
@@ -97,8 +99,9 @@ export function AnnulTransformationDialog({
             <div className="space-y-1">
               <p className="font-semibold text-xs">Advertencia de Reversión de Stock</p>
               <p className="text-[11px] leading-relaxed">
-                El stock de materias primas volverá a incrementarse y el stock de productos terminados será descontado.
-                Si no hay suficiente stock del producto terminado, la anulación será bloqueada.
+                El stock de materias primas volverá a incrementarse y el stock de productos
+                terminados será descontado. Si no hay suficiente stock del producto terminado, la
+                anulación será bloqueada.
               </p>
             </div>
           </div>

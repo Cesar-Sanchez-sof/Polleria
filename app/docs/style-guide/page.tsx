@@ -1,30 +1,45 @@
-import Link from "next/link";
 import {
   ArrowRight,
   BarChart3,
   Layers,
-  Palette,
-  ListTree,
   LayoutGrid,
-  MousePointerClick,
+  ListTree,
+  type LucideIcon,
   MousePointer2,
+  MousePointerClick,
   Navigation,
+  Palette,
   Rows3,
-  TextCursorInput,
   Table2,
   Tag,
   Tags,
+  TextCursorInput,
   UserRound,
-  type LucideIcon,
 } from "lucide-react";
+import Link from "next/link";
 import { entryHref, STYLE_GUIDE_CATEGORIES } from "@/components/style-guide/registry";
 
 const CATEGORY_META: Record<string, { icon: LucideIcon; description: string }> = {
-  foundations: { icon: Palette, description: "Reglas base del diseño: el significado de los colores del ERP." },
-  inputs: { icon: MousePointerClick, description: "Controles con los que el usuario captura datos y dispara acciones." },
-  visualization: { icon: LayoutGrid, description: "Componentes para mostrar datos: tablas, celdas, indicadores y estados." },
-  navigation: { icon: Navigation, description: "Componentes para moverse entre secciones y filtrar contenido." },
-  layout: { icon: LayoutGrid, description: "Estructura compartida que da contexto y acciones a cada módulo." },
+  foundations: {
+    icon: Palette,
+    description: "Reglas base del diseño: el significado de los colores del ERP.",
+  },
+  inputs: {
+    icon: MousePointerClick,
+    description: "Controles con los que el usuario captura datos y dispara acciones.",
+  },
+  visualization: {
+    icon: LayoutGrid,
+    description: "Componentes para mostrar datos: tablas, celdas, indicadores y estados.",
+  },
+  navigation: {
+    icon: Navigation,
+    description: "Componentes para moverse entre secciones y filtrar contenido.",
+  },
+  layout: {
+    icon: LayoutGrid,
+    description: "Estructura compartida que da contexto y acciones a cada módulo.",
+  },
 };
 
 const ENTRY_ICONS: Record<string, LucideIcon> = {
@@ -53,9 +68,12 @@ export default function StyleGuideHomePage() {
           <section key={category.key} className="space-y-4">
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-3">
-                <h2 className="text-xl font-bold tracking-tight text-foreground">{category.label}</h2>
+                <h2 className="text-xl font-bold tracking-tight text-foreground">
+                  {category.label}
+                </h2>
                 <span className="rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-semibold text-muted-foreground">
-                  {category.entries.length} {category.entries.length === 1 ? "componente" : "componentes"}
+                  {category.entries.length}{" "}
+                  {category.entries.length === 1 ? "componente" : "componentes"}
                 </span>
               </div>
               {meta ? <p className="text-sm text-muted-foreground">{meta.description}</p> : null}
@@ -74,10 +92,14 @@ export default function StyleGuideHomePage() {
                       <div className="flex size-10 items-center justify-center rounded-xl bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 [&_svg]:size-5">
                         <Icon />
                       </div>
-                      <span className="text-xs font-medium text-muted-foreground">{category.label}</span>
+                      <span className="text-xs font-medium text-muted-foreground">
+                        {category.label}
+                      </span>
                     </div>
                     <div className="flex-1 space-y-1">
-                      <h3 className="text-lg font-bold leading-tight text-foreground">{entry.title}</h3>
+                      <h3 className="text-lg font-bold leading-tight text-foreground">
+                        {entry.title}
+                      </h3>
                       <p className="text-sm text-muted-foreground">{entry.description}</p>
                     </div>
                     <div className="flex items-center justify-between border-t border-slate-100 pt-3 text-xs dark:border-slate-800/80">

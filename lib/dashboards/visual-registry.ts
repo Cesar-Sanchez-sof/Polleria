@@ -1,36 +1,32 @@
-import type { ComponentType } from "react";
 import {
-  BarChart3,
-  BarChart2,
-  Percent,
-  AlignLeft,
   AlignJustify,
-  LineChart,
+  AlignLeft,
   AreaChart,
-  Layers,
-  SlidersHorizontal,
-  PieChart,
-  Disc,
-  Hash,
-  Gauge,
-  Table as TableIcon,
-  Filter,
-  Radar as RadarIcon,
-  Funnel,
-  LayoutGrid,
-  TrendingUp,
-  Rows3,
-  CircleDot,
-  GitCommitVertical,
   ArrowDownNarrowWide,
+  BarChart2,
+  BarChart3,
+  CircleDot,
+  Disc,
+  Filter,
+  Funnel,
+  Gauge,
+  GitCommitVertical,
   Grid3X3,
+  Hash,
+  Layers,
+  LayoutGrid,
+  LineChart,
+  Percent,
+  PieChart,
+  Radar as RadarIcon,
+  Rows3,
+  SlidersHorizontal,
+  Table as TableIcon,
   TableProperties,
+  TrendingUp,
 } from "lucide-react";
-import type {
-  VisualType,
-  WidgetConfig,
-  WidgetValueField,
-} from "./widget-schema";
+import type { ComponentType } from "react";
+import type { VisualType, WidgetConfig, WidgetValueField } from "./widget-schema";
 
 export type VisualCategory =
   | "bars_columns"
@@ -346,7 +342,8 @@ export const VISUAL_REGISTRY: Record<VisualType, VisualRegistryEntry> = {
     label: "Circular (Pie)",
     category: "pies",
     categoryLabel: "Circulares",
-    description: "Muestra proporciones de un número pequeño de categorías (1 dimensión y 1 medida).",
+    description:
+      "Muestra proporciones de un número pequeño de categorías (1 dimensión y 1 medida).",
     icon: PieChart,
     defaultSize: { w: 4, h: 3 },
     wells: [
@@ -395,9 +392,7 @@ export const VISUAL_REGISTRY: Record<VisualType, VisualRegistryEntry> = {
     description: "Destaca un número clave o métrica principal con formato de moneda o unidades.",
     icon: Hash,
     defaultSize: { w: 3, h: 2 },
-    wells: [
-      { role: "values", label: "Valor (Medida)", accepts: "measure", min: 1, max: 1 },
-    ],
+    wells: [{ role: "values", label: "Valor (Medida)", accepts: "measure", min: 1, max: 1 }],
     format: { axes: false, legend: false, dataLabels: false, gridlines: false, numberFormat: true },
     formatCaps: {
       yAxisRange: false,
@@ -415,10 +410,15 @@ export const VISUAL_REGISTRY: Record<VisualType, VisualRegistryEntry> = {
     description: "Tacómetro semicircular con valor actual, mínimo, máximo y meta objetivo.",
     icon: Gauge,
     defaultSize: { w: 4, h: 3 },
-    wells: [
-      { role: "values", label: "Valor (Medida)", accepts: "measure", min: 1, max: 1 },
-    ],
-    format: { axes: false, legend: false, dataLabels: false, gridlines: false, gauge: true, numberFormat: true },
+    wells: [{ role: "values", label: "Valor (Medida)", accepts: "measure", min: 1, max: 1 }],
+    format: {
+      axes: false,
+      legend: false,
+      dataLabels: false,
+      gridlines: false,
+      gauge: true,
+      numberFormat: true,
+    },
     formatCaps: {
       yAxisRange: false,
       labelRotation: false,
@@ -477,7 +477,8 @@ export const VISUAL_REGISTRY: Record<VisualType, VisualRegistryEntry> = {
     label: "Treemap",
     category: "advanced",
     categoryLabel: "Avanzados",
-    description: "Muestra datos jerárquicos o categorías anidadas mediante rectángulos proporcionales.",
+    description:
+      "Muestra datos jerárquicos o categorías anidadas mediante rectángulos proporcionales.",
     icon: LayoutGrid,
     defaultSize: { w: 6, h: 4 },
     wells: [
@@ -498,7 +499,8 @@ export const VISUAL_REGISTRY: Record<VisualType, VisualRegistryEntry> = {
     label: "KPI con Tendencia",
     category: "cards_kpis",
     categoryLabel: "Tarjetas y KPIs",
-    description: "Muestra valor principal, porcentaje de cambio respecto al período anterior y mini sparkline.",
+    description:
+      "Muestra valor principal, porcentaje de cambio respecto al período anterior y mini sparkline.",
     icon: TrendingUp,
     defaultSize: { w: 4, h: 3 },
     wells: [
@@ -522,9 +524,7 @@ export const VISUAL_REGISTRY: Record<VisualType, VisualRegistryEntry> = {
     description: "Agrupa múltiples indicadores o medidas secundarias en un bloque estructurado.",
     icon: Rows3,
     defaultSize: { w: 5, h: 3 },
-    wells: [
-      { role: "values", label: "Medidas a mostrar", accepts: "measure", min: 1 },
-    ],
+    wells: [{ role: "values", label: "Medidas a mostrar", accepts: "measure", min: 1 }],
     format: { axes: false, legend: false, dataLabels: false, gridlines: false, numberFormat: true },
     formatCaps: {
       yAxisRange: false,
@@ -546,7 +546,13 @@ export const VISUAL_REGISTRY: Record<VisualType, VisualRegistryEntry> = {
       { role: "axis", label: "Detalle (Dimensión)", accepts: "dimension", min: 1, max: 1 },
       { role: "values_x", label: "Eje X (Medida)", accepts: "measure", min: 1, max: 1 },
       { role: "values_y", label: "Eje Y (Medida)", accepts: "measure", min: 1, max: 1 },
-      { role: "values_size", label: "Tamaño (Medida opcional)", accepts: "measure", min: 0, max: 1 },
+      {
+        role: "values_size",
+        label: "Tamaño (Medida opcional)",
+        accepts: "measure",
+        min: 0,
+        max: 1,
+      },
     ],
     format: { axes: true, legend: true, dataLabels: true, gridlines: true },
     formatCaps: {
@@ -584,7 +590,8 @@ export const VISUAL_REGISTRY: Record<VisualType, VisualRegistryEntry> = {
     label: "Pareto (80/20)",
     category: "advanced",
     categoryLabel: "Avanzados",
-    description: "Barras de mayor a menor con línea de porcentaje acumulado y línea de referencia 80%.",
+    description:
+      "Barras de mayor a menor con línea de porcentaje acumulado y línea de referencia 80%.",
     icon: ArrowDownNarrowWide,
     defaultSize: { w: 6, h: 4 },
     wells: [
@@ -676,9 +683,7 @@ export const VISUAL_REGISTRY: Record<VisualType, VisualRegistryEntry> = {
     description: "Filtro interactivo en el lienzo para segmentar otros visuales del tablero.",
     icon: Filter,
     defaultSize: { w: 4, h: 2 },
-    wells: [
-      { role: "axis", label: "Campo de filtro", accepts: "dimension", min: 1, max: 1 },
-    ],
+    wells: [{ role: "axis", label: "Campo de filtro", accepts: "dimension", min: 1, max: 1 }],
     format: { axes: false, legend: false, dataLabels: false, gridlines: false },
     hidden: true,
     formatCaps: {
@@ -708,14 +713,15 @@ export function getVisualsByCategory(category: VisualCategory): VisualRegistryEn
  */
 export function migrateWidgetConfigByRole(
   currentConfig: WidgetConfig,
-  newVisualType: VisualType
+  newVisualType: VisualType,
 ): WidgetConfig {
   const targetEntry = getVisualRegistryEntry(newVisualType);
   const currentData = currentConfig.data;
   const rawData = currentData as Record<string, unknown>;
 
   // 1. Extraer dimensión principal (axis / category)
-  const currentAxis: string | undefined = currentData.axis ?? (rawData.category as string | undefined);
+  const currentAxis: string | undefined =
+    currentData.axis ?? (rawData.category as string | undefined);
   const currentLegend: string | undefined = currentData.legend;
   const currentGranularity = currentData.granularity;
 
@@ -753,7 +759,7 @@ export function migrateWidgetConfigByRole(
     finalValues = [];
   } else {
     const targetValuesWell = targetEntry.wells.find(
-      (w) => w.role === "values" || w.role === "values_column"
+      (w) => w.role === "values" || w.role === "values_column",
     );
     const maxValues = targetValuesWell?.max;
 
@@ -771,9 +777,7 @@ export function migrateWidgetConfigByRole(
   }
 
   const nextCompare =
-    newVisualType === "kpiTrend"
-      ? (currentData.compare || "previousPeriod")
-      : currentData.compare;
+    newVisualType === "kpiTrend" ? currentData.compare || "previousPeriod" : currentData.compare;
 
   let nextSort = currentData.sort;
   if (newVisualType === "funnel" && !nextSort && finalValues.length > 0) {
@@ -784,8 +788,12 @@ export function migrateWidgetConfigByRole(
     ...currentConfig.format.axes,
     xTitle: targetEntry.format.axes ? currentConfig.format.axes.xTitle : "",
     yTitle: targetEntry.format.axes ? currentConfig.format.axes.yTitle : "",
-    secondaryYTitle: targetEntry.format.secondaryAxis ? currentConfig.format.axes.secondaryYTitle : "",
-    showSecondaryY: targetEntry.format.secondaryAxis ? (currentConfig.format.axes.showSecondaryY ?? false) : false,
+    secondaryYTitle: targetEntry.format.secondaryAxis
+      ? currentConfig.format.axes.secondaryYTitle
+      : "",
+    showSecondaryY: targetEntry.format.secondaryAxis
+      ? (currentConfig.format.axes.showSecondaryY ?? false)
+      : false,
   };
 
   return {
@@ -815,14 +823,14 @@ export interface WellDropValidation {
 export function validateFieldForWell(
   wellDef: VisualWellDefinition,
   field: { id: string; kind?: string; dataType?: string; label?: string },
-  currentCount: number
+  currentCount: number,
 ): WellDropValidation {
   const isExplicitMeasure = field.kind === "measure";
   const isExplicitDimension = field.kind === "dimension";
   const isNumericType = field.dataType === "number";
 
   const isMeasure = isExplicitMeasure || (isNumericType && !isExplicitDimension);
-  const isDimension = isExplicitDimension || (!isMeasure);
+  const isDimension = isExplicitDimension || !isMeasure;
 
   if (wellDef.accepts === "dimension" && !isDimension) {
     return {

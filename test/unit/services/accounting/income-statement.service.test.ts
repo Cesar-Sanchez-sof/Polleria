@@ -55,38 +55,34 @@ describe("getIncomeStatement: validación de periodo (FR-003 a FR-005)", () => {
     const err = await catchError(getIncomeStatement({ startDate: "", endDate: "2026-01-31" }));
     expect(err).toBeInstanceOf(ErrorIncomeStatement);
     expect(err.status).toBe(400);
-    expect(err.message).toBe(
-      "La fecha inicial es obligatoria y debe tener el formato AAAA-MM-DD."
-    );
+    expect(err.message).toBe("La fecha inicial es obligatoria y debe tener el formato AAAA-MM-DD.");
   });
 
   it("rechaza una fecha inicial con formato inválido con 400", async () => {
     const err = await catchError(
-      getIncomeStatement({ startDate: "31/01/2026", endDate: "2026-01-31" })
+      getIncomeStatement({ startDate: "31/01/2026", endDate: "2026-01-31" }),
     );
     expect(err.status).toBe(400);
-    expect(err.message).toBe(
-      "La fecha inicial es obligatoria y debe tener el formato AAAA-MM-DD."
-    );
+    expect(err.message).toBe("La fecha inicial es obligatoria y debe tener el formato AAAA-MM-DD.");
     expect(m.detailGroupBy).not.toHaveBeenCalled();
   });
 
   it("rechaza una fecha final inexistente (2026-02-31) con 400", async () => {
     const err = await catchError(
-      getIncomeStatement({ startDate: "2026-01-01", endDate: "2026-02-31" })
+      getIncomeStatement({ startDate: "2026-01-01", endDate: "2026-02-31" }),
     );
     expect(err.status).toBe(400);
-    expect(err.message).toBe(
-      "La fecha final es obligatoria y debe tener el formato AAAA-MM-DD."
-    );
+    expect(err.message).toBe("La fecha final es obligatoria y debe tener el formato AAAA-MM-DD.");
   });
 
   it("rechaza un periodo invertido (inicial posterior a la final) con 400", async () => {
     const err = await catchError(
-      getIncomeStatement({ startDate: "2026-02-01", endDate: "2026-01-31" })
+      getIncomeStatement({ startDate: "2026-02-01", endDate: "2026-01-31" }),
     );
     expect(err.status).toBe(400);
-    expect(err.message).toBe("El periodo es inválido: la fecha inicial no puede ser posterior a la final.");
+    expect(err.message).toBe(
+      "El periodo es inválido: la fecha inicial no puede ser posterior a la final.",
+    );
     expect(m.detailGroupBy).not.toHaveBeenCalled();
   });
 });
@@ -141,7 +137,7 @@ describe("getIncomeStatement: consulta a la base de datos (FR-023 a FR-025)", ()
     m.detailGroupBy.mockRejectedValue(new Error("connection refused"));
 
     const err = await catchError(
-      getIncomeStatement({ startDate: "2026-01-01", endDate: "2026-01-31" })
+      getIncomeStatement({ startDate: "2026-01-01", endDate: "2026-01-31" }),
     );
     expect(err).toBeInstanceOf(ErrorIncomeStatement);
     expect(err.status).toBe(500);

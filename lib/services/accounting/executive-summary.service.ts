@@ -1,14 +1,15 @@
 /**
  * Frontend service for the Resumen Ejecutivo.
  */
-import { getJson } from "@/lib/services/http";
+
 import type { ExecutiveSummary } from "@/lib/accounting/executive-summary";
+import { getJson } from "@/lib/services/http";
 
 export type {
-  ExecutiveSummary,
-  ExecutiveSection,
   ExecutiveMetric,
   ExecutiveMetricFormat,
+  ExecutiveSection,
+  ExecutiveSummary,
 } from "@/lib/accounting/executive-summary";
 
 export { formatPen } from "@/lib/services/accounting/balance-sheet.service";

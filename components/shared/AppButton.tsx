@@ -1,6 +1,6 @@
+import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import type { MouseEventHandler, ReactNode } from "react";
-import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export type AppButtonVariant = "primary" | "secondary" | "soft" | "ghost" | "danger" | "success";
@@ -37,9 +37,11 @@ export interface AppButtonProps {
 
 const VARIANTS: Record<AppButtonVariant, string> = {
   primary: "bg-primary text-primary-foreground hover:bg-primary/90 border-transparent",
-  secondary: "bg-background text-foreground border-slate-200 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800",
+  secondary:
+    "bg-background text-foreground border-slate-200 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800",
   soft: "bg-primary/10 text-primary border-transparent hover:bg-primary/20",
-  ghost: "bg-transparent text-foreground border-transparent hover:bg-slate-100 dark:hover:bg-slate-800",
+  ghost:
+    "bg-transparent text-foreground border-transparent hover:bg-slate-100 dark:hover:bg-slate-800",
   danger: "bg-rose-600 text-white border-transparent hover:bg-rose-700",
   success: "bg-emerald-600 text-white border-transparent hover:bg-emerald-700",
 };
@@ -93,7 +95,7 @@ export function AppButton({
     iconOnly && "aspect-square px-0",
     fullWidth && "w-full",
     shadow && "shadow-xs",
-    className
+    className,
   );
 
   const content = (
@@ -114,7 +116,13 @@ export function AppButton({
   }
 
   return (
-    <button type={type} disabled={isDisabled} aria-label={ariaLabel} onClick={onClick} className={classes}>
+    <button
+      type={type}
+      disabled={isDisabled}
+      aria-label={ariaLabel}
+      onClick={onClick}
+      className={classes}
+    >
       {content}
     </button>
   );

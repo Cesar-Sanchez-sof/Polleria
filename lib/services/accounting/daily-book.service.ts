@@ -80,20 +80,17 @@ export function buildDailyBookQuery(filters: DailyBookFilter): string {
 }
 
 /** Lists daily journal entries in reverse chronological order applying all filters and pagination. */
-export async function listDailyBookEntries(
-  filters: DailyBookFilter = {}
-): Promise<DailyBookPage> {
+export async function listDailyBookEntries(filters: DailyBookFilter = {}): Promise<DailyBookPage> {
   const query = buildDailyBookQuery(filters);
   return getJson<DailyBookPage>(`${BASE_URL}${query ? `?${query}` : ""}`);
 }
 
 // Re-export formatting helpers
 export {
-  formatDate,
   formatCurrency,
+  formatDate,
   formatDateTimePeru,
   formatTimePeru,
   getJournalEntry,
-  type JournalEntryDetail
+  type JournalEntryDetail,
 } from "./journal-entries.service";
-

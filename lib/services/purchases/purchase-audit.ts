@@ -1,7 +1,7 @@
-import { headers } from "next/headers";
 import type { AuditAction } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
+import { headers } from "next/headers";
 import type { SessionPayload } from "@/lib/auth/session";
+import { prisma } from "@/lib/prisma";
 import { logAudit } from "@/lib/services/security/audit.service";
 
 /**
@@ -21,10 +21,15 @@ async function actionIp(): Promise<string | null> {
 }
 
 /** Empleado del usuario con sesión: las compras quedan a nombre de quien las registra. */
-export async function sessionEmployeeId(session: SessionPayload | undefined | null): Promise<number | undefined> {
+export async function sessionEmployeeId(
+  session: SessionPayload | undefined | null,
+): Promise<number | undefined> {
   if (!session?.userId) return undefined;
   try {
-    const u = await prisma.user.findUnique({ where: { id: session.userId }, select: { employeeId: true } });
+    const u = await prisma.user.findUnique({
+      where: { id: session.userId },
+      select: { employeeId: true },
+    });
     return u?.employeeId ?? undefined;
   } catch {
     return undefined;

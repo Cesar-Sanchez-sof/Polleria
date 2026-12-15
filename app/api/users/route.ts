@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import { createApiHandler, ValidationError } from "@/lib/http/route-handler";
 import { requestIp } from "@/lib/services/security/audit.service";
 import {
-  listUsers,
   createUserWithAudit,
+  listUsers,
   type UserData,
 } from "@/lib/services/security/users.service";
 

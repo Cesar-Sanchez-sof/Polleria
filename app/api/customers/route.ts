@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { createApiHandler } from "@/lib/http/route-handler";
 import {
-  searchCustomers,
-  createCustomer,
   type CreateCustomerInput,
+  createCustomer,
+  searchCustomers,
 } from "@/lib/services/sales/customers.service";
 
 export const dynamic = "force-dynamic";

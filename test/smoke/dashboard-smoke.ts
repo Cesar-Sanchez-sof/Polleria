@@ -7,12 +7,13 @@
  * Reporta los resultados y detalla cualquier incompatibilidad o fallo.
  */
 import dotenv from "dotenv";
+
 dotenv.config();
 
 import { SEMANTIC_DATASETS } from "@/lib/dashboards/semantic-model";
-import { executeDashboardQueryService } from "@/lib/services/settings/dashboard-query.service";
 import type { FilterRule } from "@/lib/dashboards/widget-schema";
 import { prisma } from "@/lib/prisma";
+import { executeDashboardQueryService } from "@/lib/services/settings/dashboard-query.service";
 
 interface SmokeReportItem {
   dataset: string;
@@ -61,7 +62,7 @@ async function main() {
             filters: defaultFilters,
             limit: 20,
           },
-          { superuser: true }
+          { superuser: true },
         );
 
         const rowCount = res.rows.length;
@@ -100,7 +101,7 @@ async function main() {
             values: [{ field: meas.id, agg }],
             filters: defaultFilters,
           },
-          { superuser: true }
+          { superuser: true },
         );
 
         const rowCount = res.rows.length;
@@ -133,7 +134,9 @@ async function main() {
   // ==========================================================================
   // 3. CONSULTAS COMBINADAS Y VALIDACIÓN EXACTA CONTRA PRISMA AGGREGATE
   // ==========================================================================
-  console.log("🔥 Probando Consultas Combinadas (Dimensión + Leyenda + Medidas avg/min/max + Sort + Limit)...");
+  console.log(
+    "🔥 Probando Consultas Combinadas (Dimensión + Leyenda + Medidas avg/min/max + Sort + Limit)...",
+  );
 
   // A. VENTAS COMBINADA
   try {
@@ -152,7 +155,7 @@ async function main() {
         sort: { by: "total_sum", dir: "desc" },
         limit: 50,
       },
-      { superuser: true }
+      { superuser: true },
     );
 
     const directVentas = await prisma.salesInvoice.aggregate({
@@ -166,15 +169,17 @@ async function main() {
     const directTotalVentas = Number(directVentas._sum.totalAmount || 0);
     const serviceTotalVentas = resVentas.rows.reduce(
       (sum, r) => sum + (Number(r["total_sum"]) || 0),
-      0
+      0,
     );
     const diffVentas = Math.abs(directTotalVentas - serviceTotalVentas);
     if (diffVentas > 0.05) {
       throw new Error(
-        `Discrepancia en Ventas: Servicio=${serviceTotalVentas.toFixed(2)}, Directo=${directTotalVentas.toFixed(2)}, Diff=${diffVentas.toFixed(2)}`
+        `Discrepancia en Ventas: Servicio=${serviceTotalVentas.toFixed(2)}, Directo=${directTotalVentas.toFixed(2)}, Diff=${diffVentas.toFixed(2)}`,
       );
     }
-    console.log(`    ✔ Ventas Combinada: Total S/ ${serviceTotalVentas.toFixed(2)} coincide exactamente con prisma.aggregate directo.`);
+    console.log(
+      `    ✔ Ventas Combinada: Total S/ ${serviceTotalVentas.toFixed(2)} coincide exactamente con prisma.aggregate directo.`,
+    );
     results.push({
       dataset: "ventas",
       type: "measure",
@@ -211,7 +216,7 @@ async function main() {
         sort: { by: "numPedidos_count", dir: "desc" },
         limit: 50,
       },
-      { superuser: true }
+      { superuser: true },
     );
 
     const directPedidosCount = await prisma.salesOrder.count({
@@ -223,14 +228,16 @@ async function main() {
 
     const servicePedidosCount = resPedidos.rows.reduce(
       (sum, r) => sum + (Number(r["numPedidos_count"]) || 0),
-      0
+      0,
     );
     if (directPedidosCount !== servicePedidosCount) {
       throw new Error(
-        `Discrepancia en Pedidos count: Servicio=${servicePedidosCount}, Directo=${directPedidosCount}`
+        `Discrepancia en Pedidos count: Servicio=${servicePedidosCount}, Directo=${directPedidosCount}`,
       );
     }
-    console.log(`    ✔ Pedidos Combinada: Total ${servicePedidosCount} pedidos coincide exactamente con prisma.salesOrder.count directo.`);
+    console.log(
+      `    ✔ Pedidos Combinada: Total ${servicePedidosCount} pedidos coincide exactamente con prisma.salesOrder.count directo.`,
+    );
     results.push({
       dataset: "pedidos",
       type: "measure",
@@ -268,7 +275,7 @@ async function main() {
         sort: { by: "debe_sum", dir: "desc" },
         limit: 50,
       },
-      { superuser: true }
+      { superuser: true },
     );
 
     const directContabilidad = await prisma.journalEntryDetail.aggregate({
@@ -284,15 +291,17 @@ async function main() {
     const directDebe = Number(directContabilidad._sum.debit || 0);
     const serviceDebe = resContabilidad.rows.reduce(
       (sum, r) => sum + (Number(r["debe_sum"]) || 0),
-      0
+      0,
     );
     const diffDebe = Math.abs(directDebe - serviceDebe);
     if (diffDebe > 0.05) {
       throw new Error(
-        `Discrepancia en Contabilidad: Servicio Debe=${serviceDebe.toFixed(2)}, Directo Debe=${directDebe.toFixed(2)}, Diff=${diffDebe.toFixed(2)}`
+        `Discrepancia en Contabilidad: Servicio Debe=${serviceDebe.toFixed(2)}, Directo Debe=${directDebe.toFixed(2)}, Diff=${diffDebe.toFixed(2)}`,
       );
     }
-    console.log(`    ✔ Contabilidad Combinada: Total Debe S/ ${serviceDebe.toFixed(2)} coincide exactamente con prisma.aggregate directo.`);
+    console.log(
+      `    ✔ Contabilidad Combinada: Total Debe S/ ${serviceDebe.toFixed(2)} coincide exactamente con prisma.aggregate directo.`,
+    );
     results.push({
       dataset: "contabilidad",
       type: "measure",
@@ -338,7 +347,7 @@ async function main() {
       GROUP BY ((ordered_at AT TIME ZONE 'UTC') AT TIME ZONE 'America/Lima')::date
       ORDER BY dia ASC`,
       startDate,
-      endDate
+      endDate,
     );
 
     const rawOrderNightRes = await prisma.$queryRawUnsafe<Array<{ count: string | number }>>(
@@ -348,7 +357,7 @@ async function main() {
         AND ((ordered_at AT TIME ZONE 'UTC') AT TIME ZONE 'America/Lima')::date BETWEEN $1::date AND $2::date
         AND EXTRACT(HOUR FROM ((ordered_at AT TIME ZONE 'UTC') AT TIME ZONE 'America/Lima')) BETWEEN 19 AND 23`,
       startDate,
-      endDate
+      endDate,
     );
     const orderNightCount = Number(rawOrderNightRes[0]?.count || 0);
 
@@ -360,7 +369,7 @@ async function main() {
         values: [{ field: "numPedidos", agg: "count" }],
         filters: [{ field: "fechaHora", operator: "between", value: [startDate, endDate] }],
       },
-      { superuser: true }
+      { superuser: true },
     );
 
     const serviceOrderDaysMap = new Map<string, number>();
@@ -373,17 +382,17 @@ async function main() {
       const srvCount = serviceOrderDaysMap.get(rawDay.dia) ?? 0;
       if (sqlCount !== srvCount) {
         throw new Error(
-          `Discrepancia en pedidos para el día ${rawDay.dia}: SQL=${sqlCount}, Servicio=${srvCount}`
+          `Discrepancia en pedidos para el día ${rawDay.dia}: SQL=${sqlCount}, Servicio=${srvCount}`,
         );
       }
     }
 
     const totalOrders = rawOrderDays.reduce((sum, d) => sum + Number(d.count), 0);
     console.log(
-      `    ✔ Pedidos (sales_order) por día: ${rawOrderDays.length} días verificados al 100% contra SQL GROUP BY (${totalOrders} pedidos totales).`
+      `    ✔ Pedidos (sales_order) por día: ${rawOrderDays.length} días verificados al 100% contra SQL GROUP BY (${totalOrders} pedidos totales).`,
     );
     console.log(
-      `      🌙 Pedidos entre 19:00 y 23:59 Lima: ${orderNightCount} filas nocturnas procesadas correctamente.`
+      `      🌙 Pedidos entre 19:00 y 23:59 Lima: ${orderNightCount} filas nocturnas procesadas correctamente.`,
     );
 
     results.push({
@@ -408,7 +417,9 @@ async function main() {
 
   // 2. Pagos de Venta (sales_payment.paid_at) - Comparación Día a Día y Filas Nocturnas
   try {
-    const rawPaymentDays = await prisma.$queryRawUnsafe<Array<{ dia: string; count: string | number }>>(
+    const rawPaymentDays = await prisma.$queryRawUnsafe<
+      Array<{ dia: string; count: string | number }>
+    >(
       `SELECT 
         ((paid_at AT TIME ZONE 'UTC') AT TIME ZONE 'America/Lima')::date::text AS dia,
         count(*)::int AS count
@@ -417,7 +428,7 @@ async function main() {
       GROUP BY ((paid_at AT TIME ZONE 'UTC') AT TIME ZONE 'America/Lima')::date
       ORDER BY dia ASC`,
       startDate,
-      endDate
+      endDate,
     );
 
     const rawPaymentNightRes = await prisma.$queryRawUnsafe<Array<{ count: string | number }>>(
@@ -426,7 +437,7 @@ async function main() {
       WHERE ((paid_at AT TIME ZONE 'UTC') AT TIME ZONE 'America/Lima')::date BETWEEN $1::date AND $2::date
         AND EXTRACT(HOUR FROM ((paid_at AT TIME ZONE 'UTC') AT TIME ZONE 'America/Lima')) BETWEEN 19 AND 23`,
       startDate,
-      endDate
+      endDate,
     );
     const paymentNightCount = Number(rawPaymentNightRes[0]?.count || 0);
 
@@ -438,7 +449,7 @@ async function main() {
         values: [{ field: "numPagos", agg: "count" }],
         filters: [{ field: "fecha", operator: "between", value: [startDate, endDate] }],
       },
-      { superuser: true }
+      { superuser: true },
     );
 
     const servicePaymentDaysMap = new Map<string, number>();
@@ -451,17 +462,17 @@ async function main() {
       const srvCount = servicePaymentDaysMap.get(rawDay.dia) ?? 0;
       if (sqlCount !== srvCount) {
         throw new Error(
-          `Discrepancia en pagos_venta para el día ${rawDay.dia}: SQL=${sqlCount}, Servicio=${srvCount}`
+          `Discrepancia en pagos_venta para el día ${rawDay.dia}: SQL=${sqlCount}, Servicio=${srvCount}`,
         );
       }
     }
 
     const totalPayments = rawPaymentDays.reduce((sum, d) => sum + Number(d.count), 0);
     console.log(
-      `    ✔ Pagos de Venta (sales_payment) por día: ${rawPaymentDays.length} días verificados al 100% contra SQL GROUP BY (${totalPayments} pagos totales).`
+      `    ✔ Pagos de Venta (sales_payment) por día: ${rawPaymentDays.length} días verificados al 100% contra SQL GROUP BY (${totalPayments} pagos totales).`,
     );
     console.log(
-      `      🌙 Pagos entre 19:00 y 23:59 Lima: ${paymentNightCount} filas nocturnas procesadas correctamente.`
+      `      🌙 Pagos entre 19:00 y 23:59 Lima: ${paymentNightCount} filas nocturnas procesadas correctamente.`,
     );
 
     results.push({
@@ -514,7 +525,7 @@ async function main() {
         GROUP BY 1, 2
         ORDER BY 1, 2`,
         dStart,
-        dEnd
+        dEnd,
       );
 
       const serviceCellsRes = await executeDashboardQueryService(
@@ -527,7 +538,7 @@ async function main() {
           values: [{ field: "numPedidos", agg: "count" }],
           filters: [{ field: "fechaHora", operator: "between", value: [dStart, dEnd] }],
         },
-        { superuser: true }
+        { superuser: true },
       );
 
       const serviceCellsMap = new Map<string, number>();
@@ -542,14 +553,14 @@ async function main() {
         const sqlVal = Number(sqlCell.count);
         if (srvVal !== sqlVal) {
           throw new Error(
-            `Discrepancia en celda [${cellKey}] entre ${dStart} y ${dEnd}: SQL=${sqlVal}, Servicio=${srvVal}`
+            `Discrepancia en celda [${cellKey}] entre ${dStart} y ${dEnd}: SQL=${sqlVal}, Servicio=${srvVal}`,
           );
         }
       }
 
       const totalCellOrders = rawSqlCells.reduce((sum, c) => sum + Number(c.count), 0);
       console.log(
-        `    ✔ Celdas 2 días pedidos (hourOfDay × weekday): ${rawSqlCells.length} celdas validadas al 100% contra SQL directo (${totalCellOrders} pedidos entre ${dStart} y ${dEnd}).`
+        `    ✔ Celdas 2 días pedidos (hourOfDay × weekday): ${rawSqlCells.length} celdas validadas al 100% contra SQL directo (${totalCellOrders} pedidos entre ${dStart} y ${dEnd}).`,
       );
 
       results.push({
@@ -583,11 +594,15 @@ async function main() {
   const zeroRowQueries = results.filter((r) => r.success && r.rows === 0);
 
   console.log("\n========================================================");
-  console.log(`🏁 RESULTADOS SMOKE TEST: ${passed}/${total} consultas exitosas (${Math.round((passed / total) * 100)}%)`);
+  console.log(
+    `🏁 RESULTADOS SMOKE TEST: ${passed}/${total} consultas exitosas (${Math.round((passed / total) * 100)}%)`,
+  );
   console.log("========================================================\n");
 
   if (zeroRowQueries.length > 0) {
-    console.log(`⚠️  ${zeroRowQueries.length} consultas ejecutaron correctamente pero devolvieron 0 filas (tabla o filtro sin datos coincidentes):`);
+    console.log(
+      `⚠️  ${zeroRowQueries.length} consultas ejecutaron correctamente pero devolvieron 0 filas (tabla o filtro sin datos coincidentes):`,
+    );
     for (const z of zeroRowQueries) {
       console.log(`   - [${z.dataset}] ${z.target}`);
     }

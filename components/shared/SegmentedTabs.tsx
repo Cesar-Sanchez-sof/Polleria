@@ -1,9 +1,17 @@
 "use client";
 
-import { useRef, type KeyboardEvent, type ReactNode } from "react";
+import { type KeyboardEvent, type ReactNode, useRef } from "react";
 import { cn } from "@/lib/utils";
 
-export type SegmentedTabTone = "neutral" | "success" | "danger" | "warning" | "info" | "cyan" | "purple" | "brand";
+export type SegmentedTabTone =
+  | "neutral"
+  | "success"
+  | "danger"
+  | "warning"
+  | "info"
+  | "cyan"
+  | "purple"
+  | "brand";
 export type SegmentedTabsSize = "sm" | "md" | "lg";
 export type SegmentedTabsVariant = "segmented" | "underline";
 export type SegmentedTabsRounded = "md" | "lg" | "xl" | "full";
@@ -89,7 +97,8 @@ const UNDERLINE_ACTIVE: Record<SegmentedTabTone, string> = {
 };
 
 function formatCount(count: number | string, maxCount?: number): string {
-  if (typeof count === "number" && maxCount !== undefined && count > maxCount) return `${maxCount}+`;
+  if (typeof count === "number" && maxCount !== undefined && count > maxCount)
+    return `${maxCount}+`;
   return String(count);
 }
 
@@ -128,7 +137,9 @@ export function SegmentedTabs<T extends string = string>({
     if (next < 0 || enabled.length === 0) return;
     event.preventDefault();
     onValueChange(enabled[next].value);
-    const buttons = listRef.current?.querySelectorAll<HTMLButtonElement>("[role=tab]:not(:disabled)");
+    const buttons = listRef.current?.querySelectorAll<HTMLButtonElement>(
+      "[role=tab]:not(:disabled)",
+    );
     buttons?.[next]?.focus();
   };
 
@@ -144,17 +155,19 @@ export function SegmentedTabs<T extends string = string>({
         variant === "segmented"
           ? cn(
               "gap-0.5 border border-slate-200/60 bg-slate-100 p-1 dark:border-slate-800 dark:bg-slate-900",
-              roundedClasses.list
+              roundedClasses.list,
             )
           : "gap-1 border-b border-slate-200 dark:border-slate-800",
-        className
+        className,
       )}
     >
       {items.map((item) => {
         const active = item.value === value;
         const tone = enableTones ? (item.tone ?? "neutral") : "neutral";
         const showCount =
-          enableCount && item.count !== undefined && !(hideZeroCount && (item.count === 0 || item.count === "0"));
+          enableCount &&
+          item.count !== undefined &&
+          !(hideZeroCount && (item.count === 0 || item.count === "0"));
 
         return (
           <button
@@ -173,25 +186,30 @@ export function SegmentedTabs<T extends string = string>({
                 ? cn(
                     roundedClasses.trigger,
                     active
-                      ? cn("bg-white font-semibold shadow-2xs dark:bg-slate-800", ACTIVE_LABEL[tone])
-                      : "text-muted-foreground hover:text-foreground"
+                      ? cn(
+                          "bg-white font-semibold shadow-2xs dark:bg-slate-800",
+                          ACTIVE_LABEL[tone],
+                        )
+                      : "text-muted-foreground hover:text-foreground",
                   )
                 : cn(
                     "-mb-px border-b-2",
                     active
                       ? cn("font-semibold", ACTIVE_LABEL[tone], UNDERLINE_ACTIVE[tone])
-                      : "border-transparent text-muted-foreground hover:text-foreground"
-                  )
+                      : "border-transparent text-muted-foreground hover:text-foreground",
+                  ),
             )}
           >
-            {enableIcons && item.icon ? <span className="shrink-0 [&_svg]:size-3.5">{item.icon}</span> : null}
+            {enableIcons && item.icon ? (
+              <span className="shrink-0 [&_svg]:size-3.5">{item.icon}</span>
+            ) : null}
             <span>{item.label}</span>
             {showCount ? (
               <span
                 className={cn(
                   "rounded-full py-0.5 font-mono font-semibold leading-none",
                   sizeClasses.badge,
-                  BADGE[tone]
+                  BADGE[tone],
                 )}
               >
                 {formatCount(item.count as number | string, maxCount)}

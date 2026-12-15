@@ -1,15 +1,13 @@
 "use client";
 
-import { useCallback, useState } from "react";
 import { ChefHat } from "lucide-react";
-import { ModuleHeader } from "@/components/shared/ModuleHeader";
+import { useCallback, useState } from "react";
 import { KitchenBoard } from "@/components/restaurant/KitchenBoard";
+import { ModuleHeader } from "@/components/shared/ModuleHeader";
 
 export default function KitchenPage() {
   const [toolbarSlot, setToolbarSlot] = useState<HTMLElement | null>(null);
-  const [refreshOrders, setRefreshOrders] = useState<() => Promise<void>>(
-    () => async () => {},
-  );
+  const [refreshOrders, setRefreshOrders] = useState<() => Promise<void>>(() => async () => {});
   const [refreshing, setRefreshing] = useState(true);
   const handleRefreshReady = useCallback((refresh: () => Promise<void>) => {
     setRefreshOrders(() => refresh);

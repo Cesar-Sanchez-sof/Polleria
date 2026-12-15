@@ -1,8 +1,11 @@
-import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
+import { NotFoundError, ValidationError } from "@/lib/http/errors";
+import { prisma } from "@/lib/prisma";
+import {
+  closeAccountingPeriod,
+  reopenAccountingPeriod,
+} from "@/lib/services/accounting/accounting-period-closing.service";
 import { logAudit } from "@/lib/services/security/audit.service";
-import { closeAccountingPeriod, reopenAccountingPeriod } from "@/lib/services/accounting/accounting-period-closing.service";
-import { ValidationError, NotFoundError } from "@/lib/http/errors";
 
 export interface CreatePeriodValidationException extends ValidationError {
   rawErrors: string[];
@@ -20,7 +23,7 @@ export async function listAccountingPeriodsService(params: {
   }
   const month = params.month ? Number(params.month) : NaN;
   const year = params.year ? Number(params.year) : new Date().getFullYear();
-  if (!isNaN(month) && month >= 1 && month <= 12) {
+  if (!Number.isNaN(month) && month >= 1 && month <= 12) {
     const startOfMonth = new Date(Date.UTC(year, month - 1, 1));
     const endOfMonth = new Date(Date.UTC(year, month, 0, 23, 59, 59, 999));
     where.startDate = { gte: startOfMonth, lte: endOfMonth };
@@ -32,7 +35,7 @@ export async function listAccountingPeriodsService(params: {
 export async function createAccountingPeriodService(
   body: { month?: number; year?: number },
   actor: { userId: number; username: string },
-  ipAddress?: string
+  ipAddress?: string,
 ) {
   const { month, year } = body;
   const errors: string[] = [];
@@ -94,7 +97,7 @@ export async function createAccountingPeriodService(
 export async function patchAccountingPeriodService(
   body: { periodId?: number; reopen?: boolean },
   actor: { userId: number; username: string },
-  ipAddress?: string
+  ipAddress?: string,
 ) {
   const { periodId, reopen } = body;
   if (!periodId) {
@@ -112,7 +115,7 @@ export async function patchAccountingPeriodService(
   const result = await prisma.$transaction(async (tx) =>
     reopen
       ? reopenAccountingPeriod(tx, period)
-      : closeAccountingPeriod(tx, period, { userId: actor.userId, username: actor.username })
+      : closeAccountingPeriod(tx, period, { userId: actor.userId, username: actor.username }),
   );
 
   const updated = result.period;

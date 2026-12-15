@@ -1,5 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
 import { NextRequest } from "next/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { authorize } from "@/lib/auth/permissions";
 
 const m = vi.hoisted(() => ({
   salesOrderFindMany: vi.fn(),
@@ -22,7 +23,9 @@ const m = vi.hoisted(() => ({
   deductProductStock: vi.fn(),
   deductOrderItemStock: vi.fn(),
   restoreProductStock: vi.fn(),
+  totalsByProduct: vi.fn(),
   broadcastRealtimeEvent: vi.fn(),
+  auditLogCreate: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -63,6 +66,7 @@ vi.mock("@/lib/services/inventory/product-stock.service", () => ({
   deductProductStock: m.deductProductStock,
   deductOrderItemStock: m.deductOrderItemStock,
   restoreProductStock: m.restoreProductStock,
+  totalsByProduct: m.totalsByProduct,
   InsufficientStockError: class InsufficientStockError extends Error {},
 }));
 
@@ -70,39 +74,39 @@ vi.mock("@/lib/realtime/event-emitter", () => ({
   broadcastRealtimeEvent: m.broadcastRealtimeEvent,
 }));
 
-import { GET as getOrders, POST as postOrders } from "@/app/api/orders/route";
 import {
+  DELETE as deleteOrderById,
   GET as getOrderById,
+  PATCH as patchOrderById,
   PUT as putOrderById,
 } from "@/app/api/orders/[id]/route";
-import {
-  GET as getDrinks,
-  PATCH as patchDrinks,
-} from "@/app/api/orders/drinks/route";
+import { GET as getDrinks, PATCH as patchDrinks } from "@/app/api/orders/drinks/route";
+import { GET as getOrders, POST as postOrders } from "@/app/api/orders/route";
 
 describe("Characterization: Orders & Drinks Domain Handlers", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    m.transaction.mockImplementation(async (cb: (tx: any) => Promise<any>) =>
-      cb({
-        salesOrder: {
-          create: m.salesOrderCreate,
-          update: m.salesOrderUpdate,
-          findUnique: m.salesOrderFindUnique,
-        },
-        diningTable: {
-          findUnique: m.diningTableFindUnique,
-          update: m.diningTableUpdate,
-        },
-        orderTable: {
-          create: m.orderTableCreate,
-          findFirst: m.orderTableFindFirst,
-          deleteMany: m.orderTableDeleteMany,
-        },
-        orderItem: {
-          create: m.orderItemCreate,
-        },
-      })
+    m.transaction.mockImplementation(
+      async (cb: (tx: Record<string, unknown>) => Promise<unknown>) =>
+        cb({
+          salesOrder: {
+            create: m.salesOrderCreate,
+            update: m.salesOrderUpdate,
+            findUnique: m.salesOrderFindUnique,
+          },
+          diningTable: {
+            findUnique: m.diningTableFindUnique,
+            update: m.diningTableUpdate,
+          },
+          orderTable: {
+            create: m.orderTableCreate,
+            findFirst: m.orderTableFindFirst,
+            deleteMany: m.orderTableDeleteMany,
+          },
+          orderItem: {
+            create: m.orderItemCreate,
+          },
+        }),
     );
   });
 
@@ -153,6 +157,65 @@ describe("Characterization: Orders & Drinks Domain Handlers", () => {
         editable: true,
         table: { id: 1, number: 5 },
         notes: "Mesa VIP",
+      });
+    });
+  });
+
+  describe("DELETE /api/orders/[id]", () => {
+    it("cancela una comanda abierta y conserva la respuesta existente", async () => {
+      m.salesOrderFindUnique.mockResolvedValueOnce({
+        id: 71,
+        code: "PED-88528171",
+        status: "Received",
+        tables: [],
+        items: [
+          { id: 230, productId: 1, quantity: 1, itemStatus: "Pending" },
+          { id: 231, productId: 2, quantity: 1, itemStatus: "Pending" },
+        ],
+      });
+      m.salesOrderUpdate.mockResolvedValueOnce({ id: 71, status: "Cancelled" });
+      m.orderItemUpdateMany.mockResolvedValueOnce({ count: 2 });
+      m.totalsByProduct.mockReturnValueOnce(
+        new Map([
+          [1, 1],
+          [2, 1],
+        ]),
+      );
+      m.transaction.mockImplementationOnce(
+        async (cb: (tx: Record<string, unknown>) => Promise<unknown>) =>
+          cb({
+            salesOrder: { update: m.salesOrderUpdate },
+            orderItem: { updateMany: m.orderItemUpdateMany },
+            auditLog: { create: m.auditLogCreate },
+          }),
+      );
+
+      const req = new NextRequest("http://localhost:3000/api/orders/71", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reason: "Cliente desistió de esperar", user: "Mozo Salón" }),
+      });
+      const res = await deleteOrderById(req, { params: Promise.resolve({ id: "71" }) });
+
+      expect(res.status).toBe(200);
+      expect(authorize).toHaveBeenCalledWith(["pedidos.eliminar", "pedidos.editar"]);
+      expect(await res.json()).toEqual({ message: "Pedido PED-88528171 cancelado exitosamente." });
+      expect(m.salesOrderUpdate).toHaveBeenCalledWith({
+        where: { id: 71 },
+        data: { status: "Cancelled" },
+      });
+      expect(m.restoreProductStock).toHaveBeenCalledTimes(2);
+      expect(m.auditLogCreate).toHaveBeenCalledWith({
+        data: expect.objectContaining({
+          userId: 1,
+          username: "test",
+          action: "STATUS_CHANGE",
+          entityId: "71",
+          details: expect.objectContaining({
+            reason: "Cliente desistió de esperar",
+            responsible: "Mozo Salón",
+          }),
+        }),
       });
     });
   });
@@ -282,7 +345,7 @@ describe("Characterization: Orders & Drinks Domain Handlers", () => {
       expect(m.deductProductStock).toHaveBeenCalledWith(
         expect.anything(),
         expect.objectContaining({ productId: 20, quantity: 1, orderItemId: 101 }),
-        expect.stringContaining("PED-")
+        expect.stringContaining("PED-"),
       );
       expect(m.broadcastRealtimeEvent).toHaveBeenCalled();
     });
@@ -354,9 +417,7 @@ describe("Characterization: Orders & Drinks Domain Handlers", () => {
         ...previousOrder,
         tables: [{ tableId: 8, notes: null, table: { id: 8, number: 9 } }],
       };
-      m.salesOrderFindUnique
-        .mockResolvedValueOnce(previousOrder)
-        .mockResolvedValueOnce(movedOrder);
+      m.salesOrderFindUnique.mockResolvedValueOnce(previousOrder).mockResolvedValueOnce(movedOrder);
       m.diningTableFindUnique.mockResolvedValueOnce({ id: 8 });
       m.orderTableFindFirst.mockResolvedValueOnce(null);
       m.orderTableDeleteMany.mockResolvedValueOnce({ count: 1 });
@@ -386,6 +447,39 @@ describe("Characterization: Orders & Drinks Domain Handlers", () => {
         "TABLE_UPDATED",
         expect.objectContaining({ tableId: 8, reason: "PEDIDO_MOVIDO", orderId: 15 }),
       );
+    });
+  });
+
+  describe("PATCH /api/orders/[id]", () => {
+    it("permite a Cocina avanzar una comanda recibida a preparación", async () => {
+      const order = {
+        id: 15,
+        code: "PED-15",
+        orderType: "Mesa",
+        orderedAt: new Date("2026-11-01T14:00:00Z"),
+        status: "Received",
+        tables: [],
+        items: [],
+      };
+      m.salesOrderFindUnique
+        .mockResolvedValueOnce(order)
+        .mockResolvedValueOnce({ ...order, status: "Preparing" });
+      m.salesOrderUpdate.mockResolvedValueOnce({ ...order, status: "Preparing" });
+
+      const res = await patchOrderById(
+        new NextRequest("http://localhost:3000/api/orders/15", {
+          method: "PATCH",
+          body: JSON.stringify({ status: "Preparing" }),
+        }),
+        { params: Promise.resolve({ id: "15" }) },
+      );
+
+      expect(res.status).toBe(200);
+      expect((await res.json()).status).toBe("Preparing");
+      expect(m.salesOrderUpdate).toHaveBeenCalledWith({
+        where: { id: 15 },
+        data: { status: "Preparing" },
+      });
     });
   });
 
@@ -452,7 +546,7 @@ describe("Characterization: Orders & Drinks Domain Handlers", () => {
         expect.objectContaining({
           where: { id: 201 },
           data: { itemStatus: "Delivered" },
-        })
+        }),
       );
     });
   });

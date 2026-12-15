@@ -1,12 +1,12 @@
 "use client";
 
-import { AdaptiveSelect } from "@/components/ui/searchable-select";
-import React from "react";
 import { Calendar, X } from "lucide-react";
-import { Label } from "@/components/ui/label";
+import React from "react";
+import { DatePicker } from "@/components/shared/DatePicker";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import type { WidgetDateRange, DatePreset } from "@/lib/dashboards/widget-schema";
+import { Label } from "@/components/ui/label";
+import { AdaptiveSelect } from "@/components/ui/searchable-select";
+import type { DatePreset, WidgetDateRange } from "@/lib/dashboards/widget-schema";
 import type { CatalogField } from "@/lib/hooks/use-visual-data";
 
 const DATE_PRESETS: { preset: DatePreset; label: string }[] = [
@@ -33,9 +33,7 @@ export function DateRangeWellSection({
   datasetFields: CatalogField[];
   onUpdateDateRange: (dateRange?: WidgetDateRange) => void;
 }) {
-  const dateFields = datasetFields.filter(
-    (f) => f.dataType === "date" || Boolean(f.hasTime)
-  );
+  const dateFields = datasetFields.filter((f) => f.dataType === "date" || Boolean(f.hasTime));
 
   const activeField = dateRange?.field || defaultDateField || dateFields[0]?.id || "fecha";
   const activePreset = dateRange?.preset || "thisMonth";
@@ -74,7 +72,10 @@ export function DateRangeWellSection({
           <Calendar className="size-3.5 text-amber-500" />
           <span>Filtro de Fechas Relativas</span>
           {isTransactional && (
-            <Badge variant="outline" className="text-[9px] h-4 px-1 text-amber-600 border-amber-300">
+            <Badge
+              variant="outline"
+              className="text-[9px] h-4 px-1 text-amber-600 border-amber-300"
+            >
               Obligatorio
             </Badge>
           )}
@@ -128,20 +129,20 @@ export function DateRangeWellSection({
           <div className="grid grid-cols-2 gap-1.5 pt-1">
             <div className="space-y-0.5">
               <span className="text-[9px] text-muted-foreground">Desde:</span>
-              <Input
-                type="date"
+              <DatePicker
                 value={dateRange?.from || ""}
-                onChange={(e) => handleCustomDateChange(e.target.value, undefined)}
-                className="h-7 text-[11px] px-1.5"
+                aria-label="Desde"
+                onChange={(value) => handleCustomDateChange(value, undefined)}
+                inputClassName="h-7 text-[11px]"
               />
             </div>
             <div className="space-y-0.5">
               <span className="text-[9px] text-muted-foreground">Hasta:</span>
-              <Input
-                type="date"
+              <DatePicker
                 value={dateRange?.to || ""}
-                onChange={(e) => handleCustomDateChange(undefined, e.target.value)}
-                className="h-7 text-[11px] px-1.5"
+                aria-label="Hasta"
+                onChange={(value) => handleCustomDateChange(undefined, value)}
+                inputClassName="h-7 text-[11px]"
               />
             </div>
           </div>

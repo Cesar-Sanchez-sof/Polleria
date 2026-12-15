@@ -1,21 +1,21 @@
+import { signXmlUbl21 } from "./crypto/signer";
+import { type SunatSoapConfig, sendBillToSunat } from "./soap/client";
+import { uploadSunatFilesToS3 } from "./storage/s3";
 import type {
+  ParsedSupplierInvoice,
   SunatBoletaData,
   SunatLiquidacionCompraData,
   SunatSendResult,
-  ParsedSupplierInvoice,
-} from './types';
-import { buildBoletaUbl21Xml, buildLiquidacionCompraUbl21Xml } from './ubl/builder';
-import { parseSupplierInvoiceXml } from './ubl/parser';
-import { signXmlUbl21 } from './crypto/signer';
-import { sendBillToSunat, type SunatSoapConfig } from './soap/client';
-import { uploadSunatFilesToS3 } from './storage/s3';
+} from "./types";
+import { buildBoletaUbl21Xml, buildLiquidacionCompraUbl21Xml } from "./ubl/builder";
+import { parseSupplierInvoiceXml } from "./ubl/parser";
 
-export * from './types';
-export * from './ubl/builder';
-export * from './ubl/parser';
-export * from './crypto/signer';
-export * from './soap/client';
-export * from './storage/s3';
+export * from "./crypto/signer";
+export * from "./soap/client";
+export * from "./storage/s3";
+export * from "./types";
+export * from "./ubl/builder";
+export * from "./ubl/parser";
 
 /**
  * Orquestador principal de emisión de Boleta Electrónica UBL 2.1 SUNAT.
@@ -28,9 +28,9 @@ export * from './storage/s3';
  */
 export async function emitirBoletaSunat(
   boletaData: SunatBoletaData,
-  customSoapConfig?: Partial<SunatSoapConfig>
+  customSoapConfig?: Partial<SunatSoapConfig>,
 ): Promise<SunatSendResult> {
-  const documentId = `${boletaData.serie}-${String(boletaData.correlativo).padStart(8, '0')}`;
+  const documentId = `${boletaData.serie}-${String(boletaData.correlativo).padStart(8, "0")}`;
   // Formato oficial de nombre de archivo SUNAT: {RUC}-{TIPO}-{SERIE}-{NUMERO}
   const fileName = `${boletaData.emisor.ruc}-03-${documentId}`;
 
@@ -43,9 +43,10 @@ export async function emitirBoletaSunat(
   // 3. Envío SOAP a SUNAT Beta
   const soapConfig: SunatSoapConfig = {
     ruc: boletaData.emisor.ruc,
-    usuario: process.env.SUNAT_USER || 'MODDATOS',
-    clave: process.env.SUNAT_PASSWORD || 'moddatos',
-    endpointUrl: process.env.SUNAT_ENDPOINT || 'https://e-beta.sunat.gob.pe/ol-ti-itcpfegem-beta/billService',
+    usuario: process.env.SUNAT_USER || "MODDATOS",
+    clave: process.env.SUNAT_PASSWORD || "moddatos",
+    endpointUrl:
+      process.env.SUNAT_ENDPOINT || "https://e-beta.sunat.gob.pe/ol-ti-itcpfegem-beta/billService",
     ...customSoapConfig,
   };
 
@@ -70,9 +71,9 @@ export async function emitirBoletaSunat(
  */
 export async function emitirLiquidacionCompraSunat(
   liquidacionData: SunatLiquidacionCompraData,
-  customSoapConfig?: Partial<SunatSoapConfig>
+  customSoapConfig?: Partial<SunatSoapConfig>,
 ): Promise<SunatSendResult> {
-  const documentId = `${liquidacionData.serie}-${String(liquidacionData.correlativo).padStart(8, '0')}`;
+  const documentId = `${liquidacionData.serie}-${String(liquidacionData.correlativo).padStart(8, "0")}`;
   // Formato oficial SUNAT: {RUC}-04-{SERIE}-{NUMERO}
   const fileName = `${liquidacionData.emisor.ruc}-04-${documentId}`;
 
@@ -85,9 +86,10 @@ export async function emitirLiquidacionCompraSunat(
   // 3. Envío SOAP a SUNAT Beta
   const soapConfig: SunatSoapConfig = {
     ruc: liquidacionData.emisor.ruc,
-    usuario: process.env.SUNAT_USER || 'MODDATOS',
-    clave: process.env.SUNAT_PASSWORD || 'moddatos',
-    endpointUrl: process.env.SUNAT_ENDPOINT || 'https://e-beta.sunat.gob.pe/ol-ti-itcpfegem-beta/billService',
+    usuario: process.env.SUNAT_USER || "MODDATOS",
+    clave: process.env.SUNAT_PASSWORD || "moddatos",
+    endpointUrl:
+      process.env.SUNAT_ENDPOINT || "https://e-beta.sunat.gob.pe/ol-ti-itcpfegem-beta/billService",
     ...customSoapConfig,
   };
 
@@ -112,7 +114,7 @@ export async function emitirLiquidacionCompraSunat(
  */
 export async function procesarFacturaCompraElectronica(
   xmlContent: string,
-  options?: { uploadToS3?: boolean }
+  options?: { uploadToS3?: boolean },
 ): Promise<ParsedSupplierInvoice & { s3Url?: string }> {
   // 1. Parseo y extracción en memoria
   const parsed = parseSupplierInvoiceXml(xmlContent);
@@ -131,4 +133,3 @@ export async function procesarFacturaCompraElectronica(
     s3Url,
   };
 }
-

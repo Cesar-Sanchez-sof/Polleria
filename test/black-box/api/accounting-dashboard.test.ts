@@ -1,14 +1,12 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { NextRequest } from "next/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { accountFindManyMock, detailGroupByMock, entryCountMock, queryRawMock } = vi.hoisted(
-  () => ({
-    accountFindManyMock: vi.fn(),
-    detailGroupByMock: vi.fn(),
-    entryCountMock: vi.fn(),
-    queryRawMock: vi.fn(),
-  })
-);
+const { accountFindManyMock, detailGroupByMock, entryCountMock, queryRawMock } = vi.hoisted(() => ({
+  accountFindManyMock: vi.fn(),
+  detailGroupByMock: vi.fn(),
+  entryCountMock: vi.fn(),
+  queryRawMock: vi.fn(),
+}));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
@@ -59,9 +57,11 @@ describe("GET /api/accounting/dashboard", () => {
 
   it("devuelve 200 con los KPI calculados a partir de los agregados (rango + acumulado)", async () => {
     // El Estado de Resultados por función reconoce gastos imputados en 94/95.
-    accountFindManyMock.mockResolvedValue(createAccounts().map((account) =>
-      account.id === 4 ? { ...account, code: "941", name: "Gastos administrativos" } : account
-    ));
+    accountFindManyMock.mockResolvedValue(
+      createAccounts().map((account) =>
+        account.id === 4 ? { ...account, code: "941", name: "Gastos administrativos" } : account,
+      ),
+    );
     // 6 llamadas a groupBy (Promise.all):
     // 0: rango actual, 1: acumulado actual, 2: rango previo, 3: acumulado previo
     // (el conteo de asientos usa entryCountMock, no groupBy)
@@ -71,7 +71,7 @@ describe("GET /api/accounting/dashboard", () => {
         groupByResult([
           [5, 0, 1200.5],
           [4, 400, 0],
-        ])
+        ]),
       )
       .mockResolvedValueOnce(
         // acumulado hasta `hasta`: caja 5500, clientes 500, proveedores 800
@@ -79,7 +79,7 @@ describe("GET /api/accounting/dashboard", () => {
           [1, 5500, 0],
           [2, 500, 0],
           [3, 100, 900],
-        ])
+        ]),
       )
       .mockResolvedValueOnce(groupByResult([])) // rango previo
       .mockResolvedValueOnce(groupByResult([])); // acumulado previo
@@ -98,7 +98,7 @@ describe("GET /api/accounting/dashboard", () => {
     expect(body.meta).toMatchObject({ currency: "PEN", empty: false });
 
     const byKey = new Map<string, { value: number; variation: unknown }>(
-      body.kpis.map((k: { key: string; value: number; variation: unknown }) => [k.key, k])
+      body.kpis.map((k: { key: string; value: number; variation: unknown }) => [k.key, k]),
     );
     expect(byKey.get("income")?.value).toBe(1200.5);
     expect(byKey.get("expenses")?.value).toBe(400);
@@ -146,13 +146,18 @@ describe("GET /api/accounting/dashboard", () => {
         groupByResult([
           [5, 0, 1200], // Ventas (Ingreso) en el rango
           [4, 400, 0], // Sueldos (Gasto) en el rango
-        ])
+        ]),
       )
       .mockResolvedValueOnce(groupByResult([]))
       .mockResolvedValueOnce(groupByResult([]))
       .mockResolvedValueOnce(groupByResult([]));
     queryRawMock.mockResolvedValue([
-      { month: new Date("2026-02-01T00:00:00.000Z"), type: "Ingreso", debit: BigInt(0), credit: 900 },
+      {
+        month: new Date("2026-02-01T00:00:00.000Z"),
+        type: "Ingreso",
+        debit: BigInt(0),
+        credit: 900,
+      },
       { month: new Date("2026-02-01T00:00:00.000Z"), type: "Gasto", debit: 500, credit: 0 },
       { month: new Date("2026-03-01T00:00:00.000Z"), type: "Ingreso", debit: 0, credit: 1200 },
       { month: new Date("2026-03-01T00:00:00.000Z"), type: "Gasto", debit: 400, credit: 0 },
@@ -182,7 +187,7 @@ describe("GET /api/accounting/dashboard", () => {
         groupByResult([
           [4, 600, 0], // Sueldos (Gasto)
           [5, 0, 1200], // Ventas (Ingreso)
-        ])
+        ]),
       )
       .mockResolvedValueOnce(groupByResult([]))
       .mockResolvedValueOnce(groupByResult([]))
@@ -218,7 +223,7 @@ describe("GET /api/accounting/dashboard", () => {
     expect(response.status).toBe(400);
     const body = await response.json();
     expect(body.error).toBe(
-      "Las fechas deben tener el formato YYYY-MM-DD y desde no puede ser posterior a hasta."
+      "Las fechas deben tener el formato YYYY-MM-DD y desde no puede ser posterior a hasta.",
     );
   });
 

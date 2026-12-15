@@ -73,7 +73,12 @@ export const DIAGNOSTIC_STAGES = [
 
 /** Traza técnica (solo modo diagnóstico autorizado): sin prompts, filas ni cifras. */
 export interface Diagnostic {
-  etapas: { etapa: (typeof DIAGNOSTIC_STAGES)[number]; estado: "ok" | "fallo"; codigo: string | null; ms: number }[];
+  etapas: {
+    etapa: (typeof DIAGNOSTIC_STAGES)[number];
+    estado: "ok" | "fallo";
+    codigo: string | null;
+    ms: number;
+  }[];
   intencion: string | null;
   /** Familia de consulta entrenada elegida (P1) o `null` (saldo de una cuenta). */
   consulta: string | null;
@@ -151,18 +156,27 @@ function parseFigure(value: unknown): Figure | null {
 
 function parseDetail(value: unknown): Detail | null | undefined {
   if (value === null || value === undefined) return null;
-  if (!isObject(value) || !onlyKeys(value, ["tipo", "cuenta", "cuenta_nombre", "titulo", "periodo", "etiquetas", "nota"])) {
+  if (
+    !isObject(value) ||
+    !onlyKeys(value, ["tipo", "cuenta", "cuenta_nombre", "titulo", "periodo", "etiquetas", "nota"])
+  ) {
     return undefined;
   }
   const { tipo, cuenta, cuenta_nombre, titulo, periodo, etiquetas, nota } = value;
   if (tipo === "saldo_cuenta") {
-    if (typeof cuenta !== "string" || !ACCOUNT_RE.test(cuenta) || (titulo !== null && titulo !== undefined)) return undefined;
+    if (
+      typeof cuenta !== "string" ||
+      !ACCOUNT_RE.test(cuenta) ||
+      (titulo !== null && titulo !== undefined)
+    )
+      return undefined;
   } else if (tipo === "consulta") {
     if ((cuenta !== null && cuenta !== undefined) || !isString(titulo, 80, 1)) return undefined;
   } else {
     return undefined;
   }
-  if (cuenta_nombre !== null && cuenta_nombre !== undefined && !isString(cuenta_nombre, 60, 1)) return undefined;
+  if (cuenta_nombre !== null && cuenta_nombre !== undefined && !isString(cuenta_nombre, 60, 1))
+    return undefined;
   if (nota !== null && nota !== undefined && !isString(nota, 200)) return undefined;
   let period: Detail["periodo"] = null;
   if (periodo === null || periodo === undefined) {
@@ -170,16 +184,26 @@ function parseDetail(value: unknown): Detail | null | undefined {
   } else {
     if (!isObject(periodo) || !onlyKeys(periodo, ["desde", "hasta"])) return undefined;
     const { desde, hasta } = periodo;
-    if (typeof desde !== "string" || typeof hasta !== "string" || !DATE_RE.test(desde) || !DATE_RE.test(hasta)) {
+    if (
+      typeof desde !== "string" ||
+      typeof hasta !== "string" ||
+      !DATE_RE.test(desde) ||
+      !DATE_RE.test(hasta)
+    ) {
       return undefined;
     }
     period = { desde, hasta };
   }
-  if (!Array.isArray(etiquetas) || etiquetas.length === 0 || etiquetas.length > 20) return undefined;
+  if (!Array.isArray(etiquetas) || etiquetas.length === 0 || etiquetas.length > 20)
+    return undefined;
   const labels: Detail["etiquetas"] = [];
   for (const item of etiquetas) {
     if (!isObject(item) || !onlyKeys(item, ["marcador", "etiqueta"])) return undefined;
-    if (typeof item.marcador !== "string" || !MARKER_RE.test(item.marcador) || !isString(item.etiqueta, 80, 1)) {
+    if (
+      typeof item.marcador !== "string" ||
+      !MARKER_RE.test(item.marcador) ||
+      !isString(item.etiqueta, 80, 1)
+    ) {
       return undefined;
     }
     labels.push({ marcador: item.marcador, etiqueta: item.etiqueta });
@@ -196,15 +220,35 @@ function parseDetail(value: unknown): Detail | null | undefined {
 }
 
 const CODE_RE = /^[A-Z_]{3,40}$/;
-const isCount = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 0;
-const isOptionalString = (value: unknown, max: number): value is string | null => value === null || isString(value, max);
+const isCount = (value: unknown): value is number =>
+  Number.isInteger(value) && (value as number) >= 0;
+const isOptionalString = (value: unknown, max: number): value is string | null =>
+  value === null || isString(value, max);
 
 /** Valida la traza técnica. `undefined` si no cumple el contrato (la respuesta se descarta entera). */
 export function parseDiagnostic(value: unknown): Diagnostic | undefined {
   const keys = [
-    "etapas", "intencion", "consulta", "concepto", "ajuste", "ruta", "tablas_rag", "tablas_prompt", "reintento",
-    "sql_previo", "cuenta", "periodo", "fragmentos_rag", "fuente_rag", "indice_rag", "modelo_sql", "sql_generado", "sql_validado",
-    "motivos_rechazo", "filas", "duracion_total_ms",
+    "etapas",
+    "intencion",
+    "consulta",
+    "concepto",
+    "ajuste",
+    "ruta",
+    "tablas_rag",
+    "tablas_prompt",
+    "reintento",
+    "sql_previo",
+    "cuenta",
+    "periodo",
+    "fragmentos_rag",
+    "fuente_rag",
+    "indice_rag",
+    "modelo_sql",
+    "sql_generado",
+    "sql_validado",
+    "motivos_rechazo",
+    "filas",
+    "duracion_total_ms",
   ];
   if (!isObject(value) || !onlyKeys(value, keys) || !Object.keys(value).length) return undefined;
   const v = value;
@@ -214,57 +258,111 @@ export function parseDiagnostic(value: unknown): Diagnostic | undefined {
     if (!isObject(stage) || !onlyKeys(stage, ["etapa", "estado", "codigo", "ms"])) return undefined;
     if (!(DIAGNOSTIC_STAGES as readonly unknown[]).includes(stage.etapa)) return undefined;
     if ((stage.estado !== "ok" && stage.estado !== "fallo") || !isCount(stage.ms)) return undefined;
-    if (stage.codigo !== null && !(typeof stage.codigo === "string" && CODE_RE.test(stage.codigo))) return undefined;
-    etapas.push({ etapa: stage.etapa as Diagnostic["etapas"][number]["etapa"], estado: stage.estado, codigo: stage.codigo, ms: stage.ms });
+    if (stage.codigo !== null && !(typeof stage.codigo === "string" && CODE_RE.test(stage.codigo)))
+      return undefined;
+    etapas.push({
+      etapa: stage.etapa as Diagnostic["etapas"][number]["etapa"],
+      estado: stage.estado,
+      codigo: stage.codigo,
+      ms: stage.ms,
+    });
   }
   let periodo: Diagnostic["periodo"] = null;
   if (v.periodo !== null) {
     if (!isObject(v.periodo) || !onlyKeys(v.periodo, ["desde", "hasta"])) return undefined;
     const { desde, hasta } = v.periodo;
-    if (typeof desde !== "string" || typeof hasta !== "string" || !DATE_RE.test(desde) || !DATE_RE.test(hasta)) return undefined;
+    if (
+      typeof desde !== "string" ||
+      typeof hasta !== "string" ||
+      !DATE_RE.test(desde) ||
+      !DATE_RE.test(hasta)
+    )
+      return undefined;
     periodo = { desde, hasta };
   }
   let modelo: Diagnostic["modelo_sql"] = null;
   if (v.modelo_sql !== null) {
     const m = v.modelo_sql;
     const modelKeys = ["base", "adaptador", "latencia_ms", "tokens_prompt", "tokens_salida", "fin"];
-    if (!isObject(m) || !onlyKeys(m, modelKeys) || !isString(m.base, 80, 1) || !isString(m.adaptador, 80, 1)) return undefined;
-    if (!isCount(m.latencia_ms) || !isCount(m.tokens_prompt) || !isCount(m.tokens_salida)) return undefined;
+    if (
+      !isObject(m) ||
+      !onlyKeys(m, modelKeys) ||
+      !isString(m.base, 80, 1) ||
+      !isString(m.adaptador, 80, 1)
+    )
+      return undefined;
+    if (!isCount(m.latencia_ms) || !isCount(m.tokens_prompt) || !isCount(m.tokens_salida))
+      return undefined;
     if (m.fin !== "stop" && m.fin !== "length") return undefined;
-    modelo = { base: m.base, adaptador: m.adaptador, latencia_ms: m.latencia_ms, tokens_prompt: m.tokens_prompt, tokens_salida: m.tokens_salida, fin: m.fin };
+    modelo = {
+      base: m.base,
+      adaptador: m.adaptador,
+      latencia_ms: m.latencia_ms,
+      tokens_prompt: m.tokens_prompt,
+      tokens_salida: m.tokens_salida,
+      fin: m.fin,
+    };
   }
-  if (!isOptionalString(v.intencion, 40) || !isOptionalString(v.sql_generado, 4000) || !isOptionalString(v.sql_validado, 4000)) {
+  if (
+    !isOptionalString(v.intencion, 40) ||
+    !isOptionalString(v.sql_generado, 4000) ||
+    !isOptionalString(v.sql_validado, 4000)
+  ) {
     return undefined;
   }
-  if (v.cuenta !== null && !(typeof v.cuenta === "string" && ACCOUNT_RE.test(v.cuenta))) return undefined;
+  if (v.cuenta !== null && !(typeof v.cuenta === "string" && ACCOUNT_RE.test(v.cuenta)))
+    return undefined;
   const consulta = v.consulta ?? null; // ausente en ai-service previo a P1
-  if (consulta !== null && !(typeof consulta === "string" && /^[a-z][a-z_]{2,59}$/.test(consulta))) return undefined;
+  if (consulta !== null && !(typeof consulta === "string" && /^[a-z][a-z_]{2,59}$/.test(consulta)))
+    return undefined;
   const concepto = v.concepto ?? null;
-  if (concepto !== null && !(typeof concepto === "string" && /^[a-z][a-z_]{2,59}$/.test(concepto))) return undefined;
+  if (concepto !== null && !(typeof concepto === "string" && /^[a-z][a-z_]{2,59}$/.test(concepto)))
+    return undefined;
   const ajuste = v.ajuste ?? null;
   if (ajuste !== null && !(typeof ajuste === "string" && CODE_RE.test(ajuste))) return undefined;
   const ruta = v.ruta ?? null;
-  if (ruta !== null && ruta !== "entrenada" && ruta !== "saldo" && ruta !== "ampliada" && ruta !== "metrica") return undefined;
+  if (
+    ruta !== null &&
+    ruta !== "entrenada" &&
+    ruta !== "saldo" &&
+    ruta !== "ampliada" &&
+    ruta !== "metrica"
+  )
+    return undefined;
   const tables = (value: unknown): string[] | undefined => {
     if (value === undefined || value === null) return [];
     if (!Array.isArray(value) || value.length > 10) return undefined;
-    return value.every((t) => typeof t === "string" && /^[a-z][a-z0-9_]{0,62}$/.test(t)) ? (value as string[]) : undefined;
+    return value.every((t) => typeof t === "string" && /^[a-z][a-z0-9_]{0,62}$/.test(t))
+      ? (value as string[])
+      : undefined;
   };
   const tablasRag = tables(v.tablas_rag);
   const tablasPrompt = tables(v.tablas_prompt);
   if (!tablasRag || !tablasPrompt) return undefined;
   const reintento = v.reintento ?? null;
-  if (reintento !== null && !(typeof reintento === "string" && CODE_RE.test(reintento))) return undefined;
+  if (reintento !== null && !(typeof reintento === "string" && CODE_RE.test(reintento)))
+    return undefined;
   const sqlPrevio = v.sql_previo ?? null;
   if (!isOptionalString(sqlPrevio, 4000)) return undefined;
-  if ((v.fragmentos_rag !== null && !isCount(v.fragmentos_rag)) || (v.filas !== null && !isCount(v.filas))) return undefined;
+  if (
+    (v.fragmentos_rag !== null && !isCount(v.fragmentos_rag)) ||
+    (v.filas !== null && !isCount(v.filas))
+  )
+    return undefined;
   const fuenteRag = v.fuente_rag ?? null; // ausente en ai-service anterior
-  if (fuenteRag !== null && fuenteRag !== "semantico" && fuenteRag !== "lexico" && fuenteRag !== "ninguno") return undefined;
+  if (
+    fuenteRag !== null &&
+    fuenteRag !== "semantico" &&
+    fuenteRag !== "lexico" &&
+    fuenteRag !== "ninguno"
+  )
+    return undefined;
   const indiceRag = v.indice_rag ?? null; // ausente en ai-service anterior
   if (indiceRag !== null && indiceRag !== "milvus" && indiceRag !== "local") return undefined;
   if (!isCount(v.duracion_total_ms)) return undefined;
   if (!Array.isArray(v.motivos_rechazo) || v.motivos_rechazo.length > 20) return undefined;
-  if (!v.motivos_rechazo.every((code) => typeof code === "string" && CODE_RE.test(code))) return undefined;
+  if (!v.motivos_rechazo.every((code) => typeof code === "string" && CODE_RE.test(code)))
+    return undefined;
   return {
     etapas,
     intencion: v.intencion,
@@ -310,17 +408,20 @@ const MAX_AGENT_CELL = 200;
 
 /** Valida la respuesta de `POST /v1/agent/queries`. Devuelve `null` si no cumple el contrato. */
 export function parseAgentResponse(value: unknown): AgentResponse | null {
-  if (!isObject(value) || !onlyKeys(value, ["id_traza", "estado", "texto", "tabla", "sql"])) return null;
+  if (!isObject(value) || !onlyKeys(value, ["id_traza", "estado", "texto", "tabla", "sql"]))
+    return null;
   const { id_traza, estado, texto, tabla, sql } = value;
   if (typeof id_traza !== "string" || !TRACE_RE.test(id_traza)) return null;
-  if (typeof estado !== "string" || !(RESPONSE_STATES as readonly string[]).includes(estado)) return null;
+  if (typeof estado !== "string" || !(RESPONSE_STATES as readonly string[]).includes(estado))
+    return null;
   if (!isString(texto, 4000)) return null;
   if (sql !== null && !isString(sql, 2000, 1)) return null;
   let table: AgentTable | null = null;
   if (tabla !== null) {
     if (!isObject(tabla) || !onlyKeys(tabla, ["columnas", "filas"])) return null;
     const { columnas, filas } = tabla;
-    if (!Array.isArray(columnas) || columnas.length === 0 || columnas.length > MAX_AGENT_COLUMNS) return null;
+    if (!Array.isArray(columnas) || columnas.length === 0 || columnas.length > MAX_AGENT_COLUMNS)
+      return null;
     if (!columnas.every((c) => isString(c, 80, 1))) return null;
     if (!Array.isArray(filas) || filas.length > MAX_AGENT_ROWS) return null;
     for (const fila of filas) {
@@ -330,16 +431,32 @@ export function parseAgentResponse(value: unknown): AgentResponse | null {
     table = { columnas: columnas as string[], filas: filas as (string | null)[][] };
   }
   if (table && estado !== "respondida") return null;
-  return { id_traza, estado: estado as ResponseState, texto, tabla: table, sql: (sql as string | null) ?? null };
+  return {
+    id_traza,
+    estado: estado as ResponseState,
+    texto,
+    tabla: table,
+    sql: (sql as string | null) ?? null,
+  };
 }
 
 /** Valida la respuesta CT-B de `ai-service`. Devuelve `null` si no cumple el contrato. */
 export function parseQueryResponse(value: unknown): QueryResponse | null {
-  const keys = ["id_traza", "estado", "texto", "cifras", "evidencias", "versiones", "detalle", "diagnostico"];
+  const keys = [
+    "id_traza",
+    "estado",
+    "texto",
+    "cifras",
+    "evidencias",
+    "versiones",
+    "detalle",
+    "diagnostico",
+  ];
   if (!isObject(value) || !onlyKeys(value, keys)) return null;
   const { id_traza, estado, texto, cifras, detalle } = value;
   if (typeof id_traza !== "string" || !TRACE_RE.test(id_traza)) return null;
-  if (typeof estado !== "string" || !(RESPONSE_STATES as readonly string[]).includes(estado)) return null;
+  if (typeof estado !== "string" || !(RESPONSE_STATES as readonly string[]).includes(estado))
+    return null;
   if (!isString(texto, 4000)) return null;
   if (!Array.isArray(cifras) || cifras.length > 20) return null;
   const figures: Figure[] = [];
@@ -356,7 +473,13 @@ export function parseQueryResponse(value: unknown): QueryResponse | null {
     const markers = figures.map((f) => f.marcador).sort();
     if (estado !== "respondida" || labelled.join() !== markers.join()) return null;
   }
-  const response: QueryResponse = { id_traza, estado: estado as ResponseState, texto, cifras: figures, detalle: parsedDetail };
+  const response: QueryResponse = {
+    id_traza,
+    estado: estado as ResponseState,
+    texto,
+    cifras: figures,
+    detalle: parsedDetail,
+  };
   if ("diagnostico" in value) {
     const diagnostic = parseDiagnostic(value.diagnostico);
     if (!diagnostic) return null;

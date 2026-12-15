@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
 import bcrypt from "bcryptjs";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => ({
   userFindFirst: vi.fn(),
@@ -31,8 +31,8 @@ vi.mock("@/lib/prisma", () => {
 import {
   authenticate,
   createUser,
-  UserError,
   type UserData,
+  UserError,
 } from "@/lib/services/security/users.service";
 
 const userData: UserData = {
@@ -84,7 +84,10 @@ describe("crearUsuario", () => {
 
   it("rechaza un nombre de usuario repetido con 409", async () => {
     m.userFindFirst.mockResolvedValue({ username: "ana.perez" });
-    await expect(createUser(userData)).rejects.toMatchObject({ status: 409, message: /nombre de usuario/ });
+    await expect(createUser(userData)).rejects.toMatchObject({
+      status: 409,
+      message: /nombre de usuario/,
+    });
     expect(m.userCreate).not.toHaveBeenCalled();
   });
 
@@ -126,7 +129,11 @@ describe("autenticar", () => {
 
   it("permite ingresar a un usuario activo por usuario o correo", async () => {
     m.userFindFirst.mockResolvedValue(row(true));
-    await expect(authenticate("Ana", "Secreta123")).resolves.toEqual({ userId: 1, username: "ana", role: "Cajero" });
+    await expect(authenticate("Ana", "Secreta123")).resolves.toEqual({
+      userId: 1,
+      username: "ana",
+      role: "Cajero",
+    });
     expect(m.userUpdate).toHaveBeenCalled();
   });
 

@@ -1,11 +1,11 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import { lookupIdentityDocument } from "@/lib/services/integrations/document-lookup.service";
 import {
   buildVoucherS3Key,
-  uploadVoucherToS3,
+  getBucketName,
   uploadPaymentProofToS3,
   uploadVouchersBatch,
-  getBucketName,
+  uploadVoucherToS3,
 } from "@/lib/services/integrations/s3-storage.service";
 
 describe("Módulo de Consulta json.pe y Almacenamiento S3 - Pruebas Unitarias", () => {
@@ -145,7 +145,8 @@ describe("Módulo de Consulta json.pe y Almacenamiento S3 - Pruebas Unitarias", 
 
     it("debe subir y archivar la foto de comprobante de Yape en S3 con ruta organizada", async () => {
       // Simulación de imagen JPEG en base64 tomada por el mozo
-      const sampleBase64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=";
+      const sampleBase64 =
+        "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=";
 
       const result = await uploadPaymentProofToS3({
         orderId: 55,
@@ -156,7 +157,9 @@ describe("Módulo de Consulta json.pe y Almacenamiento S3 - Pruebas Unitarias", 
 
       expect(result).toBeDefined();
       expect(result.status).toBe("guardado");
-      expect(result.s3Key).toMatch(/^yape-vouchers\/\d{4}\/\d{2}\/\d{2}\/B001-000432-proof-\d+\.jpg$/);
+      expect(result.s3Key).toMatch(
+        /^yape-vouchers\/\d{4}\/\d{2}\/\d{2}\/B001-000432-proof-\d+\.jpg$/,
+      );
       expect(result.publicUrl).toBeDefined();
       expect(result.publicUrl.length).toBeGreaterThan(0);
     });

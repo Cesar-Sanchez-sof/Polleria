@@ -70,7 +70,10 @@ const CUT = Buffer.from([GS, 0x56, 0x42, 0x00]);
 
 /** Las impresoras térmicas usan una página de códigos de 1 byte: se quitan acentos y símbolos raros. */
 export function toPrinterText(value: string): string {
-  return value.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\x20-\x7e\n]/g, "?");
+  return value
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^\x20-\x7e\n]/g, "?");
 }
 
 const money = (n: number) => `S/ ${n.toFixed(2)}`;
@@ -95,7 +98,12 @@ function limaStamp(at: Date): string {
 /** Líneas del ticket de apertura, cierre o apertura sin venta. `width` = caracteres por línea (48 = 80 mm, 32 = 58 mm). */
 export function ticketLines(event: DrawerEventType, info: DrawerTicketInfo, width = 42): string[] {
   const line = "-".repeat(width);
-  const title = event === "OPEN_SESSION" ? "APERTURA DE CAJA" : event === "CLOSE_SESSION" ? "CIERRE DE CAJA" : "GAVETA SIN VENTA";
+  const title =
+    event === "OPEN_SESSION"
+      ? "APERTURA DE CAJA"
+      : event === "CLOSE_SESSION"
+        ? "CIERRE DE CAJA"
+        : "GAVETA SIN VENTA";
   const out = [title, info.registerName, line];
   out.push(row("Sesion:", `#${info.sessionId}`, width));
   out.push(row("Cajero:", info.cashier, width));
@@ -112,7 +120,13 @@ export function ticketLines(event: DrawerEventType, info: DrawerTicketInfo, widt
     out.push(row("Esperado:", money(info.expectedAmount ?? 0), width));
     out.push(row("Contado:", money(info.countedAmount ?? 0), width));
     const diff = info.difference ?? 0;
-    out.push(row(diff === 0 ? "Diferencia:" : diff > 0 ? "SOBRANTE:" : "FALTANTE:", money(Math.abs(diff)), width));
+    out.push(
+      row(
+        diff === 0 ? "Diferencia:" : diff > 0 ? "SOBRANTE:" : "FALTANTE:",
+        money(Math.abs(diff)),
+        width,
+      ),
+    );
   } else {
     out.push(row("Motivo:", (info.reason ?? "").slice(0, width - 8), width));
   }
@@ -121,11 +135,21 @@ export function ticketLines(event: DrawerEventType, info: DrawerTicketInfo, widt
 }
 
 /** Bytes ESC/POS: ticket + pulso de gaveta + corte. */
-export function buildDrawerPayload(event: DrawerEventType, info: DrawerTicketInfo, opts: { width?: number; withTicket?: boolean } = {}): Buffer {
+export function buildDrawerPayload(
+  event: DrawerEventType,
+  info: DrawerTicketInfo,
+  opts: { width?: number; withTicket?: boolean } = {},
+): Buffer {
   const lines = ticketLines(event, info, opts.width ?? 42);
   const parts: Buffer[] = [INIT, drawerPulseCommand()];
   if (opts.withTicket !== false) {
-    parts.push(ALIGN_CENTER, BOLD_ON, Buffer.from(toPrinterText(`${lines[0]}\n${lines[1]}\n`), "latin1"), BOLD_OFF, ALIGN_LEFT);
+    parts.push(
+      ALIGN_CENTER,
+      BOLD_ON,
+      Buffer.from(toPrinterText(`${lines[0]}\n${lines[1]}\n`), "latin1"),
+      BOLD_OFF,
+      ALIGN_LEFT,
+    );
     parts.push(Buffer.from(toPrinterText(lines.slice(2).join("\n") + "\n"), "latin1"), CUT);
   }
   return Buffer.concat(parts);
@@ -156,7 +180,9 @@ export async function resolveDrawerTarget(): Promise<DrawerTarget> {
   const forced = process.env.CASH_DRAWER_MODE?.toLowerCase();
   const printer = await getPrinterConfig().catch(() => null);
   const width = printer?.paperWidth === "58mm" ? 32 : 42;
-  const device = printer?.cashierPrinter?.active ? parseDevice(printer.cashierPrinter.ipOrPort ?? "") : null;
+  const device = printer?.cashierPrinter?.active
+    ? parseDevice(printer.cashierPrinter.ipOrPort ?? "")
+    : null;
   if (forced === "off") return { mode: "off", width };
   if (forced === "simulated") return { mode: "simulated", width };
   if (forced === "network" || device) {
@@ -174,7 +200,9 @@ function sendTcp(host: string, port: number, data: Buffer, timeoutMs = 3000): Pr
       socket.destroy();
       reject(e);
     };
-    socket.setTimeout(timeoutMs, () => fail(new Error(`Tiempo de espera agotado conectando a ${host}:${port}`)));
+    socket.setTimeout(timeoutMs, () =>
+      fail(new Error(`Tiempo de espera agotado conectando a ${host}:${port}`)),
+    );
     socket.once("error", fail);
     socket.once("connect", () => socket.end(data, () => resolve()));
   });
@@ -192,7 +220,10 @@ export function clearDrawerEvents() {
 /**
  * Abre la gaveta e imprime el ticket de apertura/cierre/sin venta. Nunca lanza.
  */
-export async function notifyCashDrawer(event: DrawerEventType, info: DrawerTicketInfo): Promise<DrawerResult> {
+export async function notifyCashDrawer(
+  event: DrawerEventType,
+  info: DrawerTicketInfo,
+): Promise<DrawerResult> {
   const base = { event, at: info.at.toISOString() };
   let target: DrawerTarget = { mode: "simulated", width: 42 };
   try {
@@ -203,7 +234,13 @@ export async function notifyCashDrawer(event: DrawerEventType, info: DrawerTicke
   const ticket = ticketLines(event, info, target.width).join("\n");
 
   if (target.mode === "off") {
-    return { ...base, ok: true, mode: "off", ticket, message: "Integración con la caja física desactivada" };
+    return {
+      ...base,
+      ok: true,
+      mode: "off",
+      ticket,
+      message: "Integración con la caja física desactivada",
+    };
   }
   if (target.mode === "simulated") {
     const result: DrawerResult = {
@@ -222,7 +259,14 @@ export async function notifyCashDrawer(event: DrawerEventType, info: DrawerTicke
   const port = target.port!;
   try {
     await sendTcp(host, port, buildDrawerPayload(event, info, { width: target.width }));
-    return { ...base, ok: true, mode: "network", ticket, target: `${host}:${port}`, message: `Gaveta abierta e impresión enviada a ${host}:${port}` };
+    return {
+      ...base,
+      ok: true,
+      mode: "network",
+      ticket,
+      target: `${host}:${port}`,
+      message: `Gaveta abierta e impresión enviada a ${host}:${port}`,
+    };
   } catch (e) {
     const reason = e instanceof Error ? e.message : "error desconocido";
     return {

@@ -1,21 +1,21 @@
 "use client";
 
+import {
+  AlertCircle,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Lock,
+  RefreshCw,
+  ShieldCheck,
+  User,
+} from "lucide-react";
 import { FormEvent, useEffect, useState } from "react";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ThemeToggle } from "@/components/theme-toggle";
 import type { BrandingContent } from "@/lib/branding/defaults";
-import {
-  User,
-  Lock,
-  Eye,
-  EyeOff,
-  AlertCircle,
-  RefreshCw,
-  CheckCircle2,
-  ShieldCheck,
-} from "lucide-react";
 
 export interface LoginBranding {
   brand: BrandingContent;
@@ -37,7 +37,7 @@ export function LoginForm({ brand, logoUrl }: Readonly<LoginBranding>) {
       const msg = sessionStorage.getItem("attendance-logout");
       if (msg) {
         sessionStorage.removeItem("attendance-logout");
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- dato del navegador, solo disponible en el cliente
+
         setNotice(msg);
       }
     } catch {
@@ -82,7 +82,7 @@ export function LoginForm({ brand, logoUrl }: Readonly<LoginBranding>) {
       {/* =================================================================== */}
       {/* COLUMNA IZQUIERDA: 100% PRIVADA - SOLO LOGO Y MARCA */}
       {/* =================================================================== */}
-      <section className="hidden lg:flex lg:col-span-6 xl:col-span-6 2xl:col-span-5 flex-col justify-between p-8 xl:p-14 bg-gradient-to-b from-zinc-950 via-zinc-900 to-neutral-950 text-white relative overflow-hidden border-r border-zinc-800">
+      <section className="hidden lg:flex lg:col-span-6 xl:col-span-6 2xl:col-span-5 flex-col justify-between p-8 xl:p-14 bg-linear-to-b from-zinc-950 via-zinc-900 to-neutral-950 text-white relative overflow-hidden border-r border-zinc-800">
         {/* Resplandores cálidos de fondo */}
         <div className="absolute -top-24 -left-24 w-96 h-96 bg-red-600/15 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-10 right-0 w-96 h-96 bg-amber-500/15 rounded-full blur-3xl pointer-events-none" />
@@ -101,11 +101,7 @@ export function LoginForm({ brand, logoUrl }: Readonly<LoginBranding>) {
         {/* Centro de Marca: Logo Oficial con su Platillo Emblemático */}
         <div className="relative z-10 my-auto py-8 flex flex-col items-center text-center space-y-6">
           <div className="w-60 h-60 xl:w-72 xl:h-72 rounded-3xl bg-white p-4 shadow-2xl shadow-black/60 ring-4 ring-white/10 flex items-center justify-center transition-transform hover:scale-[1.02] duration-300">
-            <img
-              src={logoUrl}
-              alt={brand.fullName}
-              className="w-full h-full object-contain"
-            />
+            <img src={logoUrl} alt={brand.fullName} className="w-full h-full object-contain" />
           </div>
 
           <div className="space-y-2 max-w-sm">
@@ -115,15 +111,15 @@ export function LoginForm({ brand, logoUrl }: Readonly<LoginBranding>) {
             <p className="text-sm font-bold text-amber-400 uppercase tracking-widest">
               {brand.tagline}
             </p>
-            <p className="text-xs text-zinc-400 font-medium pt-1">
-              {brand.slogan}
-            </p>
+            <p className="text-xs text-zinc-400 font-medium pt-1">{brand.slogan}</p>
           </div>
         </div>
 
         {/* Pie de página Izquierdo: Información Institucional Mínima */}
         <div className="relative z-10 pt-4 border-t border-zinc-800 text-[11px] text-zinc-400 flex items-center justify-between">
-          <span>{brand.fullName} &copy; {new Date().getFullYear()}</span>
+          <span>
+            {brand.fullName} &copy; {new Date().getFullYear()}
+          </span>
           <span className="inline-flex items-center gap-1 text-zinc-400 font-medium">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
             {login.securityNote}
@@ -140,11 +136,7 @@ export function LoginForm({ brand, logoUrl }: Readonly<LoginBranding>) {
           {/* Logo visible solo en Móviles y Tablets */}
           <div className="flex items-center gap-3 lg:hidden">
             <div className="h-12 w-12 rounded-2xl bg-white p-1.5 shadow-sm flex items-center justify-center shrink-0 border border-slate-200 dark:border-zinc-800">
-              <img
-                src={logoUrl}
-                alt={brand.fullName}
-                className="h-full w-full object-contain"
-              />
+              <img src={logoUrl} alt={brand.fullName} className="h-full w-full object-contain" />
             </div>
             <div>
               <span className="font-extrabold text-sm tracking-wider text-slate-900 dark:text-white uppercase block leading-none">
@@ -223,11 +215,7 @@ export function LoginForm({ brand, logoUrl }: Readonly<LoginBranding>) {
                     className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
                     aria-label={showPassword ? "Ocultar contraseña" : "Ver contraseña"}
                   >
-                    {showPassword ? (
-                      <EyeOff className="w-4 h-4" />
-                    ) : (
-                      <Eye className="w-4 h-4" />
-                    )}
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
               </div>

@@ -1,22 +1,22 @@
 "use client";
 
-import { useState } from "react";
 import {
-  Sparkles,
-  Loader2,
-  TrendingUp,
   AlertCircle,
-  Lightbulb,
   CheckCircle2,
   FileText,
+  Lightbulb,
+  Loader2,
+  Sparkles,
+  TrendingUp,
 } from "lucide-react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
 } from "@/components/ui/dialog";
 import type {
   ReportInterpretationRequest,
@@ -109,7 +109,9 @@ export function ReportInterpreterButton({
                   Interpretación Contable · {reportTitle}
                 </DialogTitle>
                 <DialogDescription className="text-xs">
-                  {periodOrCutOff ? `Periodo / Corte: ${periodOrCutOff}` : "Análisis financiero automático"}
+                  {periodOrCutOff
+                    ? `Periodo / Corte: ${periodOrCutOff}`
+                    : "Análisis financiero automático"}
                 </DialogDescription>
               </div>
             </div>

@@ -1,6 +1,13 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import {
+  Coins,
+  Layers,
+  PieChart as PieChartIcon,
+  Table as TableIcon,
+  TrendingUp,
+} from "lucide-react";
+import { useMemo, useState } from "react";
 import {
   Area,
   AreaChart,
@@ -8,37 +15,30 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
+  ComposedChart,
   Line,
   LineChart,
   Pie,
   PieChart,
   XAxis,
   YAxis,
-  ComposedChart,
 } from "recharts";
-import {
-  PieChart as PieChartIcon,
-  TrendingUp,
-  Table as TableIcon,
-  Layers,
-  Coins,
-} from "lucide-react";
-import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import {
+  type ChartConfig,
   ChartContainer,
   ChartLegend,
   ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
-  type ChartConfig,
 } from "@/components/ui/chart";
-import { formatPen } from "@/lib/services/settings/dashboard.service";
 import type {
   ExpenseCategory,
   MonthlyPoint,
   TopAccount,
 } from "@/lib/services/settings/dashboard.service";
+import { formatPen } from "@/lib/services/settings/dashboard.service";
 
 const trendConfig = {
   income: { label: "Ingresos", color: "#10b981" },
@@ -73,15 +73,30 @@ function getAccountTypeBadge(code: string): { label: string; color: string } {
     case "1":
     case "2":
     case "3":
-      return { label: "Activo", color: "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/20" };
+      return {
+        label: "Activo",
+        color: "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/20",
+      };
     case "4":
-      return { label: "Pasivo", color: "bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/20" };
+      return {
+        label: "Pasivo",
+        color: "bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/20",
+      };
     case "5":
-      return { label: "Patrimonio", color: "bg-teal-500/10 text-teal-700 dark:text-teal-300 border-teal-500/20" };
+      return {
+        label: "Patrimonio",
+        color: "bg-teal-500/10 text-teal-700 dark:text-teal-300 border-teal-500/20",
+      };
     case "6":
-      return { label: "Gasto", color: "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/20" };
+      return {
+        label: "Gasto",
+        color: "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/20",
+      };
     case "7":
-      return { label: "Ingreso", color: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20" };
+      return {
+        label: "Ingreso",
+        color: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20",
+      };
     default:
       return { label: "Cuenta", color: "bg-muted text-muted-foreground border-border" };
   }
@@ -104,8 +119,7 @@ export function DashboardCharts({
   const [chartMode, setChartMode] = useState<"combo" | "bars" | "areas">("combo");
 
   const seriesEmpty =
-    monthlySeries.length === 0 ||
-    monthlySeries.every((p) => p.income === 0 && p.expenses === 0);
+    monthlySeries.length === 0 || monthlySeries.every((p) => p.income === 0 && p.expenses === 0);
   const breakdownEmpty = expenseBreakdown.length === 0;
   const topEmpty = topAccounts.length === 0;
 
@@ -131,14 +145,17 @@ export function DashboardCharts({
 
   const totalExpenses = useMemo(
     () => expenseBreakdown.reduce((acc, e) => acc + e.amount, 0),
-    [expenseBreakdown]
+    [expenseBreakdown],
   );
 
   if (loading) {
     return (
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="h-80 animate-pulse rounded-2xl border border-border/60 bg-card shadow-xs" />
+          <div
+            key={i}
+            className="h-80 animate-pulse rounded-2xl border border-border/60 bg-card shadow-xs"
+          />
         ))}
       </div>
     );
@@ -243,13 +260,17 @@ export function DashboardCharts({
               {stats && (
                 <div className="flex flex-wrap items-center gap-3">
                   <div className="flex items-center gap-2 rounded-xl bg-emerald-500/10 px-3 py-1.5 border border-emerald-500/20">
-                    <span className="text-[11px] text-emerald-800 dark:text-emerald-300 font-medium">Prom. Ingresos:</span>
+                    <span className="text-[11px] text-emerald-800 dark:text-emerald-300 font-medium">
+                      Prom. Ingresos:
+                    </span>
                     <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300">
                       {formatPen(stats.avgIncome)}/mes
                     </span>
                   </div>
                   <div className="flex items-center gap-2 rounded-xl bg-blue-500/10 px-3 py-1.5 border border-blue-500/20">
-                    <span className="text-[11px] text-blue-800 dark:text-blue-300 font-medium">Margen Promedio:</span>
+                    <span className="text-[11px] text-blue-800 dark:text-blue-300 font-medium">
+                      Margen Promedio:
+                    </span>
                     <span className="text-xs font-bold text-blue-700 dark:text-blue-300">
                       {stats.avgMargin.toFixed(1)}%
                     </span>
@@ -260,12 +281,17 @@ export function DashboardCharts({
 
             {seriesEmpty ? (
               <div className="flex h-72 items-center justify-center rounded-xl border border-dashed border-border bg-muted/20">
-                <p className="text-xs text-muted-foreground">Sin movimientos contables registrados en los meses del período</p>
+                <p className="text-xs text-muted-foreground">
+                  Sin movimientos contables registrados en los meses del período
+                </p>
               </div>
             ) : (
               <ChartContainer config={trendConfig} className="h-80 w-full aspect-auto">
                 {chartMode === "combo" ? (
-                  <ComposedChart data={monthlySeries} margin={{ top: 12, right: 12, left: 12, bottom: 4 }}>
+                  <ComposedChart
+                    data={monthlySeries}
+                    margin={{ top: 12, right: 12, left: 12, bottom: 4 }}
+                  >
                     <CartesianGrid vertical={false} strokeDasharray="3 3" opacity={0.4} />
                     <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={10} />
                     <YAxis
@@ -279,14 +305,28 @@ export function DashboardCharts({
                         <ChartTooltipContent
                           formatter={(v, name) => [
                             formatPen(Number(v)),
-                            name === "income" ? "Ingresos" : name === "expenses" ? "Gastos" : "Utilidad Neta",
+                            name === "income"
+                              ? "Ingresos"
+                              : name === "expenses"
+                                ? "Gastos"
+                                : "Utilidad Neta",
                           ]}
                         />
                       }
                     />
                     <ChartLegend content={<ChartLegendContent />} />
-                    <Bar dataKey="income" fill="var(--color-income)" radius={[4, 4, 0, 0]} maxBarSize={40} />
-                    <Bar dataKey="expenses" fill="var(--color-expenses)" radius={[4, 4, 0, 0]} maxBarSize={40} />
+                    <Bar
+                      dataKey="income"
+                      fill="var(--color-income)"
+                      radius={[4, 4, 0, 0]}
+                      maxBarSize={40}
+                    />
+                    <Bar
+                      dataKey="expenses"
+                      fill="var(--color-expenses)"
+                      radius={[4, 4, 0, 0]}
+                      maxBarSize={40}
+                    />
                     <Line
                       type="monotone"
                       dataKey="profit"
@@ -297,7 +337,10 @@ export function DashboardCharts({
                     />
                   </ComposedChart>
                 ) : chartMode === "bars" ? (
-                  <BarChart data={monthlySeries} margin={{ top: 12, right: 12, left: 12, bottom: 4 }}>
+                  <BarChart
+                    data={monthlySeries}
+                    margin={{ top: 12, right: 12, left: 12, bottom: 4 }}
+                  >
                     <CartesianGrid vertical={false} strokeDasharray="3 3" opacity={0.4} />
                     <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={10} />
                     <YAxis
@@ -317,11 +360,24 @@ export function DashboardCharts({
                       }
                     />
                     <ChartLegend content={<ChartLegendContent />} />
-                    <Bar dataKey="income" fill="var(--color-income)" radius={[4, 4, 0, 0]} maxBarSize={45} />
-                    <Bar dataKey="expenses" fill="var(--color-expenses)" radius={[4, 4, 0, 0]} maxBarSize={45} />
+                    <Bar
+                      dataKey="income"
+                      fill="var(--color-income)"
+                      radius={[4, 4, 0, 0]}
+                      maxBarSize={45}
+                    />
+                    <Bar
+                      dataKey="expenses"
+                      fill="var(--color-expenses)"
+                      radius={[4, 4, 0, 0]}
+                      maxBarSize={45}
+                    />
                   </BarChart>
                 ) : (
-                  <AreaChart data={monthlySeries} margin={{ top: 12, right: 12, left: 12, bottom: 4 }}>
+                  <AreaChart
+                    data={monthlySeries}
+                    margin={{ top: 12, right: 12, left: 12, bottom: 4 }}
+                  >
                     <defs>
                       <linearGradient id="fillIngresos" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="5%" stopColor="#10b981" stopOpacity={0.4} />
@@ -377,7 +433,9 @@ export function DashboardCharts({
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <Card className="p-4 sm:p-5 bg-card border border-border/70 rounded-2xl shadow-xs flex flex-col gap-3">
               <div>
-                <h4 className="text-sm font-bold text-foreground">Curva de Utilidad Neta Mensual</h4>
+                <h4 className="text-sm font-bold text-foreground">
+                  Curva de Utilidad Neta Mensual
+                </h4>
                 <p className="text-xs text-muted-foreground">
                   Valores positivos indican superávit operativo del mes
                 </p>
@@ -423,31 +481,42 @@ export function DashboardCharts({
               <div>
                 <h4 className="text-sm font-bold text-foreground">Desempeño y Cumplimiento</h4>
                 <p className="text-xs text-muted-foreground">
-                  Análisis consolidado del flujo neto durante los {monthlySeries.length} meses evaluados
+                  Análisis consolidado del flujo neto durante los {monthlySeries.length} meses
+                  evaluados
                 </p>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-xl border border-border/60 bg-muted/30 p-3">
-                  <span className="text-[10px] text-muted-foreground uppercase font-semibold">Total Ingresos</span>
+                  <span className="text-[10px] text-muted-foreground uppercase font-semibold">
+                    Total Ingresos
+                  </span>
                   <p className="text-base font-extrabold text-foreground mt-0.5">
                     {formatPen(stats?.totalIncome ?? 0)}
                   </p>
                 </div>
                 <div className="rounded-xl border border-border/60 bg-muted/30 p-3">
-                  <span className="text-[10px] text-muted-foreground uppercase font-semibold">Total Gastos</span>
+                  <span className="text-[10px] text-muted-foreground uppercase font-semibold">
+                    Total Gastos
+                  </span>
                   <p className="text-base font-extrabold text-foreground mt-0.5">
                     {formatPen(stats?.totalExpenses ?? 0)}
                   </p>
                 </div>
                 <div className="rounded-xl border border-border/60 bg-muted/30 p-3">
-                  <span className="text-[10px] text-muted-foreground uppercase font-semibold">Resultado Acumulado</span>
-                  <p className={`text-base font-extrabold mt-0.5 ${(stats?.totalProfit ?? 0) >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600"}`}>
+                  <span className="text-[10px] text-muted-foreground uppercase font-semibold">
+                    Resultado Acumulado
+                  </span>
+                  <p
+                    className={`text-base font-extrabold mt-0.5 ${(stats?.totalProfit ?? 0) >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600"}`}
+                  >
                     {formatPen(stats?.totalProfit ?? 0)}
                   </p>
                 </div>
                 <div className="rounded-xl border border-border/60 bg-muted/30 p-3">
-                  <span className="text-[10px] text-muted-foreground uppercase font-semibold">Margen Operativo</span>
+                  <span className="text-[10px] text-muted-foreground uppercase font-semibold">
+                    Margen Operativo
+                  </span>
                   <p className="text-base font-extrabold text-blue-600 dark:text-blue-400 mt-0.5">
                     {(stats?.avgMargin ?? 0).toFixed(1)}%
                   </p>
@@ -457,7 +526,8 @@ export function DashboardCharts({
               <div className="flex items-center gap-2 rounded-xl bg-primary/5 p-3 text-xs text-muted-foreground">
                 <Coins className="h-4 w-4 text-primary shrink-0" />
                 <span>
-                  Los datos corresponden a asientos aprobados y conciliados en el Libro Diario contable.
+                  Los datos corresponden a asientos aprobados y conciliados en el Libro Diario
+                  contable.
                 </span>
               </div>
             </Card>
@@ -471,9 +541,12 @@ export function DashboardCharts({
           {/* Gráfico Donut */}
           <Card className="lg:col-span-5 p-4 sm:p-6 bg-card border border-border/70 rounded-2xl shadow-xs flex flex-col items-center justify-between gap-4">
             <div className="w-full text-left">
-              <h3 className="text-base font-bold text-foreground">Distribución por Categoría PCGE</h3>
+              <h3 className="text-base font-bold text-foreground">
+                Distribución por Categoría PCGE
+              </h3>
               <p className="text-xs text-muted-foreground">
-                Total registrado en el rango: <span className="font-bold text-foreground">{formatPen(totalExpenses)}</span>
+                Total registrado en el rango:{" "}
+                <span className="font-bold text-foreground">{formatPen(totalExpenses)}</span>
               </p>
             </div>
 
@@ -488,10 +561,7 @@ export function DashboardCharts({
                     <ChartTooltip
                       content={
                         <ChartTooltipContent
-                          formatter={(v, name) => [
-                            formatPen(Number(v)),
-                            String(name),
-                          ]}
+                          formatter={(v, name) => [formatPen(Number(v)), String(name)]}
                         />
                       }
                     />
@@ -537,7 +607,9 @@ export function DashboardCharts({
           {/* Lista detallada con barras de porcentaje */}
           <Card className="lg:col-span-7 p-4 sm:p-6 bg-card border border-border/70 rounded-2xl shadow-xs flex flex-col gap-4">
             <div>
-              <h3 className="text-base font-bold text-foreground">Desglose y Participación de Gastos</h3>
+              <h3 className="text-base font-bold text-foreground">
+                Desglose y Participación de Gastos
+              </h3>
               <p className="text-xs text-muted-foreground">
                 Ranking de rubros ordenados por magnitud presupuestaria
               </p>
@@ -559,9 +631,7 @@ export function DashboardCharts({
                             className="h-3 w-3 rounded-full shrink-0 shadow-2xs"
                             style={{ backgroundColor: color }}
                           />
-                          <span className="font-semibold text-foreground">
-                            {item.category}
-                          </span>
+                          <span className="font-semibold text-foreground">{item.category}</span>
                           <span className="rounded-md bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground font-mono">
                             Cta. {item.code}
                           </span>
@@ -601,7 +671,9 @@ export function DashboardCharts({
           {/* Gráfico de barras horizontales */}
           <Card className="lg:col-span-6 p-4 sm:p-6 bg-card border border-border/70 rounded-2xl shadow-xs flex flex-col gap-4">
             <div>
-              <h3 className="text-base font-bold text-foreground">Cuentas con Mayor Volumen Operativo</h3>
+              <h3 className="text-base font-bold text-foreground">
+                Cuentas con Mayor Volumen Operativo
+              </h3>
               <p className="text-xs text-muted-foreground">
                 Top cuentas ordenadas por monto movido total (Débitos + Créditos)
               </p>
@@ -609,11 +681,17 @@ export function DashboardCharts({
 
             {topEmpty ? (
               <div className="flex h-72 items-center justify-center rounded-xl border border-dashed border-border bg-muted/20">
-                <p className="text-xs text-muted-foreground">Sin movimientos de cuentas en el período</p>
+                <p className="text-xs text-muted-foreground">
+                  Sin movimientos de cuentas en el período
+                </p>
               </div>
             ) : (
               <ChartContainer config={topConfig} className="h-80 w-full aspect-auto">
-                <BarChart data={topAccounts} layout="vertical" margin={{ top: 8, right: 12, left: 8, bottom: 4 }}>
+                <BarChart
+                  data={topAccounts}
+                  layout="vertical"
+                  margin={{ top: 8, right: 12, left: 8, bottom: 4 }}
+                >
                   <CartesianGrid horizontal={false} strokeDasharray="3 3" opacity={0.4} />
                   <XAxis
                     type="number"
@@ -640,7 +718,12 @@ export function DashboardCharts({
                       />
                     }
                   />
-                  <Bar dataKey="amount" fill="var(--color-amount)" radius={[0, 6, 6, 0]} maxBarSize={28} />
+                  <Bar
+                    dataKey="amount"
+                    fill="var(--color-amount)"
+                    radius={[0, 6, 6, 0]}
+                    maxBarSize={28}
+                  />
                 </BarChart>
               </ChartContainer>
             )}
@@ -649,7 +732,9 @@ export function DashboardCharts({
           {/* Tabla de cuentas con insignias y clasificación */}
           <Card className="lg:col-span-6 p-4 sm:p-6 bg-card border border-border/70 rounded-2xl shadow-xs flex flex-col gap-4">
             <div>
-              <h3 className="text-base font-bold text-foreground">Detalle de Cuentas Principales</h3>
+              <h3 className="text-base font-bold text-foreground">
+                Detalle de Cuentas Principales
+              </h3>
               <p className="text-xs text-muted-foreground">
                 Clasificación PCGE y flujo acumulado en el rango seleccionado
               </p>
@@ -675,14 +760,17 @@ export function DashboardCharts({
                       const badge = getAccountTypeBadge(acc.code);
                       return (
                         <tr key={acc.code} className="hover:bg-muted/40 transition-colors">
-                          <td className="py-2.5 font-mono font-bold text-foreground">
-                            {acc.code}
-                          </td>
-                          <td className="py-2.5 text-foreground font-medium max-w-50 truncate" title={acc.name}>
+                          <td className="py-2.5 font-mono font-bold text-foreground">{acc.code}</td>
+                          <td
+                            className="py-2.5 text-foreground font-medium max-w-50 truncate"
+                            title={acc.name}
+                          >
                             {acc.name}
                           </td>
                           <td className="py-2.5">
-                            <span className={`inline-flex rounded-md border px-1.5 py-0.5 text-[10px] font-semibold ${badge.color}`}>
+                            <span
+                              className={`inline-flex rounded-md border px-1.5 py-0.5 text-[10px] font-semibold ${badge.color}`}
+                            >
                               {badge.label}
                             </span>
                           </td>
@@ -733,16 +821,16 @@ export function DashboardCharts({
                     const isPositive = row.profit >= 0;
                     return (
                       <tr key={row.month} className="hover:bg-muted/40 transition-colors">
-                        <td className="py-3 font-semibold text-foreground">
-                          {row.label}
-                        </td>
+                        <td className="py-3 font-semibold text-foreground">{row.label}</td>
                         <td className="py-3 text-right font-mono font-medium text-emerald-600 dark:text-emerald-400">
                           {formatPen(row.income)}
                         </td>
                         <td className="py-3 text-right font-mono font-medium text-rose-600 dark:text-rose-400">
                           {formatPen(row.expenses)}
                         </td>
-                        <td className={`py-3 text-right font-mono font-bold ${isPositive ? "text-blue-600 dark:text-blue-400" : "text-rose-600"}`}>
+                        <td
+                          className={`py-3 text-right font-mono font-bold ${isPositive ? "text-blue-600 dark:text-blue-400" : "text-rose-600"}`}
+                        >
                           {formatPen(row.profit)}
                         </td>
                         <td className="py-3 text-right font-bold text-foreground">

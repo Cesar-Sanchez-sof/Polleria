@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { parseQueryResponse } from "@/lib/ai-assistant/contract";
-import { formatPen, periodText, toAssistantReply } from "@/lib/ai-assistant/presentation";
 import {
+  type AssistantFlags,
   assistantRoleFor,
   EVAL_NGROK_URL,
   EVAL_TIMEOUT_MS,
   readAssistantConfig as readWithFlags,
-  type AssistantFlags,
 } from "@/lib/ai-assistant/config";
+import { parseQueryResponse } from "@/lib/ai-assistant/contract";
+import { formatPen, periodText, toAssistantReply } from "@/lib/ai-assistant/presentation";
 
 const TOKEN = "cd".repeat(32);
 
@@ -68,7 +68,8 @@ describe("contrato y presentación", () => {
   const base = {
     id_traza: "traza-0001",
     estado: "respondida",
-    texto: "Durante septiembre de 2026, los movimientos de Bancos tuvieron un saldo neto de S/ 1,900.00.",
+    texto:
+      "Durante septiembre de 2026, los movimientos de Bancos tuvieron un saldo neto de S/ 1,900.00.",
     cifras: [
       { marcador: "c1", valor: "1900.00", unidad: "PEN", origen: "motor" },
       { marcador: "c2", valor: "4100.00", unidad: "PEN", origen: "executor" },
@@ -126,20 +127,36 @@ describe("contrato y presentación", () => {
         { marcador: "c2", valor: "1234", unidad: "N", origen: "executor" },
       ],
       detalle: {
-        tipo: "consulta", cuenta: null, cuenta_nombre: null, titulo: "Platos con mayores ingresos",
+        tipo: "consulta",
+        cuenta: null,
+        cuenta_nombre: null,
+        titulo: "Platos con mayores ingresos",
         periodo: { desde: "2026-10-01", hasta: "2026-10-12" },
-        etiquetas: [{ marcador: "c1", etiqueta: "Primer lugar · Pollo a la brasa" }, { marcador: "c2", etiqueta: "Unidades" }],
+        etiquetas: [
+          { marcador: "c1", etiqueta: "Primer lugar · Pollo a la brasa" },
+          { marcador: "c2", etiqueta: "Unidades" },
+        ],
         nota: null,
       },
     };
     const reply = toAssistantReply(parseQueryResponse(family)!);
     expect(reply.detalle).toEqual({
-      cuenta: "Platos con mayores ingresos", periodo: "del 01/10/2026 al 12/10/2026", nota: null, tipo: "consulta",
-      filas: [{ etiqueta: "Primer lugar · Pollo a la brasa", valor: "S/ 9,200.00" }, { etiqueta: "Unidades", valor: "1,234" }],
+      cuenta: "Platos con mayores ingresos",
+      periodo: "del 01/10/2026 al 12/10/2026",
+      nota: null,
+      tipo: "consulta",
+      filas: [
+        { etiqueta: "Primer lugar · Pollo a la brasa", valor: "S/ 9,200.00" },
+        { etiqueta: "Unidades", valor: "1,234" },
+      ],
     });
     // Un detalle de consulta con cuenta, o de saldo sin cuenta, no cumple el contrato.
-    expect(parseQueryResponse({ ...family, detalle: { ...family.detalle, cuenta: "101" } })).toBeNull();
-    expect(parseQueryResponse({ ...family, detalle: { ...family.detalle, tipo: "saldo_cuenta" } })).toBeNull();
+    expect(
+      parseQueryResponse({ ...family, detalle: { ...family.detalle, cuenta: "101" } }),
+    ).toBeNull();
+    expect(
+      parseQueryResponse({ ...family, detalle: { ...family.detalle, tipo: "saldo_cuenta" } }),
+    ).toBeNull();
   });
 
   it("acepta respuestas sin detalle (compatibilidad)", () => {
@@ -152,41 +169,106 @@ describe("contrato y presentación", () => {
 });
 
 describe("configuración del modo demostración", () => {
-  const env = { AI_ASSISTANT_DEMO: "1", AI_SERVICE_URL: "http://127.0.0.1:8001", AI_SERVICE_INTERNAL_TOKEN: TOKEN };
+  const env = {
+    AI_ASSISTANT_DEMO: "1",
+    AI_SERVICE_URL: "http://127.0.0.1:8001",
+    AI_SERVICE_INTERNAL_TOKEN: TOKEN,
+  };
 
   it("solo se activa de forma explícita y local", () => {
-    expect(readAssistantConfig({ ...env, NODE_ENV: "development" })).toMatchObject({ enabled: true, demo: true });
-    expect(readAssistantConfig({ ...env, NODE_ENV: "production" })).toEqual({ enabled: false, reason: "production" });
-    expect(readAssistantConfig({ ...env, AI_ASSISTANT_DEMO: undefined })).toEqual({ enabled: false, reason: "disabled" });
-    expect(readAssistantConfig({ ...env, AI_ASSISTANT_DEMO: "true" })).toEqual({ enabled: false, reason: "disabled" });
-    for (const url of ["http://localhost:8001", "http://0.0.0.0:8001", "https://127.0.0.1:8001", "http://127.0.0.1:80", "http://127.0.0.1:8001/v1"]) {
-      expect(readAssistantConfig({ ...env, AI_SERVICE_URL: url })).toEqual({ enabled: false, reason: "misconfigured" });
+    expect(readAssistantConfig({ ...env, NODE_ENV: "development" })).toMatchObject({
+      enabled: true,
+      demo: true,
+    });
+    expect(readAssistantConfig({ ...env, NODE_ENV: "production" })).toEqual({
+      enabled: false,
+      reason: "production",
+    });
+    expect(readAssistantConfig({ ...env, AI_ASSISTANT_DEMO: undefined })).toEqual({
+      enabled: false,
+      reason: "disabled",
+    });
+    expect(readAssistantConfig({ ...env, AI_ASSISTANT_DEMO: "true" })).toEqual({
+      enabled: false,
+      reason: "disabled",
+    });
+    for (const url of [
+      "http://localhost:8001",
+      "http://0.0.0.0:8001",
+      "https://127.0.0.1:8001",
+      "http://127.0.0.1:80",
+      "http://127.0.0.1:8001/v1",
+    ]) {
+      expect(readAssistantConfig({ ...env, AI_SERVICE_URL: url })).toEqual({
+        enabled: false,
+        reason: "misconfigured",
+      });
     }
     for (const token of ["", "corto", "zz".repeat(32)]) {
-      expect(readAssistantConfig({ ...env, AI_SERVICE_INTERNAL_TOKEN: token })).toEqual({ enabled: false, reason: "misconfigured" });
+      expect(readAssistantConfig({ ...env, AI_SERVICE_INTERNAL_TOKEN: token })).toEqual({
+        enabled: false,
+        reason: "misconfigured",
+      });
     }
   });
 
   it("datos reales solo con clave de identidad independiente (P-9)", () => {
     const identity = "ab".repeat(32);
-    expect(readAssistantConfig({ ...env, AI_ASSISTANT_REAL_DATA: "1" })).toEqual({ enabled: false, reason: "misconfigured" });
-    expect(readAssistantConfig({ ...env, AI_ASSISTANT_REAL_DATA: "1", AI_ASSISTANT_IDENTITY_KEY: identity })).toMatchObject({
-      enabled: true, realData: true, identityKey: identity,
+    expect(readAssistantConfig({ ...env, AI_ASSISTANT_REAL_DATA: "1" })).toEqual({
+      enabled: false,
+      reason: "misconfigured",
     });
-    expect(readAssistantConfig({ ...env, AI_ASSISTANT_IDENTITY_KEY: TOKEN })).toEqual({ enabled: false, reason: "misconfigured" });
-    expect(readAssistantConfig({ ...env, AI_ASSISTANT_IDENTITY_KEY: "corta" })).toEqual({ enabled: false, reason: "misconfigured" });
-    expect(readAssistantConfig({ ...env, AI_ASSISTANT_REAL_DATA: "1", AI_ASSISTANT_IDENTITY_KEY: identity, NODE_ENV: "production" }))
-      .toEqual({ enabled: false, reason: "production" });
-    expect(readAssistantConfig(env)).toMatchObject({ enabled: true, realData: false, identityKey: null });
+    expect(
+      readAssistantConfig({
+        ...env,
+        AI_ASSISTANT_REAL_DATA: "1",
+        AI_ASSISTANT_IDENTITY_KEY: identity,
+      }),
+    ).toMatchObject({
+      enabled: true,
+      realData: true,
+      identityKey: identity,
+    });
+    expect(readAssistantConfig({ ...env, AI_ASSISTANT_IDENTITY_KEY: TOKEN })).toEqual({
+      enabled: false,
+      reason: "misconfigured",
+    });
+    expect(readAssistantConfig({ ...env, AI_ASSISTANT_IDENTITY_KEY: "corta" })).toEqual({
+      enabled: false,
+      reason: "misconfigured",
+    });
+    expect(
+      readAssistantConfig({
+        ...env,
+        AI_ASSISTANT_REAL_DATA: "1",
+        AI_ASSISTANT_IDENTITY_KEY: identity,
+        NODE_ENV: "production",
+      }),
+    ).toEqual({ enabled: false, reason: "production" });
+    expect(readAssistantConfig(env)).toMatchObject({
+      enabled: true,
+      realData: false,
+      identityKey: null,
+    });
   });
 
   it("los errores de configuración no exponen el token", () => {
-    expect(JSON.stringify(readAssistantConfig({ ...env, AI_SERVICE_URL: "x" }))).not.toContain(TOKEN);
+    expect(JSON.stringify(readAssistantConfig({ ...env, AI_SERVICE_URL: "x" }))).not.toContain(
+      TOKEN,
+    );
   });
 
   it("solo ADMIN se traduce a contador_demo", () => {
     expect(assistantRoleFor("ADMIN")).toBe("contador_demo");
-    for (const role of ["admin", "CAJERO", "contador_demo", "", "__proto__", "constructor", "toString"]) {
+    for (const role of [
+      "admin",
+      "CAJERO",
+      "contador_demo",
+      "",
+      "__proto__",
+      "constructor",
+      "toString",
+    ]) {
       expect(assistantRoleFor(role)).toBeNull();
     }
   });
@@ -205,22 +287,49 @@ describe("configuración del modo evaluación (Vercel Preview)", () => {
 
   it("solo en Preview, con túnel HTTPS, P-9 y datos ficticios", () => {
     expect(readAssistantConfig(env)).toMatchObject({
-      enabled: true, mode: "eval", realData: false, identityKey: identity, timeoutMs: EVAL_TIMEOUT_MS,
+      enabled: true,
+      mode: "eval",
+      realData: false,
+      identityKey: identity,
+      timeoutMs: EVAL_TIMEOUT_MS,
     });
     for (const vercelEnv of ["production", "development", undefined]) {
-      expect(readAssistantConfig({ ...env, VERCEL_ENV: vercelEnv })).toEqual({ enabled: false, reason: "production" });
+      expect(readAssistantConfig({ ...env, VERCEL_ENV: vercelEnv })).toEqual({
+        enabled: false,
+        reason: "production",
+      });
     }
-    expect(readAssistantConfig({ ...env, AI_ASSISTANT_EVAL_ENABLED: "true" })).toEqual({ enabled: false, reason: "production" });
+    expect(readAssistantConfig({ ...env, AI_ASSISTANT_EVAL_ENABLED: "true" })).toEqual({
+      enabled: false,
+      reason: "production",
+    });
   });
 
   it("modo diagnóstico: cerrado por defecto y solo con cuentas evaluadoras explícitas", () => {
     expect(readAssistantConfig(env)).toMatchObject({ enabled: true, diagnostics: false });
-    expect(readAssistantConfig({ ...env, AI_ASSISTANT_DIAGNOSTICS: "1" })).toMatchObject({ enabled: true, diagnostics: false });
-    expect(readAssistantConfig({ ...env, AI_ASSISTANT_DIAGNOSTICS: "true", AI_ASSISTANT_EVAL_USER_IDS: "7" })).toMatchObject({
+    expect(readAssistantConfig({ ...env, AI_ASSISTANT_DIAGNOSTICS: "1" })).toMatchObject({
+      enabled: true,
       diagnostics: false,
     });
-    expect(readAssistantConfig({ ...env, AI_ASSISTANT_DIAGNOSTICS: "1", AI_ASSISTANT_EVAL_USER_IDS: "7" })).toMatchObject({
-      enabled: true, diagnostics: true, allowedUserIds: [7],
+    expect(
+      readAssistantConfig({
+        ...env,
+        AI_ASSISTANT_DIAGNOSTICS: "true",
+        AI_ASSISTANT_EVAL_USER_IDS: "7",
+      }),
+    ).toMatchObject({
+      diagnostics: false,
+    });
+    expect(
+      readAssistantConfig({
+        ...env,
+        AI_ASSISTANT_DIAGNOSTICS: "1",
+        AI_ASSISTANT_EVAL_USER_IDS: "7",
+      }),
+    ).toMatchObject({
+      enabled: true,
+      diagnostics: true,
+      allowedUserIds: [7],
     });
   });
 
@@ -228,28 +337,64 @@ describe("configuración del modo evaluación (Vercel Preview)", () => {
     const prod = { ...env, VERCEL_ENV: "production", AI_ASSISTANT_EVAL_USER_IDS: "7" };
     expect(readAssistantConfig(prod)).toEqual({ enabled: false, reason: "production" });
     for (const value of ["true", "0", " 1", undefined]) {
-      expect(readAssistantConfig({ ...prod, AI_ASSISTANT_ALLOW_PRODUCTION_EVAL: value })).toEqual({ enabled: false, reason: "production" });
+      expect(readAssistantConfig({ ...prod, AI_ASSISTANT_ALLOW_PRODUCTION_EVAL: value })).toEqual({
+        enabled: false,
+        reason: "production",
+      });
     }
-    expect(readAssistantConfig({ ...prod, AI_ASSISTANT_ALLOW_PRODUCTION_EVAL: "1" })).toMatchObject({ enabled: true, mode: "eval", realData: false });
-    expect(readAssistantConfig({ ...prod, AI_ASSISTANT_EVAL_ENABLED: undefined, AI_ASSISTANT_ALLOW_PRODUCTION_EVAL: "1" }))
-      .toEqual({ enabled: false, reason: "production" });
-    expect(readAssistantConfig({ ...env, VERCEL_ENV: "development", AI_ASSISTANT_ALLOW_PRODUCTION_EVAL: "1" }))
-      .toEqual({ enabled: false, reason: "production" });
-    expect(readAssistantConfig({ ...prod, AI_ASSISTANT_ALLOW_PRODUCTION_EVAL: "1" })).toMatchObject({ allowedUserIds: [7], realData: false });
+    expect(readAssistantConfig({ ...prod, AI_ASSISTANT_ALLOW_PRODUCTION_EVAL: "1" })).toMatchObject(
+      { enabled: true, mode: "eval", realData: false },
+    );
+    expect(
+      readAssistantConfig({
+        ...prod,
+        AI_ASSISTANT_EVAL_ENABLED: undefined,
+        AI_ASSISTANT_ALLOW_PRODUCTION_EVAL: "1",
+      }),
+    ).toEqual({ enabled: false, reason: "production" });
+    expect(
+      readAssistantConfig({
+        ...env,
+        VERCEL_ENV: "development",
+        AI_ASSISTANT_ALLOW_PRODUCTION_EVAL: "1",
+      }),
+    ).toEqual({ enabled: false, reason: "production" });
+    expect(readAssistantConfig({ ...prod, AI_ASSISTANT_ALLOW_PRODUCTION_EVAL: "1" })).toMatchObject(
+      { allowedUserIds: [7], realData: false },
+    );
     // Production sin cuentas evaluadoras: nunca para todos los ADMIN.
-    expect(readAssistantConfig({ ...prod, AI_ASSISTANT_ALLOW_PRODUCTION_EVAL: "1", AI_ASSISTANT_EVAL_USER_IDS: undefined }))
-      .toEqual({ enabled: false, reason: "misconfigured" });
+    expect(
+      readAssistantConfig({
+        ...prod,
+        AI_ASSISTANT_ALLOW_PRODUCTION_EVAL: "1",
+        AI_ASSISTANT_EVAL_USER_IDS: undefined,
+      }),
+    ).toEqual({ enabled: false, reason: "misconfigured" });
   });
 
   it("datos reales en evaluación: explícitos y solo con cuentas evaluadoras", () => {
-    const prod = { ...env, VERCEL_ENV: "production", AI_ASSISTANT_ALLOW_PRODUCTION_EVAL: "1", AI_ASSISTANT_REAL_DATA: "1" };
+    const prod = {
+      ...env,
+      VERCEL_ENV: "production",
+      AI_ASSISTANT_ALLOW_PRODUCTION_EVAL: "1",
+      AI_ASSISTANT_REAL_DATA: "1",
+    };
     expect(readAssistantConfig({ ...prod, AI_ASSISTANT_EVAL_USER_IDS: "7, 12" })).toMatchObject({
-      enabled: true, realData: true, allowedUserIds: [7, 12], identityKey: identity,
+      enabled: true,
+      realData: true,
+      allowedUserIds: [7, 12],
+      identityKey: identity,
     });
     expect(readAssistantConfig(prod)).toEqual({ enabled: false, reason: "misconfigured" });
-    expect(readAssistantConfig({ ...env, AI_ASSISTANT_REAL_DATA: "1" })).toEqual({ enabled: false, reason: "misconfigured" });
+    expect(readAssistantConfig({ ...env, AI_ASSISTANT_REAL_DATA: "1" })).toEqual({
+      enabled: false,
+      reason: "misconfigured",
+    });
     for (const ids of ["admin", "0", "7;8", "-1"]) {
-      expect(readAssistantConfig({ ...prod, AI_ASSISTANT_EVAL_USER_IDS: ids })).toEqual({ enabled: false, reason: "misconfigured" });
+      expect(readAssistantConfig({ ...prod, AI_ASSISTANT_EVAL_USER_IDS: ids })).toEqual({
+        enabled: false,
+        reason: "misconfigured",
+      });
     }
   });
 
@@ -261,18 +406,36 @@ describe("configuración del modo evaluación (Vercel Preview)", () => {
       "https://a.trycloudflare.com.example.com",
       "http://127.0.0.1:8001",
     ]) {
-      expect(readAssistantConfig({ ...env, AI_SERVICE_URL: url })).toEqual({ enabled: false, reason: "misconfigured" });
+      expect(readAssistantConfig({ ...env, AI_SERVICE_URL: url })).toEqual({
+        enabled: false,
+        reason: "misconfigured",
+      });
     }
-    expect(readAssistantConfig({ ...env, AI_ASSISTANT_IDENTITY_KEY: undefined })).toEqual({ enabled: false, reason: "misconfigured" });
-    expect(readAssistantConfig({ ...env, AI_ASSISTANT_IDENTITY_KEY: TOKEN })).toEqual({ enabled: false, reason: "misconfigured" });
-    expect(readAssistantConfig({ ...env, AI_ASSISTANT_REAL_DATA: "1" })).toEqual({ enabled: false, reason: "misconfigured" });
-    expect(JSON.stringify(readAssistantConfig({ ...env, AI_SERVICE_URL: "x" }))).not.toContain(identity);
+    expect(readAssistantConfig({ ...env, AI_ASSISTANT_IDENTITY_KEY: undefined })).toEqual({
+      enabled: false,
+      reason: "misconfigured",
+    });
+    expect(readAssistantConfig({ ...env, AI_ASSISTANT_IDENTITY_KEY: TOKEN })).toEqual({
+      enabled: false,
+      reason: "misconfigured",
+    });
+    expect(readAssistantConfig({ ...env, AI_ASSISTANT_REAL_DATA: "1" })).toEqual({
+      enabled: false,
+      reason: "misconfigured",
+    });
+    expect(JSON.stringify(readAssistantConfig({ ...env, AI_SERVICE_URL: "x" }))).not.toContain(
+      identity,
+    );
   });
 
   it("de ngrok solo acepta el dominio estático del proyecto, por coincidencia exacta", () => {
     expect(EVAL_NGROK_URL).toBe("https://charlott-unflagitious-unselfishly.ngrok-free.dev");
     expect(readAssistantConfig({ ...env, AI_SERVICE_URL: EVAL_NGROK_URL })).toMatchObject({
-      enabled: true, mode: "eval", serviceUrl: EVAL_NGROK_URL, identityKey: identity, timeoutMs: EVAL_TIMEOUT_MS,
+      enabled: true,
+      mode: "eval",
+      serviceUrl: EVAL_NGROK_URL,
+      identityKey: identity,
+      timeoutMs: EVAL_TIMEOUT_MS,
     });
     for (const url of [
       "https://otro-subdominio.ngrok-free.dev", // otro subdominio válido de ngrok
@@ -287,7 +450,10 @@ describe("configuración del modo evaluación (Vercel Preview)", () => {
       "https://CHARLOTT-UNFLAGITIOUS-UNSELFISHLY.ngrok-free.dev", // variante de mayúsculas
       "https://ngrok-free.dev",
     ]) {
-      expect(readAssistantConfig({ ...env, AI_SERVICE_URL: url }), url).toEqual({ enabled: false, reason: "misconfigured" });
+      expect(readAssistantConfig({ ...env, AI_SERVICE_URL: url }), url).toEqual({
+        enabled: false,
+        reason: "misconfigured",
+      });
     }
   });
 
@@ -295,13 +461,37 @@ describe("configuración del modo evaluación (Vercel Preview)", () => {
     const ngrok = { ...env, AI_SERVICE_URL: EVAL_NGROK_URL };
     const prod = { ...ngrok, VERCEL_ENV: "production", AI_ASSISTANT_EVAL_USER_IDS: "1" };
     expect(readAssistantConfig(prod)).toEqual({ enabled: false, reason: "production" });
-    expect(readAssistantConfig({ ...prod, AI_ASSISTANT_ALLOW_PRODUCTION_EVAL: "1", AI_ASSISTANT_REAL_DATA: "1" }))
-      .toMatchObject({ enabled: true, realData: true, allowedUserIds: [1], serviceUrl: EVAL_NGROK_URL });
-    expect(readAssistantConfig({ ...prod, AI_ASSISTANT_ALLOW_PRODUCTION_EVAL: "1", AI_ASSISTANT_EVAL_USER_IDS: undefined }))
-      .toEqual({ enabled: false, reason: "misconfigured" });
-    expect(readAssistantConfig({ ...ngrok, AI_ASSISTANT_IDENTITY_KEY: undefined })).toEqual({ enabled: false, reason: "misconfigured" });
-    expect(readAssistantConfig({ ...ngrok, AI_ASSISTANT_IDENTITY_KEY: TOKEN })).toEqual({ enabled: false, reason: "misconfigured" });
-    expect(readAssistantConfig({ ...ngrok, AI_SERVICE_INTERNAL_TOKEN: "corto" })).toEqual({ enabled: false, reason: "misconfigured" });
+    expect(
+      readAssistantConfig({
+        ...prod,
+        AI_ASSISTANT_ALLOW_PRODUCTION_EVAL: "1",
+        AI_ASSISTANT_REAL_DATA: "1",
+      }),
+    ).toMatchObject({
+      enabled: true,
+      realData: true,
+      allowedUserIds: [1],
+      serviceUrl: EVAL_NGROK_URL,
+    });
+    expect(
+      readAssistantConfig({
+        ...prod,
+        AI_ASSISTANT_ALLOW_PRODUCTION_EVAL: "1",
+        AI_ASSISTANT_EVAL_USER_IDS: undefined,
+      }),
+    ).toEqual({ enabled: false, reason: "misconfigured" });
+    expect(readAssistantConfig({ ...ngrok, AI_ASSISTANT_IDENTITY_KEY: undefined })).toEqual({
+      enabled: false,
+      reason: "misconfigured",
+    });
+    expect(readAssistantConfig({ ...ngrok, AI_ASSISTANT_IDENTITY_KEY: TOKEN })).toEqual({
+      enabled: false,
+      reason: "misconfigured",
+    });
+    expect(readAssistantConfig({ ...ngrok, AI_SERVICE_INTERNAL_TOKEN: "corto" })).toEqual({
+      enabled: false,
+      reason: "misconfigured",
+    });
   });
 });
 
@@ -309,31 +499,68 @@ describe("configuración de agents-service (agentes de solo lectura en Render)",
   const identity = "ab".repeat(32);
   const agentsToken = "ef".repeat(32);
   const URL = "https://polleria-agents.onrender.com";
-  const demo = { AI_ASSISTANT_DEMO: "1", AI_ASSISTANT_IDENTITY_KEY: identity, AGENTS_SERVICE_URL: URL, AGENTS_SERVICE_INTERNAL_TOKEN: agentsToken };
-  const evalEnv = { ...demo, AI_ASSISTANT_DEMO: undefined, NODE_ENV: "production", VERCEL_ENV: "preview", AI_ASSISTANT_EVAL_ENABLED: "1" };
+  const demo = {
+    AI_ASSISTANT_DEMO: "1",
+    AI_ASSISTANT_IDENTITY_KEY: identity,
+    AGENTS_SERVICE_URL: URL,
+    AGENTS_SERVICE_INTERNAL_TOKEN: agentsToken,
+  };
+  const evalEnv = {
+    ...demo,
+    AI_ASSISTANT_DEMO: undefined,
+    NODE_ENV: "production",
+    VERCEL_ENV: "preview",
+    AI_ASSISTANT_EVAL_ENABLED: "1",
+  };
 
   it("los agentes bastan sin ai-service (XiYanSQL-QwenCoder-7B-QLoRA sin configurar)", () => {
     for (const env of [demo, evalEnv]) {
       expect(readAssistantConfig(env)).toMatchObject({
-        enabled: true, serviceUrl: null, token: null, agents: { serviceUrl: URL, token: agentsToken }, identityKey: identity,
+        enabled: true,
+        serviceUrl: null,
+        token: null,
+        agents: { serviceUrl: URL, token: agentsToken },
+        identityKey: identity,
       });
     }
   });
 
   it("ai-service y agents-service se configuran por separado y a la vez", () => {
-    const both = { ...evalEnv, AI_SERVICE_URL: "https://tres-palabras-ficticias.trycloudflare.com", AI_SERVICE_INTERNAL_TOKEN: TOKEN };
+    const both = {
+      ...evalEnv,
+      AI_SERVICE_URL: "https://tres-palabras-ficticias.trycloudflare.com",
+      AI_SERVICE_INTERNAL_TOKEN: TOKEN,
+    };
     expect(readAssistantConfig(both)).toMatchObject({
-      enabled: true, serviceUrl: "https://tres-palabras-ficticias.trycloudflare.com", token: TOKEN, agents: { serviceUrl: URL, token: agentsToken },
+      enabled: true,
+      serviceUrl: "https://tres-palabras-ficticias.trycloudflare.com",
+      token: TOKEN,
+      agents: { serviceUrl: URL, token: agentsToken },
     });
-    expect(readAssistantConfig({ ...demo, AI_SERVICE_URL: "http://127.0.0.1:8001", AI_SERVICE_INTERNAL_TOKEN: TOKEN })).toMatchObject({
-      serviceUrl: "http://127.0.0.1:8001", token: TOKEN, agents: { serviceUrl: URL },
+    expect(
+      readAssistantConfig({
+        ...demo,
+        AI_SERVICE_URL: "http://127.0.0.1:8001",
+        AI_SERVICE_INTERNAL_TOKEN: TOKEN,
+      }),
+    ).toMatchObject({
+      serviceUrl: "http://127.0.0.1:8001",
+      token: TOKEN,
+      agents: { serviceUrl: URL },
     });
   });
 
   it("sin ningún servicio de IA la configuración es inválida (falla cerrado)", () => {
     for (const env of [demo, evalEnv]) {
-      expect(readAssistantConfig({ ...env, AGENTS_SERVICE_URL: undefined, AGENTS_SERVICE_INTERNAL_TOKEN: undefined })).toEqual({
-        enabled: false, reason: "misconfigured",
+      expect(
+        readAssistantConfig({
+          ...env,
+          AGENTS_SERVICE_URL: undefined,
+          AGENTS_SERVICE_INTERNAL_TOKEN: undefined,
+        }),
+      ).toEqual({
+        enabled: false,
+        reason: "misconfigured",
       });
     }
   });
@@ -349,28 +576,66 @@ describe("configuración de agents-service (agentes de solo lectura en Render)",
       "https://otro.example.com",
       "https://x.trycloudflare.com",
     ]) {
-      expect(readAssistantConfig({ ...demo, AGENTS_SERVICE_URL: url }), url).toEqual({ enabled: false, reason: "misconfigured" });
-      expect(readAssistantConfig({ ...evalEnv, AGENTS_SERVICE_URL: url }), url).toEqual({ enabled: false, reason: "misconfigured" });
+      expect(readAssistantConfig({ ...demo, AGENTS_SERVICE_URL: url }), url).toEqual({
+        enabled: false,
+        reason: "misconfigured",
+      });
+      expect(readAssistantConfig({ ...evalEnv, AGENTS_SERVICE_URL: url }), url).toEqual({
+        enabled: false,
+        reason: "misconfigured",
+      });
     }
-    expect(readAssistantConfig({ ...demo, AGENTS_SERVICE_URL: "http://127.0.0.1:8002" })).toMatchObject({ agents: { serviceUrl: "http://127.0.0.1:8002" } });
-    expect(readAssistantConfig({ ...evalEnv, AGENTS_SERVICE_URL: "http://127.0.0.1:8002" })).toEqual({ enabled: false, reason: "misconfigured" });
-    expect(readAssistantConfig({ ...demo, AGENTS_SERVICE_URL: "http://127.0.0.1:80" })).toEqual({ enabled: false, reason: "misconfigured" });
+    expect(
+      readAssistantConfig({ ...demo, AGENTS_SERVICE_URL: "http://127.0.0.1:8002" }),
+    ).toMatchObject({ agents: { serviceUrl: "http://127.0.0.1:8002" } });
+    expect(
+      readAssistantConfig({ ...evalEnv, AGENTS_SERVICE_URL: "http://127.0.0.1:8002" }),
+    ).toEqual({ enabled: false, reason: "misconfigured" });
+    expect(readAssistantConfig({ ...demo, AGENTS_SERVICE_URL: "http://127.0.0.1:80" })).toEqual({
+      enabled: false,
+      reason: "misconfigured",
+    });
   });
 
   it("exige token válido, clave de identidad y que ambos sean independientes", () => {
     for (const bad of ["", "corto", "zz".repeat(32)]) {
-      expect(readAssistantConfig({ ...demo, AGENTS_SERVICE_INTERNAL_TOKEN: bad })).toEqual({ enabled: false, reason: "misconfigured" });
-      expect(readAssistantConfig({ ...evalEnv, AGENTS_SERVICE_INTERNAL_TOKEN: bad })).toEqual({ enabled: false, reason: "misconfigured" });
+      expect(readAssistantConfig({ ...demo, AGENTS_SERVICE_INTERNAL_TOKEN: bad })).toEqual({
+        enabled: false,
+        reason: "misconfigured",
+      });
+      expect(readAssistantConfig({ ...evalEnv, AGENTS_SERVICE_INTERNAL_TOKEN: bad })).toEqual({
+        enabled: false,
+        reason: "misconfigured",
+      });
     }
-    expect(readAssistantConfig({ ...demo, AI_ASSISTANT_IDENTITY_KEY: undefined })).toEqual({ enabled: false, reason: "misconfigured" });
-    expect(readAssistantConfig({ ...evalEnv, AI_ASSISTANT_IDENTITY_KEY: undefined })).toEqual({ enabled: false, reason: "misconfigured" });
-    expect(readAssistantConfig({ ...demo, AI_ASSISTANT_IDENTITY_KEY: agentsToken })).toEqual({ enabled: false, reason: "misconfigured" });
-    expect(readAssistantConfig({ ...evalEnv, AI_ASSISTANT_IDENTITY_KEY: agentsToken })).toEqual({ enabled: false, reason: "misconfigured" });
+    expect(readAssistantConfig({ ...demo, AI_ASSISTANT_IDENTITY_KEY: undefined })).toEqual({
+      enabled: false,
+      reason: "misconfigured",
+    });
+    expect(readAssistantConfig({ ...evalEnv, AI_ASSISTANT_IDENTITY_KEY: undefined })).toEqual({
+      enabled: false,
+      reason: "misconfigured",
+    });
+    expect(readAssistantConfig({ ...demo, AI_ASSISTANT_IDENTITY_KEY: agentsToken })).toEqual({
+      enabled: false,
+      reason: "misconfigured",
+    });
+    expect(readAssistantConfig({ ...evalEnv, AI_ASSISTANT_IDENTITY_KEY: agentsToken })).toEqual({
+      enabled: false,
+      reason: "misconfigured",
+    });
   });
 
   it("un ai-service mal configurado invalida el conjunto aunque agents-service esté bien", () => {
-    expect(readAssistantConfig({ ...demo, AI_SERVICE_URL: "http://localhost:8001", AI_SERVICE_INTERNAL_TOKEN: TOKEN })).toEqual({
-      enabled: false, reason: "misconfigured",
+    expect(
+      readAssistantConfig({
+        ...demo,
+        AI_SERVICE_URL: "http://localhost:8001",
+        AI_SERVICE_INTERNAL_TOKEN: TOKEN,
+      }),
+    ).toEqual({
+      enabled: false,
+      reason: "misconfigured",
     });
   });
 

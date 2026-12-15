@@ -1,63 +1,49 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
-import { useSWRConfig } from "swr";
-import { toast } from "sonner";
 import {
-  Undo2,
-  Redo2,
-  Copy,
-  Trash2,
-  Lock,
-  Unlock,
-  Grid3X3,
+  AlignCenter,
+  AlignHorizontalDistributeCenter,
+  AlignLeft,
+  AlignRight,
   AlignVerticalJustifyStart,
-  Maximize2,
-  RefreshCw,
+  ClipboardPaste,
+  Copy,
   Eye,
   FilterX,
-  Type,
-  Minus,
-  Image as ImageIcon,
-  AlignLeft,
-  AlignCenter,
-  AlignRight,
-  AlignHorizontalDistributeCenter,
+  Grid3X3,
   Group,
+  Image as ImageIcon,
+  Loader2,
+  Lock,
+  Maximize2,
+  Minus,
+  Redo2,
+  RefreshCw,
+  Table2,
+  Trash2,
+  Type,
+  Undo2,
   Ungroup,
-  ClipboardPaste,
+  Unlock,
+  Upload,
   ZoomIn,
   ZoomOut,
-  Table2,
-  Upload,
-  Loader2,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
-import { DynamicVisual } from "../visuals/DynamicVisual";
-import { useDashboardEditorStore } from "@/lib/store/dashboard-editor-store";
-import { useVisualData } from "@/lib/hooks/use-visual-data";
+import React, { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
+import { useSWRConfig } from "swr";
 import { uploadDashboardImageAction } from "@/app/dashboards/config/actions";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Separator } from "@/components/ui/separator";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { useVisualData } from "@/lib/hooks/use-visual-data";
+import { useDashboardEditorStore } from "@/lib/store/dashboard-editor-store";
 import { cn } from "@/lib/utils";
+import { errorMessage } from "@/lib/utils/error-message";
+import { DynamicVisual } from "../visuals/DynamicVisual";
 
 interface EditorToolbarProps {
   dashboardId: string;
@@ -99,14 +85,18 @@ function ToolbarButton({
                 ? "bg-muted text-primary font-medium"
                 : "text-muted-foreground hover:text-foreground hover:bg-muted/70",
               disabled && "opacity-40 cursor-not-allowed",
-              className
+              className,
             )}
           >
             {icon}
           </Button>
         }
       />
-      <TooltipContent side="bottom" sideOffset={6} className="text-xs py-1 px-2 flex items-center gap-1.5">
+      <TooltipContent
+        side="bottom"
+        sideOffset={6}
+        className="text-xs py-1 px-2 flex items-center gap-1.5"
+      >
         <span>{label}</span>
         {shortcut && (
           <kbd className="text-[10px] font-mono px-1 py-0.5 rounded bg-muted/80 text-muted-foreground border border-border">
@@ -128,7 +118,7 @@ function DataInspectorSheet({
 }) {
   const selectedWidget = useDashboardEditorStore((s) => s.getSelectedWidget());
   const { data, isLoading } = useVisualData(
-    selectedWidget?.config.data ?? { dataset: "", values: [] }
+    selectedWidget?.config.data ?? { dataset: "", values: [] },
   );
 
   const rows = data?.rows ?? [];
@@ -233,8 +223,8 @@ function InsertImageDialog({
       } else {
         toast.error(res.error || "Error al subir la imagen");
       }
-    } catch (err: any) {
-      toast.error(err.message || "Error al conectar con S3");
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "Error al conectar con S3"));
     } finally {
       setIsUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -293,7 +283,9 @@ function InsertImageDialog({
             type="url"
             value={url}
             onChange={(e) => setUrl(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter") handleInsert(); }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") handleInsert();
+            }}
             placeholder="https://ejemplo.com/imagen.png"
             className="w-full h-8 text-xs rounded-md border border-input bg-background px-2.5 py-1 text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
           />
@@ -302,7 +294,10 @@ function InsertImageDialog({
               variant="outline"
               size="sm"
               className="h-8 text-xs cursor-pointer"
-              onClick={() => { setUrl(""); onOpenChange(false); }}
+              onClick={() => {
+                setUrl("");
+                onOpenChange(false);
+              }}
             >
               Cancelar
             </Button>
@@ -434,8 +429,18 @@ export function EditorToolbar({ dashboardId, canvasRef }: EditorToolbarProps) {
         return;
       }
     },
-    [canUndo, canRedo, undo, redo, selectedWidgetId, isSelectedLocked, removeWidget,
-      duplicateWidget, copySelectedWidgets, pasteWidgets]
+    [
+      canUndo,
+      canRedo,
+      undo,
+      redo,
+      selectedWidgetId,
+      isSelectedLocked,
+      removeWidget,
+      duplicateWidget,
+      copySelectedWidgets,
+      pasteWidgets,
+    ],
   );
 
   useEffect(() => {
@@ -461,14 +466,12 @@ export function EditorToolbar({ dashboardId, canvasRef }: EditorToolbarProps) {
         (key) => {
           if (typeof key === "string") return key.includes("/api/dashboards/query");
           if (Array.isArray(key)) {
-            return key.some(
-              (k) => typeof k === "string" && k.includes("/api/dashboards/query")
-            );
+            return key.some((k) => typeof k === "string" && k.includes("/api/dashboards/query"));
           }
           return false;
         },
         undefined,
-        { revalidate: true }
+        { revalidate: true },
       );
       toast.success("Consultas de datos revalidadas exitosamente");
     } catch {
@@ -485,7 +488,6 @@ export function EditorToolbar({ dashboardId, canvasRef }: EditorToolbarProps) {
         className="sticky top-0 z-20 w-full border-b border-border bg-card text-foreground px-4 py-1.5 flex items-center justify-between shadow-xs select-none overflow-x-auto"
       >
         <div className="flex items-center gap-1 flex-nowrap">
-
           {/* 1. Historial */}
           <div className="flex items-center gap-0.5">
             <ToolbarButton
@@ -511,12 +513,18 @@ export function EditorToolbar({ dashboardId, canvasRef }: EditorToolbarProps) {
             <ToolbarButton
               icon={<Type className="size-4" />}
               label="Insertar Texto"
-              onClick={() => { addTextWidget(); toast.success("Widget de texto añadido"); }}
+              onClick={() => {
+                addTextWidget();
+                toast.success("Widget de texto añadido");
+              }}
             />
             <ToolbarButton
               icon={<Minus className="size-4" />}
               label="Insertar Separador"
-              onClick={() => { addDividerWidget(); toast.success("Separador añadido"); }}
+              onClick={() => {
+                addDividerWidget();
+                toast.success("Separador añadido");
+              }}
             />
             <ToolbarButton
               icon={<ImageIcon className="size-4" />}
@@ -540,7 +548,10 @@ export function EditorToolbar({ dashboardId, canvasRef }: EditorToolbarProps) {
               icon={<Copy className="size-4 scale-x-[-1]" />}
               label="Copiar"
               shortcut="Ctrl+C"
-              onClick={() => { copySelectedWidgets(); toast.success("Copiado al portapapeles"); }}
+              onClick={() => {
+                copySelectedWidgets();
+                toast.success("Copiado al portapapeles");
+              }}
               disabled={!selectedWidgetId}
             />
             <ToolbarButton
@@ -579,38 +590,52 @@ export function EditorToolbar({ dashboardId, canvasRef }: EditorToolbarProps) {
             <ToolbarButton
               icon={<AlignLeft className="size-4" />}
               label="Alinear izquierda"
-              onClick={() => { alignLeft(); }}
+              onClick={() => {
+                alignLeft();
+              }}
               disabled={!multiSelected}
             />
             <ToolbarButton
               icon={<AlignCenter className="size-4" />}
               label="Alinear centro"
-              onClick={() => { alignCenter(); }}
+              onClick={() => {
+                alignCenter();
+              }}
               disabled={!multiSelected}
             />
             <ToolbarButton
               icon={<AlignRight className="size-4" />}
               label="Alinear derecha"
-              onClick={() => { alignRight(); }}
+              onClick={() => {
+                alignRight();
+              }}
               disabled={!multiSelected}
             />
             <ToolbarButton
               icon={<AlignHorizontalDistributeCenter className="size-4" />}
               label="Distribuir horizontalmente"
-              onClick={() => { distributeHorizontally(); }}
+              onClick={() => {
+                distributeHorizontally();
+              }}
               disabled={selectedWidgetIds.length < 3}
             />
             <Separator orientation="vertical" className="h-4 mx-0.5" />
             <ToolbarButton
               icon={<Group className="size-4" />}
               label="Agrupar selección"
-              onClick={() => { groupSelectedWidgets(); toast.success("Widgets agrupados"); }}
+              onClick={() => {
+                groupSelectedWidgets();
+                toast.success("Widgets agrupados");
+              }}
               disabled={!multiSelected}
             />
             <ToolbarButton
               icon={<Ungroup className="size-4" />}
               label="Desagrupar"
-              onClick={() => { ungroupSelectedWidgets(); toast.success("Widgets desagrupados"); }}
+              onClick={() => {
+                ungroupSelectedWidgets();
+                toast.success("Widgets desagrupados");
+              }}
               disabled={!selectedWidgetId}
             />
           </div>
@@ -673,7 +698,7 @@ export function EditorToolbar({ dashboardId, canvasRef }: EditorToolbarProps) {
                 <RefreshCw
                   className={cn(
                     "size-4 transition-transform",
-                    isRefreshing && "animate-spin text-primary"
+                    isRefreshing && "animate-spin text-primary",
                   )}
                 />
               }

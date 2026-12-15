@@ -1,14 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import {
-  BarChart3,
-  Clock,
-  Download,
-  Kanban,
-  List,
-  RefreshCw,
-} from "lucide-react";
+import { Download, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface Props {
@@ -26,26 +18,7 @@ interface Props {
 }
 
 /** Top toolbar: search, page range and view selector. */
-export function JournalEntryToolbar({
-  onExport,
-  exporting = false,
-  fromShown,
-  toShown,
-  total,
-  loading,
-  page,
-  totalPages,
-  onPage,
-}: Readonly<Props>) {
-  const [view, setView] = useState<string>("list");
-
-  const views = [
-    { value: "list", title: "Vista Lista", Icon: List },
-    { value: "kanban", title: "Vista Kanban", Icon: Kanban },
-    { value: "schedule", title: "Vista Historial / Reloj", Icon: Clock },
-    { value: "chart", title: "Vista Gráficos", Icon: BarChart3 },
-  ];
-
+export function JournalEntryToolbar({ onExport, exporting = false }: Readonly<Props>) {
   return (
     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
       {/* Search Bar & Actions */}

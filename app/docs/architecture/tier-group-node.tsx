@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import React from 'react';
-import type { NodeProps } from '@xyflow/react';
+import type { NodeProps } from "@xyflow/react";
+import React from "react";
 
 interface TierGroupData {
   title: string;
@@ -32,8 +32,8 @@ export function TierGroupNode({ data }: Readonly<NodeProps>) {
         style={{
           borderColor: `${groupData.color}30`,
           backgroundColor: `${groupData.color}12`,
-          borderTopLeftRadius: '0.875rem',
-          borderTopRightRadius: '0.875rem',
+          borderTopLeftRadius: "0.875rem",
+          borderTopRightRadius: "0.875rem",
         }}
       >
         <div className="flex items-center gap-2.5">

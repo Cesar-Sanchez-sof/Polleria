@@ -1,25 +1,41 @@
 "use client";
 
+import {
+  AlertCircle,
+  Briefcase,
+  CheckCircle2,
+  Clock,
+  Edit2,
+  Eye,
+  FilePlus2,
+  FileWarning,
+  KeyRound,
+  UserPlus,
+  Users,
+} from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { AlertCircle, Briefcase, CheckCircle2, Clock, Edit2, Eye, FilePlus2, FileWarning, KeyRound, UserPlus, Users } from "lucide-react";
 import { toast } from "sonner";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { usePermissions } from "@/components/personalized/PermissionsProvider";
+import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
 import { AppButton } from "@/components/shared/AppButton";
 import { DataTable, type DataTableColumn } from "@/components/shared/DataTable";
-import { AdvancedFilterBar } from "@/components/shared/AdvancedFilterBar";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { RowActions } from "@/components/shared/RowActions";
 import { SegmentedTabs } from "@/components/shared/SegmentedTabs";
 import { StatCard } from "@/components/shared/StatCard";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Tag } from "@/components/shared/TagCell";
-import { usePermissions } from "@/components/personalized/PermissionsProvider";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import type { HrAlert } from "@/lib/services/hr/contracts.service";
-import { EmployeeForm, type EmployeeRow } from "./EmployeeForm";
-import { ContractDialog, HireWizard, type ContractDialogMode } from "../_components/ContractDialogs";
 import { AlertsPanel } from "../_components/AlertsPanel";
+import {
+  ContractDialog,
+  type ContractDialogMode,
+  HireWizard,
+} from "../_components/ContractDialogs";
 import { ContractPhaseBadge } from "../_components/HrBadges";
 import { api, fmtDate, money } from "../_lib/hr-client";
+import { EmployeeForm, type EmployeeRow } from "./EmployeeForm";
 
 type StatusFilter = "all" | "active" | "inactive";
 
@@ -54,7 +70,6 @@ export default function EmployeesPage() {
   }, []);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- carga inicial de datos remotos
     load();
   }, [load]);
 
@@ -65,17 +80,26 @@ export default function EmployeesPage() {
       active: active.length,
       inactive: employees.length - active.length,
       withUser: active.filter((e) => e.has_user).length,
-      expiring: active.filter((e) => e.contract && (e.contract.phase === "Por vencer" || e.contract.phase === "Vencido")).length,
+      expiring: active.filter(
+        (e) => e.contract && (e.contract.phase === "Por vencer" || e.contract.phase === "Vencido"),
+      ).length,
       payroll: active.reduce((sum, e) => sum + (e.contract?.base_salary ?? 0), 0),
     };
   }, [employees]);
 
-  const areas = useMemo(() => [...new Set(employees.map((e) => e.area).filter((a): a is string => Boolean(a)))].sort(), [employees]);
+  const areas = useMemo(
+    () => [...new Set(employees.map((e) => e.area).filter((a): a is string => Boolean(a)))].sort(),
+    [employees],
+  );
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return employees.filter((e) => {
-      const matchesSearch = !q || e.dni.includes(q) || e.full_name.toLowerCase().includes(q) || (e.position ?? "").toLowerCase().includes(q);
+      const matchesSearch =
+        !q ||
+        e.dni.includes(q) ||
+        e.full_name.toLowerCase().includes(q) ||
+        (e.position ?? "").toLowerCase().includes(q);
       const matchesStatus = status === "all" || (status === "active" ? e.active : !e.active);
       return matchesSearch && matchesStatus && (!area || e.area === area);
     });
@@ -95,7 +119,9 @@ export default function EmployeesPage() {
         subtitle: (e) => (
           <span className="inline-flex items-center gap-1.5">
             <span className="font-mono">DNI {e.dni}</span>
-            {e.has_user && <KeyRound className="h-3 w-3 text-blue-600" aria-label="Tiene usuario del sistema" />}
+            {e.has_user && (
+              <KeyRound className="h-3 w-3 text-blue-600" aria-label="Tiene usuario del sistema" />
+            )}
           </span>
         ),
         icon: <Briefcase />,
@@ -129,7 +155,9 @@ export default function EmployeesPage() {
           <div className="flex flex-col gap-1 text-xs">
             <span>{e.contract.contract_type_label}</span>
             <span className="text-muted-foreground">
-              {e.contract.end_date ? `Hasta ${fmtDate(e.contract.end_date)}` : `Desde ${fmtDate(e.contract.start_date)}`}
+              {e.contract.end_date
+                ? `Hasta ${fmtDate(e.contract.end_date)}`
+                : `Desde ${fmtDate(e.contract.start_date)}`}
             </span>
             <ContractPhaseBadge phase={e.contract.phase} />
           </div>
@@ -146,8 +174,12 @@ export default function EmployeesPage() {
       cell: (e) =>
         e.contract ? (
           <div className="text-right">
-            <p className="font-mono text-xs font-semibold">{money.format(e.contract.base_salary)}</p>
-            <p className="text-[11px] text-muted-foreground">{e.contract.weekly_hours ? `${e.contract.weekly_hours} h/sem` : "Sin horario"}</p>
+            <p className="font-mono text-xs font-semibold">
+              {money.format(e.contract.base_salary)}
+            </p>
+            <p className="text-[11px] text-muted-foreground">
+              {e.contract.weekly_hours ? `${e.contract.weekly_hours} h/sem` : "Sin horario"}
+            </p>
           </div>
         ) : (
           <span className="text-xs text-muted-foreground/60">—</span>
@@ -162,7 +194,8 @@ export default function EmployeesPage() {
           <div className="text-xs">
             <p className="font-semibold">{e.next_shift.name}</p>
             <p className="font-mono text-muted-foreground">
-              {e.next_shift.date.slice(8)}/{e.next_shift.date.slice(5, 7)} · {e.next_shift.start_time}–{e.next_shift.end_time}
+              {e.next_shift.date.slice(8)}/{e.next_shift.date.slice(5, 7)} ·{" "}
+              {e.next_shift.start_time}–{e.next_shift.end_time}
             </p>
           </div>
         ) : (
@@ -191,16 +224,33 @@ export default function EmployeesPage() {
         <RowActions
           size="sm"
           actions={[
-            { key: "view", label: "Ver ficha", icon: <Eye />, tone: "blue", href: `/hr/employees/${e.employee_id}` },
+            {
+              key: "view",
+              label: "Ver ficha",
+              icon: <Eye />,
+              tone: "blue",
+              href: `/hr/employees/${e.employee_id}`,
+            },
             {
               key: "contract",
               label: e.active ? "Registrar contrato" : "Reingresar (nuevo contrato)",
               icon: <FilePlus2 />,
               tone: "emerald",
               hidden: Boolean(e.contract) || !can("contratos.crear"),
-              onClick: () => setContractMode({ kind: "new", employee: { employee_id: e.employee_id, full_name: e.full_name } }),
+              onClick: () =>
+                setContractMode({
+                  kind: "new",
+                  employee: { employee_id: e.employee_id, full_name: e.full_name },
+                }),
             },
-            { key: "edit", label: "Editar datos personales", icon: <Edit2 />, tone: "amber", hidden: !can("empleados.editar"), onClick: () => setEditing(e) },
+            {
+              key: "edit",
+              label: "Editar datos personales",
+              icon: <Edit2 />,
+              tone: "amber",
+              hidden: !can("empleados.editar"),
+              onClick: () => setEditing(e),
+            },
           ]}
         />
       ),
@@ -223,10 +273,37 @@ export default function EmployeesPage() {
 
       <main className="flex min-w-0 flex-1 flex-col gap-5 p-4 sm:p-6">
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          <StatCard layout="label-first" tone="emerald" icon={<CheckCircle2 />} label="Personal activo" value={metrics.active} colorValue />
-          <StatCard layout="label-first" tone="blue" icon={<KeyRound />} label="Con acceso al sistema" value={metrics.withUser} colorValue />
-          <StatCard layout="label-first" tone="amber" icon={<FileWarning />} label="Contratos por vencer" value={metrics.expiring} colorValue />
-          <StatCard layout="label-first" tone="neutral" icon={<Clock />} label="Planilla básica mensual" value={money.format(metrics.payroll)} />
+          <StatCard
+            layout="label-first"
+            tone="emerald"
+            icon={<CheckCircle2 />}
+            label="Personal activo"
+            value={metrics.active}
+            colorValue
+          />
+          <StatCard
+            layout="label-first"
+            tone="blue"
+            icon={<KeyRound />}
+            label="Con acceso al sistema"
+            value={metrics.withUser}
+            colorValue
+          />
+          <StatCard
+            layout="label-first"
+            tone="amber"
+            icon={<FileWarning />}
+            label="Contratos por vencer"
+            value={metrics.expiring}
+            colorValue
+          />
+          <StatCard
+            layout="label-first"
+            tone="neutral"
+            icon={<Clock />}
+            label="Planilla básica mensual"
+            value={money.format(metrics.payroll)}
+          />
         </div>
 
         <AlertsPanel alerts={alerts} />
@@ -242,7 +319,9 @@ export default function EmployeesPage() {
             search={search}
             onSearchChange={setSearch}
             searchPlaceholder="Buscar por nombre, DNI o cargo..."
-            activeFilterCount={(search.trim() ? 1 : 0) + (status !== "active" ? 1 : 0) + (area ? 1 : 0)}
+            activeFilterCount={
+              (search.trim() ? 1 : 0) + (status !== "active" ? 1 : 0) + (area ? 1 : 0)
+            }
             hasActiveFilters={hasActiveFilter}
             onClear={() => {
               setSearch("");
@@ -252,7 +331,12 @@ export default function EmployeesPage() {
             resultCount={filtered.length}
             itemLabel="empleados"
           >
-            <NativeSelect value={area} onChange={(e) => setArea(e.target.value)} aria-label="Filtrar por área" className="h-9 w-40 rounded-xl text-xs">
+            <NativeSelect
+              value={area}
+              onChange={(e) => setArea(e.target.value)}
+              aria-label="Filtrar por área"
+              className="h-9 w-40 rounded-xl text-xs"
+            >
               <NativeSelectOption value="">Todas las áreas</NativeSelectOption>
               {areas.map((a) => (
                 <NativeSelectOption key={a} value={a}>
@@ -285,8 +369,12 @@ export default function EmployeesPage() {
           pagination={{ defaultPageSize: 15, itemLabel: "empleados" }}
           emptyState={{
             icon: <Users className="h-7 w-7" />,
-            title: hasActiveFilter ? "No se encontraron empleados con esos filtros" : "Aún no tienes personal contratado",
-            description: hasActiveFilter ? "Prueba con otros términos o filtros." : "Contrata al primer trabajador con su contrato y horario.",
+            title: hasActiveFilter
+              ? "No se encontraron empleados con esos filtros"
+              : "Aún no tienes personal contratado",
+            description: hasActiveFilter
+              ? "Prueba con otros términos o filtros."
+              : "Contrata al primer trabajador con su contrato y horario.",
             action: hasActiveFilter ? (
               <AppButton
                 variant="secondary"
@@ -314,7 +402,9 @@ export default function EmployeesPage() {
           onClose={() => setHiring(false)}
           onHired={(e) => {
             setHiring(false);
-            toast.success(`${e.full_name} fue contratado y su horario quedó programado las próximas 2 semanas. Registra su Seguro Vida Ley.`);
+            toast.success(
+              `${e.full_name} fue contratado y su horario quedó programado las próximas 2 semanas. Registra su Seguro Vida Ley.`,
+            );
             load();
           }}
         />

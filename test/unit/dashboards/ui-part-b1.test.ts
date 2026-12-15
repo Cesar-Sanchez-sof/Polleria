@@ -1,16 +1,13 @@
-import { describe, it, expect, beforeEach } from "vitest";
-import { resolveDateRange } from "@/lib/dashboards/date-utils";
+import { beforeEach, describe, expect, it } from "vitest";
 import { migrateWidgetConfigOnVisualTypeChange } from "@/lib/dashboards/compatibility";
-import { useDashboardEditorStore } from "@/lib/store/dashboard-editor-store";
+import { resolveDateRange } from "@/lib/dashboards/date-utils";
+import { adaptLegacyWidget, createUnconfiguredWidgetConfig } from "@/lib/dashboards/legacy-adapter";
 import {
   createDefaultWidgetConfig,
-  widgetConfigSchema,
   type WidgetConfig,
+  widgetConfigSchema,
 } from "@/lib/dashboards/widget-schema";
-import {
-  adaptLegacyWidget,
-  createUnconfiguredWidgetConfig,
-} from "@/lib/dashboards/legacy-adapter";
+import { useDashboardEditorStore } from "@/lib/store/dashboard-editor-store";
 
 describe("UI Parte B1: resolveDateRange (Relativo en America/Lima)", () => {
   // Reloj fijo en 03:00:00Z del 1 de diciembre = 22:00:00 del 30 de noviembre en Lima (UTC-5)
@@ -49,7 +46,7 @@ describe("UI Parte B1: resolveDateRange (Relativo en America/Lima)", () => {
   it("custom devuelve from y to especificados", () => {
     const range = resolveDateRange(
       { field: "fecha", preset: "custom", from: "2026-05-01", to: "2026-05-15" },
-      fixedNow
+      fixedNow,
     );
     expect(range).toEqual(["2026-05-01", "2026-05-15"]);
   });
@@ -300,7 +297,11 @@ describe("UI Parte B1.1: Correcciones Críticas (Compatibilidad, Adaptador Real,
   });
 
   it("Punto 8: El adaptador solo actúa si el widget no tiene config válido (widget line/ventas con config guardado NO se readapta)", () => {
-    const configGuardado: WidgetConfig = createDefaultWidgetConfig("line", "Tendencia de Ventas Guardada", "ventas");
+    const configGuardado: WidgetConfig = createDefaultWidgetConfig(
+      "line",
+      "Tendencia de Ventas Guardada",
+      "ventas",
+    );
     configGuardado.data.axis = "fecha";
     configGuardado.data.granularity = "day";
     configGuardado.data.values = [{ field: "total", agg: "sum" }];

@@ -1,11 +1,11 @@
 /**
  * Servicio de Consulta de Documentos de Identidad (DNI y RUC) en Perú mediante json.pe.
- * 
+ *
  * Documentación oficial:
  * - DNI: POST https://api.json.pe/api/dni { "dni": "..." }
  * - RUC: POST https://api.json.pe/api/ruc { "ruc": "..." }
  * Header: Authorization: Bearer <JSON_PE_TOKEN>
- * 
+ *
  * Si no se encuentra configurado JSON_PE_TOKEN en .env, opera en modo preparado/fallback
  * para no bloquear las pruebas del restaurante.
  */
@@ -34,7 +34,7 @@ export function getJsonPeToken(): string | null {
  */
 export async function lookupIdentityDocument(
   type: "dni" | "ruc",
-  number: string
+  number: string,
 ): Promise<DocumentLookupResult> {
   const cleanNumber = (number || "").trim();
   const token = getJsonPeToken();
@@ -42,8 +42,7 @@ export async function lookupIdentityDocument(
   // MODO 1: Consulta a la API Oficial de json.pe (si hay token configurado)
   if (token && token.trim() !== "" && !token.includes("TU_TOKEN")) {
     try {
-      const url =
-        type === "dni" ? "https://api.json.pe/api/dni" : "https://api.json.pe/api/ruc";
+      const url = type === "dni" ? "https://api.json.pe/api/dni" : "https://api.json.pe/api/ruc";
       const bodyPayload = type === "dni" ? { dni: cleanNumber } : { ruc: cleanNumber };
 
       const response = await fetch(url, {
@@ -143,8 +142,8 @@ export async function lookupIdentityDocument(
       cleanNumber === "20601234567"
         ? "INVERSIONES GASTRONÓMICAS PERÚ S.A.C."
         : cleanNumber.startsWith("20")
-        ? `CORPORACIÓN EMPRESARIAL ${cleanNumber} S.A.C.`
-        : `EMPRESA UNIPERSONAL RUC ${cleanNumber}`;
+          ? `CORPORACIÓN EMPRESARIAL ${cleanNumber} S.A.C.`
+          : `EMPRESA UNIPERSONAL RUC ${cleanNumber}`;
 
     return {
       type: "ruc",

@@ -1,30 +1,30 @@
 import { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
-import { UserError } from "@/lib/services/security/users.service";
 import { formatDateToIso, parseUtcDate } from "@/lib/dates";
+import { prisma } from "@/lib/prisma";
+import { ensureDayScheduled } from "@/lib/services/hr/schedules.service";
+import { UserError } from "@/lib/services/security/users.service";
 import {
-  RE_TIME,
   approvedLeaveOverlapping,
   contractCovering,
   formatTime,
   fullName,
   isoDate,
+  RE_TIME,
   text,
   todayLimaIso,
 } from "./common";
-import { ensureDayScheduled } from "@/lib/services/hr/schedules.service";
 import {
-  LATE_TOLERANCE_MINUTES,
-  LEAVE_TYPE_LABEL,
+  type AttendanceStatus,
   addDaysIso,
   daysInclusive,
   evaluateDay,
   hhmm,
   instantAt,
+  LATE_TOLERANCE_MINUTES,
+  LEAVE_TYPE_LABEL,
+  type LeaveTypeCode,
   minutesSinceDayStart,
   shiftWindow,
-  type AttendanceStatus,
-  type LeaveTypeCode,
 } from "./labor-rules";
 
 /** Se puede marcar la entrada desde una hora antes del primer turno del día. */
@@ -77,10 +77,27 @@ export interface AttendanceTotals {
 export type MarkAction = "check_in" | "check_out";
 
 function emptyTotals(): AttendanceTotals {
-  return { scheduled_days: 0, present: 0, on_time: 0, late: 0, absences: 0, justified: 0, on_leave: 0, late_minutes: 0, worked_minutes: 0, extra_minutes: 0 };
+  return {
+    scheduled_days: 0,
+    present: 0,
+    on_time: 0,
+    late: 0,
+    absences: 0,
+    justified: 0,
+    on_leave: 0,
+    late_minutes: 0,
+    worked_minutes: 0,
+    extra_minutes: 0,
+  };
 }
 
-export function addToTotals(t: AttendanceTotals, r: Pick<AttendanceRowDto, "status" | "shifts" | "late_minutes" | "worked_minutes" | "extra_minutes">) {
+export function addToTotals(
+  t: AttendanceTotals,
+  r: Pick<
+    AttendanceRowDto,
+    "status" | "shifts" | "late_minutes" | "worked_minutes" | "extra_minutes"
+  >,
+) {
   if (r.shifts.length > 0) t.scheduled_days++;
   if (["Puntual", "Tardanza", "En turno", "Sin salida", "Extra"].includes(r.status)) t.present++;
   if (r.status === "Puntual") t.on_time++;
@@ -103,12 +120,19 @@ const employeeSelect = (from: Date, to: Date) =>
     paternalLastName: true,
     maternalLastName: true,
     contracts: {
-      where: { status: "Vigente", startDate: { lte: to }, OR: [{ endDate: null }, { endDate: { gte: from } }] },
+      where: {
+        status: "Vigente",
+        startDate: { lte: to },
+        OR: [{ endDate: null }, { endDate: { gte: from } }],
+      },
       select: { position: true, startDate: true, endDate: true },
     },
     shifts: { where: { shift: { date: { gte: from, lte: to } } }, select: { shift: true } },
     attendances: { where: { date: { gte: from, lte: to } } },
-    leaveRequests: { where: approvedLeaveOverlapping(from, to), select: { id: true, type: true, startDate: true, endDate: true } },
+    leaveRequests: {
+      where: approvedLeaveOverlapping(from, to),
+      select: { id: true, type: true, startDate: true, endDate: true },
+    },
   }) satisfies Prisma.EmployeeSelect;
 
 type EmployeeDays = Prisma.EmployeeGetPayload<{ select: ReturnType<typeof employeeSelect> }>;
@@ -117,10 +141,18 @@ function buildRow(e: EmployeeDays, day: string, now: Date): AttendanceRowDto {
   const shifts = e.shifts
     .map((s) => s.shift)
     .filter((s) => formatDateToIso(s.date) === day)
-    .map((s) => ({ shift_id: s.id, name: s.name, start_time: formatTime(s.startTime), end_time: formatTime(s.endTime) }))
+    .map((s) => ({
+      shift_id: s.id,
+      name: s.name,
+      start_time: formatTime(s.startTime),
+      end_time: formatTime(s.endTime),
+    }))
     .sort((a, b) => a.start_time.localeCompare(b.start_time));
   const record = e.attendances.find((a) => formatDateToIso(a.date) === day) ?? null;
-  const leave = e.leaveRequests.find((l) => formatDateToIso(l.startDate) <= day && day <= formatDateToIso(l.endDate)) ?? null;
+  const leave =
+    e.leaveRequests.find(
+      (l) => formatDateToIso(l.startDate) <= day && day <= formatDateToIso(l.endDate),
+    ) ?? null;
   const ev = evaluateDay({
     date: day,
     shifts,
@@ -146,13 +178,15 @@ function buildRow(e: EmployeeDays, day: string, now: Date): AttendanceRowDto {
     check_out: outMin != null ? hhmm(outMin) : null,
     check_out_next_day: outMin != null && outMin >= 1440,
     source: record?.checkIn ? record.source : null,
-    check_out_source: record?.checkOut ? record.checkOutSource ?? null : null,
+    check_out_source: record?.checkOut ? (record.checkOutSource ?? null) : null,
     check_in_ip: record?.checkInIp ?? null,
     check_out_ip: record?.checkOutIp ?? null,
     justified: record?.justified ?? false,
     justification: record?.justification ?? null,
     notes: record?.notes ?? null,
-    leave: leave ? { leave_id: leave.id, type: leave.type, label: LEAVE_TYPE_LABEL[leave.type] } : null,
+    leave: leave
+      ? { leave_id: leave.id, type: leave.type, label: LEAVE_TYPE_LABEL[leave.type] }
+      : null,
     ...ev,
   };
 }
@@ -183,11 +217,17 @@ export async function dailyAttendance(dateIso: string, now = new Date()) {
 }
 
 /** Historial día por día de un empleado y sus totales (para su ficha y para la planilla). */
-export async function employeeAttendance(employeeId: number, fromIso: string, toIso: string, now = new Date()) {
+export async function employeeAttendance(
+  employeeId: number,
+  fromIso: string,
+  toIso: string,
+  now = new Date(),
+) {
   const from = isoDate(fromIso, "La fecha inicial", true)!;
   const to = isoDate(toIso, "La fecha final", true)!;
   if (to < from) throw new UserError("La fecha final no puede ser anterior a la inicial");
-  if (daysInclusive(from, to) > MAX_RANGE_DAYS) throw new UserError(`El rango no puede superar ${MAX_RANGE_DAYS} días`);
+  if (daysInclusive(from, to) > MAX_RANGE_DAYS)
+    throw new UserError(`El rango no puede superar ${MAX_RANGE_DAYS} días`);
   const e = await prisma.employee.findUnique({
     where: { id: employeeId },
     select: employeeSelect(parseUtcDate(from), parseUtcDate(to)),
@@ -195,7 +235,13 @@ export async function employeeAttendance(employeeId: number, fromIso: string, to
   if (!e) throw new UserError("Empleado no encontrado", 404);
   const days: AttendanceRowDto[] = [];
   for (let d = from; d <= to; d = addDaysIso(d, 1)) days.push(buildRow(e, d, now));
-  return { employee_id: employeeId, from, to, days, totals: days.reduce(addToTotals, emptyTotals()) };
+  return {
+    employee_id: employeeId,
+    from,
+    to,
+    days,
+    totals: days.reduce(addToTotals, emptyTotals()),
+  };
 }
 
 function nowMinutes(day: string, now: Date) {
@@ -244,29 +290,43 @@ export interface MarkOptions {
  * del inicio; la salida de un turno nocturno se asigna al día en que empezó.
  */
 export async function markAttendance(employeeId: number, action: MarkAction, opts: MarkOptions) {
-  if (action !== "check_in" && action !== "check_out") throw new UserError("Acción de marcación no válida");
+  if (action !== "check_in" && action !== "check_out")
+    throw new UserError("Acción de marcación no válida");
   const now = opts.now ?? new Date();
   const today = todayLimaIso(now);
   const manual = opts.source === "Manual";
 
-  const employee = await prisma.employee.findUnique({ where: { id: employeeId }, select: { id: true, active: true, firstName: true, paternalLastName: true } });
+  const employee = await prisma.employee.findUnique({
+    where: { id: employeeId },
+    select: { id: true, active: true, firstName: true, paternalLastName: true },
+  });
   if (!employee) throw new UserError("Empleado no encontrado", 404);
   if (!employee.active) throw new UserError("El empleado está dado de baja");
 
-  let day = manual ? isoDate(opts.date, "La fecha") ?? today : today;
+  let day = manual ? (isoDate(opts.date, "La fecha") ?? today) : today;
   if (day > today) throw new UserError("No se puede registrar asistencia de una fecha futura");
 
   if (action === "check_out" && !opts.date) {
     // Turno nocturno: si hoy no hay entrada abierta, se busca la de ayer.
     const open = await prisma.attendance.findFirst({
-      where: { employeeId, checkIn: { not: null }, checkOut: null, date: { in: [parseUtcDate(today), parseUtcDate(addDaysIso(today, -1))] } },
+      where: {
+        employeeId,
+        checkIn: { not: null },
+        checkOut: null,
+        date: { in: [parseUtcDate(today), parseUtcDate(addDaysIso(today, -1))] },
+      },
       orderBy: { date: "desc" },
     });
     if (open) day = formatDateToIso(open.date);
   }
 
   // Sin hora explícita se usa la hora actual: solo tiene sentido hoy (o la salida de un turno nocturno de ayer).
-  if (manual && !opts.time && day < today && !(action === "check_out" && day === addDaysIso(today, -1))) {
+  if (
+    manual &&
+    !opts.time &&
+    day < today &&
+    !(action === "check_out" && day === addDaysIso(today, -1))
+  ) {
     throw new UserError("Para un día pasado indica la hora de la marcación (usa Corregir)");
   }
 
@@ -275,7 +335,9 @@ export async function markAttendance(employeeId: number, action: MarkAction, opt
     if (!RE_TIME.test(opts.time)) throw new UserError("La hora debe tener el formato HH:MM");
     let minutes = Number(opts.time.slice(0, 2)) * 60 + Number(opts.time.slice(3));
     if (action === "check_out") {
-      const rec = await prisma.attendance.findUnique({ where: { employeeId_date: { employeeId, date: parseUtcDate(day) } } });
+      const rec = await prisma.attendance.findUnique({
+        where: { employeeId_date: { employeeId, date: parseUtcDate(day) } },
+      });
       // Una salida "más temprana" que la entrada es del día siguiente (turno nocturno).
       if (rec?.checkIn && minutes <= minutesSinceDayStart(day, rec.checkIn)) minutes += 1440;
     }
@@ -283,45 +345,102 @@ export async function markAttendance(employeeId: number, action: MarkAction, opt
     if (instant > now) throw new UserError("La hora no puede ser posterior a la hora actual");
   }
 
-  const contract = await prisma.employmentContract.findFirst({ where: { employeeId, ...contractCovering(parseUtcDate(day)) }, select: { id: true } });
-  if (!contract) throw new UserError(`${employee.firstName} ${employee.paternalLastName} no tiene contrato vigente el ${day}`);
+  const contract = await prisma.employmentContract.findFirst({
+    where: { employeeId, ...contractCovering(parseUtcDate(day)) },
+    select: { id: true },
+  });
+  if (!contract)
+    throw new UserError(
+      `${employee.firstName} ${employee.paternalLastName} no tiene contrato vigente el ${day}`,
+    );
 
-  const leave = await prisma.leaveRequest.findFirst({ where: { employeeId, ...approvedLeaveOverlapping(parseUtcDate(day), parseUtcDate(day)) }, select: { type: true } });
-  if (leave) throw new UserError(`Ese día está registrado como ${LEAVE_TYPE_LABEL[leave.type].toLowerCase()}`);
+  const leave = await prisma.leaveRequest.findFirst({
+    where: { employeeId, ...approvedLeaveOverlapping(parseUtcDate(day), parseUtcDate(day)) },
+    select: { type: true },
+  });
+  if (leave)
+    throw new UserError(
+      `Ese día está registrado como ${LEAVE_TYPE_LABEL[leave.type].toLowerCase()}`,
+    );
 
   const date = parseUtcDate(day);
-  const existing = await prisma.attendance.findUnique({ where: { employeeId_date: { employeeId, date } } });
+  const existing = await prisma.attendance.findUnique({
+    where: { employeeId_date: { employeeId, date } },
+  });
 
   if (action === "check_in") {
-    if (existing?.checkIn) throw new UserError(`La entrada ya fue registrada a las ${hhmm(minutesSinceDayStart(day, existing.checkIn))}`);
+    if (existing?.checkIn)
+      throw new UserError(
+        `La entrada ya fue registrada a las ${hhmm(minutesSinceDayStart(day, existing.checkIn))}`,
+      );
     if (!manual) {
       await ensureDayScheduled(day, [employeeId]);
       const windows = await shiftsOf(employeeId, day);
-      if (windows.length === 0) throw new UserError("Hoy no tienes un horario asignado. Consulta con Recursos Humanos");
+      if (windows.length === 0)
+        throw new UserError("Hoy no tienes un horario asignado. Consulta con Recursos Humanos");
       const first = Math.min(...windows.map((w) => w.from));
       if (nowMinutes(day, now) < first - EARLY_CHECK_IN_MINUTES) {
-        throw new UserError(`Puedes marcar tu entrada desde las ${hhmm(first - EARLY_CHECK_IN_MINUTES)}`);
+        throw new UserError(
+          `Puedes marcar tu entrada desde las ${hhmm(first - EARLY_CHECK_IN_MINUTES)}`,
+        );
       }
     }
-    const values = { checkIn: instant, source: opts.source, checkInIp: opts.ip?.slice(0, 45) ?? null, registeredById: opts.actorUserId };
+    const values = {
+      checkIn: instant,
+      source: opts.source,
+      checkInIp: opts.ip?.slice(0, 45) ?? null,
+      registeredById: opts.actorUserId,
+    };
     const saved = await prisma.attendance.upsert({
       where: { employeeId_date: { employeeId, date } },
       create: { employeeId, date, ...values },
       update: values,
     });
-    await logMark({ attendanceId: saved.id, employeeId, kind: "Entrada", markedAt: instant, source: opts.source, opts });
-    return { attendance_id: saved.id, date: day, action, time: hhmm(minutesSinceDayStart(day, instant)) };
+    await logMark({
+      attendanceId: saved.id,
+      employeeId,
+      kind: "Entrada",
+      markedAt: instant,
+      source: opts.source,
+      opts,
+    });
+    return {
+      attendance_id: saved.id,
+      date: day,
+      action,
+      time: hhmm(minutesSinceDayStart(day, instant)),
+    };
   }
 
   if (!existing?.checkIn) throw new UserError("Primero debe registrarse la entrada");
-  if (existing.checkOut) throw new UserError(`La salida ya fue registrada a las ${hhmm(minutesSinceDayStart(day, existing.checkOut))}`);
+  if (existing.checkOut)
+    throw new UserError(
+      `La salida ya fue registrada a las ${hhmm(minutesSinceDayStart(day, existing.checkOut))}`,
+    );
   if (instant <= existing.checkIn) throw new UserError("La salida debe ser posterior a la entrada");
   const saved = await prisma.attendance.update({
     where: { id: existing.id },
-    data: { checkOut: instant, checkOutSource: opts.source, checkOutIp: opts.ip?.slice(0, 45) ?? null, registeredById: opts.actorUserId },
+    data: {
+      checkOut: instant,
+      checkOutSource: opts.source,
+      checkOutIp: opts.ip?.slice(0, 45) ?? null,
+      registeredById: opts.actorUserId,
+    },
   });
-  await logMark({ attendanceId: saved.id, employeeId, kind: "Salida", markedAt: instant, source: opts.source, opts });
-  return { attendance_id: saved.id, date: day, action, time: hhmm(minutesSinceDayStart(day, instant)) };
+  await logMark({
+    attendanceId: saved.id,
+    employeeId,
+    kind: "Salida",
+    markedAt: instant,
+    source: opts.source,
+    opts,
+  });
+  return {
+    attendance_id: saved.id,
+    date: day,
+    action,
+    time: hhmm(minutesSinceDayStart(day, instant)),
+  };
 }
 
 async function logMark(m: {
@@ -330,7 +449,12 @@ async function logMark(m: {
   kind: "Entrada" | "Salida";
   markedAt: Date | null;
   source: MarkSource;
-  opts: { actorUserId: number | null; actorUsername?: string | null; ip?: string | null; userAgent?: string | null };
+  opts: {
+    actorUserId: number | null;
+    actorUsername?: string | null;
+    ip?: string | null;
+    userAgent?: string | null;
+  };
   note?: string | null;
 }) {
   await prisma.attendanceMark.create({
@@ -351,7 +475,17 @@ async function logMark(m: {
 
 export type LoginMarkResult =
   | { status: "marked"; message: string; time: string }
-  | { status: "already" | "early" | "late" | "no_shift" | "on_leave" | "not_employee" | "no_contract"; message: string };
+  | {
+      status:
+        | "already"
+        | "early"
+        | "late"
+        | "no_shift"
+        | "on_leave"
+        | "not_employee"
+        | "no_contract";
+      message: string;
+    };
 
 /**
  * Marcación automática al iniciar sesión con credenciales. Registra la entrada solo si el
@@ -365,24 +499,46 @@ export async function checkInOnLogin(
   try {
     const now = ctx.now ?? new Date();
     const today = todayLimaIso(now);
-    const user = await prisma.user.findUnique({ where: { id: userId }, select: { employeeId: true, employee: { select: { active: true } } } });
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { employeeId: true, employee: { select: { active: true } } },
+    });
     if (!user?.employee?.active) return { status: "not_employee", message: "" };
     const employeeId = user.employeeId;
     const date = parseUtcDate(today);
 
-    const contract = await prisma.employmentContract.findFirst({ where: { employeeId, ...contractCovering(date) }, select: { id: true } });
+    const contract = await prisma.employmentContract.findFirst({
+      where: { employeeId, ...contractCovering(date) },
+      select: { id: true },
+    });
     if (!contract) return { status: "no_contract", message: "" };
-    const leave = await prisma.leaveRequest.findFirst({ where: { employeeId, ...approvedLeaveOverlapping(date, date) }, select: { type: true } });
-    if (leave) return { status: "on_leave", message: `Hoy figuras con ${LEAVE_TYPE_LABEL[leave.type].toLowerCase()}: no se registró asistencia` };
+    const leave = await prisma.leaveRequest.findFirst({
+      where: { employeeId, ...approvedLeaveOverlapping(date, date) },
+      select: { type: true },
+    });
+    if (leave)
+      return {
+        status: "on_leave",
+        message: `Hoy figuras con ${LEAVE_TYPE_LABEL[leave.type].toLowerCase()}: no se registró asistencia`,
+      };
 
-    const existing = await prisma.attendance.findUnique({ where: { employeeId_date: { employeeId, date } } });
+    const existing = await prisma.attendance.findUnique({
+      where: { employeeId_date: { employeeId, date } },
+    });
     if (existing?.checkIn) {
-      return { status: "already", message: `Tu entrada de hoy ya está registrada a las ${hhmm(minutesSinceDayStart(today, existing.checkIn))}` };
+      return {
+        status: "already",
+        message: `Tu entrada de hoy ya está registrada a las ${hhmm(minutesSinceDayStart(today, existing.checkIn))}`,
+      };
     }
     // Si el día aún no estaba programado, se programa desde el horario pactado en su contrato.
     await ensureDayScheduled(today, [employeeId]);
     const windows = await shiftsOf(employeeId, today);
-    if (windows.length === 0) return { status: "no_shift", message: "Hoy no tienes turno programado: no se registró asistencia" };
+    if (windows.length === 0)
+      return {
+        status: "no_shift",
+        message: "Hoy no tienes turno programado: no se registró asistencia",
+      };
     const first = Math.min(...windows.map((w) => w.from));
     const last = Math.max(...windows.map((w) => w.to));
     const nowMin = nowMinutes(today, now);
@@ -392,7 +548,8 @@ export async function checkInOnLogin(
         message: `Tu turno empieza a las ${hhmm(first)}. La entrada se registra desde las ${hhmm(first - EARLY_CHECK_IN_MINUTES)} (vuelve a iniciar sesión o márcala en «Mi horario»)`,
       };
     }
-    if (nowMin >= last) return { status: "late", message: "Tu turno de hoy ya terminó: no se registró la entrada" };
+    if (nowMin >= last)
+      return { status: "late", message: "Tu turno de hoy ya terminó: no se registró la entrada" };
 
     const r = await markAttendance(employeeId, "check_in", {
       actorUserId: userId,
@@ -402,7 +559,8 @@ export async function checkInOnLogin(
       userAgent: ctx.userAgent,
       now,
     });
-    const late = r && nowMin > first + LATE_TOLERANCE_MINUTES ? ` (${nowMin - first} min de tardanza)` : "";
+    const late =
+      r && nowMin > first + LATE_TOLERANCE_MINUTES ? ` (${nowMin - first} min de tardanza)` : "";
     return { status: "marked", time: r.time, message: `Entrada registrada a las ${r.time}${late}` };
   } catch (e) {
     console.error("[asistencia] no se pudo marcar al iniciar sesión:", e);
@@ -414,7 +572,12 @@ export async function checkInOnLogin(
 export async function openAttendanceOf(employeeId: number, now = new Date()) {
   const today = todayLimaIso(now);
   const open = await prisma.attendance.findFirst({
-    where: { employeeId, checkIn: { not: null }, checkOut: null, date: { in: [parseUtcDate(today), parseUtcDate(addDaysIso(today, -1))] } },
+    where: {
+      employeeId,
+      checkIn: { not: null },
+      checkOut: null,
+      date: { in: [parseUtcDate(today), parseUtcDate(addDaysIso(today, -1))] },
+    },
     orderBy: { date: "desc" },
   });
   if (!open?.checkIn) return null;
@@ -450,13 +613,38 @@ export interface AttendanceMarkDto {
 /** Resume el user-agent en algo legible ("Chrome · Windows", "Safari · iPhone"). */
 export function deviceLabel(ua: string | null | undefined): string | null {
   if (!ua) return null;
-  const browser = /Edg\//.test(ua) ? "Edge" : /OPR\//.test(ua) ? "Opera" : /Chrome\//.test(ua) ? "Chrome" : /Firefox\//.test(ua) ? "Firefox" : /Safari\//.test(ua) ? "Safari" : "Navegador";
-  const os = /iPhone|iPad/.test(ua) ? "iPhone/iPad" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac OS/.test(ua) ? "Mac" : /Linux/.test(ua) ? "Linux" : "otro";
+  const browser = /Edg\//.test(ua)
+    ? "Edge"
+    : /OPR\//.test(ua)
+      ? "Opera"
+      : /Chrome\//.test(ua)
+        ? "Chrome"
+        : /Firefox\//.test(ua)
+          ? "Firefox"
+          : /Safari\//.test(ua)
+            ? "Safari"
+            : "Navegador";
+  const os = /iPhone|iPad/.test(ua)
+    ? "iPhone/iPad"
+    : /Android/.test(ua)
+      ? "Android"
+      : /Windows/.test(ua)
+        ? "Windows"
+        : /Mac OS/.test(ua)
+          ? "Mac"
+          : /Linux/.test(ua)
+            ? "Linux"
+            : "otro";
   return `${browser} · ${os}`;
 }
 
 /** Bitácora de marcaciones de un día (o de un empleado en un rango). */
-export async function listMarks(f: { date?: string | null; employee_id?: number | null; from?: string | null; to?: string | null }) {
+export async function listMarks(f: {
+  date?: string | null;
+  employee_id?: number | null;
+  from?: string | null;
+  to?: string | null;
+}) {
   const day = isoDate(f.date, "La fecha");
   const from = isoDate(f.from, "La fecha inicial") ?? day ?? todayLimaIso();
   const to = isoDate(f.to, "La fecha final") ?? day ?? from;
@@ -464,8 +652,20 @@ export async function listMarks(f: { date?: string | null; employee_id?: number 
   const start = instantAt(from, 0);
   const end = instantAt(addDaysIso(to, 1), 0);
   const rows = await prisma.attendanceMark.findMany({
-    where: { createdAt: { gte: start, lt: end }, ...(f.employee_id ? { employeeId: f.employee_id } : {}) },
-    include: { employee: { select: { firstName: true, middleName: true, paternalLastName: true, maternalLastName: true } } },
+    where: {
+      createdAt: { gte: start, lt: end },
+      ...(f.employee_id ? { employeeId: f.employee_id } : {}),
+    },
+    include: {
+      employee: {
+        select: {
+          firstName: true,
+          middleName: true,
+          paternalLastName: true,
+          maternalLastName: true,
+        },
+      },
+    },
     orderBy: { createdAt: "desc" },
     take: 500,
   });
@@ -513,29 +713,38 @@ export async function correctAttendance(
   const employeeId = Number(data?.employee_id);
   if (!Number.isInteger(employeeId) || employeeId <= 0) throw new UserError("Empleado no válido");
   const day = isoDate(data.date, "La fecha", true)!;
-  if (day > todayLimaIso(now)) throw new UserError("No se puede registrar asistencia de una fecha futura");
+  if (day > todayLimaIso(now))
+    throw new UserError("No se puede registrar asistencia de una fecha futura");
 
   const parse = (v: unknown, field: string) => {
     if (v == null || v === "") return null;
-    if (typeof v !== "string" || !RE_TIME.test(v)) throw new UserError(`${field} debe tener el formato HH:MM`);
+    if (typeof v !== "string" || !RE_TIME.test(v))
+      throw new UserError(`${field} debe tener el formato HH:MM`);
     return Number(v.slice(0, 2)) * 60 + Number(v.slice(3));
   };
   const inMin = parse(data.check_in, "La hora de entrada");
   let outMin = parse(data.check_out, "La hora de salida");
-  if (outMin != null && inMin == null) throw new UserError("No se puede registrar la salida sin la entrada");
+  if (outMin != null && inMin == null)
+    throw new UserError("No se puede registrar la salida sin la entrada");
   if (outMin != null && inMin != null && outMin <= inMin) outMin += 1440;
   const checkIn = inMin != null ? instantAt(day, inMin) : null;
   const checkOut = outMin != null ? instantAt(day, outMin) : null;
-  if ((checkIn && checkIn > now) || (checkOut && checkOut > now)) throw new UserError("Las horas no pueden ser posteriores a la hora actual");
+  if ((checkIn && checkIn > now) || (checkOut && checkOut > now))
+    throw new UserError("Las horas no pueden ser posteriores a la hora actual");
 
   const justified = Boolean(data.justified);
   const justification = text(data.justification, "El motivo de la justificación", 200);
   if (justified && !justification) throw new UserError("Indica el motivo de la justificación");
 
-  const employee = await prisma.employee.findUnique({ where: { id: employeeId }, select: { id: true } });
+  const employee = await prisma.employee.findUnique({
+    where: { id: employeeId },
+    select: { id: true },
+  });
   if (!employee) throw new UserError("Empleado no encontrado", 404);
   const date = parseUtcDate(day);
-  const before = await prisma.attendance.findUnique({ where: { employeeId_date: { employeeId, date } } });
+  const before = await prisma.attendance.findUnique({
+    where: { employeeId_date: { employeeId, date } },
+  });
   const values = {
     checkIn,
     checkOut,
@@ -546,26 +755,69 @@ export async function correctAttendance(
   };
   const saved = await prisma.attendance.upsert({
     where: { employeeId_date: { employeeId, date } },
-    create: { employeeId, date, ...values, source: "Correccion", checkOutSource: checkOut ? "Correccion" : null },
+    create: {
+      employeeId,
+      date,
+      ...values,
+      source: "Correccion",
+      checkOutSource: checkOut ? "Correccion" : null,
+    },
     update: {
       ...values,
       // La corrección conserva el origen de la marca que no cambió.
-      source: before?.checkIn?.getTime() === checkIn?.getTime() ? before?.source ?? "Correccion" : "Correccion",
-      checkOutSource: before?.checkOut?.getTime() === checkOut?.getTime() ? before?.checkOutSource ?? null : checkOut ? "Correccion" : null,
+      source:
+        before?.checkIn?.getTime() === checkIn?.getTime()
+          ? (before?.source ?? "Correccion")
+          : "Correccion",
+      checkOutSource:
+        before?.checkOut?.getTime() === checkOut?.getTime()
+          ? (before?.checkOutSource ?? null)
+          : checkOut
+            ? "Correccion"
+            : null,
     },
   });
   const time = (d: Date | null | undefined) => (d ? hhmm(minutesSinceDayStart(day, d)) : null);
   const opts = { actorUserId, actorUsername: actorUsername ?? null };
-  const note = [justified ? `Justificada: ${justification}` : null, values.notes].filter(Boolean).join(" · ") || "Corrección de RR. HH.";
+  const note =
+    [justified ? `Justificada: ${justification}` : null, values.notes]
+      .filter(Boolean)
+      .join(" · ") || "Corrección de RR. HH.";
   if (before?.checkIn?.getTime() !== checkIn?.getTime() || (!before && checkIn)) {
-    await logMark({ attendanceId: saved.id, employeeId, kind: "Entrada", markedAt: checkIn, source: "Correccion", opts, note });
+    await logMark({
+      attendanceId: saved.id,
+      employeeId,
+      kind: "Entrada",
+      markedAt: checkIn,
+      source: "Correccion",
+      opts,
+      note,
+    });
   }
   if (before?.checkOut?.getTime() !== checkOut?.getTime()) {
-    await logMark({ attendanceId: saved.id, employeeId, kind: "Salida", markedAt: checkOut, source: "Correccion", opts, note });
+    await logMark({
+      attendanceId: saved.id,
+      employeeId,
+      kind: "Salida",
+      markedAt: checkOut,
+      source: "Correccion",
+      opts,
+      note,
+    });
   }
   return {
     attendance_id: saved.id,
-    before: before ? { check_in: time(before.checkIn), check_out: time(before.checkOut), justified: before.justified } : null,
-    after: { check_in: time(saved.checkIn), check_out: time(saved.checkOut), justified: saved.justified },
+    before: before
+      ? {
+          check_in: time(before.checkIn),
+          check_out: time(before.checkOut),
+          justified: before.justified,
+        }
+      : null,
+    after: {
+      check_in: time(saved.checkIn),
+      check_out: time(saved.checkOut),
+      justified: saved.justified,
+    },
   };
 }

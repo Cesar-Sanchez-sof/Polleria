@@ -1,5 +1,11 @@
-import { NextRequest } from "next/server";
-import { realtimeHub, broadcastRealtimeEvent, RealtimeEventType } from "@/lib/realtime/event-emitter";
+import { NextRequest, NextResponse } from "next/server";
+import { createApiHandler, ValidationError } from "@/lib/http/route-handler";
+import {
+  broadcastRealtimeEvent,
+  REALTIME_EVENT_TYPES,
+  type RealtimeEventType,
+  realtimeHub,
+} from "@/lib/realtime/event-emitter";
 
 export const dynamic = "force-dynamic";
 
@@ -89,36 +95,33 @@ export async function GET(request: NextRequest) {
   });
 }
 
-export async function POST(request: NextRequest) {
-  try {
-    const body = await request.json().catch(() => null);
+export const POST = createApiHandler({
+  // Emitir eventos afecta a cocina, mozos y caja: solo personal que gestiona pedidos.
+  permission: "pedidos.editar",
+  handler: async ({ body, req }) => {
+    const raw = body !== undefined ? body : await req.json().catch(() => null);
+    const data = raw as { type?: unknown; payload?: unknown } | null;
 
-    if (!body || typeof body !== "object" || !body.type) {
-      return Response.json(
-        { error: "Debe especificar un tipo de evento válido ('type')." },
-        { status: 400 }
-      );
+    if (
+      !data ||
+      typeof data !== "object" ||
+      typeof data.type !== "string" ||
+      !(REALTIME_EVENT_TYPES as readonly string[]).includes(data.type)
+    ) {
+      throw new ValidationError("Debe especificar un tipo de evento válido ('type').");
     }
 
-    const event = broadcastRealtimeEvent(
-      body.type as RealtimeEventType,
-      body.payload || {}
-    );
+    const payload =
+      data.payload && typeof data.payload === "object" && !Array.isArray(data.payload)
+        ? (data.payload as Record<string, unknown>)
+        : {};
+    const event = broadcastRealtimeEvent(data.type as RealtimeEventType, payload);
 
-    return Response.json(
-      {
-        success: true,
-        message: "Evento emitido a todos los clientes conectados.",
-        event,
-        activeClients: realtimeHub.getActiveClientCount(),
-      },
-      { status: 200 }
-    );
-  } catch (error: any) {
-    console.error("[api/realtime] Error al emitir evento:", error);
-    return Response.json(
-      { error: "No se pudo emitir el evento en tiempo real." },
-      { status: 500 }
-    );
-  }
-}
+    return NextResponse.json({
+      success: true,
+      message: "Evento emitido a todos los clientes conectados.",
+      event,
+      activeClients: realtimeHub.getActiveClientCount(),
+    });
+  },
+});

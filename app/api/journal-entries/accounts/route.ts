@@ -17,10 +17,7 @@ export const GET = createApiHandler({
     } catch (error) {
       if (error instanceof DomainError) throw error;
       console.error("[api/journal-entries/accounts] error al obtener el plan contable:", error);
-      return NextResponse.json(
-        { error: "No se pudo obtener el plan contable." },
-        { status: 500 }
-      );
+      return NextResponse.json({ error: "No se pudo obtener el plan contable." }, { status: 500 });
     }
   },
 });

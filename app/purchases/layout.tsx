@@ -9,14 +9,6 @@ export const metadata = {
  * Does not render a second Sidebar (already provided by the root layout).
  * Children own the sticky ModuleHeader + padded main content.
  */
-export default function PurchasesLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return (
-    <>
-      {children}
-    </>
-  );
+export default function PurchasesLayout({ children }: { children: React.ReactNode }) {
+  return <>{children}</>;
 }

@@ -237,14 +237,19 @@ export function lineOf(code: string): ReportLine {
 export function aggregateMovements(
   movements: MovementInput[],
   startDate?: string,
-  endDate?: string
+  endDate?: string,
 ): AccountBalance[] {
   const byCode = new Map<string, AccountBalance>();
 
   for (const movement of movements) {
     if (!movement) continue;
     if (movement.status === false) continue;
-    if (movement.date && startDate && endDate && (movement.date < startDate || movement.date > endDate)) {
+    if (
+      movement.date &&
+      startDate &&
+      endDate &&
+      (movement.date < startDate || movement.date > endDate)
+    ) {
       continue;
     }
 
@@ -275,8 +280,7 @@ type Accumulated = { debit: number; credit: number };
  */
 export function computeIncomeStatement(input: IncomeStatementComputeInput): IncomeStatementResult {
   const balances =
-    input.balances ??
-    aggregateMovements(input.movements ?? [], input.startDate, input.endDate);
+    input.balances ?? aggregateMovements(input.movements ?? [], input.startDate, input.endDate);
 
   const accumulated = new Map<ReportLine, Accumulated>();
 
@@ -293,8 +297,7 @@ export function computeIncomeStatement(input: IncomeStatementComputeInput): Inco
     accumulated.set(line, entry);
   }
 
-  const get = (line: ReportLine): Accumulated =>
-    accumulated.get(line) ?? { debit: 0, credit: 0 };
+  const get = (line: ReportLine): Accumulated => accumulated.get(line) ?? { debit: 0, credit: 0 };
 
   /** Salda una línea: acreedora por Haber − Debe, deudora por Debe − Haber. */
   const settle = (line: ReportLine, nature: Nature): number => {
@@ -331,7 +334,11 @@ export function computeIncomeStatement(input: IncomeStatementComputeInput): Inco
   const financialExpenses = round2(settle("gastos-financieros-67", "deudora"));
 
   const resultBeforeTaxes = round2(
-    operatingProfit + otherRevenuesAndExpenses + exchangeDifferenceNet + financialIncome - financialExpenses
+    operatingProfit +
+      otherRevenuesAndExpenses +
+      exchangeDifferenceNet +
+      financialIncome -
+      financialExpenses,
   );
   const incomeTax = round2(settle("impuesto-88", "deudora"));
   const netProfit = round2(resultBeforeTaxes - incomeTax);

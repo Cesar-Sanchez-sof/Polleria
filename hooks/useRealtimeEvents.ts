@@ -1,30 +1,21 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { RealtimeEvent, RealtimeEventType } from "@/lib/realtime/event-emitter";
 
 export interface UseRealtimeEventsOptions {
   enabled?: boolean;
   onEvent?: (event: RealtimeEvent) => void;
-  onOrderCreated?: (payload: any) => void;
-  onOrderStatusChanged?: (payload: any) => void;
-  onDrinkDispatched?: (payload: any) => void;
-  onTableUpdated?: (payload: any) => void;
-  onPaymentReceived?: (payload: any) => void;
-  onMercadoPagoApproved?: (payload: any) => void;
+  onOrderCreated?: (payload: Record<string, unknown>) => void;
+  onOrderStatusChanged?: (payload: Record<string, unknown>) => void;
+  onDrinkDispatched?: (payload: Record<string, unknown>) => void;
+  onTableUpdated?: (payload: Record<string, unknown>) => void;
+  onPaymentReceived?: (payload: Record<string, unknown>) => void;
+  onMercadoPagoApproved?: (payload: Record<string, unknown>) => void;
 }
 
 export function useRealtimeEvents(options: UseRealtimeEventsOptions = {}) {
-  const {
-    enabled = true,
-    onEvent,
-    onOrderCreated,
-    onOrderStatusChanged,
-    onDrinkDispatched,
-    onTableUpdated,
-    onPaymentReceived,
-    onMercadoPagoApproved,
-  } = options;
+  const { enabled = true } = options;
 
   const [isConnected, setIsConnected] = useState(false);
   const [lastEvent, setLastEvent] = useState<RealtimeEvent | null>(null);

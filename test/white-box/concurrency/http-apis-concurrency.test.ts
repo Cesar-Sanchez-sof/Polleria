@@ -1,25 +1,19 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, sep } from "node:path";
-import { AsyncLocalStorage } from "node:async_hooks";
 import { NextRequest, NextResponse } from "next/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { GET as realtimeGET, POST as realtimePOST } from "@/app/api/realtime/route";
 import { authorize } from "@/lib/auth/permissions";
 import {
-  createApiHandler,
   ConflictError,
+  createApiHandler,
   ForbiddenError,
   NotFoundError,
   ValidationError,
 } from "@/lib/http/route-handler";
-import {
-  realtimeHub,
-  broadcastRealtimeEvent,
-} from "@/lib/realtime/event-emitter";
-import { GET as realtimeGET, POST as realtimePOST } from "@/app/api/realtime/route";
-import {
-  API_CATALOG,
-  buildCatalogUrls,
-} from "@/test/load/api-catalog.mjs";
+import { broadcastRealtimeEvent, realtimeHub } from "@/lib/realtime/event-emitter";
+import { API_CATALOG, buildCatalogUrls } from "@/test/load/api-catalog.mjs";
 
 const ROOT = process.cwd();
 
@@ -71,7 +65,7 @@ describe("Evaluación CA-01: Concurrencia de Peticiones HTTP a Todas las APIs", 
           (method) =>
             source.includes(`export const ${method}`) ||
             source.includes(`export async function ${method}`) ||
-            source.includes(`export function ${method}`)
+            source.includes(`export function ${method}`),
         );
 
         for (const method of exportedMethods) {
@@ -81,8 +75,14 @@ describe("Evaluación CA-01: Concurrencia de Peticiones HTTP a Todas las APIs", 
         }
       }
 
-      expect(missingRoutes, `Rutas sin inventario de carga (regístralas en test/load/api-catalog.mjs): ${missingRoutes.join(", ")}`).toEqual([]);
-      expect(missingMethods, `Métodos HTTP faltantes en test/load/api-catalog.mjs: ${missingMethods.join(", ")}`).toEqual([]);
+      expect(
+        missingRoutes,
+        `Rutas sin inventario de carga (regístralas en test/load/api-catalog.mjs): ${missingRoutes.join(", ")}`,
+      ).toEqual([]);
+      expect(
+        missingMethods,
+        `Métodos HTTP faltantes en test/load/api-catalog.mjs: ${missingMethods.join(", ")}`,
+      ).toEqual([]);
     });
 
     it("todos los endpoints seguros de lectura resuelven URLs concretas con query params válidos", () => {
@@ -152,14 +152,11 @@ describe("Evaluación CA-01: Concurrencia de Peticiones HTTP a Todas las APIs", 
           role: idx % 3 === 0 ? "ADMIN" : "MOZO",
         };
         const domain = idx % 2 === 0 ? "sales" : "orders";
-        const req = new NextRequest(
-          `http://localhost:3000/api/${domain}?trace=req-${idx}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ orderRef: `ORD-${idx}`, amount: 20 + idx }),
-          }
-        );
+        const req = new NextRequest(`http://localhost:3000/api/${domain}?trace=req-${idx}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ orderRef: `ORD-${idx}`, amount: 20 + idx }),
+        });
 
         return actorStorage.run(actor, async () => {
           const res = await handler(req, { params: Promise.resolve({ domain }) });

@@ -31,16 +31,27 @@ export function getLegendProps(pos?: "top" | "bottom" | "left" | "right") {
     case "bottom":
       return { verticalAlign: "bottom" as const, align: "center" as const };
     case "left":
-      return { verticalAlign: "middle" as const, align: "left" as const, layout: "vertical" as const };
+      return {
+        verticalAlign: "middle" as const,
+        align: "left" as const,
+        layout: "vertical" as const,
+      };
     case "right":
-      return { verticalAlign: "middle" as const, align: "right" as const, layout: "vertical" as const };
+      return {
+        verticalAlign: "middle" as const,
+        align: "right" as const,
+        layout: "vertical" as const,
+      };
     case "top":
     default:
       return { verticalAlign: "top" as const, align: "center" as const };
   }
 }
 
-export function getMetricFriendlyLabel(metricKey: string, fieldLabelsMap: Map<string, string>): string {
+export function getMetricFriendlyLabel(
+  metricKey: string,
+  fieldLabelsMap: Map<string, string>,
+): string {
   if (fieldLabelsMap.has(metricKey)) {
     return fieldLabelsMap.get(metricKey)!;
   }

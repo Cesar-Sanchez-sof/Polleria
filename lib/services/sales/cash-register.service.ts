@@ -6,17 +6,17 @@ export interface CashDenominations {
   bills: {
     b200: number; // Billetes de S/ 200
     b100: number; // Billetes de S/ 100
-    b50: number;  // Billetes de S/ 50
-    b20: number;  // Billetes de S/ 20
-    b10: number;  // Billetes de S/ 10
+    b50: number; // Billetes de S/ 50
+    b20: number; // Billetes de S/ 20
+    b10: number; // Billetes de S/ 10
   };
   coins: {
-    c5: number;   // Monedas de S/ 5.00
-    c2: number;   // Monedas de S/ 2.00
-    c1: number;   // Monedas de S/ 1.00
-    c05: number;  // Monedas de S/ 0.50 (50 céntimos)
-    c02: number;  // Monedas de S/ 0.20 (20 céntimos)
-    c01: number;  // Monedas de S/ 0.10 (10 céntimos)
+    c5: number; // Monedas de S/ 5.00
+    c2: number; // Monedas de S/ 2.00
+    c1: number; // Monedas de S/ 1.00
+    c05: number; // Monedas de S/ 0.50 (50 céntimos)
+    c02: number; // Monedas de S/ 0.20 (20 céntimos)
+    c01: number; // Monedas de S/ 0.10 (10 céntimos)
   };
 }
 
@@ -163,7 +163,7 @@ export async function closeCashSession(
     countedAmount: number;
     notesClosing?: string;
     denominations?: CashDenominations;
-  }
+  },
 ): Promise<{ message: string; audit: CloseCashAudit; journalEntryIds?: number[] }> {
   const res = await fetch(`/api/cash-sessions/${sessionId}/close`, {
     method: "POST",
@@ -198,4 +198,3 @@ export async function registerCashMovement(data: {
   }
   return res.json();
 }
-

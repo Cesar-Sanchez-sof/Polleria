@@ -1,6 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Prisma } from "@prisma/client";
 import type { NextRequest } from "next/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { accountMock, $transactionMock } = vi.hoisted(() => {
   const accountMock = {
@@ -41,7 +41,7 @@ function createAccountRow(
     parentId?: number | null;
     active?: boolean;
     usages?: number;
-  } = {}
+  } = {},
 ) {
   return {
     id,
@@ -76,23 +76,20 @@ function setupScenario({
   accountMock.findUnique.mockReset();
   accountMock.findUnique
     .mockResolvedValueOnce(account)
-    .mockImplementation(
-      async (args: { where: Record<string, unknown> }) =>
-        "code" in args.where ? duplicateCode : parent
+    .mockImplementation(async (args: { where: Record<string, unknown> }) =>
+      "code" in args.where ? duplicateCode : parent,
     );
   accountMock.findMany.mockResolvedValue(nodes);
   accountMock.findFirst.mockResolvedValue(activeChild);
-  accountMock.update.mockImplementation(
-    async (args: { data: Record<string, unknown> }) => ({
-      ...account,
-      ...args.data,
-      _count: { entryDetails: account?._count?.entryDetails ?? 0 },
-    })
-  );
+  accountMock.update.mockImplementation(async (args: { data: Record<string, unknown> }) => ({
+    ...account,
+    ...args.data,
+    _count: { entryDetails: account?._count?.entryDetails ?? 0 },
+  }));
   accountMock.updateMany.mockResolvedValue({ count: 0 });
   $transactionMock.mockImplementation(
     async (fn: (tx: { accountingAccount: typeof accountMock }) => Promise<unknown>) =>
-      fn({ accountingAccount: accountMock })
+      fn({ accountingAccount: accountMock }),
   );
 }
 
@@ -277,7 +274,7 @@ describe("PATCH /api/accounts/[id] (editar cuenta contable)", () => {
       new Prisma.PrismaClientKnownRequestError("Unique constraint failed on codigo", {
         code: "P2002",
         clientVersion: "6.19.3",
-      })
+      }),
     );
 
     const response = await PATCH(createRequest({ code: "104" }), {
@@ -340,9 +337,7 @@ describe("PATCH /api/accounts/[id] (editar cuenta contable)", () => {
     const body = await response.json();
 
     expect(response.status).toBe(400);
-    expect(body.errors).toContain(
-      "La cuenta padre no puede ser una subcuenta de la misma cuenta."
-    );
+    expect(body.errors).toContain("La cuenta padre no puede ser una subcuenta de la misma cuenta.");
     expect(accountMock.update).not.toHaveBeenCalled();
   });
 
@@ -371,7 +366,7 @@ describe("PATCH /api/accounts/[id] (editar cuenta contable)", () => {
 
     expect(response.status).toBe(400);
     expect(body.errors).toContain(
-      "La cuenta padre está inactiva: actívala antes de mover la cuenta."
+      "La cuenta padre está inactiva: actívala antes de mover la cuenta.",
     );
   });
 
@@ -388,7 +383,7 @@ describe("PATCH /api/accounts/[id] (editar cuenta contable)", () => {
 
     expect(response.status).toBe(400);
     expect(body.errors).toContain(
-      "La subcuenta debe tener el mismo tipo que su cuenta padre (Pasivo)."
+      "La subcuenta debe tener el mismo tipo que su cuenta padre (Pasivo).",
     );
   });
 
@@ -402,7 +397,7 @@ describe("PATCH /api/accounts/[id] (editar cuenta contable)", () => {
 
     expect(response.status).toBe(400);
     expect(body.errors).toContain(
-      "No se puede desactivar una cuenta con subcuentas activas: desactívalas primero."
+      "No se puede desactivar una cuenta con subcuentas activas: desactívalas primero.",
     );
     expect(accountMock.update).not.toHaveBeenCalled();
   });
@@ -420,7 +415,7 @@ describe("PATCH /api/accounts/[id] (editar cuenta contable)", () => {
 
     expect(response.status).toBe(400);
     expect(body.errors).toContain(
-      "No se puede activar una cuenta cuya cuenta padre está inactiva."
+      "No se puede activar una cuenta cuya cuenta padre está inactiva.",
     );
     expect(accountMock.update).not.toHaveBeenCalled();
   });

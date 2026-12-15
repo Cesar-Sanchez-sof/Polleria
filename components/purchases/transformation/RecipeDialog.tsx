@@ -1,7 +1,12 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { ProductType } from "@prisma/client";
+import { Plus, Sparkles, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import React, { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { ProductDialog } from "@/components/purchases/inventory/ProductDialog";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -10,7 +15,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -20,15 +24,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ProductDialog } from "@/components/purchases/inventory/ProductDialog";
+import { Spinner } from "@/components/ui/spinner";
 import {
   createTransformationRecipe,
   updateTransformationRecipe,
 } from "@/lib/services/purchases/transformation";
-import { ProductType } from "@prisma/client";
-import { toast } from "sonner";
-import { Spinner } from "@/components/ui/spinner";
-import { Sparkles, Plus, Trash2 } from "lucide-react";
+import { errorMessage } from "@/lib/utils/error-message";
 
 export interface RecipeProductItem {
   id: number;
@@ -122,7 +123,9 @@ export function RecipeDialog({
   useEffect(() => {
     if (recipeToEdit) {
       setProductId(recipeToEdit.productId);
-      setRows(recipeToEdit.ingredients.map((i) => newRow(i.ingredientId, Number(i.quantityRequired))));
+      setRows(
+        recipeToEdit.ingredients.map((i) => newRow(i.ingredientId, Number(i.quantityRequired))),
+      );
     } else {
       setProductId("");
       setRows([newRow()]);
@@ -176,22 +179,24 @@ export function RecipeDialog({
       onOpenChange(false);
       if (onSuccess) onSuccess();
       router.refresh();
-    } catch (err: any) {
-      toast.error(err.message || "Error al guardar receta");
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "Error al guardar receta"));
     } finally {
       setLoading(false);
     }
   };
 
-  const handleCreatedProduct = (created: any) => {
+  const handleCreatedProduct = (created: RecipeProductItem) => {
     if (!created) return;
     setProductsList((prev) => [...prev, created]);
     if (createTarget === "ingredient") {
       // El nuevo ingrediente ocupa la primera línea vacía; si no hay, se agrega una.
       setRows((prev) =>
         prev.some((r) => !r.ingredientId)
-          ? prev.map((r, i, all) => (i === all.findIndex((x) => !x.ingredientId) ? { ...r, ingredientId: created.id } : r))
-          : [...prev, newRow(created.id)]
+          ? prev.map((r, i, all) =>
+              i === all.findIndex((x) => !x.ingredientId) ? { ...r, ingredientId: created.id } : r,
+            )
+          : [...prev, newRow(created.id)],
       );
     } else {
       setProductId(created.id);
@@ -201,7 +206,9 @@ export function RecipeDialog({
   const formula = rows
     .map((r) => {
       const ingredient = productsList.find((p) => p.id === Number(r.ingredientId));
-      return ingredient && r.quantity ? `${r.quantity} ${ingredient.unitOfMeasure} ${ingredient.name}` : null;
+      return ingredient && r.quantity
+        ? `${r.quantity} ${ingredient.unitOfMeasure} ${ingredient.name}`
+        : null;
     })
     .filter(Boolean)
     .join(" + ");
@@ -244,7 +251,9 @@ export function RecipeDialog({
               >
                 <SelectTrigger id="producedProduct" className="w-full text-xs">
                   <SelectValue placeholder="Seleccionar producto terminado">
-                    {selectedProduct ? `${selectedProduct.name} (${selectedProduct.unitOfMeasure})` : undefined}
+                    {selectedProduct
+                      ? `${selectedProduct.name} (${selectedProduct.unitOfMeasure})`
+                      : undefined}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
@@ -279,7 +288,10 @@ export function RecipeDialog({
                 {rows.map((row) => {
                   const selected = productsList.find((p) => p.id === Number(row.ingredientId));
                   return (
-                    <div key={row.key} className="grid grid-cols-[1fr_7.5rem_auto] gap-2 items-center">
+                    <div
+                      key={row.key}
+                      className="grid grid-cols-[1fr_7.5rem_auto] gap-2 items-center"
+                    >
                       <Select
                         value={row.ingredientId ? row.ingredientId.toString() : ""}
                         onValueChange={(val) => updateRow(row.key, { ingredientId: Number(val) })}
@@ -304,7 +316,9 @@ export function RecipeDialog({
                           min="0.0001"
                           placeholder="Cantidad"
                           value={row.quantity}
-                          onChange={(e) => updateRow(row.key, { quantity: parseFloat(e.target.value) || "" })}
+                          onChange={(e) =>
+                            updateRow(row.key, { quantity: parseFloat(e.target.value) || "" })
+                          }
                           className="text-xs pr-10"
                           required
                         />
@@ -341,7 +355,8 @@ export function RecipeDialog({
                 </button>
               </div>
               <p className="text-[11px] text-muted-foreground">
-                Cantidad por 1 unidad producida. Si 1 pollo rinde 8 presas, cada presa lleva 0.125 de pollo.
+                Cantidad por 1 unidad producida. Si 1 pollo rinde 8 presas, cada presa lleva 0.125
+                de pollo.
               </p>
             </div>
 
@@ -373,7 +388,9 @@ export function RecipeDialog({
       <ProductDialog
         open={createTarget !== null}
         onOpenChange={(open) => !open && setCreateTarget(null)}
-        prefilledType={createTarget === "ingredient" ? ProductType.RawMaterial : ProductType.FinishedProduct}
+        prefilledType={
+          createTarget === "ingredient" ? ProductType.RawMaterial : ProductType.FinishedProduct
+        }
         onSuccess={handleCreatedProduct}
       />
     </>

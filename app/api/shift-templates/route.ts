@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readJson, errorResponse } from "@/lib/auth/responses";
 import { authorize } from "@/lib/auth/permissions";
-import { createShiftTemplate, listShiftTemplates, type ShiftTemplateData } from "@/lib/services/hr/shift-templates.service";
+import { errorResponse, readJson } from "@/lib/auth/responses";
 import { auditHr, badRequest } from "@/lib/services/hr/route-helpers";
+import {
+  createShiftTemplate,
+  listShiftTemplates,
+  type ShiftTemplateData,
+} from "@/lib/services/hr/shift-templates.service";
 
 export const dynamic = "force-dynamic";
 

@@ -1,15 +1,17 @@
 "use client";
 
+import { AlertCircle, ArrowDownCircle, CheckCircle2, CreditCard, Loader2 } from "lucide-react";
 import React, { useState, useTransition } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogFooter,
-  DialogDescription,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -19,9 +21,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { CreditCard, Loader2, AlertCircle, ArrowDownCircle, CheckCircle2 } from "lucide-react";
-import { toast } from "sonner";
-import { payPayableInvoiceAction, type PayableInvoice } from "@/lib/services/accounting/accounting-payables.service";
+import {
+  type PayableInvoice,
+  payPayableInvoiceAction,
+} from "@/lib/services/accounting/accounting-payables.service";
 
 interface PayablePaymentDialogProps {
   open: boolean;
@@ -69,7 +72,9 @@ export function PayablePaymentDialog({
     startTransition(async () => {
       try {
         await payPayableInvoiceAction(invoice.id, Number(paymentTypeId), numAmount);
-        toast.success(`Pago de S/ ${numAmount.toFixed(2)} registrado correctamente. Asiento contable generado.`);
+        toast.success(
+          `Pago de S/ ${numAmount.toFixed(2)} registrado correctamente. Asiento contable generado.`,
+        );
         onOpenChange(false);
         onSuccess();
       } catch (err: unknown) {
@@ -104,17 +109,21 @@ export function PayablePaymentDialog({
             </div>
             <div className="flex justify-between items-center text-xs text-muted-foreground">
               <span>Proveedor:</span>
-              <span className="font-medium text-foreground text-right truncate max-w-[220px]">
+              <span className="font-medium text-foreground text-right truncate max-w-55">
                 {invoice.supplier.businessName}
               </span>
             </div>
             <div className="flex justify-between items-center text-xs text-muted-foreground">
               <span>Total Comprobante:</span>
-              <span className="font-medium text-foreground">S/ {invoice.totalAmount.toFixed(2)}</span>
+              <span className="font-medium text-foreground">
+                S/ {invoice.totalAmount.toFixed(2)}
+              </span>
             </div>
             <div className="flex justify-between items-center text-xs text-muted-foreground">
               <span>Total Ya Pagado:</span>
-              <span className="font-medium text-emerald-700">S/ {invoice.totalPaid.toFixed(2)}</span>
+              <span className="font-medium text-emerald-700">
+                S/ {invoice.totalPaid.toFixed(2)}
+              </span>
             </div>
             <div className="pt-2 border-t border-border/60 flex justify-between items-center">
               <span className="font-bold text-xs text-amber-900 dark:text-amber-300">
@@ -131,10 +140,7 @@ export function PayablePaymentDialog({
             <Label htmlFor="paymentType" className="text-xs font-semibold">
               Medio de Pago / Cuenta de Salida (Cta. 10)
             </Label>
-            <Select
-              value={paymentTypeId}
-              onValueChange={(value) => setPaymentTypeId(value ?? "")}
-            >
+            <Select value={paymentTypeId} onValueChange={(value) => setPaymentTypeId(value ?? "")}>
               <SelectTrigger id="paymentType" className="w-full">
                 <SelectValue placeholder="Seleccione medio de pago" />
               </SelectTrigger>

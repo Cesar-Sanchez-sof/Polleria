@@ -1,13 +1,14 @@
 /**
  * Frontend service for the Balance de Comprobación.
  */
-import { getJson } from "@/lib/services/http";
+
 import type { TrialBalanceStatement } from "@/lib/accounting/trial-balance";
+import { getJson } from "@/lib/services/http";
 
 export type {
-  TrialBalanceStatement,
-  TrialBalanceLine,
   TrialBalanceAmounts,
+  TrialBalanceLine,
+  TrialBalanceStatement,
 } from "@/lib/accounting/trial-balance";
 
 export { formatCutOffDate, formatPen } from "@/lib/services/accounting/balance-sheet.service";

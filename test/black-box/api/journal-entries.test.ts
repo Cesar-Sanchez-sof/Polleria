@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { NextRequest } from "next/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { parseUtcDate } from "@/lib/dates";
 
 const { countMock, findManyMock, groupByMock } = vi.hoisted(() => ({
@@ -94,7 +94,7 @@ describe("GET /api/journal-entries (listar asientos)", () => {
           id: true,
           entryDetails: { select: { debit: true } },
         }),
-      })
+      }),
     );
   });
 
@@ -103,7 +103,9 @@ describe("GET /api/journal-entries (listar asientos)", () => {
     findManyMock.mockResolvedValueOnce([]);
 
     const response = await GET(
-      createRequest("?desde=2025-05-01&hasta=2025-06-30&diario=Banco%20%2F%20Caja&estado=anulado&q=caja")
+      createRequest(
+        "?desde=2025-05-01&hasta=2025-06-30&diario=Banco%20%2F%20Caja&estado=anulado&q=caja",
+      ),
     );
     const body = await response.json();
 
@@ -195,12 +197,12 @@ describe("GET /api/journal-entries (listar asientos)", () => {
   it("ordena por total agregando el debe de cada asiento", async () => {
     mockCounts(3, 2, 1);
     findManyMock
+      .mockResolvedValueOnce([{ id: 1 }, { id: 2 }, { id: 3 }])
       .mockResolvedValueOnce([
-        { id: 1 },
-        { id: 2 },
-        { id: 3 },
-      ])
-      .mockResolvedValueOnce([createEntryRow(3, 200), createEntryRow(1, 300), createEntryRow(2, 100)]);
+        createEntryRow(3, 200),
+        createEntryRow(1, 300),
+        createEntryRow(2, 100),
+      ]);
     groupByMock.mockResolvedValueOnce([
       { entryId: 1, _sum: { debit: 300 } },
       { entryId: 2, _sum: { debit: 100 } },

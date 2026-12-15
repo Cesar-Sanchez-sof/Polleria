@@ -1,13 +1,13 @@
-import React from "react";
 import { notFound, redirect } from "next/navigation";
+import React from "react";
+import { DashboardDetailClientView } from "@/components/dashboards/DashboardDetailClientView";
 import { currentSession } from "@/lib/auth/current-session";
 import { getDashboardAccess } from "@/lib/services/dashboards/dashboard-access.service";
 import {
-  getSections,
-  getDashboards,
   getDashboardById,
+  getDashboards,
+  getSections,
 } from "@/lib/services/settings/dashboard.service";
-import { DashboardDetailClientView } from "@/components/dashboards/DashboardDetailClientView";
 
 export const dynamic = "force-dynamic";
 

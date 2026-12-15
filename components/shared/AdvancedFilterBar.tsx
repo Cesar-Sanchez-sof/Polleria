@@ -1,7 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { Filter, FunnelX, Search } from "lucide-react";
+import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 

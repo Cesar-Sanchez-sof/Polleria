@@ -1,34 +1,33 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
 import {
-  UtensilsCrossed,
-  Truck,
-  Boxes,
-  BookOpen,
-  Users,
-  ShieldCheck,
-  Brain,
   ArrowRight,
+  BookOpen,
+  Boxes,
+  Brain,
   Layers,
-} from 'lucide-react';
-import { LIFECYCLE_FLOWS } from './architecture-data';
+  ShieldCheck,
+  Truck,
+  Users,
+  UtensilsCrossed,
+} from "lucide-react";
+import React, { useState } from "react";
+import { LIFECYCLE_FLOWS } from "./architecture-data";
 
 const FLOW_ICONS: Record<string, React.ElementType> = {
-  'sales-lifecycle': UtensilsCrossed,
-  'purchases-lifecycle': Truck,
-  'inventory-lifecycle': Boxes,
-  'accounting-lifecycle': BookOpen,
-  'hr-lifecycle': Users,
-  'security-lifecycle': ShieldCheck,
-  'ai-lifecycle': Brain,
+  "sales-lifecycle": UtensilsCrossed,
+  "purchases-lifecycle": Truck,
+  "inventory-lifecycle": Boxes,
+  "accounting-lifecycle": BookOpen,
+  "hr-lifecycle": Users,
+  "security-lifecycle": ShieldCheck,
+  "ai-lifecycle": Brain,
 };
 
 export function ArchitectureSequence() {
   const [activeFlowId, setActiveFlowId] = useState<string>(LIFECYCLE_FLOWS[0].id);
 
-  const activeFlow =
-    LIFECYCLE_FLOWS.find((f) => f.id === activeFlowId) ?? LIFECYCLE_FLOWS[0];
+  const activeFlow = LIFECYCLE_FLOWS.find((f) => f.id === activeFlowId) ?? LIFECYCLE_FLOWS[0];
   const IconComponent = FLOW_ICONS[activeFlow.id] || Layers;
 
   return (
@@ -40,7 +39,8 @@ export function ArchitectureSequence() {
             Flujos de Arquitectura por Dominio de Negocio
           </h2>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Selecciona un ciclo operativo para observar cómo viaja la petición a través de las 3 capas, servicios satélites y bases de datos.
+            Selecciona un ciclo operativo para observar cómo viaja la petición a través de las 3
+            capas, servicios satélites y bases de datos.
           </p>
         </div>
 
@@ -56,13 +56,11 @@ export function ArchitectureSequence() {
                 type="button"
                 onClick={() => setActiveFlowId(flow.id)}
                 className={`flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold border transition-all ${
-                  isCurrent
-                    ? 'shadow-xs ring-1'
-                    : 'bg-muted/40 hover:bg-muted text-foreground/80'
+                  isCurrent ? "shadow-xs ring-1" : "bg-muted/40 hover:bg-muted text-foreground/80"
                 }`}
                 style={{
                   backgroundColor: isCurrent ? `${flow.color}15` : undefined,
-                  borderColor: isCurrent ? flow.color : 'transparent',
+                  borderColor: isCurrent ? flow.color : "transparent",
                   color: isCurrent ? flow.color : undefined,
                 }}
               >
@@ -85,17 +83,13 @@ export function ArchitectureSequence() {
         <div className="flex items-center gap-2.5">
           <div
             className="flex h-8 w-8 items-center justify-center rounded-lg shadow-xs"
-            style={{ backgroundColor: activeFlow.color, color: '#ffffff' }}
+            style={{ backgroundColor: activeFlow.color, color: "#ffffff" }}
           >
             <IconComponent className="h-4 w-4" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-foreground">
-              {activeFlow.title}
-            </h3>
-            <p className="text-xs text-muted-foreground">
-              {activeFlow.description}
-            </p>
+            <h3 className="text-sm font-bold text-foreground">{activeFlow.title}</h3>
+            <p className="text-xs text-muted-foreground">{activeFlow.description}</p>
           </div>
         </div>
       </div>
@@ -112,7 +106,7 @@ export function ArchitectureSequence() {
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl font-mono text-sm font-bold shadow-xs text-white"
               style={{ backgroundColor: activeFlow.color }}
             >
-              {String(item.step).padStart(2, '0')}
+              {String(item.step).padStart(2, "0")}
             </div>
 
             {/* Step content */}
@@ -129,9 +123,7 @@ export function ArchitectureSequence() {
                 </span>
               </div>
 
-              <p className="mt-1 text-xs text-foreground/80 leading-relaxed">
-                {item.description}
-              </p>
+              <p className="mt-1 text-xs text-foreground/80 leading-relaxed">{item.description}</p>
 
               <div className="mt-2.5 flex items-center gap-2 text-xs text-muted-foreground">
                 <span className="font-semibold text-foreground/70">Capa / Servicio:</span>

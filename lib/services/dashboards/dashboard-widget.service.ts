@@ -1,6 +1,6 @@
-import { prisma } from "@/lib/prisma";
-import { NotFoundError } from "@/lib/http/errors";
 import type { DashboardWidget } from "@prisma/client";
+import { NotFoundError } from "@/lib/http/errors";
+import { prisma } from "@/lib/prisma";
 
 export type { DashboardWidget };
 
@@ -10,7 +10,7 @@ export type { DashboardWidget };
  */
 export async function getWidgetById(
   widgetId: string,
-  dashboardId: string
+  dashboardId: string,
 ): Promise<DashboardWidget> {
   const widget = await prisma.dashboardWidget.findFirst({
     where: { id: widgetId, dashboardId },

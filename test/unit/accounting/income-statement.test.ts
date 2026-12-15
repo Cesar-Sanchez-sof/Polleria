@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { computePeriodResult } from "@/lib/accounting/balance-sheet";
 import {
   computeIncomeStatement,
   isDetailAccount,
@@ -6,7 +7,6 @@ import {
   natureOf,
   round2,
 } from "@/lib/accounting/income-statement";
-import { computePeriodResult } from "@/lib/accounting/balance-sheet";
 
 /** Movimientos del escenario de referencia (quickstart.md, neto 770.00). */
 const SCENARIO_REFERENCE: { account_code: string; debit?: number; credit?: number }[] = [
@@ -207,14 +207,14 @@ describe("invariantes del reporte (T010, FR-026 / SC-002)", () => {
   it("margen bruto = ingresos de operación − costo de ventas", () => {
     expect(data.gross_profit.amount).toBeCloseTo(
       data.operating_income.total - data.sales_costs.cost_of_goods_sold,
-      2
+      2,
     );
   });
 
   it("beneficio operativo = margen bruto − gastos de operación", () => {
     expect(data.operating_profit.amount).toBeCloseTo(
       data.gross_profit.amount - data.operating_expenses.total,
-      2
+      2,
     );
   });
 
@@ -225,14 +225,14 @@ describe("invariantes del reporte (T010, FR-026 / SC-002)", () => {
         data.exchange_difference_net.amount +
         data.financial_income.amount -
         data.financial_expenses.amount,
-      2
+      2,
     );
   });
 
   it("resultado del período = resultado antes de impuestos − impuesto", () => {
     expect(data.net_profit.amount).toBeCloseTo(
       data.result_before_taxes.amount - data.income_tax_expense.amount,
-      2
+      2,
     );
   });
 });
@@ -398,9 +398,7 @@ describe("SC-004: coincide con el resultado del Balance General", () => {
       { code: "201", type: "Pasivo", debit: 0, credit: 300 },
     ];
 
-    const balance = computePeriodResult(
-      dataset.map((row) => ({ ...row, name: row.code }))
-    );
+    const balance = computePeriodResult(dataset.map((row) => ({ ...row, name: row.code })));
     const income = computeIncomeStatement({
       startDate: "2026-01-01",
       endDate: "2026-01-31",

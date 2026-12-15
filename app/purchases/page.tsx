@@ -1,24 +1,24 @@
-import React from "react";
-import Link from "next/link";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { PurchaseOrderStatus } from "@prisma/client";
 import {
-  Users,
-  ShoppingCart,
-  PackageCheck,
-  FileText,
-  Boxes,
-  Repeat,
-  Receipt,
   ArrowRight,
+  Boxes,
+  FileText,
+  PackageCheck,
+  Receipt,
+  Repeat,
+  ShoppingCart,
+  Users,
 } from "lucide-react";
+import Link from "next/link";
+import React from "react";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
-import { getSuppliers } from "@/lib/services/purchases/supplier";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { requireServerPermission } from "@/lib/auth/guard";
+import { getPurchaseVouchers } from "@/lib/services/purchases/invoices";
 import { getProducts } from "@/lib/services/purchases/product";
 import { getPurchaseOrders } from "@/lib/services/purchases/purchase-order";
-import { getPurchaseVouchers } from "@/lib/services/purchases/invoices";
-import { PurchaseOrderStatus } from "@prisma/client";
-import { requireServerPermission } from "@/lib/auth/guard";
+import { getSuppliers } from "@/lib/services/purchases/supplier";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +27,7 @@ export const metadata = {
 };
 
 export default async function PurchasesDashboardPage() {
-   await requireServerPermission("compras.ver");
+  await requireServerPermission("compras.ver");
   const [suppliers, products, orders, vouchers] = await Promise.all([
     getSuppliers().catch(() => []),
     getProducts().catch(() => []),
@@ -37,12 +37,12 @@ export default async function PurchasesDashboardPage() {
 
   const totalSuppliers = suppliers.filter((p) => p.active).length;
   const lowStockProducts = products.filter(
-    (i) => Number(i.currentStock) <= Number(i.minimumStock)
+    (i) => Number(i.currentStock) <= Number(i.minimumStock),
   ).length;
   const pendingOrders = orders.filter(
     (o) =>
       o.status === PurchaseOrderStatus.Pending ||
-      o.status === PurchaseOrderStatus.PartiallyReceived
+      o.status === PurchaseOrderStatus.PartiallyReceived,
   ).length;
   const pendingPaymentVouchers = vouchers.filter((c) => c.paymentStatus !== "Pagado").length;
 
@@ -85,7 +85,10 @@ export default async function PurchasesDashboardPage() {
       href: "/purchases/inventory",
       icon: Boxes,
       badge: lowStockProducts > 0 ? `${lowStockProducts} bajo stock` : `${products.length} insumos`,
-      color: lowStockProducts > 0 ? "text-rose-600 bg-rose-50 border-rose-200" : "text-emerald-600 bg-emerald-50 border-emerald-200",
+      color:
+        lowStockProducts > 0
+          ? "text-rose-600 bg-rose-50 border-rose-200"
+          : "text-emerald-600 bg-emerald-50 border-emerald-200",
     },
     {
       title: "6. Transformación de Insumos",
@@ -138,7 +141,11 @@ export default async function PurchasesDashboardPage() {
                   </CardHeader>
                   <CardContent className="pt-0">
                     <Link href={module.href} className="block w-full">
-                      <Button variant="ghost" size="sm" className="w-full justify-between text-xs font-medium">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="w-full justify-between text-xs font-medium"
+                      >
                         Acceder al módulo <ArrowRight className="h-3.5 w-3.5 ml-1" />
                       </Button>
                     </Link>

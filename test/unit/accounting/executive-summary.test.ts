@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   buildExecutiveSummary,
   type ExecutiveAccountInput,
@@ -7,7 +7,7 @@ import {
 function account(
   code: string,
   type: string,
-  amounts: Partial<Omit<ExecutiveAccountInput, "code" | "type">> = {}
+  amounts: Partial<Omit<ExecutiveAccountInput, "code" | "type">> = {},
 ): ExecutiveAccountInput {
   return {
     code,
@@ -56,7 +56,12 @@ describe("buildExecutiveSummary", () => {
       to: "2026-12-31",
       accounts: [
         // Efectivo: recibido 500, gastado 200 en el periodo; saldo acumulado 300.
-        account("101", "Activo", { periodDebit: 500, periodCredit: 200, balanceDebit: 400, balanceCredit: 100 }),
+        account("101", "Activo", {
+          periodDebit: 500,
+          periodCredit: 200,
+          balanceDebit: 400,
+          balanceCredit: 100,
+        }),
         // Cuenta que no es efectivo (12xx) y no debe contar.
         account("121", "Activo", { periodDebit: 999, balanceDebit: 7 }),
       ],

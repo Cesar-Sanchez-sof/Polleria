@@ -1,0 +1,12 @@
+:global(.dark) .orderRow {
+  background-color: var(--card);
+  border-color: var(--border);
+}
+
+:global(.dark) .orderRow[data-status="Received"] {
+  background-color: color-mix(in srgb, var(--card) 86%, #2563eb);
+}
+
+:global(.dark) .orderRow:hover {
+  background-color: var(--muted);
+}

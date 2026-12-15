@@ -1,11 +1,7 @@
-'use client';
+"use client";
 
-import React from 'react';
-import {
-  Layers,
-  Server,
-  Database,
-} from 'lucide-react';
+import { Database, Layers, Server } from "lucide-react";
+import React from "react";
 
 interface BoundedContextSpec {
   name: string;
@@ -18,68 +14,109 @@ interface BoundedContextSpec {
 
 const BOUNDED_CONTEXTS: BoundedContextSpec[] = [
   {
-    name: '1. Ventas & Salón (Sales)',
-    path: 'lib/services/sales/',
-    entities: ['Order', 'OrderItem', 'Sale', 'Payment', 'CashSession', 'CashCount', 'Table', 'Customer'],
-    responsibilities: 'Gestión de mesas, comandas, cuentas divididas, sesiones de caja, arqueos y cobros multicanal.',
-    endpoints: ['/api/orders', '/api/sales', '/api/cash-sessions', '/api/tables', '/api/payments'],
-    compliance: '✅ 0 imports de Prisma en app/ | Transacciones ACID | Pruebas de caracterización',
+    name: "1. Ventas & Salón (Sales)",
+    path: "lib/services/sales/",
+    entities: [
+      "Order",
+      "OrderItem",
+      "Sale",
+      "Payment",
+      "CashSession",
+      "CashCount",
+      "Table",
+      "Customer",
+    ],
+    responsibilities:
+      "Gestión de mesas, comandas, cuentas divididas, sesiones de caja, arqueos y cobros multicanal.",
+    endpoints: ["/api/orders", "/api/sales", "/api/cash-sessions", "/api/tables", "/api/payments"],
+    compliance: "✅ 0 imports de Prisma en app/ | Transacciones ACID | Pruebas de caracterización",
   },
   {
-    name: '2. Inventario & Kardex',
-    path: 'lib/services/inventory/',
-    entities: ['Product', 'Ingredient', 'Recipe', 'RecipeItem', 'KardexMovement', 'StockAlert'],
-    responsibilities: 'Descarga automática de stock por venta, transformación de materias primas y kardex valorizado.',
-    endpoints: ['/api/products', '/api/inventory', '/api/recipes', '/api/transformation'],
-    compliance: '✅ Kardex promedio ponderado inmutable | 100% servicios puros',
+    name: "2. Inventario & Kardex",
+    path: "lib/services/inventory/",
+    entities: ["Product", "Ingredient", "Recipe", "RecipeItem", "KardexMovement", "StockAlert"],
+    responsibilities:
+      "Descarga automática de stock por venta, transformación de materias primas y kardex valorizado.",
+    endpoints: ["/api/products", "/api/inventory", "/api/recipes", "/api/transformation"],
+    compliance: "✅ Kardex promedio ponderado inmutable | 100% servicios puros",
   },
   {
-    name: '3. Compras & Proveedores',
-    path: 'lib/services/purchases/',
-    entities: ['Supplier', 'PurchaseOrder', 'PurchaseOrderItem', 'PurchaseInvoice', 'AccountsPayable'],
-    responsibilities: 'Órdenes de compra a proveedores, compras menores al contado, registro de facturas y cuentas por pagar.',
-    endpoints: ['/api/purchases', '/api/suppliers', '/api/purchase-orders'],
-    compliance: '✅ Validación RUC obligatoria | Asiento contable de compra automático',
+    name: "3. Compras & Proveedores",
+    path: "lib/services/purchases/",
+    entities: [
+      "Supplier",
+      "PurchaseOrder",
+      "PurchaseOrderItem",
+      "PurchaseInvoice",
+      "AccountsPayable",
+    ],
+    responsibilities:
+      "Órdenes de compra a proveedores, compras menores al contado, registro de facturas y cuentas por pagar.",
+    endpoints: ["/api/purchases", "/api/suppliers", "/api/purchase-orders"],
+    compliance: "✅ Validación RUC obligatoria | Asiento contable de compra automático",
   },
   {
-    name: '4. Contabilidad & Libros',
-    path: 'lib/services/accounting/',
-    entities: ['Account', 'AccountingPeriod', 'JournalEntry', 'JournalEntryLine', 'FiscalYear'],
-    responsibilities: 'Partida doble PCGE, Balance de Comprobación, Mayor, Resultados, Flujo de Caja y PLE SUNAT.',
-    endpoints: ['/api/accounting/entries', '/api/accounting/reports/*', '/api/ple', '/api/accounts'],
-    compliance: '✅ Integridad Débito == Crédito | Cierre contable inmutable | Conciliación SIRE',
+    name: "4. Contabilidad & Libros",
+    path: "lib/services/accounting/",
+    entities: ["Account", "AccountingPeriod", "JournalEntry", "JournalEntryLine", "FiscalYear"],
+    responsibilities:
+      "Partida doble PCGE, Balance de Comprobación, Mayor, Resultados, Flujo de Caja y PLE SUNAT.",
+    endpoints: [
+      "/api/accounting/entries",
+      "/api/accounting/reports/*",
+      "/api/ple",
+      "/api/accounts",
+    ],
+    compliance: "✅ Integridad Débito == Crédito | Cierre contable inmutable | Conciliación SIRE",
   },
   {
-    name: '5. Recursos Humanos & Planilla',
-    path: 'lib/services/hr/',
-    entities: ['Employee', 'Contract', 'Shift', 'AttendanceMark', 'Payroll', 'SalaryAdvance', 'LeaveRequest'],
-    responsibilities: 'Control de asistencia con IP, cálculo de horas extra, asignación familiar, AFP/ONP y planilla.',
-    endpoints: ['/api/attendance', '/api/hr/payroll', '/api/hr/employees', '/api/hr/schedules'],
-    compliance: '✅ Marcación automática al login | Deducciones conforme ley peruana',
+    name: "5. Recursos Humanos & Planilla",
+    path: "lib/services/hr/",
+    entities: [
+      "Employee",
+      "Contract",
+      "Shift",
+      "AttendanceMark",
+      "Payroll",
+      "SalaryAdvance",
+      "LeaveRequest",
+    ],
+    responsibilities:
+      "Control de asistencia con IP, cálculo de horas extra, asignación familiar, AFP/ONP y planilla.",
+    endpoints: ["/api/attendance", "/api/hr/payroll", "/api/hr/employees", "/api/hr/schedules"],
+    compliance: "✅ Marcación automática al login | Deducciones conforme ley peruana",
   },
   {
-    name: '6. Seguridad & Roles (RBAC)',
-    path: 'lib/services/security/',
-    entities: ['User', 'Role', 'Permission', 'RolePermission', 'AuditLog', 'Session'],
-    responsibilities: 'Autenticación con Bcrypt/JWT, 80+ permisos granulares, registro inmutable de auditoría y bloqueo por intentos.',
-    endpoints: ['/api/auth/*', '/api/users', '/api/roles', '/api/audit-logs'],
-    compliance: '✅ Principio de menor privilegio | Log de auditoría append-only',
+    name: "6. Seguridad & Roles (RBAC)",
+    path: "lib/services/security/",
+    entities: ["User", "Role", "Permission", "RolePermission", "AuditLog", "Session"],
+    responsibilities:
+      "Autenticación con Bcrypt/JWT, 80+ permisos granulares, registro inmutable de auditoría y bloqueo por intentos.",
+    endpoints: ["/api/auth/*", "/api/users", "/api/roles", "/api/audit-logs"],
+    compliance: "✅ Principio de menor privilegio | Log de auditoría append-only",
   },
   {
-    name: '7. Ajustes & Personalización',
-    path: 'lib/services/settings/',
-    entities: ['RestaurantProfile', 'VoucherSeries', 'Area', 'Printer', 'AppConfig'],
-    responsibilities: 'Configuración general de la pollería, series de comprobantes (B001, F001), salones y comanderas.',
-    endpoints: ['/api/settings/business', '/api/settings/series', '/api/settings/printers', '/api/settings/areas'],
-    compliance: '✅ Series configurables validadas contra formato SUNAT',
+    name: "7. Ajustes & Personalización",
+    path: "lib/services/settings/",
+    entities: ["RestaurantProfile", "VoucherSeries", "Area", "Printer", "AppConfig"],
+    responsibilities:
+      "Configuración general de la pollería, series de comprobantes (B001, F001), salones y comanderas.",
+    endpoints: [
+      "/api/settings/business",
+      "/api/settings/series",
+      "/api/settings/printers",
+      "/api/settings/areas",
+    ],
+    compliance: "✅ Series configurables validadas contra formato SUNAT",
   },
   {
-    name: '8. Integraciones Externas',
-    path: 'lib/services/integrations/',
-    entities: ['ElectronicVoucher', 'CdrResponse', 'YapeWebhookLog', 'S3PresignedFile'],
-    responsibilities: 'Facturación UBL 2.1 con SUNAT (SOAP), cobros QR Yape, Mercado Pago API y subida a AWS S3.',
-    endpoints: ['/api/sunat/*', '/api/webhooks/mercadopago', '/api/webhooks/yape'],
-    compliance: '✅ Verificación de firma HMAC | Fallback de contingencia ante caída SUNAT',
+    name: "8. Integraciones Externas",
+    path: "lib/services/integrations/",
+    entities: ["ElectronicVoucher", "CdrResponse", "YapeWebhookLog", "S3PresignedFile"],
+    responsibilities:
+      "Facturación UBL 2.1 con SUNAT (SOAP), cobros QR Yape, Mercado Pago API y subida a AWS S3.",
+    endpoints: ["/api/sunat/*", "/api/webhooks/mercadopago", "/api/webhooks/yape"],
+    compliance: "✅ Verificación de firma HMAC | Fallback de contingencia ante caída SUNAT",
   },
 ];
 
@@ -94,8 +131,9 @@ export function ArchitectureSpecTable() {
             1. Capa de Transporte HTTP
           </div>
           <p className="text-xs text-foreground/85 leading-relaxed">
-            Todos los Route Handlers en <code className="font-mono text-primary">app/api/**</code> usan exclusivamente{' '}
-            <code className="font-mono text-primary">createApiHandler</code> con RBAC obligatorio. 
+            Todos los Route Handlers en <code className="font-mono text-primary">app/api/**</code>{" "}
+            usan exclusivamente <code className="font-mono text-primary">createApiHandler</code> con
+            RBAC obligatorio.
             <strong className="block text-red-600 dark:text-red-400 mt-1">
               🚫 PROHIBIDO importar @/lib/prisma en app/
             </strong>
@@ -108,8 +146,9 @@ export function ArchitectureSpecTable() {
             2. Servicios de Dominio Puros
           </div>
           <p className="text-xs text-foreground/85 leading-relaxed">
-            Organizados en 8 Bounded Contexts bajo <code className="font-mono text-primary">lib/services/**</code>. 
-            Reciben tipos primitivos, no aceptan objetos HTTP y lanzan excepciones tipadas de{' '}
+            Organizados en 8 Bounded Contexts bajo{" "}
+            <code className="font-mono text-primary">lib/services/**</code>. Reciben tipos
+            primitivos, no aceptan objetos HTTP y lanzan excepciones tipadas de{" "}
             <code className="font-mono text-primary">DomainError</code>.
           </p>
         </div>
@@ -120,8 +159,9 @@ export function ArchitectureSpecTable() {
             3. Persistencia Aislada
           </div>
           <p className="text-xs text-foreground/85 leading-relaxed">
-            <code className="font-mono text-primary">@/lib/prisma</code> es un singleton accesible únicamente 
-            desde los servicios de dominio, respaldado por PostgreSQL en Neon Tech con connection pooling PgBouncer.
+            <code className="font-mono text-primary">@/lib/prisma</code> es un singleton accesible
+            únicamente desde los servicios de dominio, respaldado por PostgreSQL en Neon Tech con
+            connection pooling PgBouncer.
           </p>
         </div>
       </div>
@@ -133,7 +173,8 @@ export function ArchitectureSpecTable() {
             Matriz de Bounded Contexts DDD (Domain-Driven Design)
           </h3>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Estructura modular de los 8 dominios de negocio del ERP Pollería y su cumplimiento normativo.
+            Estructura modular de los 8 dominios de negocio del ERP Pollería y su cumplimiento
+            normativo.
           </p>
         </div>
 
@@ -169,9 +210,7 @@ export function ArchitectureSpecTable() {
                       ))}
                     </div>
                   </td>
-                  <td className="py-3 px-4 text-foreground/85 max-w-sm">
-                    {ctx.responsibilities}
-                  </td>
+                  <td className="py-3 px-4 text-foreground/85 max-w-sm">{ctx.responsibilities}</td>
                   <td className="py-3 px-4 text-emerald-600 dark:text-emerald-400 font-medium whitespace-nowrap">
                     {ctx.compliance}
                   </td>

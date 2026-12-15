@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readJson, errorResponse } from "@/lib/auth/responses";
 import { authorize } from "@/lib/auth/permissions";
+import { errorResponse, readJson } from "@/lib/auth/responses";
+import {
+  createSchedule,
+  listSchedules,
+  type ScheduleData,
+} from "@/lib/services/hr/schedules.service";
 import { logAudit, requestIp } from "@/lib/services/security/audit.service";
-import { listSchedules, createSchedule, type ScheduleData } from "@/lib/services/hr/schedules.service";
 
 export const dynamic = "force-dynamic";
 
@@ -71,7 +75,14 @@ export async function POST(request: NextRequest) {
       entity: "Horario",
       entityId: schedule.shift_id,
       description: `Creó el horario ${schedule.name} (${schedule.date} ${schedule.start_time}-${schedule.end_time})`,
-      details: { after: { name: schedule.name, date: schedule.date, start_time: schedule.start_time, end_time: schedule.end_time } },
+      details: {
+        after: {
+          name: schedule.name,
+          date: schedule.date,
+          start_time: schedule.start_time,
+          end_time: schedule.end_time,
+        },
+      },
       ipAddress: requestIp(request),
     });
     return NextResponse.json(schedule, { status: 201 });

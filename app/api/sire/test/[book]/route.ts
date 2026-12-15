@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { authorize } from "@/lib/auth/permissions";
-import { isSireTestBook, simulateSireSubmission } from "@/lib/sire/local-simulator";
 import { loadPleSnapshot } from "@/lib/services/accounting/ple.service";
+import { isSireTestBook, simulateSireSubmission } from "@/lib/sire/local-simulator";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
  */
 export async function POST(
   request: NextRequest,
-  { params }: { params: Promise<{ book: string }> }
+  { params }: { params: Promise<{ book: string }> },
 ) {
   const auth = await authorize("reportes.ver");
   if (!auth.ok) return auth.response;
@@ -19,7 +19,10 @@ export async function POST(
   try {
     const { book } = await params;
     if (!isSireTestBook(book)) {
-      return Response.json({ error: "Solo se pueden probar los registros de ventas y compras." }, { status: 400 });
+      return Response.json(
+        { error: "Solo se pueden probar los registros de ventas y compras." },
+        { status: 400 },
+      );
     }
 
     const body = (await request.json()) as { year?: unknown; month?: unknown };
@@ -34,13 +37,19 @@ export async function POST(
 
     const snapshot = await loadPleSnapshot(year, month);
     if (!/^\d{11}$/.test(snapshot.taxpayer.ruc)) {
-      return Response.json({ error: "Configura un RUC de 11 dígitos antes de probar SIRE." }, { status: 409 });
+      return Response.json(
+        { error: "Configura un RUC de 11 dígitos antes de probar SIRE." },
+        { status: 409 },
+      );
     }
 
     const submission = simulateSireSubmission(book, snapshot);
     return Response.json(submission, { status: 200 });
   } catch (error) {
     console.error("[api/sire/test] local simulation failed:", error);
-    return Response.json({ error: "No se pudo completar la prueba local de SIRE." }, { status: 500 });
+    return Response.json(
+      { error: "No se pudo completar la prueba local de SIRE." },
+      { status: 500 },
+    );
   }
 }

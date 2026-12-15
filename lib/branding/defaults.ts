@@ -98,7 +98,8 @@ export const DEFAULT_BRANDING: BrandingContent = {
       {
         date: "2026-11-07",
         title: "Tableros BI",
-        description: "Explora las secciones del panel lateral para visualizar métricas, o crea un nuevo tablero para organizar los KPIs",
+        description:
+          "Explora las secciones del panel lateral para visualizar métricas, o crea un nuevo tablero para organizar los KPIs",
       },
       {
         date: "2026-11-03",
@@ -130,7 +131,10 @@ const LONG = 300;
 
 function text(value: unknown, fallback: string, max: number): string {
   if (typeof value !== "string") return fallback;
-  const clean = value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim();
+  const clean = value
+    .replace(/[\u0000-\u001f\u007f]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
   return clean ? clean.slice(0, max) : fallback;
 }
 
@@ -138,14 +142,21 @@ function text(value: unknown, fallback: string, max: number): string {
 function internalHref(value: unknown, fallback: string): string {
   if (typeof value !== "string") return fallback;
   const href = value.trim();
-  if (!href.startsWith("/") || href.startsWith("//") || href.includes("\\") || /[\u0000-\u001f\u007f\s]/.test(href)) {
+  if (
+    !href.startsWith("/") ||
+    href.startsWith("//") ||
+    href.includes("\\") ||
+    /[\u0000-\u001f\u007f\s]/.test(href)
+  ) {
     return fallback;
   }
   return href.slice(0, 200);
 }
 
 function record(value: unknown): Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+  return typeof value === "object" && value !== null && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
 }
 
 /** Fecha `AAAA-MM-DD` real (rechaza 2026-13-45); si no es válida devuelve `fallback`. */
@@ -155,7 +166,8 @@ function isoDate(value: unknown, fallback: string): string {
   if (!match) return fallback;
   const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
   const date = new Date(Date.UTC(year, month - 1, day));
-  const real = date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+  const real =
+    date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
   return real ? value.trim() : fallback;
 }
 
@@ -223,18 +235,31 @@ export function assetUrl(slot: AssetSlot, version?: number | null): string {
 
 /** Firma mínima de archivo (los primeros bytes) para no confiar solo en el tipo que declara el navegador. */
 export function detectImageMime(bytes: Uint8Array): (typeof ASSET_MIME_TYPES)[number] | null {
-  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "image/jpeg";
+  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff)
+    return "image/jpeg";
   if (
     bytes.length >= 8 &&
-    bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47 &&
-    bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a
+    bytes[0] === 0x89 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x4e &&
+    bytes[3] === 0x47 &&
+    bytes[4] === 0x0d &&
+    bytes[5] === 0x0a &&
+    bytes[6] === 0x1a &&
+    bytes[7] === 0x0a
   ) {
     return "image/png";
   }
   if (
     bytes.length >= 12 &&
-    bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 &&
-    bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50
+    bytes[0] === 0x52 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x46 &&
+    bytes[8] === 0x57 &&
+    bytes[9] === 0x45 &&
+    bytes[10] === 0x42 &&
+    bytes[11] === 0x50
   ) {
     return "image/webp";
   }

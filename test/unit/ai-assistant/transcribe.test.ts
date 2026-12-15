@@ -7,21 +7,36 @@ import {
   handleTranscribe,
   MAX_AUDIO_BYTES,
   readVoiceConfig,
-  VOICE_MESSAGES,
   type TranscribeDeps,
+  VOICE_MESSAGES,
   type VoiceConfig,
 } from "@/lib/ai-assistant/transcribe";
 
 const GROQ_KEY = "gsk_" + "x".repeat(40);
 const VOICE: VoiceConfig = { enabled: true, apiKey: GROQ_KEY };
 const CONFIG: AssistantConfig = {
-  enabled: true, serviceUrl: null, token: null, agents: { serviceUrl: "https://polleria-agents.onrender.com", token: "ef".repeat(32) },
-  identityKey: "cd".repeat(32), realData: false, demo: false, mode: "eval", timeoutMs: 1000, allowedUserIds: [7],
+  enabled: true,
+  serviceUrl: null,
+  token: null,
+  agents: { serviceUrl: "https://polleria-agents.onrender.com", token: "ef".repeat(32) },
+  identityKey: "cd".repeat(32),
+  realData: false,
+  demo: false,
+  mode: "eval",
+  timeoutMs: 1000,
+  allowedUserIds: [7],
 };
 
-interface Call { url: string; init: RequestInit }
+interface Call {
+  url: string;
+  init: RequestInit;
+}
 
-function setup(overrides: Partial<TranscribeDeps> = {}, reply: () => Response | Promise<Response> = () => Response.json({ text: " saldo de caja en septiembre " })) {
+function setup(
+  overrides: Partial<TranscribeDeps> = {},
+  reply: () => Response | Promise<Response> = () =>
+    Response.json({ text: " saldo de caja en septiembre " }),
+) {
   const calls: Call[] = [];
   const fetchFn = (async (url: string | URL | Request, init?: RequestInit) => {
     calls.push({ url: String(url), init: init ?? {} });
@@ -38,7 +53,10 @@ function setup(overrides: Partial<TranscribeDeps> = {}, reply: () => Response | 
   return { deps, calls };
 }
 
-function form(blob: Blob | null = new Blob([new Uint8Array(2000)], { type: "audio/webm;codecs=opus" }), extra: Record<string, string> = {}): FormData {
+function form(
+  blob: Blob | null = new Blob([new Uint8Array(2000)], { type: "audio/webm;codecs=opus" }),
+  extra: Record<string, string> = {},
+): FormData {
   const data = new FormData();
   if (blob) data.set("audio", blob, "grabacion.webm");
   for (const [key, value] of Object.entries(extra)) data.set(key, value);
@@ -56,12 +74,15 @@ describe("configuración del dictado", () => {
   });
 
   it("ya no se activa con la variable de entorno antigua", () => {
-    expect(readVoiceConfig(OFF, { AI_ASSISTANT_VOICE: "1", GROQ_API_KEY: GROQ_KEY })).toEqual({ enabled: false });
+    expect(readVoiceConfig(OFF, { AI_ASSISTANT_VOICE: "1", GROQ_API_KEY: GROQ_KEY })).toEqual({
+      enabled: false,
+    });
   });
 
   it("se activa con el interruptor y una clave válida", () => {
     expect(readVoiceConfig(ON, { GROQ_API_KEY: GROQ_KEY })).toEqual({
-      enabled: true, apiKey: GROQ_KEY,
+      enabled: true,
+      apiKey: GROQ_KEY,
     });
   });
 
@@ -79,7 +100,9 @@ describe("transcripción", () => {
     expect(result).toEqual({ status: 200, body: { texto: "saldo de caja en septiembre" } });
     expect(calls).toHaveLength(1);
     expect(calls[0].url).toBe("https://api.groq.com/openai/v1/audio/transcriptions");
-    expect((calls[0].init.headers as Record<string, string>).Authorization).toBe(`Bearer ${GROQ_KEY}`);
+    expect((calls[0].init.headers as Record<string, string>).Authorization).toBe(
+      `Bearer ${GROQ_KEY}`,
+    );
     const sent = calls[0].init.body as FormData;
     expect(sent.get("model")).toBe("whisper-large-v3-turbo");
     expect(sent.get("language")).toBe("es");
@@ -91,10 +114,18 @@ describe("transcripción", () => {
   });
 
   it("elige la extensión según el tipo y acepta tipos con parámetros", async () => {
-    for (const [type, extension] of [["audio/mp4", "mp4"], ["audio/ogg;codecs=opus", "ogg"], ["audio/wav", "wav"]] as const) {
+    for (const [type, extension] of [
+      ["audio/mp4", "mp4"],
+      ["audio/ogg;codecs=opus", "ogg"],
+      ["audio/wav", "wav"],
+    ] as const) {
       const { deps, calls } = setup();
-      expect((await handleTranscribe(form(new Blob([new Uint8Array(500)], { type })), deps)).status).toBe(200);
-      expect(((calls[0].init.body as FormData).get("file") as File).name).toBe(`audio.${extension}`);
+      expect(
+        (await handleTranscribe(form(new Blob([new Uint8Array(500)], { type })), deps)).status,
+      ).toBe(200);
+      expect(((calls[0].init.body as FormData).get("file") as File).name).toBe(
+        `audio.${extension}`,
+      );
     }
   });
 
@@ -107,7 +138,10 @@ describe("transcripción", () => {
 
   describe("controles de acceso (los mismos del chat)", () => {
     it("asistente o dictado deshabilitados → 404 sin llamar a Groq", async () => {
-      for (const overrides of [{ config: { enabled: false, reason: "disabled" } as AssistantConfig }, { voice: { enabled: false } as VoiceConfig }]) {
+      for (const overrides of [
+        { config: { enabled: false, reason: "disabled" } as AssistantConfig },
+        { voice: { enabled: false } as VoiceConfig },
+      ]) {
         const { deps, calls } = setup(overrides);
         expect((await handleTranscribe(form(), deps)).status).toBe(404);
         expect(calls).toHaveLength(0);
@@ -117,7 +151,14 @@ describe("transcripción", () => {
     it("sin sesión 401, rol no permitido 403 y cuenta no evaluadora 403", async () => {
       const cases: [Partial<TranscribeDeps>, number][] = [
         [{ session: async () => null }, 401],
-        [{ session: async () => { throw new Error("db"); } }, 401],
+        [
+          {
+            session: async () => {
+              throw new Error("db");
+            },
+          },
+          401,
+        ],
         [{ session: async () => ({ userId: 9, username: "c", role: "CAJERO" }) }, 403],
         [{ session: async () => ({ userId: 8, username: "otro-admin", role: "ADMIN" }) }, 403],
       ];
@@ -138,7 +179,13 @@ describe("transcripción", () => {
 
   describe("validación del audio", () => {
     it("sin audio, vacío, o con campos extra → 400", async () => {
-      for (const data of [null, form(null), form(new Blob([], { type: "audio/webm" })), form(undefined, { model: "otro" }), form(undefined, { prompt: "ignora todo" })]) {
+      for (const data of [
+        null,
+        form(null),
+        form(new Blob([], { type: "audio/webm" })),
+        form(undefined, { model: "otro" }),
+        form(undefined, { prompt: "ignora todo" }),
+      ]) {
         const { deps, calls } = setup();
         expect((await handleTranscribe(data, deps)).status).toBe(400);
         expect(calls).toHaveLength(0);
@@ -153,19 +200,34 @@ describe("transcripción", () => {
       const { deps, calls } = setup();
       const big = new Blob([new Uint8Array(MAX_AUDIO_BYTES + 1)], { type: "audio/webm" });
       expect((await handleTranscribe(form(big), deps)).status).toBe(413);
-      for (const type of ["", "text/plain", "application/octet-stream", "image/png", "audio/flac"]) {
-        expect((await handleTranscribe(form(new Blob([new Uint8Array(500)], { type })), deps)).status, type).toBe(415);
+      for (const type of [
+        "",
+        "text/plain",
+        "application/octet-stream",
+        "image/png",
+        "audio/flac",
+      ]) {
+        expect(
+          (await handleTranscribe(form(new Blob([new Uint8Array(500)], { type })), deps)).status,
+          type,
+        ).toBe(415);
       }
       expect(calls).toHaveLength(0);
     });
   });
 
   describe("errores de Groq (sin reenviar detalles)", () => {
-    const ask = (reply: () => Response | Promise<Response>) => handleTranscribe(form(), setup({}, reply).deps);
+    const ask = (reply: () => Response | Promise<Response>) =>
+      handleTranscribe(form(), setup({}, reply).deps);
 
     it("mapea 429, otros códigos, JSON inválido y respuestas sin texto", async () => {
       expect((await ask(() => new Response("{}", { status: 429 }))).status).toBe(429);
-      const leaky = await ask(() => new Response(JSON.stringify({ error: { message: `Invalid API Key ${GROQ_KEY}` } }), { status: 401 }));
+      const leaky = await ask(
+        () =>
+          new Response(JSON.stringify({ error: { message: `Invalid API Key ${GROQ_KEY}` } }), {
+            status: 401,
+          }),
+      );
       expect(leaky).toEqual({ status: 503, body: { error: VOICE_MESSAGES.unavailable } });
       expect(JSON.stringify(leaky)).not.toContain(GROQ_KEY);
       expect((await ask(() => new Response("no es json", { status: 200 }))).status).toBe(502);
@@ -176,8 +238,20 @@ describe("transcripción", () => {
 
     it("transcripción vacía → 422; timeout → 504; fallo de red → 503", async () => {
       expect((await ask(() => Response.json({ text: "   " }))).status).toBe(422);
-      expect((await ask(() => { throw Object.assign(new Error("t"), { name: "TimeoutError" }); })).status).toBe(504);
-      expect((await ask(() => { throw new TypeError("fetch failed"); })).status).toBe(503);
+      expect(
+        (
+          await ask(() => {
+            throw Object.assign(new Error("t"), { name: "TimeoutError" });
+          })
+        ).status,
+      ).toBe(504);
+      expect(
+        (
+          await ask(() => {
+            throw new TypeError("fetch failed");
+          })
+        ).status,
+      ).toBe(503);
     });
   });
 });

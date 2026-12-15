@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { createApiHandler } from "@/lib/http/route-handler";
-import { requestIp } from "@/lib/services/security/audit.service";
 import { PeriodClosingError } from "@/lib/accounting/closing";
+import { createApiHandler } from "@/lib/http/route-handler";
 import {
-  listAccountingPeriodsService,
   createAccountingPeriodService,
+  listAccountingPeriodsService,
   patchAccountingPeriodService,
 } from "@/lib/services/accounting/accounting-periods.service";
+import { requestIp } from "@/lib/services/security/audit.service";
 
 export const dynamic = "force-dynamic";
 
@@ -43,14 +43,14 @@ export const POST = createApiHandler({
       const period = await createAccountingPeriodService(
         data,
         { userId: session!.userId, username: session!.username },
-        requestIp(req) ?? undefined
+        requestIp(req) ?? undefined,
       );
       return NextResponse.json(period, { status: 201 });
     } catch (err: unknown) {
       if (err && typeof err === "object" && "rawErrors" in err) {
         return NextResponse.json(
           { errors: (err as { rawErrors: string[] }).rawErrors },
-          { status: 400 }
+          { status: 400 },
         );
       }
       throw err;
@@ -72,15 +72,12 @@ export const PATCH = createApiHandler({
       const updated = await patchAccountingPeriodService(
         data,
         { userId: session!.userId, username: session!.username },
-        requestIp(req) ?? undefined
+        requestIp(req) ?? undefined,
       );
       return NextResponse.json(updated);
     } catch (err: unknown) {
       if (err instanceof PeriodClosingError) {
-        return NextResponse.json(
-          { error: err.message, issues: err.issues },
-          { status: 409 }
-        );
+        return NextResponse.json({ error: err.message, issues: err.issues }, { status: 409 });
       }
       throw err;
     }

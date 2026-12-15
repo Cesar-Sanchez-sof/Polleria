@@ -1,24 +1,17 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
-import {
-  Users,
-  Shield,
-  Search,
-  X,
-  Plus,
-  Check,
-} from "lucide-react";
+import { Check, Plus, Search, Shield, Users, X } from "lucide-react";
+import React, { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   Dialog,
   DialogContent,
-  DialogHeader,
-  DialogTitle,
   DialogDescription,
   DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 
 export interface PermissionItem {
   id: number;
@@ -55,9 +48,9 @@ export function PermissionSelector({
   const [search, setSearch] = useState("");
 
   // Copia temporal mientras el diálogo está abierto
-  const [tempSelections, setTempSelections] = useState<Map<number, { canView: boolean; canEdit: boolean }>>(
-    new Map()
-  );
+  const [tempSelections, setTempSelections] = useState<
+    Map<number, { canView: boolean; canEdit: boolean }>
+  >(new Map());
 
   const openDialog = () => {
     const map = new Map<number, { canView: boolean; canEdit: boolean }>();
@@ -84,11 +77,7 @@ export function PermissionSelector({
     onChange(selections.filter((s) => s.id !== id));
   };
 
-  const handleToggleCheck = (
-    id: number,
-    field: "canView" | "canEdit",
-    checked: boolean
-  ) => {
+  const handleToggleCheck = (id: number, field: "canView" | "canEdit", checked: boolean) => {
     setTempSelections((prev) => {
       const next = new Map(prev);
       const current = next.get(id) ?? { canView: false, canEdit: false };
@@ -118,7 +107,7 @@ export function PermissionSelector({
     return availableItems.filter(
       (item) =>
         item.name.toLowerCase().includes(q) ||
-        (item.subtitle && item.subtitle.toLowerCase().includes(q))
+        (item.subtitle && item.subtitle.toLowerCase().includes(q)),
     );
   }, [availableItems, search]);
 
@@ -151,9 +140,7 @@ export function PermissionSelector({
         </Button>
       </div>
 
-      {description && (
-        <p className="text-[11px] text-muted-foreground">{description}</p>
-      )}
+      {description && <p className="text-[11px] text-muted-foreground">{description}</p>}
 
       {/* Etiquetas (Tags) de Selección Activa */}
       <div className="flex flex-wrap gap-1.5 min-h-[36px] p-2 rounded-lg border border-border/80 bg-background/50">
@@ -165,10 +152,7 @@ export function PermissionSelector({
           selections.map((sel) => {
             const item = itemMap.get(sel.id);
             const name = item ? item.name : `ID #${sel.id}`;
-            const permissionsLabel = [
-              sel.canView ? "Ver" : null,
-              sel.canEdit ? "Editar" : null,
-            ]
+            const permissionsLabel = [sel.canView ? "Ver" : null, sel.canEdit ? "Editar" : null]
               .filter(Boolean)
               .join(", ");
 
@@ -179,9 +163,7 @@ export function PermissionSelector({
               >
                 <span>
                   {name}{" "}
-                  <span className="text-muted-foreground font-normal">
-                    ({permissionsLabel})
-                  </span>
+                  <span className="text-muted-foreground font-normal">({permissionsLabel})</span>
                 </span>
                 <button
                   type="button"
@@ -205,8 +187,8 @@ export function PermissionSelector({
               {label}
             </DialogTitle>
             <DialogDescription className="text-xs">
-              Selecciona los {type === "role" ? "roles" : "usuarios"} y asigna los
-              permisos correspondientes (Ver y/o Editar).
+              Selecciona los {type === "role" ? "roles" : "usuarios"} y asigna los permisos
+              correspondientes (Ver y/o Editar).
             </DialogDescription>
           </DialogHeader>
 
@@ -239,9 +221,7 @@ export function PermissionSelector({
                     className="p-2.5 flex items-center justify-between hover:bg-muted/30 transition-colors"
                   >
                     <div className="min-w-0 pr-2">
-                      <p className="text-xs font-medium text-foreground truncate">
-                        {item.name}
-                      </p>
+                      <p className="text-xs font-medium text-foreground truncate">{item.name}</p>
                       {item.subtitle && (
                         <p className="text-[11px] text-muted-foreground truncate">
                           {item.subtitle}
@@ -254,9 +234,7 @@ export function PermissionSelector({
                         <input
                           type="checkbox"
                           checked={current.canView}
-                          onChange={(e) =>
-                            handleToggleCheck(item.id, "canView", e.target.checked)
-                          }
+                          onChange={(e) => handleToggleCheck(item.id, "canView", e.target.checked)}
                           className="rounded border-border size-3.5 text-primary focus:ring-primary cursor-pointer"
                         />
                         <span>Ver</span>
@@ -266,9 +244,7 @@ export function PermissionSelector({
                         <input
                           type="checkbox"
                           checked={current.canEdit}
-                          onChange={(e) =>
-                            handleToggleCheck(item.id, "canEdit", e.target.checked)
-                          }
+                          onChange={(e) => handleToggleCheck(item.id, "canEdit", e.target.checked)}
                           className="rounded border-border size-3.5 text-primary focus:ring-primary cursor-pointer"
                         />
                         <span>Editar</span>
@@ -281,20 +257,10 @@ export function PermissionSelector({
           </div>
 
           <DialogFooter className="gap-2 sm:justify-end">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setDialogOpen(false)}
-            >
+            <Button type="button" variant="outline" size="sm" onClick={() => setDialogOpen(false)}>
               Cancelar
             </Button>
-            <Button
-              type="button"
-              size="sm"
-              onClick={handleSave}
-              className="gap-1.5"
-            >
+            <Button type="button" size="sm" onClick={handleSave} className="gap-1.5">
               <Check className="size-3.5" />
               <span>Guardar Selección</span>
             </Button>

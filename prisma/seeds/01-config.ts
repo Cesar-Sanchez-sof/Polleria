@@ -6,11 +6,12 @@
  * Es IDEMPOTENTE y NO destructivo: solo crea lo que falta. Nunca pisa lo que el negocio ya
  * personalizó (contraseña del admin, permisos editados de un rol, datos de la empresa…).
  */
-import bcrypt from "bcryptjs";
+
 import type { PrismaClient } from "@prisma/client";
-import { seedRolesPermissions } from "../seed-roles";
+import bcrypt from "bcryptjs";
 import { seedAccounts } from "../seed-accounts";
 import { seedBranding } from "../seed-branding";
+import { seedRolesPermissions } from "../seed-roles";
 
 export const ADMIN_USERNAME = "admin";
 export const ADMIN_EMAIL = process.env.SEED_ADMIN_EMAIL ?? "admin@example.com";
@@ -53,9 +54,14 @@ export async function seedConfig(prisma: PrismaClient): Promise<void> {
         active: true,
       },
     });
-    console.log(`✔ Usuario administrador creado (usuario «${ADMIN_USERNAME}», correo ${ADMIN_EMAIL}).`);
+    console.log(
+      `✔ Usuario administrador creado (usuario «${ADMIN_USERNAME}», correo ${ADMIN_EMAIL}).`,
+    );
   } else {
-    await prisma.user.update({ where: { id: existingAdmin.id }, data: { roleId: adminRole.id, active: true } });
+    await prisma.user.update({
+      where: { id: existingAdmin.id },
+      data: { roleId: adminRole.id, active: true },
+    });
     console.log("✔ Usuario administrador ya existía (se conserva su contraseña).");
   }
 
@@ -95,9 +101,23 @@ export async function seedConfig(prisma: PrismaClient): Promise<void> {
       autoPrintVoucher: true,
       printWaiterCopy: false,
       series: { boleta: "B001", factura: "F001", ticket: "T001" },
-      kitchenPrinter: { name: "Comandera Cocina", ipOrPort: "192.168.1.200:9100", active: true, autoPrintOnOrder: true },
-      barPrinter: { name: "Comandera Bar / Bebidas", ipOrPort: "192.168.1.201:9100", active: false, autoPrintOnOrder: false },
-      cashierPrinter: { name: "Impresora Térmica Caja 80mm", ipOrPort: "USB001 / Local", active: true },
+      kitchenPrinter: {
+        name: "Comandera Cocina",
+        ipOrPort: "192.168.1.200:9100",
+        active: true,
+        autoPrintOnOrder: true,
+      },
+      barPrinter: {
+        name: "Comandera Bar / Bebidas",
+        ipOrPort: "192.168.1.201:9100",
+        active: false,
+        autoPrintOnOrder: false,
+      },
+      cashierPrinter: {
+        name: "Impresora Térmica Caja 80mm",
+        ipOrPort: "USB001 / Local",
+        active: true,
+      },
     },
   });
   console.log("✔ Datos de la empresa, series de comprobantes e impresoras listos.");

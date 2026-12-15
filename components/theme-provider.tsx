@@ -1,7 +1,7 @@
 "use client";
 
-import * as React from "react";
 import { ThemeProvider as NextThemesProvider } from "next-themes";
+import * as React from "react";
 
 // Filtrar el warning de falso positivo de React 19 para la inyección de script de next-themes
 if (typeof window !== "undefined" && process.env.NODE_ENV === "development") {

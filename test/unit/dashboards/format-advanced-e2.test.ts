@@ -1,19 +1,17 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import {
-  widgetConfigSchema,
-  createDefaultWidgetConfig,
-  type WidgetConfig,
-} from "@/lib/dashboards/widget-schema";
-import {
-  evaluateConditionalColor,
   calculateBarCategoryGap,
   calculateDonutAngles,
   calculateFillOpacity,
   calculateYAxisDomain,
+  evaluateConditionalColor,
 } from "@/lib/dashboards/format-utils";
+import { getVisualRegistryEntry } from "@/lib/dashboards/visual-registry";
 import {
-  getVisualRegistryEntry,
-} from "@/lib/dashboards/visual-registry";
+  createDefaultWidgetConfig,
+  type WidgetConfig,
+  widgetConfigSchema,
+} from "@/lib/dashboards/widget-schema";
 import { useDashboardEditorStore } from "@/lib/store/dashboard-editor-store";
 
 describe("E2: Formato Avanzado y Corrección de Modo Vista Previa (Lectura)", () => {
@@ -51,7 +49,13 @@ describe("E2: Formato Avanzado y Corrección de Modo Vista Previa (Lectura)", ()
           values: [{ field: "total", agg: "sum" as const }],
         },
         format: {
-          title: { show: true, text: "Ventas Totales", fontSize: 14, color: "#1e293b", align: "left" },
+          title: {
+            show: true,
+            text: "Ventas Totales",
+            fontSize: 14,
+            color: "#1e293b",
+            align: "left",
+          },
           colors: { palette: "polleria", series: ["#b91c1c", "#f97316"] },
           dataLabels: { show: false, color: "#64748b", fontSize: 11 },
           legend: { show: true, position: "top" as const },

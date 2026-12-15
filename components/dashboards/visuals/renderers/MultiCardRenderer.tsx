@@ -1,11 +1,7 @@
 import React from "react";
-import { type VisualRendererProps, getMetricFriendlyLabel } from "./renderer-types";
+import { getMetricFriendlyLabel, type VisualRendererProps } from "./renderer-types";
 
-export function MultiCardRenderer({
-  data,
-  format,
-  fieldLabelsMap,
-}: VisualRendererProps) {
+export function MultiCardRenderer({ data, format, fieldLabelsMap }: VisualRendererProps) {
   const rows = data.rows;
   const metrics = data.meta.metrics;
   const firstRow = rows[0] || {};
@@ -25,7 +21,9 @@ export function MultiCardRenderer({
           <div key={m} className="flex items-center justify-between py-2 gap-3">
             <span className="text-xs font-medium text-muted-foreground truncate">{label}</span>
             <div className="text-base font-extrabold text-foreground flex items-baseline gap-0.5 shrink-0">
-              {prefix && <span className="text-xs text-muted-foreground font-semibold">{prefix}</span>}
+              {prefix && (
+                <span className="text-xs text-muted-foreground font-semibold">{prefix}</span>
+              )}
               <span>{formatted}</span>
             </div>
           </div>

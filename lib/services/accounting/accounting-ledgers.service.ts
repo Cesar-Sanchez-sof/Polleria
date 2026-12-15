@@ -1,7 +1,7 @@
-import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
 import { formatDateToIso, parseUtcDate } from "@/lib/dates";
-import { ValidationError, NotFoundError } from "@/lib/http/errors";
+import { NotFoundError, ValidationError } from "@/lib/http/errors";
+import { prisma } from "@/lib/prisma";
 
 const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -240,8 +240,7 @@ export async function getGeneralLedgerReportDomain(params: {
         entry: { entryDate: { lt: parseUtcDate(fromDate) } },
       },
     });
-    priorBalance =
-      Number(priorAgg._sum.debit ?? 0) - Number(priorAgg._sum.credit ?? 0);
+    priorBalance = Number(priorAgg._sum.debit ?? 0) - Number(priorAgg._sum.credit ?? 0);
   }
 
   const whereFilter: Prisma.JournalEntryDetailWhereInput = {
@@ -251,11 +250,7 @@ export async function getGeneralLedgerReportDomain(params: {
 
   const details = await prisma.journalEntryDetail.findMany({
     where: whereFilter,
-    orderBy: [
-      { entry: { entryDate: "asc" } },
-      { entry: { id: "asc" } },
-      { id: "asc" },
-    ],
+    orderBy: [{ entry: { entryDate: "asc" } }, { entry: { id: "asc" } }, { id: "asc" }],
     select: {
       id: true,
       description: true,
@@ -308,8 +303,8 @@ export async function getGeneralLedgerReportDomain(params: {
         currentBalance > 0.004
           ? ("deudor" as const)
           : currentBalance < -0.004
-          ? ("acreedor" as const)
-          : null,
+            ? ("acreedor" as const)
+            : null,
     };
   });
 

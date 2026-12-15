@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ProductType } from "@prisma/client";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => ({
   findMany: vi.fn(),
@@ -31,15 +31,15 @@ vi.mock("@/lib/prisma", () => {
   return { prisma: db };
 });
 
-import {
-  listProductsService,
-  getProductByIdService,
-  createProductService,
-  updateProductService,
-  setProductActiveService,
-  deleteProductService,
-} from "@/lib/services/inventory/products.service";
 import { ConflictError, NotFoundError, ValidationError } from "@/lib/http/errors";
+import {
+  createProductService,
+  deleteProductService,
+  getProductByIdService,
+  listProductsService,
+  setProductActiveService,
+  updateProductService,
+} from "@/lib/services/inventory/products.service";
 
 describe("Products Service (lib/services/products.service)", () => {
   beforeEach(() => {
@@ -131,13 +131,13 @@ describe("Products Service (lib/services/products.service)", () => {
   describe("createProductService", () => {
     it("debe rechazar si falta el nombre del producto", async () => {
       await expect(
-        createProductService({ name: "", price: 20, sellable: true })
+        createProductService({ name: "", price: 20, sellable: true }),
       ).rejects.toBeInstanceOf(ValidationError);
     });
 
     it("debe rechazar si es vendible y el precio es menor o igual a 0", async () => {
       await expect(
-        createProductService({ name: "Plato", price: 0, sellable: true })
+        createProductService({ name: "Plato", price: 0, sellable: true }),
       ).rejects.toBeInstanceOf(ValidationError);
     });
 
@@ -167,7 +167,9 @@ describe("Products Service (lib/services/products.service)", () => {
   describe("updateProductService", () => {
     it("debe lanzar NotFoundError si el producto no existe", async () => {
       m.findUnique.mockResolvedValueOnce(null);
-      await expect(updateProductService(999, { name: "Nuevo" })).rejects.toBeInstanceOf(NotFoundError);
+      await expect(updateProductService(999, { name: "Nuevo" })).rejects.toBeInstanceOf(
+        NotFoundError,
+      );
     });
 
     it("debe rechazar cambio de ProductType si el producto ya cuenta con movimientos en Kardex", async () => {
@@ -178,7 +180,7 @@ describe("Products Service (lib/services/products.service)", () => {
       m.movementCount.mockResolvedValueOnce(3); // 3 movimientos existentes
 
       await expect(
-        updateProductService(15, { type: ProductType.RawMaterial })
+        updateProductService(15, { type: ProductType.RawMaterial }),
       ).rejects.toBeInstanceOf(ConflictError);
     });
 

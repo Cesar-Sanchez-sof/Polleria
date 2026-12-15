@@ -1,7 +1,7 @@
 /**
  * E3/E5 Tests: CrossFilter store (datasetId, field, granularity, value, display, sourceWidgetId)
  */
-import { describe, it, expect, beforeEach } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { useDashboardEditorStore } from "@/lib/store/dashboard-editor-store";
 
 function getStore() {

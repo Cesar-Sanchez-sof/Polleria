@@ -15,7 +15,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
 endobj
 6 0 obj
-<< /Length 2023 >>
+<< /Length 5832 >>
 stream
 1.000 1.000 1.000 rg
 0 0.0 612 792 re f
@@ -30,29 +30,38 @@ BT /F2 25 Tf 1 0 0 1 42.0 706.0 Tm (Informe de pruebas E2E) Tj ET
 0.800 0.840 0.900 rg
 BT /F1 11 Tf 1 0 0 1 42.0 683.0 Tm (Informe automatizado de ejecucion) Tj ET
 0.800 0.840 0.900 rg
-BT /F1 9 Tf 1 0 0 1 42.0 647.0 Tm (Generado: 1/12/2026, 9:27:58 p. m.) Tj ET
-0.670 0.040 0.070 rg
+BT /F1 9 Tf 1 0 0 1 42.0 647.0 Tm (Generado: 8/12/2026, 4:50:56 p. m.) Tj ET
+0.020 0.480 0.330 rg
 488 707.0 82 28 re f
 1.000 1.000 1.000 rg
-BT /F2 10 Tf 1 0 0 1 502.0 717.0 Tm (FALLIDO) Tj ET
+BT /F2 10 Tf 1 0 0 1 502.0 717.0 Tm (APROBADO) Tj ET
 0.960 0.970 0.990 rg
 0.870 0.890 0.930 RG
-42 523.0 259 58 re B
+42 523.0 169.33333333333334 58 re B
 0.020 0.480 0.330 rg
 42 523.0 3 58 re f
 0.380 0.430 0.520 rg
-BT /F2 7.5 Tf 1 0 0 1 54.0 561.0 Tm (FALLIDAS) Tj ET
+BT /F2 7.5 Tf 1 0 0 1 54.0 561.0 Tm (CORRECTAS) Tj ET
 0.020 0.480 0.330 rg
-BT /F2 16 Tf 1 0 0 1 54.0 539.0 Tm (0) Tj ET
+BT /F2 16 Tf 1 0 0 1 54.0 539.0 Tm (11) Tj ET
 0.960 0.970 0.990 rg
 0.870 0.890 0.930 RG
-311 523.0 259 58 re B
+221.33333333333334 523.0 169.33333333333334 58 re B
+0.020 0.480 0.330 rg
+221.33333333333334 523.0 3 58 re f
 0.380 0.430 0.520 rg
-311 523.0 3 58 re f
+BT /F2 7.5 Tf 1 0 0 1 233.3 561.0 Tm (FALLIDAS) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 16 Tf 1 0 0 1 233.3 539.0 Tm (0) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+400.6666666666667 523.0 169.33333333333334 58 re B
 0.380 0.430 0.520 rg
-BT /F2 7.5 Tf 1 0 0 1 323.0 561.0 Tm (OMITIDAS) Tj ET
+400.6666666666667 523.0 3 58 re f
 0.380 0.430 0.520 rg
-BT /F2 16 Tf 1 0 0 1 323.0 539.0 Tm (0) Tj ET
+BT /F2 7.5 Tf 1 0 0 1 412.7 561.0 Tm (OMITIDAS) Tj ET
+0.380 0.430 0.520 rg
+BT /F2 16 Tf 1 0 0 1 412.7 539.0 Tm (0) Tj ET
 0.060 0.110 0.200 rg
 BT /F2 10 Tf 1 0 0 1 42.0 511.0 Tm (RESUMEN DE EJECUCION) Tj ET
 0.670 0.040 0.070 rg
@@ -60,13 +69,96 @@ BT /F2 10 Tf 1 0 0 1 42.0 511.0 Tm (RESUMEN DE EJECUCION) Tj ET
 0.380 0.430 0.520 rg
 BT /F1 9 Tf 1 0 0 1 42.0 486.0 Tm (Indicadores consolidados y resultado del comando.) Tj ET
 0.080 0.120 0.200 rg
-BT /F2 11 Tf 1 0 0 1 42.0 468.0 Tm (Estado: FALLIDO. El comando se ejecuto y sus resultados se recopilaron para este informe.) Tj ET
+BT /F2 11 Tf 1 0 0 1 42.0 468.0 Tm (11 escenarios correctas, 0 fallidas y 0 omitidas.) Tj ET
 0.060 0.110 0.200 rg
-BT /F2 10 Tf 1 0 0 1 42.0 452.0 Tm (RESUMEN DE EJECUCION) Tj ET
+BT /F2 10 Tf 1 0 0 1 42.0 452.0 Tm (ESCENARIOS E2E) Tj ET
 0.670 0.040 0.070 rg
 42 438.0 32 3 re f
+0.380 0.430 0.520 rg
+BT /F1 9 Tf 1 0 0 1 42.0 427.0 Tm (Flujos recorridos por Playwright.) Tj ET
+0.060 0.110 0.200 rg
+42 381.0 528 28 re f
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 50.0 397.0 Tm (ESCENARIO) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 1 0 0 1 500.0 397.0 Tm (ESTADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 354.0 528 27 re B
 0.080 0.120 0.200 rg
-BT /F1 9.3 Tf 1 0 0 1 42.0 427.0 Tm (El comando finalizo. Consulta la salida de la terminal para revisar mensajes de diagnostico.) Tj ET
+BT /F1 8.2 Tf 1 0 0 1 50.0 364.0 Tm (auth.setup.ts ? autenticar sesion administrativa para pruebas E2E) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 364.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 327.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 337.0 Tm (Escenario 6 \(Contabilidad\): Asiento Manual, Libro Mayor y Balance de Comprobacion ? debe validar periodo) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 337.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 300.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 310.0 Tm (Escenario 5 \(Contabilidad\): Amortizacion de Cuentas por Pagar y Libro Diario ? debe consultar detalle de) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 310.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 273.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 283.0 Tm (Escenario 1: Flujo de Venta Completo ? debe iniciar sesion, abrir mesa 1, agregar producto, enviar a cocina,) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 283.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 246.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 256.0 Tm (Escenario 9 \(Tableros BI\): Secciones, Tableros, Constructor de Widgets y Persistencia ? debe crear seccion,) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 256.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 219.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 229.0 Tm (Escenario 10 \(Tableros BI\): Ciclo de Vida de Enlaces Compartidos \(/share/[uuid]\) ? debe crear enlace) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 229.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 192.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 202.0 Tm (Escenario 7 \(Recursos Humanos\): Contratacion, Contratos, Asistencia y Directorio ? debe contratar personal) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 202.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 165.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 175.0 Tm (Escenario 8 \(Recursos Humanos\): Permisos, Planilla, Boleta y Asiento Contable ? debe registrar y aprobar) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 175.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 138.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 148.0 Tm (Escenario 4 \(Compras e Inventario\): Compra Informal sin Comprobante y Kardex ? debe registrar compra menor) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 148.0 Tm (APROBADO) Tj ET
+1.000 1.000 1.000 rg
+0.870 0.890 0.930 RG
+42 111.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 121.0 Tm (Escenario 2 \(Ventas\): Salon con Union de Mesas, KDS, Bebidas y Factura Yape ? debe unir mesas, enviar plato) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 121.0 Tm (APROBADO) Tj ET
+0.960 0.970 0.990 rg
+0.870 0.890 0.930 RG
+42 84.0 528 27 re B
+0.080 0.120 0.200 rg
+BT /F1 8.2 Tf 1 0 0 1 50.0 94.0 Tm (Escenario 2: Flujo de Compra Unificada ? debe iniciar sesion, registrar compra al contado de insumo con) Tj ET
+0.020 0.480 0.330 rg
+BT /F2 8.2 Tf 1 0 0 1 500.0 94.0 Tm (APROBADO) Tj ET
 0.870 0.890 0.930 RG
 1 w 42 42.0 m 570 42.0 l S
 0.380 0.430 0.520 rg
@@ -87,5 +179,5 @@ xref
 trailer
 << /Size 7 /Root 1 0 R >>
 startxref
-2471
+6280
 %%EOF

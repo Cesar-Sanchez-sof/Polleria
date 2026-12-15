@@ -81,7 +81,7 @@ export const ACCOUNTS_CATALOG: CatalogRow[] = [
   ["673", "Gastos Financieros", "Gasto", "6"],
   ["691", "Costo de Ventas de Mercaderías", "Costo", "6"],
   ["701", "Ventas de Mercaderías", "Ingreso", "7"],
-  ["704", "Prestación de Servicios", "Ingreso", "7"]
+  ["704", "Prestación de Servicios", "Ingreso", "7"],
 ];
 
 // OJO: no agregar aquí códigos que el servicio contable use hoy (101, 102, 104, 601, 611, 691…): se fundirían en otra cuenta.
@@ -114,7 +114,7 @@ const ARCHIVED_ADJUSTMENTS_CODE = "121-OLD";
 type Database = Pick<PrismaClient, "accountingAccount" | "journalEntryDetail">;
 
 const CATALOG_BY_CODE = new Map(
-  ACCOUNTS_CATALOG.map(([code, name, type]) => [code, { name, type }])
+  ACCOUNTS_CATALOG.map(([code, name, type]) => [code, { name, type }]),
 );
 
 async function migrateCode(db: Database, from: string, to: string): Promise<void> {
@@ -197,7 +197,7 @@ async function deleteInventoryAdjustments(db: Database): Promise<void> {
     },
   });
   console.log(
-    `  ⊘ ${OBSOLETE_ADJUSTMENTS_CODE} archivada como ${ARCHIVED_ADJUSTMENTS_CODE} (${usages} líneas conservadas)`
+    `  ⊘ ${OBSOLETE_ADJUSTMENTS_CODE} archivada como ${ARCHIVED_ADJUSTMENTS_CODE} (${usages} líneas conservadas)`,
   );
 }
 

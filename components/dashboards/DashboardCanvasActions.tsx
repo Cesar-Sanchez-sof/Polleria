@@ -1,9 +1,9 @@
 "use client";
 
+import { Plus, RefreshCw, SlidersHorizontal } from "lucide-react";
 import React from "react";
-import { Plus, SlidersHorizontal, RefreshCw } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 
 export function DashboardCanvasActions() {
   return (
@@ -31,9 +31,7 @@ export function DashboardCanvasActions() {
       <Button
         size="sm"
         onClick={() =>
-          toast.info(
-            "Constructor de widgets: Aquí podrás arrastrar y soltar tus KPIs y gráficos."
-          )
+          toast.info("Constructor de widgets: Aquí podrás arrastrar y soltar tus KPIs y gráficos.")
         }
         className="h-8 gap-1.5 text-xs cursor-pointer shadow-xs"
       >

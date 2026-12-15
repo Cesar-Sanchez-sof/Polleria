@@ -1,9 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import {
-  calculateTablesSummary,
-  calculateChangeAmount,
-  validateCustomerDocument,
-} from "@/lib/utils/sales-helpers";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   inventoryAccountCode,
   pickPaymentAccountTarget,
@@ -11,6 +6,25 @@ import {
   postTransformationJournalEntries,
   reverseTransformationJournalEntries,
 } from "@/lib/services/accounting/accounting-posting.service";
+import {
+  calculateChangeAmount,
+  calculateTablesSummary,
+  validateCustomerDocument,
+} from "@/lib/utils/sales-helpers";
+
+type JournalEntryDetail = {
+  accountId: number;
+  description: string;
+  debit: number;
+  credit: number;
+};
+
+type CreatedJournalEntry = {
+  id: number;
+  description: string;
+  observation: string;
+  entryDetails: { create: JournalEntryDetail[] };
+};
 
 describe("E2E Test Suite: Flujo Completo de Salón, Unión de Mesas, Cobro Mozo y Asientos Contables", () => {
   beforeEach(() => {
@@ -110,11 +124,14 @@ describe("E2E Test Suite: Flujo Completo de Salón, Unión de Mesas, Cobro Mozo 
       ];
 
       // La lógica de resolución de mesa principal para la boleta
-      const primaryTableOrder = orderTables.find((t) => !t.notes.includes("[Anexa a Mesa")) ?? orderTables[0];
+      const primaryTableOrder =
+        orderTables.find((t) => !t.notes.includes("[Anexa a Mesa")) ?? orderTables[0];
       const associatedTable = primaryTableOrder?.table;
 
       // El comprobante emitido DEBE reflejar una sola mesa
-      const voucherOrigin = associatedTable ? `Mesa ${associatedTable.number}` : "Pedido Para Llevar";
+      const voucherOrigin = associatedTable
+        ? `Mesa ${associatedTable.number}`
+        : "Pedido Para Llevar";
       expect(voucherOrigin).toBe("Mesa 2");
 
       // 2. Validación contable: Medio de pago Yape
@@ -137,8 +154,8 @@ describe("E2E Test Suite: Flujo Completo de Salón, Unión de Mesas, Cobro Mozo 
       expect(targetYape.label).toContain("Billetera Digital");
 
       // 3. Generación simulada de asientos contables en transacción Prisma
-      const createdEntries: any[] = [];
-      const mockTx: any = {
+      const createdEntries: CreatedJournalEntry[] = [];
+      const mockTx = {
         accountingAccount: {
           findMany: vi.fn().mockResolvedValue([
             { id: 1, code: "101" },
@@ -179,13 +196,13 @@ describe("E2E Test Suite: Flujo Completo de Salón, Unión de Mesas, Cobro Mozo 
         journalEntry: {
           findMany: vi.fn().mockResolvedValue([]),
           findUnique: vi.fn().mockResolvedValue(null),
-          create: vi.fn().mockImplementation((args) => {
+          create: vi.fn().mockImplementation((args: { data: Omit<CreatedJournalEntry, "id"> }) => {
             const id = createdEntries.length + 1;
             createdEntries.push({ id, ...args.data });
             return Promise.resolve({ id });
           }),
         },
-      };
+      } as unknown as Parameters<typeof postSaleJournalEntries>[0];
 
       const journalIds = await postSaleJournalEntries(mockTx, {
         salesInvoiceId: 88,
@@ -208,20 +225,21 @@ describe("E2E Test Suite: Flujo Completo de Salón, Unión de Mesas, Cobro Mozo 
       const entryCharge = createdEntries[1];
       expect(entryCharge.description).toContain("Billetera Digital (Yape)");
       expect(entryCharge.observation).toContain("Cuenta 102");
-      const detailDebit = entryCharge.entryDetails.create.find((d: any) => d.debit > 0);
-      expect(detailDebit.accountId).toBe(2); // Cuenta 102
-      expect(detailDebit.debit).toBe(118.0);
+      const detailDebit = entryCharge.entryDetails.create.find(({ debit }) => debit > 0);
+      expect(detailDebit).toBeDefined();
+      expect(detailDebit?.accountId).toBe(2); // Cuenta 102
+      expect(detailDebit?.debit).toBe(118.0);
 
       // El costo de ventas da de baja mercaderías (201) y productos terminados (211), no materias primas
       const cogsCredits = createdEntries
         .filter((e) => e.description.startsWith("Costo de ventas"))
-        .map((e) => e.entryDetails.create.find((d: any) => d.credit > 0).accountId);
+        .map((e) => e.entryDetails.create.find(({ credit }) => credit > 0)?.accountId);
       expect(cogsCredits).toEqual([8, 10]);
 
       // El costo es el real del pedido (2 × 3.50 en mercadería y 1 × 6.00 en producto terminado), no un % de la venta
       const cogsAmounts = createdEntries
         .filter((e) => e.description.startsWith("Costo de ventas"))
-        .map((e) => e.entryDetails.create.find((d: any) => d.debit > 0).debit);
+        .map((e) => e.entryDetails.create.find(({ debit }) => debit > 0)?.debit);
       expect(cogsAmounts).toEqual([7, 6]);
 
       // 4. Al completar la venta, ambas mesas se liberan
@@ -266,8 +284,8 @@ describe("E2E Test Suite: Flujo Completo de Salón, Unión de Mesas, Cobro Mozo 
       expect(targetCard.label).toContain("Bancos / POS Tarjetas");
 
       // 3. Generación de asientos contables para Factura
-      const createdEntries: any[] = [];
-      const mockTx: any = {
+      const createdEntries: CreatedJournalEntry[] = [];
+      const mockTx = {
         accountingAccount: {
           findMany: vi.fn().mockResolvedValue([
             { id: 1, code: "101" },
@@ -289,13 +307,13 @@ describe("E2E Test Suite: Flujo Completo de Salón, Unión de Mesas, Cobro Mozo 
         journalEntry: {
           findMany: vi.fn().mockResolvedValue([]),
           findUnique: vi.fn().mockResolvedValue(null),
-          create: vi.fn().mockImplementation((args) => {
+          create: vi.fn().mockImplementation((args: { data: Omit<CreatedJournalEntry, "id"> }) => {
             const id = createdEntries.length + 1;
             createdEntries.push({ id, ...args.data });
             return Promise.resolve({ id });
           }),
         },
-      };
+      } as unknown as Parameters<typeof postSaleJournalEntries>[0];
 
       await postSaleJournalEntries(mockTx, {
         salesInvoiceId: 89,
@@ -314,9 +332,10 @@ describe("E2E Test Suite: Flujo Completo de Salón, Unión de Mesas, Cobro Mozo 
       // Verificamos que el asiento de cobro cargue a la Cuenta 104 (Bancos)
       const entryCharge = createdEntries[1];
       expect(entryCharge.observation).toContain("Cuenta 104");
-      const detailDebit = entryCharge.entryDetails.create.find((d: any) => d.debit > 0);
-      expect(detailDebit.accountId).toBe(3); // Cuenta 104
-      expect(detailDebit.debit).toBe(236.0);
+      const detailDebit = entryCharge.entryDetails.create.find(({ debit }) => debit > 0);
+      expect(detailDebit).toBeDefined();
+      expect(detailDebit?.accountId).toBe(3); // Cuenta 104
+      expect(detailDebit?.debit).toBe(236.0);
     });
   });
 
@@ -344,27 +363,37 @@ describe("E2E Test Suite: Flujo Completo de Salón, Unión de Mesas, Cobro Mozo 
 
   describe("Escenario 6: Transformación de insumos (pollo + papas → 1/4 de pollo) en el diario general", () => {
     type Line = { accountId: number; debit: number; credit: number };
-    type Entry = { book: string; description: string; observation?: string; transformationId: number; entryDetails: { create: Line[] } };
+    type Entry = {
+      book: string;
+      description: string;
+      observation?: string;
+      transformationId: number;
+      entryDetails: { create: Line[] };
+    };
     const accountIds: Record<string, number> = { "201": 8, "241": 9, "211": 10 };
 
     function buildTx(existingEntries: unknown[] = []) {
       const createdEntries: Entry[] = [];
       const tx = {
         accountingAccount: {
-          findMany: vi.fn().mockImplementation(({ where }: { where: { code: { in: string[] } } }) =>
-            Promise.resolve(
-              where.code.in
-                .filter((code) => accountIds[code])
-                .map((code) => ({ id: accountIds[code], code }))
-            )
-          ),
+          findMany: vi
+            .fn()
+            .mockImplementation(({ where }: { where: { code: { in: string[] } } }) =>
+              Promise.resolve(
+                where.code.in
+                  .filter((code) => accountIds[code])
+                  .map((code) => ({ id: accountIds[code], code })),
+              ),
+            ),
           upsert: vi.fn(),
         },
         accountingPeriod: { findFirst: vi.fn().mockResolvedValue({ id: 10 }) },
         journalEntry: {
-          findMany: vi.fn().mockImplementation((args?: { include?: unknown }) =>
-            args?.include ? Promise.resolve(existingEntries) : Promise.resolve([])
-          ),
+          findMany: vi
+            .fn()
+            .mockImplementation((args?: { include?: unknown }) =>
+              args?.include ? Promise.resolve(existingEntries) : Promise.resolve([]),
+            ),
           findUnique: vi.fn().mockResolvedValue(null),
           create: vi.fn().mockImplementation((args: { data: Entry }) => {
             const id = createdEntries.length + 1;
@@ -451,7 +480,12 @@ describe("E2E Test Suite: Flujo Completo de Salón, Unión de Mesas, Cobro Mozo 
         code: "MISC/2026/10/0001",
         entryDetails: [
           { accountId: 10, description: "Ingreso de productos terminados", debit: 12.4, credit: 0 },
-          { accountId: 9, description: "Consumo de insumos de la cuenta 241", debit: 0, credit: 12.4 },
+          {
+            accountId: 9,
+            description: "Consumo de insumos de la cuenta 241",
+            debit: 0,
+            credit: 12.4,
+          },
         ],
       };
       const { tx, createdEntries } = buildTx([original]);

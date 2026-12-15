@@ -2,9 +2,9 @@ import { NextResponse } from "next/server";
 import { createApiHandler, ValidationError } from "@/lib/http/route-handler";
 import { requestIp } from "@/lib/services/security/audit.service";
 import {
-  updateUserWithAudit,
   setUserActiveWithAudit,
   type UserData,
+  updateUserWithAudit,
 } from "@/lib/services/security/users.service";
 
 export const dynamic = "force-dynamic";

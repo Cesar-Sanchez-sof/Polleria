@@ -2,12 +2,12 @@ import { NextResponse } from "next/server";
 import { createApiHandler, ForbiddenError, ValidationError } from "@/lib/http/route-handler";
 import { getDashboardAccess } from "@/lib/services/dashboards/dashboard-access.service";
 import {
-  listShareLinks,
-  getOrCreateShareLink,
-  getDashboardAccessList,
-  setDashboardAccess,
-  removeDashboardAccess,
   type AccessEntry,
+  getDashboardAccessList,
+  getOrCreateShareLink,
+  listShareLinks,
+  removeDashboardAccess,
+  setDashboardAccess,
 } from "@/lib/services/dashboards/dashboard-share.service";
 
 export const dynamic = "force-dynamic";
@@ -51,7 +51,10 @@ export const PATCH = createApiHandler({
     const access = await getDashboardAccess(session!.userId, dashboardId);
     if (!access.canEdit) throw new ForbiddenError("No tienes permiso para gestionar acceso");
 
-    const rawBody = body as { entries?: AccessEntry[]; remove?: { type: "role" | "user"; id: number } } | null;
+    const rawBody = body as {
+      entries?: AccessEntry[];
+      remove?: { type: "role" | "user"; id: number };
+    } | null;
 
     if (rawBody?.entries) {
       await setDashboardAccess(dashboardId, rawBody.entries);

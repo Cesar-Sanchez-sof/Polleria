@@ -1,23 +1,20 @@
 import React from "react";
 import {
-  ResponsiveContainer,
-  LineChart,
-  Line,
-  AreaChart,
   Area,
+  AreaChart,
+  CartesianGrid,
+  LabelList,
+  Legend,
+  Line,
+  LineChart,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
   XAxis,
   YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ReferenceLine,
-  LabelList,
 } from "recharts";
-import { type VisualRendererProps, getLegendProps, getMetricFriendlyLabel } from "./renderer-types";
-import {
-  calculateFillOpacity,
-  calculateYAxisDomain,
-} from "@/lib/dashboards/format-utils";
+import { calculateFillOpacity, calculateYAxisDomain } from "@/lib/dashboards/format-utils";
+import { getLegendProps, getMetricFriendlyLabel, type VisualRendererProps } from "./renderer-types";
 
 export function LineAreaRenderer({
   visualType,
@@ -55,7 +52,8 @@ export function LineAreaRenderer({
 
   const handleDotClick = (entry: Record<string, unknown>) => {
     if (!onCrossFilter) return;
-    const rawVal = entry.rawValue !== undefined && entry.rawValue !== null ? entry.rawValue : entry[axisKey];
+    const rawVal =
+      entry.rawValue !== undefined && entry.rawValue !== null ? entry.rawValue : entry[axisKey];
     const displayVal = String(entry[axisKey] ?? rawVal);
     onCrossFilter(axisKey, rawVal, displayVal);
   };
@@ -116,8 +114,16 @@ export function LineAreaRenderer({
               name={getMetricFriendlyLabel(m, fieldLabelsMap)}
               stroke={palette[idx % palette.length]}
               strokeWidth={strokeWidth}
-              dot={showDots ? { r: 3, style: { cursor: onCrossFilter ? "pointer" : "default" } } : false}
-              activeDot={{ r: 5, onClick: (_: unknown, payload: unknown) => handleDotClick((payload as { payload: Record<string, unknown> }).payload) }}
+              dot={
+                showDots
+                  ? { r: 3, style: { cursor: onCrossFilter ? "pointer" : "default" } }
+                  : false
+              }
+              activeDot={{
+                r: 5,
+                onClick: (_: unknown, payload: unknown) =>
+                  handleDotClick((payload as { payload: Record<string, unknown> }).payload),
+              }}
               isAnimationActive={false}
             >
               {dataLabelsShow && (

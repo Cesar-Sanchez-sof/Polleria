@@ -1,35 +1,35 @@
 "use client";
 
-import React, { useState, useMemo, useTransition, useEffect } from "react";
-import Link from "next/link";
-import { useSearchParams, useRouter, usePathname } from "next/navigation";
+import type { DashboardSection } from "@prisma/client";
 import {
-  LayoutDashboard,
-  Star,
   ChevronDown,
   ChevronRight,
-  Search,
-  Plus,
   Folder,
   Layers,
+  LayoutDashboard,
+  Plus,
+  Search,
   Sparkles,
+  Star,
 } from "lucide-react";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import React, { useEffect, useMemo, useState, useTransition } from "react";
+import { toast } from "sonner";
+import { createSectionAction } from "@/app/dashboards/config/actions";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
-import { Input } from "@/components/ui/input";
 import {
   Dialog,
   DialogContent,
-  DialogHeader,
-  DialogTitle,
   DialogDescription,
   DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/ui/dialog";
-import { createSectionAction } from "@/app/dashboards/config/actions";
-import type { DashboardSection } from "@prisma/client";
+import { Input } from "@/components/ui/input";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Separator } from "@/components/ui/separator";
 import type { DashboardWithSection } from "@/lib/services/settings/dashboard.service";
-import { toast } from "sonner";
 
 interface DashboardSidebarProps {
   sections: DashboardSection[];
@@ -109,9 +109,7 @@ export function DashboardSidebar({ sections, dashboards }: DashboardSidebarProps
     if (!search.trim()) return dashboards;
     const query = search.toLowerCase();
     return dashboards.filter(
-      (d) =>
-        d.name.toLowerCase().includes(query) ||
-        d.section?.name.toLowerCase().includes(query)
+      (d) => d.name.toLowerCase().includes(query) || d.section?.name.toLowerCase().includes(query),
     );
   }, [dashboards, search]);
 
@@ -188,7 +186,9 @@ export function DashboardSidebar({ sections, dashboards }: DashboardSidebarProps
 
               {favoriteDashboards.length === 0 ? (
                 <p className="px-3 py-1.5 text-[11px] text-muted-foreground italic">
-                  {search ? "Sin coincidencias" : "Marca tableros con la estrella para acceso rápido"}
+                  {search
+                    ? "Sin coincidencias"
+                    : "Marca tableros con la estrella para acceso rápido"}
                 </p>
               ) : (
                 <div className="space-y-0.5">
@@ -207,7 +207,9 @@ export function DashboardSidebar({ sections, dashboards }: DashboardSidebarProps
                         <div className="flex items-center gap-2 min-w-0">
                           <LayoutDashboard
                             className={`size-3.5 shrink-0 ${
-                              isActive ? "text-primary" : "text-muted-foreground group-hover:text-primary"
+                              isActive
+                                ? "text-primary"
+                                : "text-muted-foreground group-hover:text-primary"
                             }`}
                           />
                           <span className="truncate">{d.name}</span>
@@ -316,8 +318,8 @@ export function DashboardSidebar({ sections, dashboards }: DashboardSidebarProps
                                     isFav
                                       ? "fill-amber-400 text-amber-500"
                                       : isActive
-                                      ? "text-primary/60"
-                                      : "text-muted-foreground"
+                                        ? "text-primary/60"
+                                        : "text-muted-foreground"
                                   }`}
                                 />
                               </button>
@@ -418,9 +420,7 @@ export function DashboardSidebar({ sections, dashboards }: DashboardSidebarProps
             </DialogHeader>
 
             <div className="py-4 space-y-3">
-              <label className="text-xs font-semibold text-foreground">
-                Nombre de la sección
-              </label>
+              <label className="text-xs font-semibold text-foreground">Nombre de la sección</label>
               <Input
                 required
                 autoFocus

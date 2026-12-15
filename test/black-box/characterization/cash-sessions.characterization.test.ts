@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
 import { NextRequest } from "next/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => ({
   cashRegisterFindFirst: vi.fn(),
@@ -42,6 +42,9 @@ vi.mock("@/lib/prisma", () => ({
       findUnique: m.userFindUnique,
       findFirst: m.userFindFirst,
     },
+    // Sin pedidos activos ni ítems pendientes: el cierre de caja no se bloquea.
+    salesOrder: { findMany: async () => [] },
+    orderItem: { findMany: async () => [] },
   },
 }));
 
@@ -55,9 +58,9 @@ vi.mock("@/lib/services/accounting/accounting-posting.service", () => ({
   postCashSessionClosingJournalEntries: m.postCashSessionClosingJournalEntries,
 }));
 
-import { GET as getCashSession, POST as postOpenCashSession } from "@/app/api/cash-sessions/route";
-import { POST as postMovement } from "@/app/api/cash-sessions/movements/route";
 import { POST as postCloseSession } from "@/app/api/cash-sessions/[id]/close/route";
+import { POST as postMovement } from "@/app/api/cash-sessions/movements/route";
+import { GET as getCashSession, POST as postOpenCashSession } from "@/app/api/cash-sessions/route";
 
 describe("Characterization: Cash Sessions Domain Handlers", () => {
   beforeEach(() => {
@@ -186,7 +189,7 @@ describe("Characterization: Cash Sessions Domain Handlers", () => {
       expect(json.journalEntryId).toBe(701);
       expect(m.postCashSessionOpeningJournalEntry).toHaveBeenCalledWith(
         expect.anything(),
-        expect.objectContaining({ sessionId: 12, initialAmount: 250 })
+        expect.objectContaining({ sessionId: 12, initialAmount: 250 }),
       );
     });
   });
@@ -228,7 +231,7 @@ describe("Characterization: Cash Sessions Domain Handlers", () => {
       expect(json.journalEntryId).toBe(705);
       expect(m.postCashMovementExpenseJournalEntry).toHaveBeenCalledWith(
         expect.anything(),
-        expect.objectContaining({ sessionId: 12, amount: 35.5 })
+        expect.objectContaining({ sessionId: 12, amount: 35.5 }),
       );
     });
   });
@@ -289,7 +292,9 @@ describe("Characterization: Cash Sessions Domain Handlers", () => {
       const json = await res.json();
 
       expect(res.status).toBe(200);
-      expect(json.message).toBe("Cierre y arqueo de caja registrado y enviado a contabilidad exitosamente.");
+      expect(json.message).toBe(
+        "Cierre y arqueo de caja registrado y enviado a contabilidad exitosamente.",
+      );
       expect(json.journalEntryIds).toEqual([801, 802]);
       expect(m.postCashSessionClosingJournalEntries).toHaveBeenCalled();
     });

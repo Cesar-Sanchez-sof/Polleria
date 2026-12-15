@@ -1,16 +1,16 @@
-import { prisma } from "@/lib/prisma";
-import { logAudit } from "@/lib/services/security/audit.service";
 import { currentActor } from "@/lib/auth/audit-actor";
 import {
   ACCOUNT_SELECT,
+  AccountApi,
   getDescendantsOf,
   HierarchyNode,
   isDuplicateCodeError,
   toAccountApi,
   validateAccount,
-  AccountApi,
 } from "@/lib/chart-of-accounts";
-import { ValidationError, NotFoundError, ConflictError } from "@/lib/http/errors";
+import { ConflictError, NotFoundError, ValidationError } from "@/lib/http/errors";
+import { prisma } from "@/lib/prisma";
+import { logAudit } from "@/lib/services/security/audit.service";
 
 export class AccountValidationError extends ValidationError {
   constructor(public errors: string[]) {
@@ -65,10 +65,7 @@ export async function getAccountByIdDomain(idParam: string): Promise<AccountApi>
 /**
  * Registra una nueva cuenta contable.
  */
-export async function createAccountDomain(
-  body: unknown,
-  ipAddress?: string
-): Promise<AccountApi> {
+export async function createAccountDomain(body: unknown, ipAddress?: string): Promise<AccountApi> {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     throw new ValidationError("El cuerpo de la petición no es un JSON válido.");
   }
@@ -130,7 +127,9 @@ export async function createAccountDomain(
       entity: "Cuenta contable",
       entityId: createdAccount.id,
       description: `Creó la cuenta contable ${code} - ${values.name}`,
-      details: { after: { code, name: values.name, type, parentId, active: values.active ?? true } },
+      details: {
+        after: { code, name: values.name, type, parentId, active: values.active ?? true },
+      },
       ipAddress,
     });
 
@@ -149,7 +148,7 @@ export async function createAccountDomain(
 export async function updateAccountDomain(
   idParam: string,
   body: unknown,
-  ipAddress?: string
+  ipAddress?: string,
 ): Promise<AccountApi> {
   const accountId = Number.parseInt(idParam, 10);
   if (Number.isNaN(accountId)) {
@@ -202,9 +201,7 @@ export async function updateAccountDomain(
 
   const needsParentValidation =
     finalParentId !== null &&
-    ((changesParent && finalParentId !== accountId) ||
-      typeChanged ||
-      values.active === true);
+    ((changesParent && finalParentId !== accountId) || typeChanged || values.active === true);
 
   const parentAccount = needsParentValidation
     ? await prisma.accountingAccount.findUnique({
@@ -221,14 +218,18 @@ export async function updateAccountDomain(
         errors.push("La cuenta padre está inactiva: actívala antes de mover la cuenta.");
       }
       if (parentAccount.type !== finalType) {
-        errors.push(`La subcuenta debe tener el mismo tipo que su cuenta padre (${parentAccount.type}).`);
+        errors.push(
+          `La subcuenta debe tener el mismo tipo que su cuenta padre (${parentAccount.type}).`,
+        );
       }
       if (nodes && getDescendantsOf(accountId, nodes).includes(finalParentId as number)) {
         errors.push("La cuenta padre no puede ser una subcuenta de la misma cuenta.");
       }
     } else {
       if (typeChanged && parentAccount.type !== finalType) {
-        errors.push(`La subcuenta debe tener el mismo tipo que su cuenta padre (${parentAccount.type}).`);
+        errors.push(
+          `La subcuenta debe tener el mismo tipo que su cuenta padre (${parentAccount.type}).`,
+        );
       }
       if (values.active === true && !parentAccount.active) {
         errors.push("No se puede activar una cuenta cuya cuenta padre está inactiva.");
@@ -242,7 +243,9 @@ export async function updateAccountDomain(
       select: { id: true },
     });
     if (activeChild) {
-      errors.push("No se puede desactivar una cuenta con subcuentas activas: desactívalas primero.");
+      errors.push(
+        "No se puede desactivar una cuenta con subcuentas activas: desactívalas primero.",
+      );
     }
   }
 
@@ -293,7 +296,7 @@ export async function updateAccountDomain(
       throw new ConflictError(
         values.code
           ? `Ya existe una cuenta contable con el código ${values.code}.`
-          : "Ya existe una cuenta contable con ese código."
+          : "Ya existe una cuenta contable con ese código.",
       );
     }
     throw error;

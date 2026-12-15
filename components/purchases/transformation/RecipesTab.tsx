@@ -1,23 +1,22 @@
 "use client";
 
-import React, { useState } from "react";
+import {
+  AlertTriangle,
+  ArrowRight,
+  Edit2,
+  Package,
+  Plus,
+  Power,
+  Sparkles,
+  Trash2,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
+import React, { useState } from "react";
+import { toast } from "sonner";
 import { DataTable, type DataTableColumn } from "@/components/shared/DataTable";
 import { RowActions } from "@/components/shared/RowActions";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
-import {
-  RecipeDialog,
-  RecipeProductItem,
-  TransformationRecipeItem,
-} from "./RecipeDialog";
-import {
-  toggleTransformationRecipe,
-  deleteTransformationRecipe,
-} from "@/lib/services/purchases/transformation";
-import { toast } from "sonner";
-import { Plus, Edit2, Power, ArrowRight, Sparkles, Trash2, AlertTriangle, Package } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -26,6 +25,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Spinner } from "@/components/ui/spinner";
+import {
+  deleteTransformationRecipe,
+  toggleTransformationRecipe,
+} from "@/lib/services/purchases/transformation";
+import { errorMessage } from "@/lib/utils/error-message";
+import { RecipeDialog, RecipeProductItem, TransformationRecipeItem } from "./RecipeDialog";
 
 interface RecipesTabProps {
   recipes: TransformationRecipeItem[];
@@ -35,8 +41,9 @@ interface RecipesTabProps {
 export function RecipesTab({ recipes, products }: RecipesTabProps) {
   const router = useRouter();
   const [recipeDialogOpen, setRecipeDialogOpen] = useState(false);
-  const [selectedRecipeToEdit, setSelectedRecipeToEdit] =
-    useState<TransformationRecipeItem | null>(null);
+  const [selectedRecipeToEdit, setSelectedRecipeToEdit] = useState<TransformationRecipeItem | null>(
+    null,
+  );
   const [togglingId, setTogglingId] = useState<number | null>(null);
   const [recipeToDelete, setRecipeToDelete] = useState<TransformationRecipeItem | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -55,12 +62,10 @@ export function RecipesTab({ recipes, products }: RecipesTabProps) {
     setTogglingId(recipe.id);
     try {
       await toggleTransformationRecipe(recipe.productId, !recipe.active);
-      toast.success(
-        `Receta ${!recipe.active ? "activada" : "desactivada"} exitosamente`
-      );
+      toast.success(`Receta ${!recipe.active ? "activada" : "desactivada"} exitosamente`);
       router.refresh();
-    } catch (err: any) {
-      toast.error(err.message || "Error al cambiar estado de la receta");
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "Error al cambiar estado de la receta"));
     } finally {
       setTogglingId(null);
     }
@@ -74,8 +79,8 @@ export function RecipesTab({ recipes, products }: RecipesTabProps) {
       toast.success("Receta eliminada exitosamente");
       setRecipeToDelete(null);
       router.refresh();
-    } catch (err: any) {
-      toast.error(err.message || "Error al eliminar la receta");
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "Error al eliminar la receta"));
     } finally {
       setDeleting(false);
     }
@@ -140,7 +145,12 @@ export function RecipesTab({ recipes, products }: RecipesTabProps) {
           <RowActions
             size="sm"
             actions={[
-              { key: "edit", label: "Editar receta", icon: <Edit2 />, onClick: () => handleOpenEdit(r) },
+              {
+                key: "edit",
+                label: "Editar receta",
+                icon: <Edit2 />,
+                onClick: () => handleOpenEdit(r),
+              },
               {
                 key: "toggle",
                 label: r.active ? "Desactivar receta" : "Activar receta",
@@ -149,7 +159,14 @@ export function RecipesTab({ recipes, products }: RecipesTabProps) {
                 disabled: isToggling,
                 onClick: () => handleToggleActive(r),
               },
-              { key: "delete", label: "Eliminar receta", icon: <Trash2 />, tone: "rose", hidden: !canDelete, onClick: () => setRecipeToDelete(r) },
+              {
+                key: "delete",
+                label: "Eliminar receta",
+                icon: <Trash2 />,
+                tone: "rose",
+                hidden: !canDelete,
+                onClick: () => setRecipeToDelete(r),
+              },
             ]}
           />
         );
@@ -170,7 +187,11 @@ export function RecipesTab({ recipes, products }: RecipesTabProps) {
           </p>
         </div>
 
-        <Button onClick={handleOpenCreate} size="sm" className="h-8 text-xs flex items-center gap-1.5">
+        <Button
+          onClick={handleOpenCreate}
+          size="sm"
+          className="h-8 text-xs flex items-center gap-1.5"
+        >
           <Plus className="h-3.5 w-3.5" /> Nueva Receta
         </Button>
       </div>
@@ -183,7 +204,7 @@ export function RecipesTab({ recipes, products }: RecipesTabProps) {
         emptyState={{
           icon: <Sparkles className="h-7 w-7" />,
           title: "No hay recetas de transformación configuradas.",
-          description: "Pulsa \"Nueva Receta\" para crear la primera.",
+          description: 'Pulsa "Nueva Receta" para crear la primera.',
         }}
       />
 
@@ -196,10 +217,7 @@ export function RecipesTab({ recipes, products }: RecipesTabProps) {
       />
 
       {/* Diálogo de Confirmación para Eliminar Receta */}
-      <Dialog
-        open={!!recipeToDelete}
-        onOpenChange={(open) => !open && setRecipeToDelete(null)}
-      >
+      <Dialog open={!!recipeToDelete} onOpenChange={(open) => !open && setRecipeToDelete(null)}>
         <DialogContent className="sm:max-w-[420px]">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-destructive">
@@ -223,7 +241,10 @@ export function RecipesTab({ recipes, products }: RecipesTabProps) {
                 <span className="text-muted-foreground">Ingredientes:</span>
                 <span className="font-semibold font-mono text-right">
                   {recipeToDelete.ingredients
-                    .map((i) => `${i.quantityRequired} ${i.ingredient.unitOfMeasure} ${i.ingredient.name}`)
+                    .map(
+                      (i) =>
+                        `${i.quantityRequired} ${i.ingredient.unitOfMeasure} ${i.ingredient.name}`,
+                    )
                     .join(" + ")}
                 </span>
               </div>

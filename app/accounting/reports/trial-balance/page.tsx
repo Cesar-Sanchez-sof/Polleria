@@ -1,24 +1,22 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Card } from "@/components/ui/card";
 import { ListChecks } from "lucide-react";
-import { ModuleHeader } from "@/components/shared/ModuleHeader";
-import { TrialBalanceFilters } from "./components/TrialBalanceFilters";
-import { TrialBalanceTable } from "./components/TrialBalanceTable";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ReportInterpreterButton } from "@/components/accounting/ReportInterpreterButton";
+import { ModuleHeader } from "@/components/shared/ModuleHeader";
+import { Card } from "@/components/ui/card";
+import { formatDateToIso } from "@/lib/dates";
 import {
   getTrialBalance,
   type TrialBalanceStatement,
 } from "@/lib/services/accounting/trial-balance.service";
-import { formatDateToIso } from "@/lib/dates";
+import { TrialBalanceFilters } from "./components/TrialBalanceFilters";
+import { TrialBalanceTable } from "./components/TrialBalanceTable";
 
 function todayIso(): string {
   const now = new Date();
   return formatDateToIso(
-    new Date(
-      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
-    ),
+    new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())),
   );
 }
 
@@ -34,16 +32,11 @@ function firstDayOfMonthIso(iso: string): string {
  */
 export default function TrialBalancePage() {
   const today = useMemo(() => todayIso(), []);
-  const defaultPeriod = useMemo(
-    () => ({ from: firstDayOfMonthIso(today), to: today }),
-    [today],
-  );
+  const defaultPeriod = useMemo(() => ({ from: firstDayOfMonthIso(today), to: today }), [today]);
 
   const [from, setFrom] = useState<string>(defaultPeriod.from);
   const [to, setTo] = useState<string>(defaultPeriod.to);
-  const [statement, setStatement] = useState<TrialBalanceStatement | null>(
-    null,
-  );
+  const [statement, setStatement] = useState<TrialBalanceStatement | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const requestRef = useRef(0);
@@ -62,11 +55,7 @@ export default function TrialBalancePage() {
     } catch (e) {
       if (request !== requestRef.current) return;
       setStatement(null);
-      setError(
-        e instanceof Error
-          ? e.message
-          : "No se pudo generar el Balance de Comprobación.",
-      );
+      setError(e instanceof Error ? e.message : "No se pudo generar el Balance de Comprobación.");
     } finally {
       if (request === requestRef.current) setLoading(false);
     }
@@ -97,16 +86,11 @@ export default function TrialBalancePage() {
         subtitle="Saldos iniciales, movimiento del periodo y saldos finales por elemento del plan contable."
         icon={ListChecks}
         iconClassName="bg-slate-900 text-white"
-
         primaryButton={
           <ReportInterpreterButton
             reportType="trial-balance"
             reportTitle="Balance de Comprobación"
-            periodOrCutOff={
-              statement && !invalidRange
-                ? statement.periodLabel
-                : `${from} al ${to}`
-            }
+            periodOrCutOff={statement && !invalidRange ? statement.periodLabel : `${from} al ${to}`}
             getData={() => statement}
             disabled={loading || !statement}
           />
@@ -115,9 +99,7 @@ export default function TrialBalancePage() {
         <span className="bg-slate-100 px-2.5 py-1.5 rounded-lg text-xs text-slate-500">
           Periodo:{" "}
           <span className="font-semibold text-slate-900">
-            {statement && !invalidRange
-              ? statement.periodLabel
-              : `${from} al ${to}`}
+            {statement && !invalidRange ? statement.periodLabel : `${from} al ${to}`}
           </span>
         </span>
       </ModuleHeader>
@@ -135,11 +117,7 @@ export default function TrialBalancePage() {
               isCustomPeriod={isCustomPeriod}
               invalidRange={invalidRange}
             />
-            <TrialBalanceTable
-              statement={statement}
-              loading={loading}
-              error={displayedError}
-            />
+            <TrialBalanceTable statement={statement} loading={loading} error={displayedError} />
           </Card>
         </div>
       </main>

@@ -8,8 +8,8 @@
  *   k6 run -e PROFILE=spike test/load/k6-full-stress.js
  */
 
+import { check, group, sleep } from "k6";
 import http from "k6/http";
-import { check, sleep, group } from "k6";
 import { Rate, Trend } from "k6/metrics";
 import { buildCatalogUrls } from "./api-catalog.mjs";
 
@@ -98,7 +98,7 @@ export function setup() {
   const loginRes = http.post(
     `${BASE_URL}/api/auth/login`,
     JSON.stringify({ username: AUTH_USER, password: AUTH_PASS }),
-    { headers: { "Content-Type": "application/json" } }
+    { headers: { "Content-Type": "application/json" } },
   );
 
   check(loginRes, {
@@ -107,7 +107,9 @@ export function setup() {
 
   const cookieHeader = extractSessionCookie(loginRes);
   if (!cookieHeader) {
-    throw new Error(`No se pudo autenticar en ${BASE_URL}/api/auth/login (HTTP ${loginRes.status})`);
+    throw new Error(
+      `No se pudo autenticar en ${BASE_URL}/api/auth/login (HTTP ${loginRes.status})`,
+    );
   }
 
   const headers = { Cookie: cookieHeader };
@@ -153,7 +155,12 @@ export function runApiSweep(data) {
     const requests = [];
     for (let i = 0; i < batchSize; i++) {
       const target = data.readUrls[(startIdx + i) % data.readUrls.length];
-      requests.push(["GET", `${BASE_URL}${target.url}`, null, { headers, tags: { domain: target.domain, route: target.route } }]);
+      requests.push([
+        "GET",
+        `${BASE_URL}${target.url}`,
+        null,
+        { headers, tags: { domain: target.domain, route: target.route } },
+      ]);
     }
 
     const responses = http.batch(requests);
@@ -172,7 +179,7 @@ export function runAuthContention() {
   const res = http.post(
     `${BASE_URL}/api/auth/login`,
     JSON.stringify({ username: AUTH_USER, password: AUTH_PASS }),
-    { headers: { "Content-Type": "application/json" }, tags: { scenario: "auth_cpu" } }
+    { headers: { "Content-Type": "application/json" }, tags: { scenario: "auth_cpu" } },
   );
   authLoginDuration.add(res.timings.duration);
   unexpected5xxRate.add(res.status >= 500 || res.status === 0);

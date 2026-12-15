@@ -2,7 +2,11 @@
 
 import { StatusBadge, type StatusBadgeTone } from "@/components/shared/StatusBadge";
 import type { ContractPhase } from "@/lib/services/hr/contracts.service";
-import type { AdvanceStatusCode, AttendanceStatus, RequestStatusCode } from "@/lib/services/hr/labor-rules";
+import type {
+  AdvanceStatusCode,
+  AttendanceStatus,
+  RequestStatusCode,
+} from "@/lib/services/hr/labor-rules";
 import { ADVANCE_STATUS_LABEL } from "@/lib/services/hr/labor-rules";
 
 const PHASE_TONE: Record<ContractPhase, StatusBadgeTone> = {

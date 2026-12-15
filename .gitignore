@@ -46,6 +46,7 @@ next-env.d.ts
 
 # local storage
 /public/storage/
+/storage/private/
 
 # AI tools & agents
 .agents/
@@ -67,6 +68,9 @@ ai-service/perf_results/
 
 # Playwright
 test/playwright-results/
+test/functional/.auth/
+test-results/
+test/playwright-latest.json
 playwright-report/
 blob-report/
 playwright/.cache/

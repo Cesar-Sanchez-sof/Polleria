@@ -1,7 +1,15 @@
 "use client";
 
+import {
+  Droplet,
+  Home,
+  LayoutGrid,
+  MousePointerClick,
+  Navigation,
+  Palette,
+  PanelsTopLeft,
+} from "lucide-react";
 import type { ReactNode } from "react";
-import { Home, LayoutGrid, Droplet, MousePointerClick, Navigation, Palette, PanelsTopLeft } from "lucide-react";
 import { ModuleHeader } from "@/components/shared/ModuleHeader";
 import { NavTree, type NavTreeNode } from "@/components/shared/NavTree";
 import { entryHref, STYLE_GUIDE_CATEGORIES } from "@/components/style-guide/registry";
@@ -32,7 +40,6 @@ const TREE_NODES: readonly NavTreeNode[] = [
 
 /** Style guide shell: inner navigation tree on the left, the selected page on the right. */
 export default function StyleGuideLayout({ children }: Readonly<{ children: ReactNode }>) {
-
   return (
     <div className="min-h-screen">
       <ModuleHeader

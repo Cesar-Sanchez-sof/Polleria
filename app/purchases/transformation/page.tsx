@@ -1,10 +1,10 @@
 import React from "react";
+import { TransformationView } from "@/components/purchases/transformation/TransformationView";
 import { getProducts } from "@/lib/services/purchases/product";
 import {
   getTransformationRecipes,
   getTransformations,
 } from "@/lib/services/purchases/transformation";
-import { TransformationView } from "@/components/purchases/transformation/TransformationView";
 
 export const dynamic = "force-dynamic";
 

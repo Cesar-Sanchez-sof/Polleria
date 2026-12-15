@@ -3,19 +3,19 @@
 import React from "react";
 import { Label } from "@/components/ui/label";
 import {
-  VISUAL_CATEGORIES,
-  getVisualsByCategory,
   getVisualRegistryEntry,
+  getVisualsByCategory,
+  VISUAL_CATEGORIES,
 } from "@/lib/dashboards/visual-registry";
-import { WellSection } from "./wells/WellSection";
+import type { VisualType } from "@/lib/dashboards/widget-schema";
+import type { CatalogField } from "@/lib/hooks/use-visual-data";
+import { useDashboardEditorStore } from "@/lib/store/dashboard-editor-store";
+import { FieldsTreeSection } from "./FieldsTreeSection";
+import { DateRangeWellSection } from "./wells/DateRangeWellSection";
 import { GranularitySelector } from "./wells/GranularitySelector";
 import { MeasuresWellSection } from "./wells/MeasuresWellSection";
-import { DateRangeWellSection } from "./wells/DateRangeWellSection";
 import { SortAndLimitSection } from "./wells/SortAndLimitSection";
-import { FieldsTreeSection } from "./FieldsTreeSection";
-import { useDashboardEditorStore } from "@/lib/store/dashboard-editor-store";
-import type { CatalogField } from "@/lib/hooks/use-visual-data";
-import type { VisualType } from "@/lib/dashboards/widget-schema";
+import { WellSection } from "./wells/WellSection";
 
 export function VisualTab({
   widgetId,
@@ -268,13 +268,19 @@ export function VisualTab({
         {isKpiTrend && (
           <div className="flex items-center justify-between p-2 rounded-lg border border-border/80 bg-muted/15">
             <div className="flex flex-col">
-              <span className="text-xs font-semibold text-foreground">Comparar vs período anterior</span>
-              <span className="text-[10px] text-muted-foreground">Calcula delta porcentual (verde/rojo)</span>
+              <span className="text-xs font-semibold text-foreground">
+                Comparar vs período anterior
+              </span>
+              <span className="text-[10px] text-muted-foreground">
+                Calcula delta porcentual (verde/rojo)
+              </span>
             </div>
             <input
               type="checkbox"
               checked={dataConfig.compare === "previousPeriod"}
-              onChange={(e) => updateWidgetCompare(widgetId, e.target.checked ? "previousPeriod" : undefined)}
+              onChange={(e) =>
+                updateWidgetCompare(widgetId, e.target.checked ? "previousPeriod" : undefined)
+              }
               className="size-4 rounded accent-primary cursor-pointer"
             />
           </div>

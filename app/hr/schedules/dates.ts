@@ -1,10 +1,42 @@
 /** Utilidades de fechas "YYYY-MM-DD" para el calendario semanal (siempre en UTC, sin desfases por zona horaria). */
 
 export const DAYS_SHORT = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"] as const;
-const DAYS_LONG = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"] as const;
-const MONTHS_SHORT = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"] as const;
+const DAYS_LONG = [
+  "lunes",
+  "martes",
+  "miércoles",
+  "jueves",
+  "viernes",
+  "sábado",
+  "domingo",
+] as const;
+const MONTHS_SHORT = [
+  "ene",
+  "feb",
+  "mar",
+  "abr",
+  "may",
+  "jun",
+  "jul",
+  "ago",
+  "sep",
+  "oct",
+  "nov",
+  "dic",
+] as const;
 const MONTHS_LONG = [
-  "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
+  "enero",
+  "febrero",
+  "marzo",
+  "abril",
+  "mayo",
+  "junio",
+  "julio",
+  "agosto",
+  "septiembre",
+  "octubre",
+  "noviembre",
+  "diciembre",
 ] as const;
 
 const toDate = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
@@ -47,7 +79,10 @@ export function formatLongCap(iso: string): string {
 export function formatWeekRange(monday: string): string {
   const a = toDate(monday);
   const b = toDate(addDays(monday, 6));
-  const left = a.getUTCMonth() === b.getUTCMonth() ? `${a.getUTCDate()}` : `${a.getUTCDate()} ${MONTHS_SHORT[a.getUTCMonth()]}`;
+  const left =
+    a.getUTCMonth() === b.getUTCMonth()
+      ? `${a.getUTCDate()}`
+      : `${a.getUTCDate()} ${MONTHS_SHORT[a.getUTCMonth()]}`;
   return `${left} – ${b.getUTCDate()} ${MONTHS_SHORT[b.getUTCMonth()]} ${b.getUTCFullYear()}`;
 }
 

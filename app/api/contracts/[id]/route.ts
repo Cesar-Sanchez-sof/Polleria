@@ -1,17 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readJson, errorResponse } from "@/lib/auth/responses";
 import { authorize } from "@/lib/auth/permissions";
+import { errorResponse, readJson } from "@/lib/auth/responses";
 import {
-  getContract,
-  renewContract,
-  terminateContract,
-  updateContract,
   type ContractData,
   type ContractDto,
+  getContract,
+  renewContract,
   type TerminationData,
+  terminateContract,
+  updateContract,
 } from "@/lib/services/hr/contracts.service";
 import { employeeIdOfUser, verifyModifiableEmployee } from "@/lib/services/hr/employees.service";
-import { auditHr, badRequest, routeId, type IdContext } from "@/lib/services/hr/route-helpers";
+import { auditHr, badRequest, type IdContext, routeId } from "@/lib/services/hr/route-helpers";
 
 export const dynamic = "force-dynamic";
 

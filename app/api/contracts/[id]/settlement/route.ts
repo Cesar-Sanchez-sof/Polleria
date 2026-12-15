@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { errorResponse } from "@/lib/auth/responses";
 import { authorize } from "@/lib/auth/permissions";
-import { readJson } from "@/lib/auth/responses";
+import { errorResponse, readJson } from "@/lib/auth/responses";
+import { auditHr, badRequest, type IdContext, routeId } from "@/lib/services/hr/route-helpers";
+import {
+  postContractSettlement,
+  settlementEntries,
+} from "@/lib/services/hr/settlement-posting.service";
 import { contractSettlement } from "@/lib/services/hr/social-benefits.service";
-import { postContractSettlement, settlementEntries } from "@/lib/services/hr/settlement-posting.service";
-import { auditHr, badRequest, routeId, type IdContext } from "@/lib/services/hr/route-helpers";
 
 export const dynamic = "force-dynamic";
 
@@ -111,7 +113,12 @@ export async function POST(request: NextRequest, ctx: IdContext) {
       entity: "Liquidación",
       entityId: id,
       description: `Registró la liquidación de ${result.settlement.employee_name}: neto S/ ${result.settlement.net_total.toFixed(2)} (${result.journal_entries.map((j) => j.code).join(", ")})`,
-      details: { after: { net_total: result.settlement.net_total, journal_entries: result.journal_entries.map((j) => j.code) } },
+      details: {
+        after: {
+          net_total: result.settlement.net_total,
+          journal_entries: result.journal_entries.map((j) => j.code),
+        },
+      },
     });
     return NextResponse.json(result);
   } catch (e) {
