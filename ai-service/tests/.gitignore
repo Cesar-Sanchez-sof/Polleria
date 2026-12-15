@@ -1,0 +1,6 @@
+# Artefactos locales de ejecución de pruebas (nunca se versionan)
+__pycache__/
+.pytest_cache/
+*.pyc
+resultados/tmp/
+*.raw.xml

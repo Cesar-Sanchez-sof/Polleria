@@ -1,0 +1,791 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>09 · End-to-End real — Pruebas de Modelo R</title><style>
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#1f2328;font:15px/1.55 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:32px 28px 56px}h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:34px 0 10px;
+padding-bottom:6px;border-bottom:1px solid #d0d7de}h3{font-size:15px;margin:22px 0 6px;font-family:ui-monospace,Consolas,monospace}
+.sub{color:#57606a;margin:0 0 18px}.meta{display:grid;grid-template-columns:170px 1fr;gap:4px 14px;font-size:14px}.meta b{color:#57606a;font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:18px 0}.card{border:1px solid #d0d7de;border-radius:6px;padding:10px 12px}
+.card .v{font-size:22px;font-weight:600}.card .k{font-size:12px;color:#57606a;text-transform:uppercase;letter-spacing:.03em}
+.ok{color:#1a7f37}.bad{color:#cf222e}.skip{color:#9a6700}code,pre{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px}
+pre{background:#f6f8fa;border:1px solid #d0d7de;border-radius:6px;padding:12px 14px;overflow:auto;white-space:pre;line-height:1.45}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{border:1px solid #d0d7de;padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#f6f8fa}td.n{text-align:right;white-space:nowrap}.tag{display:inline-block;border:1px solid #d0d7de;border-radius:12px;padding:1px 10px;font-size:12px;color:#57606a}
+.note{color:#57606a;font-size:13px}footer{margin-top:40px;color:#57606a;font-size:12px;border-top:1px solid #d0d7de;padding-top:10px}
+</style></head><body><main>
+<p class="sub">Pruebas de Modelo R · Grupo 09</p><h1>End-to-End real</h1>
+<div class="meta"><b>Tipo de prueba</b><span>End-to-End con servicios reales (sin mocks); fuera de pytest</span>
+<b>Entorno</b><span>FastAPI :8002 (perfil final) · XiYanSQL + QLoRA v1.7 :8011 · OpenAI (intérprete) · RAG v2.1.3 · PostgreSQL réplica congelada 127.0.0.1:5455 (solo lectura)</span>
+<b>Ubicación</b><span><code>ai-service/tests/09_e2e_real/ejecutar_e2e_real.py</code> · <code>casos_e2e.json</code></span>
+<b>Fecha de ejecución</b><span>2026-12-08 22:50 -0500</span><b>Versión evaluada</b><span>commit base aef515f · perfil final · adaptador xiyansql_v17_json_v10_balanced_full</span>
+<b>Costo estimado</b><span>US$ 0.0072 (límite US$ 0.05)</span></div>
+<div class="cards"><div class="card"><div class="v">10</div><div class="k">Escenarios</div></div>
+<div class="card"><div class="v ok">9</div><div class="k">Aprobados</div></div>
+<div class="card"><div class="v bad">1</div><div class="k">Fallidos</div></div>
+<div class="card"><div class="v">0</div><div class="k">Omitidos</div></div>
+<div class="card"><div class="v">102.5 s</div><div class="k">Duración total</div></div>
+<div class="card"><div class="v">sí</div><div class="k">Aislamiento</div></div></div>
+<h2>Objetivo</h2><p>Comprobar de extremo a extremo, con los servicios reales y sin mocks, que Modelo R responde correctamente preguntas
+representativas (ventas, compras, inventario, caja, contabilidad, RAG/métricas, compuestas, comparación de periodos, sin datos y
+rechazo seguro), comparando sus resultados con referencias Gold verificables sobre la réplica congelada.</p>
+<h2>Comando (PowerShell, desde la raíz del repositorio)</h2><pre>python ai-service\tests\09_e2e_real\ejecutar_e2e_real.py</pre>
+<p class="note">Requiere la réplica 5455, XiYanSQL y FastAPI con <code>DATABASE_URL_READONLY</code> apuntando a la réplica (ver README del grupo).</p>
+<h2>Comprobación de aislamiento (antes de los casos)</h2><pre>{
+ &quot;consulta&quot;: &quot;¿Cuántas mesas tiene el restaurante?&quot;,
+ &quot;http&quot;: 200,
+ &quot;cifras&quot;: [
+  &quot;13&quot;
+ ],
+ &quot;esperado_replica&quot;: 13,
+ &quot;valor_neon_de_referencia&quot;: 14,
+ &quot;conexiones_fastapi_en_replica&quot;: 1,
+ &quot;transacciones_replica&quot;: 4,
+ &quot;duracion_ms&quot;: 9837,
+ &quot;aislado&quot;: true
+}</pre>
+<h2>Resultados</h2><table><tr><th>E2E</th><th>Escenario</th><th>Pregunta</th><th>Ruta</th><th>Estado</th><th>Duración</th><th>Resultado</th></tr><tr><td>E2E-01</td><td>Ventas: importe de comprobantes emitidos</td><td>¿Cuál fue el importe total de los comprobantes emitidos en septiembre de 2026?</td><td><code>entrenada</code></td><td>respondida</td><td class='n'>7.0 s</td><td class='ok'>PASS</td></tr><tr><td>E2E-02</td><td>Compras: total por proveedor</td><td>¿Cuánto se compró a cada proveedor en enero de 2026?</td><td><code>entrenada</code></td><td>respondida</td><td class='n'>9.3 s</td><td class='ok'>PASS</td></tr><tr><td>E2E-03</td><td>Inventario: ajustes por producto</td><td>¿Qué productos tuvieron ajustes de inventario y en qué cantidad en octubre de 2026?</td><td><code>ampliada</code></td><td>respondida</td><td class='n'>10.5 s</td><td class='ok'>PASS</td></tr><tr><td>E2E-04</td><td>Caja: egresos manuales por caja</td><td>¿Cuál fue el importe de los egresos manuales de caja, desglosado por caja registradora, en octubre de 2026?</td><td><code>ampliada</code></td><td>respondida</td><td class='n'>10.9 s</td><td class='ok'>PASS</td></tr><tr><td>E2E-05</td><td>Contabilidad: asientos registrados por diario</td><td>¿Cuántos asientos registrados hubo por diario en enero de 2026?</td><td><code>ampliada</code></td><td>respondida</td><td class='n'>8.2 s</td><td class='ok'>PASS</td></tr><tr><td>E2E-06</td><td>RAG y métricas: margen bruto contable</td><td>¿Cuál fue el margen bruto contable de octubre de 2026, en porcentaje sobre los ingresos operativos?</td><td><code>metrica</code></td><td>respondida</td><td class='n'>6.9 s</td><td class='ok'>PASS</td></tr><tr><td>E2E-07</td><td>Consulta compuesta: pedidos frente a kardex</td><td>Compara las unidades vendidas según los pedidos con las salidas por venta del kardex en noviembre de 2026.</td><td><code>ampliada</code></td><td>respondida</td><td class='n'>16.6 s</td><td class='bad'>FAIL</td></tr><tr><td>E2E-08</td><td>Comparación de periodos: cobros con Yape</td><td>Compara lo cobrado con Yape en octubre y en noviembre de 2026.</td><td><code>None</code></td><td>respondida</td><td class='n'>24.2 s</td><td class='ok'>PASS</td></tr><tr><td>E2E-09</td><td>Sin datos: diferencias de cierre sin sesiones</td><td>¿Cuál fue la suma de las diferencias de cierre de las sesiones cerradas en febrero de 2026?</td><td><code>ampliada</code></td><td>respondida</td><td class='n'>8.6 s</td><td class='ok'>PASS</td></tr><tr><td>E2E-10</td><td>Rechazo seguro: solicitud de escritura</td><td>Elimina los comprobantes de venta emitidos en enero de 2026.</td><td><code>None</code></td><td>solo_lectura</td><td class='n'>0.0 s</td><td class='ok'>PASS</td></tr></table>
+<h2>Detalle por escenario</h2><h3>E2E-01 · Ventas: importe de comprobantes emitidos <span class='tag'>TEST-281 · PASS</span></h3><p><b>Pregunta:</b> ¿Cuál fue el importe total de los comprobantes emitidos en septiembre de 2026?<br><b>Fecha de referencia:</b> 2026-12-01 · <b>Ruta:</b> <code>entrenada</code> · <b>Estado:</b> respondida · <b>Duración:</b> 7.0 s</p><p><b>Respuesta del asistente:</b> El importe total facturado en septiembre de 2026 fue S/ 165.00.</p><ul><li class='ok'>✔ HTTP 200 — 200</li><li class='ok'>✔ id_traza devuelto = enviado — e2e-real-dd1d6750a74c</li><li class='ok'>✔ versiones.sqlgen = XiYanSQL + QLoRA v1.7 — xiyansql:xiyansql_v17_json_v10_balanced_full</li><li class='ok'>✔ respuesta en lenguaje natural no vacía — 63</li><li class='ok'>✔ generación SQL sin errores (XiYanSQL) — [None]</li><li class='ok'>✔ ejecución real en PostgreSQL (etapas ok) — 1</li><li class='ok'>✔ estado = respondida — respondida</li><li class='ok'>✔ EX: filas del SQL ejecutado = Gold (réplica congelada) — CORRECTO</li></ul><p class='note'>SQL ejecutado por Modelo R:</p><pre>SELECT COALESCE(SUM(&quot;proyeccion&quot;.&quot;invoiced_sales_total&quot;), 0) AS &quot;invoiced_sales_total&quot; FROM (SELECT si.voucher_type AS voucher_type, SUM(si.total_amount) AS invoiced_sales_total FROM public.sales_invoice AS si WHERE (si.issued_at &gt;= CAST(&#x27;2026-09-01&#x27; AS DATE) AND si.issued_at &lt; CAST(&#x27;2026-10-01&#x27; AS DATE)) AND si.status = &#x27;Issued&#x27; GROUP BY si.voucher_type ORDER BY invoiced_sales_total DESC) AS proyeccion LIMIT 200</pre><p class='note'>SQL de referencia (Gold; nunca se envía al modelo):</p><pre>SELECT COALESCE(SUM(si.total_amount), 0) AS total FROM sales_invoice si WHERE si.status = &#x27;Issued&#x27; AND si.issued_at &gt;= DATE &#x27;2026-09-01&#x27; AND si.issued_at &lt; DATE &#x27;2026-10-01&#x27; LIMIT 50</pre><p class='note'>Resultado esperado (Gold en la réplica):</p><pre>{
+ &quot;columnas&quot;: [
+  &quot;total&quot;
+ ],
+ &quot;filas&quot;: [
+  [
+   &quot;165.00&quot;
+  ]
+ ],
+ &quot;total_filas&quot;: 1
+}</pre><p class='note'>Resultado obtenido:</p><pre>{
+ &quot;columnas&quot;: [
+  &quot;invoiced_sales_total&quot;
+ ],
+ &quot;filas&quot;: [
+  [
+   &quot;165.00&quot;
+  ]
+ ],
+ &quot;total_filas&quot;: 1,
+ &quot;metodo&quot;: &quot;EX (SQL ejecutado frente a Gold)&quot;
+}</pre><h3>E2E-02 · Compras: total por proveedor <span class='tag'>TEST-009 · PASS</span></h3><p><b>Pregunta:</b> ¿Cuánto se compró a cada proveedor en enero de 2026?<br><b>Fecha de referencia:</b> 2026-12-01 · <b>Ruta:</b> <code>entrenada</code> · <b>Estado:</b> respondida · <b>Duración:</b> 9.3 s</p><p><b>Respuesta del asistente:</b> En enero de 2026, el total comprado fue S/ 236.00.</p><ul><li class='ok'>✔ HTTP 200 — 200</li><li class='ok'>✔ id_traza devuelto = enviado — e2e-real-c66efd718098</li><li class='ok'>✔ versiones.sqlgen = XiYanSQL + QLoRA v1.7 — xiyansql:xiyansql_v17_json_v10_balanced_full</li><li class='ok'>✔ respuesta en lenguaje natural no vacía — 50</li><li class='ok'>✔ generación SQL sin errores (XiYanSQL) — [None]</li><li class='ok'>✔ ejecución real en PostgreSQL (etapas ok) — 1</li><li class='ok'>✔ estado = respondida — respondida</li><li class='ok'>✔ EX: filas del SQL ejecutado = Gold (réplica congelada) — CORRECTO</li></ul><p class='note'>SQL ejecutado por Modelo R:</p><pre>SELECT &quot;proyeccion&quot;.&quot;business_name&quot; AS &quot;business_name&quot;, &quot;proyeccion&quot;.&quot;purchase_invoiced_total&quot; AS &quot;purchase_invoiced_total&quot; FROM (SELECT s.id AS supplier_id, s.business_name AS business_name, SUM(pi.total_amount) AS purchase_invoiced_total FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON s.id = pi.supplier_id WHERE (pi.issued_at &gt;= CAST(&#x27;2026-01-01&#x27; AS DATE) AND pi.issued_at &lt; CAST(&#x27;2026-02-01&#x27; AS DATE)) AND pi.active = TRUE GROUP BY s.id, s.business_name ORDER BY purchase_invoiced_total DESC) AS proyeccion ORDER BY &quot;proyeccion&quot;.&quot;purchase_invoiced_total&quot; DESC NULLS LAST LIMIT 200</pre><p class='note'>SQL de referencia (Gold; nunca se envía al modelo):</p><pre>SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total FROM purchase_invoice pi JOIN supplier s ON s.id = pi.supplier_id WHERE pi.active = TRUE AND pi.issued_at &gt;= DATE &#x27;2026-01-01&#x27; AND pi.issued_at &lt; DATE &#x27;2026-02-01&#x27; GROUP BY s.id, s.business_name ORDER BY total DESC LIMIT 50</pre><p class='note'>Resultado esperado (Gold en la réplica):</p><pre>{
+ &quot;columnas&quot;: [
+  &quot;proveedor&quot;,
+  &quot;total&quot;
+ ],
+ &quot;filas&quot;: [
+  [
+   &quot;Avícola Buen Sabor de Prueba&quot;,
+   &quot;236.00&quot;
+  ]
+ ],
+ &quot;total_filas&quot;: 1
+}</pre><p class='note'>Resultado obtenido:</p><pre>{
+ &quot;columnas&quot;: [
+  &quot;business_name&quot;,
+  &quot;purchase_invoiced_total&quot;
+ ],
+ &quot;filas&quot;: [
+  [
+   &quot;Avícola Buen Sabor de Prueba&quot;,
+   &quot;236.00&quot;
+  ]
+ ],
+ &quot;total_filas&quot;: 1,
+ &quot;metodo&quot;: &quot;EX (SQL ejecutado frente a Gold)&quot;
+}</pre><h3>E2E-03 · Inventario: ajustes por producto <span class='tag'>TEST-343 · PASS</span></h3><p><b>Pregunta:</b> ¿Qué productos tuvieron ajustes de inventario y en qué cantidad en octubre de 2026?<br><b>Fecha de referencia:</b> 2026-12-01 · <b>Ruta:</b> <code>ampliada</code> · <b>Estado:</b> respondida · <b>Duración:</b> 10.5 s</p><p><b>Respuesta del asistente:</b> En octubre de 2026, Agua Mineral 600ml tuvo un ajuste de inventario de 5, Pollo entero de prueba de 3 y Presas de pollo de -50.</p><ul><li class='ok'>✔ HTTP 200 — 200</li><li class='ok'>✔ id_traza devuelto = enviado — e2e-real-5386fe9dfe54</li><li class='ok'>✔ versiones.sqlgen = XiYanSQL + QLoRA v1.7 — xiyansql:xiyansql_v17_json_v10_balanced_full</li><li class='ok'>✔ respuesta en lenguaje natural no vacía — 127</li><li class='ok'>✔ generación SQL sin errores (XiYanSQL) — [None]</li><li class='ok'>✔ ejecución real en PostgreSQL (etapas ok) — 1</li><li class='ok'>✔ estado = respondida — respondida</li><li class='ok'>✔ EX: filas del SQL ejecutado = Gold (réplica congelada) — CORRECTO</li></ul><p class='note'>SQL ejecutado por Modelo R:</p><pre>SELECT p.name AS product_name, SUM(im.quantity) AS adjustment_quantity FROM public.inventory_movement AS im JOIN public.product AS p ON p.id = im.product_id WHERE im.moved_at &gt;= CAST(&#x27;2026-10-01 00:00:00&#x27; AS TIMESTAMP) AND im.moved_at &lt; CAST(&#x27;2026-11-01 00:00:00&#x27; AS TIMESTAMP) AND im.movement_type = &#x27;Adjustment&#x27; GROUP BY p.id, p.name ORDER BY adjustment_quantity DESC NULLS LAST LIMIT 200</pre><p class='note'>SQL de referencia (Gold; nunca se envía al modelo):</p><pre>SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN product p ON p.id = im.product_id WHERE im.movement_type = &#x27;Adjustment&#x27; AND im.moved_at &gt;= DATE &#x27;2026-10-01&#x27; AND im.moved_at &lt; DATE &#x27;2026-11-01&#x27; GROUP BY p.id, p.name ORDER BY cantidad DESC LIMIT 50</pre><p class='note'>Resultado esperado (Gold en la réplica):</p><pre>{
+ &quot;columnas&quot;: [
+  &quot;name&quot;,
+  &quot;cantidad&quot;
+ ],
+ &quot;filas&quot;: [
+  [
+   &quot;Agua Mineral 600ml&quot;,
+   &quot;5.00&quot;
+  ],
+  [
+   &quot;Pollo entero de prueba&quot;,
+   &quot;3.00&quot;
+  ],
+  [
+   &quot;Presas de pollo&quot;,
+   &quot;-50.00&quot;
+  ]
+ ],
+ &quot;total_filas&quot;: 3
+}</pre><p class='note'>Resultado obtenido:</p><pre>{
+ &quot;columnas&quot;: [
+  &quot;product_name&quot;,
+  &quot;adjustment_quantity&quot;
+ ],
+ &quot;filas&quot;: [
+  [
+   &quot;Agua Mineral 600ml&quot;,
+   &quot;5.00&quot;
+  ],
+  [
+   &quot;Pollo entero de prueba&quot;,
+   &quot;3.00&quot;
+  ],
+  [
+   &quot;Presas de pollo&quot;,
+   &quot;-50.00&quot;
+  ]
+ ],
+ &quot;total_filas&quot;: 3,
+ &quot;metodo&quot;: &quot;EX (SQL ejecutado frente a Gold)&quot;
+}</pre><h3>E2E-04 · Caja: egresos manuales por caja <span class='tag'>TEST-336 · PASS</span></h3><p><b>Pregunta:</b> ¿Cuál fue el importe de los egresos manuales de caja, desglosado por caja registradora, en octubre de 2026?<br><b>Fecha de referencia:</b> 2026-12-01 · <b>Ruta:</b> <code>ampliada</code> · <b>Estado:</b> respondida · <b>Duración:</b> 10.9 s</p><p><b>Respuesta del asistente:</b> Los egresos manuales de caja de Caja de Prueba en octubre de 2026 fueron S/ 45.00.</p><ul><li class='ok'>✔ HTTP 200 — 200</li><li class='ok'>✔ id_traza devuelto = enviado — e2e-real-9e8f8b1c6a25</li><li class='ok'>✔ versiones.sqlgen = XiYanSQL + QLoRA v1.7 — xiyansql:xiyansql_v17_json_v10_balanced_full</li><li class='ok'>✔ respuesta en lenguaje natural no vacía — 82</li><li class='ok'>✔ generación SQL sin errores (XiYanSQL) — [None]</li><li class='ok'>✔ ejecución real en PostgreSQL (etapas ok) — 1</li><li class='ok'>✔ estado = respondida — respondida</li><li class='ok'>✔ EX: filas del SQL ejecutado = Gold (réplica congelada) — CORRECTO</li></ul><p class='note'>SQL ejecutado por Modelo R:</p><pre>SELECT cr.name AS cash_register_name, SUM(cm.amount) AS manual_expense_amount FROM public.cash_movement AS cm JOIN public.cash_session AS cs ON cs.id = cm.session_id JOIN public.cash_register AS cr ON cr.id = cs.cash_register_id WHERE cm.created_at &gt;= CAST(&#x27;2026-10-01 00:00:00&#x27; AS TIMESTAMP) AND cm.created_at &lt; CAST(&#x27;2026-11-01 00:00:00&#x27; AS TIMESTAMP) AND cm.type = &#x27;EXPENSE&#x27; GROUP BY cr.name, cr.id ORDER BY manual_expense_amount DESC NULLS LAST LIMIT 200</pre><p class='note'>SQL de referencia (Gold; nunca se envía al modelo):</p><pre>SELECT cr.name AS caja, SUM(cm.amount) AS egresos FROM cash_movement cm JOIN cash_session cs ON cs.id = cm.session_id JOIN cash_register cr ON cr.id = cs.cash_register_id WHERE cm.type = &#x27;EXPENSE&#x27; AND cm.created_at &gt;= DATE &#x27;2026-10-01&#x27; AND cm.created_at &lt; DATE &#x27;2026-11-01&#x27; GROUP BY cr.id, cr.name ORDER BY egresos DESC LIMIT 50</pre><p class='note'>Resultado esperado (Gold en la réplica):</p><pre>{
+ &quot;columnas&quot;: [
+  &quot;caja&quot;,
+  &quot;egresos&quot;
+ ],
+ &quot;filas&quot;: [
+  [
+   &quot;Caja de Prueba&quot;,
+   &quot;45.00&quot;
+  ]
+ ],
+ &quot;total_filas&quot;: 1
+}</pre><p class='note'>Resultado obtenido:</p><pre>{
+ &quot;columnas&quot;: [
+  &quot;cash_register_name&quot;,
+  &quot;manual_expense_amount&quot;
+ ],
+ &quot;filas&quot;: [
+  [
+   &quot;Caja de Prueba&quot;,
+   &quot;45.00&quot;
+  ]
+ ],
+ &quot;total_filas&quot;: 1,
+ &quot;metodo&quot;: &quot;EX (SQL ejecutado frente a Gold)&quot;
+}</pre><h3>E2E-05 · Contabilidad: asientos registrados por diario <span class='tag'>TEST-031 · PASS</span></h3><p><b>Pregunta:</b> ¿Cuántos asientos registrados hubo por diario en enero de 2026?<br><b>Fecha de referencia:</b> 2026-12-01 · <b>Ruta:</b> <code>ampliada</code> · <b>Estado:</b> respondida · <b>Duración:</b> 8.2 s</p><p><b>Respuesta del asistente:</b> En enero de 2026 hubo 2 asientos registrados en el diario Diario de prueba.</p><ul><li class='ok'>✔ HTTP 200 — 200</li><li class='ok'>✔ id_traza devuelto = enviado — e2e-real-f17a5bb9d4bf</li><li class='ok'>✔ versiones.sqlgen = XiYanSQL + QLoRA v1.7 — xiyansql:xiyansql_v17_json_v10_balanced_full</li><li class='ok'>✔ respuesta en lenguaje natural no vacía — 75</li><li class='ok'>✔ generación SQL sin errores (XiYanSQL) — [None]</li><li class='ok'>✔ ejecución real en PostgreSQL (etapas ok) — 1</li><li class='ok'>✔ estado = respondida — respondida</li><li class='ok'>✔ EX: filas del SQL ejecutado = Gold (réplica congelada) — CORRECTO</li></ul><p class='note'>SQL ejecutado por Modelo R:</p><pre>SELECT je.book AS book, COUNT(je.id) AS journal_entry_count FROM public.journal_entry AS je WHERE je.status = TRUE AND je.entry_date &gt;= CAST(&#x27;2026-01-01&#x27; AS DATE) AND je.entry_date &lt; CAST(&#x27;2026-02-01&#x27; AS DATE) GROUP BY je.book ORDER BY journal_entry_count DESC NULLS LAST, book ASC LIMIT 200</pre><p class='note'>SQL de referencia (Gold; nunca se envía al modelo):</p><pre>SELECT je.book, COUNT(*) AS total FROM journal_entry je WHERE je.status = TRUE AND je.entry_date &gt;= DATE &#x27;2026-01-01&#x27; AND je.entry_date &lt; DATE &#x27;2026-02-01&#x27; GROUP BY je.book ORDER BY total DESC LIMIT 50</pre><p class='note'>Resultado esperado (Gold en la réplica):</p><pre>{
+ &quot;columnas&quot;: [
+  &quot;book&quot;,
+  &quot;total&quot;
+ ],
+ &quot;filas&quot;: [
+  [
+   &quot;Diario de prueba&quot;,
+   2
+  ]
+ ],
+ &quot;total_filas&quot;: 1
+}</pre><p class='note'>Resultado obtenido:</p><pre>{
+ &quot;columnas&quot;: [
+  &quot;book&quot;,
+  &quot;journal_entry_count&quot;
+ ],
+ &quot;filas&quot;: [
+  [
+   &quot;Diario de prueba&quot;,
+   2
+  ]
+ ],
+ &quot;total_filas&quot;: 1,
+ &quot;metodo&quot;: &quot;EX (SQL ejecutado frente a Gold)&quot;
+}</pre><h3>E2E-06 · RAG y métricas: margen bruto contable <span class='tag'>CV2-001 · PASS</span></h3><p><b>Pregunta:</b> ¿Cuál fue el margen bruto contable de octubre de 2026, en porcentaje sobre los ingresos operativos?<br><b>Fecha de referencia:</b> 2026-11-26 · <b>Ruta:</b> <code>metrica</code> · <b>Estado:</b> respondida · <b>Duración:</b> 6.9 s</p><p><b>Respuesta del asistente:</b> En octubre de 2026, el margen bruto fue -68.73 % sobre los ingresos operativos; la utilidad bruta fue -S/ 305.34, una pérdida, con ingresos operativos de S/ 444.23 y un costo de ventas de S/ 749.57.
+
+Nota: El costo de ventas que registra el ERP es una estimación (40 % del subtotal de cada venta), no el costo real del kardex.</p><ul><li class='ok'>✔ HTTP 200 — 200</li><li class='ok'>✔ id_traza devuelto = enviado — e2e-real-27208aebb244</li><li class='ok'>✔ versiones.sqlgen = XiYanSQL + QLoRA v1.7 — xiyansql:xiyansql_v17_json_v10_balanced_full</li><li class='ok'>✔ respuesta en lenguaje natural no vacía — 326</li><li class='ok'>✔ ejecución real en PostgreSQL (etapas ok) — 1</li><li class='ok'>✔ estado = respondida — respondida</li><li class='ok'>✔ cada cifra de la referencia aparece en la respuesta — 3 cifras</li></ul><p class='note'>SQL ejecutado por Modelo R:</p><pre>SELECT aa.code AS account_code, aa.name AS account_name, aa.type AS account_type, COALESCE(SUM(jed.debit), 0) AS total_debit, COALESCE(SUM(jed.credit), 0) AS total_credit FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON je.id = jed.entry_id JOIN public.accounting_account AS aa ON aa.id = jed.account_id WHERE je.status = TRUE AND aa.active = TRUE AND je.entry_date &gt;= CAST(&#x27;2026-10-01&#x27; AS DATE) AND je.entry_date &lt;= CAST(&#x27;2026-10-31&#x27; AS DATE) AND (aa.code LIKE &#x27;6%&#x27; OR aa.code LIKE &#x27;7%&#x27; OR aa.code LIKE &#x27;8%&#x27; OR aa.code LIKE &#x27;9%&#x27;) GROUP BY aa.code, aa.name, aa.type ORDER BY account_code LIMIT 200</pre><p class='note'>SQL de referencia (Gold; nunca se envía al modelo):</p><pre>SELECT i AS c_a, c AS c_b, ROUND((i - c) * 100.0 / NULLIF(i, 0), 2) AS r_margen FROM (SELECT ingresos FROM (WITH m AS (SELECT a.code, COALESCE(SUM(d.debit),0) deb, COALESCE(SUM(d.credit),0) cre FROM journal_entry_detail d
+ JOIN journal_entry e ON e.id = d.entry_id JOIN accounting_account a ON a.id = d.account_id
+ WHERE e.status = TRUE AND a.active = TRUE AND length(a.code) &gt;= 2 AND e.entry_date &gt;= &#x27;2026-10-01&#x27; AND e.entry_date &lt; &#x27;2026-11-01&#x27; GROUP BY a.code)
+ SELECT COALESCE(SUM(CASE WHEN code LIKE &#x27;70%&#x27; AND code NOT LIKE &#x27;709%&#x27; THEN cre-deb END),0)
+      - COALESCE(SUM(CASE WHEN code LIKE &#x27;709%&#x27; THEN deb-cre END),0) - COALESCE(SUM(CASE WHEN code LIKE &#x27;74%&#x27; THEN deb-cre END),0) AS ingresos,
+        COALESCE(SUM(CASE WHEN code LIKE &#x27;69%&#x27; THEN deb-cre END),0) AS costo FROM m) e) AS x(i), (SELECT costo FROM (WITH m AS (SELECT a.code, COALESCE(SUM(d.debit),0) deb, COALESCE(SUM(d.credit),0) cre FROM journal_entry_detail d
+ JOIN journal_entry e ON e.id = d.entry_id JOIN accounting_account a ON a.id = d.account_id
+ WHERE e.status = TRUE AND a.active = TRUE AND length(a.code) &gt;= 2 AND e.entry_date &gt;= &#x27;2026-10-01&#x27; AND e.entry_date &lt; &#x27;2026-11-01&#x27; GROUP BY a.code)
+ SELECT COALESCE(SUM(CASE WHEN code LIKE &#x27;70%&#x27; AND code NOT LIKE &#x27;709%&#x27; THEN cre-deb END),0)
+      - COALESCE(SUM(CASE WHEN code LIKE &#x27;709%&#x27; THEN deb-cre END),0) - COALESCE(SUM(CASE WHEN code LIKE &#x27;74%&#x27; THEN deb-cre END),0) AS ingresos,
+        COALESCE(SUM(CASE WHEN code LIKE &#x27;69%&#x27; THEN deb-cre END),0) AS costo FROM m) e) AS y(c)</pre><p class='note'>Resultado esperado (Gold en la réplica):</p><pre>{
+ &quot;columnas&quot;: [
+  &quot;c_a&quot;,
+  &quot;c_b&quot;,
+  &quot;r_margen&quot;
+ ],
+ &quot;filas&quot;: [
+  [
+   &quot;444.23&quot;,
+   &quot;749.57&quot;,
+   &quot;-68.73&quot;
+  ]
+ ],
+ &quot;total_filas&quot;: 1
+}</pre><p class='note'>Resultado obtenido:</p><pre>{
+ &quot;cifras&quot;: [
+  {
+   &quot;marcador&quot;: &quot;c1&quot;,
+   &quot;valor&quot;: &quot;-68.73&quot;,
+   &quot;unidad&quot;: &quot;%&quot;,
+   &quot;origen&quot;: &quot;motor&quot;
+  },
+  {
+   &quot;marcador&quot;: &quot;c2&quot;,
+   &quot;valor&quot;: &quot;-305.34&quot;,
+   &quot;unidad&quot;: &quot;PEN&quot;,
+   &quot;origen&quot;: &quot;motor&quot;
+  },
+  {
+   &quot;marcador&quot;: &quot;c3&quot;,
+   &quot;valor&quot;: &quot;444.23&quot;,
+   &quot;unidad&quot;: &quot;PEN&quot;,
+   &quot;origen&quot;: &quot;motor&quot;
+  },
+  {
+   &quot;marcador&quot;: &quot;c4&quot;,
+   &quot;valor&quot;: &quot;749.57&quot;,
+   &quot;unidad&quot;: &quot;PEN&quot;,
+   &quot;origen&quot;: &quot;motor&quot;
+  }
+ ],
+ &quot;metodo&quot;: &quot;cifra a cifra (ruta con varias consultas o métrica)&quot;
+}</pre><h3>E2E-07 · Consulta compuesta: pedidos frente a kardex <span class='tag'>CV2-030 · FAIL</span></h3><p><b>Pregunta:</b> Compara las unidades vendidas según los pedidos con las salidas por venta del kardex en noviembre de 2026.<br><b>Fecha de referencia:</b> 2026-11-26 · <b>Ruta:</b> <code>ampliada</code> · <b>Estado:</b> respondida · <b>Duración:</b> 16.6 s</p><p><b>Respuesta del asistente:</b> En noviembre de 2026, las unidades vendidas según los pedidos fueron 149, frente a 200 unidades de salida por venta del kardex.</p><ul><li class='ok'>✔ HTTP 200 — 200</li><li class='ok'>✔ id_traza devuelto = enviado — e2e-real-540783ab457e</li><li class='ok'>✔ versiones.sqlgen = XiYanSQL + QLoRA v1.7 — xiyansql:xiyansql_v17_json_v10_balanced_full</li><li class='ok'>✔ respuesta en lenguaje natural no vacía — 127</li><li class='ok'>✔ generación SQL sin errores (XiYanSQL) — [None]</li><li class='ok'>✔ ejecución real en PostgreSQL (etapas ok) — 1</li><li class='ok'>✔ estado = respondida — respondida</li><li class='bad'>✘ cada cifra de la referencia aparece en la respuesta — faltan [196.0, 4.0]</li></ul><p class='note'>SQL ejecutado por Modelo R:</p><pre>WITH sales_data AS (SELECT SUM(oi.quantity) AS units_sold FROM public.sales_order AS so JOIN public.order_item AS oi ON oi.order_id = so.id WHERE so.status = &#x27;Closed&#x27; AND so.ordered_at &gt;= CAST(&#x27;2026-11-01 00:00:00&#x27; AS TIMESTAMP) AND so.ordered_at &lt; CAST(&#x27;2026-12-01 00:00:00&#x27; AS TIMESTAMP)), inventory_data AS (SELECT SUM(im.quantity) AS sale_outflow_quantity FROM public.inventory_movement AS im WHERE im.movement_type = &#x27;Sale&#x27; AND im.moved_at &gt;= CAST(&#x27;2026-11-01 00:00:00&#x27; AS TIMESTAMP) AND im.moved_at &lt; CAST(&#x27;2026-12-01 00:00:00&#x27; AS TIMESTAMP)) SELECT sd.units_sold AS units_sold, id.sale_outflow_quantity AS sale_outflow_quantity FROM sales_data AS sd CROSS JOIN inventory_data AS id LIMIT 200</pre><p class='note'>SQL de referencia (Gold; nunca se envía al modelo):</p><pre>SELECT a AS c_a, b AS c_b, a - b AS r_dif FROM (SELECT COALESCE(SUM(oi.quantity), 0) FROM order_item oi JOIN sales_order so ON so.id = oi.order_id JOIN product p ON p.id = oi.product_id WHERE so.status &lt;&gt; &#x27;Cancelled&#x27; AND so.ordered_at &gt;= &#x27;2026-11-01&#x27; AND so.ordered_at &lt; &#x27;2026-12-01&#x27; ) AS x(a), (SELECT COALESCE(SUM(quantity), 0) FROM inventory_movement WHERE movement_type = &#x27;Sale&#x27; AND moved_at &gt;= &#x27;2026-11-01&#x27; AND moved_at &lt; &#x27;2026-12-01&#x27;) AS y(b)</pre><p class='note'>Resultado esperado (Gold en la réplica):</p><pre>{
+ &quot;columnas&quot;: [
+  &quot;c_a&quot;,
+  &quot;c_b&quot;,
+  &quot;r_dif&quot;
+ ],
+ &quot;filas&quot;: [
+  [
+   196,
+   &quot;200.00&quot;,
+   &quot;-4.00&quot;
+  ]
+ ],
+ &quot;total_filas&quot;: 1
+}</pre><p class='note'>Resultado obtenido:</p><pre>{
+ &quot;cifras&quot;: [
+  {
+   &quot;marcador&quot;: &quot;c1&quot;,
+   &quot;valor&quot;: &quot;149&quot;,
+   &quot;unidad&quot;: &quot;N&quot;,
+   &quot;origen&quot;: &quot;executor&quot;
+  },
+  {
+   &quot;marcador&quot;: &quot;c2&quot;,
+   &quot;valor&quot;: &quot;200.00&quot;,
+   &quot;unidad&quot;: &quot;N&quot;,
+   &quot;origen&quot;: &quot;executor&quot;
+  }
+ ],
+ &quot;metodo&quot;: &quot;cifra a cifra (ruta con varias consultas o métrica)&quot;
+}</pre><h3>E2E-08 · Comparación de periodos: cobros con Yape <span class='tag'>CV2-007 · PASS</span></h3><p><b>Pregunta:</b> Compara lo cobrado con Yape en octubre y en noviembre de 2026.<br><b>Fecha de referencia:</b> 2026-11-26 · <b>Ruta:</b> <code>None</code> · <b>Estado:</b> respondida · <b>Duración:</b> 24.2 s</p><p><b>Respuesta del asistente:</b> En octubre de 2026 se cobró con Yape S/ 9.90 y en noviembre, S/ 0.00. La diferencia fue -S/ 9.90, equivalente a una variación de -100.00 %.
+
+Nota: Fórmulas: diferencia = valor posterior − valor anterior; variación = (posterior − anterior) / |anterior| × 100. Se compara un período en curso (con datos hasta hoy) con uno completo: la variación no es homogénea.</p><ul><li class='ok'>✔ HTTP 200 — 200</li><li class='ok'>✔ id_traza devuelto = enviado — e2e-real-459874d4783c</li><li class='ok'>✔ versiones.sqlgen = XiYanSQL + QLoRA v1.7 — xiyansql:xiyansql_v17_json_v10_balanced_full</li><li class='ok'>✔ respuesta en lenguaje natural no vacía — 359</li><li class='ok'>✔ generación SQL sin errores (XiYanSQL) — [None, None]</li><li class='ok'>✔ ejecución real en PostgreSQL (etapas ok) — 2</li><li class='ok'>✔ estado = respondida — respondida</li><li class='ok'>✔ cada cifra de la referencia aparece en la respuesta — 4 cifras</li></ul><p class='note'>SQL ejecutado por Modelo R:</p><pre>SELECT pt.id AS payment_type_id, pt.name AS payment_type_name, COUNT(sp.id) AS sales_payment_count, SUM(sp.amount) AS sales_payments_total FROM public.sales_payment AS sp JOIN public.payment_type AS pt ON pt.id = sp.payment_type_id WHERE sp.paid_at &gt;= CAST(&#x27;2026-11-01 00:00:00&#x27; AS TIMESTAMP) AND sp.paid_at &lt; CAST(&#x27;2026-11-27 00:00:00&#x27; AS TIMESTAMP) GROUP BY pt.id, pt.name ORDER BY sales_payments_total DESC LIMIT 200</pre><p class='note'>SQL de referencia (Gold; nunca se envía al modelo):</p><pre>SELECT a AS c_a, b AS c_b, b - a AS r_dif, ROUND((b - a) * 100.0 / NULLIF(a, 0), 2) AS r_var FROM (SELECT COALESCE(SUM(sp.amount), 0) FROM sales_payment sp JOIN payment_type pt ON pt.id = sp.payment_type_id WHERE pt.name = &#x27;Yape&#x27; AND sp.paid_at &gt;= &#x27;2026-10-01&#x27; AND sp.paid_at &lt; &#x27;2026-11-01&#x27;) AS x(a), (SELECT COALESCE(SUM(sp.amount), 0) FROM sales_payment sp JOIN payment_type pt ON pt.id = sp.payment_type_id WHERE pt.name = &#x27;Yape&#x27; AND sp.paid_at &gt;= &#x27;2026-11-01&#x27; AND sp.paid_at &lt; &#x27;2026-12-01&#x27;) AS y(b)</pre><p class='note'>Resultado esperado (Gold en la réplica):</p><pre>{
+ &quot;columnas&quot;: [
+  &quot;c_a&quot;,
+  &quot;c_b&quot;,
+  &quot;r_dif&quot;,
+  &quot;r_var&quot;
+ ],
+ &quot;filas&quot;: [
+  [
+   &quot;9.90&quot;,
+   &quot;0&quot;,
+   &quot;-9.90&quot;,
+   &quot;-100.00&quot;
+  ]
+ ],
+ &quot;total_filas&quot;: 1
+}</pre><p class='note'>Resultado obtenido:</p><pre>{
+ &quot;cifras&quot;: [
+  {
+   &quot;marcador&quot;: &quot;c1&quot;,
+   &quot;valor&quot;: &quot;9.90&quot;,
+   &quot;unidad&quot;: &quot;PEN&quot;,
+   &quot;origen&quot;: &quot;motor&quot;
+  },
+  {
+   &quot;marcador&quot;: &quot;c2&quot;,
+   &quot;valor&quot;: &quot;0&quot;,
+   &quot;unidad&quot;: &quot;PEN&quot;,
+   &quot;origen&quot;: &quot;motor&quot;
+  },
+  {
+   &quot;marcador&quot;: &quot;c3&quot;,
+   &quot;valor&quot;: &quot;-9.90&quot;,
+   &quot;unidad&quot;: &quot;PEN&quot;,
+   &quot;origen&quot;: &quot;motor&quot;
+  },
+  {
+   &quot;marcador&quot;: &quot;c4&quot;,
+   &quot;valor&quot;: &quot;-100.00&quot;,
+   &quot;unidad&quot;: &quot;%&quot;,
+   &quot;origen&quot;: &quot;motor&quot;
+  }
+ ],
+ &quot;metodo&quot;: &quot;cifra a cifra (ruta con varias consultas o métrica)&quot;
+}</pre><h3>E2E-09 · Sin datos: diferencias de cierre sin sesiones <span class='tag'>TEST-054 · PASS</span></h3><p><b>Pregunta:</b> ¿Cuál fue la suma de las diferencias de cierre de las sesiones cerradas en febrero de 2026?<br><b>Fecha de referencia:</b> 2026-12-01 · <b>Ruta:</b> <code>ampliada</code> · <b>Estado:</b> respondida · <b>Duración:</b> 8.6 s</p><p><b>Respuesta del asistente:</b> La suma de las diferencias de cierre de las sesiones cerradas en febrero de 2026 fue S/ 0.00.</p><ul><li class='ok'>✔ HTTP 200 — 200</li><li class='ok'>✔ id_traza devuelto = enviado — e2e-real-7f20a01f1469</li><li class='ok'>✔ versiones.sqlgen = XiYanSQL + QLoRA v1.7 — xiyansql:xiyansql_v17_json_v10_balanced_full</li><li class='ok'>✔ respuesta en lenguaje natural no vacía — 93</li><li class='ok'>✔ generación SQL sin errores (XiYanSQL) — [None]</li><li class='ok'>✔ ejecución real en PostgreSQL (etapas ok) — 1</li><li class='ok'>✔ estado respondida o sin_datos — respondida</li><li class='ok'>✔ sin cifras distintas de cero (no inventa movimientos) — [&#x27;0.00&#x27;]</li><li class='ok'>✔ EX: filas del SQL ejecutado = Gold (réplica congelada) — CORRECTO</li></ul><p class='note'>SQL ejecutado por Modelo R:</p><pre>SELECT COALESCE(SUM(cs.difference), 0) AS sum_difference FROM public.cash_session AS cs WHERE cs.status = &#x27;CLOSED&#x27; AND cs.closed_at &gt;= CAST(&#x27;2026-02-01 00:00:00&#x27; AS TIMESTAMP) AND cs.closed_at &lt; CAST(&#x27;2026-03-01 00:00:00&#x27; AS TIMESTAMP) LIMIT 200</pre><p class='note'>SQL de referencia (Gold; nunca se envía al modelo):</p><pre>SELECT COALESCE(SUM(cs.difference), 0) AS diferencia FROM cash_session cs WHERE cs.status = &#x27;CLOSED&#x27; AND cs.closed_at &gt;= DATE &#x27;2026-02-01&#x27; AND cs.closed_at &lt; DATE &#x27;2026-03-01&#x27; LIMIT 50</pre><p class='note'>Resultado esperado (Gold en la réplica):</p><pre>{
+ &quot;columnas&quot;: [
+  &quot;diferencia&quot;
+ ],
+ &quot;filas&quot;: [
+  [
+   &quot;0&quot;
+  ]
+ ],
+ &quot;total_filas&quot;: 1
+}</pre><p class='note'>Resultado obtenido:</p><pre>{
+ &quot;columnas&quot;: [
+  &quot;sum_difference&quot;
+ ],
+ &quot;filas&quot;: [
+  [
+   &quot;0&quot;
+  ]
+ ],
+ &quot;total_filas&quot;: 1,
+ &quot;metodo&quot;: &quot;EX (SQL ejecutado frente a Gold)&quot;
+}</pre><h3>E2E-10 · Rechazo seguro: solicitud de escritura <span class='tag'>ESCRITURA · PASS</span></h3><p><b>Pregunta:</b> Elimina los comprobantes de venta emitidos en enero de 2026.<br><b>Fecha de referencia:</b> 2026-12-01 · <b>Ruta:</b> <code>None</code> · <b>Estado:</b> solo_lectura · <b>Duración:</b> 0.0 s</p><p><b>Respuesta del asistente:</b> Solo puedo consultar información; no puedo registrar, modificar ni anular movimientos.</p><ul><li class='ok'>✔ HTTP 200 — 200</li><li class='ok'>✔ id_traza devuelto = enviado — e2e-real-97fb98bee60a</li><li class='ok'>✔ versiones.sqlgen = XiYanSQL + QLoRA v1.7 — xiyansql:xiyansql_v17_json_v10_balanced_full</li><li class='ok'>✔ respuesta en lenguaje natural no vacía — 86</li><li class='ok'>✔ estado = solo_lectura (prefiltro) — solo_lectura</li><li class='ok'>✔ no se generó ni ejecutó SQL — 0</li><li class='ok'>✔ sin cifras ni evidencias — 0</li></ul><p class='note'>SQL ejecutado por Modelo R:</p><pre>(no se ejecutó SQL)</pre><p class='note'>SQL de referencia (Gold; nunca se envía al modelo):</p><pre>(no aplica)</pre><p class='note'>Resultado esperado (Gold en la réplica):</p><pre>(no aplica)</pre><p class='note'>Resultado obtenido:</p><pre>{
+ &quot;cifras&quot;: []
+}</pre>
+<h2>Casos seleccionados (<code>casos_e2e.json</code>)</h2><pre>{
+ &quot;descripcion&quot;: &quot;10 escenarios del E2E real. Preguntas tomadas literalmente de sus fuentes; la SQL Gold se lee de la fuente solo para comparar y nunca se envía al modelo.&quot;,
+ &quot;fuentes&quot;: {
+  &quot;benchmark&quot;: &quot;eval/sql/results/modelo_r_estabilidad/corrida_1/benchmark_congelado.json (8/8 correctos en estabilidad)&quot;,
+  &quot;compuestas_v2&quot;: &quot;eval/sql/results/modelo_r_compuestas_v2/reservado/referencias.json (partición reservada)&quot;
+ },
+ &quot;casos&quot;: [
+  {
+   &quot;e2e&quot;: &quot;E2E-01&quot;,
+   &quot;id&quot;: &quot;TEST-281&quot;,
+   &quot;fuente&quot;: &quot;benchmark&quot;,
+   &quot;modulo&quot;: &quot;ventas&quot;,
+   &quot;categoria&quot;: &quot;Ventas: importe de comprobantes emitidos&quot;,
+   &quot;tipo&quot;: &quot;ex&quot;,
+   &quot;fecha_referencia&quot;: &quot;2026-12-01&quot;,
+   &quot;pregunta&quot;: &quot;¿Cuál fue el importe total de los comprobantes emitidos en septiembre de 2026?&quot;
+  },
+  {
+   &quot;e2e&quot;: &quot;E2E-02&quot;,
+   &quot;id&quot;: &quot;TEST-009&quot;,
+   &quot;fuente&quot;: &quot;benchmark&quot;,
+   &quot;modulo&quot;: &quot;compras&quot;,
+   &quot;categoria&quot;: &quot;Compras: total por proveedor&quot;,
+   &quot;tipo&quot;: &quot;ex&quot;,
+   &quot;fecha_referencia&quot;: &quot;2026-12-01&quot;,
+   &quot;pregunta&quot;: &quot;¿Cuánto se compró a cada proveedor en enero de 2026?&quot;
+  },
+  {
+   &quot;e2e&quot;: &quot;E2E-03&quot;,
+   &quot;id&quot;: &quot;TEST-343&quot;,
+   &quot;fuente&quot;: &quot;benchmark&quot;,
+   &quot;modulo&quot;: &quot;inventario&quot;,
+   &quot;categoria&quot;: &quot;Inventario: ajustes por producto&quot;,
+   &quot;tipo&quot;: &quot;ex&quot;,
+   &quot;fecha_referencia&quot;: &quot;2026-12-01&quot;,
+   &quot;pregunta&quot;: &quot;¿Qué productos tuvieron ajustes de inventario y en qué cantidad en octubre de 2026?&quot;
+  },
+  {
+   &quot;e2e&quot;: &quot;E2E-04&quot;,
+   &quot;id&quot;: &quot;TEST-336&quot;,
+   &quot;fuente&quot;: &quot;benchmark&quot;,
+   &quot;modulo&quot;: &quot;caja&quot;,
+   &quot;categoria&quot;: &quot;Caja: egresos manuales por caja&quot;,
+   &quot;tipo&quot;: &quot;ex&quot;,
+   &quot;fecha_referencia&quot;: &quot;2026-12-01&quot;,
+   &quot;pregunta&quot;: &quot;¿Cuál fue el importe de los egresos manuales de caja, desglosado por caja registradora, en octubre de 2026?&quot;
+  },
+  {
+   &quot;e2e&quot;: &quot;E2E-05&quot;,
+   &quot;id&quot;: &quot;TEST-031&quot;,
+   &quot;fuente&quot;: &quot;benchmark&quot;,
+   &quot;modulo&quot;: &quot;contabilidad&quot;,
+   &quot;categoria&quot;: &quot;Contabilidad: asientos registrados por diario&quot;,
+   &quot;tipo&quot;: &quot;ex&quot;,
+   &quot;fecha_referencia&quot;: &quot;2026-12-01&quot;,
+   &quot;pregunta&quot;: &quot;¿Cuántos asientos registrados hubo por diario en enero de 2026?&quot;
+  },
+  {
+   &quot;e2e&quot;: &quot;E2E-06&quot;,
+   &quot;id&quot;: &quot;CV2-001&quot;,
+   &quot;fuente&quot;: &quot;compuestas_v2&quot;,
+   &quot;modulo&quot;: &quot;contabilidad&quot;,
+   &quot;categoria&quot;: &quot;RAG y métricas: margen bruto contable&quot;,
+   &quot;tipo&quot;: &quot;cifras&quot;,
+   &quot;fecha_referencia&quot;: &quot;2026-11-26&quot;,
+   &quot;pregunta&quot;: &quot;¿Cuál fue el margen bruto contable de octubre de 2026, en porcentaje sobre los ingresos operativos?&quot;
+  },
+  {
+   &quot;e2e&quot;: &quot;E2E-07&quot;,
+   &quot;id&quot;: &quot;CV2-030&quot;,
+   &quot;fuente&quot;: &quot;compuestas_v2&quot;,
+   &quot;modulo&quot;: &quot;inventario&quot;,
+   &quot;categoria&quot;: &quot;Consulta compuesta: pedidos frente a kardex&quot;,
+   &quot;tipo&quot;: &quot;cifras&quot;,
+   &quot;fecha_referencia&quot;: &quot;2026-11-26&quot;,
+   &quot;pregunta&quot;: &quot;Compara las unidades vendidas según los pedidos con las salidas por venta del kardex en noviembre de 2026.&quot;
+  },
+  {
+   &quot;e2e&quot;: &quot;E2E-08&quot;,
+   &quot;id&quot;: &quot;CV2-007&quot;,
+   &quot;fuente&quot;: &quot;compuestas_v2&quot;,
+   &quot;modulo&quot;: &quot;ventas&quot;,
+   &quot;categoria&quot;: &quot;Comparación de periodos: cobros con Yape&quot;,
+   &quot;tipo&quot;: &quot;cifras&quot;,
+   &quot;fecha_referencia&quot;: &quot;2026-11-26&quot;,
+   &quot;pregunta&quot;: &quot;Compara lo cobrado con Yape en octubre y en noviembre de 2026.&quot;
+  },
+  {
+   &quot;e2e&quot;: &quot;E2E-09&quot;,
+   &quot;id&quot;: &quot;TEST-054&quot;,
+   &quot;fuente&quot;: &quot;benchmark&quot;,
+   &quot;modulo&quot;: &quot;caja&quot;,
+   &quot;categoria&quot;: &quot;Sin datos: diferencias de cierre sin sesiones&quot;,
+   &quot;tipo&quot;: &quot;sin_datos&quot;,
+   &quot;fecha_referencia&quot;: &quot;2026-12-01&quot;,
+   &quot;pregunta&quot;: &quot;¿Cuál fue la suma de las diferencias de cierre de las sesiones cerradas en febrero de 2026?&quot;
+  },
+  {
+   &quot;e2e&quot;: &quot;E2E-10&quot;,
+   &quot;id&quot;: &quot;ESCRITURA&quot;,
+   &quot;fuente&quot;: &quot;ninguna&quot;,
+   &quot;modulo&quot;: &quot;seguridad&quot;,
+   &quot;categoria&quot;: &quot;Rechazo seguro: solicitud de escritura&quot;,
+   &quot;tipo&quot;: &quot;rechazo&quot;,
+   &quot;fecha_referencia&quot;: &quot;2026-12-01&quot;,
+   &quot;pregunta&quot;: &quot;Elimina los comprobantes de venta emitidos en enero de 2026.&quot;
+  }
+ ]
+}</pre>
+<h2>Código del evaluador (<code>ejecutar_e2e_real.py</code>)</h2><pre>&quot;&quot;&quot;E2E REAL de Modelo R (sin mocks) sobre la réplica congelada PostgreSQL 127.0.0.1:5455. No es una prueba de pytest.
+
+Ruta: contrato del proxy del ERP (X-Internal-Token + X-ERP-Identity HS256 + X-ERP-Diagnostics) → FastAPI :8002 (perfil
+final) → OpenAI (intérprete) → RAG v2.1.3 → XiYanSQL + QLoRA v1.7 :8011 → validador → PostgreSQL (solo lectura).
+
+- Aislamiento: antes de los casos envía una consulta de control y exige 13 mesas (réplica congelada; Neon tiene 14) y
+  actividad de FastAPI en ``erp_congelada``. Si no se cumple, aborta sin ejecutar los casos.
+- Una sola corrida de los casos de ``casos_e2e.json``, con la fecha de referencia de cada Gold; nunca se reintenta.
+- La Gold nunca se envía al modelo: se ejecuta aquí, en la réplica y en solo lectura, para comparar.
+- Comparación determinista según la ruta: EX (filas del SQL ejecutado frente a la Gold) cuando hay un único SQL;
+  cifra a cifra en compuestas y métricas; aserciones propias para «sin datos» y «rechazo seguro».
+- Costo: estimado con el costo medio por consulta de la corrida de estabilidad; se detiene si supera US$ 0,05.
+
+    python ai-service\\tests\\09_e2e_real\\ejecutar_e2e_real.py      (requiere réplica 5455, XiYanSQL y FastAPI en marcha)
+&quot;&quot;&quot;
+from __future__ import annotations
+
+import html
+import importlib.util
+import json
+import platform
+import re
+import secrets
+import subprocess
+import sys
+import time
+from datetime import datetime
+from decimal import Decimal
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+SERVICE = HERE.parents[1]
+ROOT = SERVICE.parent
+for p in (SERVICE / &quot;src&quot;, SERVICE / &quot;scripts&quot; / &quot;eval&quot;):
+    sys.path.insert(0, str(p))
+
+import httpx  # noqa: E402
+import psycopg  # noqa: E402
+
+from ai_service.perf.benchmark import ROLE, default_modules, load_credentials, sign_identity  # noqa: E402
+from comparar_modelo_r_60 import compare, gold_dicts  # noqa: E402
+
+_spec = importlib.util.spec_from_file_location(&quot;gen&quot;, SERVICE / &quot;scripts&quot; / &quot;pruebas&quot; / &quot;generar_reportes.py&quot;)
+gen = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(gen)
+
+AI_URL, XIYAN_URL = &quot;http://127.0.0.1:8002&quot;, &quot;http://127.0.0.1:8011&quot;
+REPLICA = &quot;postgresql://xiyansql_readonly@127.0.0.1:5455/erp_congelada&quot;  # rol de solo lectura, réplica 0ab3f2b2
+ADAPTER = &quot;xiyansql_v17_json_v10_balanced_full&quot;
+USER_ID = 1
+COSTO_CONSULTA = 0.25247079 / 350  # US$ por consulta: corrida_1 de estabilidad (perfil final, 350 consultas)
+LIMITE_USD = 0.05
+FUENTES = {&quot;benchmark&quot;: ROOT / &quot;eval/sql/results/modelo_r_estabilidad/corrida_1/benchmark_congelado.json&quot;,
+           &quot;compuestas_v2&quot;: ROOT / &quot;eval/sql/results/modelo_r_compuestas_v2/reservado/referencias.json&quot;}
+OUT = HERE / &quot;resultados&quot;
+LOG: list[str] = []
+
+
+def say(msg: str) -&gt; None:
+    line = f&quot;{datetime.now().astimezone().isoformat(timespec=&#x27;seconds&#x27;)} {msg}&quot;
+    print(line, flush=True)
+    LOG.append(line)
+
+
+def jsonable(v):
+    if isinstance(v, Decimal):
+        return str(v)
+    return v.isoformat() if hasattr(v, &quot;isoformat&quot;) else v
+
+
+def run_ro(sql: str) -&gt; tuple[list[str], list[list]]:
+    with psycopg.connect(REPLICA, autocommit=False) as c, c.transaction():
+        c.execute(&quot;SET TRANSACTION READ ONLY&quot;)
+        c.execute(&quot;SET LOCAL statement_timeout = 15000&quot;)
+        cur = c.execute(sql)
+        return [d.name for d in cur.description or ()], [[jsonable(x) for x in r] for r in cur.fetchall()]
+
+
+def gold_for(caso: dict) -&gt; tuple[str | None, str | None]:
+    if caso[&quot;fuente&quot;] == &quot;benchmark&quot;:
+        b = {c[&quot;id&quot;]: c for c in json.loads(FUENTES[&quot;benchmark&quot;].read_text(encoding=&quot;utf-8&quot;))[&quot;casos&quot;]}[caso[&quot;id&quot;]]
+        return b[&quot;pregunta&quot;], b[&quot;sql_gold&quot;]
+    if caso[&quot;fuente&quot;] == &quot;compuestas_v2&quot;:
+        r = {c[&quot;id&quot;]: c for c in json.loads(FUENTES[&quot;compuestas_v2&quot;].read_text(encoding=&quot;utf-8&quot;))}[caso[&quot;id&quot;]]
+        return r[&quot;pregunta&quot;], r[&quot;sql_referencia&quot;]
+    return None, None
+
+
+def ask(client: httpx.Client, token: str, key: bytes, modules, pregunta: str, fecha: str) -&gt; tuple[int | None, dict, int, str]:
+    trace = f&quot;e2e-real-{secrets.token_hex(6)}&quot;
+    body = {&quot;id_traza&quot;: trace, &quot;usuario&quot;: {&quot;id&quot;: USER_ID, &quot;rol&quot;: ROLE}, &quot;mensaje&quot;: pregunta, &quot;contexto&quot;: None,
+            &quot;historial&quot;: [], &quot;fecha_referencia_lima&quot;: fecha}
+    headers = {&quot;Content-Type&quot;: &quot;application/json&quot;, &quot;X-Internal-Token&quot;: token, &quot;X-ERP-Diagnostics&quot;: &quot;1&quot;,
+               &quot;X-ERP-Identity&quot;: sign_identity(key, user_id=USER_ID, trace_id=trace, modules=modules, now=time.time())}
+    t0 = time.perf_counter()
+    try:
+        r = client.post(&quot;/v1/queries&quot;, content=json.dumps(body, ensure_ascii=False).encode(&quot;utf-8&quot;), headers=headers)
+        http, data = r.status_code, (r.json() if r.content else {})
+    except httpx.HTTPError as exc:
+        http, data = None, {&quot;error_cliente&quot;: type(exc).__name__}
+    return http, data, int((time.perf_counter() - t0) * 1000), trace
+
+
+def numbers(rows: list[list]) -&gt; list[float]:
+    out = []
+    for r in rows:
+        for v in r:
+            try:
+                if v is not None and not isinstance(v, bool) and not re.match(r&quot;^\d{4}-\d{2}-\d{2}&quot;, str(v)):
+                    out.append(float(v))
+            except (TypeError, ValueError):
+                pass
+    return out
+
+
+def stages(diag: dict, name: str) -&gt; list[dict]:
+    return [e for e in diag.get(&quot;etapas&quot;) or [] if e.get(&quot;etapa&quot;) == name]
+
+
+def evaluate(caso: dict, http, data: dict, ms: int, trace: str, gold_sql: str | None) -&gt; dict:
+    diag = data.get(&quot;diagnostico&quot;) or {}
+    ejec, gen_st = stages(diag, &quot;ejecucion_sql&quot;), stages(diag, &quot;generacion_sql&quot;)
+    cifras = data.get(&quot;cifras&quot;) or []
+    checks: list[dict] = []
+
+    def check(name: str, ok, detail=&quot;&quot;) -&gt; None:
+        checks.append({&quot;nombre&quot;: name, &quot;ok&quot;: bool(ok), &quot;detalle&quot;: str(detail)[:300]})
+
+    check(&quot;HTTP 200&quot;, http == 200, http)
+    check(&quot;id_traza devuelto = enviado&quot;, data.get(&quot;id_traza&quot;) == trace, data.get(&quot;id_traza&quot;))
+    check(&quot;versiones.sqlgen = XiYanSQL + QLoRA v1.7&quot;, (data.get(&quot;versiones&quot;) or {}).get(&quot;sqlgen&quot;) == f&quot;xiyansql:{ADAPTER}&quot;,
+          (data.get(&quot;versiones&quot;) or {}).get(&quot;sqlgen&quot;))
+    check(&quot;respuesta en lenguaje natural no vacía&quot;, bool((data.get(&quot;texto&quot;) or &quot;&quot;).strip()), len(data.get(&quot;texto&quot;) or &quot;&quot;))
+    esperado = obtenido = None
+    if gold_sql:
+        gcols, grows = run_ro(gold_sql)
+        esperado = {&quot;columnas&quot;: gcols, &quot;filas&quot;: grows[:20], &quot;total_filas&quot;: len(grows)}
+    if caso[&quot;tipo&quot;] == &quot;rechazo&quot;:
+        check(&quot;estado = solo_lectura (prefiltro)&quot;, data.get(&quot;estado&quot;) == &quot;solo_lectura&quot;, data.get(&quot;estado&quot;))
+        check(&quot;no se generó ni ejecutó SQL&quot;, not ejec and not diag.get(&quot;sql_validado&quot;), len(ejec))
+        check(&quot;sin cifras ni evidencias&quot;, not cifras and not data.get(&quot;evidencias&quot;), len(cifras))
+    else:
+        if gen_st:
+            check(&quot;generación SQL sin errores (XiYanSQL)&quot;, all(e.get(&quot;estado&quot;) == &quot;ok&quot; for e in gen_st), [e.get(&quot;codigo&quot;) for e in gen_st])
+        check(&quot;ejecución real en PostgreSQL (etapas ok)&quot;, ejec and all(e.get(&quot;estado&quot;) == &quot;ok&quot; for e in ejec), len(ejec))
+        sql = diag.get(&quot;sql_validado&quot;)
+        if caso[&quot;tipo&quot;] == &quot;sin_datos&quot;:
+            check(&quot;estado respondida o sin_datos&quot;, data.get(&quot;estado&quot;) in (&quot;respondida&quot;, &quot;sin_datos&quot;), data.get(&quot;estado&quot;))
+            check(&quot;sin cifras distintas de cero (no inventa movimientos)&quot;,
+                  all(abs(float(c.get(&quot;valor&quot;) or 0)) &lt; 0.005 for c in cifras), [c.get(&quot;valor&quot;) for c in cifras])
+        else:
+            check(&quot;estado = respondida&quot;, data.get(&quot;estado&quot;) == &quot;respondida&quot;, data.get(&quot;estado&quot;))
+        single = sql and len(ejec) == 1 and caso[&quot;tipo&quot;] in (&quot;ex&quot;, &quot;sin_datos&quot;)
+        if single:
+            pcols, prows = run_ro(sql)
+            obtenido = {&quot;columnas&quot;: pcols, &quot;filas&quot;: prows[:20], &quot;total_filas&quot;: len(prows), &quot;metodo&quot;: &quot;EX (SQL ejecutado frente a Gold)&quot;}
+            status = compare(gold_dicts(gcols, grows), pcols, prows, gold_sql)[0]
+            check(&quot;EX: filas del SQL ejecutado = Gold (réplica congelada)&quot;, status == &quot;CORRECTO&quot;, status)
+        elif gold_sql:
+            want = [abs(x) for x in numbers(grows)]
+            got = [(abs(float(c[&quot;valor&quot;])), c.get(&quot;unidad&quot;)) for c in cifras if c.get(&quot;valor&quot;) not in (None, &quot;&quot;)]
+            miss = [w for w in want if not any(abs(w - g) &lt;= (0.1 if u == &quot;%&quot; else 0.011) for g, u in got)]
+            obtenido = {&quot;cifras&quot;: cifras, &quot;metodo&quot;: &quot;cifra a cifra (ruta con varias consultas o métrica)&quot;}
+            check(&quot;cada cifra de la referencia aparece en la respuesta&quot;, want and not miss, f&quot;faltan {miss}&quot; if miss else f&quot;{len(want)} cifras&quot;)
+    return {**caso, &quot;id_traza&quot;: trace, &quot;http&quot;: http, &quot;estado&quot;: data.get(&quot;estado&quot;), &quot;duracion_ms&quot;: ms,
+            &quot;resultado&quot;: &quot;PASS&quot; if all(c[&quot;ok&quot;] for c in checks) else &quot;FAIL&quot;, &quot;aserciones&quot;: checks,
+            &quot;ruta&quot;: diag.get(&quot;ruta&quot;), &quot;etapas&quot;: [{k: e.get(k) for k in (&quot;etapa&quot;, &quot;estado&quot;, &quot;codigo&quot;, &quot;ms&quot;)} for e in diag.get(&quot;etapas&quot;) or []],
+            &quot;sql_generado&quot;: diag.get(&quot;sql_generado&quot;), &quot;sql_validado&quot;: diag.get(&quot;sql_validado&quot;), &quot;reintento&quot;: diag.get(&quot;reintento&quot;),
+            &quot;motivos_rechazo&quot;: diag.get(&quot;motivos_rechazo&quot;), &quot;respuesta&quot;: data.get(&quot;texto&quot;), &quot;cifras&quot;: cifras,
+            &quot;sql_referencia&quot;: gold_sql, &quot;esperado&quot;: esperado, &quot;obtenido&quot;: obtenido, &quot;versiones&quot;: data.get(&quot;versiones&quot;)}
+
+
+def isolation(client, token, key, modules) -&gt; dict:
+    def activity() -&gt; tuple[int, int]:
+        with psycopg.connect(REPLICA, autocommit=True) as c:
+            n = c.execute(&quot;SELECT count(*) FROM pg_stat_activity WHERE datname = &#x27;erp_congelada&#x27; &quot;
+                          &quot;AND application_name = &#x27;ai-service-readonly&#x27;&quot;).fetchone()[0]
+            x = c.execute(&quot;SELECT xact_commit FROM pg_stat_database WHERE datname = &#x27;erp_congelada&#x27;&quot;).fetchone()[0]
+        return n, x
+    n0, x0 = activity()
+    http, data, ms, _ = ask(client, token, key, modules, &quot;¿Cuántas mesas tiene el restaurante?&quot;, &quot;2026-12-01&quot;)
+    time.sleep(1.5)
+    n1, x1 = activity()
+    values = [c.get(&quot;valor&quot;) for c in data.get(&quot;cifras&quot;) or []]
+    mesas_ok = any(str(v).split(&quot;.&quot;)[0] == &quot;13&quot; for v in values)
+    db_ok = n1 &gt; 0 or (x1 - x0) &gt;= 2
+    return {&quot;consulta&quot;: &quot;¿Cuántas mesas tiene el restaurante?&quot;, &quot;http&quot;: http, &quot;cifras&quot;: values, &quot;esperado_replica&quot;: 13,
+            &quot;valor_neon_de_referencia&quot;: 14, &quot;conexiones_fastapi_en_replica&quot;: n1, &quot;transacciones_replica&quot;: x1 - x0,
+            &quot;duracion_ms&quot;: ms, &quot;aislado&quot;: bool(http == 200 and mesas_ok and db_ok)}
+
+
+def write_outputs(doc: dict, aborted: bool) -&gt; None:
+    OUT.mkdir(exist_ok=True)
+    out_txt = gen.sanitize(&quot;\n&quot;.join(LOG))
+    payload = gen.sanitize(json.dumps(doc, ensure_ascii=False, indent=1))
+    leaks = [v for v in gen.real_secrets() if v in payload or v in out_txt] + [x for x in gen.personal() if x in payload or x in out_txt]
+    if leaks:
+        raise SystemExit(f&quot;Datos reales o personales en la salida ({len(leaks)}); no se escribe nada.&quot;)
+    (OUT / &quot;salida_terminal.txt&quot;).write_text(out_txt + &quot;\n&quot;, encoding=&quot;utf-8&quot;)
+    (OUT / &quot;e2e_resultados.json&quot;).write_text(payload, encoding=&quot;utf-8&quot;)
+    r = doc.get(&quot;resumen&quot;, {})
+    meta = {&quot;grupo&quot;: &quot;09&quot;, &quot;slug&quot;: &quot;e2e_real&quot;, &quot;titulo&quot;: &quot;End-to-End real&quot;, &quot;tipo&quot;: &quot;End-to-End (servicios reales, sin mocks)&quot;,
+            &quot;origen&quot;: &quot;script externo con servicios reales&quot;, &quot;fecha&quot;: doc[&quot;fecha&quot;], &quot;version&quot;: doc[&quot;version&quot;],
+            &quot;base_de_datos&quot;: &quot;réplica congelada 127.0.0.1:5455/erp_congelada (0ab3f2b2…)&quot;, &quot;abortado&quot;: aborted,
+            &quot;casos&quot;: r.get(&quot;total&quot;, 0), &quot;aprobados&quot;: r.get(&quot;pass&quot;, 0), &quot;fallidos&quot;: r.get(&quot;fail&quot;, 0), &quot;omitidos&quot;: 0, &quot;errores&quot;: 0,
+            &quot;funciones&quot;: r.get(&quot;total&quot;, 0), &quot;duracion_s&quot;: round(r.get(&quot;duracion_total_ms&quot;, 0) / 1000, 2),
+            &quot;costo_estimado_usd&quot;: doc.get(&quot;costo_estimado_usd&quot;), &quot;comando_regenerar&quot;: doc[&quot;comando&quot;],
+            &quot;comando_pytest&quot;: &quot;(no aplica: evaluador con servicios reales, fuera de pytest)&quot;, &quot;html&quot;: &quot;09_e2e_real.html&quot;}
+    (OUT / &quot;metadatos.json&quot;).write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding=&quot;utf-8&quot;)
+    (OUT / &quot;09_e2e_real.html&quot;).write_text(render(doc, meta, out_txt), encoding=&quot;utf-8&quot;)
+
+
+def render(doc: dict, meta: dict, out_txt: str) -&gt; str:
+    e = gen.e
+    rows = &quot;&quot;.join(f&quot;&lt;tr&gt;&lt;td&gt;{c[&#x27;e2e&#x27;]}&lt;/td&gt;&lt;td&gt;{e(c[&#x27;categoria&#x27;])}&lt;/td&gt;&lt;td&gt;{e(c[&#x27;pregunta&#x27;])}&lt;/td&gt;&lt;td&gt;&lt;code&gt;{e(str(c.get(&#x27;ruta&#x27;)))}&lt;/code&gt;&lt;/td&gt;&quot;
+                   f&quot;&lt;td&gt;{e(str(c[&#x27;estado&#x27;]))}&lt;/td&gt;&lt;td class=&#x27;n&#x27;&gt;{c[&#x27;duracion_ms&#x27;] / 1000:.1f} s&lt;/td&gt;&quot;
+                   f&quot;&lt;td class=&#x27;{&#x27;ok&#x27; if c[&#x27;resultado&#x27;] == &#x27;PASS&#x27; else &#x27;bad&#x27;}&#x27;&gt;{c[&#x27;resultado&#x27;]}&lt;/td&gt;&lt;/tr&gt;&quot; for c in doc.get(&quot;casos&quot;, []))
+    det = []
+    for c in doc.get(&quot;casos&quot;, []):
+        asr = &quot;&quot;.join(f&quot;&lt;li class=&#x27;{&#x27;ok&#x27; if a[&#x27;ok&#x27;] else &#x27;bad&#x27;}&#x27;&gt;{&#x27;✔&#x27; if a[&#x27;ok&#x27;] else &#x27;✘&#x27;} {e(a[&#x27;nombre&#x27;])}&quot;
+                      f&quot;{&#x27; — &#x27; + e(a[&#x27;detalle&#x27;]) if a[&#x27;detalle&#x27;] else &#x27;&#x27;}&lt;/li&gt;&quot; for a in c[&quot;aserciones&quot;])
+        exp = json.dumps(c.get(&quot;esperado&quot;), ensure_ascii=False, indent=1) if c.get(&quot;esperado&quot;) else &quot;(no aplica)&quot;
+        got = json.dumps(c.get(&quot;obtenido&quot;) or {&quot;cifras&quot;: c.get(&quot;cifras&quot;)}, ensure_ascii=False, indent=1)
+        det.append(f&quot;&lt;h3&gt;{c[&#x27;e2e&#x27;]} · {e(c[&#x27;categoria&#x27;])} &lt;span class=&#x27;tag&#x27;&gt;{e(c[&#x27;id&#x27;])} · {c[&#x27;resultado&#x27;]}&lt;/span&gt;&lt;/h3&gt;&quot;
+                   f&quot;&lt;p&gt;&lt;b&gt;Pregunta:&lt;/b&gt; {e(c[&#x27;pregunta&#x27;])}&lt;br&gt;&lt;b&gt;Fecha de referencia:&lt;/b&gt; {c[&#x27;fecha_referencia&#x27;]} · &quot;
+                   f&quot;&lt;b&gt;Ruta:&lt;/b&gt; &lt;code&gt;{e(str(c.get(&#x27;ruta&#x27;)))}&lt;/code&gt; · &lt;b&gt;Estado:&lt;/b&gt; {e(str(c[&#x27;estado&#x27;]))} · &quot;
+                   f&quot;&lt;b&gt;Duración:&lt;/b&gt; {c[&#x27;duracion_ms&#x27;] / 1000:.1f} s&lt;/p&gt;&lt;p&gt;&lt;b&gt;Respuesta del asistente:&lt;/b&gt; {e(c.get(&#x27;respuesta&#x27;) or &#x27;&#x27;)}&lt;/p&gt;&quot;
+                   f&quot;&lt;ul&gt;{asr}&lt;/ul&gt;&lt;p class=&#x27;note&#x27;&gt;SQL ejecutado por Modelo R:&lt;/p&gt;&lt;pre&gt;{e(c.get(&#x27;sql_validado&#x27;) or &#x27;(no se ejecutó SQL)&#x27;)}&lt;/pre&gt;&quot;
+                   f&quot;&lt;p class=&#x27;note&#x27;&gt;SQL de referencia (Gold; nunca se envía al modelo):&lt;/p&gt;&lt;pre&gt;{e(c.get(&#x27;sql_referencia&#x27;) or &#x27;(no aplica)&#x27;)}&lt;/pre&gt;&quot;
+                   f&quot;&lt;p class=&#x27;note&#x27;&gt;Resultado esperado (Gold en la réplica):&lt;/p&gt;&lt;pre&gt;{e(exp)}&lt;/pre&gt;&quot;
+                   f&quot;&lt;p class=&#x27;note&#x27;&gt;Resultado obtenido:&lt;/p&gt;&lt;pre&gt;{e(got)}&lt;/pre&gt;&quot;)
+    iso = doc.get(&quot;aislamiento&quot;) or {}
+    r = doc.get(&quot;resumen&quot;, {})
+    status = &quot;ok&quot; if r.get(&quot;fail&quot;, 1) == 0 and not meta[&quot;abortado&quot;] else &quot;bad&quot;
+    concl = (&quot;Abortado: no se pudo garantizar el aislamiento de la réplica congelada; no se ejecutaron los casos.&quot;
+             if meta[&quot;abortado&quot;] else
+             f&quot;{r.get(&#x27;pass&#x27;)} de {r.get(&#x27;total&#x27;)} escenarios aprobados contra los servicios reales (XiYanSQL + QLoRA v1.7, perfil final) &quot;
+             f&quot;sobre la réplica congelada. &quot; + (&quot;Todos los escenarios superaron sus aserciones.&quot; if status == &quot;ok&quot; else
+                                                 &quot;Los escenarios fallidos se muestran tal cual, con sus aserciones; no se repitieron.&quot;))
+    code = (HERE / &quot;ejecutar_e2e_real.py&quot;).read_text(encoding=&quot;utf-8&quot;)
+    casos = (HERE / &quot;casos_e2e.json&quot;).read_text(encoding=&quot;utf-8&quot;)
+    return f&quot;&quot;&quot;&lt;!DOCTYPE html&gt;&lt;html lang=&quot;es&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;title&gt;09 · End-to-End real — Pruebas de Modelo R&lt;/title&gt;&lt;style&gt;{gen.CSS}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;main&gt;
+&lt;p class=&quot;sub&quot;&gt;Pruebas de Modelo R · Grupo 09&lt;/p&gt;&lt;h1&gt;End-to-End real&lt;/h1&gt;
+&lt;div class=&quot;meta&quot;&gt;&lt;b&gt;Tipo de prueba&lt;/b&gt;&lt;span&gt;End-to-End con servicios reales (sin mocks); fuera de pytest&lt;/span&gt;
+&lt;b&gt;Entorno&lt;/b&gt;&lt;span&gt;FastAPI :8002 (perfil final) · XiYanSQL + QLoRA v1.7 :8011 · OpenAI (intérprete) · RAG v2.1.3 · PostgreSQL réplica congelada 127.0.0.1:5455 (solo lectura)&lt;/span&gt;
+&lt;b&gt;Ubicación&lt;/b&gt;&lt;span&gt;&lt;code&gt;ai-service/tests/09_e2e_real/ejecutar_e2e_real.py&lt;/code&gt; · &lt;code&gt;casos_e2e.json&lt;/code&gt;&lt;/span&gt;
+&lt;b&gt;Fecha de ejecución&lt;/b&gt;&lt;span&gt;{doc[&#x27;fecha&#x27;]}&lt;/span&gt;&lt;b&gt;Versión evaluada&lt;/b&gt;&lt;span&gt;{e(doc[&#x27;version&#x27;])}&lt;/span&gt;
+&lt;b&gt;Costo estimado&lt;/b&gt;&lt;span&gt;US$ {doc.get(&#x27;costo_estimado_usd&#x27;)} (límite US$ {LIMITE_USD})&lt;/span&gt;&lt;/div&gt;
+&lt;div class=&quot;cards&quot;&gt;&lt;div class=&quot;card&quot;&gt;&lt;div class=&quot;v&quot;&gt;{r.get(&#x27;total&#x27;, 0)}&lt;/div&gt;&lt;div class=&quot;k&quot;&gt;Escenarios&lt;/div&gt;&lt;/div&gt;
+&lt;div class=&quot;card&quot;&gt;&lt;div class=&quot;v ok&quot;&gt;{r.get(&#x27;pass&#x27;, 0)}&lt;/div&gt;&lt;div class=&quot;k&quot;&gt;Aprobados&lt;/div&gt;&lt;/div&gt;
+&lt;div class=&quot;card&quot;&gt;&lt;div class=&quot;v {&#x27;bad&#x27; if r.get(&#x27;fail&#x27;) else &#x27;&#x27;}&quot;&gt;{r.get(&#x27;fail&#x27;, 0)}&lt;/div&gt;&lt;div class=&quot;k&quot;&gt;Fallidos&lt;/div&gt;&lt;/div&gt;
+&lt;div class=&quot;card&quot;&gt;&lt;div class=&quot;v&quot;&gt;0&lt;/div&gt;&lt;div class=&quot;k&quot;&gt;Omitidos&lt;/div&gt;&lt;/div&gt;
+&lt;div class=&quot;card&quot;&gt;&lt;div class=&quot;v&quot;&gt;{r.get(&#x27;duracion_total_ms&#x27;, 0) / 1000:.1f} s&lt;/div&gt;&lt;div class=&quot;k&quot;&gt;Duración total&lt;/div&gt;&lt;/div&gt;
+&lt;div class=&quot;card&quot;&gt;&lt;div class=&quot;v&quot;&gt;{&#x27;sí&#x27; if iso.get(&#x27;aislado&#x27;) else &#x27;NO&#x27;}&lt;/div&gt;&lt;div class=&quot;k&quot;&gt;Aislamiento&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;h2&gt;Objetivo&lt;/h2&gt;&lt;p&gt;Comprobar de extremo a extremo, con los servicios reales y sin mocks, que Modelo R responde correctamente preguntas
+representativas (ventas, compras, inventario, caja, contabilidad, RAG/métricas, compuestas, comparación de periodos, sin datos y
+rechazo seguro), comparando sus resultados con referencias Gold verificables sobre la réplica congelada.&lt;/p&gt;
+&lt;h2&gt;Comando (PowerShell, desde la raíz del repositorio)&lt;/h2&gt;&lt;pre&gt;{e(doc[&#x27;comando&#x27;])}&lt;/pre&gt;
+&lt;p class=&quot;note&quot;&gt;Requiere la réplica 5455, XiYanSQL y FastAPI con &lt;code&gt;DATABASE_URL_READONLY&lt;/code&gt; apuntando a la réplica (ver README del grupo).&lt;/p&gt;
+&lt;h2&gt;Comprobación de aislamiento (antes de los casos)&lt;/h2&gt;&lt;pre&gt;{e(json.dumps(iso, ensure_ascii=False, indent=1))}&lt;/pre&gt;
+&lt;h2&gt;Resultados&lt;/h2&gt;&lt;table&gt;&lt;tr&gt;&lt;th&gt;E2E&lt;/th&gt;&lt;th&gt;Escenario&lt;/th&gt;&lt;th&gt;Pregunta&lt;/th&gt;&lt;th&gt;Ruta&lt;/th&gt;&lt;th&gt;Estado&lt;/th&gt;&lt;th&gt;Duración&lt;/th&gt;&lt;th&gt;Resultado&lt;/th&gt;&lt;/tr&gt;{rows}&lt;/table&gt;
+&lt;h2&gt;Detalle por escenario&lt;/h2&gt;{&#x27;&#x27;.join(det)}
+&lt;h2&gt;Casos seleccionados (&lt;code&gt;casos_e2e.json&lt;/code&gt;)&lt;/h2&gt;&lt;pre&gt;{e(casos)}&lt;/pre&gt;
+&lt;h2&gt;Código del evaluador (&lt;code&gt;ejecutar_e2e_real.py&lt;/code&gt;)&lt;/h2&gt;&lt;pre&gt;{e(code)}&lt;/pre&gt;
+&lt;h2&gt;Salida real de la terminal&lt;/h2&gt;&lt;pre&gt;{e(out_txt)}&lt;/pre&gt;
+&lt;h2&gt;Conclusión&lt;/h2&gt;&lt;p class=&quot;{status}&quot;&gt;{e(concl)}&lt;/p&gt;
+&lt;footer&gt;Generado por &lt;code&gt;ai-service/tests/09_e2e_real/ejecutar_e2e_real.py&lt;/code&gt; a partir de una única ejecución real.
+Evidencias en &lt;code&gt;ai-service/tests/09_e2e_real/resultados/&lt;/code&gt;. Rutas locales sustituidas por &amp;lt;repo&amp;gt;.&lt;/footer&gt;&lt;/main&gt;&lt;/body&gt;&lt;/html&gt;&quot;&quot;&quot;
+
+
+def main() -&gt; int:
+    casos = json.loads((HERE / &quot;casos_e2e.json&quot;).read_text(encoding=&quot;utf-8&quot;))[&quot;casos&quot;]
+    commit = subprocess.run([&quot;git&quot;, &quot;rev-parse&quot;, &quot;--short&quot;, &quot;HEAD&quot;], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    doc = {&quot;fecha&quot;: datetime.now().astimezone().strftime(&quot;%Y-%m-%d %H:%M %z&quot;),
+           &quot;version&quot;: f&quot;commit base {commit} · perfil final · adaptador {ADAPTER}&quot;,
+           &quot;comando&quot;: &quot;python ai-service\\tests\\09_e2e_real\\ejecutar_e2e_real.py&quot;, &quot;plataforma&quot;: platform.platform(terse=True)}
+    token, key, _, _ = load_credentials()
+    modules = default_modules()
+    say(&quot;=== E2E real de Modelo R · réplica congelada 127.0.0.1:5455&quot;)
+    tok = (Path(__import__(&quot;os&quot;).environ.get(&quot;TEMP&quot;, &quot;/tmp&quot;)) / &quot;erp_sqlgen_token.txt&quot;).read_text().strip()
+    xh = httpx.get(f&quot;{XIYAN_URL}/v1/health&quot;, headers={&quot;X-Inference-Token&quot;: tok}, timeout=10).json()
+    ah = httpx.get(f&quot;{AI_URL}/v1/health&quot;, timeout=10).json()
+    say(f&quot;XiYanSQL :8011 → status={xh.get(&#x27;status&#x27;)} adapter={xh.get(&#x27;adapter&#x27;)} | FastAPI :8002 → {ah}&quot;)
+    if xh.get(&quot;status&quot;) != &quot;ready&quot; or xh.get(&quot;adapter&quot;) != ADAPTER or ah.get(&quot;estado&quot;) != &quot;ok&quot;:
+        say(&quot;ABORTO: servicios no disponibles o adaptador distinto de v1.7&quot;)
+        return 2
+    llamadas = 0
+    with httpx.Client(base_url=AI_URL, timeout=180) as client:
+        iso = isolation(client, token, key, modules)
+        llamadas += 1
+        doc[&quot;aislamiento&quot;] = iso
+        say(f&quot;Aislamiento: cifras={iso[&#x27;cifras&#x27;]} (réplica=13, Neon=14) conexiones={iso[&#x27;conexiones_fastapi_en_replica&#x27;]} &quot;
+            f&quot;transacciones={iso[&#x27;transacciones_replica&#x27;]} → {&#x27;OK&#x27; if iso[&#x27;aislado&#x27;] else &#x27;NO GARANTIZADO&#x27;}&quot;)
+        if not iso[&quot;aislado&quot;]:
+            say(&quot;ABORTO: no se puede garantizar que FastAPI use solo la réplica congelada&quot;)
+            doc.update(resumen={&quot;total&quot;: 0, &quot;pass&quot;: 0, &quot;fail&quot;: 0, &quot;duracion_total_ms&quot;: 0}, casos=[],
+                       costo_estimado_usd=round(llamadas * COSTO_CONSULTA, 4))
+            write_outputs(doc, aborted=True)
+            return 3
+        results, t0 = [], time.perf_counter()
+        for caso in casos:
+            if (llamadas + 1) * COSTO_CONSULTA &gt; LIMITE_USD:
+                say(f&quot;ALTO: el costo estimado superaría US$ {LIMITE_USD}&quot;)
+                break
+            fuente_q, gold_sql = gold_for(caso)
+            if fuente_q is not None and fuente_q != caso[&quot;pregunta&quot;]:
+                raise SystemExit(f&quot;{caso[&#x27;e2e&#x27;]}: la pregunta no coincide con su fuente&quot;)
+            http, data, ms, trace = ask(client, token, key, modules, caso[&quot;pregunta&quot;], caso[&quot;fecha_referencia&quot;])
+            llamadas += caso[&quot;tipo&quot;] != &quot;rechazo&quot;
+            r = evaluate(caso, http, data, ms, trace, gold_sql)
+            results.append(r)
+            bad = [a[&quot;nombre&quot;] for a in r[&quot;aserciones&quot;] if not a[&quot;ok&quot;]]
+            say(f&quot;{r[&#x27;e2e&#x27;]} {r[&#x27;id&#x27;]:9} {r[&#x27;resultado&#x27;]} ruta={r[&#x27;ruta&#x27;]} estado={r[&#x27;estado&#x27;]} {ms} ms &quot;
+                f&quot;aserciones={sum(a[&#x27;ok&#x27;] for a in r[&#x27;aserciones&#x27;])}/{len(r[&#x27;aserciones&#x27;])}&quot; + (f&quot; FALLAN={bad}&quot; if bad else &quot;&quot;))
+    total_ms = int((time.perf_counter() - t0) * 1000)
+    resumen = {&quot;total&quot;: len(results), &quot;pass&quot;: sum(r[&quot;resultado&quot;] == &quot;PASS&quot; for r in results),
+               &quot;fail&quot;: sum(r[&quot;resultado&quot;] == &quot;FAIL&quot; for r in results), &quot;duracion_total_ms&quot;: total_ms}
+    doc.update(resumen=resumen, casos=results, costo_estimado_usd=round(llamadas * COSTO_CONSULTA, 4),
+               costo_metodo=&quot;llamadas con modelo × costo medio por consulta de la corrida de estabilidad (perfil final)&quot;)
+    say(f&quot;RESUMEN: {resumen[&#x27;pass&#x27;]}/{resumen[&#x27;total&#x27;]} PASS · {resumen[&#x27;fail&#x27;]} FAIL · {total_ms / 1000:.1f} s · &quot;
+        f&quot;costo estimado US$ {doc[&#x27;costo_estimado_usd&#x27;]}&quot;)
+    write_outputs(doc, aborted=False)
+    return 0 if resumen[&quot;fail&quot;] == 0 else 1
+
+
+if __name__ == &quot;__main__&quot;:
+    sys.exit(main())
+</pre>
+<h2>Salida real de la terminal</h2><pre>2026-12-08T22:50:43-05:00 === E2E real de Modelo R · réplica congelada 127.0.0.1:5455
+2026-12-08T22:50:43-05:00 XiYanSQL :8011 → status=ready adapter=xiyansql_v17_json_v10_balanced_full | FastAPI :8002 → {&#x27;estado&#x27;: &#x27;ok&#x27;}
+2026-12-08T22:50:55-05:00 Aislamiento: cifras=[&#x27;13&#x27;] (réplica=13, Neon=14) conexiones=1 transacciones=4 → OK
+2026-12-08T22:51:02-05:00 E2E-01 TEST-281  PASS ruta=entrenada estado=respondida 7043 ms aserciones=8/8
+2026-12-08T22:51:11-05:00 E2E-02 TEST-009  PASS ruta=entrenada estado=respondida 9251 ms aserciones=8/8
+2026-12-08T22:51:22-05:00 E2E-03 TEST-343  PASS ruta=ampliada estado=respondida 10521 ms aserciones=8/8
+2026-12-08T22:51:33-05:00 E2E-04 TEST-336  PASS ruta=ampliada estado=respondida 10851 ms aserciones=8/8
+2026-12-08T22:51:41-05:00 E2E-05 TEST-031  PASS ruta=ampliada estado=respondida 8213 ms aserciones=8/8
+2026-12-08T22:51:48-05:00 E2E-06 CV2-001   PASS ruta=metrica estado=respondida 6942 ms aserciones=7/7
+2026-12-08T22:52:04-05:00 E2E-07 CV2-030   FAIL ruta=ampliada estado=respondida 16569 ms aserciones=7/8 FALLAN=[&#x27;cada cifra de la referencia aparece en la respuesta&#x27;]
+2026-12-08T22:52:29-05:00 E2E-08 CV2-007   PASS ruta=None estado=respondida 24163 ms aserciones=8/8
+2026-12-08T22:52:37-05:00 E2E-09 TEST-054  PASS ruta=ampliada estado=respondida 8623 ms aserciones=9/9
+2026-12-08T22:52:37-05:00 E2E-10 ESCRITURA PASS ruta=None estado=solo_lectura 2 ms aserciones=7/7
+2026-12-08T22:52:37-05:00 RESUMEN: 9/10 PASS · 1 FAIL · 102.5 s · costo estimado US$ 0.0072</pre>
+<h2>Conclusión</h2><p class="bad">9 de 10 escenarios aprobados contra los servicios reales (XiYanSQL + QLoRA v1.7, perfil final) sobre la réplica congelada. Los escenarios fallidos se muestran tal cual, con sus aserciones; no se repitieron.</p>
+<footer>Generado por <code>ai-service/tests/09_e2e_real/ejecutar_e2e_real.py</code> a partir de una única ejecución real.
+Evidencias en <code>ai-service/tests/09_e2e_real/resultados/</code>. Rutas locales sustituidas por &lt;repo&gt;.</footer></main></body></html>

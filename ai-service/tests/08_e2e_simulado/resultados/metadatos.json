@@ -1,0 +1,33 @@
+{
+ "grupo": "08",
+ "slug": "e2e_simulado",
+ "titulo": "End-to-End simulado",
+ "tipo": "End-to-End (mocks)",
+ "origen": "pytest (mocks)",
+ "fecha": "2026-12-08 21:59 -0500",
+ "version": "rama feature/mcp-modelo-r · commit base 7f67091 · con cambios locales sin commit en ai-service",
+ "interprete": ".venv\\Scripts\\python.exe",
+ "archivos": [
+  "tests/08_e2e_simulado/test_pipeline_e2e.py"
+ ],
+ "node_ids": [
+  "tests/08_e2e_simulado/test_pipeline_e2e.py::ValidQuestionsTests::test_balances_match_deterministic_engine",
+  "tests/08_e2e_simulado/test_pipeline_e2e.py::ValidQuestionsTests::test_text_contains_only_verified_figures",
+  "tests/08_e2e_simulado/test_pipeline_e2e.py::ValidQuestionsTests::test_follow_up_uses_user_history_only",
+  "tests/08_e2e_simulado/test_pipeline_e2e.py::ControlledStatesTests::test_write_attempts",
+  "tests/08_e2e_simulado/test_pipeline_e2e.py::SqlSecurityTests::test_rejected_sql_never_reaches_the_executor",
+  "tests/08_e2e_simulado/test_pipeline_e2e.py::FailureTests::test_component_failures_are_controlled",
+  "tests/08_e2e_simulado/test_pipeline_e2e.py::AuditTests::test_every_request_is_audited_without_sensitive_content"
+ ],
+ "funciones": 7,
+ "casos": 7,
+ "aprobados": 7,
+ "fallidos": 0,
+ "errores": 0,
+ "omitidos": 0,
+ "duracion_s": 3.04,
+ "codigo_salida_pytest": 0,
+ "comando_pytest": "cd ai-service; $env:PYTHONPATH='src;.'; .\\.venv\\Scripts\\python.exe -m pytest tests/08_e2e_simulado/test_pipeline_e2e.py::ValidQuestionsTests::test_balances_match_deterministic_engine tests/08_e2e_simulado/test_pipeline_e2e.py::ValidQuestionsTests::test_text_contains_only_verified_figures tests/08_e2e_simulado/test_pipeline_e2e.py::ValidQuestionsTests::test_follow_up_uses_user_history_only tests/08_e2e_simulado/test_pipeline_e2e.py::ControlledStatesTests::test_write_attempts tests/08_e2e_simulado/test_pipeline_e2e.py::SqlSecurityTests::test_rejected_sql_never_reaches_the_executor tests/08_e2e_simulado/test_pipeline_e2e.py::FailureTests::test_component_failures_are_controlled tests/08_e2e_simulado/test_pipeline_e2e.py::AuditTests::test_every_request_is_audited_without_sensitive_content -v --durations=0",
+ "comando_regenerar": "python ai-service\\scripts\\pruebas\\generar_reportes.py 08 --mostrar",
+ "html": "08_e2e_simulado.html"
+}

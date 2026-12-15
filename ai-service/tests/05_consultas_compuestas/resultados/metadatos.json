@@ -1,0 +1,34 @@
+{
+ "grupo": "05",
+ "slug": "consultas_compuestas",
+ "titulo": "Consultas compuestas (AI_COMPOSITE=2)",
+ "tipo": "Unitaria (mocks)",
+ "origen": "pytest (mocks)",
+ "fecha": "2026-12-08 21:59 -0500",
+ "version": "rama feature/mcp-modelo-r · commit base 7f67091 · con cambios locales sin commit en ai-service",
+ "interprete": ".venv\\Scripts\\python.exe",
+ "archivos": [
+  "tests/05_consultas_compuestas/test_composite_v2.py",
+  "tests/05_consultas_compuestas/test_composite.py"
+ ],
+ "node_ids": [
+  "tests/05_consultas_compuestas/test_composite_v2.py::test_continuous_ranges",
+  "tests/05_consultas_compuestas/test_composite_v2.py::test_between_with_comparison_is_two_months",
+  "tests/05_consultas_compuestas/test_composite_v2.py::test_quarter_against_month_and_last_months_breakdown",
+  "tests/05_consultas_compuestas/test_composite_v2.py::test_grouped_join_passes_the_real_validator",
+  "tests/05_consultas_compuestas/test_composite_v2.py::test_step_that_swaps_the_concept_is_repaired",
+  "tests/05_consultas_compuestas/test_composite.py::test_division_by_zero_and_missing_values_are_not_invented",
+  "tests/05_consultas_compuestas/test_composite.py::test_incompatible_units_are_not_combined"
+ ],
+ "funciones": 7,
+ "casos": 13,
+ "aprobados": 13,
+ "fallidos": 0,
+ "errores": 0,
+ "omitidos": 0,
+ "duracion_s": 0.85,
+ "codigo_salida_pytest": 0,
+ "comando_pytest": "cd ai-service; $env:PYTHONPATH='src;.'; .\\.venv\\Scripts\\python.exe -m pytest tests/05_consultas_compuestas/test_composite_v2.py::test_continuous_ranges tests/05_consultas_compuestas/test_composite_v2.py::test_between_with_comparison_is_two_months tests/05_consultas_compuestas/test_composite_v2.py::test_quarter_against_month_and_last_months_breakdown tests/05_consultas_compuestas/test_composite_v2.py::test_grouped_join_passes_the_real_validator tests/05_consultas_compuestas/test_composite_v2.py::test_step_that_swaps_the_concept_is_repaired tests/05_consultas_compuestas/test_composite.py::test_division_by_zero_and_missing_values_are_not_invented tests/05_consultas_compuestas/test_composite.py::test_incompatible_units_are_not_combined -v --durations=0",
+ "comando_regenerar": "python ai-service\\scripts\\pruebas\\generar_reportes.py 05 --mostrar",
+ "html": "05_consultas_compuestas.html"
+}

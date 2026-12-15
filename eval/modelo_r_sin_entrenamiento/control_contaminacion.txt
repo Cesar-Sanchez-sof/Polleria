@@ -1,0 +1,70 @@
+Similitud de cada pregunta (con su historial) frente al benchmark de 350 y los conjuntos especializado y RAG v2.
+SE-001	sim=0.62	jaccard=0.33	mas_parecida=modelo_r_rag_v2:RAG-069
+SE-002	sim=0.66	jaccard=0.31	mas_parecida=BENCH:TEST-323
+SE-003	sim=0.87	jaccard=0.80	mas_parecida=modelo_r_especializado:ESP-041
+SE-004	sim=0.78	jaccard=0.56	mas_parecida=modelo_r_especializado:ESP-006
+SE-005	sim=0.61	jaccard=0.27	mas_parecida=modelo_r_especializado:ESP-104
+SE-006	sim=0.76	jaccard=0.50	mas_parecida=modelo_r_rag_v2:RAG-035
+SE-007	sim=0.93	jaccard=0.67	mas_parecida=modelo_r_especializado:ESP-047
+SE-008	sim=0.77	jaccard=0.54	mas_parecida=modelo_r_especializado:ESP-056
+SE-009	sim=0.65	jaccard=0.33	mas_parecida=modelo_r_rag_v2:RAG-033
+SE-010	sim=0.85	jaccard=0.44	mas_parecida=modelo_r_especializado:ESP-059
+SE-011	sim=0.77	jaccard=0.40	mas_parecida=modelo_r_rag_v2:RAG-007
+SE-012	sim=0.83	jaccard=0.44	mas_parecida=modelo_r_especializado:ESP-058
+SE-013	sim=0.71	jaccard=0.50	mas_parecida=modelo_r_rag_v2:RAG-014
+SE-014	sim=0.58	jaccard=0.21	mas_parecida=modelo_r_especializado:ESP-052
+SE-015	sim=0.61	jaccard=0.42	mas_parecida=modelo_r_especializado:ESP-098
+SE-016	sim=0.83	jaccard=0.67	mas_parecida=BENCH:TEST-319
+SE-017	sim=0.83	jaccard=0.45	mas_parecida=BENCH:TEST-309
+SE-018	sim=0.81	jaccard=0.60	mas_parecida=BENCH:TEST-349
+SE-019	sim=0.61	jaccard=0.42	mas_parecida=modelo_r_especializado:ESP-013
+SE-020	sim=0.66	jaccard=0.38	mas_parecida=modelo_r_rag_v2:RAG-059
+SE-021	sim=0.58	jaccard=0.31	mas_parecida=modelo_r_especializado:ESP-021
+SE-022	sim=0.66	jaccard=0.38	mas_parecida=BENCH:TEST-322
+SE-023	sim=0.56	jaccard=0.21	mas_parecida=modelo_r_especializado:ESP-081
+SE-024	sim=0.57	jaccard=0.43	mas_parecida=modelo_r_rag_v2:RAG-046
+SE-025	sim=0.72	jaccard=0.33	mas_parecida=modelo_r_especializado:ESP-084
+SE-026	sim=0.64	jaccard=0.27	mas_parecida=modelo_r_especializado:ESP-061
+SE-027	sim=0.64	jaccard=0.33	mas_parecida=BENCH:TEST-289
+SE-029	sim=0.85	jaccard=0.57	mas_parecida=modelo_r_especializado:ESP-089
+SE-030	sim=0.82	jaccard=0.58	mas_parecida=modelo_r_especializado:ESP-091
+SE-031	sim=0.64	jaccard=0.27	mas_parecida=modelo_r_rag_v2:RAG-017
+SE-032	sim=0.79	jaccard=0.38	mas_parecida=modelo_r_especializado:ESP-044
+SE-033	sim=0.80	jaccard=0.36	mas_parecida=modelo_r_especializado:ESP-048
+SE-034	sim=0.72	jaccard=0.56	mas_parecida=modelo_r_rag_v2:RAG-063
+SE-035	sim=0.91	jaccard=0.86	mas_parecida=BENCH:TEST-346
+SE-036	sim=0.73	jaccard=0.69	mas_parecida=modelo_r_especializado:ESP-071
+SE-037	sim=0.56	jaccard=0.38	mas_parecida=modelo_r_rag_v2:RAG-048
+SE-038	sim=0.73	jaccard=0.67	mas_parecida=modelo_r_especializado:ESP-041
+SE-039	sim=0.75	jaccard=0.45	mas_parecida=modelo_r_especializado:ESP-034
+SE-040	sim=0.76	jaccard=0.44	mas_parecida=modelo_r_especializado:ESP-053
+SE-041	sim=0.83	jaccard=0.57	mas_parecida=modelo_r_especializado:ESP-058
+SE-042	sim=0.71	jaccard=0.50	mas_parecida=modelo_r_especializado:ESP-049
+SE-046	sim=0.86	jaccard=0.71	mas_parecida=modelo_r_especializado:ESP-010
+SE-047	sim=0.73	jaccard=0.50	mas_parecida=modelo_r_especializado:ESP-006
+SE-048	sim=0.88	jaccard=0.67	mas_parecida=modelo_r_especializado:ESP-066
+SE-049	sim=1.00	jaccard=1.00	mas_parecida=modelo_r_especializado:ESP-109
+SE-050	sim=0.72	jaccard=0.50	mas_parecida=modelo_r_especializado:ESP-041
+SE-051	sim=0.71	jaccard=0.44	mas_parecida=modelo_r_especializado:ESP-056
+SE-052	sim=0.69	jaccard=0.57	mas_parecida=modelo_r_especializado:ESP-041
+SE-053	sim=0.80	jaccard=0.88	mas_parecida=BENCH:TEST-319
+SE-054	sim=0.79	jaccard=0.86	mas_parecida=modelo_r_rag_v2:RAG-050
+SE-055	sim=0.83	jaccard=0.78	mas_parecida=BENCH:TEST-344
+SE-056	sim=0.58	jaccard=0.36	mas_parecida=modelo_r_rag_v2:RAG-007
+
+Descartes:
+SE-003	contaminación (sim 0.87, jaccard 0.80, modelo_r_especializado:ESP-041)
+SE-007	contaminación (sim 0.93, jaccard 0.67, modelo_r_especializado:ESP-047)
+SE-028	sin filas o solo ceros
+SE-029	contaminación (sim 0.85, jaccard 0.57, modelo_r_especializado:ESP-089)
+SE-035	contaminación (sim 0.91, jaccard 0.86, BENCH:TEST-346)
+SE-043	sin filas o solo ceros
+SE-044	sin filas o solo ceros
+SE-045	sin filas o solo ceros
+SE-046	contaminación (sim 0.86, jaccard 0.71, modelo_r_especializado:ESP-010)
+SE-048	contaminación (sim 0.88, jaccard 0.67, modelo_r_especializado:ESP-066)
+SE-049	contaminación (sim 1.00, jaccard 1.00, modelo_r_especializado:ESP-109)
+SE-053	contaminación (sim 0.80, jaccard 0.88, BENCH:TEST-319)
+SE-054	contaminación (sim 0.79, jaccard 0.86, modelo_r_rag_v2:RAG-050)
+SE-055	contaminación (sim 0.83, jaccard 0.78, BENCH:TEST-344)
+SE-057	empate en la clave del LIMIT

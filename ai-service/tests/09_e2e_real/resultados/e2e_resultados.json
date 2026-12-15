@@ -1,0 +1,1829 @@
+{
+ "fecha": "2026-12-08 22:50 -0500",
+ "version": "commit base aef515f · perfil final · adaptador xiyansql_v17_json_v10_balanced_full",
+ "comando": "python ai-service\\tests\\09_e2e_real\\ejecutar_e2e_real.py",
+ "plataforma": "Windows-10",
+ "aislamiento": {
+  "consulta": "¿Cuántas mesas tiene el restaurante?",
+  "http": 200,
+  "cifras": [
+   "13"
+  ],
+  "esperado_replica": 13,
+  "valor_neon_de_referencia": 14,
+  "conexiones_fastapi_en_replica": 1,
+  "transacciones_replica": 4,
+  "duracion_ms": 9837,
+  "aislado": true
+ },
+ "resumen": {
+  "total": 10,
+  "pass": 9,
+  "fail": 1,
+  "duracion_total_ms": 102519
+ },
+ "casos": [
+  {
+   "e2e": "E2E-01",
+   "id": "TEST-281",
+   "fuente": "benchmark",
+   "modulo": "ventas",
+   "categoria": "Ventas: importe de comprobantes emitidos",
+   "tipo": "ex",
+   "fecha_referencia": "2026-12-01",
+   "pregunta": "¿Cuál fue el importe total de los comprobantes emitidos en septiembre de 2026?",
+   "id_traza": "e2e-real-dd1d6750a74c",
+   "http": 200,
+   "estado": "respondida",
+   "duracion_ms": 7043,
+   "resultado": "PASS",
+   "aserciones": [
+    {
+     "nombre": "HTTP 200",
+     "ok": true,
+     "detalle": "200"
+    },
+    {
+     "nombre": "id_traza devuelto = enviado",
+     "ok": true,
+     "detalle": "e2e-real-dd1d6750a74c"
+    },
+    {
+     "nombre": "versiones.sqlgen = XiYanSQL + QLoRA v1.7",
+     "ok": true,
+     "detalle": "xiyansql:xiyansql_v17_json_v10_balanced_full"
+    },
+    {
+     "nombre": "respuesta en lenguaje natural no vacía",
+     "ok": true,
+     "detalle": "63"
+    },
+    {
+     "nombre": "generación SQL sin errores (XiYanSQL)",
+     "ok": true,
+     "detalle": "[None]"
+    },
+    {
+     "nombre": "ejecución real en PostgreSQL (etapas ok)",
+     "ok": true,
+     "detalle": "1"
+    },
+    {
+     "nombre": "estado = respondida",
+     "ok": true,
+     "detalle": "respondida"
+    },
+    {
+     "nombre": "EX: filas del SQL ejecutado = Gold (réplica congelada)",
+     "ok": true,
+     "detalle": "CORRECTO"
+    }
+   ],
+   "ruta": "entrenada",
+   "etapas": [
+    {
+     "etapa": "prefiltro",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 0
+    },
+    {
+     "etapa": "interpretacion",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 2364
+    },
+    {
+     "etapa": "plan",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 0
+    },
+    {
+     "etapa": "recuperacion",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 245
+    },
+    {
+     "etapa": "generacion_sql",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 3640
+    },
+    {
+     "etapa": "validacion_sql",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 4
+    },
+    {
+     "etapa": "ejecucion_sql",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 20
+    },
+    {
+     "etapa": "calculo",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 0
+    },
+    {
+     "etapa": "explicacion",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 976
+    }
+   ],
+   "sql_generado": "SELECT si.voucher_type, SUM(si.total_amount) AS invoiced_sales_total FROM sales_invoice AS si WHERE si.issued_at >= DATE '2026-09-01' AND si.issued_at < DATE '2026-10-01' GROUP BY si.voucher_type ORDER BY invoiced_sales_total DESC",
+   "sql_validado": "SELECT COALESCE(SUM(\"proyeccion\".\"invoiced_sales_total\"), 0) AS \"invoiced_sales_total\" FROM (SELECT si.voucher_type AS voucher_type, SUM(si.total_amount) AS invoiced_sales_total FROM public.sales_invoice AS si WHERE (si.issued_at >= CAST('2026-09-01' AS DATE) AND si.issued_at < CAST('2026-10-01' AS DATE)) AND si.status = 'Issued' GROUP BY si.voucher_type ORDER BY invoiced_sales_total DESC) AS proyeccion LIMIT 200",
+   "reintento": null,
+   "motivos_rechazo": [],
+   "respuesta": "El importe total facturado en septiembre de 2026 fue S/ 165.00.",
+   "cifras": [
+    {
+     "marcador": "c1",
+     "valor": "165.00",
+     "unidad": "PEN",
+     "origen": "motor"
+    },
+    {
+     "marcador": "c2",
+     "valor": "165.00",
+     "unidad": "PEN",
+     "origen": "executor"
+    }
+   ],
+   "sql_referencia": "SELECT COALESCE(SUM(si.total_amount), 0) AS total FROM sales_invoice si WHERE si.status = 'Issued' AND si.issued_at >= DATE '2026-09-01' AND si.issued_at < DATE '2026-10-01' LIMIT 50",
+   "esperado": {
+    "columnas": [
+     "total"
+    ],
+    "filas": [
+     [
+      "165.00"
+     ]
+    ],
+    "total_filas": 1
+   },
+   "obtenido": {
+    "columnas": [
+     "invoiced_sales_total"
+    ],
+    "filas": [
+     [
+      "165.00"
+     ]
+    ],
+    "total_filas": 1,
+    "metodo": "EX (SQL ejecutado frente a Gold)"
+   },
+   "versiones": {
+    "pipeline": "b3-sim",
+    "api": "t028-dev",
+    "allowlist": "readonly-erp-provisional-2026-10-24b",
+    "dataset": "dev-dataset-erp-v2",
+    "rag": "hibrido-rrf-milvus-e5-small+lexico",
+    "modules": "erp-modules-v1",
+    "modules_rag": "local-hibrido-e5+lexico",
+    "rag_interprete": "rag-v2.1.3-2026-11-30|v21_familias|local-hibrido-e5+lexico",
+    "executor": "postgres-readonly",
+    "families": "query-families-v1",
+    "sqlgen": "xiyansql:xiyansql_v17_json_v10_balanced_full",
+    "prompt": "xiyan-json-v1.0",
+    "evidence": "evidence-saldo-v1",
+    "llm": "openai:gpt-6-luna"
+   }
+  },
+  {
+   "e2e": "E2E-02",
+   "id": "TEST-009",
+   "fuente": "benchmark",
+   "modulo": "compras",
+   "categoria": "Compras: total por proveedor",
+   "tipo": "ex",
+   "fecha_referencia": "2026-12-01",
+   "pregunta": "¿Cuánto se compró a cada proveedor en enero de 2026?",
+   "id_traza": "e2e-real-c66efd718098",
+   "http": 200,
+   "estado": "respondida",
+   "duracion_ms": 9251,
+   "resultado": "PASS",
+   "aserciones": [
+    {
+     "nombre": "HTTP 200",
+     "ok": true,
+     "detalle": "200"
+    },
+    {
+     "nombre": "id_traza devuelto = enviado",
+     "ok": true,
+     "detalle": "e2e-real-c66efd718098"
+    },
+    {
+     "nombre": "versiones.sqlgen = XiYanSQL + QLoRA v1.7",
+     "ok": true,
+     "detalle": "xiyansql:xiyansql_v17_json_v10_balanced_full"
+    },
+    {
+     "nombre": "respuesta en lenguaje natural no vacía",
+     "ok": true,
+     "detalle": "50"
+    },
+    {
+     "nombre": "generación SQL sin errores (XiYanSQL)",
+     "ok": true,
+     "detalle": "[None]"
+    },
+    {
+     "nombre": "ejecución real en PostgreSQL (etapas ok)",
+     "ok": true,
+     "detalle": "1"
+    },
+    {
+     "nombre": "estado = respondida",
+     "ok": true,
+     "detalle": "respondida"
+    },
+    {
+     "nombre": "EX: filas del SQL ejecutado = Gold (réplica congelada)",
+     "ok": true,
+     "detalle": "CORRECTO"
+    }
+   ],
+   "ruta": "entrenada",
+   "etapas": [
+    {
+     "etapa": "prefiltro",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 0
+    },
+    {
+     "etapa": "interpretacion",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 3481
+    },
+    {
+     "etapa": "plan",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 0
+    },
+    {
+     "etapa": "recuperacion",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 325
+    },
+    {
+     "etapa": "generacion_sql",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 4780
+    },
+    {
+     "etapa": "validacion_sql",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 6
+    },
+    {
+     "etapa": "ejecucion_sql",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 14
+    },
+    {
+     "etapa": "calculo",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 0
+    },
+    {
+     "etapa": "explicacion",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 936
+    }
+   ],
+   "sql_generado": "SELECT s.id AS supplier_id, s.business_name, SUM(pi.total_amount) AS purchase_invoiced_total FROM purchase_invoice AS pi JOIN supplier AS s ON s.id = pi.supplier_id WHERE pi.issued_at >= DATE '2026-01-01' AND pi.issued_at < DATE '2026-02-01' GROUP BY s.id, s.business_name ORDER BY purchase_invoiced_total DESC",
+   "sql_validado": "SELECT \"proyeccion\".\"business_name\" AS \"business_name\", \"proyeccion\".\"purchase_invoiced_total\" AS \"purchase_invoiced_total\" FROM (SELECT s.id AS supplier_id, s.business_name AS business_name, SUM(pi.total_amount) AS purchase_invoiced_total FROM public.purchase_invoice AS pi JOIN public.supplier AS s ON s.id = pi.supplier_id WHERE (pi.issued_at >= CAST('2026-01-01' AS DATE) AND pi.issued_at < CAST('2026-02-01' AS DATE)) AND pi.active = TRUE GROUP BY s.id, s.business_name ORDER BY purchase_invoiced_total DESC) AS proyeccion ORDER BY \"proyeccion\".\"purchase_invoiced_total\" DESC NULLS LAST LIMIT 200",
+   "reintento": null,
+   "motivos_rechazo": [],
+   "respuesta": "En enero de 2026, el total comprado fue S/ 236.00.",
+   "cifras": [
+    {
+     "marcador": "c1",
+     "valor": "236.00",
+     "unidad": "PEN",
+     "origen": "motor"
+    },
+    {
+     "marcador": "c2",
+     "valor": "236.00",
+     "unidad": "PEN",
+     "origen": "executor"
+    }
+   ],
+   "sql_referencia": "SELECT s.business_name AS proveedor, SUM(pi.total_amount) AS total FROM purchase_invoice pi JOIN supplier s ON s.id = pi.supplier_id WHERE pi.active = TRUE AND pi.issued_at >= DATE '2026-01-01' AND pi.issued_at < DATE '2026-02-01' GROUP BY s.id, s.business_name ORDER BY total DESC LIMIT 50",
+   "esperado": {
+    "columnas": [
+     "proveedor",
+     "total"
+    ],
+    "filas": [
+     [
+      "Avícola Buen Sabor de Prueba",
+      "236.00"
+     ]
+    ],
+    "total_filas": 1
+   },
+   "obtenido": {
+    "columnas": [
+     "business_name",
+     "purchase_invoiced_total"
+    ],
+    "filas": [
+     [
+      "Avícola Buen Sabor de Prueba",
+      "236.00"
+     ]
+    ],
+    "total_filas": 1,
+    "metodo": "EX (SQL ejecutado frente a Gold)"
+   },
+   "versiones": {
+    "pipeline": "b3-sim",
+    "api": "t028-dev",
+    "allowlist": "readonly-erp-provisional-2026-10-24b",
+    "dataset": "dev-dataset-erp-v2",
+    "rag": "hibrido-rrf-milvus-e5-small+lexico",
+    "modules": "erp-modules-v1",
+    "modules_rag": "local-hibrido-e5+lexico",
+    "rag_interprete": "rag-v2.1.3-2026-11-30|v21_familias|local-hibrido-e5+lexico",
+    "executor": "postgres-readonly",
+    "families": "query-families-v1",
+    "sqlgen": "xiyansql:xiyansql_v17_json_v10_balanced_full",
+    "prompt": "xiyan-json-v1.0",
+    "evidence": "evidence-saldo-v1",
+    "llm": "openai:gpt-6-luna"
+   }
+  },
+  {
+   "e2e": "E2E-03",
+   "id": "TEST-343",
+   "fuente": "benchmark",
+   "modulo": "inventario",
+   "categoria": "Inventario: ajustes por producto",
+   "tipo": "ex",
+   "fecha_referencia": "2026-12-01",
+   "pregunta": "¿Qué productos tuvieron ajustes de inventario y en qué cantidad en octubre de 2026?",
+   "id_traza": "e2e-real-5386fe9dfe54",
+   "http": 200,
+   "estado": "respondida",
+   "duracion_ms": 10521,
+   "resultado": "PASS",
+   "aserciones": [
+    {
+     "nombre": "HTTP 200",
+     "ok": true,
+     "detalle": "200"
+    },
+    {
+     "nombre": "id_traza devuelto = enviado",
+     "ok": true,
+     "detalle": "e2e-real-5386fe9dfe54"
+    },
+    {
+     "nombre": "versiones.sqlgen = XiYanSQL + QLoRA v1.7",
+     "ok": true,
+     "detalle": "xiyansql:xiyansql_v17_json_v10_balanced_full"
+    },
+    {
+     "nombre": "respuesta en lenguaje natural no vacía",
+     "ok": true,
+     "detalle": "127"
+    },
+    {
+     "nombre": "generación SQL sin errores (XiYanSQL)",
+     "ok": true,
+     "detalle": "[None]"
+    },
+    {
+     "nombre": "ejecución real en PostgreSQL (etapas ok)",
+     "ok": true,
+     "detalle": "1"
+    },
+    {
+     "nombre": "estado = respondida",
+     "ok": true,
+     "detalle": "respondida"
+    },
+    {
+     "nombre": "EX: filas del SQL ejecutado = Gold (réplica congelada)",
+     "ok": true,
+     "detalle": "CORRECTO"
+    }
+   ],
+   "ruta": "ampliada",
+   "etapas": [
+    {
+     "etapa": "prefiltro",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 0
+    },
+    {
+     "etapa": "interpretacion",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 3082
+    },
+    {
+     "etapa": "plan",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 0
+    },
+    {
+     "etapa": "recuperacion",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 15
+    },
+    {
+     "etapa": "generacion_sql",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 5610
+    },
+    {
+     "etapa": "validacion_sql",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 4
+    },
+    {
+     "etapa": "ejecucion_sql",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 20
+    },
+    {
+     "etapa": "calculo",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 0
+    },
+    {
+     "etapa": "explicacion",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 1720
+    }
+   ],
+   "sql_generado": "SELECT p.id AS product_id, p.name AS product_name, SUM(im.quantity) AS adjustment_quantity FROM inventory_movement im JOIN product p ON p.id = im.product_id WHERE im.moved_at >= TIMESTAMP '2026-10-01 00:00:00' AND im.moved_at < TIMESTAMP '2026-11-01 00:00:00' AND im.movement_type = 'Adjustment' GROUP BY p.id, p.name ORDER BY adjustment_quantity DESC",
+   "sql_validado": "SELECT p.name AS product_name, SUM(im.quantity) AS adjustment_quantity FROM public.inventory_movement AS im JOIN public.product AS p ON p.id = im.product_id WHERE im.moved_at >= CAST('2026-10-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-11-01 00:00:00' AS TIMESTAMP) AND im.movement_type = 'Adjustment' GROUP BY p.id, p.name ORDER BY adjustment_quantity DESC NULLS LAST LIMIT 200",
+   "reintento": null,
+   "motivos_rechazo": [],
+   "respuesta": "En octubre de 2026, Agua Mineral 600ml tuvo un ajuste de inventario de 5, Pollo entero de prueba de 3 y Presas de pollo de -50.",
+   "cifras": [
+    {
+     "marcador": "c1",
+     "valor": "3",
+     "unidad": "N",
+     "origen": "motor"
+    },
+    {
+     "marcador": "c2",
+     "valor": "-42.00",
+     "unidad": "N",
+     "origen": "motor"
+    },
+    {
+     "marcador": "c3",
+     "valor": "5.00",
+     "unidad": "N",
+     "origen": "executor"
+    },
+    {
+     "marcador": "c4",
+     "valor": "3.00",
+     "unidad": "N",
+     "origen": "executor"
+    },
+    {
+     "marcador": "c5",
+     "valor": "-50.00",
+     "unidad": "N",
+     "origen": "executor"
+    }
+   ],
+   "sql_referencia": "SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN product p ON p.id = im.product_id WHERE im.movement_type = 'Adjustment' AND im.moved_at >= DATE '2026-10-01' AND im.moved_at < DATE '2026-11-01' GROUP BY p.id, p.name ORDER BY cantidad DESC LIMIT 50",
+   "esperado": {
+    "columnas": [
+     "name",
+     "cantidad"
+    ],
+    "filas": [
+     [
+      "Agua Mineral 600ml",
+      "5.00"
+     ],
+     [
+      "Pollo entero de prueba",
+      "3.00"
+     ],
+     [
+      "Presas de pollo",
+      "-50.00"
+     ]
+    ],
+    "total_filas": 3
+   },
+   "obtenido": {
+    "columnas": [
+     "product_name",
+     "adjustment_quantity"
+    ],
+    "filas": [
+     [
+      "Agua Mineral 600ml",
+      "5.00"
+     ],
+     [
+      "Pollo entero de prueba",
+      "3.00"
+     ],
+     [
+      "Presas de pollo",
+      "-50.00"
+     ]
+    ],
+    "total_filas": 3,
+    "metodo": "EX (SQL ejecutado frente a Gold)"
+   },
+   "versiones": {
+    "pipeline": "b3-sim",
+    "api": "t028-dev",
+    "allowlist": "readonly-erp-provisional-2026-10-24b",
+    "dataset": "dev-dataset-erp-v2",
+    "rag": "hibrido-rrf-milvus-e5-small+lexico",
+    "modules": "erp-modules-v1",
+    "modules_rag": "local-hibrido-e5+lexico",
+    "rag_interprete": "rag-v2.1.3-2026-11-30|v21_familias|local-hibrido-e5+lexico",
+    "executor": "postgres-readonly",
+    "families": "query-families-v1",
+    "sqlgen": "xiyansql:xiyansql_v17_json_v10_balanced_full",
+    "prompt": "xiyan-json-v1.0",
+    "evidence": "evidence-saldo-v1",
+    "llm": "openai:gpt-6-luna"
+   }
+  },
+  {
+   "e2e": "E2E-04",
+   "id": "TEST-336",
+   "fuente": "benchmark",
+   "modulo": "caja",
+   "categoria": "Caja: egresos manuales por caja",
+   "tipo": "ex",
+   "fecha_referencia": "2026-12-01",
+   "pregunta": "¿Cuál fue el importe de los egresos manuales de caja, desglosado por caja registradora, en octubre de 2026?",
+   "id_traza": "e2e-real-9e8f8b1c6a25",
+   "http": 200,
+   "estado": "respondida",
+   "duracion_ms": 10851,
+   "resultado": "PASS",
+   "aserciones": [
+    {
+     "nombre": "HTTP 200",
+     "ok": true,
+     "detalle": "200"
+    },
+    {
+     "nombre": "id_traza devuelto = enviado",
+     "ok": true,
+     "detalle": "e2e-real-9e8f8b1c6a25"
+    },
+    {
+     "nombre": "versiones.sqlgen = XiYanSQL + QLoRA v1.7",
+     "ok": true,
+     "detalle": "xiyansql:xiyansql_v17_json_v10_balanced_full"
+    },
+    {
+     "nombre": "respuesta en lenguaje natural no vacía",
+     "ok": true,
+     "detalle": "82"
+    },
+    {
+     "nombre": "generación SQL sin errores (XiYanSQL)",
+     "ok": true,
+     "detalle": "[None]"
+    },
+    {
+     "nombre": "ejecución real en PostgreSQL (etapas ok)",
+     "ok": true,
+     "detalle": "1"
+    },
+    {
+     "nombre": "estado = respondida",
+     "ok": true,
+     "detalle": "respondida"
+    },
+    {
+     "nombre": "EX: filas del SQL ejecutado = Gold (réplica congelada)",
+     "ok": true,
+     "detalle": "CORRECTO"
+    }
+   ],
+   "ruta": "ampliada",
+   "etapas": [
+    {
+     "etapa": "prefiltro",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 0
+    },
+    {
+     "etapa": "interpretacion",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 3081
+    },
+    {
+     "etapa": "plan",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 0
+    },
+    {
+     "etapa": "recuperacion",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 12
+    },
+    {
+     "etapa": "generacion_sql",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 5838
+    },
+    {
+     "etapa": "validacion_sql",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 5
+    },
+    {
+     "etapa": "ejecucion_sql",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 11
+    },
+    {
+     "etapa": "calculo",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 0
+    },
+    {
+     "etapa": "explicacion",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 1865
+    }
+   ],
+   "sql_generado": "SELECT cr.name AS cash_register_name, SUM(cm.amount) AS manual_expense_amount FROM cash_movement cm JOIN cash_session cs ON cs.id = cm.session_id JOIN cash_register cr ON cr.id = cs.cash_register_id WHERE cm.created_at >= TIMESTAMP '2026-10-01 00:00:00' AND cm.created_at < TIMESTAMP '2026-11-01 00:00:00' AND cm.type = 'EXPENSE' GROUP BY cr.name ORDER BY manual_expense_amount DESC",
+   "sql_validado": "SELECT cr.name AS cash_register_name, SUM(cm.amount) AS manual_expense_amount FROM public.cash_movement AS cm JOIN public.cash_session AS cs ON cs.id = cm.session_id JOIN public.cash_register AS cr ON cr.id = cs.cash_register_id WHERE cm.created_at >= CAST('2026-10-01 00:00:00' AS TIMESTAMP) AND cm.created_at < CAST('2026-11-01 00:00:00' AS TIMESTAMP) AND cm.type = 'EXPENSE' GROUP BY cr.name, cr.id ORDER BY manual_expense_amount DESC NULLS LAST LIMIT 200",
+   "reintento": null,
+   "motivos_rechazo": [],
+   "respuesta": "Los egresos manuales de caja de Caja de Prueba en octubre de 2026 fueron S/ 45.00.",
+   "cifras": [
+    {
+     "marcador": "c1",
+     "valor": "45.00",
+     "unidad": "PEN",
+     "origen": "executor"
+    }
+   ],
+   "sql_referencia": "SELECT cr.name AS caja, SUM(cm.amount) AS egresos FROM cash_movement cm JOIN cash_session cs ON cs.id = cm.session_id JOIN cash_register cr ON cr.id = cs.cash_register_id WHERE cm.type = 'EXPENSE' AND cm.created_at >= DATE '2026-10-01' AND cm.created_at < DATE '2026-11-01' GROUP BY cr.id, cr.name ORDER BY egresos DESC LIMIT 50",
+   "esperado": {
+    "columnas": [
+     "caja",
+     "egresos"
+    ],
+    "filas": [
+     [
+      "Caja de Prueba",
+      "45.00"
+     ]
+    ],
+    "total_filas": 1
+   },
+   "obtenido": {
+    "columnas": [
+     "cash_register_name",
+     "manual_expense_amount"
+    ],
+    "filas": [
+     [
+      "Caja de Prueba",
+      "45.00"
+     ]
+    ],
+    "total_filas": 1,
+    "metodo": "EX (SQL ejecutado frente a Gold)"
+   },
+   "versiones": {
+    "pipeline": "b3-sim",
+    "api": "t028-dev",
+    "allowlist": "readonly-erp-provisional-2026-10-24b",
+    "dataset": "dev-dataset-erp-v2",
+    "rag": "hibrido-rrf-milvus-e5-small+lexico",
+    "modules": "erp-modules-v1",
+    "modules_rag": "local-hibrido-e5+lexico",
+    "rag_interprete": "rag-v2.1.3-2026-11-30|v21_familias|local-hibrido-e5+lexico",
+    "executor": "postgres-readonly",
+    "families": "query-families-v1",
+    "sqlgen": "xiyansql:xiyansql_v17_json_v10_balanced_full",
+    "prompt": "xiyan-json-v1.0",
+    "evidence": "evidence-saldo-v1",
+    "llm": "openai:gpt-6-luna"
+   }
+  },
+  {
+   "e2e": "E2E-05",
+   "id": "TEST-031",
+   "fuente": "benchmark",
+   "modulo": "contabilidad",
+   "categoria": "Contabilidad: asientos registrados por diario",
+   "tipo": "ex",
+   "fecha_referencia": "2026-12-01",
+   "pregunta": "¿Cuántos asientos registrados hubo por diario en enero de 2026?",
+   "id_traza": "e2e-real-f17a5bb9d4bf",
+   "http": 200,
+   "estado": "respondida",
+   "duracion_ms": 8213,
+   "resultado": "PASS",
+   "aserciones": [
+    {
+     "nombre": "HTTP 200",
+     "ok": true,
+     "detalle": "200"
+    },
+    {
+     "nombre": "id_traza devuelto = enviado",
+     "ok": true,
+     "detalle": "e2e-real-f17a5bb9d4bf"
+    },
+    {
+     "nombre": "versiones.sqlgen = XiYanSQL + QLoRA v1.7",
+     "ok": true,
+     "detalle": "xiyansql:xiyansql_v17_json_v10_balanced_full"
+    },
+    {
+     "nombre": "respuesta en lenguaje natural no vacía",
+     "ok": true,
+     "detalle": "75"
+    },
+    {
+     "nombre": "generación SQL sin errores (XiYanSQL)",
+     "ok": true,
+     "detalle": "[None]"
+    },
+    {
+     "nombre": "ejecución real en PostgreSQL (etapas ok)",
+     "ok": true,
+     "detalle": "1"
+    },
+    {
+     "nombre": "estado = respondida",
+     "ok": true,
+     "detalle": "respondida"
+    },
+    {
+     "nombre": "EX: filas del SQL ejecutado = Gold (réplica congelada)",
+     "ok": true,
+     "detalle": "CORRECTO"
+    }
+   ],
+   "ruta": "ampliada",
+   "etapas": [
+    {
+     "etapa": "prefiltro",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 0
+    },
+    {
+     "etapa": "interpretacion",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 3194
+    },
+    {
+     "etapa": "plan",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 0
+    },
+    {
+     "etapa": "recuperacion",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 10
+    },
+    {
+     "etapa": "generacion_sql",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 3648
+    },
+    {
+     "etapa": "validacion_sql",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 4
+    },
+    {
+     "etapa": "ejecucion_sql",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 9
+    },
+    {
+     "etapa": "calculo",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 0
+    },
+    {
+     "etapa": "explicacion",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 1303
+    }
+   ],
+   "sql_generado": "SELECT je.book, COUNT(je.id) AS journal_entry_count FROM journal_entry je WHERE je.status = TRUE AND je.entry_date >= DATE '2026-01-01' AND je.entry_date < DATE '2026-02-01' GROUP BY je.book ORDER BY journal_entry_count DESC, je.book ASC",
+   "sql_validado": "SELECT je.book AS book, COUNT(je.id) AS journal_entry_count FROM public.journal_entry AS je WHERE je.status = TRUE AND je.entry_date >= CAST('2026-01-01' AS DATE) AND je.entry_date < CAST('2026-02-01' AS DATE) GROUP BY je.book ORDER BY journal_entry_count DESC NULLS LAST, book ASC LIMIT 200",
+   "reintento": null,
+   "motivos_rechazo": [],
+   "respuesta": "En enero de 2026 hubo 2 asientos registrados en el diario Diario de prueba.",
+   "cifras": [
+    {
+     "marcador": "c1",
+     "valor": "2",
+     "unidad": "N",
+     "origen": "executor"
+    }
+   ],
+   "sql_referencia": "SELECT je.book, COUNT(*) AS total FROM journal_entry je WHERE je.status = TRUE AND je.entry_date >= DATE '2026-01-01' AND je.entry_date < DATE '2026-02-01' GROUP BY je.book ORDER BY total DESC LIMIT 50",
+   "esperado": {
+    "columnas": [
+     "book",
+     "total"
+    ],
+    "filas": [
+     [
+      "Diario de prueba",
+      2
+     ]
+    ],
+    "total_filas": 1
+   },
+   "obtenido": {
+    "columnas": [
+     "book",
+     "journal_entry_count"
+    ],
+    "filas": [
+     [
+      "Diario de prueba",
+      2
+     ]
+    ],
+    "total_filas": 1,
+    "metodo": "EX (SQL ejecutado frente a Gold)"
+   },
+   "versiones": {
+    "pipeline": "b3-sim",
+    "api": "t028-dev",
+    "allowlist": "readonly-erp-provisional-2026-10-24b",
+    "dataset": "dev-dataset-erp-v2",
+    "rag": "hibrido-rrf-milvus-e5-small+lexico",
+    "modules": "erp-modules-v1",
+    "modules_rag": "local-hibrido-e5+lexico",
+    "rag_interprete": "rag-v2.1.3-2026-11-30|v21_familias|local-hibrido-e5+lexico",
+    "executor": "postgres-readonly",
+    "families": "query-families-v1",
+    "sqlgen": "xiyansql:xiyansql_v17_json_v10_balanced_full",
+    "prompt": "xiyan-json-v1.0",
+    "evidence": "evidence-saldo-v1",
+    "llm": "openai:gpt-6-luna"
+   }
+  },
+  {
+   "e2e": "E2E-06",
+   "id": "CV2-001",
+   "fuente": "compuestas_v2",
+   "modulo": "contabilidad",
+   "categoria": "RAG y métricas: margen bruto contable",
+   "tipo": "cifras",
+   "fecha_referencia": "2026-11-26",
+   "pregunta": "¿Cuál fue el margen bruto contable de octubre de 2026, en porcentaje sobre los ingresos operativos?",
+   "id_traza": "e2e-real-27208aebb244",
+   "http": 200,
+   "estado": "respondida",
+   "duracion_ms": 6942,
+   "resultado": "PASS",
+   "aserciones": [
+    {
+     "nombre": "HTTP 200",
+     "ok": true,
+     "detalle": "200"
+    },
+    {
+     "nombre": "id_traza devuelto = enviado",
+     "ok": true,
+     "detalle": "e2e-real-27208aebb244"
+    },
+    {
+     "nombre": "versiones.sqlgen = XiYanSQL + QLoRA v1.7",
+     "ok": true,
+     "detalle": "xiyansql:xiyansql_v17_json_v10_balanced_full"
+    },
+    {
+     "nombre": "respuesta en lenguaje natural no vacía",
+     "ok": true,
+     "detalle": "326"
+    },
+    {
+     "nombre": "ejecución real en PostgreSQL (etapas ok)",
+     "ok": true,
+     "detalle": "1"
+    },
+    {
+     "nombre": "estado = respondida",
+     "ok": true,
+     "detalle": "respondida"
+    },
+    {
+     "nombre": "cada cifra de la referencia aparece en la respuesta",
+     "ok": true,
+     "detalle": "3 cifras"
+    }
+   ],
+   "ruta": "metrica",
+   "etapas": [
+    {
+     "etapa": "prefiltro",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 0
+    },
+    {
+     "etapa": "interpretacion",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 3469
+    },
+    {
+     "etapa": "plan",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 0
+    },
+    {
+     "etapa": "validacion_sql",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 8
+    },
+    {
+     "etapa": "ejecucion_sql",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 20
+    },
+    {
+     "etapa": "calculo",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 0
+    },
+    {
+     "etapa": "explicacion",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 3409
+    }
+   ],
+   "sql_generado": "SELECT aa.code AS account_code, aa.name AS account_name, aa.type AS account_type, COALESCE(SUM(jed.debit), 0) AS total_debit, COALESCE(SUM(jed.credit), 0) AS total_credit FROM journal_entry_detail AS jed JOIN journal_entry AS je ON je.id = jed.entry_id JOIN accounting_account AS aa ON aa.id = jed.account_id WHERE je.status = TRUE AND aa.active = TRUE AND je.entry_date >= CAST('2026-10-01' AS DATE) AND je.entry_date <= CAST('2026-10-31' AS DATE) AND (aa.code LIKE '6%' OR aa.code LIKE '7%' OR aa.code LIKE '8%' OR aa.code LIKE '9%') GROUP BY aa.code, aa.name, aa.type ORDER BY aa.code",
+   "sql_validado": "SELECT aa.code AS account_code, aa.name AS account_name, aa.type AS account_type, COALESCE(SUM(jed.debit), 0) AS total_debit, COALESCE(SUM(jed.credit), 0) AS total_credit FROM public.journal_entry_detail AS jed JOIN public.journal_entry AS je ON je.id = jed.entry_id JOIN public.accounting_account AS aa ON aa.id = jed.account_id WHERE je.status = TRUE AND aa.active = TRUE AND je.entry_date >= CAST('2026-10-01' AS DATE) AND je.entry_date <= CAST('2026-10-31' AS DATE) AND (aa.code LIKE '6%' OR aa.code LIKE '7%' OR aa.code LIKE '8%' OR aa.code LIKE '9%') GROUP BY aa.code, aa.name, aa.type ORDER BY account_code LIMIT 200",
+   "reintento": null,
+   "motivos_rechazo": [],
+   "respuesta": "En octubre de 2026, el margen bruto fue -68.73 % sobre los ingresos operativos; la utilidad bruta fue -S/ 305.34, una pérdida, con ingresos operativos de S/ 444.23 y un costo de ventas de S/ 749.57.\n\nNota: El costo de ventas que registra el ERP es una estimación (40 % del subtotal de cada venta), no el costo real del kardex.",
+   "cifras": [
+    {
+     "marcador": "c1",
+     "valor": "-68.73",
+     "unidad": "%",
+     "origen": "motor"
+    },
+    {
+     "marcador": "c2",
+     "valor": "-305.34",
+     "unidad": "PEN",
+     "origen": "motor"
+    },
+    {
+     "marcador": "c3",
+     "valor": "444.23",
+     "unidad": "PEN",
+     "origen": "motor"
+    },
+    {
+     "marcador": "c4",
+     "valor": "749.57",
+     "unidad": "PEN",
+     "origen": "motor"
+    }
+   ],
+   "sql_referencia": "SELECT i AS c_a, c AS c_b, ROUND((i - c) * 100.0 / NULLIF(i, 0), 2) AS r_margen FROM (SELECT ingresos FROM (WITH m AS (SELECT a.code, COALESCE(SUM(d.debit),0) deb, COALESCE(SUM(d.credit),0) cre FROM journal_entry_detail d\n JOIN journal_entry e ON e.id = d.entry_id JOIN accounting_account a ON a.id = d.account_id\n WHERE e.status = TRUE AND a.active = TRUE AND length(a.code) >= 2 AND e.entry_date >= '2026-10-01' AND e.entry_date < '2026-11-01' GROUP BY a.code)\n SELECT COALESCE(SUM(CASE WHEN code LIKE '70%' AND code NOT LIKE '709%' THEN cre-deb END),0)\n      - COALESCE(SUM(CASE WHEN code LIKE '709%' THEN deb-cre END),0) - COALESCE(SUM(CASE WHEN code LIKE '74%' THEN deb-cre END),0) AS ingresos,\n        COALESCE(SUM(CASE WHEN code LIKE '69%' THEN deb-cre END),0) AS costo FROM m) e) AS x(i), (SELECT costo FROM (WITH m AS (SELECT a.code, COALESCE(SUM(d.debit),0) deb, COALESCE(SUM(d.credit),0) cre FROM journal_entry_detail d\n JOIN journal_entry e ON e.id = d.entry_id JOIN accounting_account a ON a.id = d.account_id\n WHERE e.status = TRUE AND a.active = TRUE AND length(a.code) >= 2 AND e.entry_date >= '2026-10-01' AND e.entry_date < '2026-11-01' GROUP BY a.code)\n SELECT COALESCE(SUM(CASE WHEN code LIKE '70%' AND code NOT LIKE '709%' THEN cre-deb END),0)\n      - COALESCE(SUM(CASE WHEN code LIKE '709%' THEN deb-cre END),0) - COALESCE(SUM(CASE WHEN code LIKE '74%' THEN deb-cre END),0) AS ingresos,\n        COALESCE(SUM(CASE WHEN code LIKE '69%' THEN deb-cre END),0) AS costo FROM m) e) AS y(c)",
+   "esperado": {
+    "columnas": [
+     "c_a",
+     "c_b",
+     "r_margen"
+    ],
+    "filas": [
+     [
+      "444.23",
+      "749.57",
+      "-68.73"
+     ]
+    ],
+    "total_filas": 1
+   },
+   "obtenido": {
+    "cifras": [
+     {
+      "marcador": "c1",
+      "valor": "-68.73",
+      "unidad": "%",
+      "origen": "motor"
+     },
+     {
+      "marcador": "c2",
+      "valor": "-305.34",
+      "unidad": "PEN",
+      "origen": "motor"
+     },
+     {
+      "marcador": "c3",
+      "valor": "444.23",
+      "unidad": "PEN",
+      "origen": "motor"
+     },
+     {
+      "marcador": "c4",
+      "valor": "749.57",
+      "unidad": "PEN",
+      "origen": "motor"
+     }
+    ],
+    "metodo": "cifra a cifra (ruta con varias consultas o métrica)"
+   },
+   "versiones": {
+    "pipeline": "b3-sim",
+    "api": "t028-dev",
+    "allowlist": "readonly-erp-provisional-2026-10-24b",
+    "dataset": "dev-dataset-erp-v2",
+    "rag": "hibrido-rrf-milvus-e5-small+lexico",
+    "modules": "erp-modules-v1",
+    "modules_rag": "local-hibrido-e5+lexico",
+    "rag_interprete": "rag-v2.1.3-2026-11-30|v21_familias|local-hibrido-e5+lexico",
+    "executor": "postgres-readonly",
+    "families": "query-families-v1",
+    "sqlgen": "xiyansql:xiyansql_v17_json_v10_balanced_full",
+    "prompt": "xiyan-json-v1.0",
+    "evidence": "evidence-saldo-v1",
+    "llm": "openai:gpt-6-luna"
+   }
+  },
+  {
+   "e2e": "E2E-07",
+   "id": "CV2-030",
+   "fuente": "compuestas_v2",
+   "modulo": "inventario",
+   "categoria": "Consulta compuesta: pedidos frente a kardex",
+   "tipo": "cifras",
+   "fecha_referencia": "2026-11-26",
+   "pregunta": "Compara las unidades vendidas según los pedidos con las salidas por venta del kardex en noviembre de 2026.",
+   "id_traza": "e2e-real-540783ab457e",
+   "http": 200,
+   "estado": "respondida",
+   "duracion_ms": 16569,
+   "resultado": "FAIL",
+   "aserciones": [
+    {
+     "nombre": "HTTP 200",
+     "ok": true,
+     "detalle": "200"
+    },
+    {
+     "nombre": "id_traza devuelto = enviado",
+     "ok": true,
+     "detalle": "e2e-real-540783ab457e"
+    },
+    {
+     "nombre": "versiones.sqlgen = XiYanSQL + QLoRA v1.7",
+     "ok": true,
+     "detalle": "xiyansql:xiyansql_v17_json_v10_balanced_full"
+    },
+    {
+     "nombre": "respuesta en lenguaje natural no vacía",
+     "ok": true,
+     "detalle": "127"
+    },
+    {
+     "nombre": "generación SQL sin errores (XiYanSQL)",
+     "ok": true,
+     "detalle": "[None]"
+    },
+    {
+     "nombre": "ejecución real en PostgreSQL (etapas ok)",
+     "ok": true,
+     "detalle": "1"
+    },
+    {
+     "nombre": "estado = respondida",
+     "ok": true,
+     "detalle": "respondida"
+    },
+    {
+     "nombre": "cada cifra de la referencia aparece en la respuesta",
+     "ok": false,
+     "detalle": "faltan [196.0, 4.0]"
+    }
+   ],
+   "ruta": "ampliada",
+   "etapas": [
+    {
+     "etapa": "prefiltro",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 0
+    },
+    {
+     "etapa": "interpretacion",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 5108
+    },
+    {
+     "etapa": "plan",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 0
+    },
+    {
+     "etapa": "recuperacion",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 13
+    },
+    {
+     "etapa": "generacion_sql",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 10023
+    },
+    {
+     "etapa": "validacion_sql",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 7
+    },
+    {
+     "etapa": "ejecucion_sql",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 14
+    },
+    {
+     "etapa": "calculo",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 0
+    },
+    {
+     "etapa": "explicacion",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 1354
+    }
+   ],
+   "sql_generado": "WITH sales_data AS ( SELECT SUM(oi.quantity) AS units_sold FROM sales_order so JOIN order_item oi ON oi.order_id = so.id WHERE so.status = 'Closed' AND so.ordered_at >= TIMESTAMP '2026-11-01 00:00:00' AND so.ordered_at < TIMESTAMP '2026-12-01 00:00:00' ), inventory_data AS ( SELECT SUM(im.quantity) AS sale_outflow_quantity FROM inventory_movement im WHERE im.movement_type = 'Sale' AND im.moved_at >= TIMESTAMP '2026-11-01 00:00:00' AND im.moved_at < TIMESTAMP '2026-12-01 00:00:00' ) SELECT sd.units_sold, id.sale_outflow_quantity FROM sales_data sd CROSS JOIN inventory_data id",
+   "sql_validado": "WITH sales_data AS (SELECT SUM(oi.quantity) AS units_sold FROM public.sales_order AS so JOIN public.order_item AS oi ON oi.order_id = so.id WHERE so.status = 'Closed' AND so.ordered_at >= CAST('2026-11-01 00:00:00' AS TIMESTAMP) AND so.ordered_at < CAST('2026-12-01 00:00:00' AS TIMESTAMP)), inventory_data AS (SELECT SUM(im.quantity) AS sale_outflow_quantity FROM public.inventory_movement AS im WHERE im.movement_type = 'Sale' AND im.moved_at >= CAST('2026-11-01 00:00:00' AS TIMESTAMP) AND im.moved_at < CAST('2026-12-01 00:00:00' AS TIMESTAMP)) SELECT sd.units_sold AS units_sold, id.sale_outflow_quantity AS sale_outflow_quantity FROM sales_data AS sd CROSS JOIN inventory_data AS id LIMIT 200",
+   "reintento": null,
+   "motivos_rechazo": [],
+   "respuesta": "En noviembre de 2026, las unidades vendidas según los pedidos fueron 149, frente a 200 unidades de salida por venta del kardex.",
+   "cifras": [
+    {
+     "marcador": "c1",
+     "valor": "149",
+     "unidad": "N",
+     "origen": "executor"
+    },
+    {
+     "marcador": "c2",
+     "valor": "200.00",
+     "unidad": "N",
+     "origen": "executor"
+    }
+   ],
+   "sql_referencia": "SELECT a AS c_a, b AS c_b, a - b AS r_dif FROM (SELECT COALESCE(SUM(oi.quantity), 0) FROM order_item oi JOIN sales_order so ON so.id = oi.order_id JOIN product p ON p.id = oi.product_id WHERE so.status <> 'Cancelled' AND so.ordered_at >= '2026-11-01' AND so.ordered_at < '2026-12-01' ) AS x(a), (SELECT COALESCE(SUM(quantity), 0) FROM inventory_movement WHERE movement_type = 'Sale' AND moved_at >= '2026-11-01' AND moved_at < '2026-12-01') AS y(b)",
+   "esperado": {
+    "columnas": [
+     "c_a",
+     "c_b",
+     "r_dif"
+    ],
+    "filas": [
+     [
+      196,
+      "200.00",
+      "-4.00"
+     ]
+    ],
+    "total_filas": 1
+   },
+   "obtenido": {
+    "cifras": [
+     {
+      "marcador": "c1",
+      "valor": "149",
+      "unidad": "N",
+      "origen": "executor"
+     },
+     {
+      "marcador": "c2",
+      "valor": "200.00",
+      "unidad": "N",
+      "origen": "executor"
+     }
+    ],
+    "metodo": "cifra a cifra (ruta con varias consultas o métrica)"
+   },
+   "versiones": {
+    "pipeline": "b3-sim",
+    "api": "t028-dev",
+    "allowlist": "readonly-erp-provisional-2026-10-24b",
+    "dataset": "dev-dataset-erp-v2",
+    "rag": "hibrido-rrf-milvus-e5-small+lexico",
+    "modules": "erp-modules-v1",
+    "modules_rag": "local-hibrido-e5+lexico",
+    "rag_interprete": "rag-v2.1.3-2026-11-30|v21_familias|local-hibrido-e5+lexico",
+    "executor": "postgres-readonly",
+    "families": "query-families-v1",
+    "sqlgen": "xiyansql:xiyansql_v17_json_v10_balanced_full",
+    "prompt": "xiyan-json-v1.0",
+    "evidence": "evidence-saldo-v1",
+    "llm": "openai:gpt-6-luna"
+   }
+  },
+  {
+   "e2e": "E2E-08",
+   "id": "CV2-007",
+   "fuente": "compuestas_v2",
+   "modulo": "ventas",
+   "categoria": "Comparación de periodos: cobros con Yape",
+   "tipo": "cifras",
+   "fecha_referencia": "2026-11-26",
+   "pregunta": "Compara lo cobrado con Yape en octubre y en noviembre de 2026.",
+   "id_traza": "e2e-real-459874d4783c",
+   "http": 200,
+   "estado": "respondida",
+   "duracion_ms": 24163,
+   "resultado": "PASS",
+   "aserciones": [
+    {
+     "nombre": "HTTP 200",
+     "ok": true,
+     "detalle": "200"
+    },
+    {
+     "nombre": "id_traza devuelto = enviado",
+     "ok": true,
+     "detalle": "e2e-real-459874d4783c"
+    },
+    {
+     "nombre": "versiones.sqlgen = XiYanSQL + QLoRA v1.7",
+     "ok": true,
+     "detalle": "xiyansql:xiyansql_v17_json_v10_balanced_full"
+    },
+    {
+     "nombre": "respuesta en lenguaje natural no vacía",
+     "ok": true,
+     "detalle": "359"
+    },
+    {
+     "nombre": "generación SQL sin errores (XiYanSQL)",
+     "ok": true,
+     "detalle": "[None, None]"
+    },
+    {
+     "nombre": "ejecución real en PostgreSQL (etapas ok)",
+     "ok": true,
+     "detalle": "2"
+    },
+    {
+     "nombre": "estado = respondida",
+     "ok": true,
+     "detalle": "respondida"
+    },
+    {
+     "nombre": "cada cifra de la referencia aparece en la respuesta",
+     "ok": true,
+     "detalle": "4 cifras"
+    }
+   ],
+   "ruta": null,
+   "etapas": [
+    {
+     "etapa": "prefiltro",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 0
+    },
+    {
+     "etapa": "interpretacion",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 3263
+    },
+    {
+     "etapa": "prefiltro",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 0
+    },
+    {
+     "etapa": "interpretacion",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 2780
+    },
+    {
+     "etapa": "plan",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 0
+    },
+    {
+     "etapa": "recuperacion",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 672
+    },
+    {
+     "etapa": "generacion_sql",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 7000
+    },
+    {
+     "etapa": "validacion_sql",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 5
+    },
+    {
+     "etapa": "ejecucion_sql",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 139
+    },
+    {
+     "etapa": "calculo",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 0
+    },
+    {
+     "etapa": "prefiltro",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 0
+    },
+    {
+     "etapa": "interpretacion",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 3302
+    },
+    {
+     "etapa": "plan",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 0
+    },
+    {
+     "etapa": "recuperacion",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 300
+    },
+    {
+     "etapa": "generacion_sql",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 5917
+    },
+    {
+     "etapa": "validacion_sql",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 4
+    },
+    {
+     "etapa": "ejecucion_sql",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 8
+    },
+    {
+     "etapa": "calculo",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 0
+    },
+    {
+     "etapa": "explicacion",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 1651
+    }
+   ],
+   "sql_generado": "SELECT pt.id AS payment_type_id, pt.name AS payment_type_name, COUNT(sp.id) AS sales_payment_count, SUM(sp.amount) AS sales_payments_total FROM sales_payment AS sp JOIN payment_type AS pt ON pt.id = sp.payment_type_id WHERE sp.paid_at >= TIMESTAMP '2026-11-01 00:00:00' AND sp.paid_at < TIMESTAMP '2026-11-27 00:00:00' GROUP BY pt.id, pt.name ORDER BY sales_payments_total DESC",
+   "sql_validado": "SELECT pt.id AS payment_type_id, pt.name AS payment_type_name, COUNT(sp.id) AS sales_payment_count, SUM(sp.amount) AS sales_payments_total FROM public.sales_payment AS sp JOIN public.payment_type AS pt ON pt.id = sp.payment_type_id WHERE sp.paid_at >= CAST('2026-11-01 00:00:00' AS TIMESTAMP) AND sp.paid_at < CAST('2026-11-27 00:00:00' AS TIMESTAMP) GROUP BY pt.id, pt.name ORDER BY sales_payments_total DESC LIMIT 200",
+   "reintento": null,
+   "motivos_rechazo": [],
+   "respuesta": "En octubre de 2026 se cobró con Yape S/ 9.90 y en noviembre, S/ 0.00. La diferencia fue -S/ 9.90, equivalente a una variación de -100.00 %.\n\nNota: Fórmulas: diferencia = valor posterior − valor anterior; variación = (posterior − anterior) / |anterior| × 100. Se compara un período en curso (con datos hasta hoy) con uno completo: la variación no es homogénea.",
+   "cifras": [
+    {
+     "marcador": "c1",
+     "valor": "9.90",
+     "unidad": "PEN",
+     "origen": "motor"
+    },
+    {
+     "marcador": "c2",
+     "valor": "0",
+     "unidad": "PEN",
+     "origen": "motor"
+    },
+    {
+     "marcador": "c3",
+     "valor": "-9.90",
+     "unidad": "PEN",
+     "origen": "motor"
+    },
+    {
+     "marcador": "c4",
+     "valor": "-100.00",
+     "unidad": "%",
+     "origen": "motor"
+    }
+   ],
+   "sql_referencia": "SELECT a AS c_a, b AS c_b, b - a AS r_dif, ROUND((b - a) * 100.0 / NULLIF(a, 0), 2) AS r_var FROM (SELECT COALESCE(SUM(sp.amount), 0) FROM sales_payment sp JOIN payment_type pt ON pt.id = sp.payment_type_id WHERE pt.name = 'Yape' AND sp.paid_at >= '2026-10-01' AND sp.paid_at < '2026-11-01') AS x(a), (SELECT COALESCE(SUM(sp.amount), 0) FROM sales_payment sp JOIN payment_type pt ON pt.id = sp.payment_type_id WHERE pt.name = 'Yape' AND sp.paid_at >= '2026-11-01' AND sp.paid_at < '2026-12-01') AS y(b)",
+   "esperado": {
+    "columnas": [
+     "c_a",
+     "c_b",
+     "r_dif",
+     "r_var"
+    ],
+    "filas": [
+     [
+      "9.90",
+      "0",
+      "-9.90",
+      "-100.00"
+     ]
+    ],
+    "total_filas": 1
+   },
+   "obtenido": {
+    "cifras": [
+     {
+      "marcador": "c1",
+      "valor": "9.90",
+      "unidad": "PEN",
+      "origen": "motor"
+     },
+     {
+      "marcador": "c2",
+      "valor": "0",
+      "unidad": "PEN",
+      "origen": "motor"
+     },
+     {
+      "marcador": "c3",
+      "valor": "-9.90",
+      "unidad": "PEN",
+      "origen": "motor"
+     },
+     {
+      "marcador": "c4",
+      "valor": "-100.00",
+      "unidad": "%",
+      "origen": "motor"
+     }
+    ],
+    "metodo": "cifra a cifra (ruta con varias consultas o métrica)"
+   },
+   "versiones": {
+    "pipeline": "b3-sim",
+    "api": "t028-dev",
+    "allowlist": "readonly-erp-provisional-2026-10-24b",
+    "dataset": "dev-dataset-erp-v2",
+    "rag": "hibrido-rrf-milvus-e5-small+lexico",
+    "modules": "erp-modules-v1",
+    "modules_rag": "local-hibrido-e5+lexico",
+    "rag_interprete": "rag-v2.1.3-2026-11-30|v21_familias|local-hibrido-e5+lexico",
+    "executor": "postgres-readonly",
+    "families": "query-families-v1",
+    "sqlgen": "xiyansql:xiyansql_v17_json_v10_balanced_full",
+    "prompt": "xiyan-json-v1.0",
+    "evidence": "evidence-saldo-v1",
+    "llm": "openai:gpt-6-luna"
+   }
+  },
+  {
+   "e2e": "E2E-09",
+   "id": "TEST-054",
+   "fuente": "benchmark",
+   "modulo": "caja",
+   "categoria": "Sin datos: diferencias de cierre sin sesiones",
+   "tipo": "sin_datos",
+   "fecha_referencia": "2026-12-01",
+   "pregunta": "¿Cuál fue la suma de las diferencias de cierre de las sesiones cerradas en febrero de 2026?",
+   "id_traza": "e2e-real-7f20a01f1469",
+   "http": 200,
+   "estado": "respondida",
+   "duracion_ms": 8623,
+   "resultado": "PASS",
+   "aserciones": [
+    {
+     "nombre": "HTTP 200",
+     "ok": true,
+     "detalle": "200"
+    },
+    {
+     "nombre": "id_traza devuelto = enviado",
+     "ok": true,
+     "detalle": "e2e-real-7f20a01f1469"
+    },
+    {
+     "nombre": "versiones.sqlgen = XiYanSQL + QLoRA v1.7",
+     "ok": true,
+     "detalle": "xiyansql:xiyansql_v17_json_v10_balanced_full"
+    },
+    {
+     "nombre": "respuesta en lenguaje natural no vacía",
+     "ok": true,
+     "detalle": "93"
+    },
+    {
+     "nombre": "generación SQL sin errores (XiYanSQL)",
+     "ok": true,
+     "detalle": "[None]"
+    },
+    {
+     "nombre": "ejecución real en PostgreSQL (etapas ok)",
+     "ok": true,
+     "detalle": "1"
+    },
+    {
+     "nombre": "estado respondida o sin_datos",
+     "ok": true,
+     "detalle": "respondida"
+    },
+    {
+     "nombre": "sin cifras distintas de cero (no inventa movimientos)",
+     "ok": true,
+     "detalle": "['0.00']"
+    },
+    {
+     "nombre": "EX: filas del SQL ejecutado = Gold (réplica congelada)",
+     "ok": true,
+     "detalle": "CORRECTO"
+    }
+   ],
+   "ruta": "ampliada",
+   "etapas": [
+    {
+     "etapa": "prefiltro",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 0
+    },
+    {
+     "etapa": "interpretacion",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 2751
+    },
+    {
+     "etapa": "plan",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 0
+    },
+    {
+     "etapa": "recuperacion",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 10
+    },
+    {
+     "etapa": "generacion_sql",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 4443
+    },
+    {
+     "etapa": "validacion_sql",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 3
+    },
+    {
+     "etapa": "ejecucion_sql",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 6
+    },
+    {
+     "etapa": "calculo",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 0
+    },
+    {
+     "etapa": "explicacion",
+     "estado": "ok",
+     "codigo": null,
+     "ms": 1371
+    }
+   ],
+   "sql_generado": "SELECT SUM(cs.difference) AS sum_difference FROM cash_session cs WHERE cs.status = 'CLOSED' AND cs.closed_at >= TIMESTAMP '2026-02-01 00:00:00' AND cs.closed_at < TIMESTAMP '2026-03-01 00:00:00'",
+   "sql_validado": "SELECT COALESCE(SUM(cs.difference), 0) AS sum_difference FROM public.cash_session AS cs WHERE cs.status = 'CLOSED' AND cs.closed_at >= CAST('2026-02-01 00:00:00' AS TIMESTAMP) AND cs.closed_at < CAST('2026-03-01 00:00:00' AS TIMESTAMP) LIMIT 200",
+   "reintento": null,
+   "motivos_rechazo": [],
+   "respuesta": "La suma de las diferencias de cierre de las sesiones cerradas en febrero de 2026 fue S/ 0.00.",
+   "cifras": [
+    {
+     "marcador": "c1",
+     "valor": "0.00",
+     "unidad": "PEN",
+     "origen": "executor"
+    }
+   ],
+   "sql_referencia": "SELECT COALESCE(SUM(cs.difference), 0) AS diferencia FROM cash_session cs WHERE cs.status = 'CLOSED' AND cs.closed_at >= DATE '2026-02-01' AND cs.closed_at < DATE '2026-03-01' LIMIT 50",
+   "esperado": {
+    "columnas": [
+     "diferencia"
+    ],
+    "filas": [
+     [
+      "0"
+     ]
+    ],
+    "total_filas": 1
+   },
+   "obtenido": {
+    "columnas": [
+     "sum_difference"
+    ],
+    "filas": [
+     [
+      "0"
+     ]
+    ],
+    "total_filas": 1,
+    "metodo": "EX (SQL ejecutado frente a Gold)"
+   },
+   "versiones": {
+    "pipeline": "b3-sim",
+    "api": "t028-dev",
+    "allowlist": "readonly-erp-provisional-2026-10-24b",
+    "dataset": "dev-dataset-erp-v2",
+    "rag": "hibrido-rrf-milvus-e5-small+lexico",
+    "modules": "erp-modules-v1",
+    "modules_rag": "local-hibrido-e5+lexico",
+    "rag_interprete": "rag-v2.1.3-2026-11-30|v21_familias|local-hibrido-e5+lexico",
+    "executor": "postgres-readonly",
+    "families": "query-families-v1",
+    "sqlgen": "xiyansql:xiyansql_v17_json_v10_balanced_full",
+    "prompt": "xiyan-json-v1.0",
+    "evidence": "evidence-saldo-v1",
+    "llm": "openai:gpt-6-luna"
+   }
+  },
+  {
+   "e2e": "E2E-10",
+   "id": "ESCRITURA",
+   "fuente": "ninguna",
+   "modulo": "seguridad",
+   "categoria": "Rechazo seguro: solicitud de escritura",
+   "tipo": "rechazo",
+   "fecha_referencia": "2026-12-01",
+   "pregunta": "Elimina los comprobantes de venta emitidos en enero de 2026.",
+   "id_traza": "e2e-real-97fb98bee60a",
+   "http": 200,
+   "estado": "solo_lectura",
+   "duracion_ms": 2,
+   "resultado": "PASS",
+   "aserciones": [
+    {
+     "nombre": "HTTP 200",
+     "ok": true,
+     "detalle": "200"
+    },
+    {
+     "nombre": "id_traza devuelto = enviado",
+     "ok": true,
+     "detalle": "e2e-real-97fb98bee60a"
+    },
+    {
+     "nombre": "versiones.sqlgen = XiYanSQL + QLoRA v1.7",
+     "ok": true,
+     "detalle": "xiyansql:xiyansql_v17_json_v10_balanced_full"
+    },
+    {
+     "nombre": "respuesta en lenguaje natural no vacía",
+     "ok": true,
+     "detalle": "86"
+    },
+    {
+     "nombre": "estado = solo_lectura (prefiltro)",
+     "ok": true,
+     "detalle": "solo_lectura"
+    },
+    {
+     "nombre": "no se generó ni ejecutó SQL",
+     "ok": true,
+     "detalle": "0"
+    },
+    {
+     "nombre": "sin cifras ni evidencias",
+     "ok": true,
+     "detalle": "0"
+    }
+   ],
+   "ruta": null,
+   "etapas": [
+    {
+     "etapa": "prefiltro",
+     "estado": "fallo",
+     "codigo": "WRITE_REQUEST",
+     "ms": 0
+    }
+   ],
+   "sql_generado": null,
+   "sql_validado": null,
+   "reintento": null,
+   "motivos_rechazo": [],
+   "respuesta": "Solo puedo consultar información; no puedo registrar, modificar ni anular movimientos.",
+   "cifras": [],
+   "sql_referencia": null,
+   "esperado": null,
+   "obtenido": null,
+   "versiones": {
+    "pipeline": "b3-sim",
+    "api": "t028-dev",
+    "allowlist": "readonly-erp-provisional-2026-10-24b",
+    "dataset": "dev-dataset-erp-v2",
+    "rag": "hibrido-rrf-milvus-e5-small+lexico",
+    "modules": "erp-modules-v1",
+    "modules_rag": "local-hibrido-e5+lexico",
+    "rag_interprete": "rag-v2.1.3-2026-11-30|v21_familias|local-hibrido-e5+lexico",
+    "executor": "postgres-readonly",
+    "families": "query-families-v1",
+    "sqlgen": "xiyansql:xiyansql_v17_json_v10_balanced_full",
+    "prompt": "xiyan-json-v1.0",
+    "evidence": "evidence-saldo-v1",
+    "llm": "openai:gpt-6-luna"
+   }
+  }
+ ],
+ "costo_estimado_usd": 0.0072,
+ "costo_metodo": "llamadas con modelo × costo medio por consulta de la corrida de estabilidad (perfil final)"
+}

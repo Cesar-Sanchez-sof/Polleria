@@ -1,0 +1,266 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>07 · Integración del pipeline — Pruebas de Modelo R</title><style>
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#1f2328;font:15px/1.55 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:32px 28px 56px}h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:34px 0 10px;
+padding-bottom:6px;border-bottom:1px solid #d0d7de}h3{font-size:15px;margin:22px 0 6px;font-family:ui-monospace,Consolas,monospace}
+.sub{color:#57606a;margin:0 0 18px}.meta{display:grid;grid-template-columns:170px 1fr;gap:4px 14px;font-size:14px}.meta b{color:#57606a;font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:18px 0}.card{border:1px solid #d0d7de;border-radius:6px;padding:10px 12px}
+.card .v{font-size:22px;font-weight:600}.card .k{font-size:12px;color:#57606a;text-transform:uppercase;letter-spacing:.03em}
+.ok{color:#1a7f37}.bad{color:#cf222e}.skip{color:#9a6700}code,pre{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px}
+pre{background:#f6f8fa;border:1px solid #d0d7de;border-radius:6px;padding:12px 14px;overflow:auto;white-space:pre;line-height:1.45}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{border:1px solid #d0d7de;padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#f6f8fa}td.n{text-align:right;white-space:nowrap}.tag{display:inline-block;border:1px solid #d0d7de;border-radius:12px;padding:1px 10px;font-size:12px;color:#57606a}
+.note{color:#57606a;font-size:13px}footer{margin-top:40px;color:#57606a;font-size:12px;border-top:1px solid #d0d7de;padding-top:10px}
+</style></head><body><main>
+<p class="sub">Pruebas de Modelo R · Grupo 07</p><h1>Integración del pipeline</h1>
+<div class="meta"><b>Tipo de prueba</b><span>Integración (mocks)</span><b>Entorno</b><span>Mocks: tests/guards.py bloquea red, base de datos y variables sensibles; modelos y servicios simulados con dobles de prueba. Sin costo ni servicios externos.</span>
+<b>Ubicación de las pruebas</b><span><code>ai-service/tests/07_integracion_pipeline/test_full_flow.py</code><br><code>ai-service/tests/07_integracion_pipeline/test_http_api.py</code><br><code>ai-service/tests/07_integracion_pipeline/test_postgres_executor.py</code></span>
+<b>Fecha de ejecución</b><span>2026-12-08 21:59 -0500</span><b>Versión evaluada</b><span>rama feature/mcp-modelo-r · commit base 7f67091 · con cambios locales sin commit en ai-service</span>
+<b>Entorno de ejecución</b><span>Windows 10 · Python 3.11.9 · intérprete <code>.venv\Scripts\python.exe</code></span></div>
+<div class="cards"><div class="card"><div class="v">7</div><div class="k">Funciones</div></div>
+<div class="card"><div class="v">7</div><div class="k">Casos ejecutados</div></div>
+<div class="card"><div class="v ok">7</div><div class="k">Aprobados</div></div>
+<div class="card"><div class="v ">0</div><div class="k">Fallidos / error</div></div>
+<div class="card"><div class="v ">0</div><div class="k">Omitidos</div></div>
+<div class="card"><div class="v">1.4 s</div><div class="k">Duración total</div></div></div>
+<h2>Objetivo</h2><p>Comprobar la integración API → orquestador → ejecutor de solo lectura: exclusión de asientos anulados, flujo completo con SQL de XiYanSQL, ausencia de resultados inventados, contrato CT-B, autenticación del canal y sesión READ ONLY con identidad verificada.</p>
+<h2>Comandos (PowerShell, desde la raíz del repositorio)</h2>
+<p class="note">Ejecutar el grupo, mostrar la salida y regenerar este reporte:</p><pre>python ai-service\scripts\pruebas\generar_reportes.py 07 --mostrar</pre>
+<p class="note">Ejecutar solo pytest con los node IDs exactos de las funciones seleccionadas:</p><pre>cd ai-service; $env:PYTHONPATH=&#x27;src;.&#x27;; .\.venv\Scripts\python.exe -m pytest tests/07_integracion_pipeline/test_full_flow.py::SaldoFixtureExecutorTests::test_voided_entries_are_excluded_p4 tests/07_integracion_pipeline/test_full_flow.py::FullFlowTests::test_complete_flow_with_xiyan_real_sql tests/07_integracion_pipeline/test_full_flow.py::SaldoFixtureExecutorTests::test_unsupported_or_unknown_queries_never_invent_results tests/07_integracion_pipeline/test_http_api.py::QueryTests::test_valid_query_returns_ct_b_response tests/07_integracion_pipeline/test_http_api.py::AuthenticationTests::test_missing_or_wrong_token_never_reaches_the_orchestrator tests/07_integracion_pipeline/test_postgres_executor.py::ExecutionTests::test_read_only_session_and_exact_statements tests/07_integracion_pipeline/test_postgres_executor.py::PipelineTests::test_real_mode_requires_verified_identity -v --durations=0</pre>
+<p class="note">Funciones seleccionadas ≠ casos ejecutados: una función parametrizada se ejecuta una vez por cada conjunto de parámetros.
+Verificado antes con <code>pytest --collect-only</code>: 7 casos recogidos.</p>
+<h2>Resultados individuales</h2><table><tr><th>#</th><th>Caso</th><th>Módulo</th><th>Resultado</th><th>Duración</th></tr><tr><td>1</td><td><code>test_voided_entries_are_excluded_p4</code></td><td><code>tests/07_integracion_pipeline/test_full_flow/SaldoFixtureExecutorTests</code></td><td class='ok'>aprobado</td><td class='n'>0.048 s</td></tr><tr><td>2</td><td><code>test_complete_flow_with_xiyan_real_sql</code></td><td><code>tests/07_integracion_pipeline/test_full_flow/FullFlowTests</code></td><td class='ok'>aprobado</td><td class='n'>0.036 s</td></tr><tr><td>3</td><td><code>test_unsupported_or_unknown_queries_never_invent_results</code></td><td><code>tests/07_integracion_pipeline/test_full_flow/SaldoFixtureExecutorTests</code></td><td class='ok'>aprobado</td><td class='n'>0.137 s</td></tr><tr><td>4</td><td><code>test_valid_query_returns_ct_b_response</code></td><td><code>tests/07_integracion_pipeline/test_http_api/QueryTests</code></td><td class='ok'>aprobado</td><td class='n'>0.057 s</td></tr><tr><td>5</td><td><code>test_missing_or_wrong_token_never_reaches_the_orchestrator</code></td><td><code>tests/07_integracion_pipeline/test_http_api/AuthenticationTests</code></td><td class='ok'>aprobado</td><td class='n'>0.052 s</td></tr><tr><td>6</td><td><code>test_read_only_session_and_exact_statements</code></td><td><code>tests/07_integracion_pipeline/test_postgres_executor/ExecutionTests</code></td><td class='ok'>aprobado</td><td class='n'>0.017 s</td></tr><tr><td>7</td><td><code>test_real_mode_requires_verified_identity</code></td><td><code>tests/07_integracion_pipeline/test_postgres_executor/PipelineTests</code></td><td class='ok'>aprobado</td><td class='n'>0.010 s</td></tr></table>
+<p class="note">Resumen de pytest: <code>7 passed, 1 warning, 16 subtests passed in 0.94s</code></p>
+<h2>Código: <code>ai-service/tests/07_integracion_pipeline/test_full_flow.py</code></h2><h3>SaldoFixtureExecutorTests::test_voided_entries_are_excluded_p4</h3><p>Los asientos anulados no se suman (P-4). <span class='tag'>línea 62 · 1 caso ejecutado</span></p><pre>    def test_voided_entries_are_excluded_p4(self) -&gt; None:
+        # Septiembre (caja) tiene movimientos anulados de 999.99 (debe) y 120.00 (haber).
+        rows = self.executor.execute(verdict(REFERENCE_SALDO_SQL.format(cuenta=&quot;101&quot;, start=&quot;2026-09-01&quot;, end=&quot;2026-10-01&quot;)))
+        self.assertEqual((rows[0][&quot;total_debit&quot;], rows[0][&quot;total_credit&quot;]), (&quot;1800.00&quot;, &quot;650.40&quot;))
+        # Bancos: un abono anulado de 3000.00 no altera el haber registrado.
+        rows = self.executor.execute(verdict(REFERENCE_SALDO_SQL.format(cuenta=&quot;104&quot;, start=&quot;2026-09-01&quot;, end=&quot;2026-10-01&quot;)))
+        self.assertEqual((rows[0][&quot;total_debit&quot;], rows[0][&quot;total_credit&quot;]), (&quot;4100.00&quot;, &quot;2200.00&quot;))</pre><h3>FullFlowTests::test_complete_flow_with_xiyan_real_sql</h3><p>Flujo completo con SQL real producido por XiYanSQL. <span class='tag'>línea 159 · 1 caso ejecutado</span></p><pre>    def test_complete_flow_with_xiyan_real_sql(self) -&gt; None:
+        orchestrator, audit, openai, xiyan = self.build()
+        outcome = orchestrator.handle(payload(&quot;¿Cuál fue el saldo de caja en septiembre?&quot;))
+        self.assertEqual((outcome.status_code, outcome.body.estado), (200, &quot;respondida&quot;))
+        self.assertEqual({f.marcador: f.valor for f in outcome.body.cifras},
+                         {&quot;c1&quot;: Decimal(&quot;1149.60&quot;), &quot;c2&quot;: Decimal(&quot;1800.00&quot;), &quot;c3&quot;: Decimal(&quot;650.40&quot;)})
+        self.assertIn(&quot;S/ 1,149.60&quot;, outcome.body.texto)
+        self.assertEqual(outcome.audit.codigos_rechazo, [])
+        versions = outcome.body.versiones
+        self.assertEqual((versions[&quot;llm&quot;], versions[&quot;sqlgen&quot;]), (&quot;openai:gpt-6-luna&quot;, &quot;xiyansql:xiyansql_v17_json_v10_balanced_full&quot;))
+        self.assertEqual([r[&quot;text&quot;][&quot;format&quot;][&quot;name&quot;] for r in openai.requests], [&quot;interpretacion&quot;, &quot;explicacion&quot;])
+        self.assertEqual(len(xiyan.requests), 1)
+        outbound = json.dumps([*openai.requests, *xiyan.requests], ensure_ascii=False)
+        for secret in (&quot;1149.60&quot;, &quot;1,149.60&quot;, &quot;1800.00&quot;, &quot;650.40&quot;, &quot;Caja demo&quot;):
+            self.assertNotIn(secret, outbound)  # ningún proveedor recibe cifras ni filas</pre><h3>SaldoFixtureExecutorTests::test_unsupported_or_unknown_queries_never_invent_results</h3><p>Consultas no soportadas nunca inventan resultados. <span class='tag'>línea 112 · 1 caso ejecutado</span></p><pre>    def test_unsupported_or_unknown_queries_never_invent_results(self) -&gt; None:
+        cases = {
+            &quot;periodo-sin-datos&quot;: BASE.format(where=SEPT.replace(&quot;2026-09-01&quot;, &quot;2026-10-01&quot;).replace(&quot;2026-10-01&#x27;&quot;, &quot;2026-11-01&#x27;&quot;)),
+            &quot;sin-codigo&quot;: BASE.format(where=&quot;je.entry_date &gt;= DATE &#x27;2026-09-01&#x27; AND je.entry_date &lt; DATE &#x27;2026-10-01&#x27;&quot;),
+            &quot;sin-limite-superior&quot;: BASE.format(where=&quot;aa.code = &#x27;101&#x27; AND je.entry_date &gt;= DATE &#x27;2026-09-01&#x27;&quot;),
+            &quot;or&quot;: BASE.format(where=f&quot;({SEPT}) OR aa.code = &#x27;104&#x27;&quot;),
+            &quot;filtro-extra&quot;: BASE.format(where=f&quot;{SEPT} AND je.book = &#x27;diario&#x27;&quot;),
+            &quot;codigo-in&quot;: BASE.format(where=SEPT.replace(&quot;aa.code = &#x27;101&#x27;&quot;, &quot;aa.code IN (&#x27;101&#x27;, &#x27;104&#x27;)&quot;)),
+            &quot;conteo&quot;: BASE.format(where=SEPT).replace(&quot;SUM(jed.credit) AS h&quot;, &quot;COUNT(jed.id) AS h&quot;),
+            &quot;maximo&quot;: BASE.format(where=SEPT).replace(&quot;SUM(jed.debit)&quot;, &quot;MAX(jed.debit)&quot;),
+            &quot;columna-extra&quot;: BASE.format(where=SEPT).replace(&quot;aa.type AS t,&quot;, &quot;aa.type AS t, je.book AS b,&quot;).replace(&quot;GROUP BY aa.code, aa.type&quot;, &quot;GROUP BY aa.code, aa.type, je.book&quot;),
+            &quot;union-incorrecta&quot;: BASE.format(where=SEPT).replace(&quot;aa.id = jed.account_id&quot;, &quot;aa.id = jed.entry_id&quot;),
+            &quot;left-join&quot;: BASE.format(where=SEPT).replace(&quot;JOIN accounting_account&quot;, &quot;LEFT JOIN accounting_account&quot;),
+            &quot;sin-group-by&quot;: &quot;SELECT SUM(jed.debit) AS d FROM journal_entry_detail jed JOIN accounting_account aa ON aa.id = jed.account_id &quot;
+                            &quot;JOIN journal_entry je ON je.id = jed.entry_id WHERE &quot; + SEPT,
+        }
+        for name, sql in cases.items():
+            with self.subTest(case=name), self.assertRaises(FixtureMiss):
+                self.executor.execute(verdict(sql))</pre><p class='note'>Fixtures, auxiliares y datos del mismo archivo que usan estas funciones:</p><h3>BASE <span class='tag'>línea 38</span></h3><pre>BASE = (
+    &quot;SELECT aa.code AS c, aa.type AS t, SUM(jed.debit) AS d, SUM(jed.credit) AS h FROM journal_entry_detail jed &quot;
+    &quot;JOIN accounting_account aa ON aa.id = jed.account_id JOIN journal_entry je ON je.id = jed.entry_id &quot;
+    &quot;WHERE {where} GROUP BY aa.code, aa.type&quot;
+)</pre><h3>SEPT <span class='tag'>línea 43</span></h3><pre>SEPT = &quot;aa.code = &#x27;101&#x27; AND je.entry_date &gt;= DATE &#x27;2026-09-01&#x27; AND je.entry_date &lt; DATE &#x27;2026-10-01&#x27;&quot;</pre><h3>verdict <span class='tag'>línea 52</span></h3><pre>def verdict(sql: str) -&gt; Verdict:
+    &quot;&quot;&quot;Como en el pipeline: filtro P-4 añadido por código y después el validador.&quot;&quot;&quot;
+    return raw_verdict(apply_registered_entries_filter(sql))</pre><h2>Código: <code>ai-service/tests/07_integracion_pipeline/test_http_api.py</code></h2><h3>QueryTests::test_valid_query_returns_ct_b_response</h3><p>Una consulta válida devuelve la respuesta del contrato CT-B. <span class='tag'>línea 113 · 1 caso ejecutado</span></p><pre>    def test_valid_query_returns_ct_b_response(self) -&gt; None:
+        response = self.post(payload(&quot;¿Cuál fue el saldo de caja en septiembre?&quot;))
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body[&quot;estado&quot;], &quot;respondida&quot;)
+        figures = {f[&quot;marcador&quot;]: Decimal(f[&quot;valor&quot;]) for f in body[&quot;cifras&quot;]}
+        self.assertEqual(figures, {&quot;c1&quot;: Decimal(&quot;1149.60&quot;), &quot;c2&quot;: Decimal(&quot;1800.00&quot;), &quot;c3&quot;: Decimal(&quot;650.40&quot;)})
+        self.assertIn(&quot;S/ 1,149.60&quot;, body[&quot;texto&quot;])
+        self.assertIn(&quot;%(&quot;, body[&quot;evidencias&quot;][0][&quot;plantilla_sql&quot;])  # sin literales en la evidencia
+        self.assert_security_headers(response)
+        self.assert_no_token(response)
+        self.assertGreaterEqual(self.internal_socketpairs, 1)  # transporte compatible con las barreras</pre><h3>AuthenticationTests::test_missing_or_wrong_token_never_reaches_the_orchestrator</h3><p>Sin token interno válido no se llega al orquestador. <span class='tag'>línea 159 · 1 caso ejecutado</span></p><pre>    def test_missing_or_wrong_token_never_reaches_the_orchestrator(self) -&gt; None:
+        cases = {
+            &quot;sin-token&quot;: {&quot;Content-Type&quot;: &quot;application/json&quot;},
+            &quot;token-incorrecto&quot;: {TOKEN_HEADER: secrets.token_hex(32), &quot;Content-Type&quot;: &quot;application/json&quot;},
+            &quot;prefijo&quot;: {TOKEN_HEADER: self.settings.internal_token[:-2], &quot;Content-Type&quot;: &quot;application/json&quot;},
+            &quot;vacio&quot;: {TOKEN_HEADER: &quot;&quot;, &quot;Content-Type&quot;: &quot;application/json&quot;},
+        }
+        for name, headers in cases.items():
+            with self.subTest(case=name):
+                response = self.post(payload(&quot;Saldo de caja en septiembre&quot;), headers=headers)
+                self.assertEqual(response.status_code, 401)
+                self.assertEqual(response.json(), {&quot;error&quot;: &quot;No autorizado.&quot;, &quot;errores&quot;: []})
+                self.assert_security_headers(response)
+                self.assert_no_token(response)
+        self.assertEqual(self.spy.calls, 0)</pre><p class='note'>Fixtures, auxiliares y datos del mismo archivo que usan estas funciones:</p><h3>payload <span class='tag'>línea 50</span></h3><pre>def payload(mensaje: str, **overrides) -&gt; dict:
+    body = {
+        &quot;id_traza&quot;: &quot;traza-http-0001&quot;,
+        &quot;usuario&quot;: {&quot;id&quot;: 7, &quot;rol&quot;: &quot;contador_demo&quot;},
+        &quot;mensaje&quot;: mensaje,
+        &quot;contexto&quot;: None,
+        &quot;historial&quot;: [],
+        &quot;fecha_referencia_lima&quot;: &quot;2026-10-12&quot;,
+    }
+    body.update(overrides)
+    return body</pre><h2>Código: <code>ai-service/tests/07_integracion_pipeline/test_postgres_executor.py</code></h2><h3>ExecutionTests::test_read_only_session_and_exact_statements</h3><p>La sesión es READ ONLY y ejecuta exactamente las sentencias previstas. <span class='tag'>línea 242 · 1 caso ejecutado</span></p><pre>    def test_read_only_session_and_exact_statements(self) -&gt; None:
+        connection = FakeConnection()
+        verdict = approved()
+        rows = make_executor(Factory(connection)).execute_authorized(verdict, CONTADOR)
+        self.assertEqual(rows, [dict(zip(NAMES, (&quot;101&quot;, &quot;Activo&quot;, Decimal(&quot;1800.00&quot;), Decimal(&quot;650.40&quot;))))])
+        self.assertEqual(connection.statements, [*SESSION_STATEMENTS, READ_ONLY_CHECK, verdict.normalized_sql])
+        self.assertEqual(
+            SESSION_STATEMENTS,
+            (
+                &quot;SET TRANSACTION READ ONLY&quot;,
+                &quot;SET LOCAL statement_timeout = &#x27;5s&#x27;&quot;,
+                &quot;SET LOCAL lock_timeout = &#x27;2s&#x27;&quot;,
+                &quot;SET LOCAL idle_in_transaction_session_timeout = &#x27;10s&#x27;&quot;,
+            ),
+        )
+        self.assertTrue(verdict.normalized_sql.startswith(&quot;SELECT &quot;))
+        self.assertIn(&quot;public.journal_entry_detail&quot;, verdict.normalized_sql)
+        self.assertTrue(connection.closed)</pre><h3>PipelineTests::test_real_mode_requires_verified_identity</h3><p>Los datos reales exigen identidad verificada. <span class='tag'>línea 362 · 1 caso ejecutado</span></p><pre>    def test_real_mode_requires_verified_identity(self) -&gt; None:
+        orchestrator, server, factory = self.build()
+        outcome = orchestrator.handle(payload(&quot;¿Cuál fue el saldo de caja en septiembre?&quot;))  # rol provisional
+        self.assertEqual((outcome.status_code, outcome.body.estado), (200, &quot;no_resoluble&quot;))
+        self.assertEqual(outcome.audit.codigos_rechazo[:2], [&quot;SQLGEN_NOT_AUTHORIZED&quot;, &quot;UNTRUSTED_AUTHORIZATION&quot;])
+        self.assertEqual((server.requests, factory.calls), ([], 0))  # ni modelo ni base de datos
+        self.assertEqual(outcome.body.versiones[&quot;executor&quot;], &quot;postgres-readonly&quot;)</pre><p class='note'>Fixtures, auxiliares y datos del mismo archivo que usan estas funciones:</p><h3>CONTADOR <span class='tag'>línea 55</span></h3><pre>CONTADOR = AuthorizationContext(rol=&quot;contador_demo&quot;)</pre><h3>NAMES <span class='tag'>línea 65</span></h3><pre>NAMES = (&quot;account_code&quot;, &quot;account_type&quot;, &quot;total_debit&quot;, &quot;total_credit&quot;)</pre><h3>approved <span class='tag'>línea 68</span></h3><pre>def approved(sql: str = SALDO_SQL, role: str = &quot;contador_demo&quot;) -&gt; Verdict:
+    verdict = VALIDATOR.validate(sql, role)
+    assert verdict.approved, verdict.reasons
+    return verdict</pre><h3>FakeConnection <span class='tag'>línea 82</span></h3><pre>class FakeConnection:
+    def __init__(self, rows=((&quot;101&quot;, &quot;Activo&quot;, Decimal(&quot;1800.00&quot;), Decimal(&quot;650.40&quot;)),), names=NAMES,
+                 read_only: str = &quot;on&quot;, error: Exception | None = None) -&gt; None:
+        self.rows, self.names, self.read_only, self.error = list(rows), names, read_only, error
+        self.statements: list[str] = []
+        self.in_transaction = False
+        self.closed = False
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.closed = True
+        return False
+
+    @contextmanager
+    def transaction(self):
+        self.in_transaction = True
+        try:
+            yield
+        finally:
+            self.in_transaction = False
+
+    def execute(self, sql, params=None):
+        assert self.in_transaction, &quot;toda sentencia debe ejecutarse dentro de la transacción&quot;
+        assert params is None
+        self.statements.append(sql)
+        if sql == READ_ONLY_CHECK:
+            return SimpleNamespace(fetchone=lambda: (self.read_only,))
+        if sql.startswith(&quot;SET &quot;):
+            return SimpleNamespace()
+        if self.error is not None:
+            raise self.error
+        return SimpleNamespace(
+            description=[SimpleNamespace(name=n) for n in self.names],
+            fetchmany=lambda size: self.rows[:size],
+        )</pre><h3>Factory <span class='tag'>línea 121</span></h3><pre>class Factory:
+    def __init__(self, connection: FakeConnection | None = None) -&gt; None:
+        self.connection = connection or FakeConnection()
+        self.calls = 0
+
+    def __call__(self):
+        self.calls += 1
+        return self.connection</pre><h3>make_executor <span class='tag'>línea 131</span></h3><pre>def make_executor(factory: Factory, origins=frozenset({&quot;ct-b-provisional&quot;})) -&gt; PostgresReadOnlyExecutor:
+    return PostgresReadOnlyExecutor(factory, VALIDATOR, accepted_origins=origins)</pre>
+<h2>Salida real de la terminal</h2><pre>============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.1.1, pluggy-1.6.0 -- &lt;repo&gt;\ai-service\.venv\Scripts\python.exe
+rootdir: &lt;repo&gt;\ai-service
+configfile: pyproject.toml
+plugins: anyio-4.15.1
+collecting ... collected 7 items
+
+tests/07_integracion_pipeline/test_full_flow.py::SaldoFixtureExecutorTests::test_voided_entries_are_excluded_p4 PASSED [ 14%]
+tests/07_integracion_pipeline/test_full_flow.py::FullFlowTests::test_complete_flow_with_xiyan_real_sql PASSED [ 28%]
+tests/07_integracion_pipeline/test_full_flow.py::SaldoFixtureExecutorTests::test_unsupported_or_unknown_queries_never_invent_results 
+tests/07_integracion_pipeline/test_full_flow.py::SaldoFixtureExecutorTests::test_unsupported_or_unknown_queries_never_invent_results PASSED [ 42%]
+tests/07_integracion_pipeline/test_http_api.py::QueryTests::test_valid_query_returns_ct_b_response PASSED [ 57%]
+tests/07_integracion_pipeline/test_http_api.py::AuthenticationTests::test_missing_or_wrong_token_never_reaches_the_orchestrator 
+tests/07_integracion_pipeline/test_http_api.py::AuthenticationTests::test_missing_or_wrong_token_never_reaches_the_orchestrator PASSED [ 71%]
+tests/07_integracion_pipeline/test_postgres_executor.py::ExecutionTests::test_read_only_session_and_exact_statements PASSED [ 85%]
+tests/07_integracion_pipeline/test_postgres_executor.py::PipelineTests::test_real_mode_requires_verified_identity PASSED [100%]
+
+============================== warnings summary ===============================
+tests\07_integracion_pipeline\test_http_api.py:17
+  &lt;repo&gt;\ai-service\tests\07_integracion_pipeline\test_http_api.py:17: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=================================== PASSES ====================================
+_ SaldoFixtureExecutorTests.test_unsupported_or_unknown_queries_never_invent_results _
+---------------------------- Captured stdout call -----------------------------
+SUBPASSED(case=&#x27;periodo-sin-datos&#x27;) [ 42%]
+
+tests/07_integracion_pipeline/test_full_flow.py::SaldoFixtureExecutorTests::test_unsupported_or_unknown_queries_never_invent_results SUBPASSED(case=&#x27;sin-codigo&#x27;) [ 42%]
+
+tests/07_integracion_pipeline/test_full_flow.py::SaldoFixtureExecutorTests::test_unsupported_or_unknown_queries_never_invent_results SUBPASSED(case=&#x27;sin-limite-superior&#x27;) [ 42%]
+
+tests/07_integracion_pipeline/test_full_flow.py::SaldoFixtureExecutorTests::test_unsupported_or_unknown_queries_never_invent_results SUBPASSED(case=&#x27;or&#x27;) [ 42%]
+
+tests/07_integracion_pipeline/test_full_flow.py::SaldoFixtureExecutorTests::test_unsupported_or_unknown_queries_never_invent_results SUBPASSED(case=&#x27;filtro-extra&#x27;) [ 42%]
+
+tests/07_integracion_pipeline/test_full_flow.py::SaldoFixtureExecutorTests::test_unsupported_or_unknown_queries_never_invent_results SUBPASSED(case=&#x27;codigo-in&#x27;) [ 42%]
+
+tests/07_integracion_pipeline/test_full_flow.py::SaldoFixtureExecutorTests::test_unsupported_or_unknown_queries_never_invent_results SUBPASSED(case=&#x27;conteo&#x27;) [ 42%]
+
+tests/07_integracion_pipeline/test_full_flow.py::SaldoFixtureExecutorTests::test_unsupported_or_unknown_queries_never_invent_results SUBPASSED(case=&#x27;maximo&#x27;) [ 42%]
+
+tests/07_integracion_pipeline/test_full_flow.py::SaldoFixtureExecutorTests::test_unsupported_or_unknown_queries_never_invent_results SUBPASSED(case=&#x27;columna-extra&#x27;) [ 42%]
+
+tests/07_integracion_pipeline/test_full_flow.py::SaldoFixtureExecutorTests::test_unsupported_or_unknown_queries_never_invent_results SUBPASSED(case=&#x27;union-incorrecta&#x27;) [ 42%]
+
+tests/07_integracion_pipeline/test_full_flow.py::SaldoFixtureExecutorTests::test_unsupported_or_unknown_queries_never_invent_results SUBPASSED(case=&#x27;left-join&#x27;) [ 42%]
+
+tests/07_integracion_pipeline/test_full_flow.py::SaldoFixtureExecutorTests::test_unsupported_or_unknown_queries_never_invent_results SUBPASSED(case=&#x27;sin-group-by&#x27;) [ 42%]
+_ AuthenticationTests.test_missing_or_wrong_token_never_reaches_the_orchestrator _
+---------------------------- Captured stdout call -----------------------------
+SUBPASSED(case=&#x27;sin-token&#x27;) [ 71%]
+
+tests/07_integracion_pipeline/test_http_api.py::AuthenticationTests::test_missing_or_wrong_token_never_reaches_the_orchestrator SUBPASSED(case=&#x27;token-incorrecto&#x27;) [ 71%]
+
+tests/07_integracion_pipeline/test_http_api.py::AuthenticationTests::test_missing_or_wrong_token_never_reaches_the_orchestrator SUBPASSED(case=&#x27;prefijo&#x27;) [ 71%]
+
+tests/07_integracion_pipeline/test_http_api.py::AuthenticationTests::test_missing_or_wrong_token_never_reaches_the_orchestrator SUBPASSED(case=&#x27;vacio&#x27;) [ 71%]
+- generated xml file: &lt;home&gt;\AppData\Local\Temp\tmpyuafpngk\junit.raw.xml -
+============================== slowest durations ==============================
+0.14s call     tests/07_integracion_pipeline/test_full_flow.py::SaldoFixtureExecutorTests::test_unsupported_or_unknown_queries_never_invent_results
+0.06s call     tests/07_integracion_pipeline/test_http_api.py::QueryTests::test_valid_query_returns_ct_b_response
+0.05s call     tests/07_integracion_pipeline/test_http_api.py::AuthenticationTests::test_missing_or_wrong_token_never_reaches_the_orchestrator
+0.05s call     tests/07_integracion_pipeline/test_full_flow.py::SaldoFixtureExecutorTests::test_voided_entries_are_excluded_p4
+0.04s call     tests/07_integracion_pipeline/test_full_flow.py::FullFlowTests::test_complete_flow_with_xiyan_real_sql
+0.02s call     tests/07_integracion_pipeline/test_postgres_executor.py::ExecutionTests::test_read_only_session_and_exact_statements
+0.01s call     tests/07_integracion_pipeline/test_postgres_executor.py::PipelineTests::test_real_mode_requires_verified_identity
+
+(30 durations &lt; 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ===========================
+PASSED tests/07_integracion_pipeline/test_full_flow.py::SaldoFixtureExecutorTests::test_voided_entries_are_excluded_p4
+PASSED tests/07_integracion_pipeline/test_full_flow.py::FullFlowTests::test_complete_flow_with_xiyan_real_sql
+PASSED tests/07_integracion_pipeline/test_full_flow.py::SaldoFixtureExecutorTests::test_unsupported_or_unknown_queries_never_invent_results
+PASSED tests/07_integracion_pipeline/test_http_api.py::QueryTests::test_valid_query_returns_ct_b_response
+PASSED tests/07_integracion_pipeline/test_http_api.py::AuthenticationTests::test_missing_or_wrong_token_never_reaches_the_orchestrator
+PASSED tests/07_integracion_pipeline/test_postgres_executor.py::ExecutionTests::test_read_only_session_and_exact_statements
+PASSED tests/07_integracion_pipeline/test_postgres_executor.py::PipelineTests::test_real_mode_requires_verified_identity
+============== 7 passed, 1 warning, 16 subtests passed in 0.94s ===============
+</pre>
+<h2>Conclusión</h2><p class="ok">Resultado: 7 de 7 casos aprobados (7 funciones seleccionadas), 0 fallidos, 0 con error y 0 omitidos. Los componentes integrados mantienen el contrato con el ERP, solo leen datos con identidad verificada y nunca responden con cifras no respaldadas.</p>
+<footer>Generado automáticamente por <code>ai-service/scripts/pruebas/generar_reportes.py</code> a partir de la ejecución real de pytest.
+Evidencias en <code>ai-service/tests/07_integracion_pipeline/resultados/</code>: salida_terminal.txt, junit.xml y metadatos.json. Rutas locales sustituidas por &lt;repo&gt;.</footer>
+</main></body></html>

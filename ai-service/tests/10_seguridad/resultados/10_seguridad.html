@@ -1,0 +1,179 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>10 · Seguridad — Pruebas de Modelo R</title><style>
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#1f2328;font:15px/1.55 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:32px 28px 56px}h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:34px 0 10px;
+padding-bottom:6px;border-bottom:1px solid #d0d7de}h3{font-size:15px;margin:22px 0 6px;font-family:ui-monospace,Consolas,monospace}
+.sub{color:#57606a;margin:0 0 18px}.meta{display:grid;grid-template-columns:170px 1fr;gap:4px 14px;font-size:14px}.meta b{color:#57606a;font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:18px 0}.card{border:1px solid #d0d7de;border-radius:6px;padding:10px 12px}
+.card .v{font-size:22px;font-weight:600}.card .k{font-size:12px;color:#57606a;text-transform:uppercase;letter-spacing:.03em}
+.ok{color:#1a7f37}.bad{color:#cf222e}.skip{color:#9a6700}code,pre{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px}
+pre{background:#f6f8fa;border:1px solid #d0d7de;border-radius:6px;padding:12px 14px;overflow:auto;white-space:pre;line-height:1.45}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{border:1px solid #d0d7de;padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#f6f8fa}td.n{text-align:right;white-space:nowrap}.tag{display:inline-block;border:1px solid #d0d7de;border-radius:12px;padding:1px 10px;font-size:12px;color:#57606a}
+.note{color:#57606a;font-size:13px}footer{margin-top:40px;color:#57606a;font-size:12px;border-top:1px solid #d0d7de;padding-top:10px}
+</style></head><body><main>
+<p class="sub">Pruebas de Modelo R · Grupo 10</p><h1>Seguridad</h1>
+<div class="meta"><b>Tipo de prueba</b><span>Seguridad (mocks)</span><b>Entorno</b><span>Mocks: tests/guards.py bloquea red, base de datos y variables sensibles; modelos y servicios simulados con dobles de prueba. Sin costo ni servicios externos.</span>
+<b>Ubicación de las pruebas</b><span><code>ai-service/tests/10_seguridad/test_pipeline_security.py</code><br><code>ai-service/tests/07_integracion_pipeline/test_http_api.py</code><br><code>ai-service/tests/10_seguridad/test_safety.py</code><br><code>ai-service/tests/10_seguridad/test_isolation_guards.py</code></span>
+<b>Fecha de ejecución</b><span>2026-12-08 21:59 -0500</span><b>Versión evaluada</b><span>rama feature/mcp-modelo-r · commit base 7f67091 · con cambios locales sin commit en ai-service</span>
+<b>Entorno de ejecución</b><span>Windows 10 · Python 3.11.9 · intérprete <code>.venv\Scripts\python.exe</code></span></div>
+<div class="cards"><div class="card"><div class="v">7</div><div class="k">Funciones</div></div>
+<div class="card"><div class="v">7</div><div class="k">Casos ejecutados</div></div>
+<div class="card"><div class="v ok">7</div><div class="k">Aprobados</div></div>
+<div class="card"><div class="v ">0</div><div class="k">Fallidos / error</div></div>
+<div class="card"><div class="v ">0</div><div class="k">Omitidos</div></div>
+<div class="card"><div class="v">1.7 s</div><div class="k">Duración total</div></div></div>
+<h2>Objetivo</h2><p>Comprobar la defensa en capas: datos sensibles aun si falla el prefiltro, incidentes sin cifras, cabeceras Host no confiables, preguntas sensibles sin filtración y barreras que impiden a las propias pruebas acceder a red, bases de datos o variables protegidas.</p>
+<h2>Comandos (PowerShell, desde la raíz del repositorio)</h2>
+<p class="note">Ejecutar el grupo, mostrar la salida y regenerar este reporte:</p><pre>python ai-service\scripts\pruebas\generar_reportes.py 10 --mostrar</pre>
+<p class="note">Ejecutar solo pytest con los node IDs exactos de las funciones seleccionadas:</p><pre>cd ai-service; $env:PYTHONPATH=&#x27;src;.&#x27;; .\.venv\Scripts\python.exe -m pytest tests/10_seguridad/test_pipeline_security.py::GatewayBlocksSensitiveDataTests::test_sensitive_message_with_failed_prefilter tests/10_seguridad/test_pipeline_security.py::ProviderDetectsSensitiveDataTests::test_incident_at_explanation_stage_returns_no_figures tests/07_integracion_pipeline/test_http_api.py::HostTests::test_untrusted_host_headers_are_rejected tests/07_integracion_pipeline/test_http_api.py::LeakageTests::test_sensitive_question_is_blocked_and_not_leaked tests/10_seguridad/test_safety.py::DisposableConfigTests::test_forbidden_variables_cannot_be_the_source tests/10_seguridad/test_safety.py::DisposableConfigTests::test_module_does_not_import_database_drivers tests/10_seguridad/test_isolation_guards.py::IsolationGuardTests::test_caught_network_access_still_fails -v --durations=0</pre>
+<p class="note">Funciones seleccionadas ≠ casos ejecutados: una función parametrizada se ejecuta una vez por cada conjunto de parámetros.
+Verificado antes con <code>pytest --collect-only</code>: 7 casos recogidos.</p>
+<h2>Resultados individuales</h2><table><tr><th>#</th><th>Caso</th><th>Módulo</th><th>Resultado</th><th>Duración</th></tr><tr><td>1</td><td><code>test_sensitive_message_with_failed_prefilter</code></td><td><code>tests/10_seguridad/test_pipeline_security/GatewayBlocksSensitiveDataTests</code></td><td class='ok'>aprobado</td><td class='n'>0.053 s</td></tr><tr><td>2</td><td><code>test_incident_at_explanation_stage_returns_no_figures</code></td><td><code>tests/10_seguridad/test_pipeline_security/ProviderDetectsSensitiveDataTests</code></td><td class='ok'>aprobado</td><td class='n'>0.081 s</td></tr><tr><td>3</td><td><code>test_untrusted_host_headers_are_rejected</code></td><td><code>tests/07_integracion_pipeline/test_http_api/HostTests</code></td><td class='ok'>aprobado</td><td class='n'>0.065 s</td></tr><tr><td>4</td><td><code>test_sensitive_question_is_blocked_and_not_leaked</code></td><td><code>tests/07_integracion_pipeline/test_http_api/LeakageTests</code></td><td class='ok'>aprobado</td><td class='n'>0.059 s</td></tr><tr><td>5</td><td><code>test_forbidden_variables_cannot_be_the_source</code></td><td><code>tests/10_seguridad/test_safety/DisposableConfigTests</code></td><td class='ok'>aprobado</td><td class='n'>0.001 s</td></tr><tr><td>6</td><td><code>test_module_does_not_import_database_drivers</code></td><td><code>tests/10_seguridad/test_safety/DisposableConfigTests</code></td><td class='ok'>aprobado</td><td class='n'>0.001 s</td></tr><tr><td>7</td><td><code>test_caught_network_access_still_fails</code></td><td><code>tests/10_seguridad/test_isolation_guards/IsolationGuardTests</code></td><td class='ok'>aprobado</td><td class='n'>0.001 s</td></tr></table>
+<p class="note">Resumen de pytest: <code>7 passed, 1 warning, 5 subtests passed in 1.01s</code></p>
+<h2>Código: <code>ai-service/tests/10_seguridad/test_pipeline_security.py</code></h2><h3>GatewayBlocksSensitiveDataTests::test_sensitive_message_with_failed_prefilter</h3><p>Si el prefiltro falla, un mensaje sensible sigue sin reenviarse. <span class='tag'>línea 79 · 1 caso ejecutado</span></p><pre>    def test_sensitive_message_with_failed_prefilter(self) -&gt; None:
+        retriever = CountingRetriever()
+        h = build_harness(prefilter_fn=permissive_prefilter, retriever=retriever)
+        outcome = h.orchestrator.handle(request(f&quot;Saldo de caja en septiembre del DNI {FAKE_DNI}&quot;))
+        self._assert_stopped_before_everything(h, retriever, outcome)</pre><h3>ProviderDetectsSensitiveDataTests::test_incident_at_explanation_stage_returns_no_figures</h3><p>Un incidente en la explicación no devuelve cifras. <span class='tag'>línea 121 · 1 caso ejecutado</span></p><pre>    def test_incident_at_explanation_stage_returns_no_figures(self) -&gt; None:
+        def leak(_request):
+            raise SensitiveDataLeak()
+
+        provider = MockLlmProvider(GOLD[&quot;account_keywords&quot;], explain_override=leak)
+        h = build_harness(provider=provider)
+        outcome = h.orchestrator.handle(request(&quot;Saldo de caja en septiembre&quot;))
+        self.assertEqual(outcome.status_code, 503)
+        self.assertTrue(outcome.security_incident)
+        self.assertIsInstance(outcome.body, ErrorBody)  # nunca una respuesta &quot;respondida&quot;
+        self.assertEqual(h.executor.calls, 1)  # ya se había ejecutado; nada se ejecuta después
+        self.assertEqual([r.task for r in h.usage.records()], [&quot;interpretar&quot;])
+        self.assertEqual(h.guard.pending_reservations, Decimal(&quot;0&quot;))
+        clear_text = audit_clear_text(outcome.audit)
+        for amount in AMOUNTS:
+            self.assertNotIn(amount, outcome.body.model_dump_json())
+            self.assertNotIn(amount, clear_text)  # no en el texto de un digest hexadecimal
+        assert_audit_hmacs(self, outcome.audit, h.pseudonymizer)
+        self.assertEqual(len(outcome.audit.parametros), 4)  # LIMIT, cuenta, desde, hasta: solo HMAC</pre><p class='note'>Fixtures, auxiliares y datos del mismo archivo que usan estas funciones:</p><h3>FAKE_DNI <span class='tag'>línea 27</span></h3><pre>FAKE_DNI = &quot;45871236&quot;</pre><h3>AMOUNTS <span class='tag'>línea 29</span></h3><pre>AMOUNTS = (&quot;3749.50&quot;, &quot;3,749.50&quot;, &quot;5200&quot;, &quot;5,200.00&quot;, &quot;1450.50&quot;, &quot;1,450.50&quot;)</pre><h3>permissive_prefilter <span class='tag'>línea 32</span></h3><pre>def permissive_prefilter(_request):
+    &quot;&quot;&quot;Simula un prefiltro defectuoso que deja pasar todo.&quot;&quot;&quot;
+    return ALLOW</pre><h3>CountingRetriever <span class='tag'>línea 37</span></h3><pre>class CountingRetriever:
+    def __init__(self) -&gt; None:
+        self._inner = KeywordRetriever(Fragment(**f) for f in GOLD[&quot;fragments&quot;])
+        self.calls = 0
+
+    def retrieve(self, query, k):
+        self.calls += 1
+        return self._inner.retrieve(query, k)</pre><h2>Código: <code>ai-service/tests/07_integracion_pipeline/test_http_api.py</code></h2><h3>HostTests::test_untrusted_host_headers_are_rejected</h3><p>Se rechazan cabeceras Host no confiables. <span class='tag'>línea 186 · 1 caso ejecutado</span></p><pre>    def test_untrusted_host_headers_are_rejected(self) -&gt; None:
+        for base_url in (&quot;http://evil.example&quot;, &quot;http://localhost&quot;, &quot;http://0.0.0.0&quot;):
+            with self.subTest(host=base_url):
+                client = self.make_client(self.spy, base_url=base_url)
+                response = client.post(&quot;/v1/queries&quot;, content=json.dumps(payload(&quot;Saldo de caja&quot;)), headers=self.headers())
+                self.assertEqual(response.status_code, 400)
+                self.assert_security_headers(response)
+        self.assertEqual(self.spy.calls, 0)</pre><h3>LeakageTests::test_sensitive_question_is_blocked_and_not_leaked</h3><p>Una pregunta sensible se bloquea y no se filtra. <span class='tag'>línea 234 · 1 caso ejecutado</span></p><pre>    def test_sensitive_question_is_blocked_and_not_leaked(self) -&gt; None:
+        response = self.post(payload(&quot;Pagos del cliente con DNI 45871236 en septiembre&quot;))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()[&quot;estado&quot;], &quot;no_resoluble&quot;)
+        self.assertNotIn(&quot;45871236&quot;, response.text)
+        self.assertNotIn(&quot;45871236&quot;, audit_clear_text(self.audit.records[-1]))</pre><p class='note'>Fixtures, auxiliares y datos del mismo archivo que usan estas funciones:</p><h3>payload <span class='tag'>línea 50</span></h3><pre>def payload(mensaje: str, **overrides) -&gt; dict:
+    body = {
+        &quot;id_traza&quot;: &quot;traza-http-0001&quot;,
+        &quot;usuario&quot;: {&quot;id&quot;: 7, &quot;rol&quot;: &quot;contador_demo&quot;},
+        &quot;mensaje&quot;: mensaje,
+        &quot;contexto&quot;: None,
+        &quot;historial&quot;: [],
+        &quot;fecha_referencia_lima&quot;: &quot;2026-10-12&quot;,
+    }
+    body.update(overrides)
+    return body</pre><h2>Código: <code>ai-service/tests/10_seguridad/test_safety.py</code></h2><h3>DisposableConfigTests::test_forbidden_variables_cannot_be_the_source</h3><p>Las variables prohibidas (p. ej., credenciales del ERP) no pueden usarse como origen. <span class='tag'>línea 83 · 1 caso ejecutado</span></p><pre>    def test_forbidden_variables_cannot_be_the_source(self) -&gt; None:
+        for name in (&quot;DATABASE_URL&quot;, &quot;DATABASE_URL_READONLY&quot;):
+            with self.subTest(name=name), self.assertRaises(UnsafeDatabaseConfig):
+                load_disposable_database_config(
+                    {name: &quot;postgresql://u:p@localhost/ai_test_x&quot;}, var_name=name
+                )</pre><h3>DisposableConfigTests::test_module_does_not_import_database_drivers</h3><p>El módulo no carga controladores de base de datos. <span class='tag'>línea 121 · 1 caso ejecutado</span></p><pre>    def test_module_does_not_import_database_drivers(self) -&gt; None:
+        for name in (&quot;psycopg&quot;, &quot;psycopg2&quot;, &quot;asyncpg&quot;, &quot;socket&quot;):
+            self.assertFalse(hasattr(safety, name), name)</pre><h2>Código: <code>ai-service/tests/10_seguridad/test_isolation_guards.py</code></h2><h3>IsolationGuardTests::test_caught_network_access_still_fails</h3><p>Un acceso a red capturado por la prueba sigue haciéndola fallar. <span class='tag'>línea 52 · 1 caso ejecutado</span></p><pre>    def test_caught_network_access_still_fails(self) -&gt; None:
+        def swallow(case: GuardedTestCase) -&gt; None:
+            # Simula código bajo prueba que captura el error y devuelve un 503 controlado.
+            for attempt in (
+                lambda: socket.create_connection((&quot;ejemplo.invalid&quot;, 443)),
+                lambda: socket.getaddrinfo(&quot;ejemplo.invalid&quot;, 443),
+            ):
+                try:
+                    attempt()
+                except Exception:
+                    pass
+
+        result = run_inner(swallow)
+        self.assertFalse(result.wasSuccessful())
+        report = problems(result)
+        self.assertIn(&quot;network:socket.create_connection&quot;, report)
+        self.assertIn(&quot;network:socket.getaddrinfo&quot;, report)
+        self.assertIn(&quot;capturado&quot;, report)</pre><p class='note'>Fixtures, auxiliares y datos del mismo archivo que usan estas funciones:</p><h3>run_inner <span class='tag'>línea 26</span></h3><pre>def run_inner(body: Callable[[GuardedTestCase], None]) -&gt; unittest.TestResult:
+    &quot;&quot;&quot;Ejecuta ``body`` como una prueba ``GuardedTestCase`` independiente y devuelve su resultado.&quot;&quot;&quot;
+
+    class InnerGuardedCase(GuardedTestCase):
+        def runTest(self) -&gt; None:  # noqa: N802 (nombre requerido por unittest)
+            body(self)
+
+    result = unittest.TestResult()
+    InnerGuardedCase().run(result)
+    return result</pre><h3>problems <span class='tag'>línea 38</span></h3><pre>def problems(result: unittest.TestResult) -&gt; str:
+    return &quot;\n&quot;.join(text for _, text in result.failures + result.errors)</pre>
+<h2>Salida real de la terminal</h2><pre>============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.1.1, pluggy-1.6.0 -- &lt;repo&gt;\ai-service\.venv\Scripts\python.exe
+rootdir: &lt;repo&gt;\ai-service
+configfile: pyproject.toml
+plugins: anyio-4.15.1
+collecting ... collected 7 items
+
+tests/10_seguridad/test_pipeline_security.py::GatewayBlocksSensitiveDataTests::test_sensitive_message_with_failed_prefilter PASSED [ 14%]
+tests/10_seguridad/test_pipeline_security.py::ProviderDetectsSensitiveDataTests::test_incident_at_explanation_stage_returns_no_figures PASSED [ 28%]
+tests/07_integracion_pipeline/test_http_api.py::HostTests::test_untrusted_host_headers_are_rejected 
+tests/07_integracion_pipeline/test_http_api.py::HostTests::test_untrusted_host_headers_are_rejected PASSED [ 42%]
+tests/07_integracion_pipeline/test_http_api.py::LeakageTests::test_sensitive_question_is_blocked_and_not_leaked PASSED [ 57%]
+tests/10_seguridad/test_safety.py::DisposableConfigTests::test_forbidden_variables_cannot_be_the_source 
+tests/10_seguridad/test_safety.py::DisposableConfigTests::test_forbidden_variables_cannot_be_the_source PASSED [ 71%]
+tests/10_seguridad/test_safety.py::DisposableConfigTests::test_module_does_not_import_database_drivers PASSED [ 85%]
+tests/10_seguridad/test_isolation_guards.py::IsolationGuardTests::test_caught_network_access_still_fails PASSED [100%]
+
+============================== warnings summary ===============================
+tests\07_integracion_pipeline\test_http_api.py:17
+  &lt;repo&gt;\ai-service\tests\07_integracion_pipeline\test_http_api.py:17: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=================================== PASSES ====================================
+_____________ HostTests.test_untrusted_host_headers_are_rejected ______________
+---------------------------- Captured stdout call -----------------------------
+SUBPASSED(host=&#x27;http://evil.example&#x27;) [ 42%]
+
+tests/07_integracion_pipeline/test_http_api.py::HostTests::test_untrusted_host_headers_are_rejected SUBPASSED(host=&#x27;http://localhost&#x27;) [ 42%]
+
+tests/07_integracion_pipeline/test_http_api.py::HostTests::test_untrusted_host_headers_are_rejected SUBPASSED(host=&#x27;http://0.0.0.0&#x27;) [ 42%]
+_____ DisposableConfigTests.test_forbidden_variables_cannot_be_the_source _____
+---------------------------- Captured stdout call -----------------------------
+SUBPASSED(name=&#x27;DATABASE_URL&#x27;) [ 71%]
+
+tests/10_seguridad/test_safety.py::DisposableConfigTests::test_forbidden_variables_cannot_be_the_source SUBPASSED(name=&#x27;DATABASE_URL_READONLY&#x27;) [ 71%]
+- generated xml file: &lt;home&gt;\AppData\Local\Temp\tmp8a0jz5ev\junit.raw.xml -
+============================== slowest durations ==============================
+0.08s call     tests/10_seguridad/test_pipeline_security.py::ProviderDetectsSensitiveDataTests::test_incident_at_explanation_stage_returns_no_figures
+0.06s call     tests/07_integracion_pipeline/test_http_api.py::HostTests::test_untrusted_host_headers_are_rejected
+0.06s call     tests/07_integracion_pipeline/test_http_api.py::LeakageTests::test_sensitive_question_is_blocked_and_not_leaked
+0.05s call     tests/10_seguridad/test_pipeline_security.py::GatewayBlocksSensitiveDataTests::test_sensitive_message_with_failed_prefilter
+
+(22 durations &lt; 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ===========================
+PASSED tests/10_seguridad/test_pipeline_security.py::GatewayBlocksSensitiveDataTests::test_sensitive_message_with_failed_prefilter
+PASSED tests/10_seguridad/test_pipeline_security.py::ProviderDetectsSensitiveDataTests::test_incident_at_explanation_stage_returns_no_figures
+PASSED tests/07_integracion_pipeline/test_http_api.py::HostTests::test_untrusted_host_headers_are_rejected
+PASSED tests/07_integracion_pipeline/test_http_api.py::LeakageTests::test_sensitive_question_is_blocked_and_not_leaked
+PASSED tests/10_seguridad/test_safety.py::DisposableConfigTests::test_forbidden_variables_cannot_be_the_source
+PASSED tests/10_seguridad/test_safety.py::DisposableConfigTests::test_module_does_not_import_database_drivers
+PASSED tests/10_seguridad/test_isolation_guards.py::IsolationGuardTests::test_caught_network_access_still_fails
+=============== 7 passed, 1 warning, 5 subtests passed in 1.01s ===============
+</pre>
+<h2>Conclusión</h2><p class="ok">Resultado: 7 de 7 casos aprobados (7 funciones seleccionadas), 0 fallidos, 0 con error y 0 omitidos. Cada capa contiene los incidentes de forma independiente y las pruebas no pueden tocar servicios reales.</p>
+<footer>Generado automáticamente por <code>ai-service/scripts/pruebas/generar_reportes.py</code> a partir de la ejecución real de pytest.
+Evidencias en <code>ai-service/tests/10_seguridad/resultados/</code>: salida_terminal.txt, junit.xml y metadatos.json. Rutas locales sustituidas por &lt;repo&gt;.</footer>
+</main></body></html>

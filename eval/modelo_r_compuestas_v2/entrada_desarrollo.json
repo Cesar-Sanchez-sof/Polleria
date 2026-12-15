@@ -1,0 +1,103 @@
+{
+ "descripcion": "Consultas compuestas v2 (desarrollo); sin referencias.",
+ "casos": [
+  {
+   "id": "CV2-002",
+   "modulo": "contabilidad",
+   "dificultad": "medio",
+   "pregunta": "Compara la utilidad bruta de octubre con la de noviembre de 2026.",
+   "historial": []
+  },
+  {
+   "id": "CV2-005",
+   "modulo": "contabilidad",
+   "dificultad": "dificil",
+   "pregunta": "Los ingresos operativos de noviembre de 2026 frente a lo cobrado a clientes ese mes: dame ambas cifras y la diferencia.",
+   "historial": []
+  },
+  {
+   "id": "CV2-006",
+   "modulo": "ventas",
+   "dificultad": "medio",
+   "pregunta": "¿Cuánto se cobró en efectivo en noviembre de 2026 y qué porcentaje del total cobrado representa?",
+   "historial": []
+  },
+  {
+   "id": "CV2-008",
+   "modulo": "compras",
+   "dificultad": "dificil",
+   "pregunta": "¿Cuánto le compramos a COMPAÑIA FOOD RETAIL S.A.C. en octubre de 2026 y qué porcentaje de las compras con comprobante de ese mes fue?",
+   "historial": []
+  },
+  {
+   "id": "CV2-009",
+   "modulo": "pedidos",
+   "dificultad": "medio",
+   "pregunta": "¿Cuántas unidades de 1/4 Pollo a la Brasa se vendieron en octubre frente a noviembre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "CV2-011",
+   "modulo": "pedidos",
+   "dificultad": "facil",
+   "pregunta": "De los pedidos de noviembre de 2026, ¿cuántos se cerraron y qué porcentaje del total representan?",
+   "historial": []
+  },
+  {
+   "id": "CV2-015",
+   "modulo": "ventas",
+   "dificultad": "dificil",
+   "pregunta": "Compara lo cobrado por cada medio de pago entre octubre y noviembre de 2026.",
+   "historial": []
+  },
+  {
+   "id": "CV2-020",
+   "modulo": "compras",
+   "dificultad": "dificil",
+   "pregunta": "Compara las compras sin comprobante por tipo de compra entre octubre y noviembre de 2026.",
+   "historial": []
+  },
+  {
+   "id": "CV2-021",
+   "modulo": "contabilidad",
+   "dificultad": "dificil",
+   "pregunta": "Compara el debe de los elementos 1, 2 y 4 del plan contable entre octubre y noviembre de 2026.",
+   "historial": []
+  },
+  {
+   "id": "CV2-024",
+   "modulo": "compras",
+   "dificultad": "medio",
+   "pregunta": "¿Cuánto se compró con comprobante entre enero y junio de 2026?",
+   "historial": []
+  },
+  {
+   "id": "CV2-026",
+   "modulo": "ventas",
+   "dificultad": "medio",
+   "pregunta": "¿Cuánto se facturó durante el trimestre anterior?",
+   "historial": []
+  },
+  {
+   "id": "CV2-027",
+   "modulo": "ventas",
+   "dificultad": "facil",
+   "pregunta": "¿Cuánto se ha cobrado desde principios de año?",
+   "historial": []
+  },
+  {
+   "id": "CV2-031",
+   "modulo": "compras",
+   "dificultad": "medio",
+   "pregunta": "¿Qué parte de lo facturado en octubre de 2026 se fue en compras sin comprobante, en porcentaje?",
+   "historial": []
+  },
+  {
+   "id": "CV2-037",
+   "modulo": "contabilidad",
+   "dificultad": "medio",
+   "pregunta": "¿Cuánto varió la utilidad bruta?",
+   "historial": []
+  }
+ ]
+}

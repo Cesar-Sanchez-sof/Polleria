@@ -1,0 +1,152 @@
+{
+ "descripcion": "Consultas compuestas (reservado); sin referencias.",
+ "casos": [
+  {
+   "id": "CMP-003",
+   "modulo": "ventas",
+   "dificultad": "medio",
+   "pregunta": "En octubre de 2026, ¿qué porcentaje de lo facturado se llegó a cobrar?",
+   "historial": []
+  },
+  {
+   "id": "CMP-004",
+   "modulo": "ventas",
+   "dificultad": "dificil",
+   "pregunta": "¿Qué parte del total cobrado en noviembre de 2026 se pagó con Yape, en porcentaje?",
+   "historial": []
+  },
+  {
+   "id": "CMP-006",
+   "modulo": "ventas",
+   "dificultad": "dificil",
+   "pregunta": "Compara lo cobrado esta semana con lo cobrado la semana anterior.",
+   "historial": []
+  },
+  {
+   "id": "CMP-007",
+   "modulo": "ventas",
+   "dificultad": "medio",
+   "pregunta": "¿Cuánto se facturó este mes frente al mes anterior?",
+   "historial": []
+  },
+  {
+   "id": "CMP-013",
+   "modulo": "compras",
+   "dificultad": "medio",
+   "pregunta": "En octubre de 2026, ¿cuánto se compró con comprobante y cuánto se pagó a proveedores? Dame la diferencia.",
+   "historial": []
+  },
+  {
+   "id": "CMP-014",
+   "modulo": "compras",
+   "dificultad": "dificil",
+   "pregunta": "Compara las compras sin comprobante de 2025 con las de 2026.",
+   "historial": []
+  },
+  {
+   "id": "CMP-016",
+   "modulo": "inventario",
+   "dificultad": "medio",
+   "pregunta": "¿Cuántas unidades salieron por venta según el kardex en noviembre de 2026 frente a octubre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "CMP-017",
+   "modulo": "inventario",
+   "dificultad": "dificil",
+   "pregunta": "¿Qué porcentaje de las unidades que salieron del kardex en noviembre de 2026 fueron mermas?",
+   "historial": []
+  },
+  {
+   "id": "CMP-018",
+   "modulo": "inventario",
+   "dificultad": "medio",
+   "pregunta": "Compara las unidades que ingresaron por compras con las que salieron por ventas en el kardex de noviembre de 2026.",
+   "historial": []
+  },
+  {
+   "id": "CMP-024",
+   "modulo": "pedidos",
+   "dificultad": "dificil",
+   "pregunta": "En noviembre de 2026, ¿cuántas unidades de platos se pidieron en promedio por pedido no cancelado?",
+   "historial": []
+  },
+  {
+   "id": "CMP-027",
+   "modulo": "cocina",
+   "dificultad": "medio",
+   "pregunta": "¿Cuántos platos de noviembre de 2026 siguen pendientes en cocina y cuántos ya se sirvieron? Dame la diferencia.",
+   "historial": []
+  },
+  {
+   "id": "CMP-028",
+   "modulo": "caja",
+   "dificultad": "medio",
+   "pregunta": "Compara las ventas en efectivo de las sesiones de caja de octubre y noviembre de 2026.",
+   "historial": []
+  },
+  {
+   "id": "CMP-029",
+   "modulo": "caja",
+   "dificultad": "medio",
+   "pregunta": "En noviembre de 2026, ¿qué porcentaje de las ventas registradas en las sesiones de caja fue en efectivo?",
+   "historial": []
+  },
+  {
+   "id": "CMP-030",
+   "modulo": "caja",
+   "dificultad": "dificil",
+   "pregunta": "¿Cuánto entró y cuánto salió de caja por movimientos manuales en 2026? Dame también el neto.",
+   "historial": []
+  },
+  {
+   "id": "CMP-031",
+   "modulo": "contabilidad",
+   "dificultad": "dificil",
+   "pregunta": "¿Cuál fue el margen bruto de noviembre de 2026 en porcentaje?",
+   "historial": []
+  },
+  {
+   "id": "CMP-033",
+   "modulo": "contabilidad",
+   "dificultad": "medio",
+   "pregunta": "¿Cuánto aumentó el costo de ventas de octubre a noviembre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "CMP-035",
+   "modulo": "ventas",
+   "dificultad": "medio",
+   "pregunta": "¿Cuánto se facturó en ventas y cuánto se compró con comprobante en noviembre de 2026? Dame la diferencia.",
+   "historial": []
+  },
+  {
+   "id": "CMP-038",
+   "modulo": "caja",
+   "dificultad": "dificil",
+   "pregunta": "Compara las ventas registradas en las sesiones de caja con lo facturado en noviembre de 2026.",
+   "historial": []
+  },
+  {
+   "id": "CMP-039",
+   "modulo": "ventas",
+   "dificultad": "dificil",
+   "pregunta": "Dame los cobros a clientes de agosto, septiembre, octubre y noviembre de 2026 para ver su evolución.",
+   "historial": []
+  },
+  {
+   "id": "CMP-040",
+   "modulo": "ventas",
+   "dificultad": "medio",
+   "pregunta": "Compara las ventas con el período anterior.",
+   "historial": []
+  },
+  {
+   "id": "CMP-042",
+   "modulo": "ventas",
+   "dificultad": "dificil",
+   "pregunta": "Suma las unidades de platos vendidas y los soles cobrados en noviembre de 2026 en una sola cifra.",
+   "historial": []
+  }
+ ]
+}

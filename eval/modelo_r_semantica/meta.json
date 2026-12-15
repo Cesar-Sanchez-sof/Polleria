@@ -1,0 +1,59 @@
+{
+ "proposito": "equivalencia semántica (EX + TS propia en estados distintos de la base)",
+ "bd": {
+  "now": "2026-11-26 21:12:51.671202+00",
+  "read_only": "on",
+  "lsn": "0/2DD435E8"
+ },
+ "semilla": 20261129,
+ "total": 32,
+ "por_particion": {
+  "desarrollo": 13,
+  "reservado": 19
+ },
+ "por_trampa": {
+  "clave_entidad": 7,
+  "estado": 7,
+  "sin_movimientos": 3,
+  "uno_a_muchos": 4,
+  "distinct_having": 4,
+  "empates": 3,
+  "periodo": 3,
+  "contable": 1
+ },
+ "por_modulo": {
+  "ventas": 9,
+  "pedidos": 6,
+  "compras": 7,
+  "caja": 5,
+  "inventario": 3,
+  "contabilidad": 2
+ },
+ "descartes": [
+  [
+   "SEM-007",
+   "contaminación (sim 0.89, jaccard 0.70, BENCH:TEST-287)"
+  ],
+  [
+   "SEM-015",
+   "contaminación (sim 0.92, jaccard 0.88, BENCH:TEST-341)"
+  ],
+  [
+   "SEM-017",
+   "sin filas o solo ceros en los datos actuales"
+  ],
+  [
+   "SEM-018",
+   "sin filas o solo ceros en los datos actuales"
+  ],
+  [
+   "SEM-035",
+   "sin filas o solo ceros en los datos actuales"
+  ],
+  [
+   "SEM-038",
+   "contaminación (sim 0.91, jaccard 0.86, BENCH:TEST-346)"
+  ]
+ ],
+ "nota": "Construido y sellado antes de implementar; las suites TS se congelan antes de evaluar y no se inspeccionan."
+}

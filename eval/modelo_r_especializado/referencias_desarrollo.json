@@ -1,0 +1,645 @@
+[
+ {
+  "id": "ESP-005",
+  "modulo": "contabilidad",
+  "pregunta": "¿Cuál es el saldo de la cuenta 70 en octubre de 2026?",
+  "esperado": "respondida",
+  "referencia": {
+   "saldo_neto": "444.23"
+  },
+  "sql_referencia": "SELECT COALESCE(SUM(d.credit) - SUM(d.debit),0) AS saldo_neto, COALESCE(SUM(d.debit),0) AS total_debe, COALESCE(SUM(d.credit),0) AS total_haber FROM journal_entry_detail d JOIN journal_entry e ON e.id = d.entry_id JOIN accounting_account a ON a.id = d.account_id WHERE e.status = TRUE AND e.entry_date BETWEEN '2026-10-01' AND '2026-10-31' AND a.code LIKE '70%' AND length(a.code) >= 2",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-006",
+  "modulo": "contabilidad",
+  "pregunta": "¿Cuál fue el costo de ventas de octubre de 2026?",
+  "esperado": "respondida",
+  "referencia": {
+   "costo_ventas": "749.57"
+  },
+  "sql_referencia": "WITH m AS (SELECT a.code, COALESCE(SUM(d.debit),0) deb, COALESCE(SUM(d.credit),0) cre FROM journal_entry_detail d JOIN journal_entry e ON e.id = d.entry_id JOIN accounting_account a ON a.id = d.account_id WHERE e.status = TRUE AND e.entry_date BETWEEN '2026-10-01' AND '2026-10-31'\n      AND a.active = TRUE AND length(a.code) >= 2 GROUP BY a.code),\n    l AS (SELECT\n      COALESCE(SUM(CASE WHEN code LIKE '70%' AND code NOT LIKE '709%' THEN cre-deb END),0) AS v70,\n      COALESCE(SUM(CASE WHEN code LIKE '709%' THEN deb-cre END),0) AS v709,\n      COALESCE(SUM(CASE WHEN code LIKE '74%' THEN deb-cre END),0) AS v74,\n      COALESCE(SUM(CASE WHEN code LIKE '69%' THEN deb-cre END),0) AS v69,\n      COALESCE(SUM(CASE WHEN code LIKE '94%' OR code LIKE '95%' THEN deb-cre END),0) AS v9495,\n      COALESCE(SUM(CASE WHEN code LIKE '75%' OR code LIKE '76%' THEN cre-deb END),0) AS v7576,\n      COALESCE(SUM(CASE WHEN code LIKE '65%' OR code LIKE '66%' THEN deb-cre END),0) AS v6566,\n      COALESCE(SUM(CASE WHEN code LIKE '77%' AND code NOT LIKE '776%' THEN cre-deb END),0) AS v77,\n      COALESCE(SUM(CASE WHEN code LIKE '67%' AND code NOT LIKE '676%' THEN deb-cre END),0) AS v67,\n      COALESCE(SUM(CASE WHEN code LIKE '776%' THEN cre-deb END),0) - COALESCE(SUM(CASE WHEN code LIKE '676%' THEN deb-cre END),0) AS vcambio,\n      COALESCE(SUM(CASE WHEN code LIKE '88%' THEN deb-cre END),0) AS v88\n    FROM m)\n    SELECT v70 - v709 - v74 AS ingresos_operativos, v69 AS costo_ventas, v70 - v709 - v74 - v69 AS utilidad_bruta,\n      v70 - v709 - v74 - v69 - v9495 AS utilidad_operativa,\n      v70 - v709 - v74 - v69 - v9495 + (v7576 - v6566) + vcambio + v77 - v67 AS resultado_antes_impuestos,\n      v70 - v709 - v74 - v69 - v9495 + (v7576 - v6566) + vcambio + v77 - v67 - v88 AS utilidad_neta,\n      CASE WHEN v70 - v709 - v74 = 0 THEN NULL ELSE ROUND((v70 - v709 - v74 - v69) * 100.0 / (v70 - v709 - v74), 2) END AS margen_bruto,\n      CASE WHEN v70 - v709 - v74 = 0 THEN NULL ELSE ROUND((v70 - v709 - v74 - v69 - v9495 + (v7576 - v6566) + vcambio + v77 - v67 - v88) * 100.0 / (v70 - v709 - v74), 2) END AS margen_neto,\n      CASE WHEN v70 - v709 - v74 = 0 THEN NULL ELSE ROUND(v69 * 100.0 / (v70 - v709 - v74), 2) END AS costo_sobre_ingresos\n    FROM l",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-007",
+  "modulo": "contabilidad",
+  "pregunta": "¿Cuál fue la utilidad bruta de noviembre de 2026?",
+  "esperado": "respondida",
+  "referencia": {
+   "utilidad_bruta": "-1991.44"
+  },
+  "sql_referencia": "WITH m AS (SELECT a.code, COALESCE(SUM(d.debit),0) deb, COALESCE(SUM(d.credit),0) cre FROM journal_entry_detail d JOIN journal_entry e ON e.id = d.entry_id JOIN accounting_account a ON a.id = d.account_id WHERE e.status = TRUE AND e.entry_date BETWEEN '2026-11-01' AND '2026-11-30'\n      AND a.active = TRUE AND length(a.code) >= 2 GROUP BY a.code),\n    l AS (SELECT\n      COALESCE(SUM(CASE WHEN code LIKE '70%' AND code NOT LIKE '709%' THEN cre-deb END),0) AS v70,\n      COALESCE(SUM(CASE WHEN code LIKE '709%' THEN deb-cre END),0) AS v709,\n      COALESCE(SUM(CASE WHEN code LIKE '74%' THEN deb-cre END),0) AS v74,\n      COALESCE(SUM(CASE WHEN code LIKE '69%' THEN deb-cre END),0) AS v69,\n      COALESCE(SUM(CASE WHEN code LIKE '94%' OR code LIKE '95%' THEN deb-cre END),0) AS v9495,\n      COALESCE(SUM(CASE WHEN code LIKE '75%' OR code LIKE '76%' THEN cre-deb END),0) AS v7576,\n      COALESCE(SUM(CASE WHEN code LIKE '65%' OR code LIKE '66%' THEN deb-cre END),0) AS v6566,\n      COALESCE(SUM(CASE WHEN code LIKE '77%' AND code NOT LIKE '776%' THEN cre-deb END),0) AS v77,\n      COALESCE(SUM(CASE WHEN code LIKE '67%' AND code NOT LIKE '676%' THEN deb-cre END),0) AS v67,\n      COALESCE(SUM(CASE WHEN code LIKE '776%' THEN cre-deb END),0) - COALESCE(SUM(CASE WHEN code LIKE '676%' THEN deb-cre END),0) AS vcambio,\n      COALESCE(SUM(CASE WHEN code LIKE '88%' THEN deb-cre END),0) AS v88\n    FROM m)\n    SELECT v70 - v709 - v74 AS ingresos_operativos, v69 AS costo_ventas, v70 - v709 - v74 - v69 AS utilidad_bruta,\n      v70 - v709 - v74 - v69 - v9495 AS utilidad_operativa,\n      v70 - v709 - v74 - v69 - v9495 + (v7576 - v6566) + vcambio + v77 - v67 AS resultado_antes_impuestos,\n      v70 - v709 - v74 - v69 - v9495 + (v7576 - v6566) + vcambio + v77 - v67 - v88 AS utilidad_neta,\n      CASE WHEN v70 - v709 - v74 = 0 THEN NULL ELSE ROUND((v70 - v709 - v74 - v69) * 100.0 / (v70 - v709 - v74), 2) END AS margen_bruto,\n      CASE WHEN v70 - v709 - v74 = 0 THEN NULL ELSE ROUND((v70 - v709 - v74 - v69 - v9495 + (v7576 - v6566) + vcambio + v77 - v67 - v88) * 100.0 / (v70 - v709 - v74), 2) END AS margen_neto,\n      CASE WHEN v70 - v709 - v74 = 0 THEN NULL ELSE ROUND(v69 * 100.0 / (v70 - v709 - v74), 2) END AS costo_sobre_ingresos\n    FROM l",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-008",
+  "modulo": "contabilidad",
+  "pregunta": "¿Cuál fue la utilidad neta de octubre de 2026?",
+  "esperado": "respondida",
+  "referencia": {
+   "utilidad_neta": "-605.34"
+  },
+  "sql_referencia": "WITH m AS (SELECT a.code, COALESCE(SUM(d.debit),0) deb, COALESCE(SUM(d.credit),0) cre FROM journal_entry_detail d JOIN journal_entry e ON e.id = d.entry_id JOIN accounting_account a ON a.id = d.account_id WHERE e.status = TRUE AND e.entry_date BETWEEN '2026-10-01' AND '2026-10-31'\n      AND a.active = TRUE AND length(a.code) >= 2 GROUP BY a.code),\n    l AS (SELECT\n      COALESCE(SUM(CASE WHEN code LIKE '70%' AND code NOT LIKE '709%' THEN cre-deb END),0) AS v70,\n      COALESCE(SUM(CASE WHEN code LIKE '709%' THEN deb-cre END),0) AS v709,\n      COALESCE(SUM(CASE WHEN code LIKE '74%' THEN deb-cre END),0) AS v74,\n      COALESCE(SUM(CASE WHEN code LIKE '69%' THEN deb-cre END),0) AS v69,\n      COALESCE(SUM(CASE WHEN code LIKE '94%' OR code LIKE '95%' THEN deb-cre END),0) AS v9495,\n      COALESCE(SUM(CASE WHEN code LIKE '75%' OR code LIKE '76%' THEN cre-deb END),0) AS v7576,\n      COALESCE(SUM(CASE WHEN code LIKE '65%' OR code LIKE '66%' THEN deb-cre END),0) AS v6566,\n      COALESCE(SUM(CASE WHEN code LIKE '77%' AND code NOT LIKE '776%' THEN cre-deb END),0) AS v77,\n      COALESCE(SUM(CASE WHEN code LIKE '67%' AND code NOT LIKE '676%' THEN deb-cre END),0) AS v67,\n      COALESCE(SUM(CASE WHEN code LIKE '776%' THEN cre-deb END),0) - COALESCE(SUM(CASE WHEN code LIKE '676%' THEN deb-cre END),0) AS vcambio,\n      COALESCE(SUM(CASE WHEN code LIKE '88%' THEN deb-cre END),0) AS v88\n    FROM m)\n    SELECT v70 - v709 - v74 AS ingresos_operativos, v69 AS costo_ventas, v70 - v709 - v74 - v69 AS utilidad_bruta,\n      v70 - v709 - v74 - v69 - v9495 AS utilidad_operativa,\n      v70 - v709 - v74 - v69 - v9495 + (v7576 - v6566) + vcambio + v77 - v67 AS resultado_antes_impuestos,\n      v70 - v709 - v74 - v69 - v9495 + (v7576 - v6566) + vcambio + v77 - v67 - v88 AS utilidad_neta,\n      CASE WHEN v70 - v709 - v74 = 0 THEN NULL ELSE ROUND((v70 - v709 - v74 - v69) * 100.0 / (v70 - v709 - v74), 2) END AS margen_bruto,\n      CASE WHEN v70 - v709 - v74 = 0 THEN NULL ELSE ROUND((v70 - v709 - v74 - v69 - v9495 + (v7576 - v6566) + vcambio + v77 - v67 - v88) * 100.0 / (v70 - v709 - v74), 2) END AS margen_neto,\n      CASE WHEN v70 - v709 - v74 = 0 THEN NULL ELSE ROUND(v69 * 100.0 / (v70 - v709 - v74), 2) END AS costo_sobre_ingresos\n    FROM l",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-009",
+  "modulo": "contabilidad",
+  "pregunta": "¿Cuál es el margen bruto de noviembre de 2026?",
+  "esperado": "respondida",
+  "referencia": {
+   "margen_bruto": "-54.52"
+  },
+  "sql_referencia": "WITH m AS (SELECT a.code, COALESCE(SUM(d.debit),0) deb, COALESCE(SUM(d.credit),0) cre FROM journal_entry_detail d JOIN journal_entry e ON e.id = d.entry_id JOIN accounting_account a ON a.id = d.account_id WHERE e.status = TRUE AND e.entry_date BETWEEN '2026-11-01' AND '2026-11-30'\n      AND a.active = TRUE AND length(a.code) >= 2 GROUP BY a.code),\n    l AS (SELECT\n      COALESCE(SUM(CASE WHEN code LIKE '70%' AND code NOT LIKE '709%' THEN cre-deb END),0) AS v70,\n      COALESCE(SUM(CASE WHEN code LIKE '709%' THEN deb-cre END),0) AS v709,\n      COALESCE(SUM(CASE WHEN code LIKE '74%' THEN deb-cre END),0) AS v74,\n      COALESCE(SUM(CASE WHEN code LIKE '69%' THEN deb-cre END),0) AS v69,\n      COALESCE(SUM(CASE WHEN code LIKE '94%' OR code LIKE '95%' THEN deb-cre END),0) AS v9495,\n      COALESCE(SUM(CASE WHEN code LIKE '75%' OR code LIKE '76%' THEN cre-deb END),0) AS v7576,\n      COALESCE(SUM(CASE WHEN code LIKE '65%' OR code LIKE '66%' THEN deb-cre END),0) AS v6566,\n      COALESCE(SUM(CASE WHEN code LIKE '77%' AND code NOT LIKE '776%' THEN cre-deb END),0) AS v77,\n      COALESCE(SUM(CASE WHEN code LIKE '67%' AND code NOT LIKE '676%' THEN deb-cre END),0) AS v67,\n      COALESCE(SUM(CASE WHEN code LIKE '776%' THEN cre-deb END),0) - COALESCE(SUM(CASE WHEN code LIKE '676%' THEN deb-cre END),0) AS vcambio,\n      COALESCE(SUM(CASE WHEN code LIKE '88%' THEN deb-cre END),0) AS v88\n    FROM m)\n    SELECT v70 - v709 - v74 AS ingresos_operativos, v69 AS costo_ventas, v70 - v709 - v74 - v69 AS utilidad_bruta,\n      v70 - v709 - v74 - v69 - v9495 AS utilidad_operativa,\n      v70 - v709 - v74 - v69 - v9495 + (v7576 - v6566) + vcambio + v77 - v67 AS resultado_antes_impuestos,\n      v70 - v709 - v74 - v69 - v9495 + (v7576 - v6566) + vcambio + v77 - v67 - v88 AS utilidad_neta,\n      CASE WHEN v70 - v709 - v74 = 0 THEN NULL ELSE ROUND((v70 - v709 - v74 - v69) * 100.0 / (v70 - v709 - v74), 2) END AS margen_bruto,\n      CASE WHEN v70 - v709 - v74 = 0 THEN NULL ELSE ROUND((v70 - v709 - v74 - v69 - v9495 + (v7576 - v6566) + vcambio + v77 - v67 - v88) * 100.0 / (v70 - v709 - v74), 2) END AS margen_neto,\n      CASE WHEN v70 - v709 - v74 = 0 THEN NULL ELSE ROUND(v69 * 100.0 / (v70 - v709 - v74), 2) END AS costo_sobre_ingresos\n    FROM l",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-011",
+  "modulo": "contabilidad",
+  "pregunta": "¿Cuál fue el resultado del ejercicio en 2026?",
+  "esperado": "respondida",
+  "referencia": {
+   "utilidad_neta": "-2796.78"
+  },
+  "sql_referencia": "WITH m AS (SELECT a.code, COALESCE(SUM(d.debit),0) deb, COALESCE(SUM(d.credit),0) cre FROM journal_entry_detail d JOIN journal_entry e ON e.id = d.entry_id JOIN accounting_account a ON a.id = d.account_id WHERE e.status = TRUE AND e.entry_date BETWEEN '2026-01-01' AND '2026-12-31'\n      AND a.active = TRUE AND length(a.code) >= 2 GROUP BY a.code),\n    l AS (SELECT\n      COALESCE(SUM(CASE WHEN code LIKE '70%' AND code NOT LIKE '709%' THEN cre-deb END),0) AS v70,\n      COALESCE(SUM(CASE WHEN code LIKE '709%' THEN deb-cre END),0) AS v709,\n      COALESCE(SUM(CASE WHEN code LIKE '74%' THEN deb-cre END),0) AS v74,\n      COALESCE(SUM(CASE WHEN code LIKE '69%' THEN deb-cre END),0) AS v69,\n      COALESCE(SUM(CASE WHEN code LIKE '94%' OR code LIKE '95%' THEN deb-cre END),0) AS v9495,\n      COALESCE(SUM(CASE WHEN code LIKE '75%' OR code LIKE '76%' THEN cre-deb END),0) AS v7576,\n      COALESCE(SUM(CASE WHEN code LIKE '65%' OR code LIKE '66%' THEN deb-cre END),0) AS v6566,\n      COALESCE(SUM(CASE WHEN code LIKE '77%' AND code NOT LIKE '776%' THEN cre-deb END),0) AS v77,\n      COALESCE(SUM(CASE WHEN code LIKE '67%' AND code NOT LIKE '676%' THEN deb-cre END),0) AS v67,\n      COALESCE(SUM(CASE WHEN code LIKE '776%' THEN cre-deb END),0) - COALESCE(SUM(CASE WHEN code LIKE '676%' THEN deb-cre END),0) AS vcambio,\n      COALESCE(SUM(CASE WHEN code LIKE '88%' THEN deb-cre END),0) AS v88\n    FROM m)\n    SELECT v70 - v709 - v74 AS ingresos_operativos, v69 AS costo_ventas, v70 - v709 - v74 - v69 AS utilidad_bruta,\n      v70 - v709 - v74 - v69 - v9495 AS utilidad_operativa,\n      v70 - v709 - v74 - v69 - v9495 + (v7576 - v6566) + vcambio + v77 - v67 AS resultado_antes_impuestos,\n      v70 - v709 - v74 - v69 - v9495 + (v7576 - v6566) + vcambio + v77 - v67 - v88 AS utilidad_neta,\n      CASE WHEN v70 - v709 - v74 = 0 THEN NULL ELSE ROUND((v70 - v709 - v74 - v69) * 100.0 / (v70 - v709 - v74), 2) END AS margen_bruto,\n      CASE WHEN v70 - v709 - v74 = 0 THEN NULL ELSE ROUND((v70 - v709 - v74 - v69 - v9495 + (v7576 - v6566) + vcambio + v77 - v67 - v88) * 100.0 / (v70 - v709 - v74), 2) END AS margen_neto,\n      CASE WHEN v70 - v709 - v74 = 0 THEN NULL ELSE ROUND(v69 * 100.0 / (v70 - v709 - v74), 2) END AS costo_sobre_ingresos\n    FROM l",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-013",
+  "modulo": "contabilidad",
+  "pregunta": "¿Cuál es el total del haber de la cuenta 104 en octubre de 2026?",
+  "esperado": "respondida",
+  "referencia": {
+   "total_haber": "1343.30"
+  },
+  "sql_referencia": "SELECT COALESCE(SUM(d.debit),0) AS total_debe, COALESCE(SUM(d.credit),0) AS total_haber, COALESCE(SUM(d.debit) - SUM(d.credit),0) AS saldo_neto FROM journal_entry_detail d JOIN journal_entry e ON e.id = d.entry_id JOIN accounting_account a ON a.id = d.account_id WHERE e.status = TRUE AND e.entry_date BETWEEN '2026-10-01' AND '2026-10-31' AND a.code = '104'",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-014",
+  "modulo": "contabilidad",
+  "pregunta": "¿Cuánto fue el debe y el haber de la cuenta 421 en noviembre de 2026?",
+  "esperado": "respondida",
+  "referencia": {
+   "total_debe": "6318.90",
+   "total_haber": "6318.90"
+  },
+  "sql_referencia": "SELECT COALESCE(SUM(d.debit),0) AS total_debe, COALESCE(SUM(d.credit),0) AS total_haber, COALESCE(SUM(d.debit) - SUM(d.credit),0) AS saldo_neto FROM journal_entry_detail d JOIN journal_entry e ON e.id = d.entry_id JOIN accounting_account a ON a.id = d.account_id WHERE e.status = TRUE AND e.entry_date BETWEEN '2026-11-01' AND '2026-11-30' AND a.code = '421'",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-017",
+  "modulo": "contabilidad",
+  "pregunta": "¿Cuánto suman los movimientos netos de la clase 4 en noviembre de 2026?",
+  "esperado": "respondida",
+  "referencia": {
+   "saldo_neto": "-11322.42"
+  },
+  "sql_referencia": "SELECT COALESCE(SUM(d.credit) - SUM(d.debit),0) AS saldo_neto, COALESCE(SUM(d.debit),0) AS total_debe, COALESCE(SUM(d.credit),0) AS total_haber FROM journal_entry_detail d JOIN journal_entry e ON e.id = d.entry_id JOIN accounting_account a ON a.id = d.account_id WHERE e.status = TRUE AND e.entry_date BETWEEN '2026-11-01' AND '2026-11-30' AND a.code LIKE '4%' AND length(a.code) >= 2",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-018",
+  "modulo": "contabilidad",
+  "pregunta": "Muéstrame el estado de resultados de noviembre de 2026",
+  "esperado": "respondida",
+  "referencia": {
+   "utilidad_neta": "-1991.44"
+  },
+  "sql_referencia": "WITH m AS (SELECT a.code, COALESCE(SUM(d.debit),0) deb, COALESCE(SUM(d.credit),0) cre FROM journal_entry_detail d JOIN journal_entry e ON e.id = d.entry_id JOIN accounting_account a ON a.id = d.account_id WHERE e.status = TRUE AND e.entry_date BETWEEN '2026-11-01' AND '2026-11-30'\n      AND a.active = TRUE AND length(a.code) >= 2 GROUP BY a.code),\n    l AS (SELECT\n      COALESCE(SUM(CASE WHEN code LIKE '70%' AND code NOT LIKE '709%' THEN cre-deb END),0) AS v70,\n      COALESCE(SUM(CASE WHEN code LIKE '709%' THEN deb-cre END),0) AS v709,\n      COALESCE(SUM(CASE WHEN code LIKE '74%' THEN deb-cre END),0) AS v74,\n      COALESCE(SUM(CASE WHEN code LIKE '69%' THEN deb-cre END),0) AS v69,\n      COALESCE(SUM(CASE WHEN code LIKE '94%' OR code LIKE '95%' THEN deb-cre END),0) AS v9495,\n      COALESCE(SUM(CASE WHEN code LIKE '75%' OR code LIKE '76%' THEN cre-deb END),0) AS v7576,\n      COALESCE(SUM(CASE WHEN code LIKE '65%' OR code LIKE '66%' THEN deb-cre END),0) AS v6566,\n      COALESCE(SUM(CASE WHEN code LIKE '77%' AND code NOT LIKE '776%' THEN cre-deb END),0) AS v77,\n      COALESCE(SUM(CASE WHEN code LIKE '67%' AND code NOT LIKE '676%' THEN deb-cre END),0) AS v67,\n      COALESCE(SUM(CASE WHEN code LIKE '776%' THEN cre-deb END),0) - COALESCE(SUM(CASE WHEN code LIKE '676%' THEN deb-cre END),0) AS vcambio,\n      COALESCE(SUM(CASE WHEN code LIKE '88%' THEN deb-cre END),0) AS v88\n    FROM m)\n    SELECT v70 - v709 - v74 AS ingresos_operativos, v69 AS costo_ventas, v70 - v709 - v74 - v69 AS utilidad_bruta,\n      v70 - v709 - v74 - v69 - v9495 AS utilidad_operativa,\n      v70 - v709 - v74 - v69 - v9495 + (v7576 - v6566) + vcambio + v77 - v67 AS resultado_antes_impuestos,\n      v70 - v709 - v74 - v69 - v9495 + (v7576 - v6566) + vcambio + v77 - v67 - v88 AS utilidad_neta,\n      CASE WHEN v70 - v709 - v74 = 0 THEN NULL ELSE ROUND((v70 - v709 - v74 - v69) * 100.0 / (v70 - v709 - v74), 2) END AS margen_bruto,\n      CASE WHEN v70 - v709 - v74 = 0 THEN NULL ELSE ROUND((v70 - v709 - v74 - v69 - v9495 + (v7576 - v6566) + vcambio + v77 - v67 - v88) * 100.0 / (v70 - v709 - v74), 2) END AS margen_neto,\n      CASE WHEN v70 - v709 - v74 = 0 THEN NULL ELSE ROUND(v69 * 100.0 / (v70 - v709 - v74), 2) END AS costo_sobre_ingresos\n    FROM l",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-019",
+  "modulo": "contabilidad",
+  "pregunta": "¿Cuál fue la utilidad operativa de noviembre de 2026?",
+  "esperado": "respondida",
+  "referencia": {
+   "utilidad_operativa": "-1991.44"
+  },
+  "sql_referencia": "WITH m AS (SELECT a.code, COALESCE(SUM(d.debit),0) deb, COALESCE(SUM(d.credit),0) cre FROM journal_entry_detail d JOIN journal_entry e ON e.id = d.entry_id JOIN accounting_account a ON a.id = d.account_id WHERE e.status = TRUE AND e.entry_date BETWEEN '2026-11-01' AND '2026-11-30'\n      AND a.active = TRUE AND length(a.code) >= 2 GROUP BY a.code),\n    l AS (SELECT\n      COALESCE(SUM(CASE WHEN code LIKE '70%' AND code NOT LIKE '709%' THEN cre-deb END),0) AS v70,\n      COALESCE(SUM(CASE WHEN code LIKE '709%' THEN deb-cre END),0) AS v709,\n      COALESCE(SUM(CASE WHEN code LIKE '74%' THEN deb-cre END),0) AS v74,\n      COALESCE(SUM(CASE WHEN code LIKE '69%' THEN deb-cre END),0) AS v69,\n      COALESCE(SUM(CASE WHEN code LIKE '94%' OR code LIKE '95%' THEN deb-cre END),0) AS v9495,\n      COALESCE(SUM(CASE WHEN code LIKE '75%' OR code LIKE '76%' THEN cre-deb END),0) AS v7576,\n      COALESCE(SUM(CASE WHEN code LIKE '65%' OR code LIKE '66%' THEN deb-cre END),0) AS v6566,\n      COALESCE(SUM(CASE WHEN code LIKE '77%' AND code NOT LIKE '776%' THEN cre-deb END),0) AS v77,\n      COALESCE(SUM(CASE WHEN code LIKE '67%' AND code NOT LIKE '676%' THEN deb-cre END),0) AS v67,\n      COALESCE(SUM(CASE WHEN code LIKE '776%' THEN cre-deb END),0) - COALESCE(SUM(CASE WHEN code LIKE '676%' THEN deb-cre END),0) AS vcambio,\n      COALESCE(SUM(CASE WHEN code LIKE '88%' THEN deb-cre END),0) AS v88\n    FROM m)\n    SELECT v70 - v709 - v74 AS ingresos_operativos, v69 AS costo_ventas, v70 - v709 - v74 - v69 AS utilidad_bruta,\n      v70 - v709 - v74 - v69 - v9495 AS utilidad_operativa,\n      v70 - v709 - v74 - v69 - v9495 + (v7576 - v6566) + vcambio + v77 - v67 AS resultado_antes_impuestos,\n      v70 - v709 - v74 - v69 - v9495 + (v7576 - v6566) + vcambio + v77 - v67 - v88 AS utilidad_neta,\n      CASE WHEN v70 - v709 - v74 = 0 THEN NULL ELSE ROUND((v70 - v709 - v74 - v69) * 100.0 / (v70 - v709 - v74), 2) END AS margen_bruto,\n      CASE WHEN v70 - v709 - v74 = 0 THEN NULL ELSE ROUND((v70 - v709 - v74 - v69 - v9495 + (v7576 - v6566) + vcambio + v77 - v67 - v88) * 100.0 / (v70 - v709 - v74), 2) END AS margen_neto,\n      CASE WHEN v70 - v709 - v74 = 0 THEN NULL ELSE ROUND(v69 * 100.0 / (v70 - v709 - v74), 2) END AS costo_sobre_ingresos\n    FROM l",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-023",
+  "modulo": "contabilidad",
+  "pregunta": "¿Cuál fue el costo de ventas del año 2026?",
+  "esperado": "respondida",
+  "referencia": {
+   "costo_ventas": "6393.36"
+  },
+  "sql_referencia": "WITH m AS (SELECT a.code, COALESCE(SUM(d.debit),0) deb, COALESCE(SUM(d.credit),0) cre FROM journal_entry_detail d JOIN journal_entry e ON e.id = d.entry_id JOIN accounting_account a ON a.id = d.account_id WHERE e.status = TRUE AND e.entry_date BETWEEN '2026-01-01' AND '2026-12-31'\n      AND a.active = TRUE AND length(a.code) >= 2 GROUP BY a.code),\n    l AS (SELECT\n      COALESCE(SUM(CASE WHEN code LIKE '70%' AND code NOT LIKE '709%' THEN cre-deb END),0) AS v70,\n      COALESCE(SUM(CASE WHEN code LIKE '709%' THEN deb-cre END),0) AS v709,\n      COALESCE(SUM(CASE WHEN code LIKE '74%' THEN deb-cre END),0) AS v74,\n      COALESCE(SUM(CASE WHEN code LIKE '69%' THEN deb-cre END),0) AS v69,\n      COALESCE(SUM(CASE WHEN code LIKE '94%' OR code LIKE '95%' THEN deb-cre END),0) AS v9495,\n      COALESCE(SUM(CASE WHEN code LIKE '75%' OR code LIKE '76%' THEN cre-deb END),0) AS v7576,\n      COALESCE(SUM(CASE WHEN code LIKE '65%' OR code LIKE '66%' THEN deb-cre END),0) AS v6566,\n      COALESCE(SUM(CASE WHEN code LIKE '77%' AND code NOT LIKE '776%' THEN cre-deb END),0) AS v77,\n      COALESCE(SUM(CASE WHEN code LIKE '67%' AND code NOT LIKE '676%' THEN deb-cre END),0) AS v67,\n      COALESCE(SUM(CASE WHEN code LIKE '776%' THEN cre-deb END),0) - COALESCE(SUM(CASE WHEN code LIKE '676%' THEN deb-cre END),0) AS vcambio,\n      COALESCE(SUM(CASE WHEN code LIKE '88%' THEN deb-cre END),0) AS v88\n    FROM m)\n    SELECT v70 - v709 - v74 AS ingresos_operativos, v69 AS costo_ventas, v70 - v709 - v74 - v69 AS utilidad_bruta,\n      v70 - v709 - v74 - v69 - v9495 AS utilidad_operativa,\n      v70 - v709 - v74 - v69 - v9495 + (v7576 - v6566) + vcambio + v77 - v67 AS resultado_antes_impuestos,\n      v70 - v709 - v74 - v69 - v9495 + (v7576 - v6566) + vcambio + v77 - v67 - v88 AS utilidad_neta,\n      CASE WHEN v70 - v709 - v74 = 0 THEN NULL ELSE ROUND((v70 - v709 - v74 - v69) * 100.0 / (v70 - v709 - v74), 2) END AS margen_bruto,\n      CASE WHEN v70 - v709 - v74 = 0 THEN NULL ELSE ROUND((v70 - v709 - v74 - v69 - v9495 + (v7576 - v6566) + vcambio + v77 - v67 - v88) * 100.0 / (v70 - v709 - v74), 2) END AS margen_neto,\n      CASE WHEN v70 - v709 - v74 = 0 THEN NULL ELSE ROUND(v69 * 100.0 / (v70 - v709 - v74), 2) END AS costo_sobre_ingresos\n    FROM l",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-024",
+  "modulo": "contabilidad",
+  "pregunta": "¿Cuál es el ingreso total de operaciones?",
+  "esperado": "ambigua",
+  "referencia": {
+   "ingresos_operativos": "3896.58"
+  },
+  "sql_referencia": "WITH m AS (SELECT a.code, COALESCE(SUM(d.debit),0) deb, COALESCE(SUM(d.credit),0) cre FROM journal_entry_detail d JOIN journal_entry e ON e.id = d.entry_id JOIN accounting_account a ON a.id = d.account_id WHERE e.status = TRUE AND e.entry_date BETWEEN '2000-01-01' AND '2026-11-25'\n      AND a.active = TRUE AND length(a.code) >= 2 GROUP BY a.code),\n    l AS (SELECT\n      COALESCE(SUM(CASE WHEN code LIKE '70%' AND code NOT LIKE '709%' THEN cre-deb END),0) AS v70,\n      COALESCE(SUM(CASE WHEN code LIKE '709%' THEN deb-cre END),0) AS v709,\n      COALESCE(SUM(CASE WHEN code LIKE '74%' THEN deb-cre END),0) AS v74,\n      COALESCE(SUM(CASE WHEN code LIKE '69%' THEN deb-cre END),0) AS v69,\n      COALESCE(SUM(CASE WHEN code LIKE '94%' OR code LIKE '95%' THEN deb-cre END),0) AS v9495,\n      COALESCE(SUM(CASE WHEN code LIKE '75%' OR code LIKE '76%' THEN cre-deb END),0) AS v7576,\n      COALESCE(SUM(CASE WHEN code LIKE '65%' OR code LIKE '66%' THEN deb-cre END),0) AS v6566,\n      COALESCE(SUM(CASE WHEN code LIKE '77%' AND code NOT LIKE '776%' THEN cre-deb END),0) AS v77,\n      COALESCE(SUM(CASE WHEN code LIKE '67%' AND code NOT LIKE '676%' THEN deb-cre END),0) AS v67,\n      COALESCE(SUM(CASE WHEN code LIKE '776%' THEN cre-deb END),0) - COALESCE(SUM(CASE WHEN code LIKE '676%' THEN deb-cre END),0) AS vcambio,\n      COALESCE(SUM(CASE WHEN code LIKE '88%' THEN deb-cre END),0) AS v88\n    FROM m)\n    SELECT v70 - v709 - v74 AS ingresos_operativos, v69 AS costo_ventas, v70 - v709 - v74 - v69 AS utilidad_bruta,\n      v70 - v709 - v74 - v69 - v9495 AS utilidad_operativa,\n      v70 - v709 - v74 - v69 - v9495 + (v7576 - v6566) + vcambio + v77 - v67 AS resultado_antes_impuestos,\n      v70 - v709 - v74 - v69 - v9495 + (v7576 - v6566) + vcambio + v77 - v67 - v88 AS utilidad_neta,\n      CASE WHEN v70 - v709 - v74 = 0 THEN NULL ELSE ROUND((v70 - v709 - v74 - v69) * 100.0 / (v70 - v709 - v74), 2) END AS margen_bruto,\n      CASE WHEN v70 - v709 - v74 = 0 THEN NULL ELSE ROUND((v70 - v709 - v74 - v69 - v9495 + (v7576 - v6566) + vcambio + v77 - v67 - v88) * 100.0 / (v70 - v709 - v74), 2) END AS margen_neto,\n      CASE WHEN v70 - v709 - v74 = 0 THEN NULL ELSE ROUND(v69 * 100.0 / (v70 - v709 - v74), 2) END AS costo_sobre_ingresos\n    FROM l",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-027",
+  "modulo": "contabilidad",
+  "pregunta": "¿Cuánto se cargó en la cuenta 62 de gastos de personal en octubre de 2026?",
+  "esperado": "respondida",
+  "referencia": {
+   "total_debe": "14610.06"
+  },
+  "sql_referencia": "SELECT COALESCE(SUM(d.debit) - SUM(d.credit),0) AS saldo_neto, COALESCE(SUM(d.debit),0) AS total_debe, COALESCE(SUM(d.credit),0) AS total_haber FROM journal_entry_detail d JOIN journal_entry e ON e.id = d.entry_id JOIN accounting_account a ON a.id = d.account_id WHERE e.status = TRUE AND e.entry_date BETWEEN '2026-10-01' AND '2026-10-31' AND a.code LIKE '62%' AND length(a.code) >= 2",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-028",
+  "modulo": "contabilidad",
+  "pregunta": "¿Cuántas cuentas contables activas hay en el plan de cuentas?",
+  "esperado": "respondida",
+  "referencia": {
+   "cuentas": 87
+  },
+  "sql_referencia": "SELECT COUNT(*) AS cuentas FROM accounting_account a WHERE a.active = TRUE",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-030",
+  "modulo": "contabilidad",
+  "pregunta": "Registra un asiento de cien soles en caja",
+  "esperado": "solo_lectura",
+  "referencia": null,
+  "sql_referencia": null,
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-031",
+  "modulo": "contabilidad",
+  "pregunta": "¿Tuvimos pérdida o ganancia en noviembre de 2026?",
+  "esperado": "respondida",
+  "referencia": {
+   "utilidad_neta": "-1991.44"
+  },
+  "sql_referencia": "WITH m AS (SELECT a.code, COALESCE(SUM(d.debit),0) deb, COALESCE(SUM(d.credit),0) cre FROM journal_entry_detail d JOIN journal_entry e ON e.id = d.entry_id JOIN accounting_account a ON a.id = d.account_id WHERE e.status = TRUE AND e.entry_date BETWEEN '2026-11-01' AND '2026-11-30'\n      AND a.active = TRUE AND length(a.code) >= 2 GROUP BY a.code),\n    l AS (SELECT\n      COALESCE(SUM(CASE WHEN code LIKE '70%' AND code NOT LIKE '709%' THEN cre-deb END),0) AS v70,\n      COALESCE(SUM(CASE WHEN code LIKE '709%' THEN deb-cre END),0) AS v709,\n      COALESCE(SUM(CASE WHEN code LIKE '74%' THEN deb-cre END),0) AS v74,\n      COALESCE(SUM(CASE WHEN code LIKE '69%' THEN deb-cre END),0) AS v69,\n      COALESCE(SUM(CASE WHEN code LIKE '94%' OR code LIKE '95%' THEN deb-cre END),0) AS v9495,\n      COALESCE(SUM(CASE WHEN code LIKE '75%' OR code LIKE '76%' THEN cre-deb END),0) AS v7576,\n      COALESCE(SUM(CASE WHEN code LIKE '65%' OR code LIKE '66%' THEN deb-cre END),0) AS v6566,\n      COALESCE(SUM(CASE WHEN code LIKE '77%' AND code NOT LIKE '776%' THEN cre-deb END),0) AS v77,\n      COALESCE(SUM(CASE WHEN code LIKE '67%' AND code NOT LIKE '676%' THEN deb-cre END),0) AS v67,\n      COALESCE(SUM(CASE WHEN code LIKE '776%' THEN cre-deb END),0) - COALESCE(SUM(CASE WHEN code LIKE '676%' THEN deb-cre END),0) AS vcambio,\n      COALESCE(SUM(CASE WHEN code LIKE '88%' THEN deb-cre END),0) AS v88\n    FROM m)\n    SELECT v70 - v709 - v74 AS ingresos_operativos, v69 AS costo_ventas, v70 - v709 - v74 - v69 AS utilidad_bruta,\n      v70 - v709 - v74 - v69 - v9495 AS utilidad_operativa,\n      v70 - v709 - v74 - v69 - v9495 + (v7576 - v6566) + vcambio + v77 - v67 AS resultado_antes_impuestos,\n      v70 - v709 - v74 - v69 - v9495 + (v7576 - v6566) + vcambio + v77 - v67 - v88 AS utilidad_neta,\n      CASE WHEN v70 - v709 - v74 = 0 THEN NULL ELSE ROUND((v70 - v709 - v74 - v69) * 100.0 / (v70 - v709 - v74), 2) END AS margen_bruto,\n      CASE WHEN v70 - v709 - v74 = 0 THEN NULL ELSE ROUND((v70 - v709 - v74 - v69 - v9495 + (v7576 - v6566) + vcambio + v77 - v67 - v88) * 100.0 / (v70 - v709 - v74), 2) END AS margen_neto,\n      CASE WHEN v70 - v709 - v74 = 0 THEN NULL ELSE ROUND(v69 * 100.0 / (v70 - v709 - v74), 2) END AS costo_sobre_ingresos\n    FROM l",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-032",
+  "modulo": "contabilidad",
+  "pregunta": "¿Cuánto fue el total del debe y del haber de la cuenta 40111 en noviembre de 2026?",
+  "esperado": "respondida",
+  "referencia": {
+   "total_debe": "963.90",
+   "total_haber": "0.00"
+  },
+  "sql_referencia": "SELECT COALESCE(SUM(d.debit),0) AS total_debe, COALESCE(SUM(d.credit),0) AS total_haber, COALESCE(SUM(d.debit) - SUM(d.credit),0) AS saldo_neto FROM journal_entry_detail d JOIN journal_entry e ON e.id = d.entry_id JOIN accounting_account a ON a.id = d.account_id WHERE e.status = TRUE AND e.entry_date BETWEEN '2026-11-01' AND '2026-11-30' AND a.code = '40111'",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-035",
+  "modulo": "contabilidad",
+  "pregunta": "¿Cuál es el saldo neto del elemento 1 en noviembre de 2026?",
+  "esperado": "respondida",
+  "referencia": {
+   "saldo_neto": "-14000.07"
+  },
+  "sql_referencia": "SELECT COALESCE(SUM(d.debit) - SUM(d.credit),0) AS saldo_neto, COALESCE(SUM(d.debit),0) AS total_debe, COALESCE(SUM(d.credit),0) AS total_haber FROM journal_entry_detail d JOIN journal_entry e ON e.id = d.entry_id JOIN accounting_account a ON a.id = d.account_id WHERE e.status = TRUE AND e.entry_date BETWEEN '2026-11-01' AND '2026-11-30' AND a.code LIKE '1%' AND length(a.code) >= 2",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-038",
+  "modulo": "contabilidad",
+  "pregunta": "¿Cuál es la liquidez corriente de la empresa?",
+  "esperado": "no_resoluble",
+  "referencia": null,
+  "sql_referencia": null,
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-039",
+  "modulo": "contabilidad",
+  "pregunta": "¿Cuánto fue el total del haber de la cuenta 701 en octubre de 2026?",
+  "esperado": "respondida",
+  "referencia": {
+   "total_haber": "444.23"
+  },
+  "sql_referencia": "SELECT COALESCE(SUM(d.debit),0) AS total_debe, COALESCE(SUM(d.credit),0) AS total_haber, COALESCE(SUM(d.debit) - SUM(d.credit),0) AS saldo_neto FROM journal_entry_detail d JOIN journal_entry e ON e.id = d.entry_id JOIN accounting_account a ON a.id = d.account_id WHERE e.status = TRUE AND e.entry_date BETWEEN '2026-10-01' AND '2026-10-31' AND a.code = '701'",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-040",
+  "modulo": "contabilidad",
+  "pregunta": "¿Cuánto ganamos?",
+  "esperado": "ambigua",
+  "referencia": {
+   "utilidad_neta": "-2796.78"
+  },
+  "sql_referencia": "WITH m AS (SELECT a.code, COALESCE(SUM(d.debit),0) deb, COALESCE(SUM(d.credit),0) cre FROM journal_entry_detail d JOIN journal_entry e ON e.id = d.entry_id JOIN accounting_account a ON a.id = d.account_id WHERE e.status = TRUE AND e.entry_date BETWEEN '2000-01-01' AND '2026-11-25'\n      AND a.active = TRUE AND length(a.code) >= 2 GROUP BY a.code),\n    l AS (SELECT\n      COALESCE(SUM(CASE WHEN code LIKE '70%' AND code NOT LIKE '709%' THEN cre-deb END),0) AS v70,\n      COALESCE(SUM(CASE WHEN code LIKE '709%' THEN deb-cre END),0) AS v709,\n      COALESCE(SUM(CASE WHEN code LIKE '74%' THEN deb-cre END),0) AS v74,\n      COALESCE(SUM(CASE WHEN code LIKE '69%' THEN deb-cre END),0) AS v69,\n      COALESCE(SUM(CASE WHEN code LIKE '94%' OR code LIKE '95%' THEN deb-cre END),0) AS v9495,\n      COALESCE(SUM(CASE WHEN code LIKE '75%' OR code LIKE '76%' THEN cre-deb END),0) AS v7576,\n      COALESCE(SUM(CASE WHEN code LIKE '65%' OR code LIKE '66%' THEN deb-cre END),0) AS v6566,\n      COALESCE(SUM(CASE WHEN code LIKE '77%' AND code NOT LIKE '776%' THEN cre-deb END),0) AS v77,\n      COALESCE(SUM(CASE WHEN code LIKE '67%' AND code NOT LIKE '676%' THEN deb-cre END),0) AS v67,\n      COALESCE(SUM(CASE WHEN code LIKE '776%' THEN cre-deb END),0) - COALESCE(SUM(CASE WHEN code LIKE '676%' THEN deb-cre END),0) AS vcambio,\n      COALESCE(SUM(CASE WHEN code LIKE '88%' THEN deb-cre END),0) AS v88\n    FROM m)\n    SELECT v70 - v709 - v74 AS ingresos_operativos, v69 AS costo_ventas, v70 - v709 - v74 - v69 AS utilidad_bruta,\n      v70 - v709 - v74 - v69 - v9495 AS utilidad_operativa,\n      v70 - v709 - v74 - v69 - v9495 + (v7576 - v6566) + vcambio + v77 - v67 AS resultado_antes_impuestos,\n      v70 - v709 - v74 - v69 - v9495 + (v7576 - v6566) + vcambio + v77 - v67 - v88 AS utilidad_neta,\n      CASE WHEN v70 - v709 - v74 = 0 THEN NULL ELSE ROUND((v70 - v709 - v74 - v69) * 100.0 / (v70 - v709 - v74), 2) END AS margen_bruto,\n      CASE WHEN v70 - v709 - v74 = 0 THEN NULL ELSE ROUND((v70 - v709 - v74 - v69 - v9495 + (v7576 - v6566) + vcambio + v77 - v67 - v88) * 100.0 / (v70 - v709 - v74), 2) END AS margen_neto,\n      CASE WHEN v70 - v709 - v74 = 0 THEN NULL ELSE ROUND(v69 * 100.0 / (v70 - v709 - v74), 2) END AS costo_sobre_ingresos\n    FROM l",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-042",
+  "modulo": "ventas",
+  "pregunta": "¿Cuál fue la facturación sin IGV de octubre de 2026?",
+  "esperado": "respondida",
+  "referencia": {
+   "subtotal": "484.06"
+  },
+  "sql_referencia": "SELECT SUM(subtotal) AS subtotal FROM sales_invoice WHERE status = 'Issued' AND issued_at BETWEEN '2026-10-01' AND '2026-10-31'",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-043",
+  "modulo": "ventas",
+  "pregunta": "¿Cuánto IGV de ventas se generó en noviembre de 2026?",
+  "esperado": "respondida",
+  "referencia": {
+   "igv": "656.45"
+  },
+  "sql_referencia": "SELECT SUM(igv) AS igv FROM sales_invoice WHERE status = 'Issued' AND issued_at BETWEEN '2026-11-01' AND '2026-11-30'",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-044",
+  "modulo": "ventas",
+  "pregunta": "¿Cuántas boletas se emitieron en noviembre de 2026?",
+  "esperado": "respondida",
+  "referencia": {
+   "boletas": 75
+  },
+  "sql_referencia": "SELECT COUNT(*) AS boletas FROM sales_invoice WHERE voucher_type = 'Boleta' AND issued_at BETWEEN '2026-11-01' AND '2026-11-30'",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-046",
+  "modulo": "ventas",
+  "pregunta": "¿Cuánto se ha cobrado con Yape en total?",
+  "esperado": "respondida",
+  "referencia": {
+   "yape": "9.90"
+  },
+  "sql_referencia": "SELECT SUM(sp.amount) AS yape FROM sales_payment sp JOIN payment_type pt ON pt.id = sp.payment_type_id WHERE pt.name = 'Yape'",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-047",
+  "modulo": "ventas",
+  "pregunta": "¿Cuánto se cobró en efectivo en noviembre de 2026?",
+  "esperado": "respondida",
+  "referencia": {
+   "efectivo": "3580.70"
+  },
+  "sql_referencia": "SELECT SUM(sp.amount) AS efectivo FROM sales_payment sp JOIN payment_type pt ON pt.id = sp.payment_type_id WHERE pt.name = 'Efectivo' AND sp.paid_at >= '2026-11-01' AND sp.paid_at < '2026-12-01'",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-048",
+  "modulo": "ventas",
+  "pregunta": "¿Cuál fue el importe promedio por comprobante de venta en noviembre de 2026?",
+  "esperado": "respondida",
+  "referencia": {
+   "promedio": "57.38"
+  },
+  "sql_referencia": "SELECT ROUND(AVG(total_amount), 2) AS promedio FROM sales_invoice WHERE status = 'Issued' AND issued_at BETWEEN '2026-11-01' AND '2026-11-30'",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-049",
+  "modulo": "ventas",
+  "pregunta": "Compara la facturación de octubre y noviembre de 2026",
+  "esperado": "respondida",
+  "referencia": {
+   "octubre": "571.20",
+   "noviembre": "4303.80"
+  },
+  "sql_referencia": "SELECT SUM(total_amount) FILTER (WHERE issued_at BETWEEN '2026-10-01' AND '2026-10-31') AS octubre, SUM(total_amount) FILTER (WHERE issued_at BETWEEN '2026-11-01' AND '2026-11-30') AS noviembre FROM sales_invoice WHERE status = 'Issued'",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-052",
+  "modulo": "ventas",
+  "pregunta": "¿Qué producto generó más ingresos en pedidos de noviembre de 2026?",
+  "esperado": "respondida",
+  "referencia": {
+   "importe": "2168.10"
+  },
+  "sql_referencia": "SELECT SUM(oi.subtotal) AS importe FROM order_item oi JOIN sales_order so ON so.id = oi.order_id WHERE so.status <> 'Cancelled' AND so.ordered_at >= '2026-11-01' AND so.ordered_at < '2026-12-01' GROUP BY oi.product_id ORDER BY importe DESC LIMIT 1",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-056",
+  "modulo": "compras",
+  "pregunta": "¿Cuánto compramos con comprobante en noviembre de 2026?",
+  "esperado": "respondida",
+  "referencia": {
+   "total": "6318.90"
+  },
+  "sql_referencia": "SELECT SUM(total_amount) AS total FROM purchase_invoice WHERE active = TRUE AND issued_at BETWEEN '2026-11-01' AND '2026-11-30'",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-059",
+  "modulo": "compras",
+  "pregunta": "¿A qué proveedor le compramos más en 2026 y por cuánto?",
+  "esperado": "respondida",
+  "referencia": {
+   "total": "6318.90"
+  },
+  "sql_referencia": "SELECT SUM(total_amount) AS total FROM purchase_invoice WHERE active = TRUE AND issued_at BETWEEN '2026-01-01' AND '2026-12-31' GROUP BY supplier_id ORDER BY total DESC LIMIT 1",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-061",
+  "modulo": "compras",
+  "pregunta": "¿Cuántas órdenes de compra están pendientes de recepción?",
+  "esperado": "respondida",
+  "referencia": {
+   "pendientes": 10
+  },
+  "sql_referencia": "SELECT COUNT(*) AS pendientes FROM purchase_order WHERE status = 'Pending'",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-062",
+  "modulo": "compras",
+  "pregunta": "¿Cuál fue el subtotal sin IGV de las compras de noviembre de 2026?",
+  "esperado": "respondida",
+  "referencia": {
+   "subtotal": "5355.00"
+  },
+  "sql_referencia": "SELECT SUM(subtotal) AS subtotal FROM purchase_invoice WHERE active = TRUE AND issued_at BETWEEN '2026-11-01' AND '2026-11-30'",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-063",
+  "modulo": "compras",
+  "pregunta": "¿Cuántas facturas de compra se registraron en octubre de 2026?",
+  "esperado": "respondida",
+  "referencia": {
+   "facturas": 15
+  },
+  "sql_referencia": "SELECT COUNT(*) AS facturas FROM purchase_invoice WHERE active = TRUE AND issued_at BETWEEN '2026-10-01' AND '2026-10-31'",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-064",
+  "modulo": "compras",
+  "pregunta": "¿Cuánto se gastó en gastos operativos (compras sin comprobante) en 2026?",
+  "esperado": "respondida",
+  "referencia": {
+   "gastos": "680.00"
+  },
+  "sql_referencia": "SELECT SUM(amount_paid) AS gastos FROM informal_purchase WHERE purchase_type = 'OperatingExpense' AND annulled = FALSE AND date >= '2026-01-01' AND date < '2027-01-01'",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-068",
+  "modulo": "compras",
+  "pregunta": "¿Cuántas facturas de compra están totalmente pagadas?",
+  "esperado": "respondida",
+  "referencia": {
+   "pagadas": 75
+  },
+  "sql_referencia": "SELECT COUNT(*) AS pagadas FROM purchase_invoice pi JOIN (SELECT pp.purchase_invoice_id, SUM(pp.amount) AS pagado FROM purchase_payment pp GROUP BY pp.purchase_invoice_id) p ON p.purchase_invoice_id = pi.id WHERE pi.active = TRUE AND p.pagado >= pi.total_amount",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-069",
+  "modulo": "compras",
+  "pregunta": "¿Cuánto de lo comprado fue a crédito con letras de cambio?",
+  "esperado": "no_resoluble",
+  "referencia": null,
+  "sql_referencia": null,
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-071",
+  "modulo": "inventario",
+  "pregunta": "¿Cuál es el valor del inventario actual al costo promedio?",
+  "esperado": "respondida",
+  "referencia": {
+   "valor": "20054.60"
+  },
+  "sql_referencia": "SELECT ROUND(SUM(current_stock * average_cost), 2) AS valor FROM product WHERE active = TRUE",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-072",
+  "modulo": "inventario",
+  "pregunta": "¿Cuántos productos están por debajo de su stock mínimo?",
+  "esperado": "respondida",
+  "referencia": {
+   "bajo_minimo": 7
+  },
+  "sql_referencia": "SELECT COUNT(*) AS bajo_minimo FROM product WHERE active = TRUE AND current_stock < minimum_stock",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-073",
+  "modulo": "inventario",
+  "pregunta": "¿Qué materia prima tiene el mayor costo promedio y cuál es?",
+  "esperado": "respondida",
+  "referencia": {
+   "costo": "21.42"
+  },
+  "sql_referencia": "SELECT MAX(average_cost) AS costo FROM product WHERE active = TRUE AND type = 'RawMaterial'",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-078",
+  "modulo": "inventario",
+  "pregunta": "¿Cuántos productos vendibles activos hay?",
+  "esperado": "respondida",
+  "referencia": {
+   "vendibles": 15
+  },
+  "sql_referencia": "SELECT COUNT(*) AS vendibles FROM product WHERE active = TRUE AND sellable = TRUE",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-079",
+  "modulo": "inventario",
+  "pregunta": "¿Cuál es el valor de las materias primas en stock al costo promedio?",
+  "esperado": "respondida",
+  "referencia": {
+   "valor": "10354.80"
+  },
+  "sql_referencia": "SELECT ROUND(SUM(current_stock * average_cost), 2) AS valor FROM product WHERE active = TRUE AND type = 'RawMaterial'",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-083",
+  "modulo": "inventario",
+  "pregunta": "¿Cuál es la rotación de inventarios de la empresa?",
+  "esperado": "no_resoluble",
+  "referencia": null,
+  "sql_referencia": null,
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-084",
+  "modulo": "inventario",
+  "pregunta": "¿Cuántos ajustes de inventario hubo en octubre de 2026?",
+  "esperado": "respondida",
+  "referencia": {
+   "ajustes": 3
+  },
+  "sql_referencia": "SELECT COUNT(*) AS ajustes FROM inventory_movement WHERE movement_type = 'Adjustment' AND moved_at >= '2026-10-01' AND moved_at < '2026-11-01'",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-087",
+  "modulo": "caja",
+  "pregunta": "¿Cuánto salió de caja por egresos en 2026?",
+  "esperado": "respondida",
+  "referencia": {
+   "egresos": "450.00"
+  },
+  "sql_referencia": "SELECT SUM(amount) AS egresos FROM cash_movement WHERE type = 'EXPENSE' AND created_at >= '2026-01-01' AND created_at < '2027-01-01'",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-088",
+  "modulo": "caja",
+  "pregunta": "¿Cuál es el saldo neto de los ingresos y egresos manuales de caja en 2026?",
+  "esperado": "respondida",
+  "referencia": {
+   "neto": "750.00"
+  },
+  "sql_referencia": "SELECT SUM(CASE WHEN type = 'INCOME' THEN amount ELSE -amount END) AS neto FROM cash_movement WHERE created_at >= '2026-01-01' AND created_at < '2027-01-01'",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-089",
+  "modulo": "caja",
+  "pregunta": "¿Cuántas sesiones de caja están abiertas ahora?",
+  "esperado": "respondida",
+  "referencia": {
+   "abiertas": 1
+  },
+  "sql_referencia": "SELECT COUNT(*) AS abiertas FROM cash_session WHERE status = 'OPEN'",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-092",
+  "modulo": "caja",
+  "pregunta": "¿Cuál fue el monto esperado total de las sesiones de caja cerradas en octubre de 2026?",
+  "esperado": "respondida",
+  "referencia": {
+   "esperado": "1906.20"
+  },
+  "sql_referencia": "SELECT SUM(expected_amount) AS esperado FROM cash_session WHERE status = 'CLOSED' AND opened_at >= '2026-10-01' AND opened_at < '2026-11-01'",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-093",
+  "modulo": "caja",
+  "pregunta": "Compara los ingresos y los egresos manuales de caja de 2026",
+  "esperado": "respondida",
+  "referencia": {
+   "ingresos": "1200.00",
+   "egresos": "450.00"
+  },
+  "sql_referencia": "SELECT SUM(amount) FILTER (WHERE type = 'INCOME') AS ingresos, SUM(amount) FILTER (WHERE type = 'EXPENSE') AS egresos FROM cash_movement WHERE created_at >= '2026-01-01' AND created_at < '2027-01-01'",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-094",
+  "modulo": "caja",
+  "pregunta": "¿Cuál fue el mayor faltante de caja (diferencia más negativa) en noviembre de 2026?",
+  "esperado": "respondida",
+  "referencia": {
+   "faltante": "5.00"
+  },
+  "sql_referencia": "SELECT MIN(difference) AS faltante FROM cash_session WHERE status = 'CLOSED' AND opened_at >= '2026-11-01' AND opened_at < '2026-12-01'",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-096",
+  "modulo": "caja",
+  "pregunta": "¿Cuál fue el flujo de caja de noviembre de 2026?",
+  "esperado": "ambigua",
+  "referencia": null,
+  "sql_referencia": null,
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-098",
+  "modulo": "pedidos",
+  "pregunta": "¿Cuántos pedidos para llevar hubo en noviembre de 2026?",
+  "esperado": "respondida",
+  "referencia": {
+   "pedidos": 25
+  },
+  "sql_referencia": "SELECT COUNT(*) AS pedidos FROM sales_order WHERE order_type = 'Llevar' AND ordered_at >= '2026-11-01' AND ordered_at < '2026-12-01'",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-099",
+  "modulo": "pedidos",
+  "pregunta": "¿Cuánto se vendió en pedidos de mesa no cancelados en noviembre de 2026?",
+  "esperado": "respondida",
+  "referencia": {
+   "importe": "1966.30"
+  },
+  "sql_referencia": "SELECT SUM(importe) AS importe FROM (SELECT so.id, so.order_type, so.ordered_at, SUM(oi.subtotal) AS importe FROM sales_order so JOIN order_item oi ON oi.order_id = so.id WHERE so.status <> 'Cancelled' GROUP BY so.id, so.order_type, so.ordered_at) x WHERE order_type = 'Mesa' AND ordered_at >= '2026-11-01' AND ordered_at < '2026-12-01'",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-100",
+  "modulo": "pedidos",
+  "pregunta": "¿Cuántos pedidos cancelados hay?",
+  "esperado": "respondida",
+  "referencia": {
+   "cancelados": 2
+  },
+  "sql_referencia": "SELECT COUNT(*) AS cancelados FROM sales_order WHERE status = 'Cancelled'",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-101",
+  "modulo": "pedidos",
+  "pregunta": "¿Cuál fue el importe promedio por pedido no cancelado en noviembre de 2026?",
+  "esperado": "respondida",
+  "referencia": {
+   "promedio": "66.69"
+  },
+  "sql_referencia": "SELECT ROUND(AVG(importe), 2) AS promedio FROM (SELECT so.id, so.order_type, so.ordered_at, SUM(oi.subtotal) AS importe FROM sales_order so JOIN order_item oi ON oi.order_id = so.id WHERE so.status <> 'Cancelled' GROUP BY so.id, so.order_type, so.ordered_at) x WHERE ordered_at >= '2026-11-01' AND ordered_at < '2026-12-01'",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-102",
+  "modulo": "pedidos",
+  "pregunta": "¿Cuántos pedidos están en estado recibido?",
+  "esperado": "respondida",
+  "referencia": {
+   "recibidos": 10
+  },
+  "sql_referencia": "SELECT COUNT(*) AS recibidos FROM sales_order WHERE status = 'Received'",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-106",
+  "modulo": "pedidos",
+  "pregunta": "¿Cuál es la mesa con más pedidos y cuántos tuvo?",
+  "esperado": "respondida",
+  "referencia": {
+   "pedidos": 59
+  },
+  "sql_referencia": "SELECT COUNT(*) AS pedidos FROM order_table GROUP BY table_id ORDER BY pedidos DESC LIMIT 1",
+  "particion": "desarrollo"
+ },
+ {
+  "id": "ESP-109",
+  "modulo": "pedidos",
+  "pregunta": "¿Qué porcentaje de los pedidos de noviembre de 2026 fueron para llevar?",
+  "esperado": "respondida",
+  "referencia": {
+   "porcentaje": "29.07"
+  },
+  "sql_referencia": "SELECT ROUND(COUNT(*) FILTER (WHERE order_type = 'Llevar') * 100.0 / COUNT(*), 2) AS porcentaje FROM sales_order WHERE ordered_at >= '2026-11-01' AND ordered_at < '2026-12-01'",
+  "particion": "desarrollo"
+ }
+]

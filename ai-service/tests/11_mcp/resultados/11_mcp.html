@@ -1,0 +1,197 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>11 · MCP de Modelo R (OAuth, claves demo e identidad) — Pruebas de Modelo R</title><style>
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#1f2328;font:15px/1.55 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:32px 28px 56px}h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:34px 0 10px;
+padding-bottom:6px;border-bottom:1px solid #d0d7de}h3{font-size:15px;margin:22px 0 6px;font-family:ui-monospace,Consolas,monospace}
+.sub{color:#57606a;margin:0 0 18px}.meta{display:grid;grid-template-columns:170px 1fr;gap:4px 14px;font-size:14px}.meta b{color:#57606a;font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:18px 0}.card{border:1px solid #d0d7de;border-radius:6px;padding:10px 12px}
+.card .v{font-size:22px;font-weight:600}.card .k{font-size:12px;color:#57606a;text-transform:uppercase;letter-spacing:.03em}
+.ok{color:#1a7f37}.bad{color:#cf222e}.skip{color:#9a6700}code,pre{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px}
+pre{background:#f6f8fa;border:1px solid #d0d7de;border-radius:6px;padding:12px 14px;overflow:auto;white-space:pre;line-height:1.45}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{border:1px solid #d0d7de;padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#f6f8fa}td.n{text-align:right;white-space:nowrap}.tag{display:inline-block;border:1px solid #d0d7de;border-radius:12px;padding:1px 10px;font-size:12px;color:#57606a}
+.note{color:#57606a;font-size:13px}footer{margin-top:40px;color:#57606a;font-size:12px;border-top:1px solid #d0d7de;padding-top:10px}
+</style></head><body><main>
+<p class="sub">Pruebas de Modelo R · Grupo 11</p><h1>MCP de Modelo R (OAuth, claves demo e identidad)</h1>
+<div class="meta"><b>Tipo de prueba</b><span>Integración y seguridad (mocks)</span><b>Entorno</b><span>Mocks: tests/guards.py bloquea red, base de datos y variables sensibles; modelos y servicios simulados con dobles de prueba. Sin costo ni servicios externos.</span>
+<b>Ubicación de las pruebas</b><span><code>ai-service/tests/11_mcp/test_mcp_server.py</code><br><code>ai-service/tests/11_mcp/test_mcp_auth.py</code><br><code>ai-service/tests/11_mcp/test_mcp_public.py</code><br><code>ai-service/tests/11_mcp/test_mcp_claves_demo.py</code></span>
+<b>Fecha de ejecución</b><span>2026-12-08 21:59 -0500</span><b>Versión evaluada</b><span>rama feature/mcp-modelo-r · commit base 7f67091 · con cambios locales sin commit en ai-service</span>
+<b>Entorno de ejecución</b><span>Windows 10 · Python 3.11.9 · intérprete <code>.venv-mcp\Scripts\python.exe</code></span></div>
+<div class="cards"><div class="card"><div class="v">8</div><div class="k">Funciones</div></div>
+<div class="card"><div class="v">8</div><div class="k">Casos ejecutados</div></div>
+<div class="card"><div class="v ok">8</div><div class="k">Aprobados</div></div>
+<div class="card"><div class="v ">0</div><div class="k">Fallidos / error</div></div>
+<div class="card"><div class="v ">0</div><div class="k">Omitidos</div></div>
+<div class="card"><div class="v">1.6 s</div><div class="k">Duración total</div></div></div>
+<h2>Objetivo</h2><p>Verificar el servidor MCP de Modelo R: herramientas de solo lectura y estrictas, identidad que el cliente no puede suplantar, límites previos a FastAPI, OAuth de WorkOS con metadatos y audiencia exactos, y claves demo independientes y revocables sin reinicio.</p>
+<h2>Comandos (PowerShell, desde la raíz del repositorio)</h2>
+<p class="note">Ejecutar el grupo, mostrar la salida y regenerar este reporte:</p><pre>python ai-service\scripts\pruebas\generar_reportes.py 11 --mostrar</pre>
+<p class="note">Ejecutar solo pytest con los node IDs exactos de las funciones seleccionadas:</p><pre>cd ai-service; $env:PYTHONPATH=&#x27;src;.&#x27;; .\.venv-mcp\Scripts\python.exe -m pytest tests/11_mcp/test_mcp_server.py::ServerTests::test_tools_are_read_only_and_strict tests/11_mcp/test_mcp_server.py::ServerTests::test_identity_cannot_be_supplied_by_the_client tests/11_mcp/test_mcp_server.py::ServerTests::test_rate_limit_stops_before_fastapi tests/11_mcp/test_mcp_auth.py::OAuthHttpFlowTests::test_without_token_401_with_resource_metadata tests/11_mcp/test_mcp_auth.py::OAuthHttpFlowTests::test_unmapped_or_spoofing_users_are_denied tests/11_mcp/test_mcp_public.py::PublicHttpTests::test_audience_and_issuer_must_match_exactly tests/11_mcp/test_mcp_claves_demo.py::DemoKeysFlowTests::test_una_clave_no_obtiene_permisos_de_otra tests/11_mcp/test_mcp_claves_demo.py::DemoKeysFlowTests::test_desactivar_y_revocar_surten_efecto_sin_reiniciar -v --durations=0</pre>
+<p class="note">Funciones seleccionadas ≠ casos ejecutados: una función parametrizada se ejecuta una vez por cada conjunto de parámetros.
+Verificado antes con <code>pytest --collect-only</code>: 8 casos recogidos.</p>
+<h2>Resultados individuales</h2><table><tr><th>#</th><th>Caso</th><th>Módulo</th><th>Resultado</th><th>Duración</th></tr><tr><td>1</td><td><code>test_tools_are_read_only_and_strict</code></td><td><code>tests/11_mcp/test_mcp_server/ServerTests</code></td><td class='ok'>aprobado</td><td class='n'>0.010 s</td></tr><tr><td>2</td><td><code>test_identity_cannot_be_supplied_by_the_client</code></td><td><code>tests/11_mcp/test_mcp_server/ServerTests</code></td><td class='ok'>aprobado</td><td class='n'>0.018 s</td></tr><tr><td>3</td><td><code>test_rate_limit_stops_before_fastapi</code></td><td><code>tests/11_mcp/test_mcp_server/ServerTests</code></td><td class='ok'>aprobado</td><td class='n'>0.083 s</td></tr><tr><td>4</td><td><code>test_without_token_401_with_resource_metadata</code></td><td><code>tests/11_mcp/test_mcp_auth/OAuthHttpFlowTests</code></td><td class='ok'>aprobado</td><td class='n'>0.012 s</td></tr><tr><td>5</td><td><code>test_unmapped_or_spoofing_users_are_denied</code></td><td><code>tests/11_mcp/test_mcp_auth/OAuthHttpFlowTests</code></td><td class='ok'>aprobado</td><td class='n'>0.016 s</td></tr><tr><td>6</td><td><code>test_audience_and_issuer_must_match_exactly</code></td><td><code>tests/11_mcp/test_mcp_public/PublicHttpTests</code></td><td class='ok'>aprobado</td><td class='n'>0.034 s</td></tr><tr><td>7</td><td><code>test_una_clave_no_obtiene_permisos_de_otra</code></td><td><code>tests/11_mcp/test_mcp_claves_demo/DemoKeysFlowTests</code></td><td class='ok'>aprobado</td><td class='n'>0.032 s</td></tr><tr><td>8</td><td><code>test_desactivar_y_revocar_surten_efecto_sin_reiniciar</code></td><td><code>tests/11_mcp/test_mcp_claves_demo/DemoKeysFlowTests</code></td><td class='ok'>aprobado</td><td class='n'>0.037 s</td></tr></table>
+<p class="note">Resumen de pytest: <code>8 passed, 10 subtests passed in 1.06s</code></p>
+<h2>Código: <code>ai-service/tests/11_mcp/test_mcp_server.py</code></h2><h3>ServerTests::test_tools_are_read_only_and_strict</h3><p>Las herramientas son de solo lectura y rechazan argumentos no declarados. <span class='tag'>línea 232 · 1 caso ejecutado</span></p><pre>    def test_tools_are_read_only_and_strict(self):
+        tools = {tool.name: tool for tool in list_tools(self.server)}
+        self.assertEqual(set(tools), {&quot;estado_mcp&quot;, &quot;estado_erp&quot;, &quot;consultar_erp&quot;})
+        for tool in tools.values():
+            self.assertTrue(tool.annotations.read_only_hint)
+            self.assertFalse(tool.annotations.destructive_hint)
+            self.assertIs(tool.input_schema.get(&quot;additionalProperties&quot;), False)
+        schema = tools[&quot;consultar_erp&quot;].input_schema
+        self.assertEqual(set(schema[&quot;properties&quot;]), {&quot;pregunta&quot;})
+        self.assertEqual(schema[&quot;required&quot;], [&quot;pregunta&quot;])
+        self.assertEqual(schema[&quot;properties&quot;][&quot;pregunta&quot;][&quot;maxLength&quot;], 1000)</pre><h3>ServerTests::test_identity_cannot_be_supplied_by_the_client</h3><p>El cliente no puede indicar usuario, rol ni módulos. <span class='tag'>línea 267 · 1 caso ejecutado</span></p><pre>    def test_identity_cannot_be_supplied_by_the_client(self):
+        for extra in ({&quot;rol&quot;: &quot;admin&quot;}, {&quot;usuario&quot;: {&quot;id&quot;: 1, &quot;rol&quot;: &quot;admin&quot;}}, {&quot;modulos&quot;: [&quot;contabilidad&quot;]}):
+            with self.subTest(extra=list(extra)):
+                result = call(self.server, &quot;consultar_erp&quot;, {&quot;pregunta&quot;: &quot;¿Cuántas mesas hay?&quot;, **extra})
+                self.assertTrue(result.is_error)
+        self.assertEqual(self.transport.calls, [])</pre><h3>ServerTests::test_rate_limit_stops_before_fastapi</h3><p>El límite de consultas actúa antes de llegar a FastAPI. <span class='tag'>línea 320 · 1 caso ejecutado</span></p><pre>    def test_rate_limit_stops_before_fastapi(self):
+        server = build_server(ErpBackend(settings(), self.transport), limiter=QueryLimiter(2, 1))
+        results = [call(server, &quot;consultar_erp&quot;, {&quot;pregunta&quot;: &quot;¿Cuántas mesas hay?&quot;}) for _ in range(3)]
+        self.assertEqual([r.is_error for r in results], [False, False, True])
+        self.assertIn(&quot;Demasiadas consultas&quot;, results[2].content[0].text)
+        self.assertEqual(len(self.transport.calls), 2)
+        self.assertFalse(call(server, &quot;estado_mcp&quot;).is_error)  # el límite solo afecta a consultar_erp</pre><p class='note'>Fixtures, auxiliares y datos del mismo archivo que usan estas funciones:</p><h3>settings <span class='tag'>línea 49</span></h3><pre>def settings(**overrides) -&gt; McpSettings:
+    values = dict(backend_url=&quot;http://127.0.0.1:8002&quot;, user_id=7, modules=(&quot;caja&quot;, &quot;ventas&quot;), timeout_s=55.0,
+                  token=TOKEN, identity_key=KEY)
+    values.update(overrides)
+    return McpSettings(**values)</pre><h3>call <span class='tag'>línea 80</span></h3><pre>def call(server, tool: str, arguments: dict | None = None):
+    async def run():
+        async with Client(server) as client:
+            return await client.call_tool(tool, arguments or {})
+
+    return anyio.run(run)</pre><h3>list_tools <span class='tag'>línea 88</span></h3><pre>def list_tools(server):
+    async def run():
+        async with Client(server) as client:
+            return (await client.list_tools()).tools
+
+    return anyio.run(run)</pre><h2>Código: <code>ai-service/tests/11_mcp/test_mcp_auth.py</code></h2><h3>OAuthHttpFlowTests::test_without_token_401_with_resource_metadata</h3><p>Sin token: 401 con los metadatos del recurso OAuth. <span class='tag'>línea 397 · 1 caso ejecutado</span></p><pre>    def test_without_token_401_with_resource_metadata(self):
+        response = self.call(&quot;estado_mcp&quot;, {}, None)
+        self.assertEqual(response.status_code, 401)
+        self.assertIn(&quot;resource_metadata=&quot;, response.headers[&quot;www-authenticate&quot;])
+        metadata = self.client.get(&quot;/.well-known/oauth-protected-resource/mcp&quot;).json()
+        self.assertEqual(metadata[&quot;resource&quot;], RESOURCE)
+        self.assertEqual(metadata[&quot;authorization_servers&quot;], [ISSUER])</pre><h3>OAuthHttpFlowTests::test_unmapped_or_spoofing_users_are_denied</h3><p>Usuarios no mapeados o suplantados se rechazan. <span class='tag'>línea 423 · 1 caso ejecutado</span></p><pre>    def test_unmapped_or_spoofing_users_are_denied(self):
+        result = self.call(&quot;consultar_erp&quot;, {&quot;pregunta&quot;: &quot;¿Cuántas mesas?&quot;}, token(sub=&quot;user_01OTRO&quot;)).json()[&quot;result&quot;]
+        self.assertTrue(result[&quot;isError&quot;])
+        self.assertIn(&quot;Acceso no permitido&quot;, result[&quot;content&quot;][0][&quot;text&quot;])
+        spoof = self.call(&quot;consultar_erp&quot;, {&quot;pregunta&quot;: &quot;¿Cuántas mesas?&quot;, &quot;usuario&quot;: {&quot;id&quot;: 1}}, token(sub=&quot;user_01OTRO&quot;))
+        self.assertTrue(spoof.json()[&quot;result&quot;][&quot;isError&quot;])
+        self.assertEqual(self.fastapi.calls, [])</pre><p class='note'>Fixtures, auxiliares y datos del mismo archivo que usan estas funciones:</p><h3>ISSUER <span class='tag'>línea 44</span></h3><pre>ISSUER = &quot;https://pruebas-staging.authkit.app&quot;</pre><h3>RESOURCE <span class='tag'>línea 45</span></h3><pre>RESOURCE = &quot;http://localhost:8100/mcp&quot;</pre><h3>token <span class='tag'>línea 60</span></h3><pre>def token(*, key=KEY, kid=&quot;k1&quot;, alg=&quot;RS256&quot;, drop=(), **overrides) -&gt; str:
+    now = int(time.time())
+    claims = {&quot;iss&quot;: ISSUER, &quot;aud&quot;: RESOURCE, &quot;sub&quot;: SUB, &quot;sid&quot;: &quot;session_01X&quot;, &quot;client_id&quot;: &quot;client_01MCP&quot;,
+              &quot;iat&quot;: now, &quot;exp&quot;: now + 300}
+    claims.update(overrides)
+    for name in drop:
+        claims.pop(name, None)
+    if alg == &quot;HS256&quot;:
+        return jwt.encode(claims, &quot;secreto-simetrico-de-prueba-32-bytes!&quot;, algorithm=&quot;HS256&quot;, headers={&quot;kid&quot;: kid})
+    return jwt.encode(claims, key, algorithm=alg, headers={&quot;kid&quot;: kid})</pre><h2>Código: <code>ai-service/tests/11_mcp/test_mcp_public.py</code></h2><h3>PublicHttpTests::test_audience_and_issuer_must_match_exactly</h3><p>La audiencia y el emisor OAuth deben coincidir exactamente. <span class='tag'>línea 256 · 1 caso ejecutado</span></p><pre>    def test_audience_and_issuer_must_match_exactly(self):
+        cases = {
+            &quot;audiencia local&quot;: token(aud=RESOURCE),
+            &quot;otra audiencia https&quot;: token(aud=&quot;https://otro.trycloudflare.com/mcp&quot;),
+            &quot;audiencia con barra final&quot;: token(aud=f&quot;{PUBLIC}/&quot;),
+            &quot;varias audiencias&quot;: token(aud=[PUBLIC, RESOURCE]),
+            &quot;otro emisor&quot;: token(aud=PUBLIC, iss=&quot;https://otro-staging.authkit.app&quot;),
+            &quot;firma ajena&quot;: token(aud=PUBLIC, key=OTHER_KEY),
+            &quot;sin sesión de usuario&quot;: token(aud=PUBLIC, drop=(&quot;sid&quot;,)),
+        }
+        for name, raw in cases.items():
+            with self.subTest(name):
+                self.assertEqual(self.post(bearer=raw).status_code, 401)
+        self.assertEqual(self.fastapi.calls, [])</pre><p class='note'>Fixtures, auxiliares y datos del mismo archivo que usan estas funciones:</p><h3>PUBLIC <span class='tag'>línea 54</span></h3><pre>PUBLIC = f&quot;https://{PUBLIC_HOST}/mcp&quot;</pre><h2>Código: <code>ai-service/tests/11_mcp/test_mcp_claves_demo.py</code></h2><h3>DemoKeysFlowTests::test_una_clave_no_obtiene_permisos_de_otra</h3><p>Una clave demo no obtiene los permisos de otra. <span class='tag'>línea 108 · 1 caso ejecutado</span></p><pre>    def test_una_clave_no_obtiene_permisos_de_otra(self):
+        self.ask(K_DOC)
+        sent = self.fastapi.calls[0]
+        self.assertEqual(sent[&quot;body&quot;][&quot;usuario&quot;][&quot;id&quot;], 90002)
+        identity = json.dumps(sent[&quot;headers&quot;])
+        self.assertNotIn(&quot;90001&quot;, identity)</pre><h3>DemoKeysFlowTests::test_desactivar_y_revocar_surten_efecto_sin_reiniciar</h3><p>Desactivar y revocar una clave surte efecto sin reiniciar. <span class='tag'>línea 115 · 1 caso ejecutado</span></p><pre>    def test_desactivar_y_revocar_surten_efecto_sin_reiniciar(self):
+        self.assertFalse(self.ask(K_DOC).json()[&quot;result&quot;].get(&quot;isError&quot;, False))
+        self.write([record(&quot;operador&quot;, K_OPER, 90001), record(&quot;docente&quot;, K_DOC, 90002, estado=&quot;inactiva&quot;)])
+        self.assertEqual(self.ask(K_DOC).status_code, 401)
+        self.assertFalse(self.ask(K_OPER).json()[&quot;result&quot;].get(&quot;isError&quot;, False))  # independientes</pre><p class='note'>Fixtures, auxiliares y datos del mismo archivo que usan estas funciones:</p><h3>record <span class='tag'>línea 35</span></h3><pre>def record(key_id, secret, user, estado=&quot;activa&quot;, expira=None, modulos=(&quot;ventas&quot;, &quot;inventario&quot;)):
+    return {&quot;id&quot;: key_id, &quot;etiqueta&quot;: key_id, &quot;usuario_erp&quot;: user, &quot;modulos&quot;: list(modulos),
+            &quot;sha256&quot;: digest(secret) if estado != &quot;revocada&quot; else &quot;&quot;, &quot;estado&quot;: estado, &quot;ttl_horas&quot;: 24,
+            &quot;activada_en&quot;: time.time(), &quot;expira_en&quot;: expira, &quot;creada_en&quot;: time.time()}</pre>
+<h2>Salida real de la terminal</h2><pre>============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.1.1, pluggy-1.7.0 -- &lt;repo&gt;\ai-service\.venv-mcp\Scripts\python.exe
+rootdir: &lt;repo&gt;\ai-service
+configfile: pyproject.toml
+plugins: anyio-4.15.1
+collecting ... collected 8 items
+
+tests/11_mcp/test_mcp_server.py::ServerTests::test_tools_are_read_only_and_strict PASSED [ 12%]
+tests/11_mcp/test_mcp_server.py::ServerTests::test_identity_cannot_be_supplied_by_the_client 
+tests/11_mcp/test_mcp_server.py::ServerTests::test_identity_cannot_be_supplied_by_the_client PASSED [ 25%]
+tests/11_mcp/test_mcp_server.py::ServerTests::test_rate_limit_stops_before_fastapi PASSED [ 37%]
+tests/11_mcp/test_mcp_auth.py::OAuthHttpFlowTests::test_without_token_401_with_resource_metadata PASSED [ 50%]
+tests/11_mcp/test_mcp_auth.py::OAuthHttpFlowTests::test_unmapped_or_spoofing_users_are_denied PASSED [ 62%]
+tests/11_mcp/test_mcp_public.py::PublicHttpTests::test_audience_and_issuer_must_match_exactly 
+tests/11_mcp/test_mcp_public.py::PublicHttpTests::test_audience_and_issuer_must_match_exactly PASSED [ 75%]
+tests/11_mcp/test_mcp_claves_demo.py::DemoKeysFlowTests::test_una_clave_no_obtiene_permisos_de_otra PASSED [ 87%]
+tests/11_mcp/test_mcp_claves_demo.py::DemoKeysFlowTests::test_desactivar_y_revocar_surten_efecto_sin_reiniciar PASSED [100%]
+
+=================================== PASSES ====================================
+_________ ServerTests.test_identity_cannot_be_supplied_by_the_client __________
+---------------------------- Captured stdout call -----------------------------
+SUBPASSED(extra=[&#x27;rol&#x27;]) [ 25%]
+
+tests/11_mcp/test_mcp_server.py::ServerTests::test_identity_cannot_be_supplied_by_the_client SUBPASSED(extra=[&#x27;usuario&#x27;]) [ 25%]
+
+tests/11_mcp/test_mcp_server.py::ServerTests::test_identity_cannot_be_supplied_by_the_client SUBPASSED(extra=[&#x27;modulos&#x27;]) [ 25%]
+________ OAuthHttpFlowTests.test_unmapped_or_spoofing_users_are_denied ________
+------------------------------ Captured log call ------------------------------
+WARNING  ai_service.mcp.identity:erp_identity.py:110 Identidad OAuth sin usuario ERP en MCP_IDENTITY_MAP: {&quot;iss&quot;: &quot;https://pruebas-staging.authkit.app&quot;, &quot;sub&quot;: &quot;user_01OTRO&quot;}
+_________ PublicHttpTests.test_audience_and_issuer_must_match_exactly _________
+---------------------------- Captured stdout call -----------------------------
+SUBPASSED[audiencia local] [ 75%]
+
+tests/11_mcp/test_mcp_public.py::PublicHttpTests::test_audience_and_issuer_must_match_exactly SUBPASSED[otra audiencia https] [ 75%]
+
+tests/11_mcp/test_mcp_public.py::PublicHttpTests::test_audience_and_issuer_must_match_exactly SUBPASSED[audiencia con barra final] [ 75%]
+
+tests/11_mcp/test_mcp_public.py::PublicHttpTests::test_audience_and_issuer_must_match_exactly SUBPASSED[varias audiencias] [ 75%]
+
+tests/11_mcp/test_mcp_public.py::PublicHttpTests::test_audience_and_issuer_must_match_exactly SUBPASSED[otro emisor] [ 75%]
+
+tests/11_mcp/test_mcp_public.py::PublicHttpTests::test_audience_and_issuer_must_match_exactly SUBPASSED[firma ajena] [ 75%]
+
+tests/11_mcp/test_mcp_public.py::PublicHttpTests::test_audience_and_issuer_must_match_exactly SUBPASSED[sin sesión de usuario] [ 75%]
+------------------------------ Captured log call ------------------------------
+WARNING  ai_service.mcp.auth:auth.py:79 Token rechazado: InvalidAudienceError 
+WARNING  ai_service.mcp.auth:auth.py:79 Token rechazado: InvalidAudienceError 
+WARNING  ai_service.mcp.auth:auth.py:79 Token rechazado: InvalidAudienceError 
+WARNING  ai_service.mcp.auth:auth.py:79 Token rechazado: audiencia no exacta {&quot;iss&quot;: &quot;https://pruebas-staging.authkit.app&quot;, &quot;sub&quot;: &quot;user_01PRUEBA&quot;, &quot;client_id&quot;: &quot;client_01MCP&quot;}
+WARNING  ai_service.mcp.auth:auth.py:79 Token rechazado: InvalidIssuerError 
+WARNING  ai_service.mcp.auth:auth.py:79 Token rechazado: InvalidSignatureError 
+WARNING  ai_service.mcp.auth:auth.py:79 Token rechazado: no es una sesión de usuario {&quot;iss&quot;: &quot;https://pruebas-staging.authkit.app&quot;, &quot;sub&quot;: &quot;user_01PRUEBA&quot;, &quot;client_id&quot;: &quot;client_01MCP&quot;}
+___ DemoKeysFlowTests.test_desactivar_y_revocar_surten_efecto_sin_reiniciar ___
+------------------------------ Captured log call ------------------------------
+WARNING  ai_service.mcp.claves_demo:claves_demo.py:159 Clave demo rechazada: incorrecta, inactiva, caducada o revocada
+- generated xml file: &lt;home&gt;\AppData\Local\Temp\tmp3__diiu8\junit.raw.xml -
+============================== slowest durations ==============================
+0.08s call     tests/11_mcp/test_mcp_server.py::ServerTests::test_rate_limit_stops_before_fastapi
+0.04s call     tests/11_mcp/test_mcp_claves_demo.py::DemoKeysFlowTests::test_desactivar_y_revocar_surten_efecto_sin_reiniciar
+0.03s call     tests/11_mcp/test_mcp_public.py::PublicHttpTests::test_audience_and_issuer_must_match_exactly
+0.03s call     tests/11_mcp/test_mcp_claves_demo.py::DemoKeysFlowTests::test_una_clave_no_obtiene_permisos_de_otra
+0.02s call     tests/11_mcp/test_mcp_server.py::ServerTests::test_identity_cannot_be_supplied_by_the_client
+0.02s call     tests/11_mcp/test_mcp_auth.py::OAuthHttpFlowTests::test_unmapped_or_spoofing_users_are_denied
+0.01s call     tests/11_mcp/test_mcp_auth.py::OAuthHttpFlowTests::test_without_token_401_with_resource_metadata
+0.01s call     tests/11_mcp/test_mcp_server.py::ServerTests::test_tools_are_read_only_and_strict
+
+(26 durations &lt; 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ===========================
+PASSED tests/11_mcp/test_mcp_server.py::ServerTests::test_tools_are_read_only_and_strict
+PASSED tests/11_mcp/test_mcp_server.py::ServerTests::test_identity_cannot_be_supplied_by_the_client
+PASSED tests/11_mcp/test_mcp_server.py::ServerTests::test_rate_limit_stops_before_fastapi
+PASSED tests/11_mcp/test_mcp_auth.py::OAuthHttpFlowTests::test_without_token_401_with_resource_metadata
+PASSED tests/11_mcp/test_mcp_auth.py::OAuthHttpFlowTests::test_unmapped_or_spoofing_users_are_denied
+PASSED tests/11_mcp/test_mcp_public.py::PublicHttpTests::test_audience_and_issuer_must_match_exactly
+PASSED tests/11_mcp/test_mcp_claves_demo.py::DemoKeysFlowTests::test_una_clave_no_obtiene_permisos_de_otra
+PASSED tests/11_mcp/test_mcp_claves_demo.py::DemoKeysFlowTests::test_desactivar_y_revocar_surten_efecto_sin_reiniciar
+==================== 8 passed, 10 subtests passed in 1.06s ====================
+</pre>
+<h2>Conclusión</h2><p class="ok">Resultado: 8 de 8 casos aprobados (8 funciones seleccionadas), 0 fallidos, 0 con error y 0 omitidos. El MCP solo atiende a usuarios autenticados y mapeados, con permisos y límites propios, y las claves de demostración se pueden revocar al instante.</p>
+<footer>Generado automáticamente por <code>ai-service/scripts/pruebas/generar_reportes.py</code> a partir de la ejecución real de pytest.
+Evidencias en <code>ai-service/tests/11_mcp/resultados/</code>: salida_terminal.txt, junit.xml y metadatos.json. Rutas locales sustituidas por &lt;repo&gt;.</footer>
+</main></body></html>

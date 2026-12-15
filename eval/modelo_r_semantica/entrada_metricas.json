@@ -1,0 +1,33 @@
+{
+ "descripcion": "Saldos por elemento (desarrollo)",
+ "casos": [
+  {
+   "id": "MET-001",
+   "modulo": "contabilidad",
+   "dificultad": "metricas",
+   "pregunta": "¿Cuál fue el saldo del elemento 4 del plan contable en noviembre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "MET-002",
+   "modulo": "contabilidad",
+   "dificultad": "metricas",
+   "pregunta": "Saldo neto del elemento contable 6 en octubre de 2026.",
+   "historial": []
+  },
+  {
+   "id": "MET-003",
+   "modulo": "contabilidad",
+   "dificultad": "metricas",
+   "pregunta": "¿Cuál es el saldo de la clase 1 del plan contable en noviembre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "MET-004",
+   "modulo": "contabilidad",
+   "dificultad": "metricas",
+   "pregunta": "¿Qué saldo tuvo el elemento 5 del plan contable en septiembre de 2026?",
+   "historial": []
+  }
+ ]
+}

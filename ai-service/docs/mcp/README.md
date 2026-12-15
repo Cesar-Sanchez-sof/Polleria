@@ -7,6 +7,8 @@ Estado actual:
 - **Perfil público preparado pero deshabilitado** (`MCP_PUBLIC_ENABLED=0`, MCP-08.3). Ver [PUBLICO.md](../../deploy/mcp/PUBLICO.md).
 - MCP-08 completada: demostración pública por HTTPS validada y apagada. El piloto solo funciona mientras la PC esté encendida.
 - **Presentación final:** procedimiento y script coordinador en [PRESENTACION.md](PRESENTACION.md).
+- **Servidor hermano «ERP Claude»:** en lugar de llamar a Modelo R, el propio Claude escribe el SQL y el servidor lo valida y ejecuta en solo lectura. Ver [../mcp_claude/README.md](../mcp_claude/README.md).
+- **Visión general y puesta en marcha de toda la parte de IA:** [../FUNCIONAMIENTO_Y_PUESTA_EN_MARCHA.md](../FUNCIONAMIENTO_Y_PUESTA_EN_MARCHA.md).
 
 ## Herramientas
 
@@ -153,7 +155,7 @@ Revocación y vida útil:
 ## Pruebas
 
 ```powershell
-.venv-mcp\Scripts\python.exe -m pytest tests\test_mcp_server.py tests\test_mcp_http.py tests\test_mcp_auth.py tests\test_mcp_identidad_neon.py tests\test_mcp_public.py -q   # MCP (sin red)
+.venv-mcp\Scripts\python.exe -m pytest tests\11_mcp\test_mcp_server.py tests\complementarias\mcp\test_mcp_http.py tests\11_mcp\test_mcp_auth.py tests\complementarias\mcp\test_mcp_identidad_neon.py tests\11_mcp\test_mcp_public.py -q   # MCP (sin red)
 .venv\Scripts\python.exe -m pytest tests -q                          # regresión + canal MCP de FastAPI (test_mcp_channel.py)
 ```
 

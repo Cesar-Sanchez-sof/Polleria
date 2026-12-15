@@ -1,0 +1,37 @@
+{
+ "grupo": "11",
+ "slug": "mcp",
+ "titulo": "MCP de Modelo R (OAuth, claves demo e identidad)",
+ "tipo": "Integración y seguridad (mocks)",
+ "origen": "pytest (mocks)",
+ "fecha": "2026-12-08 21:59 -0500",
+ "version": "rama feature/mcp-modelo-r · commit base 7f67091 · con cambios locales sin commit en ai-service",
+ "interprete": ".venv-mcp\\Scripts\\python.exe",
+ "archivos": [
+  "tests/11_mcp/test_mcp_server.py",
+  "tests/11_mcp/test_mcp_auth.py",
+  "tests/11_mcp/test_mcp_public.py",
+  "tests/11_mcp/test_mcp_claves_demo.py"
+ ],
+ "node_ids": [
+  "tests/11_mcp/test_mcp_server.py::ServerTests::test_tools_are_read_only_and_strict",
+  "tests/11_mcp/test_mcp_server.py::ServerTests::test_identity_cannot_be_supplied_by_the_client",
+  "tests/11_mcp/test_mcp_server.py::ServerTests::test_rate_limit_stops_before_fastapi",
+  "tests/11_mcp/test_mcp_auth.py::OAuthHttpFlowTests::test_without_token_401_with_resource_metadata",
+  "tests/11_mcp/test_mcp_auth.py::OAuthHttpFlowTests::test_unmapped_or_spoofing_users_are_denied",
+  "tests/11_mcp/test_mcp_public.py::PublicHttpTests::test_audience_and_issuer_must_match_exactly",
+  "tests/11_mcp/test_mcp_claves_demo.py::DemoKeysFlowTests::test_una_clave_no_obtiene_permisos_de_otra",
+  "tests/11_mcp/test_mcp_claves_demo.py::DemoKeysFlowTests::test_desactivar_y_revocar_surten_efecto_sin_reiniciar"
+ ],
+ "funciones": 8,
+ "casos": 8,
+ "aprobados": 8,
+ "fallidos": 0,
+ "errores": 0,
+ "omitidos": 0,
+ "duracion_s": 1.6,
+ "codigo_salida_pytest": 0,
+ "comando_pytest": "cd ai-service; $env:PYTHONPATH='src;.'; .\\.venv-mcp\\Scripts\\python.exe -m pytest tests/11_mcp/test_mcp_server.py::ServerTests::test_tools_are_read_only_and_strict tests/11_mcp/test_mcp_server.py::ServerTests::test_identity_cannot_be_supplied_by_the_client tests/11_mcp/test_mcp_server.py::ServerTests::test_rate_limit_stops_before_fastapi tests/11_mcp/test_mcp_auth.py::OAuthHttpFlowTests::test_without_token_401_with_resource_metadata tests/11_mcp/test_mcp_auth.py::OAuthHttpFlowTests::test_unmapped_or_spoofing_users_are_denied tests/11_mcp/test_mcp_public.py::PublicHttpTests::test_audience_and_issuer_must_match_exactly tests/11_mcp/test_mcp_claves_demo.py::DemoKeysFlowTests::test_una_clave_no_obtiene_permisos_de_otra tests/11_mcp/test_mcp_claves_demo.py::DemoKeysFlowTests::test_desactivar_y_revocar_surten_efecto_sin_reiniciar -v --durations=0",
+ "comando_regenerar": "python ai-service\\scripts\\pruebas\\generar_reportes.py 11 --mostrar",
+ "html": "11_mcp.html"
+}

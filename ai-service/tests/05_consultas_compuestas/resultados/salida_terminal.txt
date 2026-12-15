@@ -1,0 +1,42 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.1.1, pluggy-1.6.0 -- <repo>\ai-service\.venv\Scripts\python.exe
+rootdir: <repo>\ai-service
+configfile: pyproject.toml
+plugins: anyio-4.15.1
+collecting ... collected 13 items
+
+tests/05_consultas_compuestas/test_composite_v2.py::test_continuous_ranges[\xbfCu\xe1nto se factur\xf3 en total de agosto a noviembre de 2026?-expected0] PASSED [  7%]
+tests/05_consultas_compuestas/test_composite_v2.py::test_continuous_ranges[\xbfCu\xe1nto se compr\xf3 con comprobante entre enero y junio de 2026?-expected1] PASSED [ 15%]
+tests/05_consultas_compuestas/test_composite_v2.py::test_continuous_ranges[\xbfCu\xe1ntos pedidos se registraron durante los \xfaltimos seis meses?-expected2] PASSED [ 23%]
+tests/05_consultas_compuestas/test_composite_v2.py::test_continuous_ranges[\xbfCu\xe1nto se factur\xf3 durante el trimestre anterior?-expected3] PASSED [ 30%]
+tests/05_consultas_compuestas/test_composite_v2.py::test_continuous_ranges[\xbfCu\xe1nto se ha cobrado desde principios de a\xf1o?-expected4] PASSED [ 38%]
+tests/05_consultas_compuestas/test_composite_v2.py::test_continuous_ranges[ventas del primer trimestre de 2026-expected5] PASSED [ 46%]
+tests/05_consultas_compuestas/test_composite_v2.py::test_continuous_ranges[de noviembre a febrero-expected6] PASSED [ 53%]
+tests/05_consultas_compuestas/test_composite_v2.py::test_between_with_comparison_is_two_months PASSED [ 61%]
+tests/05_consultas_compuestas/test_composite_v2.py::test_quarter_against_month_and_last_months_breakdown PASSED [ 69%]
+tests/05_consultas_compuestas/test_composite_v2.py::test_grouped_join_passes_the_real_validator PASSED [ 76%]
+tests/05_consultas_compuestas/test_composite_v2.py::test_step_that_swaps_the_concept_is_repaired PASSED [ 84%]
+tests/05_consultas_compuestas/test_composite.py::test_division_by_zero_and_missing_values_are_not_invented PASSED [ 92%]
+tests/05_consultas_compuestas/test_composite.py::test_incompatible_units_are_not_combined PASSED [100%]
+
+=================================== PASSES ====================================
+- generated xml file: <home>\AppData\Local\Temp\tmpmj8t85tu\junit.raw.xml -
+============================== slowest durations ==============================
+0.03s call     tests/05_consultas_compuestas/test_composite_v2.py::test_grouped_join_passes_the_real_validator
+
+(38 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ===========================
+PASSED tests/05_consultas_compuestas/test_composite_v2.py::test_continuous_ranges[\xbfCu\xe1nto se factur\xf3 en total de agosto a noviembre de 2026?-expected0]
+PASSED tests/05_consultas_compuestas/test_composite_v2.py::test_continuous_ranges[\xbfCu\xe1nto se compr\xf3 con comprobante entre enero y junio de 2026?-expected1]
+PASSED tests/05_consultas_compuestas/test_composite_v2.py::test_continuous_ranges[\xbfCu\xe1ntos pedidos se registraron durante los \xfaltimos seis meses?-expected2]
+PASSED tests/05_consultas_compuestas/test_composite_v2.py::test_continuous_ranges[\xbfCu\xe1nto se factur\xf3 durante el trimestre anterior?-expected3]
+PASSED tests/05_consultas_compuestas/test_composite_v2.py::test_continuous_ranges[\xbfCu\xe1nto se ha cobrado desde principios de a\xf1o?-expected4]
+PASSED tests/05_consultas_compuestas/test_composite_v2.py::test_continuous_ranges[ventas del primer trimestre de 2026-expected5]
+PASSED tests/05_consultas_compuestas/test_composite_v2.py::test_continuous_ranges[de noviembre a febrero-expected6]
+PASSED tests/05_consultas_compuestas/test_composite_v2.py::test_between_with_comparison_is_two_months
+PASSED tests/05_consultas_compuestas/test_composite_v2.py::test_quarter_against_month_and_last_months_breakdown
+PASSED tests/05_consultas_compuestas/test_composite_v2.py::test_grouped_join_passes_the_real_validator
+PASSED tests/05_consultas_compuestas/test_composite_v2.py::test_step_that_swaps_the_concept_is_repaired
+PASSED tests/05_consultas_compuestas/test_composite.py::test_division_by_zero_and_missing_values_are_not_invented
+PASSED tests/05_consultas_compuestas/test_composite.py::test_incompatible_units_are_not_combined
+============================= 13 passed in 0.45s ==============================

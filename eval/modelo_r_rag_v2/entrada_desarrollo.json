@@ -1,0 +1,179 @@
+{
+ "descripcion": "Conjunto RAG v2 (desarrollo); sin referencias.",
+ "casos": [
+  {
+   "id": "RAG-002",
+   "modulo": "ventas",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuál fue el IGV total de los comprobantes de venta emitidos en noviembre de 2026?"
+  },
+  {
+   "id": "RAG-004",
+   "modulo": "ventas",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuál fue el comprobante de venta de mayor importe en noviembre de 2026? Indica su serie, número y total."
+  },
+  {
+   "id": "RAG-007",
+   "modulo": "ventas",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuántos cobros de clientes se registraron en noviembre de 2026?"
+  },
+  {
+   "id": "RAG-014",
+   "modulo": "pedidos",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuáles fueron los 3 productos con más unidades vendidas en noviembre de 2026, sin contar pedidos cancelados? Indica el producto y las unidades."
+  },
+  {
+   "id": "RAG-016",
+   "modulo": "pedidos",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuántos pedidos atendió cada mesa en noviembre de 2026? Muestra el número de mesa y la cantidad de pedidos."
+  },
+  {
+   "id": "RAG-017",
+   "modulo": "pedidos",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuántos ítems de pedido siguen pendientes en cocina?"
+  },
+  {
+   "id": "RAG-020",
+   "modulo": "pedidos",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuántos pedidos se cancelaron durante 2026?"
+  },
+  {
+   "id": "RAG-022",
+   "modulo": "pedidos",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuántas unidades de cada producto se vendieron en pedidos de Mesa en noviembre de 2026? Indica el producto y las unidades."
+  },
+  {
+   "id": "RAG-024",
+   "modulo": "pedidos",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuántas mesas activas tiene el restaurante y cuál es su capacidad total? Indica la cantidad de mesas y la capacidad total."
+  },
+  {
+   "id": "RAG-026",
+   "modulo": "compras",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuál fue el IGV de las compras facturadas en octubre de 2026?"
+  },
+  {
+   "id": "RAG-028",
+   "modulo": "compras",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuál es el monto total de las órdenes de compra emitidas en noviembre de 2026?"
+  },
+  {
+   "id": "RAG-032",
+   "modulo": "compras",
+   "dificultad": "ruta_libre",
+   "pregunta": "En las órdenes de compra de octubre de 2026, ¿cuántas unidades de cada insumo se pidieron y cuántas se recibieron? Muestra el insumo, la cantidad pedida y la recibida."
+  },
+  {
+   "id": "RAG-033",
+   "modulo": "compras",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuántos proveedores distintos emitieron facturas de compra en noviembre de 2026?"
+  },
+  {
+   "id": "RAG-034",
+   "modulo": "compras",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuál fue el gasto operativo total registrado como compras sin comprobante en 2026?"
+  },
+  {
+   "id": "RAG-037",
+   "modulo": "inventario",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Qué insumos activos están en su stock mínimo o por debajo? Indica el nombre, el stock actual y el stock mínimo."
+  },
+  {
+   "id": "RAG-038",
+   "modulo": "inventario",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuál es el valor total del inventario de todos los productos al costo promedio?"
+  },
+  {
+   "id": "RAG-043",
+   "modulo": "inventario",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuál es el insumo con mayor valor en inventario al costo promedio? Indica el nombre y el valor."
+  },
+  {
+   "id": "RAG-045",
+   "modulo": "inventario",
+   "dificultad": "ruta_libre",
+   "pregunta": "Según el kardex, ¿cuántas unidades de cada producto salieron por ventas en octubre de 2026? Indica el producto y la cantidad."
+  },
+  {
+   "id": "RAG-047",
+   "modulo": "inventario",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuántos insumos hay registrados por unidad de medida? Muestra la unidad y la cantidad de insumos."
+  },
+  {
+   "id": "RAG-048",
+   "modulo": "inventario",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuántos ajustes de inventario se registraron en 2026?"
+  },
+  {
+   "id": "RAG-050",
+   "modulo": "caja",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuántas sesiones de caja se abrieron en noviembre de 2026?"
+  },
+  {
+   "id": "RAG-052",
+   "modulo": "caja",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuánto sumaron los egresos manuales de caja durante 2026?"
+  },
+  {
+   "id": "RAG-055",
+   "modulo": "caja",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuántos ingresos y cuántos egresos manuales de caja hubo en 2026? Muestra el tipo de movimiento y la cantidad."
+  },
+  {
+   "id": "RAG-060",
+   "modulo": "contabilidad",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuántas líneas de asientos registrados hay en noviembre de 2026?"
+  },
+  {
+   "id": "RAG-061",
+   "modulo": "contabilidad",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuál fue el total del debe y el total del haber de los asientos registrados en octubre de 2026?"
+  },
+  {
+   "id": "RAG-062",
+   "modulo": "contabilidad",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuántos asientos registrados hay por libro contable en noviembre de 2026? Muestra el libro y la cantidad."
+  },
+  {
+   "id": "RAG-064",
+   "modulo": "contabilidad",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Qué cuentas contables tuvieron cargos en el debe en octubre de 2026? Indica el código, el nombre y el total del debe."
+  },
+  {
+   "id": "RAG-068",
+   "modulo": "contabilidad",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuál es el total cargado al debe por mes en los asientos registrados de 2026? Muestra el mes y el total."
+  },
+  {
+   "id": "RAG-069",
+   "modulo": "contabilidad",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuántos asientos registrados de noviembre de 2026 provienen de facturas de compra?"
+  }
+ ]
+}

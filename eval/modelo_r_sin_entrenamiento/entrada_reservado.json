@@ -1,0 +1,142 @@
+{
+ "descripcion": "Conjunto sin entrenamiento (reservado); sin referencias.",
+ "casos": [
+  {
+   "id": "SE-002",
+   "modulo": "ventas",
+   "dificultad": "familia",
+   "pregunta": "Dame solo el monto total facturado en octubre de 2026.",
+   "historial": []
+  },
+  {
+   "id": "SE-004",
+   "modulo": "ventas",
+   "dificultad": "familia",
+   "pregunta": "¿Cuál fue el total cobrado a clientes en octubre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "SE-006",
+   "modulo": "ventas",
+   "dificultad": "familia",
+   "pregunta": "¿Cuántos cobros se hicieron con cada medio de pago en octubre de 2026? Dame el medio y la cantidad.",
+   "historial": []
+  },
+  {
+   "id": "SE-008",
+   "modulo": "compras",
+   "dificultad": "familia",
+   "pregunta": "¿Cuál fue el gasto total en compras con comprobante durante noviembre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "SE-010",
+   "modulo": "compras",
+   "dificultad": "familia",
+   "pregunta": "¿A qué proveedores les compramos en octubre de 2026 y por cuánto?",
+   "historial": []
+  },
+  {
+   "id": "SE-012",
+   "modulo": "compras",
+   "dificultad": "familia",
+   "pregunta": "¿Cuánto les pagamos a los proveedores en octubre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "SE-015",
+   "modulo": "pedidos",
+   "dificultad": "familia",
+   "pregunta": "¿Cuántos pedidos hubo en total en octubre de 2026, sin importar el tipo?",
+   "historial": []
+  },
+  {
+   "id": "SE-019",
+   "modulo": "contabilidad",
+   "dificultad": "familia",
+   "pregunta": "Muestra el código y el nombre de cada cuenta con su debe y su haber en octubre de 2026.",
+   "historial": []
+  },
+  {
+   "id": "SE-022",
+   "modulo": "pedidos",
+   "dificultad": "familia",
+   "pregunta": "¿Cuántas unidades se vendieron de cada plato en octubre de 2026? Nombre y unidades.",
+   "historial": []
+  },
+  {
+   "id": "SE-023",
+   "modulo": "inventario",
+   "dificultad": "libre",
+   "pregunta": "¿Qué productos tienen stock actual cero? Solo el nombre.",
+   "historial": []
+  },
+  {
+   "id": "SE-025",
+   "modulo": "inventario",
+   "dificultad": "libre",
+   "pregunta": "¿Cuántas unidades entraron al inventario por compras en octubre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "SE-026",
+   "modulo": "compras",
+   "dificultad": "libre",
+   "pregunta": "¿Qué órdenes de compra siguen pendientes de recibir? Número de orden y total.",
+   "historial": []
+  },
+  {
+   "id": "SE-032",
+   "modulo": "pedidos",
+   "dificultad": "libre",
+   "pregunta": "¿Cuántas mesas distintas se usaron en noviembre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "SE-036",
+   "modulo": "inventario",
+   "dificultad": "libre",
+   "pregunta": "¿Cuál es el valor en inventario de cada insumo activo al costo promedio? Nombre y valor.",
+   "historial": []
+  },
+  {
+   "id": "SE-038",
+   "modulo": "ventas",
+   "dificultad": "compuesta",
+   "pregunta": "¿Cuánto se facturó en octubre y en noviembre de 2026, y cuánto creció?",
+   "historial": []
+  },
+  {
+   "id": "SE-040",
+   "modulo": "ventas",
+   "dificultad": "compuesta",
+   "pregunta": "¿Cuánto se facturó y cuánto se cobró en octubre de 2026, y cuál es la diferencia?",
+   "historial": []
+  },
+  {
+   "id": "SE-042",
+   "modulo": "compras",
+   "dificultad": "compuesta",
+   "pregunta": "Compara las compras facturadas de septiembre y octubre de 2026.",
+   "historial": []
+  },
+  {
+   "id": "SE-052",
+   "modulo": "ventas",
+   "dificultad": "conversacional",
+   "pregunta": "¿Y cuánto fue con tarjeta?",
+   "historial": [
+    "¿Cuánto se cobró en noviembre de 2026?"
+   ]
+  },
+  {
+   "id": "SE-056",
+   "modulo": "compras",
+   "dificultad": "conversacional",
+   "pregunta": "¿Y a proveedores, cuánto les pagamos ese mes?",
+   "historial": [
+    "¿Cuánto cobramos a clientes en noviembre de 2026?"
+   ]
+  }
+ ]
+}

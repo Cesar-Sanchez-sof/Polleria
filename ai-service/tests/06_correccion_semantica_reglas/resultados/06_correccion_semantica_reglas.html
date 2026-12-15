@@ -1,0 +1,143 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>06 · Corrección semántica y reglas de negocio — Pruebas de Modelo R</title><style>
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#1f2328;font:15px/1.55 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:32px 28px 56px}h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:34px 0 10px;
+padding-bottom:6px;border-bottom:1px solid #d0d7de}h3{font-size:15px;margin:22px 0 6px;font-family:ui-monospace,Consolas,monospace}
+.sub{color:#57606a;margin:0 0 18px}.meta{display:grid;grid-template-columns:170px 1fr;gap:4px 14px;font-size:14px}.meta b{color:#57606a;font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:18px 0}.card{border:1px solid #d0d7de;border-radius:6px;padding:10px 12px}
+.card .v{font-size:22px;font-weight:600}.card .k{font-size:12px;color:#57606a;text-transform:uppercase;letter-spacing:.03em}
+.ok{color:#1a7f37}.bad{color:#cf222e}.skip{color:#9a6700}code,pre{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px}
+pre{background:#f6f8fa;border:1px solid #d0d7de;border-radius:6px;padding:12px 14px;overflow:auto;white-space:pre;line-height:1.45}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{border:1px solid #d0d7de;padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#f6f8fa}td.n{text-align:right;white-space:nowrap}.tag{display:inline-block;border:1px solid #d0d7de;border-radius:12px;padding:1px 10px;font-size:12px;color:#57606a}
+.note{color:#57606a;font-size:13px}footer{margin-top:40px;color:#57606a;font-size:12px;border-top:1px solid #d0d7de;padding-top:10px}
+</style></head><body><main>
+<p class="sub">Pruebas de Modelo R · Grupo 06</p><h1>Corrección semántica y reglas de negocio</h1>
+<div class="meta"><b>Tipo de prueba</b><span>Unitaria (mocks)</span><b>Entorno</b><span>Mocks: tests/guards.py bloquea red, base de datos y variables sensibles; modelos y servicios simulados con dobles de prueba. Sin costo ni servicios externos.</span>
+<b>Ubicación de las pruebas</b><span><code>ai-service/tests/06_correccion_semantica_reglas/test_robust.py</code><br><code>ai-service/tests/06_correccion_semantica_reglas/test_definiciones_negocio.py</code><br><code>ai-service/tests/06_correccion_semantica_reglas/test_integral_projection.py</code><br><code>ai-service/tests/06_correccion_semantica_reglas/test_semantic_repair.py</code></span>
+<b>Fecha de ejecución</b><span>2026-12-08 21:59 -0500</span><b>Versión evaluada</b><span>rama feature/mcp-modelo-r · commit base 7f67091 · con cambios locales sin commit en ai-service</span>
+<b>Entorno de ejecución</b><span>Windows 10 · Python 3.11.9 · intérprete <code>.venv\Scripts\python.exe</code></span></div>
+<div class="cards"><div class="card"><div class="v">8</div><div class="k">Funciones</div></div>
+<div class="card"><div class="v">8</div><div class="k">Casos ejecutados</div></div>
+<div class="card"><div class="v ok">8</div><div class="k">Aprobados</div></div>
+<div class="card"><div class="v ">0</div><div class="k">Fallidos / error</div></div>
+<div class="card"><div class="v ">0</div><div class="k">Omitidos</div></div>
+<div class="card"><div class="v">0.8 s</div><div class="k">Duración total</div></div></div>
+<h2>Objetivo</h2><p>Verificar las correcciones de la versión final: comprobantes emitidos, empates en rankings, uniones externas, ventas realizadas, saldos consolidados con divisionarias, rechazo de pronósticos, proyección integral y sumas con relaciones uno a muchos.</p>
+<h2>Comandos (PowerShell, desde la raíz del repositorio)</h2>
+<p class="note">Ejecutar el grupo, mostrar la salida y regenerar este reporte:</p><pre>python ai-service\scripts\pruebas\generar_reportes.py 06 --mostrar</pre>
+<p class="note">Ejecutar solo pytest con los node IDs exactos de las funciones seleccionadas:</p><pre>cd ai-service; $env:PYTHONPATH=&#x27;src;.&#x27;; .\.venv\Scripts\python.exe -m pytest tests/06_correccion_semantica_reglas/test_robust.py::test_issued_invoices_rule tests/06_correccion_semantica_reglas/test_robust.py::test_ties_rewrite_keeps_all_tied_groups tests/06_correccion_semantica_reglas/test_robust.py::test_left_join_condition_goes_in_on_clause tests/06_correccion_semantica_reglas/test_definiciones_negocio.py::test_realized_sales_replace_a_contradicting_status_filter tests/06_correccion_semantica_reglas/test_definiciones_negocio.py::HierarchyRouteTest::test_consolidated_balance_includes_divisionarias tests/06_correccion_semantica_reglas/test_definiciones_negocio.py::ForecastTest::test_forecast_is_declined_without_calling_any_model tests/06_correccion_semantica_reglas/test_integral_projection.py::test_money_question_drops_identifier_and_count tests/06_correccion_semantica_reglas/test_semantic_repair.py::FanoutTest::test_sum_of_one_side_after_joining_many -v --durations=0</pre>
+<p class="note">Funciones seleccionadas ≠ casos ejecutados: una función parametrizada se ejecuta una vez por cada conjunto de parámetros.
+Verificado antes con <code>pytest --collect-only</code>: 8 casos recogidos.</p>
+<h2>Resultados individuales</h2><table><tr><th>#</th><th>Caso</th><th>Módulo</th><th>Resultado</th><th>Duración</th></tr><tr><td>1</td><td><code>test_issued_invoices_rule</code></td><td><code>tests/06_correccion_semantica_reglas/test_robust</code></td><td class='ok'>aprobado</td><td class='n'>0.022 s</td></tr><tr><td>2</td><td><code>test_ties_rewrite_keeps_all_tied_groups</code></td><td><code>tests/06_correccion_semantica_reglas/test_robust</code></td><td class='ok'>aprobado</td><td class='n'>0.009 s</td></tr><tr><td>3</td><td><code>test_left_join_condition_goes_in_on_clause</code></td><td><code>tests/06_correccion_semantica_reglas/test_robust</code></td><td class='ok'>aprobado</td><td class='n'>0.002 s</td></tr><tr><td>4</td><td><code>test_realized_sales_replace_a_contradicting_status_filter</code></td><td><code>tests/06_correccion_semantica_reglas/test_definiciones_negocio</code></td><td class='ok'>aprobado</td><td class='n'>0.006 s</td></tr><tr><td>5</td><td><code>test_consolidated_balance_includes_divisionarias</code></td><td><code>tests/06_correccion_semantica_reglas/test_definiciones_negocio/HierarchyRouteTest</code></td><td class='ok'>aprobado</td><td class='n'>0.030 s</td></tr><tr><td>6</td><td><code>test_forecast_is_declined_without_calling_any_model</code></td><td><code>tests/06_correccion_semantica_reglas/test_definiciones_negocio/ForecastTest</code></td><td class='ok'>aprobado</td><td class='n'>0.001 s</td></tr><tr><td>7</td><td><code>test_money_question_drops_identifier_and_count</code></td><td><code>tests/06_correccion_semantica_reglas/test_integral_projection</code></td><td class='ok'>aprobado</td><td class='n'>0.003 s</td></tr><tr><td>8</td><td><code>test_sum_of_one_side_after_joining_many</code></td><td><code>tests/06_correccion_semantica_reglas/test_semantic_repair/FanoutTest</code></td><td class='ok'>aprobado</td><td class='n'>0.001 s</td></tr></table>
+<p class="note">Resumen de pytest: <code>8 passed in 0.42s</code></p>
+<h2>Código: <code>ai-service/tests/06_correccion_semantica_reglas/test_robust.py</code></h2><h3>test_issued_invoices_rule</h3><p>Los importes facturados solo cuentan comprobantes emitidos. <span class='tag'>línea 63 · 1 caso ejecutado</span></p><pre>def test_issued_invoices_rule():
+    sql = &quot;SELECT COALESCE(SUM(si.total_amount), 0) AS t FROM public.sales_invoice AS si WHERE si.issued_at &gt;= CAST(&#x27;2026-10-01&#x27; AS DATE)&quot;
+    out, rules = robust.add_canonical_filters(sql)
+    assert &quot;si.status = &#x27;Issued&#x27;&quot; in out and rules == [&quot;ventas_facturacion: status &#x27;Issued&#x27;&quot;]
+    assert _validator().validate(out, &quot;contador_demo&quot;).approved</pre><h3>test_ties_rewrite_keeps_all_tied_groups</h3><p>En un «top», se conservan todos los empatados. <span class='tag'>línea 132 · 1 caso ejecutado</span></p><pre>def test_ties_rewrite_keeps_all_tied_groups():
+    sql = (&quot;SELECT p.name AS producto, SUM(oi.quantity) AS unidades FROM public.order_item AS oi JOIN public.product AS p &quot;
+           &quot;ON p.id = oi.product_id GROUP BY p.id, p.name ORDER BY unidades DESC NULLS LAST LIMIT 1&quot;)
+    out, tied = robust.include_ties(sql)
+    assert tied and &quot;MAX(&quot; in out and &quot;LIMIT 1&quot; not in out
+    assert [p.alias_or_name for p in sqlglot.parse_one(out, read=&quot;postgres&quot;).expressions] == [&quot;producto&quot;, &quot;unidades&quot;]
+    assert _validator().validate(out, &quot;contador_demo&quot;).approved</pre><h3>test_left_join_condition_goes_in_on_clause</h3><p>La condición de un LEFT JOIN va en ON, no en WHERE. <span class='tag'>línea 86 · 1 caso ejecutado</span></p><pre>def test_left_join_condition_goes_in_on_clause():
+    sql = (&quot;SELECT s.business_name, COALESCE(SUM(pi.total_amount), 0) AS t FROM supplier s LEFT JOIN purchase_invoice pi &quot;
+           &quot;ON pi.supplier_id = s.id GROUP BY s.id, s.business_name&quot;)
+    out, _ = robust.add_canonical_filters(sql)
+    tree = sqlglot.parse_one(out, read=&quot;postgres&quot;)
+    assert tree.args.get(&quot;where&quot;) is None and &quot;pi.active = TRUE&quot; in tree.args[&quot;joins&quot;][0].args[&quot;on&quot;].sql()</pre><p class='note'>Fixtures, auxiliares y datos del mismo archivo que usan estas funciones:</p><h3>_validator <span class='tag'>línea 19</span></h3><pre>def _validator():
+    import ai_service.assembly as a
+    from ai_service.validation.allowlist import load_allowlist
+
+    return a.SqlValidator(load_allowlist(ROOT / &quot;knowledge&quot; / &quot;allowlist.readonly_erp.json&quot;))</pre><h2>Código: <code>ai-service/tests/06_correccion_semantica_reglas/test_definiciones_negocio.py</code></h2><h3>test_realized_sales_replace_a_contradicting_status_filter</h3><p>«Ventas realizadas» corrige un filtro de estado contradictorio. <span class='tag'>línea 69 · 1 caso ejecutado</span></p><pre>def test_realized_sales_replace_a_contradicting_status_filter():
+    sql = SALES_BY_CHANNEL.format(extra=&quot; AND so.status &lt;&gt; &#x27;Cancelled&#x27;&quot;)
+    out, notes = robust.apply_order_state(sql, &quot;realizadas&quot;)
+    assert &quot;so.status = &#x27;Closed&#x27;&quot; in out and &quot;&lt;&gt; &#x27;Cancelled&#x27;&quot; not in out
+    assert notes == [&quot;ventas_realizadas: pedidos &#x27;Closed&#x27; (sustituye un filtro de estado distinto)&quot;]
+    assert approved(out)</pre><h3>HierarchyRouteTest::test_consolidated_balance_includes_divisionarias</h3><p>El saldo consolidado de una cuenta incluye sus divisionarias. <span class='tag'>línea 304 · 1 caso ejecutado</span></p><pre>    def test_consolidated_balance_includes_divisionarias(self) -&gt; None:  # F09
+        orch, _i, executor = build({&quot;jerarquia&quot;, &quot;metricas&quot;})
+        out = ask(orch, &quot;¿Cuál fue el saldo de la cuenta 101 en octubre de 2026?&quot;)
+        body = out.body
+        self.assertEqual(body.estado, &quot;respondida&quot;, body.texto)
+        self.assertEqual(out.trace.ruta, &quot;metrica&quot;)
+        self.assertEqual(body.cifras[0].valor, Decimal(&quot;-1042.69&quot;))  # (893.50 + 10.00) − 1946.19, naturaleza deudora
+        self.assertEqual((body.cifras[1].valor, body.cifras[2].valor), (Decimal(&quot;903.50&quot;), Decimal(&quot;1946.19&quot;)))
+        self.assertTrue(any(&quot;IN (&#x27;101&#x27;, &#x27;1011&#x27;, &#x27;10111&#x27;)&quot; in s for s in executor.sql))
+        self.assertIn(&quot;divisionarias&quot;, body.detalle.titulo)</pre><h3>ForecastTest::test_forecast_is_declined_without_calling_any_model</h3><p>Los pronósticos se rechazan sin llamar a ningún modelo. <span class='tag'>línea 337 · 1 caso ejecutado</span></p><pre>    def test_forecast_is_declined_without_calling_any_model(self) -&gt; None:  # F16
+        orch, interpreter, executor = build({&quot;pronosticos&quot;})
+        body = ask(orch, &quot;¿Cuánto vamos a vender el próximo año?&quot;).body
+        self.assertEqual(body.estado, &quot;no_resoluble&quot;)
+        self.assertIn(&quot;No hago pronósticos&quot;, body.texto)
+        self.assertEqual((interpreter.calls, executor.sql, body.cifras), (0, [], []))</pre><p class='note'>Fixtures, auxiliares y datos del mismo archivo que usan estas funciones:</p><h3>approved <span class='tag'>línea 42</span></h3><pre>def approved(sql: str) -&gt; bool:
+    return VALIDATOR.validate(sql, ROLE).approved</pre><h3>SALES_BY_CHANNEL <span class='tag'>línea 64</span></h3><pre>SALES_BY_CHANNEL = (&quot;SELECT so.order_type, SUM(oi.subtotal) AS total FROM public.sales_order AS so JOIN public.order_item AS oi &quot;
+                    &quot;ON oi.order_id = so.id WHERE so.ordered_at &gt;= CAST(&#x27;2026-11-01&#x27; AS DATE) &quot;
+                    &quot;AND so.ordered_at &lt; CAST(&#x27;2026-12-01&#x27; AS DATE){extra} GROUP BY so.order_type LIMIT 200&quot;)</pre><h3>build <span class='tag'>línea 285</span></h3><pre>def build(robust_options):
+    interpreter, executor = _Interpreter(), _Executor()
+    orch = Orchestrator(
+        interpreter=interpreter, retriever=_NoRetriever(), generator=_NoGenerator(), validator=VALIDATOR,
+        executor=executor, finance=_NoFinance(), explainer=_Explainer(), audit_sink=InMemoryAuditSink(),
+        pseudonymizer=Pseudonymizer(bytes.fromhex(secrets.token_hex(32))), allowed_roles=frozenset(ALLOWLIST.roles),
+        clock=lambda: datetime(2026, 11, 30, tzinfo=timezone.utc), metrics_catalog=True,
+        integral=frozenset({&quot;cuentas&quot;}), robust=frozenset(robust_options),
+    )
+    return orch, interpreter, executor</pre><h3>ask <span class='tag'>línea 297</span></h3><pre>def ask(orch, message):
+    payload = {&quot;id_traza&quot;: &quot;traza-defs-0001&quot;, &quot;usuario&quot;: {&quot;id&quot;: 1, &quot;rol&quot;: ROLE}, &quot;mensaje&quot;: message, &quot;contexto&quot;: None,
+               &quot;historial&quot;: [], &quot;fecha_referencia_lima&quot;: date(2026, 11, 30).isoformat()}
+    return orch.handle(payload, diagnostics=True)</pre><h2>Código: <code>ai-service/tests/06_correccion_semantica_reglas/test_integral_projection.py</code></h2><h3>test_money_question_drops_identifier_and_count</h3><p>Una pregunta de importes no devuelve identificadores ni conteos extra. <span class='tag'>línea 61 · 1 caso ejecutado</span></p><pre>def test_money_question_drops_identifier_and_count():
+    family, decided = _shape(&quot;¿Cuánto se cobró por cada medio de pago en enero de 2026?&quot;, &quot;ventas_cobradas_por_medio_pago&quot;)
+    sql, reason = projection.apply(PAYMENTS, family, decided)
+    assert _columns(sql) == [&quot;payment_type_name&quot;, &quot;sales_payments_total&quot;]
+    assert &quot;payment_type_id&quot; in reason and &quot;sales_payment_count&quot; in reason
+    assert &#x27;AS proyeccion ORDER BY &quot;proyeccion&quot;.&quot;sales_payments_total&quot; DESC&#x27; in sql</pre><p class='note'>Fixtures, auxiliares y datos del mismo archivo que usan estas funciones:</p><h3>PAYMENTS <span class='tag'>línea 22</span></h3><pre>PAYMENTS = (
+    &quot;SELECT pt.id AS payment_type_id, pt.name AS payment_type_name, COUNT(sp.id) AS sales_payment_count, &quot;
+    &quot;SUM(sp.amount) AS sales_payments_total FROM public.sales_payment AS sp JOIN public.payment_type AS pt &quot;
+    &quot;ON pt.id = sp.payment_type_id GROUP BY pt.id, pt.name ORDER BY sales_payments_total DESC LIMIT 200&quot;
+)</pre><h3>_columns <span class='tag'>línea 29</span></h3><pre>def _columns(sql: str) -&gt; list[str]:
+    return [p.alias_or_name for p in sqlglot.parse_one(sql, read=&quot;postgres&quot;).expressions]</pre><h3>_shape <span class='tag'>línea 33</span></h3><pre>def _shape(message: str, family_id: str, metric: str | None = None):
+    family = CATALOG.get(family_id)
+    decided = projection.decide(message, family, metric)
+    return family, decided</pre><h2>Código: <code>ai-service/tests/06_correccion_semantica_reglas/test_semantic_repair.py</code></h2><h3>FanoutTest::test_sum_of_one_side_after_joining_many</h3><p>Se corrige la suma duplicada tras unir con el lado «muchos». <span class='tag'>línea 16 · 1 caso ejecutado</span></p><pre>    def test_sum_of_one_side_after_joining_many(self) -&gt; None:
+        sql = (&quot;SELECT SUM(si.total_amount) AS a, SUM(sp.amount) AS b FROM sales_invoice AS si &quot;
+               &quot;LEFT JOIN sales_payment AS sp ON sp.sales_invoice_id = si.id&quot;)
+        self.assertEqual(join_fanout(sql), [(&quot;sales_invoice&quot;, &quot;sales_payment&quot;)])</pre>
+<h2>Salida real de la terminal</h2><pre>============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.1.1, pluggy-1.6.0 -- &lt;repo&gt;\ai-service\.venv\Scripts\python.exe
+rootdir: &lt;repo&gt;\ai-service
+configfile: pyproject.toml
+plugins: anyio-4.15.1
+collecting ... collected 8 items
+
+tests/06_correccion_semantica_reglas/test_robust.py::test_issued_invoices_rule PASSED [ 12%]
+tests/06_correccion_semantica_reglas/test_robust.py::test_ties_rewrite_keeps_all_tied_groups PASSED [ 25%]
+tests/06_correccion_semantica_reglas/test_robust.py::test_left_join_condition_goes_in_on_clause PASSED [ 37%]
+tests/06_correccion_semantica_reglas/test_definiciones_negocio.py::test_realized_sales_replace_a_contradicting_status_filter PASSED [ 50%]
+tests/06_correccion_semantica_reglas/test_definiciones_negocio.py::HierarchyRouteTest::test_consolidated_balance_includes_divisionarias PASSED [ 62%]
+tests/06_correccion_semantica_reglas/test_definiciones_negocio.py::ForecastTest::test_forecast_is_declined_without_calling_any_model PASSED [ 75%]
+tests/06_correccion_semantica_reglas/test_integral_projection.py::test_money_question_drops_identifier_and_count PASSED [ 87%]
+tests/06_correccion_semantica_reglas/test_semantic_repair.py::FanoutTest::test_sum_of_one_side_after_joining_many PASSED [100%]
+
+=================================== PASSES ====================================
+- generated xml file: &lt;home&gt;\AppData\Local\Temp\tmpx8pji1iz\junit.raw.xml -
+============================== slowest durations ==============================
+0.03s call     tests/06_correccion_semantica_reglas/test_definiciones_negocio.py::HierarchyRouteTest::test_consolidated_balance_includes_divisionarias
+0.02s call     tests/06_correccion_semantica_reglas/test_robust.py::test_issued_invoices_rule
+0.01s call     tests/06_correccion_semantica_reglas/test_robust.py::test_ties_rewrite_keeps_all_tied_groups
+0.01s call     tests/06_correccion_semantica_reglas/test_definiciones_negocio.py::test_realized_sales_replace_a_contradicting_status_filter
+
+(20 durations &lt; 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ===========================
+PASSED tests/06_correccion_semantica_reglas/test_robust.py::test_issued_invoices_rule
+PASSED tests/06_correccion_semantica_reglas/test_robust.py::test_ties_rewrite_keeps_all_tied_groups
+PASSED tests/06_correccion_semantica_reglas/test_robust.py::test_left_join_condition_goes_in_on_clause
+PASSED tests/06_correccion_semantica_reglas/test_definiciones_negocio.py::test_realized_sales_replace_a_contradicting_status_filter
+PASSED tests/06_correccion_semantica_reglas/test_definiciones_negocio.py::HierarchyRouteTest::test_consolidated_balance_includes_divisionarias
+PASSED tests/06_correccion_semantica_reglas/test_definiciones_negocio.py::ForecastTest::test_forecast_is_declined_without_calling_any_model
+PASSED tests/06_correccion_semantica_reglas/test_integral_projection.py::test_money_question_drops_identifier_and_count
+PASSED tests/06_correccion_semantica_reglas/test_semantic_repair.py::FanoutTest::test_sum_of_one_side_after_joining_many
+============================== 8 passed in 0.42s ==============================
+</pre>
+<h2>Conclusión</h2><p class="ok">Resultado: 8 de 8 casos aprobados (8 funciones seleccionadas), 0 fallidos, 0 con error y 0 omitidos. Las reglas de negocio y contables corrigen de forma determinista los errores semánticos que la v1.7 original cometía.</p>
+<footer>Generado automáticamente por <code>ai-service/scripts/pruebas/generar_reportes.py</code> a partir de la ejecución real de pytest.
+Evidencias en <code>ai-service/tests/06_correccion_semantica_reglas/resultados/</code>: salida_terminal.txt, junit.xml y metadatos.json. Rutas locales sustituidas por &lt;repo&gt;.</footer>
+</main></body></html>
