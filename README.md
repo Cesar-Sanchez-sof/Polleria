@@ -278,4 +278,5 @@ npm run build
 
 ## 📄 Licencia
 
-Este proyecto está bajo la licencia [MIT](LICENSE). Desarrollado para optimizar y transformar digitalmente la gastronomía peruana.
+El código de este proyecto se distribuye bajo la licencia [MIT](LICENSE). Los datos sintéticos originales del equipo se distribuyen bajo [CC BY 4.0](LICENSE-DATA.md).
+
