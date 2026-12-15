@@ -110,6 +110,10 @@ export function createSalesManagementActions(
     setIssuedVoucher,
     setTicketModalOpen,
     setCounterYapeProofImage,
+    counterSimulatingCard,
+    setCounterSimulatingCard,
+    setCounterCardSimStep,
+    processingSale,
     setCustomerDoc,
     setCustomerName,
     setCustomerPhone,
@@ -544,25 +548,30 @@ export function createSalesManagementActions(
     ]);
     goToTab("cashier");
   };
-  const executeCounterPayment = async () => {
+  /** Validaciones previas al cobro en caja; avisa al usuario y devuelve `false` si no puede cobrar. */
+  const canChargeAtCounter = (): boolean => {
     if (!orderToCharge) {
       toast.warning("Selecciona una comanda a cobrar.");
-      return;
+      return false;
     }
     if (!cashSessionState.isOpened) {
       toast.error("La caja se encuentra cerrada. Debe aperturar el turno antes de cobrar.");
       setOpenCashModal(true);
-      return;
+      return false;
     }
     if (selectedCounterItems.length === 0) {
       toast.error("Selecciona al menos una unidad para este comprobante.");
-      return;
+      return false;
     }
     const docError = validateCounterCustomerInput(voucherType, customerDoc);
     if (docError) {
       toast.error(docError);
-      return;
+      return false;
     }
+    return true;
+  };
+  const executeCounterPayment = async () => {
+    if (!orderToCharge || !canChargeAtCounter()) return;
     const isFactura = voucherType === "Factura";
     const salePayload: Parameters<typeof registerSale>[0] = {
       orderId: orderToCharge.id,
@@ -610,6 +619,9 @@ export function createSalesManagementActions(
       setProcessingSale(true);
       const res = await registerSale(salePayload);
       toast.success(res.message);
+      if (salePayload.yapeProofImage && !res.invoice.hasYapeProof) {
+        toast.warning("La venta se registró, pero no se pudo guardar la foto de Yape.");
+      }
       setIssuedVoucher(res.invoice);
       setTicketModalOpen(true);
       if (res.remainingItems.length > 0) {
@@ -653,6 +665,25 @@ export function createSalesManagementActions(
       toast.error(getErrorMessage(err, "Error al procesar el cobro en ventanilla."));
     } finally {
       setProcessingSale(false);
+    }
+  };
+  /**
+   * Simula la lectura de la tarjeta en caja (igual que el cobro del mozo) y luego emite el
+   * comprobante. Se mantiene hasta que el lector NFC / POS real esté en producción.
+   */
+  const handleSimulateCounterCardPayment = async () => {
+    if (counterSimulatingCard || processingSale || !canChargeAtCounter()) return;
+    setCounterSimulatingCard(true);
+    setCounterCardSimStep("reading");
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 1200));
+      setCounterCardSimStep("approved");
+      toast.success("¡Tarjeta procesada y aprobada por el procesador!");
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      await executeCounterPayment();
+    } finally {
+      setCounterSimulatingCard(false);
+      setCounterCardSimStep("idle");
     }
   };
   // ---------------------------------------------------------------------------
@@ -757,6 +788,9 @@ export function createSalesManagementActions(
       setProcessingWaiterPayment(true);
       const res = await registerSale(waiterSalePayload);
       toast.success(`¡Cobro realizado por el Mozo! Mesa liberada con éxito.`);
+      if (waiterSalePayload.yapeProofImage && !res.invoice.hasYapeProof) {
+        toast.warning("La venta se registró, pero no se pudo guardar la foto de Yape.");
+      }
       setIssuedVoucher(res.invoice);
       setWaiterPaymentModalOpen(false);
       setWaiterYapeProofImage("");
@@ -921,6 +955,7 @@ export function createSalesManagementActions(
     selectCounterOrder,
     goToCounterPayment,
     executeCounterPayment,
+    handleSimulateCounterCardPayment,
     openWaiterPayment,
     handleSimulateCardPayment,
     executeWaiterPayment,

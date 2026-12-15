@@ -24,6 +24,7 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { createProduct, ProductInput } from "@/lib/services/purchases/product";
 import { errorMessage } from "@/lib/utils/error-message";
+import { sanitizeAlphanumericText } from "@/lib/utils/text-input";
 
 const SUPPLY_TYPE_LABELS: Record<ProductType, string> = {
   [ProductType.RawMaterial]: "Materia Prima",
@@ -118,7 +119,9 @@ export function ProductDialog({
               id="name"
               placeholder="Ej: Pollo Entero, Papa Amarilla, Aceite"
               value={formData.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, name: sanitizeAlphanumericText(e.target.value) })
+              }
               required
             />
           </div>
@@ -223,7 +226,10 @@ export function ProductDialog({
                 placeholder="KG, UND, LT, PAQ"
                 value={formData.unitOfMeasure}
                 onChange={(e) =>
-                  setFormData({ ...formData, unitOfMeasure: e.target.value.toUpperCase() })
+                  setFormData({
+                    ...formData,
+                    unitOfMeasure: sanitizeAlphanumericText(e.target.value).toUpperCase(),
+                  })
                 }
                 required
               />

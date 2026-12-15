@@ -1,6 +1,15 @@
 "use client";
 
-import { AlertCircle, FileText, Printer, Receipt, RefreshCw, XCircle } from "lucide-react";
+import {
+  AlertCircle,
+  ExternalLink,
+  FileText,
+  Image as ImageIcon,
+  Printer,
+  Receipt,
+  RefreshCw,
+  XCircle,
+} from "lucide-react";
 import type { SalesManagementController } from "@/app/sales/_shared/useSalesManagement";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -30,6 +39,8 @@ export function TicketAndCancelDialogs({
     cancellingOrder,
     ticketModalOpen,
     setTicketModalOpen,
+    yapeProofModalOpen,
+    setYapeProofModalOpen,
     issuedVoucher,
     issuedVoucherItems,
     executeCancellation,
@@ -173,6 +184,18 @@ export function TicketAndCancelDialogs({
                 <span>Ver comprobante PDF</span>
               </a>
             )}
+            {issuedVoucher?.yapeProofUrl && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setYapeProofModalOpen(true)}
+                className="inline-flex items-center gap-1.5 text-xs font-bold rounded-xl border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-700"
+                title="Ver la foto del comprobante de Yape"
+              >
+                <ImageIcon className="w-3.5 h-3.5" />
+                <span>Ver foto de Yape</span>
+              </Button>
+            )}
             <Button
               size="sm"
               onClick={() => window.print()}
@@ -180,6 +203,69 @@ export function TicketAndCancelDialogs({
             >
               <Printer className="w-3.5 h-3.5" />
               <span>Imprimir en Ticketera</span>
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={yapeProofModalOpen} onOpenChange={setYapeProofModalOpen}>
+        <DialogContent className="w-[95vw] sm:max-w-md max-h-[92vh] overflow-y-auto rounded-2xl p-4 bg-white">
+          <DialogHeader className="pb-2 border-b border-slate-200">
+            <DialogTitle className="text-sm font-bold text-slate-900 flex items-center justify-between pr-8">
+              <span className="flex items-center gap-1.5">
+                <ImageIcon className="w-4 h-4 text-purple-600" />
+                <span>Comprobante de pago Yape</span>
+              </span>
+              <Badge className="bg-purple-100 text-purple-800 font-mono text-[10px]">
+                {issuedVoucher?.fullCode}
+              </Badge>
+            </DialogTitle>
+          </DialogHeader>
+
+          {issuedVoucher?.yapeProofUrl ? (
+            <div className="flex flex-col gap-3">
+              {/* Imagen servida por un endpoint autenticado: next/image no puede optimizarla */}
+              {}
+              <img
+                src={issuedVoucher.yapeProofUrl}
+                alt={`Captura del pago con Yape de ${issuedVoucher.fullCode}`}
+                className="w-full max-h-[65vh] rounded-xl border border-slate-200 bg-slate-50 object-contain"
+              />
+              <div className="grid grid-cols-2 gap-2 text-xs text-slate-700">
+                <div className="rounded-lg bg-slate-50 border border-slate-200 p-2">
+                  <p className="text-[10px] font-bold uppercase text-slate-400">Cliente</p>
+                  <p className="font-semibold">{issuedVoucher.customer.firstName}</p>
+                </div>
+                <div className="rounded-lg bg-slate-50 border border-slate-200 p-2">
+                  <p className="text-[10px] font-bold uppercase text-slate-400">
+                    Monto a verificar
+                  </p>
+                  <p className="font-mono font-bold">{formatCurrency(issuedVoucher.total)}</p>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <p className="text-xs text-slate-500">Esta venta no tiene foto de comprobante.</p>
+          )}
+
+          <DialogFooter className="flex flex-wrap gap-2 pt-2 border-t border-slate-200">
+            {issuedVoucher?.yapeProofUrl && (
+              <a
+                href={issuedVoucher.yapeProofUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition-colors"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                <span>Abrir en otra pestaña</span>
+              </a>
+            )}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setYapeProofModalOpen(false)}
+              className="text-xs font-semibold rounded-xl"
+            >
+              Cerrar
             </Button>
           </DialogFooter>
         </DialogContent>

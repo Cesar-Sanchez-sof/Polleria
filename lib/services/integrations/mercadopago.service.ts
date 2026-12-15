@@ -112,6 +112,11 @@ export interface ApprovalResult {
   message: string;
 }
 
+/** Indica si el servidor corre en producción (los atajos de desarrollo se desactivan). */
+function isProductionRuntime(): boolean {
+  return process.env.NODE_ENV === "production";
+}
+
 /**
  * Obtiene el Access Token desde las variables de entorno.
  */
@@ -547,6 +552,9 @@ export async function getMercadoPagoPayment(
 ): Promise<MercadoPagoPayment | null> {
   const token = getAccessToken();
   if (!token) {
+    // Un pago "aprobado" simulado solo existe fuera de producción: en producción
+    // nunca debe poder cerrarse un pedido sin consultar a Mercado Pago.
+    if (isProductionRuntime()) return null;
     return { id: paymentId, status: "approved", status_detail: "simulated_without_token" };
   }
 
@@ -612,8 +620,15 @@ export function verifyMercadoPagoWebhookSignature(params: {
 }): { isValid: boolean; reason?: string } {
   const secret = getWebhookSecret();
 
-  // Modo seguro de desarrollo: Si no hay secreto configurado, acepta notificaciones sin bloquear
   if (!secret) {
+    // En producción el webhook es público: sin secreto se rechaza (falla cerrado).
+    if (isProductionRuntime()) {
+      return {
+        isValid: false,
+        reason: "MERCADO_PAGO_WEBHOOK_SECRET no configurado en producción",
+      };
+    }
+    // Modo de desarrollo: sin secreto se aceptan notificaciones para poder probar en local.
     return { isValid: true, reason: "Modo relajado: MERCADO_PAGO_WEBHOOK_SECRET no configurado" };
   }
 

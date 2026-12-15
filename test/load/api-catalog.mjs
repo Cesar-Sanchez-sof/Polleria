@@ -245,6 +245,13 @@ export const API_CATALOG = [
     samplePath: ({ ids }) => (ids.sale ? `/api/sales/voucher/${ids.sale}` : ""),
   },
   {
+    route: "/api/sales/voucher/[id]/yape-proof",
+    domain: "sales",
+    methods: ["GET"],
+    safety: "read",
+    samplePath: ({ ids }) => (ids.sale ? `/api/sales/voucher/${ids.sale}/yape-proof` : ""),
+  },
+  {
     route: "/api/tables",
     domain: "sales",
     methods: ["GET", "POST"],

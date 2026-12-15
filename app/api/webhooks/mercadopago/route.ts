@@ -80,7 +80,10 @@ export async function POST(request: NextRequest) {
     }
 
     // 3. Extraer la referencia externa del pedido (PED-{orderId})
-    const extRef = mpPayment.external_reference || body?.external_reference || "";
+    // El body lo controla quien llama: solo se usa como respaldo con pagos simulados (desarrollo).
+    const isSimulated = mpPayment.status_detail === "simulated_without_token";
+    const extRef =
+      mpPayment.external_reference || (isSimulated ? body?.external_reference : "") || "";
     let orderId: number | null = null;
 
     if (extRef && extRef.startsWith("PED-")) {

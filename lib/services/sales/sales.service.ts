@@ -7,7 +7,10 @@ import { broadcastRealtimeEvent } from "@/lib/realtime/event-emitter";
 import { postSaleJournalEntries } from "@/lib/services/accounting/accounting-posting.service";
 import {
   buildVoucherS3Key,
+  decodeProofImage,
   getS3Config,
+  readPaymentProof,
+  uploadPaymentProofToS3,
   uploadVoucherToS3,
 } from "@/lib/services/integrations/s3-storage.service";
 import { findOrCreateCustomerForSale } from "@/lib/services/sales/customers.service";
@@ -71,7 +74,10 @@ export interface SaleInvoiceDto {
   number: number;
   fullCode: string;
   s3Url: string;
+  /** Enlace autenticado a la foto de Yape; lo completa la ruta HTTP (necesita la sesión). */
   yapeProofUrl: string | null;
+  /** `true` si la venta tiene guardada la foto del comprobante de Yape. */
+  hasYapeProof: boolean;
   issuedAt: string;
   subtotal: number;
   igv: number;
@@ -157,6 +163,13 @@ export async function registerSale(body: RegisterSaleInput): Promise<RegisterSal
 
   if (!orderId || Number.isNaN(orderId)) {
     throw new ValidationError("ID de pedido inválido.");
+  }
+
+  // Se valida antes de cobrar: una foto corrupta no debe descubrirse con la venta ya registrada.
+  if (body.yapeProofImage && !decodeProofImage(body.yapeProofImage)) {
+    throw new ValidationError(
+      "La foto del comprobante de Yape no es válida. Use una imagen JPG, PNG o WEBP.",
+    );
   }
 
   const splitPayments = body.payments;
@@ -586,7 +599,28 @@ export async function registerSale(body: RegisterSaleInput): Promise<RegisterSal
 
   let finalS3Url: string =
     typeof transaction.invoice.s3Url === "string" ? transaction.invoice.s3Url : "";
-  const yapeProofUrl: string | null = null;
+  let hasYapeProof = false;
+  if (body.yapeProofImage) {
+    try {
+      const proof = await uploadPaymentProofToS3({
+        orderId: order.id,
+        serie: series,
+        number: sequentialNumber,
+        imageBase64: body.yapeProofImage,
+      });
+      if (proof.status === "guardado") {
+        await prisma.salesInvoice.update({
+          where: { id: transaction.invoice.id },
+          data: { yapeProofKey: proof.s3Key },
+        });
+        hasYapeProof = true;
+      } else {
+        console.warn("[sales.service] No se guardó la foto de Yape:", proof.message);
+      }
+    } catch (proofError) {
+      console.warn("[sales.service] Aviso al guardar la foto de Yape:", proofError);
+    }
+  }
 
   try {
     const restaurant = await getRestaurantInfo();
@@ -624,7 +658,7 @@ export async function registerSale(body: RegisterSaleInput): Promise<RegisterSal
     );
 
     const publicUrl = s3Res?.publicUrl;
-    if (publicUrl && !yapeProofUrl) {
+    if (publicUrl) {
       finalS3Url = publicUrl;
       if (publicUrl !== initialS3Url) {
         await prisma.salesInvoice.update({
@@ -678,11 +712,8 @@ export async function registerSale(body: RegisterSaleInput): Promise<RegisterSal
       number: sequentialNumber,
       fullCode,
       s3Url: finalS3Url,
-      yapeProofUrl:
-        yapeProofUrl ||
-        (typeof finalS3Url === "string" && finalS3Url.includes("yape-vouchers")
-          ? finalS3Url
-          : null),
+      yapeProofUrl: null,
+      hasYapeProof,
       issuedAt: safeIssuedAt,
       subtotal: taxableSubtotal,
       igv: calculatedIgv,
@@ -819,6 +850,7 @@ export async function listSalesVouchers(filters?: {
       igv: Number(c.igv),
       total: Number(c.totalAmount),
       status: c.status,
+      hasYapeProof: Boolean(c.yapeProofKey),
       paymentMethod,
       amountReceived: Number(c.totalAmount),
       change: 0,
@@ -938,4 +970,28 @@ export async function getVoucherDetailsById(voucherId: number): Promise<{
     issuedAt: invoice.issuedAt,
     total: invoice.totalAmount,
   };
+}
+
+/**
+ * Devuelve la foto del comprobante de Yape de una venta, para que quien cobra o audita pueda
+ * verificar el nombre y el número de operación. Lanza `NotFoundError` si la venta no la tiene.
+ */
+export async function getVoucherYapeProofById(
+  voucherId: number,
+): Promise<{ body: Buffer; contentType: string }> {
+  if (!Number.isSafeInteger(voucherId) || voucherId <= 0) {
+    throw new ValidationError("ID de comprobante inválido.");
+  }
+
+  const invoice = await prisma.salesInvoice.findUnique({
+    where: { id: voucherId },
+    select: { yapeProofKey: true },
+  });
+  if (!invoice?.yapeProofKey) {
+    throw new NotFoundError("Esta venta no tiene foto de comprobante de Yape.");
+  }
+
+  const proof = await readPaymentProof(invoice.yapeProofKey);
+  if (!proof) throw new NotFoundError("No se encontró el archivo de la foto de Yape.");
+  return proof;
 }

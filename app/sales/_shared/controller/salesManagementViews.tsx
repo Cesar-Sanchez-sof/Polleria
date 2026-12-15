@@ -7,6 +7,7 @@ import {
   CircleDollarSign,
   FileText,
   GlassWater,
+  Image as ImageIcon,
   LayoutGrid,
   Printer,
   Receipt,
@@ -55,6 +56,7 @@ export function useSalesManagementViews(
     voucherCustomerFilter,
     setIssuedVoucher,
     setTicketModalOpen,
+    setYapeProofModalOpen,
   } = state;
   const { onlyReadyCount, uncollectedPayments } = selectors;
   const { selectCustomerForSale } = actions;
@@ -378,6 +380,17 @@ export function useSalesManagementViews(
               onClick: () => {
                 setIssuedVoucher(comp);
                 setTicketModalOpen(true);
+              },
+            },
+            {
+              key: "yape-proof",
+              label: "Ver Yape",
+              icon: <ImageIcon />,
+              tone: "amber",
+              hidden: !comp.yapeProofUrl,
+              onClick: () => {
+                setIssuedVoucher(comp);
+                setYapeProofModalOpen(true);
               },
             },
             {

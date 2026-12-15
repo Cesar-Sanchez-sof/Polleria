@@ -1,6 +1,7 @@
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { GET as realtimeGET, POST as realtimePOST } from "@/app/api/realtime/route";
+import { authorize } from "@/lib/auth/permissions";
 import {
   broadcastRealtimeEvent,
   RealtimeEvent,
@@ -119,6 +120,41 @@ describe("Módulo Realtime (WebSockets / SSE) - Pruebas Unitarias", () => {
 
       expect(res.status).toBe(400);
       expect(json.error).toContain("Debe especificar un tipo de evento");
+    });
+
+    it("debe rechazar POST /api/realtime con 400 si el 'type' no es un evento conocido", async () => {
+      const spy = vi.spyOn(realtimeHub, "broadcast");
+      const req = new NextRequest("http://localhost:3000/api/realtime", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: "EVENTO_FALSO", payload: {} }),
+      });
+
+      const res = await realtimePOST(req);
+
+      expect(res.status).toBe(400);
+      expect(spy).not.toHaveBeenCalled();
+      spy.mockRestore();
+    });
+
+    it("debe responder 403 y no emitir el evento si el usuario no tiene permiso 'pedidos.editar'", async () => {
+      vi.mocked(authorize).mockResolvedValueOnce({
+        ok: false,
+        response: NextResponse.json({ error: "No tienes permiso" }, { status: 403 }),
+      });
+      const spy = vi.spyOn(realtimeHub, "broadcast");
+      const req = new NextRequest("http://localhost:3000/api/realtime", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: "ORDER_CREATED", payload: { code: "PED-1" } }),
+      });
+
+      const res = await realtimePOST(req);
+
+      expect(res.status).toBe(403);
+      expect(authorize).toHaveBeenCalledWith("pedidos.editar");
+      expect(spy).not.toHaveBeenCalled();
+      spy.mockRestore();
     });
 
     it("debe iniciar una conexión Server-Sent Events vía GET /api/realtime con cabeceras correctas", async () => {
