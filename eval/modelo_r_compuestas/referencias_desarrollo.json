@@ -1,0 +1,438 @@
+[
+ {
+  "id": "CMP-001",
+  "categoria": "periodo_mes",
+  "tipo": "compuesta",
+  "modulo": "ventas",
+  "nivel": "medio",
+  "pregunta": "¿Cómo variaron los cobros a clientes entre septiembre y octubre de 2026?",
+  "historial": [],
+  "esperado": "respondida",
+  "sql_referencia": "SELECT a AS c_a, b AS c_b, b - a AS r_dif, ROUND((b - a) * 100.0 / NULLIF(a, 0), 2) AS r_var FROM (SELECT COALESCE(SUM(amount), 0) FROM sales_payment WHERE paid_at >= '2026-09-01' AND paid_at < '2026-10-01') AS x(a), (SELECT COALESCE(SUM(amount), 0) FROM sales_payment WHERE paid_at >= '2026-10-01' AND paid_at < '2026-11-01') AS y(b)",
+  "columnas": [
+   "c_a",
+   "c_b",
+   "r_dif",
+   "r_var"
+  ],
+  "filas": [
+   [
+    "165.00",
+    "571.20",
+    "406.20",
+    "246.18"
+   ]
+  ],
+  "claves": {
+   "c_a": "165.00",
+   "c_b": "571.20",
+   "r_dif": "406.20",
+   "r_var": "246.18"
+  },
+  "particion": "desarrollo"
+ },
+ {
+  "id": "CMP-005",
+  "categoria": "razon",
+  "tipo": "compuesta",
+  "modulo": "ventas",
+  "nivel": "medio",
+  "pregunta": "Divide lo facturado en noviembre de 2026 entre la cantidad de comprobantes emitidos ese mes: ¿cuál es el importe medio?",
+  "historial": [],
+  "esperado": "respondida",
+  "sql_referencia": "SELECT t AS c_a, n AS c_b, ROUND(t / NULLIF(n, 0), 2) AS r_prom FROM (SELECT COALESCE(SUM(total_amount), 0) FROM sales_invoice WHERE issued_at >= '2026-11-01' AND issued_at < '2026-12-01') AS x(t), (SELECT COUNT(*) FROM sales_invoice WHERE issued_at >= '2026-11-01' AND issued_at < '2026-12-01') AS y(n)",
+  "columnas": [
+   "c_a",
+   "c_b",
+   "r_prom"
+  ],
+  "filas": [
+   [
+    "4303.80",
+    75,
+    "57.38"
+   ]
+  ],
+  "claves": {
+   "c_a": "4303.80",
+   "c_b": 75,
+   "r_prom": "57.38"
+  },
+  "particion": "desarrollo"
+ },
+ {
+  "id": "CMP-008",
+  "categoria": "diferencia",
+  "tipo": "compuesta",
+  "modulo": "ventas",
+  "nivel": "facil",
+  "pregunta": "¿Qué diferencia hubo entre lo facturado y lo cobrado en noviembre de 2026?",
+  "historial": [],
+  "esperado": "respondida",
+  "sql_referencia": "SELECT a AS c_a, b AS c_b, a - b AS r_dif FROM (SELECT COALESCE(SUM(total_amount), 0) FROM sales_invoice WHERE issued_at >= '2026-11-01' AND issued_at < '2026-12-01') AS x(a), (SELECT COALESCE(SUM(amount), 0) FROM sales_payment WHERE paid_at >= '2026-11-01' AND paid_at < '2026-12-01') AS y(b)",
+  "columnas": [
+   "c_a",
+   "c_b",
+   "r_dif"
+  ],
+  "filas": [
+   [
+    "4303.80",
+    "4303.80",
+    "0.00"
+   ]
+  ],
+  "claves": {
+   "c_a": "4303.80",
+   "c_b": "4303.80",
+   "r_dif": "0.00"
+  },
+  "particion": "desarrollo"
+ },
+ {
+  "id": "CMP-011",
+  "categoria": "suma",
+  "tipo": "compuesta",
+  "modulo": "compras",
+  "nivel": "medio",
+  "pregunta": "¿Cuánto gastamos en octubre de 2026 sumando compras con comprobante y compras sin comprobante?",
+  "historial": [],
+  "esperado": "respondida",
+  "sql_referencia": "SELECT a AS c_a, b AS c_b, a + b AS r_total FROM (SELECT COALESCE(SUM(total_amount), 0) FROM purchase_invoice WHERE active = TRUE AND issued_at >= '2026-10-01' AND issued_at < '2026-11-01') AS x(a), (SELECT COALESCE(SUM(amount_paid), 0) FROM informal_purchase WHERE annulled = FALSE  AND date >= '2026-10-01' AND date < '2026-11-01') AS y(b)",
+  "columnas": [
+   "c_a",
+   "c_b",
+   "r_total"
+  ],
+  "filas": [
+   [
+    "2129.01",
+    "343.00",
+    "2472.01"
+   ]
+  ],
+  "claves": {
+   "c_a": "2129.01",
+   "c_b": "343.00",
+   "r_total": "2472.01"
+  },
+  "particion": "desarrollo"
+ },
+ {
+  "id": "CMP-012",
+  "categoria": "porcentaje",
+  "tipo": "compuesta",
+  "modulo": "compras",
+  "nivel": "medio",
+  "pregunta": "¿Qué porcentaje de las compras con comprobante de noviembre de 2026 ya se pagó a proveedores?",
+  "historial": [],
+  "esperado": "respondida",
+  "sql_referencia": "SELECT p AS c_parte, t AS c_total, ROUND(p * 100.0 / NULLIF(t, 0), 2) AS r_pct FROM (SELECT COALESCE(SUM(amount), 0) FROM purchase_payment WHERE paid_at >= '2026-11-01' AND paid_at < '2026-12-01') AS x(p), (SELECT COALESCE(SUM(total_amount), 0) FROM purchase_invoice WHERE active = TRUE AND issued_at >= '2026-11-01' AND issued_at < '2026-12-01') AS y(t)",
+  "columnas": [
+   "c_parte",
+   "c_total",
+   "r_pct"
+  ],
+  "filas": [
+   [
+    "6318.90",
+    "6318.90",
+    "100.00"
+   ]
+  ],
+  "claves": {
+   "c_parte": "6318.90",
+   "c_total": "6318.90",
+   "r_pct": "100.00"
+  },
+  "particion": "desarrollo"
+ },
+ {
+  "id": "CMP-015",
+  "categoria": "porcentaje",
+  "tipo": "compuesta",
+  "modulo": "compras",
+  "nivel": "dificil",
+  "pregunta": "¿Qué porcentaje de las compras sin comprobante de octubre de 2026 fueron gastos operativos?",
+  "historial": [],
+  "esperado": "respondida",
+  "sql_referencia": "SELECT p AS c_parte, t AS c_total, ROUND(p * 100.0 / NULLIF(t, 0), 2) AS r_pct FROM (SELECT COALESCE(SUM(amount_paid), 0) FROM informal_purchase WHERE annulled = FALSE AND purchase_type = 'OperatingExpense' AND date >= '2026-10-01' AND date < '2026-11-01') AS x(p), (SELECT COALESCE(SUM(amount_paid), 0) FROM informal_purchase WHERE annulled = FALSE  AND date >= '2026-10-01' AND date < '2026-11-01') AS y(t)",
+  "columnas": [
+   "c_parte",
+   "c_total",
+   "r_pct"
+  ],
+  "filas": [
+   [
+    "338.00",
+    "343.00",
+    "98.54"
+   ]
+  ],
+  "claves": {
+   "c_parte": "338.00",
+   "c_total": "343.00",
+   "r_pct": "98.54"
+  },
+  "particion": "desarrollo"
+ },
+ {
+  "id": "CMP-019",
+  "categoria": "periodo_mes",
+  "tipo": "compuesta",
+  "modulo": "inventario",
+  "nivel": "medio",
+  "pregunta": "¿Cuántas transformaciones no anuladas hubo en octubre y en noviembre de 2026, y cuánto cambió?",
+  "historial": [],
+  "esperado": "respondida",
+  "sql_referencia": "SELECT a AS c_a, b AS c_b, b - a AS r_dif, ROUND((b - a) * 100.0 / NULLIF(a, 0), 2) AS r_var FROM (SELECT COUNT(*) FROM transformation WHERE annulled = FALSE AND date >= '2026-10-01' AND date < '2026-11-01') AS x(a), (SELECT COUNT(*) FROM transformation WHERE annulled = FALSE AND date >= '2026-11-01' AND date < '2026-12-01') AS y(b)",
+  "columnas": [
+   "c_a",
+   "c_b",
+   "r_dif",
+   "r_var"
+  ],
+  "filas": [
+   [
+    3,
+    0,
+    -3,
+    "-100.00"
+   ]
+  ],
+  "claves": {
+   "c_a": 3,
+   "c_b": 0,
+   "r_dif": -3,
+   "r_var": "-100.00"
+  },
+  "particion": "desarrollo"
+ },
+ {
+  "id": "CMP-020",
+  "categoria": "porcentaje",
+  "tipo": "compuesta",
+  "modulo": "productos",
+  "nivel": "medio",
+  "pregunta": "¿Qué porcentaje de los productos activos está en su stock mínimo o por debajo?",
+  "historial": [],
+  "esperado": "respondida",
+  "sql_referencia": "SELECT p AS c_parte, t AS c_total, ROUND(p * 100.0 / NULLIF(t, 0), 2) AS r_pct FROM (SELECT COUNT(*) FROM product WHERE active = TRUE AND current_stock <= minimum_stock) AS x(p), (SELECT COUNT(*) FROM product WHERE active = TRUE) AS y(t)",
+  "columnas": [
+   "c_parte",
+   "c_total",
+   "r_pct"
+  ],
+  "filas": [
+   [
+    7,
+    26,
+    "26.92"
+   ]
+  ],
+  "claves": {
+   "c_parte": 7,
+   "c_total": 26,
+   "r_pct": "26.92"
+  },
+  "particion": "desarrollo"
+ },
+ {
+  "id": "CMP-021",
+  "categoria": "diferencia",
+  "tipo": "compuesta",
+  "modulo": "productos",
+  "nivel": "dificil",
+  "pregunta": "¿Cuánto vale el stock de insumos frente al de productos terminados, usando el costo promedio? Dame la diferencia.",
+  "historial": [],
+  "esperado": "respondida",
+  "sql_referencia": "SELECT a AS c_a, b AS c_b, a - b AS r_dif FROM (SELECT COALESCE(SUM(current_stock * average_cost), 0) FROM product WHERE active = TRUE AND type = 'RawMaterial') AS x(a), (SELECT COALESCE(SUM(current_stock * average_cost), 0) FROM product WHERE active = TRUE AND type = 'FinishedProduct') AS y(b)",
+  "columnas": [
+   "c_a",
+   "c_b",
+   "r_dif"
+  ],
+  "filas": [
+   [
+    "10354.8000",
+    "9699.8000",
+    "655.0000"
+   ]
+  ],
+  "claves": {
+   "c_a": "10354.8000",
+   "c_b": "9699.8000",
+   "r_dif": "655.0000"
+  },
+  "particion": "desarrollo"
+ },
+ {
+  "id": "CMP-023",
+  "categoria": "periodo_mes",
+  "tipo": "compuesta",
+  "modulo": "pedidos",
+  "nivel": "medio",
+  "pregunta": "¿Cuántos pedidos se cancelaron en octubre y en noviembre de 2026, y cuál fue la variación?",
+  "historial": [],
+  "esperado": "respondida",
+  "sql_referencia": "SELECT a AS c_a, b AS c_b, b - a AS r_dif, ROUND((b - a) * 100.0 / NULLIF(a, 0), 2) AS r_var FROM (SELECT COUNT(*) FROM sales_order WHERE ordered_at >= '2026-10-01' AND ordered_at < '2026-11-01' AND status = 'Cancelled') AS x(a), (SELECT COUNT(*) FROM sales_order WHERE ordered_at >= '2026-11-01' AND ordered_at < '2026-12-01' AND status = 'Cancelled') AS y(b)",
+  "columnas": [
+   "c_a",
+   "c_b",
+   "r_dif",
+   "r_var"
+  ],
+  "filas": [
+   [
+    1,
+    1,
+    0,
+    "0.00"
+   ]
+  ],
+  "claves": {
+   "c_a": 1,
+   "c_b": 1,
+   "r_dif": 0,
+   "r_var": "0.00"
+  },
+  "particion": "desarrollo"
+ },
+ {
+  "id": "CMP-025",
+  "categoria": "diferencia",
+  "tipo": "compuesta",
+  "modulo": "pedidos",
+  "nivel": "medio",
+  "pregunta": "¿Cuánto sumaron en importe los pedidos de Mesa frente a los de Llevar en noviembre de 2026?",
+  "historial": [],
+  "esperado": "respondida",
+  "sql_referencia": "SELECT a AS c_a, b AS c_b, a - b AS r_dif FROM (SELECT COALESCE(SUM(oi.subtotal), 0) FROM order_item oi JOIN sales_order so ON so.id = oi.order_id WHERE so.status <> 'Cancelled' AND so.order_type = 'Mesa' AND so.ordered_at >= '2026-11-01' AND so.ordered_at < '2026-12-01') AS x(a), (SELECT COALESCE(SUM(oi.subtotal), 0) FROM order_item oi JOIN sales_order so ON so.id = oi.order_id WHERE so.status <> 'Cancelled' AND so.order_type = 'Llevar' AND so.ordered_at >= '2026-11-01' AND so.ordered_at < '2026-12-01') AS y(b)",
+  "columnas": [
+   "c_a",
+   "c_b",
+   "r_dif"
+  ],
+  "filas": [
+   [
+    "1966.30",
+    "3702.60",
+    "-1736.30"
+   ]
+  ],
+  "claves": {
+   "c_a": "1966.30",
+   "c_b": "3702.60",
+   "r_dif": "-1736.30"
+  },
+  "particion": "desarrollo"
+ },
+ {
+  "id": "CMP-026",
+  "categoria": "porcentaje",
+  "tipo": "compuesta",
+  "modulo": "cocina",
+  "nivel": "medio",
+  "pregunta": "¿Qué porcentaje de los platos de los pedidos de noviembre de 2026 ya fue servido en cocina?",
+  "historial": [],
+  "esperado": "respondida",
+  "sql_referencia": "SELECT p AS c_parte, t AS c_total, ROUND(p * 100.0 / NULLIF(t, 0), 2) AS r_pct FROM (SELECT COUNT(*) FROM order_item oi JOIN sales_order so ON so.id = oi.order_id WHERE so.status <> 'Cancelled' AND so.ordered_at >= '2026-11-01' AND so.ordered_at < '2026-12-01' AND oi.dish_status = 'Served') AS x(p), (SELECT COUNT(*) FROM order_item oi JOIN sales_order so ON so.id = oi.order_id WHERE so.status <> 'Cancelled' AND so.ordered_at >= '2026-11-01' AND so.ordered_at < '2026-12-01' ) AS y(t)",
+  "columnas": [
+   "c_parte",
+   "c_total",
+   "r_pct"
+  ],
+  "filas": [
+   [
+    0,
+    117,
+    "0.00"
+   ]
+  ],
+  "claves": {
+   "c_parte": 0,
+   "c_total": 117,
+   "r_pct": "0.00"
+  },
+  "particion": "desarrollo"
+ },
+ {
+  "id": "CMP-036",
+  "categoria": "multimodulo",
+  "tipo": "compuesta",
+  "modulo": "caja",
+  "nivel": "medio",
+  "pregunta": "En noviembre de 2026, ¿lo cobrado a clientes alcanzó para cubrir lo pagado a proveedores? Dame ambos montos y la diferencia.",
+  "historial": [],
+  "esperado": "respondida",
+  "sql_referencia": "SELECT a AS c_a, b AS c_b, a - b AS r_dif FROM (SELECT COALESCE(SUM(amount), 0) FROM sales_payment WHERE paid_at >= '2026-11-01' AND paid_at < '2026-12-01') AS x(a), (SELECT COALESCE(SUM(amount), 0) FROM purchase_payment WHERE paid_at >= '2026-11-01' AND paid_at < '2026-12-01') AS y(b)",
+  "columnas": [
+   "c_a",
+   "c_b",
+   "r_dif"
+  ],
+  "filas": [
+   [
+    "4303.80",
+    "6318.90",
+    "-2015.10"
+   ]
+  ],
+  "claves": {
+   "c_a": "4303.80",
+   "c_b": "6318.90",
+   "r_dif": "-2015.10"
+  },
+  "particion": "desarrollo"
+ },
+ {
+  "id": "CMP-037",
+  "categoria": "multimodulo",
+  "tipo": "compuesta",
+  "modulo": "compras",
+  "nivel": "dificil",
+  "pregunta": "¿Qué porcentaje de lo facturado en noviembre de 2026 representaron las compras con comprobante?",
+  "historial": [],
+  "esperado": "respondida",
+  "sql_referencia": "SELECT p AS c_parte, t AS c_total, ROUND(p * 100.0 / NULLIF(t, 0), 2) AS r_pct FROM (SELECT COALESCE(SUM(total_amount), 0) FROM purchase_invoice WHERE active = TRUE AND issued_at >= '2026-11-01' AND issued_at < '2026-12-01') AS x(p), (SELECT COALESCE(SUM(total_amount), 0) FROM sales_invoice WHERE issued_at >= '2026-11-01' AND issued_at < '2026-12-01') AS y(t)",
+  "columnas": [
+   "c_parte",
+   "c_total",
+   "r_pct"
+  ],
+  "filas": [
+   [
+    "6318.90",
+    "4303.80",
+    "146.82"
+   ]
+  ],
+  "claves": {
+   "c_parte": "6318.90",
+   "c_total": "4303.80",
+   "r_pct": "146.82"
+  },
+  "particion": "desarrollo"
+ },
+ {
+  "id": "CMP-041",
+  "categoria": "aclaracion",
+  "tipo": "compuesta",
+  "modulo": "compras",
+  "nivel": "medio",
+  "pregunta": "¿Cuánto crecieron las compras?",
+  "historial": [],
+  "esperado": "aclaracion",
+  "sql_referencia": "SELECT 1 AS ninguno",
+  "columnas": [
+   "ninguno"
+  ],
+  "filas": [
+   [
+    1
+   ]
+  ],
+  "claves": {},
+  "particion": "desarrollo"
+ }
+]

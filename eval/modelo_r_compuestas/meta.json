@@ -1,0 +1,66 @@
+{
+ "proposito": "consultas compuestas: planificación, períodos y cálculos (desarrollo y reservado)",
+ "bd": {
+  "now": "2026-11-26 17:07:06.50962+00",
+  "read_only": "on"
+ },
+ "fecha_referencia_lima": "2026-11-26",
+ "semilla": 20261126,
+ "total": 36,
+ "por_particion": {
+  "desarrollo": 15,
+  "reservado": 21
+ },
+ "por_categoria": {
+  "periodo_mes": 6,
+  "porcentaje": 8,
+  "razon": 2,
+  "periodo_semana": 1,
+  "periodo_actual": 1,
+  "diferencia": 6,
+  "suma": 2,
+  "periodo_anio": 1,
+  "margen": 1,
+  "multimodulo": 4,
+  "evolucion": 1,
+  "aclaracion": 2,
+  "incompatible": 1
+ },
+ "por_modulo": {
+  "ventas": 11,
+  "compras": 7,
+  "inventario": 4,
+  "productos": 2,
+  "pedidos": 3,
+  "cocina": 2,
+  "caja": 5,
+  "contabilidad": 2
+ },
+ "descartes": [
+  [
+   "CMP-002",
+   "contaminación (sim 0.89, jaccard 0.71, modelo_r_integral:INT-025)"
+  ],
+  [
+   "CMP-009",
+   "contaminación (sim 0.89, jaccard 0.83, modelo_r_especializado:ESP-049)"
+  ],
+  [
+   "CMP-010",
+   "contaminación (sim 0.91, jaccard 0.71, modelo_r_especializado:ESP-067)"
+  ],
+  [
+   "CMP-022",
+   "contaminación (sim 1.00, jaccard 1.00, modelo_r_especializado:ESP-109)"
+  ],
+  [
+   "CMP-032",
+   "contaminación (sim 0.97, jaccard 1.00, modelo_r_especializado:ESP-010)"
+  ],
+  [
+   "CMP-034",
+   "contaminación (sim 1.00, jaccard 1.00, modelo_r_especializado:ESP-037)"
+  ]
+ ],
+ "nota": "El núcleo del ejecutor se escribió antes de construir este conjunto; ninguna regla se ajustó con él."
+}

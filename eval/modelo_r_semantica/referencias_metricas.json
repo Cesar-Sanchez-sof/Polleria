@@ -1,0 +1,66 @@
+{
+ "version": "metricas-erp-2026-11-26",
+ "nota": "Convención del ERP (naturaleza de la cuenta); conjunto de desarrollo para la opción metricas",
+ "casos": [
+  {
+   "id": "MET-001",
+   "trampa": "metricas",
+   "modulo": "contabilidad",
+   "pregunta": "¿Cuál fue el saldo del elemento 4 del plan contable en noviembre de 2026?",
+   "sql_gold": "SELECT COALESCE(SUM(d.credit),0) - COALESCE(SUM(d.debit),0) AS saldo FROM journal_entry_detail d JOIN journal_entry e ON e.id = d.entry_id JOIN accounting_account a ON a.id = d.account_id WHERE e.status = TRUE AND a.code LIKE '4%' AND a.code <> '4' AND e.entry_date >= '2026-11-01' AND e.entry_date < '2026-12-01'",
+   "columnas": [
+    "saldo"
+   ],
+   "filas": [
+    [
+     "-11364.98"
+    ]
+   ]
+  },
+  {
+   "id": "MET-002",
+   "trampa": "metricas",
+   "modulo": "contabilidad",
+   "pregunta": "Saldo neto del elemento contable 6 en octubre de 2026.",
+   "sql_gold": "SELECT COALESCE(SUM(d.debit),0) - COALESCE(SUM(d.credit),0) AS saldo FROM journal_entry_detail d JOIN journal_entry e ON e.id = d.entry_id JOIN accounting_account a ON a.id = d.account_id WHERE e.status = TRUE AND a.code LIKE '6%' AND a.code <> '6' AND e.entry_date >= '2026-10-01' AND e.entry_date < '2026-11-01'",
+   "columnas": [
+    "saldo"
+   ],
+   "filas": [
+    [
+     "15047.76"
+    ]
+   ]
+  },
+  {
+   "id": "MET-003",
+   "trampa": "metricas",
+   "modulo": "contabilidad",
+   "pregunta": "¿Cuál es el saldo de la clase 1 del plan contable en noviembre de 2026?",
+   "sql_gold": "SELECT COALESCE(SUM(d.debit),0) - COALESCE(SUM(d.credit),0) AS saldo FROM journal_entry_detail d JOIN journal_entry e ON e.id = d.entry_id JOIN accounting_account a ON a.id = d.account_id WHERE e.status = TRUE AND a.code LIKE '1%' AND a.code <> '1' AND e.entry_date >= '2026-11-01' AND e.entry_date < '2026-12-01'",
+   "columnas": [
+    "saldo"
+   ],
+   "filas": [
+    [
+     "-14279.07"
+    ]
+   ]
+  },
+  {
+   "id": "MET-004",
+   "trampa": "metricas",
+   "modulo": "contabilidad",
+   "pregunta": "¿Qué saldo tuvo el elemento 5 del plan contable en septiembre de 2026?",
+   "sql_gold": "SELECT COALESCE(SUM(d.credit),0) - COALESCE(SUM(d.debit),0) AS saldo FROM journal_entry_detail d JOIN journal_entry e ON e.id = d.entry_id JOIN accounting_account a ON a.id = d.account_id WHERE e.status = TRUE AND a.code LIKE '5%' AND a.code <> '5' AND e.entry_date >= '2026-09-01' AND e.entry_date < '2026-10-01'",
+   "columnas": [
+    "saldo"
+   ],
+   "filas": [
+    [
+     "0"
+    ]
+   ]
+  }
+ ]
+}

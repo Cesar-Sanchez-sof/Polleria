@@ -1,0 +1,43 @@
+SEM-001	sim=0.60	jaccard=0.50	mas_parecida=modelo_r_compuestas_v2:CV2-011
+SEM-002	sim=0.67	jaccard=0.38	mas_parecida=modelo_r_sin_entrenamiento:SE-022
+SEM-003	sim=0.73	jaccard=0.40	mas_parecida=BENCH:TEST-324
+SEM-004	sim=0.80	jaccard=0.56	mas_parecida=modelo_r_rag_v2:RAG-050
+SEM-005	sim=0.55	jaccard=0.25	mas_parecida=modelo_r_sin_entrenamiento:SE-024
+SEM-006	sim=0.76	jaccard=0.64	mas_parecida=BENCH:TEST-344
+SEM-007	sim=0.89	jaccard=0.70	mas_parecida=BENCH:TEST-287
+SEM-008	sim=0.66	jaccard=0.38	mas_parecida=modelo_r_rag_v2:RAG-019
+SEM-009	sim=0.73	jaccard=0.67	mas_parecida=modelo_r_especializado:ESP-042
+SEM-010	sim=0.68	jaccard=0.33	mas_parecida=modelo_r_sin_entrenamiento:SE-001
+SEM-011	sim=0.67	jaccard=0.38	mas_parecida=modelo_r_compuestas:CMP-012
+SEM-012	sim=0.70	jaccard=0.33	mas_parecida=modelo_r_integral:INT-029
+SEM-013	sim=0.60	jaccard=0.27	mas_parecida=modelo_r_especializado:ESP-107
+SEM-014	sim=0.77	jaccard=0.44	mas_parecida=modelo_r_especializado:ESP-099
+SEM-015	sim=0.92	jaccard=0.88	mas_parecida=BENCH:TEST-341
+SEM-016	sim=0.83	jaccard=0.45	mas_parecida=BENCH:TEST-299
+SEM-019	sim=0.60	jaccard=0.38	mas_parecida=modelo_r_sin_entrenamiento:SE-005
+SEM-020	sim=0.52	jaccard=0.23	mas_parecida=modelo_r_compuestas:CMP-038
+SEM-021	sim=0.78	jaccard=0.50	mas_parecida=modelo_r_rag_v2:RAG-033
+SEM-022	sim=0.58	jaccard=0.25	mas_parecida=modelo_r_sin_entrenamiento:SE-014
+SEM-023	sim=0.64	jaccard=0.35	mas_parecida=modelo_r_especializado:ESP-109
+SEM-024	sim=0.69	jaccard=0.40	mas_parecida=modelo_r_especializado:ESP-058
+SEM-025	sim=0.71	jaccard=0.40	mas_parecida=modelo_r_rag_v2:RAG-033
+SEM-026	sim=0.72	jaccard=0.40	mas_parecida=modelo_r_rag_v2:RAG-033
+SEM-027	sim=0.62	jaccard=0.29	mas_parecida=modelo_r_sin_entrenamiento:SE-010
+SEM-028	sim=0.70	jaccard=0.46	mas_parecida=modelo_r_sin_entrenamiento:SE-013
+SEM-029	sim=0.76	jaccard=0.33	mas_parecida=modelo_r_sin_entrenamiento:SE-032
+SEM-030	sim=0.63	jaccard=0.25	mas_parecida=BENCH:TEST-338
+SEM-031	sim=0.63	jaccard=0.31	mas_parecida=modelo_r_sin_entrenamiento:SE-010
+SEM-032	sim=0.67	jaccard=0.31	mas_parecida=modelo_r_integral:INT-002
+SEM-033	sim=0.84	jaccard=0.43	mas_parecida=modelo_r_especializado:ESP-055
+SEM-034	sim=0.66	jaccard=0.36	mas_parecida=modelo_r_especializado:ESP-074
+SEM-036	sim=0.63	jaccard=0.33	mas_parecida=modelo_r_especializado:ESP-097
+SEM-037	sim=0.84	jaccard=0.55	mas_parecida=modelo_r_sin_entrenamiento:SE-017
+SEM-038	sim=0.91	jaccard=0.86	mas_parecida=BENCH:TEST-346
+
+Descartes:
+SEM-007	contaminación (sim 0.89, jaccard 0.70, BENCH:TEST-287)
+SEM-015	contaminación (sim 0.92, jaccard 0.88, BENCH:TEST-341)
+SEM-017	sin filas o solo ceros en los datos actuales
+SEM-018	sin filas o solo ceros en los datos actuales
+SEM-035	sin filas o solo ceros en los datos actuales
+SEM-038	contaminación (sim 0.91, jaccard 0.86, BENCH:TEST-346)

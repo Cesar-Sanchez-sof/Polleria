@@ -1,0 +1,10 @@
+benchmark preguntas: 350 especializado: 110
+casos con similitud > 0.9 (secuencia) o Jaccard > 0.8: 1
+0.92 J=0.73 ESP-080 | ¿Cuántas transformaciones no anuladas se hicieron en octubre de 2026? || ¿Cuántas transformaciones no anuladas hubo en octubre de 2026?
+0.87 J=0.73 ESP-098 | ¿Cuántos pedidos para llevar hubo en noviembre de 2026? || ¿Cuántos pedidos cerrados para llevar hubo en septiembre de 2026?
+0.84 J=0.56 ESP-035 | ¿Cuál es el saldo neto del elemento 1 en noviembre de 2026? || ¿Cuál fue el saldo neto del elemento contable 2 en septiembre de 2026?
+0.81 J=0.46 ESP-058 | ¿Cuánto se pagó a proveedores en noviembre de 2026? || ¿Cuánto se compró a cada proveedor en septiembre de 2026?
+0.81 J=0.53 ESP-005 | ¿Cuál es el saldo de la cuenta 70 en octubre de 2026? || ¿Cuál fue el saldo neto por cuenta contable en octubre de 2026?
+0.79 J=0.44 ESP-013 | ¿Cuál es el total del haber de la cuenta 104 en octubre de 2026? || ¿Cuál fue el total de egresos de caja en octubre de 2026?
+0.79 J=0.58 ESP-015 | ¿Cuántos asientos contables registrados hubo en noviembre de 2026? || ¿Cuántos asientos registrados hubo por diario en septiembre de 2026?
+0.79 J=0.44 ESP-039 | ¿Cuánto fue el total del haber de la cuenta 701 en octubre de 2026? || ¿Cuál fue el total de egresos de caja en octubre de 2026?

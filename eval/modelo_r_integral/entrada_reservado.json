@@ -1,0 +1,251 @@
+{
+ "descripcion": "Reservado de la optimización integral; sin referencias.",
+ "casos": [
+  {
+   "id": "INT-001",
+   "modulo": "ventas",
+   "dificultad": "familia",
+   "pregunta": "Necesito el importe facturado de noviembre de 2026 en una sola cifra.",
+   "historial": []
+  },
+  {
+   "id": "INT-002",
+   "modulo": "ventas",
+   "dificultad": "familia",
+   "pregunta": "¿Qué medio de pago trajo más dinero en octubre de 2026? Solo el medio y el monto.",
+   "historial": []
+  },
+  {
+   "id": "INT-003",
+   "modulo": "compras",
+   "dificultad": "familia",
+   "pregunta": "Total comprado a proveedores con factura en octubre de 2026, sin desglose.",
+   "historial": []
+  },
+  {
+   "id": "INT-004",
+   "modulo": "compras",
+   "dificultad": "familia",
+   "pregunta": "¿Cuál fue el proveedor al que más le compramos con comprobante en noviembre de 2026? Nombre y monto.",
+   "historial": []
+  },
+  {
+   "id": "INT-005",
+   "modulo": "pedidos",
+   "dificultad": "familia",
+   "pregunta": "¿Cuántos pedidos de salón (Mesa) se registraron en noviembre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "INT-006",
+   "modulo": "pedidos",
+   "dificultad": "familia",
+   "pregunta": "Lista los platos vendidos en noviembre de 2026 con el dinero que generó cada uno.",
+   "historial": []
+  },
+  {
+   "id": "INT-007",
+   "modulo": "contabilidad",
+   "dificultad": "familia",
+   "pregunta": "¿Cuánto se registró en el haber de todos los asientos registrados de octubre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "INT-008",
+   "modulo": "contabilidad",
+   "dificultad": "familia",
+   "pregunta": "Debe y haber por tipo de cuenta durante noviembre de 2026.",
+   "historial": []
+  },
+  {
+   "id": "INT-009",
+   "modulo": "ventas",
+   "dificultad": "familia",
+   "pregunta": "¿Cuántas boletas y cuántas facturas de venta hubo en octubre de 2026? Tipo y cantidad.",
+   "historial": []
+  },
+  {
+   "id": "INT-010",
+   "modulo": "compras",
+   "dificultad": "familia",
+   "pregunta": "Pagos a proveedores de noviembre de 2026 en un solo total.",
+   "historial": []
+  },
+  {
+   "id": "INT-011",
+   "modulo": "inventario",
+   "dificultad": "libre",
+   "pregunta": "¿Qué insumos tienen un costo promedio mayor a 10 soles? Nombre y costo promedio.",
+   "historial": []
+  },
+  {
+   "id": "INT-012",
+   "modulo": "inventario",
+   "dificultad": "libre",
+   "pregunta": "¿Cuántas recetas activas usan cada insumo? Insumo y cantidad de recetas.",
+   "historial": []
+  },
+  {
+   "id": "INT-013",
+   "modulo": "inventario",
+   "dificultad": "libre",
+   "pregunta": "¿Cuál fue el total de unidades vendidas según el kardex en noviembre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "INT-014",
+   "modulo": "compras",
+   "dificultad": "libre",
+   "pregunta": "¿Qué órdenes de compra de noviembre de 2026 ya se recibieron completas? Número de orden y total.",
+   "historial": []
+  },
+  {
+   "id": "INT-015",
+   "modulo": "compras",
+   "dificultad": "libre",
+   "pregunta": "¿Cuál es el IGV total de las órdenes de compra de octubre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "INT-017",
+   "modulo": "caja",
+   "dificultad": "libre",
+   "pregunta": "¿Cuál fue el total contado al cierre en las sesiones de octubre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "INT-019",
+   "modulo": "pedidos",
+   "dificultad": "libre",
+   "pregunta": "¿Qué mesas tienen capacidad para más de 4 personas? Número y capacidad.",
+   "historial": []
+  },
+  {
+   "id": "INT-021",
+   "modulo": "contabilidad",
+   "dificultad": "libre",
+   "pregunta": "¿Cuántas cuentas contables están inactivas?",
+   "historial": []
+  },
+  {
+   "id": "INT-022",
+   "modulo": "contabilidad",
+   "dificultad": "libre",
+   "pregunta": "¿Cuántas líneas de asiento registradas tiene la cuenta 101 en noviembre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "INT-023",
+   "modulo": "compras",
+   "dificultad": "libre",
+   "pregunta": "¿Cuántas compras menores de insumos para inventario se registraron en 2026?",
+   "historial": []
+  },
+  {
+   "id": "INT-024",
+   "modulo": "inventario",
+   "dificultad": "libre",
+   "pregunta": "¿Cuántas transformaciones se anularon en 2026?",
+   "historial": []
+  },
+  {
+   "id": "INT-025",
+   "modulo": "ventas",
+   "dificultad": "compuesta",
+   "pregunta": "¿Cuánto más se cobró en noviembre que en octubre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "INT-026",
+   "modulo": "compras",
+   "dificultad": "compuesta",
+   "pregunta": "¿Cuál fue la variación porcentual de las compras facturadas de octubre a noviembre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "INT-027",
+   "modulo": "ventas",
+   "dificultad": "compuesta",
+   "pregunta": "En noviembre de 2026, ¿qué porcentaje de lo facturado ya se cobró?",
+   "historial": []
+  },
+  {
+   "id": "INT-028",
+   "modulo": "compras",
+   "dificultad": "compuesta",
+   "pregunta": "¿Cuánto se compró con comprobante y cuánto sin comprobante en 2026?",
+   "historial": []
+  },
+  {
+   "id": "INT-029",
+   "modulo": "pedidos",
+   "dificultad": "compuesta",
+   "pregunta": "¿Qué porcentaje de los pedidos de octubre de 2026 se cerró?",
+   "historial": []
+  },
+  {
+   "id": "INT-030",
+   "modulo": "ventas",
+   "dificultad": "compuesta",
+   "pregunta": "¿Cuál fue el promedio facturado por comprobante en noviembre de 2026 frente a octubre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "INT-032",
+   "modulo": "caja",
+   "dificultad": "compuesta",
+   "pregunta": "¿Cuánto sumaron las ventas en efectivo y las ventas con otros medios en las sesiones de noviembre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "INT-033",
+   "modulo": "contabilidad",
+   "dificultad": "contable",
+   "pregunta": "¿A cuánto ascendieron los ingresos operativos de noviembre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "INT-035",
+   "modulo": "contabilidad",
+   "dificultad": "contable",
+   "pregunta": "¿Cuánto se abonó en total al elemento 4 en noviembre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "INT-036",
+   "modulo": "compras",
+   "dificultad": "conversacional",
+   "pregunta": "¿Y en noviembre?",
+   "historial": [
+    "¿Cuánto compramos con factura en octubre de 2026?"
+   ]
+  },
+  {
+   "id": "INT-038",
+   "modulo": "pedidos",
+   "dificultad": "conversacional",
+   "pregunta": "Ahora solo los de Mesa.",
+   "historial": [
+    "¿Cuántos pedidos hubo en octubre de 2026?"
+   ]
+  },
+  {
+   "id": "INT-039",
+   "modulo": "caja",
+   "dificultad": "conversacional",
+   "pregunta": "¿Y el monto inicial total de esas sesiones?",
+   "historial": [
+    "¿Cuántas sesiones de caja hubo en noviembre de 2026?"
+   ]
+  },
+  {
+   "id": "INT-040",
+   "modulo": "inventario",
+   "dificultad": "conversacional",
+   "pregunta": "¿Y cuántas unidades fueron?",
+   "historial": [
+    "¿Cuántas mermas se registraron en 2026?"
+   ]
+  }
+ ]
+}

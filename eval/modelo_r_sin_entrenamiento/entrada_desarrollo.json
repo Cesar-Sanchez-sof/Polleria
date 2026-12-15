@@ -1,0 +1,170 @@
+{
+ "descripcion": "Conjunto sin entrenamiento (desarrollo); sin referencias.",
+ "casos": [
+  {
+   "id": "SE-001",
+   "modulo": "ventas",
+   "dificultad": "familia",
+   "pregunta": "¿Cuánto facturamos en total durante noviembre de 2026, sumando boletas y facturas?",
+   "historial": []
+  },
+  {
+   "id": "SE-005",
+   "modulo": "ventas",
+   "dificultad": "familia",
+   "pregunta": "Muéstrame los medios de pago y lo cobrado con cada uno en noviembre de 2026.",
+   "historial": []
+  },
+  {
+   "id": "SE-009",
+   "modulo": "compras",
+   "dificultad": "familia",
+   "pregunta": "Lista los proveedores y el monto que les compramos en noviembre de 2026.",
+   "historial": []
+  },
+  {
+   "id": "SE-011",
+   "modulo": "compras",
+   "dificultad": "familia",
+   "pregunta": "¿Cuántos comprobantes de compra activos registramos en noviembre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "SE-013",
+   "modulo": "pedidos",
+   "dificultad": "familia",
+   "pregunta": "¿Cuál fue el plato con más unidades vendidas en noviembre de 2026? Solo el nombre y las unidades.",
+   "historial": []
+  },
+  {
+   "id": "SE-014",
+   "modulo": "pedidos",
+   "dificultad": "familia",
+   "pregunta": "¿Qué platos generaron más dinero en noviembre de 2026? Dame los tres primeros con su importe.",
+   "historial": []
+  },
+  {
+   "id": "SE-016",
+   "modulo": "pedidos",
+   "dificultad": "familia",
+   "pregunta": "¿Cuántos pedidos para llevar se tomaron en octubre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "SE-017",
+   "modulo": "contabilidad",
+   "dificultad": "familia",
+   "pregunta": "¿Cuánto sumó el debe de todos los asientos registrados en noviembre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "SE-018",
+   "modulo": "contabilidad",
+   "dificultad": "familia",
+   "pregunta": "Dame el debe y el haber agrupados por tipo de cuenta en octubre de 2026.",
+   "historial": []
+  },
+  {
+   "id": "SE-020",
+   "modulo": "ventas",
+   "dificultad": "familia",
+   "pregunta": "¿Cuántos comprobantes de venta de cada tipo se emitieron en noviembre de 2026? Tipo y cantidad.",
+   "historial": []
+  },
+  {
+   "id": "SE-021",
+   "modulo": "ventas",
+   "dificultad": "familia",
+   "pregunta": "¿Cuánto vendimos por día durante la primera semana de noviembre de 2026? Día y monto cobrado.",
+   "historial": []
+  },
+  {
+   "id": "SE-024",
+   "modulo": "inventario",
+   "dificultad": "libre",
+   "pregunta": "¿Cuál es el costo promedio registrado de cada insumo activo? Nombre y costo promedio.",
+   "historial": []
+  },
+  {
+   "id": "SE-027",
+   "modulo": "compras",
+   "dificultad": "libre",
+   "pregunta": "¿Cuántas órdenes de compra recibió completas cada proveedor en noviembre de 2026? Proveedor y cantidad.",
+   "historial": []
+  },
+  {
+   "id": "SE-030",
+   "modulo": "caja",
+   "dificultad": "libre",
+   "pregunta": "¿Cuánto se vendió con medios distintos al efectivo según las sesiones de caja de octubre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "SE-031",
+   "modulo": "pedidos",
+   "dificultad": "libre",
+   "pregunta": "¿Cuántos ítems de pedido ya fueron servidos o entregados?",
+   "historial": []
+  },
+  {
+   "id": "SE-033",
+   "modulo": "ventas",
+   "dificultad": "libre",
+   "pregunta": "¿Cuál es el ticket promedio de los comprobantes de venta de octubre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "SE-034",
+   "modulo": "contabilidad",
+   "dificultad": "libre",
+   "pregunta": "¿Cuántas cuentas contables de tipo Activo están activas?",
+   "historial": []
+  },
+  {
+   "id": "SE-037",
+   "modulo": "compras",
+   "dificultad": "libre",
+   "pregunta": "¿Cuántos gastos sin comprobante se registraron en 2026 y por cuánto en total? Cantidad y monto.",
+   "historial": []
+  },
+  {
+   "id": "SE-039",
+   "modulo": "ventas",
+   "dificultad": "compuesta",
+   "pregunta": "¿En qué porcentaje varió lo cobrado entre octubre y noviembre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "SE-041",
+   "modulo": "compras",
+   "dificultad": "compuesta",
+   "pregunta": "¿Cuánto compramos y cuánto pagamos a proveedores en noviembre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "SE-047",
+   "modulo": "contabilidad",
+   "dificultad": "compuesta",
+   "pregunta": "¿Cuánto fue el costo de ventas de noviembre de 2026 frente al de octubre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "SE-050",
+   "modulo": "ventas",
+   "dificultad": "conversacional",
+   "pregunta": "¿Y en octubre de 2026?",
+   "historial": [
+    "¿Cuánto facturamos en noviembre de 2026?"
+   ]
+  },
+  {
+   "id": "SE-051",
+   "modulo": "compras",
+   "dificultad": "conversacional",
+   "pregunta": "Ahora desglosado por proveedor.",
+   "historial": [
+    "¿Cuánto compramos con comprobante en octubre de 2026?"
+   ]
+  }
+ ]
+}
