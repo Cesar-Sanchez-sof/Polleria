@@ -6,6 +6,13 @@ on:
   pull_request:
     branches: ["develop"]
 
+# Todas las ejecuciones comparten la misma base (TEST_DATABASE_URL). Si dos corren a la vez, sus seeds
+# se pisan y duplican productos (la carta queda con una bebida «Agotado» y la E2E de ventas falla),
+# así que se ponen en cola de a una. No se cancela la que ya está corriendo.
+concurrency:
+  group: ci-base-de-pruebas
+  cancel-in-progress: false
+
 env:
   DATABASE_URL: ${{ secrets.TEST_DATABASE_URL }}
   SESSION_SECRET: ${{ secrets.SESSION_SECRET || 'polleria_jwt_session_secret_production_key_32_chars_min' }}

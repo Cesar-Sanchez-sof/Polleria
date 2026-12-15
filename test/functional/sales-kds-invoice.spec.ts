@@ -67,15 +67,16 @@ test.describe("Escenario 2 (Ventas): Salón con Unión de Mesas, KDS, Bebidas y 
     await expect(orderDialog).toBeVisible({ timeout: 15000 });
 
     // 3. Agregar un plato de cocina ("1/4 Pollo a la Brasa") y una bebida ("Inca Kola 1.5L")
+    // Solo tarjetas habilitadas: una sin stock sale «Agotado» (deshabilitada) y no se puede agregar
     const dishCard = orderDialog
-      .locator('[data-testid^="producto-"]')
+      .locator('[data-testid^="producto-"]:not([disabled])')
       .filter({ hasText: /1\/4 Pollo a la Brasa|Pollo a la Brasa/i })
       .first();
     await expect(dishCard).toBeVisible({ timeout: 15000 });
     await dishCard.click();
 
     const drinkCard = orderDialog
-      .locator('[data-testid^="producto-"]')
+      .locator('[data-testid^="producto-"]:not([disabled])')
       .filter({ hasText: /Inca Kola|Coca Cola|Agua Mineral/i })
       .first();
     await expect(drinkCard).toBeVisible({ timeout: 15000 });
