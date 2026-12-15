@@ -1,0 +1,550 @@
+[
+ {
+  "id": "CV2-001",
+  "categoria": "contable",
+  "tipo": "compuesta",
+  "modulo": "contabilidad",
+  "nivel": "dificil",
+  "pregunta": "¿Cuál fue el margen bruto contable de octubre de 2026, en porcentaje sobre los ingresos operativos?",
+  "historial": [],
+  "esperado": "respondida",
+  "agrupada": false,
+  "sql_referencia": "SELECT i AS c_a, c AS c_b, ROUND((i - c) * 100.0 / NULLIF(i, 0), 2) AS r_margen FROM (SELECT ingresos FROM (WITH m AS (SELECT a.code, COALESCE(SUM(d.debit),0) deb, COALESCE(SUM(d.credit),0) cre FROM journal_entry_detail d\n JOIN journal_entry e ON e.id = d.entry_id JOIN accounting_account a ON a.id = d.account_id\n WHERE e.status = TRUE AND a.active = TRUE AND length(a.code) >= 2 AND e.entry_date >= '2026-10-01' AND e.entry_date < '2026-11-01' GROUP BY a.code)\n SELECT COALESCE(SUM(CASE WHEN code LIKE '70%' AND code NOT LIKE '709%' THEN cre-deb END),0)\n      - COALESCE(SUM(CASE WHEN code LIKE '709%' THEN deb-cre END),0) - COALESCE(SUM(CASE WHEN code LIKE '74%' THEN deb-cre END),0) AS ingresos,\n        COALESCE(SUM(CASE WHEN code LIKE '69%' THEN deb-cre END),0) AS costo FROM m) e) AS x(i), (SELECT costo FROM (WITH m AS (SELECT a.code, COALESCE(SUM(d.debit),0) deb, COALESCE(SUM(d.credit),0) cre FROM journal_entry_detail d\n JOIN journal_entry e ON e.id = d.entry_id JOIN accounting_account a ON a.id = d.account_id\n WHERE e.status = TRUE AND a.active = TRUE AND length(a.code) >= 2 AND e.entry_date >= '2026-10-01' AND e.entry_date < '2026-11-01' GROUP BY a.code)\n SELECT COALESCE(SUM(CASE WHEN code LIKE '70%' AND code NOT LIKE '709%' THEN cre-deb END),0)\n      - COALESCE(SUM(CASE WHEN code LIKE '709%' THEN deb-cre END),0) - COALESCE(SUM(CASE WHEN code LIKE '74%' THEN deb-cre END),0) AS ingresos,\n        COALESCE(SUM(CASE WHEN code LIKE '69%' THEN deb-cre END),0) AS costo FROM m) e) AS y(c)",
+  "columnas": [
+   "c_a",
+   "c_b",
+   "r_margen"
+  ],
+  "filas": [
+   [
+    "444.23",
+    "749.57",
+    "-68.73"
+   ]
+  ],
+  "claves": {
+   "c_a": "444.23",
+   "c_b": "749.57",
+   "r_margen": "-68.73"
+  },
+  "particion": "reservado"
+ },
+ {
+  "id": "CV2-003",
+  "categoria": "contable",
+  "tipo": "compuesta",
+  "modulo": "contabilidad",
+  "nivel": "dificil",
+  "pregunta": "En noviembre de 2026, ¿en cuánto difieren los ingresos operativos contables de lo facturado en comprobantes?",
+  "historial": [],
+  "esperado": "respondida",
+  "agrupada": false,
+  "sql_referencia": "SELECT a AS c_a, b AS c_b, a - b AS r_dif FROM (SELECT ingresos FROM (WITH m AS (SELECT a.code, COALESCE(SUM(d.debit),0) deb, COALESCE(SUM(d.credit),0) cre FROM journal_entry_detail d\n JOIN journal_entry e ON e.id = d.entry_id JOIN accounting_account a ON a.id = d.account_id\n WHERE e.status = TRUE AND a.active = TRUE AND length(a.code) >= 2 AND e.entry_date >= '2026-11-01' AND e.entry_date < '2026-12-01' GROUP BY a.code)\n SELECT COALESCE(SUM(CASE WHEN code LIKE '70%' AND code NOT LIKE '709%' THEN cre-deb END),0)\n      - COALESCE(SUM(CASE WHEN code LIKE '709%' THEN deb-cre END),0) - COALESCE(SUM(CASE WHEN code LIKE '74%' THEN deb-cre END),0) AS ingresos,\n        COALESCE(SUM(CASE WHEN code LIKE '69%' THEN deb-cre END),0) AS costo FROM m) e) AS x(a), (SELECT COALESCE(SUM(total_amount), 0) FROM sales_invoice WHERE issued_at >= '2026-11-01' AND issued_at < '2026-12-01') AS y(b)",
+  "columnas": [
+   "c_a",
+   "c_b",
+   "r_dif"
+  ],
+  "filas": [
+   [
+    "3652.35",
+    "4303.80",
+    "-651.45"
+   ]
+  ],
+  "claves": {
+   "c_a": "3652.35",
+   "c_b": "4303.80",
+   "r_dif": "-651.45"
+  },
+  "particion": "reservado"
+ },
+ {
+  "id": "CV2-007",
+  "categoria": "filtro",
+  "tipo": "compuesta",
+  "modulo": "ventas",
+  "nivel": "medio",
+  "pregunta": "Compara lo cobrado con Yape en octubre y en noviembre de 2026.",
+  "historial": [],
+  "esperado": "respondida",
+  "agrupada": false,
+  "sql_referencia": "SELECT a AS c_a, b AS c_b, b - a AS r_dif, ROUND((b - a) * 100.0 / NULLIF(a, 0), 2) AS r_var FROM (SELECT COALESCE(SUM(sp.amount), 0) FROM sales_payment sp JOIN payment_type pt ON pt.id = sp.payment_type_id WHERE pt.name = 'Yape' AND sp.paid_at >= '2026-10-01' AND sp.paid_at < '2026-11-01') AS x(a), (SELECT COALESCE(SUM(sp.amount), 0) FROM sales_payment sp JOIN payment_type pt ON pt.id = sp.payment_type_id WHERE pt.name = 'Yape' AND sp.paid_at >= '2026-11-01' AND sp.paid_at < '2026-12-01') AS y(b)",
+  "columnas": [
+   "c_a",
+   "c_b",
+   "r_dif",
+   "r_var"
+  ],
+  "filas": [
+   [
+    "9.90",
+    "0",
+    "-9.90",
+    "-100.00"
+   ]
+  ],
+  "claves": {
+   "c_a": "9.90",
+   "c_b": "0",
+   "r_dif": "-9.90",
+   "r_var": "-100.00"
+  },
+  "particion": "reservado"
+ },
+ {
+  "id": "CV2-010",
+  "categoria": "filtro",
+  "tipo": "compuesta",
+  "modulo": "compras",
+  "nivel": "dificil",
+  "pregunta": "¿Qué porcentaje de las compras sin comprobante de 2026 correspondió a servicios para eventos?",
+  "historial": [],
+  "esperado": "respondida",
+  "agrupada": false,
+  "sql_referencia": "SELECT p AS c_parte, t AS c_total, ROUND(p * 100.0 / NULLIF(t, 0), 2) AS r_pct FROM (SELECT COALESCE(SUM(amount_paid), 0) FROM informal_purchase WHERE annulled = FALSE AND expense_category = 'EventServices' AND date >= '2026-01-01' AND date < '2027-01-01') AS x(p), (SELECT COALESCE(SUM(amount_paid), 0) FROM informal_purchase WHERE annulled = FALSE  AND date >= '2026-01-01' AND date < '2027-01-01') AS y(t)",
+  "columnas": [
+   "c_parte",
+   "c_total",
+   "r_pct"
+  ],
+  "filas": [
+   [
+    "300.00",
+    "1685.00",
+    "17.80"
+   ]
+  ],
+  "claves": {
+   "c_parte": "300.00",
+   "c_total": "1685.00",
+   "r_pct": "17.80"
+  },
+  "particion": "reservado"
+ },
+ {
+  "id": "CV2-013",
+  "categoria": "filtro",
+  "tipo": "compuesta",
+  "modulo": "contabilidad",
+  "nivel": "dificil",
+  "pregunta": "Compara el haber registrado en la cuenta 701 en octubre y en noviembre de 2026.",
+  "historial": [],
+  "esperado": "respondida",
+  "agrupada": false,
+  "sql_referencia": "SELECT a AS c_a, b AS c_b, b - a AS r_dif, ROUND((b - a) * 100.0 / NULLIF(a, 0), 2) AS r_var FROM (SELECT COALESCE(SUM(d.credit), 0) FROM journal_entry_detail d JOIN journal_entry e ON e.id = d.entry_id JOIN accounting_account a ON a.id = d.account_id WHERE e.status = TRUE AND a.code LIKE '701%' AND e.entry_date >= '2026-10-01' AND e.entry_date < '2026-11-01') AS x(a), (SELECT COALESCE(SUM(d.credit), 0) FROM journal_entry_detail d JOIN journal_entry e ON e.id = d.entry_id JOIN accounting_account a ON a.id = d.account_id WHERE e.status = TRUE AND a.code LIKE '701%' AND e.entry_date >= '2026-11-01' AND e.entry_date < '2026-12-01') AS y(b)",
+  "columnas": [
+   "c_a",
+   "c_b",
+   "r_dif",
+   "r_var"
+  ],
+  "filas": [
+   [
+    "444.23",
+    "3652.35",
+    "3208.12",
+    "722.18"
+   ]
+  ],
+  "claves": {
+   "c_a": "444.23",
+   "c_b": "3652.35",
+   "r_dif": "3208.12",
+   "r_var": "722.18"
+  },
+  "particion": "reservado"
+ },
+ {
+  "id": "CV2-014",
+  "categoria": "filtro",
+  "tipo": "compuesta",
+  "modulo": "caja",
+  "nivel": "medio",
+  "pregunta": "¿Cuánto entró en efectivo según las sesiones de caja de noviembre de 2026 frente a los cobros en efectivo registrados ese mes?",
+  "historial": [],
+  "esperado": "respondida",
+  "agrupada": false,
+  "sql_referencia": "SELECT a AS c_a, b AS c_b, a - b AS r_dif FROM (SELECT COALESCE(SUM(sales_cash), 0) FROM cash_session WHERE opened_at >= '2026-11-01' AND opened_at < '2026-12-01') AS x(a), (SELECT COALESCE(SUM(sp.amount), 0) FROM sales_payment sp JOIN payment_type pt ON pt.id = sp.payment_type_id WHERE pt.name = 'Efectivo' AND sp.paid_at >= '2026-11-01' AND sp.paid_at < '2026-12-01') AS y(b)",
+  "columnas": [
+   "c_a",
+   "c_b",
+   "r_dif"
+  ],
+  "filas": [
+   [
+    "3580.70",
+    "3580.70",
+    "0.00"
+   ]
+  ],
+  "claves": {
+   "c_a": "3580.70",
+   "c_b": "3580.70",
+   "r_dif": "0.00"
+  },
+  "particion": "reservado"
+ },
+ {
+  "id": "CV2-016",
+  "categoria": "agrupada",
+  "tipo": "compuesta",
+  "modulo": "ventas",
+  "nivel": "medio",
+  "pregunta": "¿Cómo cambió lo facturado por tipo de comprobante de octubre a noviembre de 2026?",
+  "historial": [],
+  "esperado": "respondida",
+  "agrupada": true,
+  "sql_referencia": "SELECT COALESCE(x.k, y.k) AS k, x.v AS a, y.v AS b FROM (SELECT voucher_type AS k, SUM(total_amount) AS v FROM sales_invoice WHERE issued_at >= '2026-10-01' AND issued_at < '2026-11-01' GROUP BY voucher_type) x FULL OUTER JOIN (SELECT voucher_type AS k, SUM(total_amount) AS v FROM sales_invoice WHERE issued_at >= '2026-11-01' AND issued_at < '2026-12-01' GROUP BY voucher_type) y ON x.k = y.k ORDER BY 1",
+  "columnas": [
+   "k",
+   "a",
+   "b"
+  ],
+  "filas": [
+   [
+    "Boleta",
+    "486.30",
+    "4303.80"
+   ],
+   [
+    "Factura",
+    "84.90",
+    null
+   ]
+  ],
+  "claves": {
+   "c_boleta__p1": "486.30",
+   "c_boleta__p2": "4303.80",
+   "c_factura__p1": "84.90",
+   "c_factura__p2": null
+  },
+  "particion": "reservado"
+ },
+ {
+  "id": "CV2-017",
+  "categoria": "agrupada",
+  "tipo": "compuesta",
+  "modulo": "pedidos",
+  "nivel": "medio",
+  "pregunta": "Compara la cantidad de pedidos por estado en octubre y en noviembre de 2026.",
+  "historial": [],
+  "esperado": "respondida",
+  "agrupada": true,
+  "sql_referencia": "SELECT COALESCE(x.k, y.k) AS k, x.v AS a, y.v AS b FROM (SELECT status AS k, COUNT(*) AS v FROM sales_order so WHERE ordered_at >= '2026-10-01' AND ordered_at < '2026-11-01' GROUP BY status) x FULL OUTER JOIN (SELECT status AS k, COUNT(*) AS v FROM sales_order so WHERE ordered_at >= '2026-11-01' AND ordered_at < '2026-12-01' GROUP BY status) y ON x.k = y.k ORDER BY 1",
+  "columnas": [
+   "k",
+   "a",
+   "b"
+  ],
+  "filas": [
+   [
+    "Cancelled",
+    1,
+    1
+   ],
+   [
+    "Closed",
+    11,
+    75
+   ],
+   [
+    "Received",
+    null,
+    10
+   ]
+  ],
+  "claves": {
+   "c_cancelled__p1": 1,
+   "c_cancelled__p2": 1,
+   "c_closed__p1": 11,
+   "c_closed__p2": 75,
+   "c_received__p1": null,
+   "c_received__p2": 10
+  },
+  "particion": "reservado"
+ },
+ {
+  "id": "CV2-018",
+  "categoria": "agrupada",
+  "tipo": "compuesta",
+  "modulo": "pedidos",
+  "nivel": "medio",
+  "pregunta": "¿Cuántos pedidos de Mesa y de Llevar hubo en octubre y en noviembre de 2026?",
+  "historial": [],
+  "esperado": "respondida",
+  "agrupada": true,
+  "sql_referencia": "SELECT COALESCE(x.k, y.k) AS k, x.v AS a, y.v AS b FROM (SELECT order_type AS k, COUNT(*) AS v FROM sales_order so WHERE ordered_at >= '2026-10-01' AND ordered_at < '2026-11-01' GROUP BY order_type) x FULL OUTER JOIN (SELECT order_type AS k, COUNT(*) AS v FROM sales_order so WHERE ordered_at >= '2026-11-01' AND ordered_at < '2026-12-01' GROUP BY order_type) y ON x.k = y.k ORDER BY 1",
+  "columnas": [
+   "k",
+   "a",
+   "b"
+  ],
+  "filas": [
+   [
+    "Llevar",
+    1,
+    25
+   ],
+   [
+    "Mesa",
+    11,
+    61
+   ]
+  ],
+  "claves": {
+   "c_llevar__p1": 1,
+   "c_llevar__p2": 25,
+   "c_mesa__p1": 11,
+   "c_mesa__p2": 61
+  },
+  "particion": "reservado"
+ },
+ {
+  "id": "CV2-019",
+  "categoria": "agrupada",
+  "tipo": "compuesta",
+  "modulo": "pedidos",
+  "nivel": "dificil",
+  "pregunta": "Compara cuántos pedidos atendió cada mesa en octubre y en noviembre de 2026.",
+  "historial": [],
+  "esperado": "respondida",
+  "agrupada": true,
+  "sql_referencia": "SELECT COALESCE(x.k, y.k) AS k, x.v AS a, y.v AS b FROM (SELECT dt.number AS k, COUNT(*) AS v FROM order_table ot JOIN dining_table dt ON dt.id = ot.table_id JOIN sales_order so ON so.id = ot.order_id WHERE so.ordered_at >= '2026-10-01' AND so.ordered_at < '2026-11-01' GROUP BY dt.number) x FULL OUTER JOIN (SELECT dt.number AS k, COUNT(*) AS v FROM order_table ot JOIN dining_table dt ON dt.id = ot.table_id JOIN sales_order so ON so.id = ot.order_id WHERE so.ordered_at >= '2026-11-01' AND so.ordered_at < '2026-12-01' GROUP BY dt.number) y ON x.k = y.k ORDER BY 1",
+  "columnas": [
+   "k",
+   "a",
+   "b"
+  ],
+  "filas": [
+   [
+    1,
+    6,
+    53
+   ],
+   [
+    2,
+    3,
+    7
+   ],
+   [
+    3,
+    1,
+    null
+   ],
+   [
+    4,
+    1,
+    1
+   ],
+   [
+    99,
+    1,
+    null
+   ]
+  ],
+  "claves": {
+   "c_1__p1": 6,
+   "c_1__p2": 53,
+   "c_2__p1": 3,
+   "c_2__p2": 7,
+   "c_3__p1": 1,
+   "c_3__p2": null,
+   "c_4__p1": 1,
+   "c_4__p2": 1,
+   "c_99__p1": 1,
+   "c_99__p2": null
+  },
+  "particion": "reservado"
+ },
+ {
+  "id": "CV2-022",
+  "categoria": "rango",
+  "tipo": "compuesta",
+  "modulo": "ventas",
+  "nivel": "medio",
+  "pregunta": "¿Cuánto se facturó en total de agosto a noviembre de 2026?",
+  "historial": [],
+  "esperado": "respondida",
+  "agrupada": false,
+  "sql_referencia": "SELECT v AS c_valor FROM (SELECT COALESCE(SUM(total_amount), 0) FROM sales_invoice WHERE issued_at >= '2026-08-01' AND issued_at < '2026-12-01') AS x(v)",
+  "columnas": [
+   "c_valor"
+  ],
+  "filas": [
+   [
+    "5205.00"
+   ]
+  ],
+  "claves": {
+   "c_valor": "5205.00"
+  },
+  "particion": "reservado"
+ },
+ {
+  "id": "CV2-023",
+  "categoria": "rango",
+  "tipo": "compuesta",
+  "modulo": "ventas",
+  "nivel": "dificil",
+  "pregunta": "Dame lo cobrado mes a mes de agosto a noviembre de 2026.",
+  "historial": [],
+  "esperado": "respondida",
+  "agrupada": false,
+  "sql_referencia": "SELECT v0 AS c_0, v1 AS c_1, v2 AS c_2, v3 AS c_3 FROM (SELECT COALESCE(SUM(amount), 0) FROM sales_payment WHERE paid_at >= '2026-08-01' AND paid_at < '2026-09-01') AS t0(v0), (SELECT COALESCE(SUM(amount), 0) FROM sales_payment WHERE paid_at >= '2026-09-01' AND paid_at < '2026-10-01') AS t1(v1), (SELECT COALESCE(SUM(amount), 0) FROM sales_payment WHERE paid_at >= '2026-10-01' AND paid_at < '2026-11-01') AS t2(v2), (SELECT COALESCE(SUM(amount), 0) FROM sales_payment WHERE paid_at >= '2026-11-01' AND paid_at < '2026-12-01') AS t3(v3)",
+  "columnas": [
+   "c_0",
+   "c_1",
+   "c_2",
+   "c_3"
+  ],
+  "filas": [
+   [
+    "165.00",
+    "165.00",
+    "571.20",
+    "4303.80"
+   ]
+  ],
+  "claves": {
+   "c_0": "165.00",
+   "c_1": "165.00",
+   "c_2": "571.20",
+   "c_3": "4303.80"
+  },
+  "particion": "reservado"
+ },
+ {
+  "id": "CV2-025",
+  "categoria": "rango",
+  "tipo": "compuesta",
+  "modulo": "pedidos",
+  "nivel": "medio",
+  "pregunta": "¿Cuántos pedidos se registraron durante los últimos seis meses?",
+  "historial": [],
+  "esperado": "respondida",
+  "agrupada": false,
+  "sql_referencia": "SELECT v AS c_valor FROM (SELECT COUNT(*) FROM sales_order WHERE ordered_at >= '2026-06-01' AND ordered_at < '2026-11-27' ) AS x(v)",
+  "columnas": [
+   "c_valor"
+  ],
+  "filas": [
+   [
+    106
+   ]
+  ],
+  "claves": {
+   "c_valor": 106
+  },
+  "particion": "reservado"
+ },
+ {
+  "id": "CV2-028",
+  "categoria": "rango",
+  "tipo": "compuesta",
+  "modulo": "compras",
+  "nivel": "dificil",
+  "pregunta": "Compara las compras con comprobante del trimestre anterior con las de octubre de 2026.",
+  "historial": [],
+  "esperado": "respondida",
+  "agrupada": false,
+  "sql_referencia": "SELECT a AS c_a, b AS c_b, b - a AS r_dif, ROUND((b - a) * 100.0 / NULLIF(a, 0), 2) AS r_var FROM (SELECT COALESCE(SUM(total_amount), 0) FROM purchase_invoice WHERE active = TRUE AND issued_at >= '2026-07-01' AND issued_at < '2026-10-01') AS x(a), (SELECT COALESCE(SUM(total_amount), 0) FROM purchase_invoice WHERE active = TRUE AND issued_at >= '2026-10-01' AND issued_at < '2026-11-01') AS y(b)",
+  "columnas": [
+   "c_a",
+   "c_b",
+   "r_dif",
+   "r_var"
+  ],
+  "filas": [
+   [
+    "708.00",
+    "2129.01",
+    "1421.01",
+    "200.71"
+   ]
+  ],
+  "claves": {
+   "c_a": "708.00",
+   "c_b": "2129.01",
+   "r_dif": "1421.01",
+   "r_var": "200.71"
+  },
+  "particion": "reservado"
+ },
+ {
+  "id": "CV2-030",
+  "categoria": "multimodulo",
+  "tipo": "compuesta",
+  "modulo": "inventario",
+  "nivel": "dificil",
+  "pregunta": "Compara las unidades vendidas según los pedidos con las salidas por venta del kardex en noviembre de 2026.",
+  "historial": [],
+  "esperado": "respondida",
+  "agrupada": false,
+  "sql_referencia": "SELECT a AS c_a, b AS c_b, a - b AS r_dif FROM (SELECT COALESCE(SUM(oi.quantity), 0) FROM order_item oi JOIN sales_order so ON so.id = oi.order_id JOIN product p ON p.id = oi.product_id WHERE so.status <> 'Cancelled' AND so.ordered_at >= '2026-11-01' AND so.ordered_at < '2026-12-01' ) AS x(a), (SELECT COALESCE(SUM(quantity), 0) FROM inventory_movement WHERE movement_type = 'Sale' AND moved_at >= '2026-11-01' AND moved_at < '2026-12-01') AS y(b)",
+  "columnas": [
+   "c_a",
+   "c_b",
+   "r_dif"
+  ],
+  "filas": [
+   [
+    211,
+    "215.00",
+    "-4.00"
+   ]
+  ],
+  "claves": {
+   "c_a": 211,
+   "c_b": "215.00",
+   "r_dif": "-4.00"
+  },
+  "particion": "reservado"
+ },
+ {
+  "id": "CV2-032",
+  "categoria": "simple",
+  "tipo": "compuesta",
+  "modulo": "ventas",
+  "nivel": "facil",
+  "pregunta": "¿Cuál fue el total facturado en octubre de 2026?",
+  "historial": [],
+  "esperado": "simple",
+  "agrupada": false,
+  "sql_referencia": "SELECT v AS c_valor FROM (SELECT COALESCE(SUM(total_amount), 0) FROM sales_invoice WHERE issued_at >= '2026-10-01' AND issued_at < '2026-11-01') AS x(v)",
+  "columnas": [
+   "c_valor"
+  ],
+  "filas": [
+   [
+    "571.20"
+   ]
+  ],
+  "claves": {
+   "c_valor": "571.20"
+  },
+  "particion": "reservado"
+ },
+ {
+  "id": "CV2-036",
+  "categoria": "aclaracion",
+  "tipo": "compuesta",
+  "modulo": "ventas",
+  "nivel": "medio",
+  "pregunta": "Compara los cobros por medio de pago.",
+  "historial": [],
+  "esperado": "aclaracion",
+  "agrupada": false,
+  "sql_referencia": "SELECT 1 AS ninguno",
+  "columnas": [
+   "ninguno"
+  ],
+  "filas": [
+   [
+    1
+   ]
+  ],
+  "claves": {},
+  "particion": "reservado"
+ }
+]
