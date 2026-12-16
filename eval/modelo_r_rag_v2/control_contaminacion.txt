@@ -1,0 +1,85 @@
+Similitud de cada pregunta con las 350 del benchmark y las 110 del conjunto especializado.
+Umbral: SequenceMatcher > 0.85 o Jaccard de palabras > 0.7 → excluida.
+RAG-001	sim=0.84	jaccard=0.57	mas_parecida=ESP:ESP-044
+RAG-002	sim=0.85	jaccard=0.55	mas_parecida=BENCH:TEST-281
+RAG-004	sim=0.65	jaccard=0.54	mas_parecida=ESP:ESP-108
+RAG-006	sim=0.72	jaccard=0.70	mas_parecida=BENCH:TEST-318
+RAG-007	sim=0.77	jaccard=0.33	mas_parecida=ESP:ESP-043
+RAG-008	sim=0.92	jaccard=0.60	mas_parecida=ESP:ESP-048
+RAG-009	sim=0.49	jaccard=0.33	mas_parecida=ESP:ESP-041
+RAG-011	sim=0.89	jaccard=0.67	mas_parecida=ESP:ESP-042
+RAG-013	sim=0.87	jaccard=0.75	mas_parecida=ESP:ESP-098
+RAG-014	sim=0.52	jaccard=0.33	mas_parecida=ESP:ESP-045
+RAG-015	sim=0.77	jaccard=0.40	mas_parecida=ESP:ESP-101
+RAG-016	sim=0.55	jaccard=0.36	mas_parecida=BENCH:TEST-287
+RAG-017	sim=0.73	jaccard=0.20	mas_parecida=ESP:ESP-105
+RAG-018	sim=0.56	jaccard=0.21	mas_parecida=ESP:ESP-102
+RAG-019	sim=0.74	jaccard=0.54	mas_parecida=ESP:ESP-101
+RAG-020	sim=0.74	jaccard=0.40	mas_parecida=ESP:ESP-100
+RAG-021	sim=0.65	jaccard=0.33	mas_parecida=ESP:ESP-110
+RAG-022	sim=0.68	jaccard=0.36	mas_parecida=ESP:ESP-103
+RAG-023	sim=0.66	jaccard=0.54	mas_parecida=BENCH:TEST-319
+RAG-024	sim=0.45	jaccard=0.23	mas_parecida=BENCH:TEST-119
+RAG-025	sim=0.58	jaccard=0.38	mas_parecida=BENCH:TEST-289
+RAG-026	sim=0.76	jaccard=0.56	mas_parecida=BENCH:TEST-316
+RAG-027	sim=1.00	jaccard=1.00	mas_parecida=ESP:ESP-061
+RAG-028	sim=0.76	jaccard=0.36	mas_parecida=BENCH:TEST-281
+RAG-029	sim=0.94	jaccard=0.83	mas_parecida=ESP:ESP-058
+RAG-030	sim=0.53	jaccard=0.21	mas_parecida=BENCH:TEST-294
+RAG-031	sim=0.74	jaccard=0.46	mas_parecida=ESP:ESP-064
+RAG-032	sim=0.39	jaccard=0.35	mas_parecida=ESP:ESP-103
+RAG-033	sim=0.70	jaccard=0.36	mas_parecida=ESP:ESP-110
+RAG-034	sim=0.71	jaccard=0.36	mas_parecida=ESP:ESP-064
+RAG-035	sim=0.57	jaccard=0.38	mas_parecida=BENCH:TEST-283
+RAG-036	sim=0.85	jaccard=0.50	mas_parecida=ESP:ESP-062
+RAG-037	sim=0.49	jaccard=0.33	mas_parecida=BENCH:TEST-207
+RAG-038	sim=0.78	jaccard=0.64	mas_parecida=ESP:ESP-071
+RAG-039	sim=0.57	jaccard=0.30	mas_parecida=ESP:ESP-063
+RAG-040	sim=0.82	jaccard=0.67	mas_parecida=ESP:ESP-075
+RAG-041	sim=0.45	jaccard=0.14	mas_parecida=BENCH:TEST-025
+RAG-042	sim=0.56	jaccard=0.17	mas_parecida=ESP:ESP-105
+RAG-043	sim=0.64	jaccard=0.58	mas_parecida=ESP:ESP-071
+RAG-044	sim=0.93	jaccard=0.88	mas_parecida=ESP:ESP-080
+RAG-045	sim=0.56	jaccard=0.46	mas_parecida=BENCH:TEST-328
+RAG-046	sim=0.73	jaccard=0.50	mas_parecida=ESP:ESP-085
+RAG-047	sim=0.49	jaccard=0.20	mas_parecida=BENCH:TEST-165
+RAG-048	sim=0.75	jaccard=0.57	mas_parecida=ESP:ESP-084
+RAG-049	sim=0.89	jaccard=0.67	mas_parecida=ESP:ESP-090
+RAG-050	sim=0.75	jaccard=0.40	mas_parecida=ESP:ESP-044
+RAG-052	sim=0.75	jaccard=0.50	mas_parecida=ESP:ESP-093
+RAG-053	sim=0.93	jaccard=0.89	mas_parecida=ESP:ESP-091
+RAG-054	sim=0.91	jaccard=0.89	mas_parecida=ESP:ESP-097
+RAG-055	sim=0.59	jaccard=0.43	mas_parecida=ESP:ESP-093
+RAG-056	sim=0.52	jaccard=0.40	mas_parecida=ESP:ESP-091
+RAG-058	sim=0.76	jaccard=0.38	mas_parecida=ESP:ESP-092
+RAG-059	sim=0.65	jaccard=0.29	mas_parecida=ESP:ESP-092
+RAG-060	sim=0.79	jaccard=0.40	mas_parecida=ESP:ESP-015
+RAG-061	sim=0.83	jaccard=0.55	mas_parecida=BENCH:TEST-344
+RAG-062	sim=0.67	jaccard=0.42	mas_parecida=BENCH:TEST-311
+RAG-063	sim=0.77	jaccard=0.44	mas_parecida=ESP:ESP-028
+RAG-064	sim=0.64	jaccard=0.29	mas_parecida=BENCH:TEST-347
+RAG-065	sim=0.61	jaccard=0.45	mas_parecida=ESP:ESP-015
+RAG-066	sim=0.72	jaccard=0.31	mas_parecida=ESP:ESP-032
+RAG-067	sim=0.53	jaccard=0.25	mas_parecida=BENCH:TEST-209
+RAG-068	sim=0.55	jaccard=0.36	mas_parecida=ESP:ESP-016
+RAG-069	sim=0.67	jaccard=0.50	mas_parecida=ESP:ESP-015
+RAG-070	sim=0.67	jaccard=0.25	mas_parecida=ESP:ESP-089
+RAG-071	sim=0.56	jaccard=0.43	mas_parecida=BENCH:TEST-312
+
+Descartes:
+RAG-003	sin filas o solo ceros
+RAG-005	sin filas o solo ceros
+RAG-008	contaminación (sim 0.92, jaccard 0.60, ESP-048)
+RAG-010	sin filas o solo ceros
+RAG-011	contaminación (sim 0.89, jaccard 0.67, ESP-042)
+RAG-012	sin filas o solo ceros
+RAG-013	contaminación (sim 0.87, jaccard 0.75, ESP-098)
+RAG-027	contaminación (sim 1.00, jaccard 1.00, ESP-061)
+RAG-029	contaminación (sim 0.94, jaccard 0.83, ESP-058)
+RAG-036	contaminación (sim 0.85, jaccard 0.50, ESP-062)
+RAG-044	contaminación (sim 0.93, jaccard 0.88, ESP-080)
+RAG-049	contaminación (sim 0.89, jaccard 0.67, ESP-090)
+RAG-051	sin filas o solo ceros
+RAG-053	contaminación (sim 0.93, jaccard 0.89, ESP-091)
+RAG-054	contaminación (sim 0.91, jaccard 0.89, ESP-097)
+RAG-057	empate en la clave del LIMIT

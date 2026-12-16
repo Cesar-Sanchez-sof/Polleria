@@ -1,0 +1,39 @@
+{
+ "proposito": "reservado de la optimización integral sin entrenamiento",
+ "bd": {
+  "now": "2026-11-26 04:15:22.411235+00",
+  "read_only": "on"
+ },
+ "total": 34,
+ "descartes": [
+  [
+   "INT-016",
+   "sin filas o solo ceros"
+  ],
+  [
+   "INT-018",
+   "contaminación (sim 0.86, jaccard 0.62, modelo_r_especializado:ESP-098)"
+  ],
+  [
+   "INT-020",
+   "contaminación (sim 0.75, jaccard 0.73, modelo_r_sin_entrenamiento:SE-006)"
+  ],
+  [
+   "INT-031",
+   "contaminación (sim 0.73, jaccard 0.75, modelo_r_especializado:ESP-007)"
+  ],
+  [
+   "INT-034",
+   "contaminación (sim 0.84, jaccard 0.71, modelo_r_especializado:ESP-006)"
+  ],
+  [
+   "INT-037",
+   "sin filas o solo ceros"
+  ],
+  [
+   "INT-041",
+   "contaminación (sim 0.82, jaccard 0.86, modelo_r_especializado:ESP-001)"
+  ]
+ ],
+ "fecha_referencia_lima": "2026-11-26"
+}

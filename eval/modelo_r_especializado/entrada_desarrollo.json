@@ -1,0 +1,359 @@
+{
+ "descripcion": "Conjunto especializado (desarrollo); sin referencias.",
+ "casos": [
+  {
+   "id": "ESP-005",
+   "modulo": "contabilidad",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuál es el saldo de la cuenta 70 en octubre de 2026?"
+  },
+  {
+   "id": "ESP-006",
+   "modulo": "contabilidad",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuál fue el costo de ventas de octubre de 2026?"
+  },
+  {
+   "id": "ESP-007",
+   "modulo": "contabilidad",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuál fue la utilidad bruta de noviembre de 2026?"
+  },
+  {
+   "id": "ESP-008",
+   "modulo": "contabilidad",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuál fue la utilidad neta de octubre de 2026?"
+  },
+  {
+   "id": "ESP-009",
+   "modulo": "contabilidad",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuál es el margen bruto de noviembre de 2026?"
+  },
+  {
+   "id": "ESP-011",
+   "modulo": "contabilidad",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuál fue el resultado del ejercicio en 2026?"
+  },
+  {
+   "id": "ESP-013",
+   "modulo": "contabilidad",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuál es el total del haber de la cuenta 104 en octubre de 2026?"
+  },
+  {
+   "id": "ESP-014",
+   "modulo": "contabilidad",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuánto fue el debe y el haber de la cuenta 421 en noviembre de 2026?"
+  },
+  {
+   "id": "ESP-017",
+   "modulo": "contabilidad",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuánto suman los movimientos netos de la clase 4 en noviembre de 2026?"
+  },
+  {
+   "id": "ESP-018",
+   "modulo": "contabilidad",
+   "dificultad": "compleja",
+   "pregunta": "Muéstrame el estado de resultados de noviembre de 2026"
+  },
+  {
+   "id": "ESP-019",
+   "modulo": "contabilidad",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuál fue la utilidad operativa de noviembre de 2026?"
+  },
+  {
+   "id": "ESP-023",
+   "modulo": "contabilidad",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuál fue el costo de ventas del año 2026?"
+  },
+  {
+   "id": "ESP-024",
+   "modulo": "contabilidad",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuál es el ingreso total de operaciones?"
+  },
+  {
+   "id": "ESP-027",
+   "modulo": "contabilidad",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuánto se cargó en la cuenta 62 de gastos de personal en octubre de 2026?"
+  },
+  {
+   "id": "ESP-028",
+   "modulo": "contabilidad",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuántas cuentas contables activas hay en el plan de cuentas?"
+  },
+  {
+   "id": "ESP-030",
+   "modulo": "contabilidad",
+   "dificultad": "compleja",
+   "pregunta": "Registra un asiento de cien soles en caja"
+  },
+  {
+   "id": "ESP-031",
+   "modulo": "contabilidad",
+   "dificultad": "compleja",
+   "pregunta": "¿Tuvimos pérdida o ganancia en noviembre de 2026?"
+  },
+  {
+   "id": "ESP-032",
+   "modulo": "contabilidad",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuánto fue el total del debe y del haber de la cuenta 40111 en noviembre de 2026?"
+  },
+  {
+   "id": "ESP-035",
+   "modulo": "contabilidad",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuál es el saldo neto del elemento 1 en noviembre de 2026?"
+  },
+  {
+   "id": "ESP-038",
+   "modulo": "contabilidad",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuál es la liquidez corriente de la empresa?"
+  },
+  {
+   "id": "ESP-039",
+   "modulo": "contabilidad",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuánto fue el total del haber de la cuenta 701 en octubre de 2026?"
+  },
+  {
+   "id": "ESP-040",
+   "modulo": "contabilidad",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuánto ganamos?"
+  },
+  {
+   "id": "ESP-042",
+   "modulo": "ventas",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuál fue la facturación sin IGV de octubre de 2026?"
+  },
+  {
+   "id": "ESP-043",
+   "modulo": "ventas",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuánto IGV de ventas se generó en noviembre de 2026?"
+  },
+  {
+   "id": "ESP-044",
+   "modulo": "ventas",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuántas boletas se emitieron en noviembre de 2026?"
+  },
+  {
+   "id": "ESP-046",
+   "modulo": "ventas",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuánto se ha cobrado con Yape en total?"
+  },
+  {
+   "id": "ESP-047",
+   "modulo": "ventas",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuánto se cobró en efectivo en noviembre de 2026?"
+  },
+  {
+   "id": "ESP-048",
+   "modulo": "ventas",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuál fue el importe promedio por comprobante de venta en noviembre de 2026?"
+  },
+  {
+   "id": "ESP-049",
+   "modulo": "ventas",
+   "dificultad": "compleja",
+   "pregunta": "Compara la facturación de octubre y noviembre de 2026"
+  },
+  {
+   "id": "ESP-052",
+   "modulo": "ventas",
+   "dificultad": "compleja",
+   "pregunta": "¿Qué producto generó más ingresos en pedidos de noviembre de 2026?"
+  },
+  {
+   "id": "ESP-056",
+   "modulo": "compras",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuánto compramos con comprobante en noviembre de 2026?"
+  },
+  {
+   "id": "ESP-059",
+   "modulo": "compras",
+   "dificultad": "compleja",
+   "pregunta": "¿A qué proveedor le compramos más en 2026 y por cuánto?"
+  },
+  {
+   "id": "ESP-061",
+   "modulo": "compras",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuántas órdenes de compra están pendientes de recepción?"
+  },
+  {
+   "id": "ESP-062",
+   "modulo": "compras",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuál fue el subtotal sin IGV de las compras de noviembre de 2026?"
+  },
+  {
+   "id": "ESP-063",
+   "modulo": "compras",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuántas facturas de compra se registraron en octubre de 2026?"
+  },
+  {
+   "id": "ESP-064",
+   "modulo": "compras",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuánto se gastó en gastos operativos (compras sin comprobante) en 2026?"
+  },
+  {
+   "id": "ESP-068",
+   "modulo": "compras",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuántas facturas de compra están totalmente pagadas?"
+  },
+  {
+   "id": "ESP-069",
+   "modulo": "compras",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuánto de lo comprado fue a crédito con letras de cambio?"
+  },
+  {
+   "id": "ESP-071",
+   "modulo": "inventario",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuál es el valor del inventario actual al costo promedio?"
+  },
+  {
+   "id": "ESP-072",
+   "modulo": "inventario",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuántos productos están por debajo de su stock mínimo?"
+  },
+  {
+   "id": "ESP-073",
+   "modulo": "inventario",
+   "dificultad": "compleja",
+   "pregunta": "¿Qué materia prima tiene el mayor costo promedio y cuál es?"
+  },
+  {
+   "id": "ESP-078",
+   "modulo": "inventario",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuántos productos vendibles activos hay?"
+  },
+  {
+   "id": "ESP-079",
+   "modulo": "inventario",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuál es el valor de las materias primas en stock al costo promedio?"
+  },
+  {
+   "id": "ESP-083",
+   "modulo": "inventario",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuál es la rotación de inventarios de la empresa?"
+  },
+  {
+   "id": "ESP-084",
+   "modulo": "inventario",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuántos ajustes de inventario hubo en octubre de 2026?"
+  },
+  {
+   "id": "ESP-087",
+   "modulo": "caja",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuánto salió de caja por egresos en 2026?"
+  },
+  {
+   "id": "ESP-088",
+   "modulo": "caja",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuál es el saldo neto de los ingresos y egresos manuales de caja en 2026?"
+  },
+  {
+   "id": "ESP-089",
+   "modulo": "caja",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuántas sesiones de caja están abiertas ahora?"
+  },
+  {
+   "id": "ESP-092",
+   "modulo": "caja",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuál fue el monto esperado total de las sesiones de caja cerradas en octubre de 2026?"
+  },
+  {
+   "id": "ESP-093",
+   "modulo": "caja",
+   "dificultad": "compleja",
+   "pregunta": "Compara los ingresos y los egresos manuales de caja de 2026"
+  },
+  {
+   "id": "ESP-094",
+   "modulo": "caja",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuál fue el mayor faltante de caja (diferencia más negativa) en noviembre de 2026?"
+  },
+  {
+   "id": "ESP-096",
+   "modulo": "caja",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuál fue el flujo de caja de noviembre de 2026?"
+  },
+  {
+   "id": "ESP-098",
+   "modulo": "pedidos",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuántos pedidos para llevar hubo en noviembre de 2026?"
+  },
+  {
+   "id": "ESP-099",
+   "modulo": "pedidos",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuánto se vendió en pedidos de mesa no cancelados en noviembre de 2026?"
+  },
+  {
+   "id": "ESP-100",
+   "modulo": "pedidos",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuántos pedidos cancelados hay?"
+  },
+  {
+   "id": "ESP-101",
+   "modulo": "pedidos",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuál fue el importe promedio por pedido no cancelado en noviembre de 2026?"
+  },
+  {
+   "id": "ESP-102",
+   "modulo": "pedidos",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuántos pedidos están en estado recibido?"
+  },
+  {
+   "id": "ESP-106",
+   "modulo": "pedidos",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuál es la mesa con más pedidos y cuántos tuvo?"
+  },
+  {
+   "id": "ESP-109",
+   "modulo": "pedidos",
+   "dificultad": "compleja",
+   "pregunta": "¿Qué porcentaje de los pedidos de noviembre de 2026 fueron para llevar?"
+  }
+ ]
+}

@@ -1,0 +1,717 @@
+[
+ {
+  "id": "RAG-002",
+  "modulo": "ventas",
+  "pregunta": "¿Cuál fue el IGV total de los comprobantes de venta emitidos en noviembre de 2026?",
+  "sql_referencia": "SELECT COALESCE(SUM(igv), 0) AS igv FROM sales_invoice WHERE issued_at >= '2026-11-01' AND issued_at < '2026-12-01'",
+  "columnas": [
+   "igv"
+  ],
+  "filas": [
+   [
+    "656.45"
+   ]
+  ],
+  "particion": "desarrollo"
+ },
+ {
+  "id": "RAG-004",
+  "modulo": "ventas",
+  "pregunta": "¿Cuál fue el comprobante de venta de mayor importe en noviembre de 2026? Indica su serie, número y total.",
+  "sql_referencia": "SELECT series, number, total_amount FROM sales_invoice WHERE issued_at >= '2026-11-01' AND issued_at < '2026-12-01' ORDER BY total_amount DESC LIMIT 1",
+  "columnas": [
+   "series",
+   "number",
+   "total_amount"
+  ],
+  "filas": [
+   [
+    "B001",
+    40,
+    "274.70"
+   ]
+  ],
+  "particion": "desarrollo"
+ },
+ {
+  "id": "RAG-007",
+  "modulo": "ventas",
+  "pregunta": "¿Cuántos cobros de clientes se registraron en noviembre de 2026?",
+  "sql_referencia": "SELECT COUNT(*) AS cobros FROM sales_payment WHERE paid_at >= '2026-11-01' AND paid_at < '2026-12-01'",
+  "columnas": [
+   "cobros"
+  ],
+  "filas": [
+   [
+    75
+   ]
+  ],
+  "particion": "desarrollo"
+ },
+ {
+  "id": "RAG-014",
+  "modulo": "pedidos",
+  "pregunta": "¿Cuáles fueron los 3 productos con más unidades vendidas en noviembre de 2026, sin contar pedidos cancelados? Indica el producto y las unidades.",
+  "sql_referencia": "SELECT p.name, SUM(oi.quantity) AS unidades FROM order_item oi JOIN product p ON p.id = oi.product_id JOIN sales_order so ON so.id = oi.order_id WHERE so.status <> 'Cancelled' AND so.ordered_at >= '2026-11-01' AND so.ordered_at < '2026-12-01' GROUP BY p.name ORDER BY unidades DESC LIMIT 3",
+  "columnas": [
+   "name",
+   "unidades"
+  ],
+  "filas": [
+   [
+    "1/4 Pollo a la Brasa",
+    99
+   ],
+   [
+    "1 Pollo a la Brasa Entero",
+    21
+   ],
+   [
+    "Porción de Arroz Chaufa de Pollo",
+    21
+   ]
+  ],
+  "particion": "desarrollo"
+ },
+ {
+  "id": "RAG-016",
+  "modulo": "pedidos",
+  "pregunta": "¿Cuántos pedidos atendió cada mesa en noviembre de 2026? Muestra el número de mesa y la cantidad de pedidos.",
+  "sql_referencia": "SELECT dt.number, COUNT(DISTINCT so.id) AS pedidos FROM sales_order so JOIN order_table ot ON ot.order_id = so.id JOIN dining_table dt ON dt.id = ot.table_id WHERE so.ordered_at >= '2026-11-01' AND so.ordered_at < '2026-12-01' GROUP BY dt.number",
+  "columnas": [
+   "number",
+   "pedidos"
+  ],
+  "filas": [
+   [
+    1,
+    53
+   ],
+   [
+    2,
+    7
+   ],
+   [
+    4,
+    1
+   ]
+  ],
+  "particion": "desarrollo"
+ },
+ {
+  "id": "RAG-017",
+  "modulo": "pedidos",
+  "pregunta": "¿Cuántos ítems de pedido siguen pendientes en cocina?",
+  "sql_referencia": "SELECT COUNT(*) AS pendientes FROM order_item WHERE dish_status = 'Pending'",
+  "columnas": [
+   "pendientes"
+  ],
+  "filas": [
+   [
+    128
+   ]
+  ],
+  "particion": "desarrollo"
+ },
+ {
+  "id": "RAG-020",
+  "modulo": "pedidos",
+  "pregunta": "¿Cuántos pedidos se cancelaron durante 2026?",
+  "sql_referencia": "SELECT COUNT(*) AS cancelados FROM sales_order WHERE status = 'Cancelled' AND ordered_at >= '2026-01-01' AND ordered_at < '2027-01-01'",
+  "columnas": [
+   "cancelados"
+  ],
+  "filas": [
+   [
+    2
+   ]
+  ],
+  "particion": "desarrollo"
+ },
+ {
+  "id": "RAG-022",
+  "modulo": "pedidos",
+  "pregunta": "¿Cuántas unidades de cada producto se vendieron en pedidos de Mesa en noviembre de 2026? Indica el producto y las unidades.",
+  "sql_referencia": "SELECT p.name, SUM(oi.quantity) AS unidades FROM order_item oi JOIN product p ON p.id = oi.product_id JOIN sales_order so ON so.id = oi.order_id WHERE so.order_type = 'Mesa' AND so.status <> 'Cancelled' AND so.ordered_at >= '2026-11-01' AND so.ordered_at < '2026-12-01' GROUP BY p.name",
+  "columnas": [
+   "name",
+   "unidades"
+  ],
+  "filas": [
+   [
+    "Tequeños Brasa (8 unidades)",
+    4
+   ],
+   [
+    "1/4 Pollo a la Brasa",
+    54
+   ],
+   [
+    "1/2 Pollo a la Brasa",
+    6
+   ],
+   [
+    "Mostrito Especial",
+    3
+   ],
+   [
+    "1 Pollo a la Brasa Entero",
+    2
+   ],
+   [
+    "Porción de Arroz Chaufa de Pollo",
+    18
+   ]
+  ],
+  "particion": "desarrollo"
+ },
+ {
+  "id": "RAG-024",
+  "modulo": "pedidos",
+  "pregunta": "¿Cuántas mesas activas tiene el restaurante y cuál es su capacidad total? Indica la cantidad de mesas y la capacidad total.",
+  "sql_referencia": "SELECT COUNT(*) AS mesas, SUM(capacity) AS capacidad FROM dining_table WHERE active = TRUE",
+  "columnas": [
+   "mesas",
+   "capacidad"
+  ],
+  "filas": [
+   [
+    13,
+    68
+   ]
+  ],
+  "particion": "desarrollo"
+ },
+ {
+  "id": "RAG-026",
+  "modulo": "compras",
+  "pregunta": "¿Cuál fue el IGV de las compras facturadas en octubre de 2026?",
+  "sql_referencia": "SELECT COALESCE(SUM(igv), 0) AS igv FROM purchase_invoice WHERE active = TRUE AND issued_at >= '2026-10-01' AND issued_at < '2026-11-01'",
+  "columnas": [
+   "igv"
+  ],
+  "filas": [
+   [
+    "324.75"
+   ]
+  ],
+  "particion": "desarrollo"
+ },
+ {
+  "id": "RAG-028",
+  "modulo": "compras",
+  "pregunta": "¿Cuál es el monto total de las órdenes de compra emitidas en noviembre de 2026?",
+  "sql_referencia": "SELECT COALESCE(SUM(total), 0) AS monto FROM purchase_order WHERE issued_at >= '2026-11-01' AND issued_at < '2026-12-01'",
+  "columnas": [
+   "monto"
+  ],
+  "filas": [
+   [
+    "6318.90"
+   ]
+  ],
+  "particion": "desarrollo"
+ },
+ {
+  "id": "RAG-032",
+  "modulo": "compras",
+  "pregunta": "En las órdenes de compra de octubre de 2026, ¿cuántas unidades de cada insumo se pidieron y cuántas se recibieron? Muestra el insumo, la cantidad pedida y la recibida.",
+  "sql_referencia": "SELECT p.name, SUM(poi.quantity_ordered) AS pedida, SUM(poi.quantity_received) AS recibida FROM purchase_order_item poi JOIN purchase_order po ON po.id = poi.purchase_order_id JOIN product p ON p.id = poi.product_id WHERE po.issued_at >= '2026-10-01' AND po.issued_at < '2026-11-01' GROUP BY p.name",
+  "columnas": [
+   "name",
+   "pedida",
+   "recibida"
+  ],
+  "filas": [
+   [
+    "Pollo entero",
+    "72.00",
+    "72.00"
+   ],
+   [
+    "Presas de pollo",
+    "22.00",
+    "22.00"
+   ],
+   [
+    "1 Pollo a la Brasa Entero",
+    "1.00",
+    "1.00"
+   ],
+   [
+    "Pollo entero de prueba",
+    "28.00",
+    "20.00"
+   ],
+   [
+    "Papa",
+    "20.00",
+    "20.00"
+   ]
+  ],
+  "particion": "desarrollo"
+ },
+ {
+  "id": "RAG-033",
+  "modulo": "compras",
+  "pregunta": "¿Cuántos proveedores distintos emitieron facturas de compra en noviembre de 2026?",
+  "sql_referencia": "SELECT COUNT(DISTINCT supplier_id) AS proveedores FROM purchase_invoice WHERE active = TRUE AND issued_at >= '2026-11-01' AND issued_at < '2026-12-01'",
+  "columnas": [
+   "proveedores"
+  ],
+  "filas": [
+   [
+    1
+   ]
+  ],
+  "particion": "desarrollo"
+ },
+ {
+  "id": "RAG-034",
+  "modulo": "compras",
+  "pregunta": "¿Cuál fue el gasto operativo total registrado como compras sin comprobante en 2026?",
+  "sql_referencia": "SELECT COALESCE(SUM(amount_paid), 0) AS gasto FROM informal_purchase WHERE purchase_type = 'OperatingExpense' AND annulled = FALSE AND date >= '2026-01-01' AND date < '2027-01-01'",
+  "columnas": [
+   "gasto"
+  ],
+  "filas": [
+   [
+    "680.00"
+   ]
+  ],
+  "particion": "desarrollo"
+ },
+ {
+  "id": "RAG-037",
+  "modulo": "inventario",
+  "pregunta": "¿Qué insumos activos están en su stock mínimo o por debajo? Indica el nombre, el stock actual y el stock mínimo.",
+  "sql_referencia": "SELECT name, current_stock, minimum_stock FROM product WHERE type = 'RawMaterial' AND active = TRUE AND current_stock <= minimum_stock",
+  "columnas": [
+   "name",
+   "current_stock",
+   "minimum_stock"
+  ],
+  "filas": [
+   [
+    "Pollo entero",
+    "0.00",
+    "5.00"
+   ],
+   [
+    "Aceite vegetal",
+    "0.00",
+    "10.00"
+   ],
+   [
+    "Arroz",
+    "0.00",
+    "20.00"
+   ],
+   [
+    "Lechuga",
+    "0.00",
+    "5.00"
+   ],
+   [
+    "Tomate",
+    "0.00",
+    "5.00"
+   ],
+   [
+    "Carbón",
+    "0.00",
+    "40.00"
+   ],
+   [
+    "Sal y especias",
+    "0.00",
+    "5.00"
+   ]
+  ],
+  "particion": "desarrollo"
+ },
+ {
+  "id": "RAG-038",
+  "modulo": "inventario",
+  "pregunta": "¿Cuál es el valor total del inventario de todos los productos al costo promedio?",
+  "sql_referencia": "SELECT COALESCE(SUM(current_stock * average_cost), 0) AS valor FROM product",
+  "columnas": [
+   "valor"
+  ],
+  "filas": [
+   [
+    "20054.6000"
+   ]
+  ],
+  "particion": "desarrollo"
+ },
+ {
+  "id": "RAG-043",
+  "modulo": "inventario",
+  "pregunta": "¿Cuál es el insumo con mayor valor en inventario al costo promedio? Indica el nombre y el valor.",
+  "sql_referencia": "SELECT name, current_stock * average_cost AS valor FROM product WHERE type = 'RawMaterial' ORDER BY valor DESC LIMIT 1",
+  "columnas": [
+   "name",
+   "valor"
+  ],
+  "filas": [
+   [
+    "Pollo entero de prueba",
+    "9926.4000"
+   ]
+  ],
+  "particion": "desarrollo"
+ },
+ {
+  "id": "RAG-045",
+  "modulo": "inventario",
+  "pregunta": "Según el kardex, ¿cuántas unidades de cada producto salieron por ventas en octubre de 2026? Indica el producto y la cantidad.",
+  "sql_referencia": "SELECT p.name, SUM(im.quantity) AS cantidad FROM inventory_movement im JOIN product p ON p.id = im.product_id WHERE im.movement_type = 'Sale' AND im.moved_at >= '2026-10-01' AND im.moved_at < '2026-11-01' GROUP BY p.name",
+  "columnas": [
+   "name",
+   "cantidad"
+  ],
+  "filas": [
+   [
+    "Pollo a la brasa de prueba",
+    "2.00"
+   ],
+   [
+    "1 Pollo a la Brasa Entero",
+    "1.00"
+   ],
+   [
+    "Agua Mineral 600ml",
+    "4.00"
+   ]
+  ],
+  "particion": "desarrollo"
+ },
+ {
+  "id": "RAG-047",
+  "modulo": "inventario",
+  "pregunta": "¿Cuántos insumos hay registrados por unidad de medida? Muestra la unidad y la cantidad de insumos.",
+  "sql_referencia": "SELECT unit_of_measure, COUNT(*) AS insumos FROM product WHERE type = 'RawMaterial' GROUP BY unit_of_measure",
+  "columnas": [
+   "unit_of_measure",
+   "insumos"
+  ],
+  "filas": [
+   [
+    "KG",
+    7
+   ],
+   [
+    "LT",
+    1
+   ],
+   [
+    "UND",
+    2
+   ],
+   [
+    "unidad",
+    1
+   ]
+  ],
+  "particion": "desarrollo"
+ },
+ {
+  "id": "RAG-048",
+  "modulo": "inventario",
+  "pregunta": "¿Cuántos ajustes de inventario se registraron en 2026?",
+  "sql_referencia": "SELECT COUNT(*) AS ajustes FROM inventory_movement WHERE movement_type = 'Adjustment' AND moved_at >= '2026-01-01' AND moved_at < '2027-01-01'",
+  "columnas": [
+   "ajustes"
+  ],
+  "filas": [
+   [
+    12
+   ]
+  ],
+  "particion": "desarrollo"
+ },
+ {
+  "id": "RAG-050",
+  "modulo": "caja",
+  "pregunta": "¿Cuántas sesiones de caja se abrieron en noviembre de 2026?",
+  "sql_referencia": "SELECT COUNT(*) AS sesiones FROM cash_session WHERE opened_at >= '2026-11-01' AND opened_at < '2026-12-01'",
+  "columnas": [
+   "sesiones"
+  ],
+  "filas": [
+   [
+    74
+   ]
+  ],
+  "particion": "desarrollo"
+ },
+ {
+  "id": "RAG-052",
+  "modulo": "caja",
+  "pregunta": "¿Cuánto sumaron los egresos manuales de caja durante 2026?",
+  "sql_referencia": "SELECT COALESCE(SUM(amount), 0) AS egresos FROM cash_movement WHERE type = 'EXPENSE' AND created_at >= '2026-01-01' AND created_at < '2027-01-01'",
+  "columnas": [
+   "egresos"
+  ],
+  "filas": [
+   [
+    "450.00"
+   ]
+  ],
+  "particion": "desarrollo"
+ },
+ {
+  "id": "RAG-055",
+  "modulo": "caja",
+  "pregunta": "¿Cuántos ingresos y cuántos egresos manuales de caja hubo en 2026? Muestra el tipo de movimiento y la cantidad.",
+  "sql_referencia": "SELECT type, COUNT(*) AS movimientos FROM cash_movement WHERE created_at >= '2026-01-01' AND created_at < '2027-01-01' GROUP BY type",
+  "columnas": [
+   "type",
+   "movimientos"
+  ],
+  "filas": [
+   [
+    "INCOME",
+    10
+   ],
+   [
+    "EXPENSE",
+    10
+   ]
+  ],
+  "particion": "desarrollo"
+ },
+ {
+  "id": "RAG-060",
+  "modulo": "contabilidad",
+  "pregunta": "¿Cuántas líneas de asientos registrados hay en noviembre de 2026?",
+  "sql_referencia": "SELECT COUNT(*) AS lineas FROM journal_entry_detail d JOIN journal_entry e ON e.id = d.entry_id WHERE e.status = TRUE AND e.entry_date >= '2026-11-01' AND e.entry_date < '2026-12-01'",
+  "columnas": [
+   "lineas"
+  ],
+  "filas": [
+   [
+    1015
+   ]
+  ],
+  "particion": "desarrollo"
+ },
+ {
+  "id": "RAG-061",
+  "modulo": "contabilidad",
+  "pregunta": "¿Cuál fue el total del debe y el total del haber de los asientos registrados en octubre de 2026?",
+  "sql_referencia": "SELECT COALESCE(SUM(d.debit), 0) AS debe, COALESCE(SUM(d.credit), 0) AS haber FROM journal_entry_detail d JOIN journal_entry e ON e.id = d.entry_id WHERE e.status = TRUE AND e.entry_date >= '2026-10-01' AND e.entry_date < '2026-11-01'",
+  "columnas": [
+   "debe",
+   "haber"
+  ],
+  "filas": [
+   [
+    "20603.51",
+    "20583.51"
+   ]
+  ],
+  "particion": "desarrollo"
+ },
+ {
+  "id": "RAG-062",
+  "modulo": "contabilidad",
+  "pregunta": "¿Cuántos asientos registrados hay por libro contable en noviembre de 2026? Muestra el libro y la cantidad.",
+  "sql_referencia": "SELECT book, COUNT(*) AS asientos FROM journal_entry WHERE status = TRUE AND entry_date >= '2026-11-01' AND entry_date < '2026-12-01' GROUP BY book",
+  "columnas": [
+   "book",
+   "asientos"
+  ],
+  "filas": [
+   [
+    "Ventas",
+    145
+   ],
+   [
+    "Operaciones varias",
+    3
+   ],
+   [
+    "Compras",
+    126
+   ],
+   [
+    "Caja y bancos",
+    163
+   ]
+  ],
+  "particion": "desarrollo"
+ },
+ {
+  "id": "RAG-064",
+  "modulo": "contabilidad",
+  "pregunta": "¿Qué cuentas contables tuvieron cargos en el debe en octubre de 2026? Indica el código, el nombre y el total del debe.",
+  "sql_referencia": "SELECT a.code, a.name, SUM(d.debit) AS debe FROM journal_entry_detail d JOIN journal_entry e ON e.id = d.entry_id JOIN accounting_account a ON a.id = d.account_id WHERE e.status = TRUE AND e.entry_date >= '2026-10-01' AND e.entry_date < '2026-11-01' GROUP BY a.code, a.name HAVING SUM(d.debit) > 0",
+  "columnas": [
+   "code",
+   "name",
+   "debe"
+  ],
+  "filas": [
+   [
+    "121",
+    "Cuentas por Cobrar Comerciales - Terceros",
+    "406.20"
+   ],
+   [
+    "6274",
+    "Seguro de Vida Ley y otros Seguros del Personal",
+    "219.00"
+   ],
+   [
+    "104",
+    "Bancos - Cuentas Corrientes",
+    "983.20"
+   ],
+   [
+    "421",
+    "Cuentas por Pagar Comerciales - Terceros",
+    "1008.99"
+   ],
+   [
+    "659",
+    "Otros Gastos de Gestión",
+    "300.00"
+   ],
+   [
+    "1009001",
+    "Cuenta de activo de prueba del mes 10",
+    "200.00"
+   ],
+   [
+    "101",
+    "Caja",
+    "1093.50"
+   ],
+   [
+    "201",
+    "Mercaderías",
+    "328.47"
+   ],
+   [
+    "6211",
+    "Sueldos y Salarios",
+    "13230.96"
+   ],
+   [
+    "1011",
+    "CajaPrincipal",
+    "10.00"
+   ],
+   [
+    "691",
+    "Costo de Ventas de Mercaderías",
+    "749.57"
+   ],
+   [
+    "141",
+    "Adelantos de Remuneraciones al Personal",
+    "400.00"
+   ],
+   [
+    "6271",
+    "Régimen de Prestaciones de Salud (EsSalud)",
+    "1160.10"
+   ],
+   [
+    "241",
+    "Materias Primas",
+    "383.40"
+   ],
+   [
+    "1",
+    "Activo",
+    "20.00"
+   ],
+   [
+    "40111",
+    "IGV - Cuenta Fiscal",
+    "43.45"
+   ],
+   [
+    "167",
+    "Tributos por Acreditar - IGV",
+    "66.67"
+   ]
+  ],
+  "particion": "desarrollo"
+ },
+ {
+  "id": "RAG-068",
+  "modulo": "contabilidad",
+  "pregunta": "¿Cuál es el total cargado al debe por mes en los asientos registrados de 2026? Muestra el mes y el total.",
+  "sql_referencia": "SELECT DATE_TRUNC('month', e.entry_date) AS mes, SUM(d.debit) AS debe FROM journal_entry_detail d JOIN journal_entry e ON e.id = d.entry_id WHERE e.status = TRUE AND e.entry_date >= '2026-01-01' AND e.entry_date < '2027-01-01' GROUP BY 1",
+  "columnas": [
+   "mes",
+   "debe"
+  ],
+  "filas": [
+   [
+    "2026-04-01T00:00:00+00:00",
+    "200.00"
+   ],
+   [
+    "2026-02-01T00:00:00+00:00",
+    "200.00"
+   ],
+   [
+    "2026-01-01T00:00:00+00:00",
+    "200.00"
+   ],
+   [
+    "2026-10-01T00:00:00+00:00",
+    "20603.51"
+   ],
+   [
+    "2026-06-01T00:00:00+00:00",
+    "200.00"
+   ],
+   [
+    "2026-03-01T00:00:00+00:00",
+    "200.00"
+   ],
+   [
+    "2026-07-01T00:00:00+00:00",
+    "200.00"
+   ],
+   [
+    "2026-11-01T00:00:00+00:00",
+    "42758.16"
+   ],
+   [
+    "2026-09-01T00:00:00+00:00",
+    "200.00"
+   ],
+   [
+    "2026-08-01T00:00:00+00:00",
+    "200.00"
+   ],
+   [
+    "2026-05-01T00:00:00+00:00",
+    "200.00"
+   ]
+  ],
+  "particion": "desarrollo"
+ },
+ {
+  "id": "RAG-069",
+  "modulo": "contabilidad",
+  "pregunta": "¿Cuántos asientos registrados de noviembre de 2026 provienen de facturas de compra?",
+  "sql_referencia": "SELECT COUNT(*) AS asientos FROM journal_entry WHERE status = TRUE AND purchase_invoice_id IS NOT NULL AND entry_date >= '2026-11-01' AND entry_date < '2026-12-01'",
+  "columnas": [
+   "asientos"
+  ],
+  "filas": [
+   [
+    189
+   ]
+  ],
+  "particion": "desarrollo"
+ }
+]

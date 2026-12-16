@@ -1,0 +1,1364 @@
+{
+ "meta": {
+  "semilla": 20261127,
+  "bd": {
+   "now": "2026-11-26 02:04:17.928584+00",
+   "read_only": "on"
+  },
+  "total": 42,
+  "descartes": [
+   [
+    "SE-003",
+    "contaminación (sim 0.87, jaccard 0.80, modelo_r_especializado:ESP-041)"
+   ],
+   [
+    "SE-007",
+    "contaminación (sim 0.93, jaccard 0.67, modelo_r_especializado:ESP-047)"
+   ],
+   [
+    "SE-028",
+    "sin filas o solo ceros"
+   ],
+   [
+    "SE-029",
+    "contaminación (sim 0.85, jaccard 0.57, modelo_r_especializado:ESP-089)"
+   ],
+   [
+    "SE-035",
+    "contaminación (sim 0.91, jaccard 0.86, BENCH:TEST-346)"
+   ],
+   [
+    "SE-043",
+    "sin filas o solo ceros"
+   ],
+   [
+    "SE-044",
+    "sin filas o solo ceros"
+   ],
+   [
+    "SE-045",
+    "sin filas o solo ceros"
+   ],
+   [
+    "SE-046",
+    "contaminación (sim 0.86, jaccard 0.71, modelo_r_especializado:ESP-010)"
+   ],
+   [
+    "SE-048",
+    "contaminación (sim 0.88, jaccard 0.67, modelo_r_especializado:ESP-066)"
+   ],
+   [
+    "SE-049",
+    "contaminación (sim 1.00, jaccard 1.00, modelo_r_especializado:ESP-109)"
+   ],
+   [
+    "SE-053",
+    "contaminación (sim 0.80, jaccard 0.88, BENCH:TEST-319)"
+   ],
+   [
+    "SE-054",
+    "contaminación (sim 0.79, jaccard 0.86, modelo_r_rag_v2:RAG-050)"
+   ],
+   [
+    "SE-055",
+    "contaminación (sim 0.83, jaccard 0.78, BENCH:TEST-344)"
+   ],
+   [
+    "SE-057",
+    "empate en la clave del LIMIT"
+   ]
+  ],
+  "fecha_referencia_lima": "2026-11-26",
+  "umbral_contaminacion": {
+   "similitud": 0.85,
+   "jaccard": 0.7
+  }
+ },
+ "casos": [
+  {
+   "id": "SE-001",
+   "tipo": "familia",
+   "modulo": "ventas",
+   "pregunta": "¿Cuánto facturamos en total durante noviembre de 2026, sumando boletas y facturas?",
+   "historial": [],
+   "sql_referencia": "SELECT (SELECT COALESCE(SUM(total_amount), 0) FROM sales_invoice WHERE issued_at >= '2026-11-01' AND issued_at < '2026-12-01') AS facturado",
+   "columnas": [
+    "facturado"
+   ],
+   "filas": [
+    [
+     "4303.80"
+    ]
+   ],
+   "claves": {
+    "facturado": "4303.80"
+   },
+   "particion": "desarrollo"
+  },
+  {
+   "id": "SE-002",
+   "tipo": "familia",
+   "modulo": "ventas",
+   "pregunta": "Dame solo el monto total facturado en octubre de 2026.",
+   "historial": [],
+   "sql_referencia": "SELECT (SELECT COALESCE(SUM(total_amount), 0) FROM sales_invoice WHERE issued_at >= '2026-10-01' AND issued_at < '2026-11-01') AS facturado",
+   "columnas": [
+    "facturado"
+   ],
+   "filas": [
+    [
+     "571.20"
+    ]
+   ],
+   "claves": {
+    "facturado": "571.20"
+   },
+   "particion": "reservado"
+  },
+  {
+   "id": "SE-004",
+   "tipo": "familia",
+   "modulo": "ventas",
+   "pregunta": "¿Cuál fue el total cobrado a clientes en octubre de 2026?",
+   "historial": [],
+   "sql_referencia": "SELECT (SELECT COALESCE(SUM(amount), 0) FROM sales_payment WHERE paid_at >= '2026-10-01' AND paid_at < '2026-11-01') AS cobrado",
+   "columnas": [
+    "cobrado"
+   ],
+   "filas": [
+    [
+     "571.20"
+    ]
+   ],
+   "claves": {
+    "cobrado": "571.20"
+   },
+   "particion": "reservado"
+  },
+  {
+   "id": "SE-005",
+   "tipo": "familia",
+   "modulo": "ventas",
+   "pregunta": "Muéstrame los medios de pago y lo cobrado con cada uno en noviembre de 2026.",
+   "historial": [],
+   "sql_referencia": "SELECT pt.name, SUM(sp.amount) AS cobrado FROM sales_payment sp JOIN payment_type pt ON pt.id = sp.payment_type_id WHERE sp.paid_at >= '2026-11-01' AND sp.paid_at < '2026-12-01' GROUP BY pt.name",
+   "columnas": [
+    "name",
+    "cobrado"
+   ],
+   "filas": [
+    [
+     "Tarjeta / POS",
+     "723.10"
+    ],
+    [
+     "Efectivo",
+     "3580.70"
+    ]
+   ],
+   "claves": {},
+   "particion": "desarrollo"
+  },
+  {
+   "id": "SE-006",
+   "tipo": "familia",
+   "modulo": "ventas",
+   "pregunta": "¿Cuántos cobros se hicieron con cada medio de pago en octubre de 2026? Dame el medio y la cantidad.",
+   "historial": [],
+   "sql_referencia": "SELECT pt.name, COUNT(*) AS cobros FROM sales_payment sp JOIN payment_type pt ON pt.id = sp.payment_type_id WHERE sp.paid_at >= '2026-10-01' AND sp.paid_at < '2026-11-01' GROUP BY pt.name",
+   "columnas": [
+    "name",
+    "cobros"
+   ],
+   "filas": [
+    [
+     "Tarjeta / POS",
+     4
+    ],
+    [
+     "Yape",
+     1
+    ],
+    [
+     "Tarjeta",
+     2
+    ],
+    [
+     "Efectivo",
+     6
+    ]
+   ],
+   "claves": {},
+   "particion": "reservado"
+  },
+  {
+   "id": "SE-008",
+   "tipo": "familia",
+   "modulo": "compras",
+   "pregunta": "¿Cuál fue el gasto total en compras con comprobante durante noviembre de 2026?",
+   "historial": [],
+   "sql_referencia": "SELECT (SELECT COALESCE(SUM(total_amount), 0) FROM purchase_invoice WHERE active = TRUE AND issued_at >= '2026-11-01' AND issued_at < '2026-12-01') AS compras",
+   "columnas": [
+    "compras"
+   ],
+   "filas": [
+    [
+     "6318.90"
+    ]
+   ],
+   "claves": {
+    "compras": "6318.90"
+   },
+   "particion": "reservado"
+  },
+  {
+   "id": "SE-009",
+   "tipo": "familia",
+   "modulo": "compras",
+   "pregunta": "Lista los proveedores y el monto que les compramos en noviembre de 2026.",
+   "historial": [],
+   "sql_referencia": "SELECT s.business_name, SUM(pi.total_amount) AS comprado FROM purchase_invoice pi JOIN supplier s ON s.id = pi.supplier_id WHERE pi.active = TRUE AND pi.issued_at >= '2026-11-01' AND pi.issued_at < '2026-12-01' GROUP BY s.business_name",
+   "columnas": [
+    "business_name",
+    "comprado"
+   ],
+   "filas": [
+    [
+     "Corporación Avícola San Fernando S.A.",
+     "6318.90"
+    ]
+   ],
+   "claves": {
+    "comprado": "6318.90"
+   },
+   "particion": "desarrollo"
+  },
+  {
+   "id": "SE-010",
+   "tipo": "familia",
+   "modulo": "compras",
+   "pregunta": "¿A qué proveedores les compramos en octubre de 2026 y por cuánto?",
+   "historial": [],
+   "sql_referencia": "SELECT s.business_name, SUM(pi.total_amount) AS comprado FROM purchase_invoice pi JOIN supplier s ON s.id = pi.supplier_id WHERE pi.active = TRUE AND pi.issued_at >= '2026-10-01' AND pi.issued_at < '2026-11-01' GROUP BY s.business_name",
+   "columnas": [
+    "business_name",
+    "comprado"
+   ],
+   "filas": [
+    [
+     "AGRICOLA CERRO PRIETO S.A.",
+     "225.88"
+    ],
+    [
+     "PUESCAS PINGO, MANUEL ARMANDO",
+     "25.96"
+    ],
+    [
+     "Avícola Buen Sabor de Prueba",
+     "236.00"
+    ],
+    [
+     "PONCE EVANGELISTA, RENZO DANIEL",
+     "285.00"
+    ],
+    [
+     "COMPAÑIA FOOD RETAIL S.A.C.",
+     "1356.17"
+    ]
+   ],
+   "claves": {},
+   "particion": "reservado"
+  },
+  {
+   "id": "SE-011",
+   "tipo": "familia",
+   "modulo": "compras",
+   "pregunta": "¿Cuántos comprobantes de compra activos registramos en noviembre de 2026?",
+   "historial": [],
+   "sql_referencia": "SELECT COUNT(*) AS comprobantes FROM purchase_invoice WHERE active = TRUE AND issued_at >= '2026-11-01' AND issued_at < '2026-12-01'",
+   "columnas": [
+    "comprobantes"
+   ],
+   "filas": [
+    [
+     63
+    ]
+   ],
+   "claves": {
+    "comprobantes": 63
+   },
+   "particion": "desarrollo"
+  },
+  {
+   "id": "SE-012",
+   "tipo": "familia",
+   "modulo": "compras",
+   "pregunta": "¿Cuánto les pagamos a los proveedores en octubre de 2026?",
+   "historial": [],
+   "sql_referencia": "SELECT (SELECT COALESCE(SUM(amount), 0) FROM purchase_payment WHERE paid_at >= '2026-10-01' AND paid_at < '2026-11-01') AS pagado",
+   "columnas": [
+    "pagado"
+   ],
+   "filas": [
+    [
+     "1978.91"
+    ]
+   ],
+   "claves": {
+    "pagado": "1978.91"
+   },
+   "particion": "reservado"
+  },
+  {
+   "id": "SE-013",
+   "tipo": "familia",
+   "modulo": "pedidos",
+   "pregunta": "¿Cuál fue el plato con más unidades vendidas en noviembre de 2026? Solo el nombre y las unidades.",
+   "historial": [],
+   "sql_referencia": "SELECT p.name, SUM(oi.quantity) AS unidades FROM order_item oi JOIN product p ON p.id = oi.product_id JOIN sales_order so ON so.id = oi.order_id WHERE so.status <> 'Cancelled' AND so.ordered_at >= '2026-11-01' AND so.ordered_at < '2026-12-01' GROUP BY p.name ORDER BY unidades DESC LIMIT 1",
+   "columnas": [
+    "name",
+    "unidades"
+   ],
+   "filas": [
+    [
+     "1/4 Pollo a la Brasa",
+     99
+    ]
+   ],
+   "claves": {
+    "unidades": 99
+   },
+   "particion": "desarrollo"
+  },
+  {
+   "id": "SE-014",
+   "tipo": "familia",
+   "modulo": "pedidos",
+   "pregunta": "¿Qué platos generaron más dinero en noviembre de 2026? Dame los tres primeros con su importe.",
+   "historial": [],
+   "sql_referencia": "SELECT p.name, SUM(oi.subtotal) AS importe FROM order_item oi JOIN product p ON p.id = oi.product_id JOIN sales_order so ON so.id = oi.order_id WHERE so.status <> 'Cancelled' AND so.ordered_at >= '2026-11-01' AND so.ordered_at < '2026-12-01' GROUP BY p.name ORDER BY importe DESC LIMIT 3",
+   "columnas": [
+    "name",
+    "importe"
+   ],
+   "filas": [
+    [
+     "1/4 Pollo a la Brasa",
+     "2168.10"
+    ],
+    [
+     "1 Pollo a la Brasa Entero",
+     "1530.90"
+    ],
+    [
+     "1/2 Pollo a la Brasa",
+     "678.30"
+    ]
+   ],
+   "claves": {},
+   "particion": "desarrollo"
+  },
+  {
+   "id": "SE-015",
+   "tipo": "familia",
+   "modulo": "pedidos",
+   "pregunta": "¿Cuántos pedidos hubo en total en octubre de 2026, sin importar el tipo?",
+   "historial": [],
+   "sql_referencia": "SELECT COUNT(*) AS pedidos FROM sales_order WHERE ordered_at >= '2026-10-01' AND ordered_at < '2026-11-01'",
+   "columnas": [
+    "pedidos"
+   ],
+   "filas": [
+    [
+     12
+    ]
+   ],
+   "claves": {
+    "pedidos": 12
+   },
+   "particion": "reservado"
+  },
+  {
+   "id": "SE-016",
+   "tipo": "familia",
+   "modulo": "pedidos",
+   "pregunta": "¿Cuántos pedidos para llevar se tomaron en octubre de 2026?",
+   "historial": [],
+   "sql_referencia": "SELECT COUNT(*) AS pedidos FROM sales_order WHERE order_type = 'Llevar' AND ordered_at >= '2026-10-01' AND ordered_at < '2026-11-01'",
+   "columnas": [
+    "pedidos"
+   ],
+   "filas": [
+    [
+     1
+    ]
+   ],
+   "claves": {
+    "pedidos": 1
+   },
+   "particion": "desarrollo"
+  },
+  {
+   "id": "SE-017",
+   "tipo": "familia",
+   "modulo": "contabilidad",
+   "pregunta": "¿Cuánto sumó el debe de todos los asientos registrados en noviembre de 2026?",
+   "historial": [],
+   "sql_referencia": "SELECT COALESCE(SUM(d.debit), 0) AS debe FROM journal_entry_detail d JOIN journal_entry e ON e.id = d.entry_id WHERE e.status = TRUE AND e.entry_date >= '2026-11-01' AND e.entry_date < '2026-12-01'",
+   "columnas": [
+    "debe"
+   ],
+   "filas": [
+    [
+     "42758.16"
+    ]
+   ],
+   "claves": {
+    "debe": "42758.16"
+   },
+   "particion": "desarrollo"
+  },
+  {
+   "id": "SE-018",
+   "tipo": "familia",
+   "modulo": "contabilidad",
+   "pregunta": "Dame el debe y el haber agrupados por tipo de cuenta en octubre de 2026.",
+   "historial": [],
+   "sql_referencia": "SELECT a.type, SUM(d.debit) AS debe, SUM(d.credit) AS haber FROM journal_entry_detail d JOIN journal_entry e ON e.id = d.entry_id JOIN accounting_account a ON a.id = d.account_id WHERE e.status = TRUE AND e.entry_date >= '2026-10-01' AND e.entry_date < '2026-11-01' GROUP BY a.type",
+   "columnas": [
+    "type",
+    "debe",
+    "haber"
+   ],
+   "filas": [
+    [
+     "Ingreso",
+     "0.00",
+     "544.23"
+    ],
+    [
+     "Activo",
+     "3891.44",
+     "4153.39"
+    ],
+    [
+     "Costo",
+     "749.57",
+     "0.00"
+    ],
+    [
+     "Pasivo",
+     "1052.44",
+     "15274.02"
+    ],
+    [
+     "Gasto",
+     "14910.06",
+     "611.87"
+    ]
+   ],
+   "claves": {},
+   "particion": "desarrollo"
+  },
+  {
+   "id": "SE-019",
+   "tipo": "familia",
+   "modulo": "contabilidad",
+   "pregunta": "Muestra el código y el nombre de cada cuenta con su debe y su haber en octubre de 2026.",
+   "historial": [],
+   "sql_referencia": "SELECT a.code, a.name, SUM(d.debit) AS debe, SUM(d.credit) AS haber FROM journal_entry_detail d JOIN journal_entry e ON e.id = d.entry_id JOIN accounting_account a ON a.id = d.account_id WHERE e.status = TRUE AND e.entry_date >= '2026-10-01' AND e.entry_date < '2026-11-01' GROUP BY a.code, a.name",
+   "columnas": [
+    "code",
+    "name",
+    "debe",
+    "haber"
+   ],
+   "filas": [
+    [
+     "407",
+     "Administradoras de Fondos de Pensiones (AFP) por Pagar",
+     "0.00",
+     "1193.63"
+    ],
+    [
+     "121",
+     "Cuentas por Cobrar Comerciales - Terceros",
+     "406.20",
+     "406.20"
+    ],
+    [
+     "6274",
+     "Seguro de Vida Ley y otros Seguros del Personal",
+     "219.00",
+     "0.00"
+    ],
+    [
+     "104",
+     "Bancos - Cuentas Corrientes",
+     "983.20",
+     "1343.30"
+    ],
+    [
+     "4017",
+     "Impuesto a la Renta de Quinta Categoría por Pagar",
+     "0.00",
+     "423.00"
+    ],
+    [
+     "401001",
+     "Ventas de prueba",
+     "0.00",
+     "100.00"
+    ],
+    [
+     "401",
+     "Tributos por Pagar - IGV",
+     "0.00",
+     "61.97"
+    ],
+    [
+     "411",
+     "Remuneraciones por Pagar",
+     "0.00",
+     "11019.97"
+    ],
+    [
+     "421",
+     "Cuentas por Pagar Comerciales - Terceros",
+     "1008.99",
+     "721.99"
+    ],
+    [
+     "4032",
+     "ONP por Pagar",
+     "0.00",
+     "394.36"
+    ],
+    [
+     "659",
+     "Otros Gastos de Gestión",
+     "300.00",
+     "0.00"
+    ],
+    [
+     "1009001",
+     "Cuenta de activo de prueba del mes 10",
+     "200.00",
+     "0.00"
+    ],
+    [
+     "101",
+     "Caja",
+     "1093.50",
+     "1946.19"
+    ],
+    [
+     "201",
+     "Mercaderías",
+     "328.47",
+     "96.38"
+    ],
+    [
+     "6211",
+     "Sueldos y Salarios",
+     "13230.96",
+     "0.00"
+    ],
+    [
+     "211",
+     "Productos Terminados",
+     "0.00",
+     "3.46"
+    ],
+    [
+     "701",
+     "Ventas de Mercaderías",
+     "0.00",
+     "444.23"
+    ],
+    [
+     "1011",
+     "CajaPrincipal",
+     "10.00",
+     "0.00"
+    ],
+    [
+     "691",
+     "Costo de Ventas de Mercaderías",
+     "749.57",
+     "0.00"
+    ],
+    [
+     "10",
+     "Efectivo y equivalentes de efectivo",
+     "0.00",
+     "20.00"
+    ],
+    [
+     "611",
+     "Mercaderías - Variación de inventarios",
+     "0.00",
+     "611.87"
+    ],
+    [
+     "201001",
+     "Obligaciones de prueba",
+     "0.00",
+     "80.00"
+    ],
+    [
+     "141",
+     "Adelantos de Remuneraciones al Personal",
+     "400.00",
+     "200.00"
+    ],
+    [
+     "6271",
+     "Régimen de Prestaciones de Salud (EsSalud)",
+     "1160.10",
+     "0.00"
+    ],
+    [
+     "241",
+     "Materias Primas",
+     "383.40",
+     "137.86"
+    ],
+    [
+     "1",
+     "Activo",
+     "20.00",
+     "0.00"
+    ],
+    [
+     "40111",
+     "IGV - Cuenta Fiscal",
+     "43.45",
+     "0.00"
+    ],
+    [
+     "4031",
+     "EsSalud por Pagar",
+     "0.00",
+     "1160.10"
+    ],
+    [
+     "461",
+     "Cuentas por Pagar Diversas - Terceros",
+     "0.00",
+     "219.00"
+    ],
+    [
+     "167",
+     "Tributos por Acreditar - IGV",
+     "66.67",
+     "0.00"
+    ]
+   ],
+   "claves": {},
+   "particion": "reservado"
+  },
+  {
+   "id": "SE-020",
+   "tipo": "familia",
+   "modulo": "ventas",
+   "pregunta": "¿Cuántos comprobantes de venta de cada tipo se emitieron en noviembre de 2026? Tipo y cantidad.",
+   "historial": [],
+   "sql_referencia": "SELECT voucher_type, COUNT(*) AS comprobantes FROM sales_invoice WHERE issued_at >= '2026-11-01' AND issued_at < '2026-12-01' GROUP BY voucher_type",
+   "columnas": [
+    "voucher_type",
+    "comprobantes"
+   ],
+   "filas": [
+    [
+     "Boleta",
+     75
+    ]
+   ],
+   "claves": {
+    "comprobantes": 75
+   },
+   "particion": "desarrollo"
+  },
+  {
+   "id": "SE-021",
+   "tipo": "familia",
+   "modulo": "ventas",
+   "pregunta": "¿Cuánto vendimos por día durante la primera semana de noviembre de 2026? Día y monto cobrado.",
+   "historial": [],
+   "sql_referencia": "SELECT DATE_TRUNC('day', paid_at) AS dia, SUM(amount) AS cobrado FROM sales_payment WHERE paid_at >= '2026-11-01' AND paid_at < '2026-11-08' GROUP BY 1",
+   "columnas": [
+    "dia",
+    "cobrado"
+   ],
+   "filas": [
+    [
+     "2026-11-07T00:00:00",
+     "65.70"
+    ]
+   ],
+   "claves": {
+    "cobrado": "65.70"
+   },
+   "particion": "desarrollo"
+  },
+  {
+   "id": "SE-022",
+   "tipo": "familia",
+   "modulo": "pedidos",
+   "pregunta": "¿Cuántas unidades se vendieron de cada plato en octubre de 2026? Nombre y unidades.",
+   "historial": [],
+   "sql_referencia": "SELECT p.name, SUM(oi.quantity) AS unidades FROM order_item oi JOIN product p ON p.id = oi.product_id JOIN sales_order so ON so.id = oi.order_id WHERE so.status <> 'Cancelled' AND so.ordered_at >= '2026-10-01' AND so.ordered_at < '2026-11-01' GROUP BY p.name",
+   "columnas": [
+    "name",
+    "unidades"
+   ],
+   "filas": [
+    [
+     "1/4 Pollo a la Brasa",
+     11
+    ],
+    [
+     "Coca Cola 1.5L",
+     2
+    ],
+    [
+     "Jarra de Maracuyá 1L",
+     1
+    ],
+    [
+     "Pollo a la brasa de prueba",
+     3
+    ],
+    [
+     "Inca Kola 1.5L",
+     1
+    ],
+    [
+     "1/2 Pollo a la Brasa",
+     2
+    ],
+    [
+     "Mostrito Especial",
+     1
+    ],
+    [
+     "Agua Mineral 600ml",
+     4
+    ]
+   ],
+   "claves": {},
+   "particion": "reservado"
+  },
+  {
+   "id": "SE-023",
+   "tipo": "libre",
+   "modulo": "inventario",
+   "pregunta": "¿Qué productos tienen stock actual cero? Solo el nombre.",
+   "historial": [],
+   "sql_referencia": "SELECT name FROM product WHERE current_stock = 0",
+   "columnas": [
+    "name"
+   ],
+   "filas": [
+    [
+     "Pollo entero"
+    ],
+    [
+     "Aceite vegetal"
+    ],
+    [
+     "Arroz"
+    ],
+    [
+     "Lechuga"
+    ],
+    [
+     "Tomate"
+    ],
+    [
+     "Carbón"
+    ],
+    [
+     "Papa amarilla"
+    ],
+    [
+     "Sal y especias"
+    ],
+    [
+     "Pollo entero"
+    ]
+   ],
+   "claves": {},
+   "particion": "reservado"
+  },
+  {
+   "id": "SE-024",
+   "tipo": "libre",
+   "modulo": "inventario",
+   "pregunta": "¿Cuál es el costo promedio registrado de cada insumo activo? Nombre y costo promedio.",
+   "historial": [],
+   "sql_referencia": "SELECT name, average_cost FROM product WHERE type = 'RawMaterial' AND active = TRUE",
+   "columnas": [
+    "name",
+    "average_cost"
+   ],
+   "filas": [
+    [
+     "Pollo entero",
+     "8.50"
+    ],
+    [
+     "Papa",
+     "21.42"
+    ],
+    [
+     "Pollo entero de prueba",
+     "10.34"
+    ],
+    [
+     "Aceite vegetal",
+     "7.50"
+    ],
+    [
+     "Arroz",
+     "3.60"
+    ],
+    [
+     "Lechuga",
+     "3.00"
+    ],
+    [
+     "Tomate",
+     "3.50"
+    ],
+    [
+     "Carbón",
+     "1.80"
+    ],
+    [
+     "Sal y especias",
+     "6.00"
+    ]
+   ],
+   "claves": {},
+   "particion": "desarrollo"
+  },
+  {
+   "id": "SE-025",
+   "tipo": "libre",
+   "modulo": "inventario",
+   "pregunta": "¿Cuántas unidades entraron al inventario por compras en octubre de 2026?",
+   "historial": [],
+   "sql_referencia": "SELECT COALESCE(SUM(quantity), 0) AS unidades FROM inventory_movement WHERE movement_type = 'Purchase' AND moved_at >= '2026-10-01' AND moved_at < '2026-11-01'",
+   "columnas": [
+    "unidades"
+   ],
+   "filas": [
+    [
+     "135.00"
+    ]
+   ],
+   "claves": {
+    "unidades": "135.00"
+   },
+   "particion": "reservado"
+  },
+  {
+   "id": "SE-026",
+   "tipo": "libre",
+   "modulo": "compras",
+   "pregunta": "¿Qué órdenes de compra siguen pendientes de recibir? Número de orden y total.",
+   "historial": [],
+   "sql_referencia": "SELECT order_number, total FROM purchase_order WHERE status = 'Pending'",
+   "columnas": [
+    "order_number",
+    "total"
+   ],
+   "filas": [
+    [
+     "BENCH26-01-B",
+     "94.40"
+    ],
+    [
+     "BENCH26-02-B",
+     "94.40"
+    ],
+    [
+     "BENCH26-03-B",
+     "94.40"
+    ],
+    [
+     "BENCH26-04-B",
+     "94.40"
+    ],
+    [
+     "BENCH26-05-B",
+     "94.40"
+    ],
+    [
+     "BENCH26-06-B",
+     "94.40"
+    ],
+    [
+     "BENCH26-07-B",
+     "94.40"
+    ],
+    [
+     "BENCH26-08-B",
+     "94.40"
+    ],
+    [
+     "BENCH26-09-B",
+     "94.40"
+    ],
+    [
+     "BENCH26-10-B",
+     "94.40"
+    ]
+   ],
+   "claves": {},
+   "particion": "reservado"
+  },
+  {
+   "id": "SE-027",
+   "tipo": "libre",
+   "modulo": "compras",
+   "pregunta": "¿Cuántas órdenes de compra recibió completas cada proveedor en noviembre de 2026? Proveedor y cantidad.",
+   "historial": [],
+   "sql_referencia": "SELECT s.business_name, COUNT(*) AS ordenes FROM purchase_order po JOIN supplier s ON s.id = po.supplier_id WHERE po.status = 'FullyReceived' AND po.issued_at >= '2026-11-01' AND po.issued_at < '2026-12-01' GROUP BY s.business_name",
+   "columnas": [
+    "business_name",
+    "ordenes"
+   ],
+   "filas": [
+    [
+     "Corporación Avícola San Fernando S.A.",
+     63
+    ]
+   ],
+   "claves": {},
+   "particion": "desarrollo"
+  },
+  {
+   "id": "SE-030",
+   "tipo": "libre",
+   "modulo": "caja",
+   "pregunta": "¿Cuánto se vendió con medios distintos al efectivo según las sesiones de caja de octubre de 2026?",
+   "historial": [],
+   "sql_referencia": "SELECT COALESCE(SUM(sales_other), 0) AS otros FROM cash_session WHERE opened_at >= '2026-10-01' AND opened_at < '2026-11-01'",
+   "columnas": [
+    "otros"
+   ],
+   "filas": [
+    [
+     "647.00"
+    ]
+   ],
+   "claves": {
+    "otros": "647.00"
+   },
+   "particion": "desarrollo"
+  },
+  {
+   "id": "SE-031",
+   "tipo": "libre",
+   "modulo": "pedidos",
+   "pregunta": "¿Cuántos ítems de pedido ya fueron servidos o entregados?",
+   "historial": [],
+   "sql_referencia": "SELECT COUNT(*) AS items FROM order_item WHERE dish_status IN ('Served', 'Delivered')",
+   "columnas": [
+    "items"
+   ],
+   "filas": [
+    [
+     24
+    ]
+   ],
+   "claves": {
+    "items": 24
+   },
+   "particion": "desarrollo"
+  },
+  {
+   "id": "SE-032",
+   "tipo": "libre",
+   "modulo": "pedidos",
+   "pregunta": "¿Cuántas mesas distintas se usaron en noviembre de 2026?",
+   "historial": [],
+   "sql_referencia": "SELECT COUNT(DISTINCT ot.table_id) AS mesas FROM order_table ot JOIN sales_order so ON so.id = ot.order_id WHERE so.ordered_at >= '2026-11-01' AND so.ordered_at < '2026-12-01'",
+   "columnas": [
+    "mesas"
+   ],
+   "filas": [
+    [
+     3
+    ]
+   ],
+   "claves": {
+    "mesas": 3
+   },
+   "particion": "reservado"
+  },
+  {
+   "id": "SE-033",
+   "tipo": "libre",
+   "modulo": "ventas",
+   "pregunta": "¿Cuál es el ticket promedio de los comprobantes de venta de octubre de 2026?",
+   "historial": [],
+   "sql_referencia": "SELECT AVG(total_amount) AS promedio FROM sales_invoice WHERE issued_at >= '2026-10-01' AND issued_at < '2026-11-01'",
+   "columnas": [
+    "promedio"
+   ],
+   "filas": [
+    [
+     "51.9272727272727273"
+    ]
+   ],
+   "claves": {
+    "promedio": "51.9272727272727273"
+   },
+   "particion": "desarrollo"
+  },
+  {
+   "id": "SE-034",
+   "tipo": "libre",
+   "modulo": "contabilidad",
+   "pregunta": "¿Cuántas cuentas contables de tipo Activo están activas?",
+   "historial": [],
+   "sql_referencia": "SELECT COUNT(*) AS cuentas FROM accounting_account WHERE type = 'Activo' AND active = TRUE",
+   "columnas": [
+    "cuentas"
+   ],
+   "filas": [
+    [
+     34
+    ]
+   ],
+   "claves": {
+    "cuentas": 34
+   },
+   "particion": "desarrollo"
+  },
+  {
+   "id": "SE-036",
+   "tipo": "libre",
+   "modulo": "inventario",
+   "pregunta": "¿Cuál es el valor en inventario de cada insumo activo al costo promedio? Nombre y valor.",
+   "historial": [],
+   "sql_referencia": "SELECT name, current_stock * average_cost AS valor FROM product WHERE type = 'RawMaterial' AND active = TRUE",
+   "columnas": [
+    "name",
+    "valor"
+   ],
+   "filas": [
+    [
+     "Pollo entero",
+     "0.0000"
+    ],
+    [
+     "Papa",
+     "428.4000"
+    ],
+    [
+     "Pollo entero de prueba",
+     "9926.4000"
+    ],
+    [
+     "Aceite vegetal",
+     "0.0000"
+    ],
+    [
+     "Arroz",
+     "0.0000"
+    ],
+    [
+     "Lechuga",
+     "0.0000"
+    ],
+    [
+     "Tomate",
+     "0.0000"
+    ],
+    [
+     "Carbón",
+     "0.0000"
+    ],
+    [
+     "Sal y especias",
+     "0.0000"
+    ]
+   ],
+   "claves": {},
+   "particion": "reservado"
+  },
+  {
+   "id": "SE-037",
+   "tipo": "libre",
+   "modulo": "compras",
+   "pregunta": "¿Cuántos gastos sin comprobante se registraron en 2026 y por cuánto en total? Cantidad y monto.",
+   "historial": [],
+   "sql_referencia": "SELECT COUNT(*) AS gastos, COALESCE(SUM(amount_paid), 0) AS monto FROM informal_purchase WHERE annulled = FALSE AND date >= '2026-01-01' AND date < '2027-01-01'",
+   "columnas": [
+    "gastos",
+    "monto"
+   ],
+   "filas": [
+    [
+     13,
+     "1685.00"
+    ]
+   ],
+   "claves": {
+    "gastos": 13,
+    "monto": "1685.00"
+   },
+   "particion": "desarrollo"
+  },
+  {
+   "id": "SE-038",
+   "tipo": "compuesta",
+   "modulo": "ventas",
+   "pregunta": "¿Cuánto se facturó en octubre y en noviembre de 2026, y cuánto creció?",
+   "historial": [],
+   "sql_referencia": "SELECT o, n, n - o AS diferencia FROM (SELECT COALESCE(SUM(total_amount), 0) FROM sales_invoice WHERE issued_at >= '2026-10-01' AND issued_at < '2026-11-01') AS a(o), (SELECT COALESCE(SUM(total_amount), 0) FROM sales_invoice WHERE issued_at >= '2026-11-01' AND issued_at < '2026-12-01') AS b(n)",
+   "columnas": [
+    "o",
+    "n",
+    "diferencia"
+   ],
+   "filas": [
+    [
+     "571.20",
+     "4303.80",
+     "3732.60"
+    ]
+   ],
+   "claves": {
+    "o": "571.20",
+    "n": "4303.80",
+    "diferencia": "3732.60"
+   },
+   "particion": "reservado"
+  },
+  {
+   "id": "SE-039",
+   "tipo": "compuesta",
+   "modulo": "ventas",
+   "pregunta": "¿En qué porcentaje varió lo cobrado entre octubre y noviembre de 2026?",
+   "historial": [],
+   "sql_referencia": "SELECT ROUND((n - o) * 100.0 / NULLIF(o, 0), 2) AS variacion FROM (SELECT COALESCE(SUM(amount), 0) FROM sales_payment WHERE paid_at >= '2026-10-01' AND paid_at < '2026-11-01') AS a(o), (SELECT COALESCE(SUM(amount), 0) FROM sales_payment WHERE paid_at >= '2026-11-01' AND paid_at < '2026-12-01') AS b(n)",
+   "columnas": [
+    "variacion"
+   ],
+   "filas": [
+    [
+     "653.47"
+    ]
+   ],
+   "claves": {
+    "variacion": "653.47"
+   },
+   "particion": "desarrollo"
+  },
+  {
+   "id": "SE-040",
+   "tipo": "compuesta",
+   "modulo": "ventas",
+   "pregunta": "¿Cuánto se facturó y cuánto se cobró en octubre de 2026, y cuál es la diferencia?",
+   "historial": [],
+   "sql_referencia": "SELECT f, c, f - c AS diferencia FROM (SELECT COALESCE(SUM(total_amount), 0) FROM sales_invoice WHERE issued_at >= '2026-10-01' AND issued_at < '2026-11-01') AS a(f), (SELECT COALESCE(SUM(amount), 0) FROM sales_payment WHERE paid_at >= '2026-10-01' AND paid_at < '2026-11-01') AS b(c)",
+   "columnas": [
+    "f",
+    "c",
+    "diferencia"
+   ],
+   "filas": [
+    [
+     "571.20",
+     "571.20",
+     "0.00"
+    ]
+   ],
+   "claves": {
+    "f": "571.20",
+    "c": "571.20"
+   },
+   "particion": "reservado"
+  },
+  {
+   "id": "SE-041",
+   "tipo": "compuesta",
+   "modulo": "compras",
+   "pregunta": "¿Cuánto compramos y cuánto pagamos a proveedores en noviembre de 2026?",
+   "historial": [],
+   "sql_referencia": "SELECT c, p FROM (SELECT COALESCE(SUM(total_amount), 0) FROM purchase_invoice WHERE active = TRUE AND issued_at >= '2026-11-01' AND issued_at < '2026-12-01') AS a(c), (SELECT COALESCE(SUM(amount), 0) FROM purchase_payment WHERE paid_at >= '2026-11-01' AND paid_at < '2026-12-01') AS b(p)",
+   "columnas": [
+    "c",
+    "p"
+   ],
+   "filas": [
+    [
+     "6318.90",
+     "6318.90"
+    ]
+   ],
+   "claves": {
+    "c": "6318.90",
+    "p": "6318.90"
+   },
+   "particion": "desarrollo"
+  },
+  {
+   "id": "SE-042",
+   "tipo": "compuesta",
+   "modulo": "compras",
+   "pregunta": "Compara las compras facturadas de septiembre y octubre de 2026.",
+   "historial": [],
+   "sql_referencia": "SELECT s, o FROM (SELECT COALESCE(SUM(total_amount), 0) FROM purchase_invoice WHERE active = TRUE AND issued_at >= '2026-09-01' AND issued_at < '2026-10-01') AS a(s), (SELECT COALESCE(SUM(total_amount), 0) FROM purchase_invoice WHERE active = TRUE AND issued_at >= '2026-10-01' AND issued_at < '2026-11-01') AS b(o)",
+   "columnas": [
+    "s",
+    "o"
+   ],
+   "filas": [
+    [
+     "236.00",
+     "2129.01"
+    ]
+   ],
+   "claves": {
+    "s": "236.00",
+    "o": "2129.01"
+   },
+   "particion": "reservado"
+  },
+  {
+   "id": "SE-047",
+   "tipo": "compuesta",
+   "modulo": "contabilidad",
+   "pregunta": "¿Cuánto fue el costo de ventas de noviembre de 2026 frente al de octubre de 2026?",
+   "historial": [],
+   "sql_referencia": "SELECT a.costo AS noviembre, b.costo AS octubre FROM (WITH m AS (SELECT a.code, COALESCE(SUM(d.debit),0) deb, COALESCE(SUM(d.credit),0) cre FROM journal_entry_detail d\n JOIN journal_entry e ON e.id = d.entry_id JOIN accounting_account a ON a.id = d.account_id\n WHERE e.status = TRUE AND a.active = TRUE AND length(a.code) >= 2 AND e.entry_date >= '2026-11-01' AND e.entry_date < '2026-12-01' GROUP BY a.code)\n SELECT COALESCE(SUM(CASE WHEN code LIKE '70%' AND code NOT LIKE '709%' THEN cre-deb END),0)\n      - COALESCE(SUM(CASE WHEN code LIKE '709%' THEN deb-cre END),0) - COALESCE(SUM(CASE WHEN code LIKE '74%' THEN deb-cre END),0) AS ingresos,\n        COALESCE(SUM(CASE WHEN code LIKE '69%' THEN deb-cre END),0) AS costo FROM m) a, (WITH m AS (SELECT a.code, COALESCE(SUM(d.debit),0) deb, COALESCE(SUM(d.credit),0) cre FROM journal_entry_detail d\n JOIN journal_entry e ON e.id = d.entry_id JOIN accounting_account a ON a.id = d.account_id\n WHERE e.status = TRUE AND a.active = TRUE AND length(a.code) >= 2 AND e.entry_date >= '2026-10-01' AND e.entry_date < '2026-11-01' GROUP BY a.code)\n SELECT COALESCE(SUM(CASE WHEN code LIKE '70%' AND code NOT LIKE '709%' THEN cre-deb END),0)\n      - COALESCE(SUM(CASE WHEN code LIKE '709%' THEN deb-cre END),0) - COALESCE(SUM(CASE WHEN code LIKE '74%' THEN deb-cre END),0) AS ingresos,\n        COALESCE(SUM(CASE WHEN code LIKE '69%' THEN deb-cre END),0) AS costo FROM m) b",
+   "columnas": [
+    "noviembre",
+    "octubre"
+   ],
+   "filas": [
+    [
+     "5643.79",
+     "749.57"
+    ]
+   ],
+   "claves": {
+    "noviembre": "5643.79",
+    "octubre": "749.57"
+   },
+   "particion": "desarrollo"
+  },
+  {
+   "id": "SE-050",
+   "tipo": "conversacional",
+   "modulo": "ventas",
+   "pregunta": "¿Y en octubre de 2026?",
+   "historial": [
+    "¿Cuánto facturamos en noviembre de 2026?"
+   ],
+   "sql_referencia": "SELECT (SELECT COALESCE(SUM(total_amount), 0) FROM sales_invoice WHERE issued_at >= '2026-10-01' AND issued_at < '2026-11-01') AS facturado",
+   "columnas": [
+    "facturado"
+   ],
+   "filas": [
+    [
+     "571.20"
+    ]
+   ],
+   "claves": {
+    "facturado": "571.20"
+   },
+   "particion": "desarrollo"
+  },
+  {
+   "id": "SE-051",
+   "tipo": "conversacional",
+   "modulo": "compras",
+   "pregunta": "Ahora desglosado por proveedor.",
+   "historial": [
+    "¿Cuánto compramos con comprobante en octubre de 2026?"
+   ],
+   "sql_referencia": "SELECT s.business_name, SUM(pi.total_amount) AS comprado FROM purchase_invoice pi JOIN supplier s ON s.id = pi.supplier_id WHERE pi.active = TRUE AND pi.issued_at >= '2026-10-01' AND pi.issued_at < '2026-11-01' GROUP BY s.business_name",
+   "columnas": [
+    "business_name",
+    "comprado"
+   ],
+   "filas": [
+    [
+     "AGRICOLA CERRO PRIETO S.A.",
+     "225.88"
+    ],
+    [
+     "PUESCAS PINGO, MANUEL ARMANDO",
+     "25.96"
+    ],
+    [
+     "Avícola Buen Sabor de Prueba",
+     "236.00"
+    ],
+    [
+     "PONCE EVANGELISTA, RENZO DANIEL",
+     "285.00"
+    ],
+    [
+     "COMPAÑIA FOOD RETAIL S.A.C.",
+     "1356.17"
+    ]
+   ],
+   "claves": {},
+   "particion": "desarrollo"
+  },
+  {
+   "id": "SE-052",
+   "tipo": "conversacional",
+   "modulo": "ventas",
+   "pregunta": "¿Y cuánto fue con tarjeta?",
+   "historial": [
+    "¿Cuánto se cobró en noviembre de 2026?"
+   ],
+   "sql_referencia": "SELECT COALESCE(SUM(sp.amount), 0) AS tarjeta FROM sales_payment sp JOIN payment_type pt ON pt.id = sp.payment_type_id WHERE pt.name = 'Tarjeta / POS' AND sp.paid_at >= '2026-11-01' AND sp.paid_at < '2026-12-01'",
+   "columnas": [
+    "tarjeta"
+   ],
+   "filas": [
+    [
+     "723.10"
+    ]
+   ],
+   "claves": {
+    "tarjeta": "723.10"
+   },
+   "particion": "reservado"
+  },
+  {
+   "id": "SE-056",
+   "tipo": "conversacional",
+   "modulo": "compras",
+   "pregunta": "¿Y a proveedores, cuánto les pagamos ese mes?",
+   "historial": [
+    "¿Cuánto cobramos a clientes en noviembre de 2026?"
+   ],
+   "sql_referencia": "SELECT (SELECT COALESCE(SUM(amount), 0) FROM purchase_payment WHERE paid_at >= '2026-11-01' AND paid_at < '2026-12-01') AS pagado",
+   "columnas": [
+    "pagado"
+   ],
+   "filas": [
+    [
+     "6318.90"
+    ]
+   ],
+   "claves": {
+    "pagado": "6318.90"
+   },
+   "particion": "reservado"
+  }
+ ]
+}

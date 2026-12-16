@@ -1,0 +1,138 @@
+{
+ "descripcion": "Conjunto semántico (reservado); sin referencias.",
+ "casos": [
+  {
+   "id": "SEM-002",
+   "modulo": "pedidos",
+   "dificultad": "clave_entidad",
+   "pregunta": "Unidades pedidas de cada plato en octubre de 2026, sin contar pedidos cancelados.",
+   "historial": []
+  },
+  {
+   "id": "SEM-005",
+   "modulo": "inventario",
+   "dificultad": "clave_entidad",
+   "pregunta": "Stock actual y stock mínimo de cada insumo activo.",
+   "historial": []
+  },
+  {
+   "id": "SEM-006",
+   "modulo": "contabilidad",
+   "dificultad": "clave_entidad",
+   "pregunta": "Total del debe y del haber por cuenta contable en los asientos registrados de octubre de 2026.",
+   "historial": []
+  },
+  {
+   "id": "SEM-008",
+   "modulo": "ventas",
+   "dificultad": "clave_entidad",
+   "pregunta": "Importe vendido de cada plato en noviembre de 2026 según los pedidos no cancelados.",
+   "historial": []
+  },
+  {
+   "id": "SEM-011",
+   "modulo": "compras",
+   "dificultad": "estado",
+   "pregunta": "Total de compras con comprobante de noviembre de 2026, considerando solo comprobantes activos.",
+   "historial": []
+  },
+  {
+   "id": "SEM-013",
+   "modulo": "compras",
+   "dificultad": "estado",
+   "pregunta": "Gastos operativos no anulados registrados en 2026.",
+   "historial": []
+  },
+  {
+   "id": "SEM-014",
+   "modulo": "pedidos",
+   "dificultad": "estado",
+   "pregunta": "¿Cuántos pedidos quedaron cerrados en noviembre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "SEM-016",
+   "modulo": "caja",
+   "dificultad": "estado",
+   "pregunta": "Suma de las diferencias de caja de las sesiones cerradas en noviembre de 2026.",
+   "historial": []
+  },
+  {
+   "id": "SEM-019",
+   "modulo": "ventas",
+   "dificultad": "sin_movimientos",
+   "pregunta": "Lista todos los medios de pago activos con lo cobrado en noviembre de 2026, incluso los que no tuvieron cobros.",
+   "historial": []
+  },
+  {
+   "id": "SEM-020",
+   "modulo": "caja",
+   "dificultad": "sin_movimientos",
+   "pregunta": "Todas las cajas registradoras activas con el número de sesiones de octubre de 2026, aunque no tengan sesiones.",
+   "historial": []
+  },
+  {
+   "id": "SEM-023",
+   "modulo": "pedidos",
+   "dificultad": "uno_a_muchos",
+   "pregunta": "¿Cuántos pedidos de noviembre de 2026 incluyeron al menos un 1/4 Pollo a la Brasa?",
+   "historial": []
+  },
+  {
+   "id": "SEM-025",
+   "modulo": "inventario",
+   "dificultad": "uno_a_muchos",
+   "pregunta": "¿Cuántos productos distintos tuvieron movimientos de kardex en octubre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "SEM-026",
+   "modulo": "ventas",
+   "dificultad": "distinct_having",
+   "pregunta": "¿Cuántos clientes distintos recibieron comprobantes emitidos en noviembre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "SEM-027",
+   "modulo": "compras",
+   "dificultad": "distinct_having",
+   "pregunta": "Proveedores con más de un comprobante de compra activo en octubre de 2026 y cuántos tuvieron.",
+   "historial": []
+  },
+  {
+   "id": "SEM-031",
+   "modulo": "compras",
+   "dificultad": "empates",
+   "pregunta": "¿A qué proveedor o proveedores se les compró el mayor monto en octubre de 2026? Incluye empates.",
+   "historial": []
+  },
+  {
+   "id": "SEM-032",
+   "modulo": "ventas",
+   "dificultad": "empates",
+   "pregunta": "¿Con qué medio o medios de pago se cobró más dinero en noviembre de 2026? Si empatan, todos.",
+   "historial": []
+  },
+  {
+   "id": "SEM-033",
+   "modulo": "ventas",
+   "dificultad": "periodo",
+   "pregunta": "¿Cuánto se cobró el 15/11/2026?",
+   "historial": []
+  },
+  {
+   "id": "SEM-034",
+   "modulo": "inventario",
+   "dificultad": "periodo",
+   "pregunta": "Unidades que salieron por venta en el kardex del 01/11/2026 al 10/11/2026.",
+   "historial": []
+  },
+  {
+   "id": "SEM-037",
+   "modulo": "contabilidad",
+   "dificultad": "contable",
+   "pregunta": "¿Cuánto sumó el haber de la cuenta 701 en los asientos registrados de noviembre de 2026?",
+   "historial": []
+  }
+ ]
+}

@@ -1,0 +1,48 @@
+INT-001	sim=0.61	jaccard=0.25	mas_parecida=modelo_r_especializado:ESP-041
+INT-002	sim=0.62	jaccard=0.33	mas_parecida=modelo_r_rag_v2:RAG-006
+INT-003	sim=0.62	jaccard=0.31	mas_parecida=BENCH:TEST-324
+INT-004	sim=0.72	jaccard=0.38	mas_parecida=modelo_r_sin_entrenamiento:SE-008
+INT-005	sim=0.84	jaccard=0.44	mas_parecida=modelo_r_rag_v2:RAG-007
+INT-006	sim=0.62	jaccard=0.29	mas_parecida=modelo_r_sin_entrenamiento:SE-013
+INT-007	sim=0.82	jaccard=0.60	mas_parecida=modelo_r_sin_entrenamiento:SE-017
+INT-008	sim=0.72	jaccard=0.50	mas_parecida=BENCH:TEST-314
+INT-009	sim=0.71	jaccard=0.50	mas_parecida=modelo_r_rag_v2:RAG-023
+INT-010	sim=0.70	jaccard=0.33	mas_parecida=modelo_r_especializado:ESP-058
+INT-011	sim=0.64	jaccard=0.29	mas_parecida=modelo_r_sin_entrenamiento:SE-024
+INT-012	sim=0.55	jaccard=0.24	mas_parecida=modelo_r_rag_v2:RAG-024
+INT-013	sim=0.80	jaccard=0.46	mas_parecida=modelo_r_especializado:ESP-082
+INT-014	sim=0.74	jaccard=0.38	mas_parecida=modelo_r_sin_entrenamiento:SE-026
+INT-015	sim=0.83	jaccard=0.55	mas_parecida=modelo_r_rag_v2:RAG-028
+INT-017	sim=0.79	jaccard=0.50	mas_parecida=modelo_r_sin_entrenamiento:SE-004
+INT-018	sim=0.86	jaccard=0.62	mas_parecida=modelo_r_especializado:ESP-098
+INT-019	sim=0.53	jaccard=0.12	mas_parecida=modelo_r_rag_v2:RAG-024
+INT-020	sim=0.75	jaccard=0.73	mas_parecida=modelo_r_sin_entrenamiento:SE-006
+INT-021	sim=0.83	jaccard=0.50	mas_parecida=modelo_r_sin_entrenamiento:SE-034
+INT-022	sim=0.84	jaccard=0.33	mas_parecida=modelo_r_rag_v2:RAG-060
+INT-023	sim=0.78	jaccard=0.33	mas_parecida=modelo_r_rag_v2:RAG-048
+INT-024	sim=0.81	jaccard=0.38	mas_parecida=BENCH:TEST-026
+INT-025	sim=0.75	jaccard=0.57	mas_parecida=modelo_r_sin_entrenamiento:SE-050
+INT-026	sim=0.76	jaccard=0.60	mas_parecida=modelo_r_rag_v2:RAG-026
+INT-027	sim=0.59	jaccard=0.36	mas_parecida=modelo_r_rag_v2:RAG-069
+INT-028	sim=0.74	jaccard=0.44	mas_parecida=modelo_r_especializado:ESP-056
+INT-029	sim=0.78	jaccard=0.33	mas_parecida=modelo_r_especializado:ESP-109
+INT-030	sim=0.73	jaccard=0.55	mas_parecida=modelo_r_sin_entrenamiento:SE-047
+INT-031	sim=0.73	jaccard=0.75	mas_parecida=modelo_r_especializado:ESP-007
+INT-032	sim=0.70	jaccard=0.47	mas_parecida=modelo_r_especializado:ESP-091
+INT-033	sim=0.80	jaccard=0.50	mas_parecida=modelo_r_especializado:ESP-001
+INT-034	sim=0.84	jaccard=0.71	mas_parecida=modelo_r_especializado:ESP-006
+INT-035	sim=0.78	jaccard=0.36	mas_parecida=modelo_r_especializado:ESP-036
+INT-036	sim=0.69	jaccard=0.57	mas_parecida=modelo_r_sin_entrenamiento:SE-051
+INT-038	sim=0.67	jaccard=0.45	mas_parecida=modelo_r_sin_entrenamiento:SE-015
+INT-039	sim=0.65	jaccard=0.46	mas_parecida=modelo_r_rag_v2:RAG-050
+INT-040	sim=0.74	jaccard=0.67	mas_parecida=modelo_r_especializado:ESP-076
+INT-041	sim=0.82	jaccard=0.86	mas_parecida=modelo_r_especializado:ESP-001
+
+Descartes:
+INT-016	sin filas o solo ceros
+INT-018	contaminación (sim 0.86, jaccard 0.62, modelo_r_especializado:ESP-098)
+INT-020	contaminación (sim 0.75, jaccard 0.73, modelo_r_sin_entrenamiento:SE-006)
+INT-031	contaminación (sim 0.73, jaccard 0.75, modelo_r_especializado:ESP-007)
+INT-034	contaminación (sim 0.84, jaccard 0.71, modelo_r_especializado:ESP-006)
+INT-037	sin filas o solo ceros
+INT-041	contaminación (sim 0.82, jaccard 0.86, modelo_r_especializado:ESP-001)

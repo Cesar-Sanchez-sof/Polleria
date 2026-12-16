@@ -1,0 +1,124 @@
+{
+ "descripcion": "Consultas compuestas v2 (reservado); sin referencias.",
+ "casos": [
+  {
+   "id": "CV2-001",
+   "modulo": "contabilidad",
+   "dificultad": "dificil",
+   "pregunta": "¿Cuál fue el margen bruto contable de octubre de 2026, en porcentaje sobre los ingresos operativos?",
+   "historial": []
+  },
+  {
+   "id": "CV2-003",
+   "modulo": "contabilidad",
+   "dificultad": "dificil",
+   "pregunta": "En noviembre de 2026, ¿en cuánto difieren los ingresos operativos contables de lo facturado en comprobantes?",
+   "historial": []
+  },
+  {
+   "id": "CV2-007",
+   "modulo": "ventas",
+   "dificultad": "medio",
+   "pregunta": "Compara lo cobrado con Yape en octubre y en noviembre de 2026.",
+   "historial": []
+  },
+  {
+   "id": "CV2-010",
+   "modulo": "compras",
+   "dificultad": "dificil",
+   "pregunta": "¿Qué porcentaje de las compras sin comprobante de 2026 correspondió a servicios para eventos?",
+   "historial": []
+  },
+  {
+   "id": "CV2-013",
+   "modulo": "contabilidad",
+   "dificultad": "dificil",
+   "pregunta": "Compara el haber registrado en la cuenta 701 en octubre y en noviembre de 2026.",
+   "historial": []
+  },
+  {
+   "id": "CV2-014",
+   "modulo": "caja",
+   "dificultad": "medio",
+   "pregunta": "¿Cuánto entró en efectivo según las sesiones de caja de noviembre de 2026 frente a los cobros en efectivo registrados ese mes?",
+   "historial": []
+  },
+  {
+   "id": "CV2-016",
+   "modulo": "ventas",
+   "dificultad": "medio",
+   "pregunta": "¿Cómo cambió lo facturado por tipo de comprobante de octubre a noviembre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "CV2-017",
+   "modulo": "pedidos",
+   "dificultad": "medio",
+   "pregunta": "Compara la cantidad de pedidos por estado en octubre y en noviembre de 2026.",
+   "historial": []
+  },
+  {
+   "id": "CV2-018",
+   "modulo": "pedidos",
+   "dificultad": "medio",
+   "pregunta": "¿Cuántos pedidos de Mesa y de Llevar hubo en octubre y en noviembre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "CV2-019",
+   "modulo": "pedidos",
+   "dificultad": "dificil",
+   "pregunta": "Compara cuántos pedidos atendió cada mesa en octubre y en noviembre de 2026.",
+   "historial": []
+  },
+  {
+   "id": "CV2-022",
+   "modulo": "ventas",
+   "dificultad": "medio",
+   "pregunta": "¿Cuánto se facturó en total de agosto a noviembre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "CV2-023",
+   "modulo": "ventas",
+   "dificultad": "dificil",
+   "pregunta": "Dame lo cobrado mes a mes de agosto a noviembre de 2026.",
+   "historial": []
+  },
+  {
+   "id": "CV2-025",
+   "modulo": "pedidos",
+   "dificultad": "medio",
+   "pregunta": "¿Cuántos pedidos se registraron durante los últimos seis meses?",
+   "historial": []
+  },
+  {
+   "id": "CV2-028",
+   "modulo": "compras",
+   "dificultad": "dificil",
+   "pregunta": "Compara las compras con comprobante del trimestre anterior con las de octubre de 2026.",
+   "historial": []
+  },
+  {
+   "id": "CV2-030",
+   "modulo": "inventario",
+   "dificultad": "dificil",
+   "pregunta": "Compara las unidades vendidas según los pedidos con las salidas por venta del kardex en noviembre de 2026.",
+   "historial": []
+  },
+  {
+   "id": "CV2-032",
+   "modulo": "ventas",
+   "dificultad": "facil",
+   "pregunta": "¿Cuál fue el total facturado en octubre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "CV2-036",
+   "modulo": "ventas",
+   "dificultad": "medio",
+   "pregunta": "Compara los cobros por medio de pago.",
+   "historial": []
+  }
+ ]
+}

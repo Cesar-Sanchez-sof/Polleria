@@ -1,0 +1,303 @@
+{
+ "version": "semantica-desarrollo-2026-11-26",
+ "casos": [
+  {
+   "id": "SEM-001",
+   "trampa": "clave_entidad",
+   "modulo": "ventas",
+   "dificultad": "clave_entidad",
+   "pregunta": "En noviembre de 2026, ¿cuánto se recaudó con cada forma de pago?",
+   "sql_gold": "SELECT pt.name, SUM(sp.amount) AS cobrado FROM sales_payment sp JOIN payment_type pt ON pt.id = sp.payment_type_id WHERE sp.paid_at >= '2026-11-01' AND sp.paid_at < '2026-12-01' GROUP BY pt.id, pt.name",
+   "columnas": [
+    "name",
+    "cobrado"
+   ],
+   "filas": [
+    [
+     "Tarjeta / POS",
+     "723.10"
+    ],
+    [
+     "Efectivo",
+     "3580.70"
+    ]
+   ],
+   "particion": "desarrollo"
+  },
+  {
+   "id": "SEM-003",
+   "trampa": "clave_entidad",
+   "modulo": "compras",
+   "dificultad": "clave_entidad",
+   "pregunta": "Monto de compras con comprobante activo por cada proveedor en octubre de 2026.",
+   "sql_gold": "SELECT s.business_name, SUM(pi.total_amount) AS comprado FROM purchase_invoice pi JOIN supplier s ON s.id = pi.supplier_id WHERE pi.active = TRUE AND pi.issued_at >= '2026-10-01' AND pi.issued_at < '2026-11-01' GROUP BY s.id, s.business_name",
+   "columnas": [
+    "business_name",
+    "comprado"
+   ],
+   "filas": [
+    [
+     "AGRICOLA CERRO PRIETO S.A.",
+     "225.88"
+    ],
+    [
+     "PUESCAS PINGO, MANUEL ARMANDO",
+     "25.96"
+    ],
+    [
+     "COMPAÑIA FOOD RETAIL S.A.C.",
+     "1356.17"
+    ],
+    [
+     "PONCE EVANGELISTA, RENZO DANIEL",
+     "285.00"
+    ],
+    [
+     "Avícola Buen Sabor de Prueba",
+     "236.00"
+    ]
+   ],
+   "particion": "desarrollo"
+  },
+  {
+   "id": "SEM-004",
+   "trampa": "clave_entidad",
+   "modulo": "caja",
+   "dificultad": "clave_entidad",
+   "pregunta": "¿Cuántas sesiones abrió cada caja registradora en noviembre de 2026?",
+   "sql_gold": "SELECT cr.name, COUNT(*) AS sesiones FROM cash_session cs JOIN cash_register cr ON cr.id = cs.cash_register_id WHERE cs.opened_at >= '2026-11-01' AND cs.opened_at < '2026-12-01' GROUP BY cr.id, cr.name",
+   "columnas": [
+    "name",
+    "sesiones"
+   ],
+   "filas": [
+    [
+     "Caja de Prueba",
+     19
+    ],
+    [
+     "Caja Principal - Salón",
+     55
+    ]
+   ],
+   "particion": "desarrollo"
+  },
+  {
+   "id": "SEM-009",
+   "trampa": "estado",
+   "modulo": "ventas",
+   "dificultad": "estado",
+   "pregunta": "¿Cuál fue la facturación de octubre de 2026 en comprobantes emitidos?",
+   "sql_gold": "SELECT COALESCE(SUM(total_amount), 0) AS facturado FROM sales_invoice WHERE status = 'Issued' AND issued_at >= '2026-10-01' AND issued_at < '2026-11-01'",
+   "columnas": [
+    "facturado"
+   ],
+   "filas": [
+    [
+     "571.20"
+    ]
+   ],
+   "particion": "desarrollo"
+  },
+  {
+   "id": "SEM-010",
+   "trampa": "estado",
+   "modulo": "ventas",
+   "dificultad": "estado",
+   "pregunta": "Facturación de noviembre de 2026 separada en boletas y facturas emitidas.",
+   "sql_gold": "SELECT voucher_type, SUM(total_amount) AS facturado FROM sales_invoice WHERE status = 'Issued' AND issued_at >= '2026-11-01' AND issued_at < '2026-12-01' GROUP BY voucher_type",
+   "columnas": [
+    "voucher_type",
+    "facturado"
+   ],
+   "filas": [
+    [
+     "Boleta",
+     "4303.80"
+    ]
+   ],
+   "particion": "desarrollo"
+  },
+  {
+   "id": "SEM-012",
+   "trampa": "estado",
+   "modulo": "pedidos",
+   "dificultad": "estado",
+   "pregunta": "Importe total de los pedidos de octubre de 2026 que no fueron cancelados.",
+   "sql_gold": "SELECT COALESCE(SUM(oi.subtotal), 0) AS importe FROM order_item oi JOIN sales_order so ON so.id = oi.order_id WHERE so.status <> 'Cancelled' AND so.ordered_at >= '2026-10-01' AND so.ordered_at < '2026-11-01'",
+   "columnas": [
+    "importe"
+   ],
+   "filas": [
+    [
+     "571.20"
+    ]
+   ],
+   "particion": "desarrollo"
+  },
+  {
+   "id": "SEM-021",
+   "trampa": "sin_movimientos",
+   "modulo": "compras",
+   "dificultad": "sin_movimientos",
+   "pregunta": "¿Qué proveedores activos no tuvieron comprobantes de compra en noviembre de 2026?",
+   "sql_gold": "SELECT s.business_name FROM supplier s WHERE s.active = TRUE AND NOT EXISTS (SELECT 1 FROM purchase_invoice pi WHERE pi.supplier_id = s.id AND pi.active = TRUE AND pi.issued_at >= '2026-11-01' AND pi.issued_at < '2026-12-01')",
+   "columnas": [
+    "business_name"
+   ],
+   "filas": [
+    [
+     "PONCE EVANGELISTA, RENZO DANIEL"
+    ],
+    [
+     "Bebidas del Perú S.A.C."
+    ],
+    [
+     "Avícola Buen Sabor de Prueba"
+    ],
+    [
+     "AGRICOLA CERRO PRIETO S.A."
+    ],
+    [
+     "COMPAÑIA FOOD RETAIL S.A.C."
+    ],
+    [
+     "PUESCAS PINGO, MANUEL ARMANDO"
+    ],
+    [
+     "Carbón y Leña El Ahorro E.I.R.L."
+    ],
+    [
+     "Distribuidora de Abarrotes Lima Centro S.A.C."
+    ]
+   ],
+   "particion": "desarrollo"
+  },
+  {
+   "id": "SEM-022",
+   "trampa": "uno_a_muchos",
+   "modulo": "ventas",
+   "dificultad": "uno_a_muchos",
+   "pregunta": "Facturación emitida de noviembre de 2026 de los comprobantes que tienen al menos un cobro.",
+   "sql_gold": "SELECT COALESCE(SUM(si.total_amount), 0) AS facturado FROM sales_invoice si WHERE si.status = 'Issued' AND si.issued_at >= '2026-11-01' AND si.issued_at < '2026-12-01' AND EXISTS (SELECT 1 FROM sales_payment sp WHERE sp.sales_invoice_id = si.id)",
+   "columnas": [
+    "facturado"
+   ],
+   "filas": [
+    [
+     "4303.80"
+    ]
+   ],
+   "particion": "desarrollo"
+  },
+  {
+   "id": "SEM-024",
+   "trampa": "uno_a_muchos",
+   "modulo": "compras",
+   "dificultad": "uno_a_muchos",
+   "pregunta": "Monto pagado a proveedores en noviembre de 2026 por comprobantes activos.",
+   "sql_gold": "SELECT COALESCE(SUM(pp.amount), 0) AS pagado FROM purchase_payment pp JOIN purchase_invoice pi ON pi.id = pp.purchase_invoice_id WHERE pi.active = TRUE AND pp.paid_at >= '2026-11-01' AND pp.paid_at < '2026-12-01'",
+   "columnas": [
+    "pagado"
+   ],
+   "filas": [
+    [
+     "6318.90"
+    ]
+   ],
+   "particion": "desarrollo"
+  },
+  {
+   "id": "SEM-028",
+   "trampa": "distinct_having",
+   "modulo": "pedidos",
+   "dificultad": "distinct_having",
+   "pregunta": "Platos con más de 10 unidades vendidas en noviembre de 2026 (pedidos no cancelados).",
+   "sql_gold": "SELECT p.name, SUM(oi.quantity) AS unidades FROM order_item oi JOIN sales_order so ON so.id = oi.order_id JOIN product p ON p.id = oi.product_id WHERE so.status <> 'Cancelled' AND so.ordered_at >= '2026-11-01' AND so.ordered_at < '2026-12-01' GROUP BY p.id, p.name HAVING SUM(oi.quantity) > 10",
+   "columnas": [
+    "name",
+    "unidades"
+   ],
+   "filas": [
+    [
+     "Porción de Arroz Chaufa de Pollo",
+     21
+    ],
+    [
+     "1 Pollo a la Brasa Entero",
+     21
+    ],
+    [
+     "1/4 Pollo a la Brasa",
+     99
+    ],
+    [
+     "Porción de Papas Fritas",
+     17
+    ],
+    [
+     "1/2 Pollo a la Brasa",
+     17
+    ],
+    [
+     "Mostrito Especial",
+     20
+    ]
+   ],
+   "particion": "desarrollo"
+  },
+  {
+   "id": "SEM-029",
+   "trampa": "distinct_having",
+   "modulo": "caja",
+   "dificultad": "distinct_having",
+   "pregunta": "¿Cuántas cajas distintas tuvieron al menos una sesión en noviembre de 2026?",
+   "sql_gold": "SELECT COUNT(DISTINCT cash_register_id) AS cajas FROM cash_session WHERE opened_at >= '2026-11-01' AND opened_at < '2026-12-01'",
+   "columnas": [
+    "cajas"
+   ],
+   "filas": [
+    [
+     2
+    ]
+   ],
+   "particion": "desarrollo"
+  },
+  {
+   "id": "SEM-030",
+   "trampa": "empates",
+   "modulo": "pedidos",
+   "dificultad": "empates",
+   "pregunta": "¿Qué plato o platos tuvieron la mayor cantidad de unidades vendidas en octubre de 2026? Si hay empate, todos.",
+   "sql_gold": "WITH u AS (SELECT p.id, p.name, SUM(oi.quantity) AS unidades FROM order_item oi JOIN sales_order so ON so.id = oi.order_id JOIN product p ON p.id = oi.product_id WHERE so.status <> 'Cancelled' AND so.ordered_at >= '2026-10-01' AND so.ordered_at < '2026-11-01' GROUP BY p.id, p.name) SELECT name, unidades FROM u WHERE unidades = (SELECT MAX(unidades) FROM u)",
+   "columnas": [
+    "name",
+    "unidades"
+   ],
+   "filas": [
+    [
+     "1/4 Pollo a la Brasa",
+     11
+    ]
+   ],
+   "particion": "desarrollo"
+  },
+  {
+   "id": "SEM-036",
+   "trampa": "periodo",
+   "modulo": "caja",
+   "dificultad": "periodo",
+   "pregunta": "Monto inicial total de las sesiones de caja abiertas del 20/11/2026 al 25/11/2026.",
+   "sql_gold": "SELECT COALESCE(SUM(initial_amount), 0) AS inicial FROM cash_session WHERE opened_at >= '2026-11-20' AND opened_at < '2026-11-26'",
+   "columnas": [
+    "inicial"
+   ],
+   "filas": [
+    [
+     "538.80"
+    ]
+   ],
+   "particion": "desarrollo"
+  }
+ ]
+}

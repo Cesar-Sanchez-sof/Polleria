@@ -112,10 +112,12 @@ flowchart TD
 - **Integración SIRE SUNAT**: Cliente y simulador para el Sistema Integrado de Registros Electrónicos (SIRE Compras - RCE y RVIE).
 
 ### 🤖 8. Asistente Financiero & Contable con IA
-- **IA Especializada en Negocio**: Chatbot financiero contextualizado con la información en vivo de las ventas, compras, caja y estado de resultados.
-- **Selector de Modelos**: Compatibilidad con Gemini 1.5/2.0 Flash/Pro, Llama 3 y modelos fine-tuneados con adaptadores LoRA para PCGE.
-- **Dictado y Transcripción por Voz**: Entrada rápida de consultas y comandos mediante reconocimiento de voz en navegadores compatibles.
-- **Aislamiento y Privacidad**: Restricción estricta del contexto inyectado según el rol y los permisos del usuario conectado.
+- **Modelo R (XiYanSQL-QwenCoder-7B + QLoRA v1.7)**: Responde preguntas del negocio en lenguaje natural. Genera un `SELECT`, lo valida contra una allowlist de tablas y columnas, lo ejecuta en solo lectura en Neon y explica las cifras sin inventarlas. Usa RAG híbrido (Zilliz + léxico) con reglas contables y de negocio. Servicio: `ai-service/`.
+- **Agentes de solo lectura**: Gemini y GPT OSS 120B (Groq) en un despliegue aparte (`agents-service/`), con las mismas barreras de validación.
+- **Servidores MCP**: «ERP Modelo R» expone el asistente a clientes MCP como Claude Desktop o Claude.ai, con OAuth (WorkOS). «ERP Claude» deja que Claude escriba el SQL mientras el servidor lo valida y ejecuta en solo lectura.
+- **Dictado y Transcripción por Voz**: Entrada rápida de consultas mediante reconocimiento de voz (`app/api/assistant/transcribe`).
+- **Aislamiento y Privacidad**: Identidad firmada por solicitud, permisos por rol y módulo, y auditoría sin filas ni preguntas.
+- 📘 **Cómo funciona y cómo se enciende**: [ai-service/docs/FUNCIONAMIENTO_Y_PUESTA_EN_MARCHA.md](ai-service/docs/FUNCIONAMIENTO_Y_PUESTA_EN_MARCHA.md).
 
 ### ⚙️ 9. Configuración del Restaurante y Seguridad
 - **Datos de la Empresa**: RUC, Razón Social, Nombre Comercial, Dirección, Ubigeo, Teléfonos, Redes Sociales y Logotipo institucional.
@@ -137,7 +139,7 @@ flowchart TD
 | **Pasarelas de Pago** | Mercado Pago SDK Node.js, Billetera Digital Yape (QR Dinámico) |
 | **Caché & Rendimiento** | Redis / Upstash Redis |
 | **Facturación & SUNAT** | SOAP XML, XMLDSIG, UBL 2.1, Archivos PLE/SIRE |
-| **Testing & Calidad** | [Vitest](https://vitest.dev/) (1,080+ pruebas), ESLint v9, Prettier |
+| **Testing & Calidad** | [Vitest](https://vitest.dev/) (1,650+ pruebas), Playwright (E2E), pytest (ai-service), ESLint v9, Prettier |
 
 ---
 
@@ -173,7 +175,18 @@ Polleria/
 │   └── utils/                  # Cálculos de IGV, redondeo, formateadores
 ├── prisma/                     # Esquema de base de datos y migraciones
 │   └── schema.prisma
-├── specs/                      # Especificaciones funcionales y técnicas numeradas (001 a 058)
+├── ai-service/                 # Asistente de IA Modelo R (Python, FastAPI) y servidores MCP
+│   ├── src/ai_service/         # Pipeline: interpretación, RAG, SQL, validación, ejecución y explicación
+│   │   ├── mcp_server/         # MCP «ERP Modelo R» (llama a FastAPI)
+│   │   └── mcp_claude/         # MCP «ERP Claude» (Claude escribe el SQL; el servidor valida y ejecuta)
+│   ├── inference_server/       # Servidor de inferencia XiYanSQL + QLoRA (WSL, GPU)
+│   ├── knowledge/              # Corpus RAG: reglas, métricas, glosario y ejemplos SQL
+│   ├── scripts/                # Arranque (presentacion, perf, mcp, mcp_claude) y evaluación (eval)
+│   ├── tests/                  # Pruebas de Modelo R por grupos (con mocks)
+│   └── docs/                   # Documentación técnica (empezar por FUNCIONAMIENTO_Y_PUESTA_EN_MARCHA.md)
+├── agents-service/             # Agentes de solo lectura Gemini y Groq (despliegue aparte)
+├── eval/                       # Conjuntos de evaluación (eval/modelo_r_*) y resultados (eval/sql/results)
+├── specs/                      # Especificaciones funcionales y técnicas numeradas (001 a 067)
 └── test/                       # SUITE COMPLETA DE PRUEBAS (Unitarias, Integración y API)
     ├── characterization/       # Tests de caracterización para refactorizaciones seguras
     ├── accounting/             # Pruebas de estados financieros y balances
@@ -265,4 +278,5 @@ npm run build
 
 ## 📄 Licencia
 
-Este proyecto está bajo la licencia [MIT](LICENSE). Desarrollado para optimizar y transformar digitalmente la gastronomía peruana.
+El código de este proyecto se distribuye bajo la licencia [MIT](LICENSE). Los datos sintéticos originales del equipo se distribuyen bajo [CC BY 4.0](LICENSE-DATA.md).
+

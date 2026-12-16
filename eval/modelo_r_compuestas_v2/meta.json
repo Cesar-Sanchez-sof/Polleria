@@ -1,0 +1,63 @@
+{
+ "proposito": "consultas compuestas v2 (identidad contable, filtros, agrupadas, rangos, simples)",
+ "bd": {
+  "now": "2026-11-26 18:01:18.221281+00",
+  "read_only": "on"
+ },
+ "fecha_referencia_lima": "2026-11-26",
+ "semilla": 20261128,
+ "total": 31,
+ "por_particion": {
+  "reservado": 17,
+  "desarrollo": 14
+ },
+ "por_categoria": {
+  "contable": 4,
+  "filtro": 8,
+  "agrupada": 7,
+  "rango": 7,
+  "multimodulo": 2,
+  "simple": 1,
+  "aclaracion": 2
+ },
+ "por_modulo": {
+  "contabilidad": 7,
+  "ventas": 10,
+  "compras": 6,
+  "pedidos": 6,
+  "caja": 1,
+  "inventario": 1
+ },
+ "descartes": [
+  [
+   "CV2-004",
+   "contaminación (sim 0.88, jaccard 0.60, modelo_r_especializado:ESP-037)"
+  ],
+  [
+   "CV2-012",
+   "contaminación (sim 0.88, jaccard 0.62, modelo_r_sin_entrenamiento:SE-038)"
+  ],
+  [
+   "CV2-029",
+   "contaminación (sim 0.59, jaccard 0.71, modelo_r_integral:INT-027)"
+  ],
+  [
+   "CV2-033",
+   "contaminación (sim 0.87, jaccard 0.71, modelo_r_integral:INT-005)"
+  ],
+  [
+   "CV2-034",
+   "contaminación (sim 0.88, jaccard 0.50, modelo_r_especializado:ESP-001)"
+  ],
+  [
+   "CV2-035",
+   "contaminación (sim 1.00, jaccard 1.00, modelo_r_especializado:ESP-058)"
+  ]
+ ],
+ "definiciones": {
+  "ultimos_seis_meses": "del 1 de junio de 2026 a la fecha de referencia",
+  "trimestre_anterior": "julio-septiembre de 2026",
+  "desde_principios_de_año": "del 1 de enero de 2026 a la fecha de referencia"
+ },
+ "nota": "Construido y sellado antes de implementar las mejoras v2; los criterios de evaluación quedan fijos."
+}

@@ -3,6 +3,9 @@
 # Entornos y caché de Python
 .venv/
 .venv-mcp/
+.venv-mcp-claude/
+.venv-langsmith/
+.env.mcp-claude
 venv/
 __pycache__/
 *.py[cod]

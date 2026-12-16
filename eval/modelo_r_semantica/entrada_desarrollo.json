@@ -1,0 +1,96 @@
+{
+ "descripcion": "Conjunto semántico (desarrollo); sin referencias.",
+ "casos": [
+  {
+   "id": "SEM-001",
+   "modulo": "ventas",
+   "dificultad": "clave_entidad",
+   "pregunta": "En noviembre de 2026, ¿cuánto se recaudó con cada forma de pago?",
+   "historial": []
+  },
+  {
+   "id": "SEM-003",
+   "modulo": "compras",
+   "dificultad": "clave_entidad",
+   "pregunta": "Monto de compras con comprobante activo por cada proveedor en octubre de 2026.",
+   "historial": []
+  },
+  {
+   "id": "SEM-004",
+   "modulo": "caja",
+   "dificultad": "clave_entidad",
+   "pregunta": "¿Cuántas sesiones abrió cada caja registradora en noviembre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "SEM-009",
+   "modulo": "ventas",
+   "dificultad": "estado",
+   "pregunta": "¿Cuál fue la facturación de octubre de 2026 en comprobantes emitidos?",
+   "historial": []
+  },
+  {
+   "id": "SEM-010",
+   "modulo": "ventas",
+   "dificultad": "estado",
+   "pregunta": "Facturación de noviembre de 2026 separada en boletas y facturas emitidas.",
+   "historial": []
+  },
+  {
+   "id": "SEM-012",
+   "modulo": "pedidos",
+   "dificultad": "estado",
+   "pregunta": "Importe total de los pedidos de octubre de 2026 que no fueron cancelados.",
+   "historial": []
+  },
+  {
+   "id": "SEM-021",
+   "modulo": "compras",
+   "dificultad": "sin_movimientos",
+   "pregunta": "¿Qué proveedores activos no tuvieron comprobantes de compra en noviembre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "SEM-022",
+   "modulo": "ventas",
+   "dificultad": "uno_a_muchos",
+   "pregunta": "Facturación emitida de noviembre de 2026 de los comprobantes que tienen al menos un cobro.",
+   "historial": []
+  },
+  {
+   "id": "SEM-024",
+   "modulo": "compras",
+   "dificultad": "uno_a_muchos",
+   "pregunta": "Monto pagado a proveedores en noviembre de 2026 por comprobantes activos.",
+   "historial": []
+  },
+  {
+   "id": "SEM-028",
+   "modulo": "pedidos",
+   "dificultad": "distinct_having",
+   "pregunta": "Platos con más de 10 unidades vendidas en noviembre de 2026 (pedidos no cancelados).",
+   "historial": []
+  },
+  {
+   "id": "SEM-029",
+   "modulo": "caja",
+   "dificultad": "distinct_having",
+   "pregunta": "¿Cuántas cajas distintas tuvieron al menos una sesión en noviembre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "SEM-030",
+   "modulo": "pedidos",
+   "dificultad": "empates",
+   "pregunta": "¿Qué plato o platos tuvieron la mayor cantidad de unidades vendidas en octubre de 2026? Si hay empate, todos.",
+   "historial": []
+  },
+  {
+   "id": "SEM-036",
+   "modulo": "caja",
+   "dificultad": "periodo",
+   "pregunta": "Monto inicial total de las sesiones de caja abiertas del 20/11/2026 al 25/11/2026.",
+   "historial": []
+  }
+ ]
+}

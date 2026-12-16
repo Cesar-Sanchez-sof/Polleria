@@ -1,0 +1,161 @@
+{
+ "descripcion": "Conjunto RAG v2 (reservado); sin referencias.",
+ "casos": [
+  {
+   "id": "RAG-001",
+   "modulo": "ventas",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuántas boletas de venta se emitieron en octubre de 2026?"
+  },
+  {
+   "id": "RAG-006",
+   "modulo": "ventas",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuánto se cobró por cada medio de pago en octubre de 2026? Muestra el medio de pago y el total cobrado."
+  },
+  {
+   "id": "RAG-009",
+   "modulo": "ventas",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuánto se facturó en noviembre de 2026 por tipo de pedido? Muestra el tipo de pedido (Mesa o Llevar) y el total facturado."
+  },
+  {
+   "id": "RAG-015",
+   "modulo": "pedidos",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuál es el importe total de los pedidos cerrados de noviembre de 2026?"
+  },
+  {
+   "id": "RAG-018",
+   "modulo": "pedidos",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuántos pedidos están abiertos ahora, es decir, recibidos, en preparación, listos o servidos?"
+  },
+  {
+   "id": "RAG-019",
+   "modulo": "pedidos",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuál fue el importe promedio por pedido en noviembre de 2026, sin contar pedidos cancelados?"
+  },
+  {
+   "id": "RAG-021",
+   "modulo": "pedidos",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Qué productos de la carta no se vendieron en ningún pedido de noviembre de 2026? Indica solo el nombre."
+  },
+  {
+   "id": "RAG-023",
+   "modulo": "pedidos",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuántos pedidos de Mesa y cuántos para Llevar hubo en octubre de 2026? Muestra el tipo de pedido y la cantidad."
+  },
+  {
+   "id": "RAG-025",
+   "modulo": "compras",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuánto se compró a cada proveedor en noviembre de 2026 según las facturas de compra activas? Muestra el proveedor y el total."
+  },
+  {
+   "id": "RAG-030",
+   "modulo": "compras",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Qué proveedor tuvo el mayor monto en órdenes de compra durante noviembre de 2026? Indica el proveedor y el monto."
+  },
+  {
+   "id": "RAG-031",
+   "modulo": "compras",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuánto se gastó en artículos de limpieza registrados como compras sin comprobante durante 2026?"
+  },
+  {
+   "id": "RAG-035",
+   "modulo": "compras",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuántos pagos a proveedores se hicieron por cada medio de pago en noviembre de 2026? Muestra el medio de pago y la cantidad de pagos."
+  },
+  {
+   "id": "RAG-039",
+   "modulo": "inventario",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuántas unidades de merma se registraron por producto durante 2026? Indica el producto y la cantidad."
+  },
+  {
+   "id": "RAG-040",
+   "modulo": "inventario",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuántos movimientos de entrada por compra se registraron en el kardex en noviembre de 2026?"
+  },
+  {
+   "id": "RAG-041",
+   "modulo": "inventario",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Qué insumos lleva la receta de cada producto? Muestra el producto, el insumo y la cantidad requerida."
+  },
+  {
+   "id": "RAG-042",
+   "modulo": "inventario",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuántos productos de la carta tienen un precio mayor a 20 soles?"
+  },
+  {
+   "id": "RAG-046",
+   "modulo": "inventario",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuál es el precio promedio de los productos de la carta que tienen precio?"
+  },
+  {
+   "id": "RAG-056",
+   "modulo": "caja",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuánto vendió cada caja registradora en las sesiones abiertas en noviembre de 2026? Muestra el nombre de la caja y el total de ventas."
+  },
+  {
+   "id": "RAG-058",
+   "modulo": "caja",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuál fue el monto esperado de la última sesión de caja cerrada?"
+  },
+  {
+   "id": "RAG-059",
+   "modulo": "caja",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuántos comprobantes de venta se emitieron en sesiones de caja abiertas en octubre de 2026?"
+  },
+  {
+   "id": "RAG-063",
+   "modulo": "contabilidad",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuántas cuentas contables activas son de tipo Gasto?"
+  },
+  {
+   "id": "RAG-065",
+   "modulo": "contabilidad",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuántos asientos registrados de noviembre de 2026 se generaron a partir de comprobantes de venta?"
+  },
+  {
+   "id": "RAG-066",
+   "modulo": "contabilidad",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuál fue el total abonado en el haber de las cuentas cuyo código empieza por 40 en noviembre de 2026?"
+  },
+  {
+   "id": "RAG-067",
+   "modulo": "contabilidad",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuántas cuentas tiene el plan contable por tipo de cuenta? Muestra el tipo y la cantidad."
+  },
+  {
+   "id": "RAG-070",
+   "modulo": "contabilidad",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuántos periodos contables están abiertos?"
+  },
+  {
+   "id": "RAG-071",
+   "modulo": "contabilidad",
+   "dificultad": "ruta_libre",
+   "pregunta": "¿Cuál es la cuenta con mayor total abonado en el haber en noviembre de 2026? Indica el código, el nombre y el total del haber."
+  }
+ ]
+}

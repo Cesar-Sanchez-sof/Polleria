@@ -1,0 +1,658 @@
+{
+ "version": "semantica-reservado-2026-11-26",
+ "casos": [
+  {
+   "id": "SEM-002",
+   "trampa": "clave_entidad",
+   "modulo": "pedidos",
+   "dificultad": "clave_entidad",
+   "pregunta": "Unidades pedidas de cada plato en octubre de 2026, sin contar pedidos cancelados.",
+   "sql_gold": "SELECT p.name, SUM(oi.quantity) AS unidades FROM order_item oi JOIN sales_order so ON so.id = oi.order_id JOIN product p ON p.id = oi.product_id WHERE so.status <> 'Cancelled' AND so.ordered_at >= '2026-10-01' AND so.ordered_at < '2026-11-01' GROUP BY p.id, p.name",
+   "columnas": [
+    "name",
+    "unidades"
+   ],
+   "filas": [
+    [
+     "Mostrito Especial",
+     1
+    ],
+    [
+     "1/2 Pollo a la Brasa",
+     2
+    ],
+    [
+     "Jarra de Maracuyá 1L",
+     1
+    ],
+    [
+     "Coca Cola 1.5L",
+     2
+    ],
+    [
+     "Pollo a la brasa de prueba",
+     3
+    ],
+    [
+     "Agua Mineral 600ml",
+     4
+    ],
+    [
+     "1/4 Pollo a la Brasa",
+     11
+    ],
+    [
+     "Inca Kola 1.5L",
+     1
+    ]
+   ],
+   "particion": "reservado"
+  },
+  {
+   "id": "SEM-005",
+   "trampa": "clave_entidad",
+   "modulo": "inventario",
+   "dificultad": "clave_entidad",
+   "pregunta": "Stock actual y stock mínimo de cada insumo activo.",
+   "sql_gold": "SELECT p.name, p.current_stock, p.minimum_stock FROM product p WHERE p.active = TRUE AND p.type = 'RawMaterial'",
+   "columnas": [
+    "name",
+    "current_stock",
+    "minimum_stock"
+   ],
+   "filas": [
+    [
+     "Pollo entero",
+     "0.00",
+     "5.00"
+    ],
+    [
+     "Papa",
+     "20.00",
+     "5.00"
+    ],
+    [
+     "Pollo entero de prueba",
+     "960.00",
+     "20.00"
+    ],
+    [
+     "Aceite vegetal",
+     "0.00",
+     "10.00"
+    ],
+    [
+     "Arroz",
+     "0.00",
+     "20.00"
+    ],
+    [
+     "Lechuga",
+     "0.00",
+     "5.00"
+    ],
+    [
+     "Tomate",
+     "0.00",
+     "5.00"
+    ],
+    [
+     "Carbón",
+     "0.00",
+     "40.00"
+    ],
+    [
+     "Sal y especias",
+     "0.00",
+     "5.00"
+    ]
+   ],
+   "particion": "reservado"
+  },
+  {
+   "id": "SEM-006",
+   "trampa": "clave_entidad",
+   "modulo": "contabilidad",
+   "dificultad": "clave_entidad",
+   "pregunta": "Total del debe y del haber por cuenta contable en los asientos registrados de octubre de 2026.",
+   "sql_gold": "SELECT a.code, a.name, COALESCE(SUM(d.debit), 0) AS debe, COALESCE(SUM(d.credit), 0) AS haber FROM journal_entry_detail d JOIN journal_entry e ON e.id = d.entry_id JOIN accounting_account a ON a.id = d.account_id WHERE e.status = TRUE AND e.entry_date >= '2026-10-01' AND e.entry_date < '2026-11-01' GROUP BY a.id, a.code, a.name",
+   "columnas": [
+    "code",
+    "name",
+    "debe",
+    "haber"
+   ],
+   "filas": [
+    [
+     "407",
+     "Administradoras de Fondos de Pensiones (AFP) por Pagar",
+     "0.00",
+     "1193.63"
+    ],
+    [
+     "121",
+     "Cuentas por Cobrar Comerciales - Terceros",
+     "406.20",
+     "406.20"
+    ],
+    [
+     "6274",
+     "Seguro de Vida Ley y otros Seguros del Personal",
+     "219.00",
+     "0.00"
+    ],
+    [
+     "104",
+     "Bancos - Cuentas Corrientes",
+     "983.20",
+     "1343.30"
+    ],
+    [
+     "4017",
+     "Impuesto a la Renta de Quinta Categoría por Pagar",
+     "0.00",
+     "423.00"
+    ],
+    [
+     "401001",
+     "Ventas de prueba",
+     "0.00",
+     "100.00"
+    ],
+    [
+     "401",
+     "Tributos por Pagar - IGV",
+     "0.00",
+     "61.97"
+    ],
+    [
+     "411",
+     "Remuneraciones por Pagar",
+     "0.00",
+     "11019.97"
+    ],
+    [
+     "421",
+     "Cuentas por Pagar Comerciales - Terceros",
+     "1008.99",
+     "721.99"
+    ],
+    [
+     "4032",
+     "ONP por Pagar",
+     "0.00",
+     "394.36"
+    ],
+    [
+     "659",
+     "Otros Gastos de Gestión",
+     "300.00",
+     "0.00"
+    ],
+    [
+     "1009001",
+     "Cuenta de activo de prueba del mes 10",
+     "200.00",
+     "0.00"
+    ],
+    [
+     "101",
+     "Caja",
+     "1093.50",
+     "1946.19"
+    ],
+    [
+     "201",
+     "Mercaderías",
+     "328.47",
+     "96.38"
+    ],
+    [
+     "6211",
+     "Sueldos y Salarios",
+     "13230.96",
+     "0.00"
+    ],
+    [
+     "211",
+     "Productos Terminados",
+     "0.00",
+     "3.46"
+    ],
+    [
+     "701",
+     "Ventas de Mercaderías",
+     "0.00",
+     "444.23"
+    ],
+    [
+     "1011",
+     "CajaPrincipal",
+     "10.00",
+     "0.00"
+    ],
+    [
+     "691",
+     "Costo de Ventas de Mercaderías",
+     "749.57",
+     "0.00"
+    ],
+    [
+     "10",
+     "Efectivo y equivalentes de efectivo",
+     "0.00",
+     "20.00"
+    ],
+    [
+     "611",
+     "Mercaderías - Variación de inventarios",
+     "0.00",
+     "611.87"
+    ],
+    [
+     "201001",
+     "Obligaciones de prueba",
+     "0.00",
+     "80.00"
+    ],
+    [
+     "141",
+     "Adelantos de Remuneraciones al Personal",
+     "400.00",
+     "200.00"
+    ],
+    [
+     "6271",
+     "Régimen de Prestaciones de Salud (EsSalud)",
+     "1160.10",
+     "0.00"
+    ],
+    [
+     "241",
+     "Materias Primas",
+     "383.40",
+     "137.86"
+    ],
+    [
+     "1",
+     "Activo",
+     "20.00",
+     "0.00"
+    ],
+    [
+     "40111",
+     "IGV - Cuenta Fiscal",
+     "43.45",
+     "0.00"
+    ],
+    [
+     "4031",
+     "EsSalud por Pagar",
+     "0.00",
+     "1160.10"
+    ],
+    [
+     "461",
+     "Cuentas por Pagar Diversas - Terceros",
+     "0.00",
+     "219.00"
+    ],
+    [
+     "167",
+     "Tributos por Acreditar - IGV",
+     "66.67",
+     "0.00"
+    ]
+   ],
+   "particion": "reservado"
+  },
+  {
+   "id": "SEM-008",
+   "trampa": "clave_entidad",
+   "modulo": "ventas",
+   "dificultad": "clave_entidad",
+   "pregunta": "Importe vendido de cada plato en noviembre de 2026 según los pedidos no cancelados.",
+   "sql_gold": "SELECT p.name, SUM(oi.subtotal) AS importe FROM order_item oi JOIN sales_order so ON so.id = oi.order_id JOIN product p ON p.id = oi.product_id WHERE so.status <> 'Cancelled' AND so.ordered_at >= '2026-11-01' AND so.ordered_at < '2026-12-01' GROUP BY p.id, p.name",
+   "columnas": [
+    "name",
+    "importe"
+   ],
+   "filas": [
+    [
+     "Porción de Arroz Chaufa de Pollo",
+     "294.00"
+    ],
+    [
+     "Tequeños Brasa (8 unidades)",
+     "64.00"
+    ],
+    [
+     "1 Pollo a la Brasa Entero",
+     "1530.90"
+    ],
+    [
+     "Mostrito Brasa Clásico",
+     "99.60"
+    ],
+    [
+     "1/4 Pollo a la Brasa",
+     "2168.10"
+    ],
+    [
+     "Ensalada Clásica Familiar",
+     "80.00"
+    ],
+    [
+     "Porción de Papas Fritas",
+     "204.00"
+    ],
+    [
+     "1/2 Pollo a la Brasa",
+     "678.30"
+    ],
+    [
+     "Mostrito Especial",
+     "550.00"
+    ]
+   ],
+   "particion": "reservado"
+  },
+  {
+   "id": "SEM-011",
+   "trampa": "estado",
+   "modulo": "compras",
+   "dificultad": "estado",
+   "pregunta": "Total de compras con comprobante de noviembre de 2026, considerando solo comprobantes activos.",
+   "sql_gold": "SELECT COALESCE(SUM(total_amount), 0) AS compras FROM purchase_invoice WHERE active = TRUE AND issued_at >= '2026-11-01' AND issued_at < '2026-12-01'",
+   "columnas": [
+    "compras"
+   ],
+   "filas": [
+    [
+     "6318.90"
+    ]
+   ],
+   "particion": "reservado"
+  },
+  {
+   "id": "SEM-013",
+   "trampa": "estado",
+   "modulo": "compras",
+   "dificultad": "estado",
+   "pregunta": "Gastos operativos no anulados registrados en 2026.",
+   "sql_gold": "SELECT COALESCE(SUM(amount_paid), 0) AS gastos FROM informal_purchase WHERE purchase_type = 'OperatingExpense' AND annulled = FALSE AND date >= '2026-01-01' AND date < '2027-01-01'",
+   "columnas": [
+    "gastos"
+   ],
+   "filas": [
+    [
+     "680.00"
+    ]
+   ],
+   "particion": "reservado"
+  },
+  {
+   "id": "SEM-014",
+   "trampa": "estado",
+   "modulo": "pedidos",
+   "dificultad": "estado",
+   "pregunta": "¿Cuántos pedidos quedaron cerrados en noviembre de 2026?",
+   "sql_gold": "SELECT COUNT(*) AS cerrados FROM sales_order WHERE status = 'Closed' AND ordered_at >= '2026-11-01' AND ordered_at < '2026-12-01'",
+   "columnas": [
+    "cerrados"
+   ],
+   "filas": [
+    [
+     75
+    ]
+   ],
+   "particion": "reservado"
+  },
+  {
+   "id": "SEM-016",
+   "trampa": "estado",
+   "modulo": "caja",
+   "dificultad": "estado",
+   "pregunta": "Suma de las diferencias de caja de las sesiones cerradas en noviembre de 2026.",
+   "sql_gold": "SELECT COALESCE(SUM(difference), 0) AS diferencia FROM cash_session WHERE status = 'CLOSED' AND opened_at >= '2026-11-01' AND opened_at < '2026-12-01'",
+   "columnas": [
+    "diferencia"
+   ],
+   "filas": [
+    [
+     "5.00"
+    ]
+   ],
+   "particion": "reservado"
+  },
+  {
+   "id": "SEM-019",
+   "trampa": "sin_movimientos",
+   "modulo": "ventas",
+   "dificultad": "sin_movimientos",
+   "pregunta": "Lista todos los medios de pago activos con lo cobrado en noviembre de 2026, incluso los que no tuvieron cobros.",
+   "sql_gold": "SELECT pt.name, COALESCE(SUM(sp.amount), 0) AS cobrado FROM payment_type pt LEFT JOIN sales_payment sp ON sp.payment_type_id = pt.id AND sp.paid_at >= '2026-11-01' AND sp.paid_at < '2026-12-01' WHERE pt.active = TRUE GROUP BY pt.id, pt.name",
+   "columnas": [
+    "name",
+    "cobrado"
+   ],
+   "filas": [
+    [
+     "Transferencia",
+     "0"
+    ],
+    [
+     "Tarjeta / POS",
+     "723.10"
+    ],
+    [
+     "Tarjeta",
+     "0"
+    ],
+    [
+     "Yape",
+     "0"
+    ],
+    [
+     "Efectivo",
+     "3580.70"
+    ],
+    [
+     "Plin",
+     "0"
+    ]
+   ],
+   "particion": "reservado"
+  },
+  {
+   "id": "SEM-020",
+   "trampa": "sin_movimientos",
+   "modulo": "caja",
+   "dificultad": "sin_movimientos",
+   "pregunta": "Todas las cajas registradoras activas con el número de sesiones de octubre de 2026, aunque no tengan sesiones.",
+   "sql_gold": "SELECT cr.name, COUNT(cs.id) AS sesiones FROM cash_register cr LEFT JOIN cash_session cs ON cs.cash_register_id = cr.id AND cs.opened_at >= '2026-10-01' AND cs.opened_at < '2026-11-01' WHERE cr.active = TRUE GROUP BY cr.id, cr.name",
+   "columnas": [
+    "name",
+    "sesiones"
+   ],
+   "filas": [
+    [
+     "Caja Principal - Salón",
+     2
+    ],
+    [
+     "Caja de Prueba",
+     1
+    ]
+   ],
+   "particion": "reservado"
+  },
+  {
+   "id": "SEM-023",
+   "trampa": "uno_a_muchos",
+   "modulo": "pedidos",
+   "dificultad": "uno_a_muchos",
+   "pregunta": "¿Cuántos pedidos de noviembre de 2026 incluyeron al menos un 1/4 Pollo a la Brasa?",
+   "sql_gold": "SELECT COUNT(DISTINCT so.id) AS pedidos FROM sales_order so JOIN order_item oi ON oi.order_id = so.id JOIN product p ON p.id = oi.product_id WHERE p.name = '1/4 Pollo a la Brasa' AND so.ordered_at >= '2026-11-01' AND so.ordered_at < '2026-12-01'",
+   "columnas": [
+    "pedidos"
+   ],
+   "filas": [
+    [
+     64
+    ]
+   ],
+   "particion": "reservado"
+  },
+  {
+   "id": "SEM-025",
+   "trampa": "uno_a_muchos",
+   "modulo": "inventario",
+   "dificultad": "uno_a_muchos",
+   "pregunta": "¿Cuántos productos distintos tuvieron movimientos de kardex en octubre de 2026?",
+   "sql_gold": "SELECT COUNT(DISTINCT product_id) AS productos FROM inventory_movement WHERE moved_at >= '2026-10-01' AND moved_at < '2026-11-01'",
+   "columnas": [
+    "productos"
+   ],
+   "filas": [
+    [
+     8
+    ]
+   ],
+   "particion": "reservado"
+  },
+  {
+   "id": "SEM-026",
+   "trampa": "distinct_having",
+   "modulo": "ventas",
+   "dificultad": "distinct_having",
+   "pregunta": "¿Cuántos clientes distintos recibieron comprobantes emitidos en noviembre de 2026?",
+   "sql_gold": "SELECT COUNT(DISTINCT customer_id) AS clientes FROM sales_invoice WHERE status = 'Issued' AND issued_at >= '2026-11-01' AND issued_at < '2026-12-01'",
+   "columnas": [
+    "clientes"
+   ],
+   "filas": [
+    [
+     2
+    ]
+   ],
+   "particion": "reservado"
+  },
+  {
+   "id": "SEM-027",
+   "trampa": "distinct_having",
+   "modulo": "compras",
+   "dificultad": "distinct_having",
+   "pregunta": "Proveedores con más de un comprobante de compra activo en octubre de 2026 y cuántos tuvieron.",
+   "sql_gold": "SELECT s.business_name, COUNT(*) AS comprobantes FROM purchase_invoice pi JOIN supplier s ON s.id = pi.supplier_id WHERE pi.active = TRUE AND pi.issued_at >= '2026-10-01' AND pi.issued_at < '2026-11-01' GROUP BY s.id, s.business_name HAVING COUNT(*) > 1",
+   "columnas": [
+    "business_name",
+    "comprobantes"
+   ],
+   "filas": [
+    [
+     "AGRICOLA CERRO PRIETO S.A.",
+     3
+    ],
+    [
+     "COMPAÑIA FOOD RETAIL S.A.C.",
+     8
+    ],
+    [
+     "PONCE EVANGELISTA, RENZO DANIEL",
+     2
+    ]
+   ],
+   "particion": "reservado"
+  },
+  {
+   "id": "SEM-031",
+   "trampa": "empates",
+   "modulo": "compras",
+   "dificultad": "empates",
+   "pregunta": "¿A qué proveedor o proveedores se les compró el mayor monto en octubre de 2026? Incluye empates.",
+   "sql_gold": "WITH c AS (SELECT s.id, s.business_name, SUM(pi.total_amount) AS comprado FROM purchase_invoice pi JOIN supplier s ON s.id = pi.supplier_id WHERE pi.active = TRUE AND pi.issued_at >= '2026-10-01' AND pi.issued_at < '2026-11-01' GROUP BY s.id, s.business_name) SELECT business_name, comprado FROM c WHERE comprado = (SELECT MAX(comprado) FROM c)",
+   "columnas": [
+    "business_name",
+    "comprado"
+   ],
+   "filas": [
+    [
+     "COMPAÑIA FOOD RETAIL S.A.C.",
+     "1356.17"
+    ]
+   ],
+   "particion": "reservado"
+  },
+  {
+   "id": "SEM-032",
+   "trampa": "empates",
+   "modulo": "ventas",
+   "dificultad": "empates",
+   "pregunta": "¿Con qué medio o medios de pago se cobró más dinero en noviembre de 2026? Si empatan, todos.",
+   "sql_gold": "WITH m AS (SELECT pt.id, pt.name, SUM(sp.amount) AS cobrado FROM sales_payment sp JOIN payment_type pt ON pt.id = sp.payment_type_id WHERE sp.paid_at >= '2026-11-01' AND sp.paid_at < '2026-12-01' GROUP BY pt.id, pt.name) SELECT name, cobrado FROM m WHERE cobrado = (SELECT MAX(cobrado) FROM m)",
+   "columnas": [
+    "name",
+    "cobrado"
+   ],
+   "filas": [
+    [
+     "Efectivo",
+     "3580.70"
+    ]
+   ],
+   "particion": "reservado"
+  },
+  {
+   "id": "SEM-033",
+   "trampa": "periodo",
+   "modulo": "ventas",
+   "dificultad": "periodo",
+   "pregunta": "¿Cuánto se cobró el 15/11/2026?",
+   "sql_gold": "SELECT COALESCE(SUM(amount), 0) AS cobrado FROM sales_payment WHERE paid_at >= '2026-11-15' AND paid_at < '2026-11-16'",
+   "columnas": [
+    "cobrado"
+   ],
+   "filas": [
+    [
+     "245.70"
+    ]
+   ],
+   "particion": "reservado"
+  },
+  {
+   "id": "SEM-034",
+   "trampa": "periodo",
+   "modulo": "inventario",
+   "dificultad": "periodo",
+   "pregunta": "Unidades que salieron por venta en el kardex del 01/11/2026 al 10/11/2026.",
+   "sql_gold": "SELECT COALESCE(SUM(quantity), 0) AS unidades FROM inventory_movement WHERE movement_type = 'Sale' AND moved_at >= '2026-11-01' AND moved_at < '2026-11-11'",
+   "columnas": [
+    "unidades"
+   ],
+   "filas": [
+    [
+     "20.00"
+    ]
+   ],
+   "particion": "reservado"
+  },
+  {
+   "id": "SEM-037",
+   "trampa": "contable",
+   "modulo": "contabilidad",
+   "dificultad": "contable",
+   "pregunta": "¿Cuánto sumó el haber de la cuenta 701 en los asientos registrados de noviembre de 2026?",
+   "sql_gold": "SELECT COALESCE(SUM(d.credit), 0) AS haber FROM journal_entry_detail d JOIN journal_entry e ON e.id = d.entry_id JOIN accounting_account a ON a.id = d.account_id WHERE e.status = TRUE AND a.code = '701' AND e.entry_date >= '2026-11-01' AND e.entry_date < '2026-12-01'",
+   "columnas": [
+    "haber"
+   ],
+   "filas": [
+    [
+     "3652.35"
+    ]
+   ],
+   "particion": "reservado"
+  }
+ ]
+}

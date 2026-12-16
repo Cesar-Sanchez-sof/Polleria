@@ -1,0 +1,110 @@
+{
+ "descripcion": "Consultas compuestas (desarrollo); sin referencias.",
+ "casos": [
+  {
+   "id": "CMP-001",
+   "modulo": "ventas",
+   "dificultad": "medio",
+   "pregunta": "¿Cómo variaron los cobros a clientes entre septiembre y octubre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "CMP-005",
+   "modulo": "ventas",
+   "dificultad": "medio",
+   "pregunta": "Divide lo facturado en noviembre de 2026 entre la cantidad de comprobantes emitidos ese mes: ¿cuál es el importe medio?",
+   "historial": []
+  },
+  {
+   "id": "CMP-008",
+   "modulo": "ventas",
+   "dificultad": "facil",
+   "pregunta": "¿Qué diferencia hubo entre lo facturado y lo cobrado en noviembre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "CMP-011",
+   "modulo": "compras",
+   "dificultad": "medio",
+   "pregunta": "¿Cuánto gastamos en octubre de 2026 sumando compras con comprobante y compras sin comprobante?",
+   "historial": []
+  },
+  {
+   "id": "CMP-012",
+   "modulo": "compras",
+   "dificultad": "medio",
+   "pregunta": "¿Qué porcentaje de las compras con comprobante de noviembre de 2026 ya se pagó a proveedores?",
+   "historial": []
+  },
+  {
+   "id": "CMP-015",
+   "modulo": "compras",
+   "dificultad": "dificil",
+   "pregunta": "¿Qué porcentaje de las compras sin comprobante de octubre de 2026 fueron gastos operativos?",
+   "historial": []
+  },
+  {
+   "id": "CMP-019",
+   "modulo": "inventario",
+   "dificultad": "medio",
+   "pregunta": "¿Cuántas transformaciones no anuladas hubo en octubre y en noviembre de 2026, y cuánto cambió?",
+   "historial": []
+  },
+  {
+   "id": "CMP-020",
+   "modulo": "productos",
+   "dificultad": "medio",
+   "pregunta": "¿Qué porcentaje de los productos activos está en su stock mínimo o por debajo?",
+   "historial": []
+  },
+  {
+   "id": "CMP-021",
+   "modulo": "productos",
+   "dificultad": "dificil",
+   "pregunta": "¿Cuánto vale el stock de insumos frente al de productos terminados, usando el costo promedio? Dame la diferencia.",
+   "historial": []
+  },
+  {
+   "id": "CMP-023",
+   "modulo": "pedidos",
+   "dificultad": "medio",
+   "pregunta": "¿Cuántos pedidos se cancelaron en octubre y en noviembre de 2026, y cuál fue la variación?",
+   "historial": []
+  },
+  {
+   "id": "CMP-025",
+   "modulo": "pedidos",
+   "dificultad": "medio",
+   "pregunta": "¿Cuánto sumaron en importe los pedidos de Mesa frente a los de Llevar en noviembre de 2026?",
+   "historial": []
+  },
+  {
+   "id": "CMP-026",
+   "modulo": "cocina",
+   "dificultad": "medio",
+   "pregunta": "¿Qué porcentaje de los platos de los pedidos de noviembre de 2026 ya fue servido en cocina?",
+   "historial": []
+  },
+  {
+   "id": "CMP-036",
+   "modulo": "caja",
+   "dificultad": "medio",
+   "pregunta": "En noviembre de 2026, ¿lo cobrado a clientes alcanzó para cubrir lo pagado a proveedores? Dame ambos montos y la diferencia.",
+   "historial": []
+  },
+  {
+   "id": "CMP-037",
+   "modulo": "compras",
+   "dificultad": "dificil",
+   "pregunta": "¿Qué porcentaje de lo facturado en noviembre de 2026 representaron las compras con comprobante?",
+   "historial": []
+  },
+  {
+   "id": "CMP-041",
+   "modulo": "compras",
+   "dificultad": "medio",
+   "pregunta": "¿Cuánto crecieron las compras?",
+   "historial": []
+  }
+ ]
+}

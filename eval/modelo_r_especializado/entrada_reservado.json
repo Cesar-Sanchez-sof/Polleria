@@ -1,0 +1,305 @@
+{
+ "descripcion": "Conjunto especializado (reservado); sin referencias.",
+ "casos": [
+  {
+   "id": "ESP-001",
+   "modulo": "contabilidad",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuáles fueron los ingresos operativos de octubre de 2026?"
+  },
+  {
+   "id": "ESP-002",
+   "modulo": "contabilidad",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuánto sumaron los ingresos de actividades ordinarias en noviembre de 2026?"
+  },
+  {
+   "id": "ESP-003",
+   "modulo": "contabilidad",
+   "dificultad": "compleja",
+   "pregunta": "Dame el total de ingresos de la cuenta 7 en noviembre de 2026"
+  },
+  {
+   "id": "ESP-004",
+   "modulo": "contabilidad",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuánto suma el haber del elemento 7 durante 2026?"
+  },
+  {
+   "id": "ESP-010",
+   "modulo": "contabilidad",
+   "dificultad": "compleja",
+   "pregunta": "Compara los ingresos operativos de octubre y noviembre de 2026"
+  },
+  {
+   "id": "ESP-012",
+   "modulo": "contabilidad",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuánto se cargó al debe de la cuenta 101 durante noviembre de 2026?"
+  },
+  {
+   "id": "ESP-015",
+   "modulo": "contabilidad",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuántos asientos contables registrados hubo en noviembre de 2026?"
+  },
+  {
+   "id": "ESP-016",
+   "modulo": "contabilidad",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuál es el total del debe del elemento 6 en octubre de 2026?"
+  },
+  {
+   "id": "ESP-020",
+   "modulo": "contabilidad",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuál fue el margen neto de octubre de 2026?"
+  },
+  {
+   "id": "ESP-021",
+   "modulo": "contabilidad",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuánto IGV por pagar se abonó en la cuenta 401 en noviembre de 2026?"
+  },
+  {
+   "id": "ESP-022",
+   "modulo": "contabilidad",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuál es el total de ingresos operativos del 01/11/2026 al 15/11/2026?"
+  },
+  {
+   "id": "ESP-025",
+   "modulo": "contabilidad",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuánto se registró en la cuenta 75 durante 2026?"
+  },
+  {
+   "id": "ESP-026",
+   "modulo": "contabilidad",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuál es el saldo de la cuenta 69 en noviembre de 2026?"
+  },
+  {
+   "id": "ESP-029",
+   "modulo": "contabilidad",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuántos asientos anulados hay?"
+  },
+  {
+   "id": "ESP-033",
+   "modulo": "contabilidad",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuál fue el resultado antes de impuestos de noviembre de 2026?"
+  },
+  {
+   "id": "ESP-034",
+   "modulo": "contabilidad",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuánto varió la utilidad bruta entre octubre y noviembre de 2026?"
+  },
+  {
+   "id": "ESP-036",
+   "modulo": "contabilidad",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuánto se abonó en la cuenta 12 durante noviembre de 2026?"
+  },
+  {
+   "id": "ESP-037",
+   "modulo": "contabilidad",
+   "dificultad": "compleja",
+   "pregunta": "¿Qué porcentaje de los ingresos operativos de noviembre de 2026 representó el costo de ventas?"
+  },
+  {
+   "id": "ESP-041",
+   "modulo": "ventas",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuánto se facturó en noviembre de 2026?"
+  },
+  {
+   "id": "ESP-045",
+   "modulo": "ventas",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuál fue el producto más vendido en unidades en noviembre de 2026?"
+  },
+  {
+   "id": "ESP-050",
+   "modulo": "ventas",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuánto queda pendiente de cobro de las ventas facturadas?"
+  },
+  {
+   "id": "ESP-051",
+   "modulo": "ventas",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuántas facturas (no boletas) se emitieron en 2026?"
+  },
+  {
+   "id": "ESP-053",
+   "modulo": "ventas",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuánto se facturó y cuánto se cobró en noviembre de 2026?"
+  },
+  {
+   "id": "ESP-054",
+   "modulo": "ventas",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuál fue el medio de pago más usado en noviembre de 2026 y cuántos cobros tuvo?"
+  },
+  {
+   "id": "ESP-055",
+   "modulo": "ventas",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuánto se facturó el 20/11/2026?"
+  },
+  {
+   "id": "ESP-057",
+   "modulo": "compras",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuánto IGV de compras se registró en octubre de 2026?"
+  },
+  {
+   "id": "ESP-058",
+   "modulo": "compras",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuánto se pagó a proveedores en noviembre de 2026?"
+  },
+  {
+   "id": "ESP-060",
+   "modulo": "compras",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuánto debemos actualmente a proveedores por facturas de compra?"
+  },
+  {
+   "id": "ESP-065",
+   "modulo": "compras",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuántas compras sin comprobante fueron anuladas?"
+  },
+  {
+   "id": "ESP-066",
+   "modulo": "compras",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuál fue el importe promedio por factura de compra en noviembre de 2026?"
+  },
+  {
+   "id": "ESP-067",
+   "modulo": "compras",
+   "dificultad": "compleja",
+   "pregunta": "Compara las compras con comprobante de octubre y noviembre de 2026"
+  },
+  {
+   "id": "ESP-070",
+   "modulo": "compras",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuántos proveedores activos hay?"
+  },
+  {
+   "id": "ESP-074",
+   "modulo": "inventario",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuántas unidades salieron por ventas en el kardex en noviembre de 2026?"
+  },
+  {
+   "id": "ESP-075",
+   "modulo": "inventario",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuántos movimientos de entrada por compra hubo en noviembre de 2026?"
+  },
+  {
+   "id": "ESP-076",
+   "modulo": "inventario",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuántas mermas se registraron en 2026?"
+  },
+  {
+   "id": "ESP-077",
+   "modulo": "inventario",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuál es el stock total actual de materias primas?"
+  },
+  {
+   "id": "ESP-081",
+   "modulo": "inventario",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuál es el producto activo con menos stock y cuánto tiene?"
+  },
+  {
+   "id": "ESP-082",
+   "modulo": "inventario",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuál fue el costo de las salidas por venta del kardex en noviembre de 2026?"
+  },
+  {
+   "id": "ESP-085",
+   "modulo": "inventario",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuál es el precio de venta promedio de los productos vendibles activos?"
+  },
+  {
+   "id": "ESP-086",
+   "modulo": "caja",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuánto ingresó a caja por movimientos manuales en octubre de 2026?"
+  },
+  {
+   "id": "ESP-090",
+   "modulo": "caja",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuál fue la diferencia total de arqueo de las sesiones cerradas abiertas en noviembre de 2026?"
+  },
+  {
+   "id": "ESP-091",
+   "modulo": "caja",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuánto se vendió en efectivo según las sesiones de caja de noviembre de 2026?"
+  },
+  {
+   "id": "ESP-095",
+   "modulo": "caja",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuántas cajas registradoras activas hay?"
+  },
+  {
+   "id": "ESP-097",
+   "modulo": "caja",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuál fue el monto inicial promedio de las sesiones de caja de noviembre de 2026?"
+  },
+  {
+   "id": "ESP-103",
+   "modulo": "pedidos",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuántas unidades de productos se pidieron en pedidos no cancelados de noviembre de 2026?"
+  },
+  {
+   "id": "ESP-104",
+   "modulo": "pedidos",
+   "dificultad": "compleja",
+   "pregunta": "Compara el importe de pedidos de mesa y para llevar en noviembre de 2026"
+  },
+  {
+   "id": "ESP-105",
+   "modulo": "pedidos",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuántos platos de pedidos están pendientes de preparar?"
+  },
+  {
+   "id": "ESP-107",
+   "modulo": "pedidos",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuántos pedidos se registraron el 20/11/2026?"
+  },
+  {
+   "id": "ESP-108",
+   "modulo": "pedidos",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuál fue el pedido de mayor importe en noviembre de 2026?"
+  },
+  {
+   "id": "ESP-110",
+   "modulo": "pedidos",
+   "dificultad": "compleja",
+   "pregunta": "¿Cuántos productos distintos se vendieron en pedidos no cancelados de noviembre de 2026?"
+  }
+ ]
+}

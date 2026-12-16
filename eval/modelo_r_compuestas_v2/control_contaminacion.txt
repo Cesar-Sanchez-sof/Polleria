@@ -1,0 +1,45 @@
+CV2-001	sim=0.70	jaccard=0.50	mas_parecida=modelo_r_compuestas:CMP-031
+CV2-002	sim=0.78	jaccard=0.57	mas_parecida=modelo_r_especializado:ESP-034
+CV2-003	sim=0.63	jaccard=0.45	mas_parecida=modelo_r_integral:INT-027
+CV2-004	sim=0.88	jaccard=0.60	mas_parecida=modelo_r_especializado:ESP-037
+CV2-005	sim=0.60	jaccard=0.33	mas_parecida=modelo_r_compuestas:CMP-036
+CV2-006	sim=0.68	jaccard=0.56	mas_parecida=modelo_r_especializado:ESP-047
+CV2-007	sim=0.80	jaccard=0.50	mas_parecida=modelo_r_especializado:ESP-049
+CV2-008	sim=0.57	jaccard=0.26	mas_parecida=modelo_r_compuestas:CMP-011
+CV2-009	sim=0.69	jaccard=0.40	mas_parecida=modelo_r_especializado:ESP-103
+CV2-010	sim=0.77	jaccard=0.38	mas_parecida=modelo_r_compuestas:CMP-015
+CV2-011	sim=0.59	jaccard=0.36	mas_parecida=modelo_r_integral:INT-027
+CV2-012	sim=0.88	jaccard=0.62	mas_parecida=modelo_r_sin_entrenamiento:SE-038
+CV2-013	sim=0.69	jaccard=0.45	mas_parecida=modelo_r_compuestas:CMP-038
+CV2-014	sim=0.71	jaccard=0.50	mas_parecida=modelo_r_especializado:ESP-091
+CV2-015	sim=0.76	jaccard=0.50	mas_parecida=BENCH:TEST-318
+CV2-016	sim=0.74	jaccard=0.42	mas_parecida=BENCH:TEST-317
+CV2-017	sim=0.70	jaccard=0.50	mas_parecida=modelo_r_especializado:ESP-049
+CV2-018	sim=0.79	jaccard=0.67	mas_parecida=modelo_r_especializado:ESP-098
+CV2-019	sim=0.69	jaccard=0.58	mas_parecida=modelo_r_especializado:ESP-098
+CV2-020	sim=0.83	jaccard=0.60	mas_parecida=modelo_r_especializado:ESP-067
+CV2-021	sim=0.66	jaccard=0.31	mas_parecida=modelo_r_compuestas:CMP-028
+CV2-022	sim=0.82	jaccard=0.67	mas_parecida=modelo_r_especializado:ESP-041
+CV2-023	sim=0.66	jaccard=0.36	mas_parecida=modelo_r_compuestas:CMP-033
+CV2-024	sim=0.75	jaccard=0.50	mas_parecida=modelo_r_especializado:ESP-056
+CV2-025	sim=0.65	jaccard=0.33	mas_parecida=modelo_r_rag_v2:RAG-020
+CV2-026	sim=0.78	jaccard=0.33	mas_parecida=modelo_r_compuestas:CMP-007
+CV2-027	sim=0.65	jaccard=0.38	mas_parecida=modelo_r_especializado:ESP-046
+CV2-028	sim=0.74	jaccard=0.62	mas_parecida=modelo_r_compuestas:CMP-014
+CV2-029	sim=0.59	jaccard=0.71	mas_parecida=modelo_r_integral:INT-027
+CV2-030	sim=0.76	jaccard=0.46	mas_parecida=modelo_r_compuestas:CMP-018
+CV2-031	sim=0.71	jaccard=0.50	mas_parecida=modelo_r_compuestas:CMP-004
+CV2-032	sim=0.84	jaccard=0.62	mas_parecida=modelo_r_sin_entrenamiento:SE-004
+CV2-033	sim=0.87	jaccard=0.71	mas_parecida=modelo_r_integral:INT-005
+CV2-034	sim=0.88	jaccard=0.50	mas_parecida=modelo_r_especializado:ESP-001
+CV2-035	sim=1.00	jaccard=1.00	mas_parecida=modelo_r_especializado:ESP-058
+CV2-036	sim=0.60	jaccard=0.27	mas_parecida=BENCH:TEST-143
+CV2-037	sim=0.65	jaccard=0.50	mas_parecida=modelo_r_especializado:ESP-034
+
+Descartes:
+CV2-004	contaminación (sim 0.88, jaccard 0.60, modelo_r_especializado:ESP-037)
+CV2-012	contaminación (sim 0.88, jaccard 0.62, modelo_r_sin_entrenamiento:SE-038)
+CV2-029	contaminación (sim 0.59, jaccard 0.71, modelo_r_integral:INT-027)
+CV2-033	contaminación (sim 0.87, jaccard 0.71, modelo_r_integral:INT-005)
+CV2-034	contaminación (sim 0.88, jaccard 0.50, modelo_r_especializado:ESP-001)
+CV2-035	contaminación (sim 1.00, jaccard 1.00, modelo_r_especializado:ESP-058)

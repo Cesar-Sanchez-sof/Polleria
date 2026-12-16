@@ -7,6 +7,8 @@ Estado actual:
 - **Perfil público preparado pero deshabilitado** (`MCP_PUBLIC_ENABLED=0`, MCP-08.3). Ver [PUBLICO.md](../../deploy/mcp/PUBLICO.md).
 - MCP-08 completada: demostración pública por HTTPS validada y apagada. El piloto solo funciona mientras la PC esté encendida.
 - **Presentación final:** procedimiento y script coordinador en [PRESENTACION.md](PRESENTACION.md).
+- **Servidor hermano «ERP Claude»:** en lugar de llamar a Modelo R, el propio Claude escribe el SQL y el servidor lo valida y ejecuta en solo lectura. Ver [../mcp_claude/README.md](../mcp_claude/README.md).
+- **Visión general y puesta en marcha de toda la parte de IA:** [../FUNCIONAMIENTO_Y_PUESTA_EN_MARCHA.md](../FUNCIONAMIENTO_Y_PUESTA_EN_MARCHA.md).
 
 ## Herramientas
 
