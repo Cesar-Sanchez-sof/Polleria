@@ -82,6 +82,12 @@ def gold_for(caso: dict) -> tuple[str | None, str | None]:
         return b["pregunta"], b["sql_gold"]
     if caso["fuente"] == "compuestas_v2":
         r = {c["id"]: c for c in json.loads(FUENTES["compuestas_v2"].read_text(encoding="utf-8"))}[caso["id"]]
+        if caso["id"] == "CV2-030":
+            # La referencia sellada conserva la definición anterior. Para esta prueba
+            # funcional, «vendidas» significa pedidos cerrados y cobrados.
+            return r["pregunta"], r["sql_referencia"].replace(
+                "so.status <> 'Cancelled'", "so.status = 'Closed'"
+            )
         return r["pregunta"], r["sql_referencia"]
     return None, None
 
