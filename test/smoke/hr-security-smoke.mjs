@@ -536,6 +536,19 @@ async function main() {
         ).json?.some((s) => s.employees.some((e) => e.employee_id === empId)),
       "no aparece en 2 semanas",
     );
+    const generationMonday = addDays(monday, 14);
+    const generationStarted = performance.now();
+    r = await rrhh.call("POST", "/api/schedules/generate", { monday: generationMonday });
+    const generationMs = Math.round(performance.now() - generationStarted);
+    check(
+      "Programar desde contratos (200 y menos de 30 s)",
+      r.status === 200 &&
+        r.json?.from === generationMonday &&
+        typeof r.json?.assignments === "number" &&
+        Array.isArray(r.json?.skipped) &&
+        generationMs < 30_000,
+      `${r.status} en ${generationMs} ms ${msg(r)}`,
+    );
     const evName = `QA evento ${stamp.slice(-3)}`;
     // Usar una franja fuera del turno base del trabajador (18:00–23:30) para no provocar un conflicto válido.
     r = await rrhh.call("POST", "/api/schedules", {
