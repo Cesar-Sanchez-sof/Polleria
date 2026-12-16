@@ -1,0 +1,361 @@
+{
+  "descripcion": "Modelo R (asistente híbrido: intérprete OpenAI con RAG + planificador determinista + XiYanSQL QLoRA v1.7 + reparaciones y validador SQL) sobre el benchmark congelado de 350 casos: 7 corridas independientes y una corrida de control que reproduce las interpretaciones grabadas de la corrida 1.",
+  "metricas": {
+    "EX_oficial": "filas de Modelo R frente a las del SQL Gold ejecutado en Neon (solo lectura)",
+    "EX_replica": "igual, sobre la réplica congelada de PostgreSQL 16 (instancia 'replica_benchmark' de la suite TS)",
+    "VES_R_VES": "VES de BIRD y R-VES de mini_dev adaptados a PostgreSQL; protocolo en 'protocolo_VES'",
+    "TS": "adaptación a PostgreSQL de la test-suite accuracy (Zhong et al., 2020); no es la TS oficial de Spider"
+  },
+  "corridas": {
+    "corrida_1": {
+      "EX_oficial": 82.0,
+      "EX_replica": 84.0,
+      "VES": 81.58,
+      "R_VES": 77.37,
+      "TS": 66.29,
+      "estados_comparacion": {
+        "CORRECTO": 287,
+        "INCORRECTO": 30,
+        "ERROR": 23,
+        "NO_COMPARABLE": 10
+      }
+    },
+    "corrida_2": {
+      "EX_oficial": 81.43,
+      "EX_replica": 83.43,
+      "VES": 81.12,
+      "R_VES": 76.91,
+      "TS": 66.29,
+      "estados_comparacion": {
+        "CORRECTO": 285,
+        "INCORRECTO": 36,
+        "ERROR": 19,
+        "NO_COMPARABLE": 10
+      }
+    },
+    "corrida_3": {
+      "EX_oficial": 80.29,
+      "EX_replica": 82.29,
+      "VES": 79.87,
+      "R_VES": 75.39,
+      "TS": 66.57,
+      "estados_comparacion": {
+        "CORRECTO": 281,
+        "INCORRECTO": 43,
+        "ERROR": 16,
+        "NO_COMPARABLE": 10
+      }
+    },
+    "corrida_4": {
+      "EX_oficial": 82.57,
+      "EX_replica": 84.57,
+      "VES": 82.36,
+      "R_VES": 78.4,
+      "TS": 68.0,
+      "estados_comparacion": {
+        "CORRECTO": 289,
+        "INCORRECTO": 29,
+        "ERROR": 22,
+        "NO_COMPARABLE": 10
+      }
+    },
+    "corrida_5": {
+      "EX_oficial": 81.14,
+      "EX_replica": 83.14,
+      "VES": 80.77,
+      "R_VES": 76.4,
+      "TS": 65.71,
+      "estados_comparacion": {
+        "CORRECTO": 284,
+        "INCORRECTO": 34,
+        "ERROR": 22,
+        "NO_COMPARABLE": 10
+      }
+    },
+    "corrida_6": {
+      "EX_oficial": 83.14,
+      "EX_replica": 85.14,
+      "VES": 82.84,
+      "R_VES": 78.78,
+      "TS": 67.43,
+      "estados_comparacion": {
+        "CORRECTO": 291,
+        "INCORRECTO": 36,
+        "ERROR": 13,
+        "NO_COMPARABLE": 10
+      }
+    },
+    "corrida_7": {
+      "EX_oficial": 82.57,
+      "EX_replica": 84.57,
+      "VES": 82.13,
+      "R_VES": 77.94,
+      "TS": 67.14,
+      "estados_comparacion": {
+        "CORRECTO": 289,
+        "INCORRECTO": 31,
+        "ERROR": 20,
+        "NO_COMPARABLE": 10
+      }
+    },
+    "control": {
+      "EX_oficial": 82.0,
+      "EX_replica": 84.0,
+      "VES": 81.8,
+      "R_VES": 77.33,
+      "TS": 66.29,
+      "estados_comparacion": {
+        "CORRECTO": 287,
+        "INCORRECTO": 30,
+        "ERROR": 23,
+        "NO_COMPARABLE": 10
+      }
+    }
+  },
+  "estadisticas_7_corridas": {
+    "EX_oficial": {
+      "media": 81.877,
+      "de_muestral": 0.986,
+      "min": 80.29,
+      "max": 83.14
+    },
+    "EX_replica": {
+      "media": 83.877,
+      "de_muestral": 0.986,
+      "min": 82.29,
+      "max": 85.14
+    },
+    "VES": {
+      "media": 81.524,
+      "de_muestral": 1.022,
+      "min": 79.87,
+      "max": 82.84
+    },
+    "R_VES": {
+      "media": 77.313,
+      "de_muestral": 1.185,
+      "min": 75.39,
+      "max": 78.78
+    },
+    "TS": {
+      "media": 66.776,
+      "de_muestral": 0.786,
+      "min": 65.71,
+      "max": 68.0
+    }
+  },
+  "por_pregunta_7_corridas": {
+    "EX_oficial": {
+      "siempre_correctas": 246,
+      "siempre_incorrectas": 39,
+      "variables": 65,
+      "control_igual_a_corrida_1": 350
+    },
+    "EX_replica": {
+      "siempre_correctas": 253,
+      "siempre_incorrectas": 32,
+      "variables": 65,
+      "control_igual_a_corrida_1": 350
+    },
+    "TS": {
+      "siempre_correctas": 186,
+      "siempre_incorrectas": 87,
+      "variables": 77,
+      "control_igual_a_corrida_1": 350
+    }
+  },
+  "sql_validado_identico_7_corridas": 52,
+  "configuracion_por_corrida": {
+    "corrida_1": {
+      "adaptador": "xiyansql_v17_json_v10_balanced_full",
+      "interprete": "gpt-6-luna (interpretar=low, explicar=low)",
+      "rag": "milvus",
+      "cache": false,
+      "base_de_datos": {
+        "database": "erp_congelada",
+        "transaction_read_only": "on",
+        "server_version": "16.2"
+      },
+      "inicio": "2026-12-01 16:11:06.400077-05",
+      "fin": "2026-12-01 17:04:01.337332-05"
+    },
+    "corrida_2": {
+      "adaptador": "xiyansql_v17_json_v10_balanced_full",
+      "interprete": "gpt-6-luna (interpretar=low, explicar=low)",
+      "rag": "milvus",
+      "cache": false,
+      "base_de_datos": {
+        "database": "erp_congelada",
+        "transaction_read_only": "on",
+        "server_version": "16.2"
+      },
+      "inicio": "2026-12-01 17:05:59.145489-05",
+      "fin": "2026-12-01 17:57:42.717242-05"
+    },
+    "corrida_3": {
+      "adaptador": "xiyansql_v17_json_v10_balanced_full",
+      "interprete": "gpt-6-luna (interpretar=low, explicar=low)",
+      "rag": "milvus",
+      "cache": false,
+      "base_de_datos": {
+        "database": "erp_congelada",
+        "transaction_read_only": "on",
+        "server_version": "16.2"
+      },
+      "inicio": "2026-12-01 17:59:39.942341-05",
+      "fin": "2026-12-01 18:49:04.239487-05"
+    },
+    "corrida_4": {
+      "adaptador": "xiyansql_v17_json_v10_balanced_full",
+      "interprete": "gpt-6-luna (interpretar=low, explicar=low)",
+      "rag": "milvus",
+      "cache": false,
+      "base_de_datos": {
+        "database": "erp_congelada",
+        "transaction_read_only": "on",
+        "server_version": "16.2"
+      },
+      "inicio": "2026-12-01 18:51:06.046231-05",
+      "fin": "2026-12-01 19:40:04.459415-05"
+    },
+    "corrida_5": {
+      "adaptador": "xiyansql_v17_json_v10_balanced_full",
+      "interprete": "gpt-6-luna (interpretar=low, explicar=low)",
+      "rag": "milvus",
+      "cache": false,
+      "base_de_datos": {
+        "database": "erp_congelada",
+        "transaction_read_only": "on",
+        "server_version": "16.2"
+      },
+      "inicio": "2026-12-01 19:42:01.551508-05",
+      "fin": "2026-12-01 20:31:08.782667-05"
+    },
+    "corrida_6": {
+      "adaptador": "xiyansql_v17_json_v10_balanced_full",
+      "interprete": "gpt-6-luna (interpretar=low, explicar=low)",
+      "rag": "milvus",
+      "cache": false,
+      "base_de_datos": {
+        "database": "erp_congelada",
+        "transaction_read_only": "on",
+        "server_version": "16.2"
+      },
+      "inicio": "2026-12-01 21:32:44.978617-05",
+      "fin": "2026-12-01 23:15:58.818947-05"
+    },
+    "corrida_7": {
+      "adaptador": "xiyansql_v17_json_v10_balanced_full",
+      "interprete": "gpt-6-luna (interpretar=low, explicar=low)",
+      "rag": "milvus",
+      "cache": false,
+      "base_de_datos": {
+        "database": "erp_congelada",
+        "transaction_read_only": "on",
+        "server_version": "16.2"
+      },
+      "inicio": "2026-12-01 22:22:33.853097-05",
+      "fin": "2026-12-01 23:12:03.607599-05"
+    },
+    "control": {
+      "adaptador": "xiyansql_v17_json_v10_balanced_full",
+      "interprete": "gpt-6-luna (interpretar=low, explicar=low)",
+      "rag": "milvus",
+      "cache": false,
+      "base_de_datos": {
+        "database": "erp_congelada",
+        "transaction_read_only": "on",
+        "server_version": "16.2"
+      },
+      "inicio": "2026-12-01 20:32:57.448312-05",
+      "fin": "2026-12-01 21:02:10.021403-05"
+    }
+  },
+  "versiones_pipeline": {
+    "pipeline": "b3-sim",
+    "api": "t028-dev",
+    "allowlist": "readonly-erp-provisional-2026-10-24b",
+    "dataset": "dev-dataset-erp-v2",
+    "rag": "hibrido-rrf-milvus-e5-small+lexico",
+    "modules": "erp-modules-v1",
+    "modules_rag": "local-hibrido-e5+lexico",
+    "rag_interprete": "rag-v2.1.3-2026-11-30|v21_familias|local-hibrido-e5+lexico",
+    "executor": "postgres-readonly",
+    "families": "query-families-v1",
+    "sqlgen": "xiyansql:xiyansql_v17_json_v10_balanced_full",
+    "prompt": "xiyan-json-v1.0",
+    "evidence": "evidence-saldo-v1",
+    "llm": "openai:gpt-6-luna"
+  },
+  "decodificacion_y_semillas": {
+    "xiyansql_qlora_v17": "voraz: do_sample=False, num_beams=1, max_new_tokens=256; sin muestreo (la temperatura no se aplica y no hay semilla que fijar)",
+    "interprete_openai": "Responses API, salida JSON estricta, reasoning effort 'low'; no se envía temperatura ni semilla, por eso el benchmark se repitió 7 veces y se añadió un control con las interpretaciones grabadas",
+    "explicacion": "sustituida por texto determinista durante la evaluación",
+    "TS": {
+      "parametros": {
+        "bases_aleatorias_por_caso": 60,
+        "max_sinteticas_seleccionadas": 10,
+        "extra_gold_no_vacio": 2,
+        "semilla": "ts_erp_v17"
+      },
+      "suite_sha256": "415d3147218bf9a9edfa42a398e7f28b48ecb269b166002e8204706db649abdc"
+    },
+    "protocolo_VES": {
+      "motor": "PostgreSQL 16 embebido (réplica aislada)",
+      "tiempo": "Planning + Execution Time del servidor",
+      "iteraciones": 100,
+      "calentamiento": 3,
+      "orden": "alternado",
+      "atipicos": "media ± 3σ",
+      "timeout_ms": 10000
+    }
+  },
+  "referencia_gold": {
+    "commit": "245c50ad4d84309999d17687b724a6b58f4bf292",
+    "ejecutado": "2026-11-29T23:08:44-0500",
+    "sha256_crlf_benchmark": "65fa5ba628840504c7a57c2d4a29179bce494d5f190744b9770b972fcf5388f3"
+  },
+  "benchmark_sha256": "65fa5ba628840504c7a57c2d4a29179bce494d5f190744b9770b972fcf5388f3",
+  "fuentes_sha256": {
+    "corrida_1/comparacion_350.json": "089d2794e5100c8839f037189a24f59802975c9a272b99d0f4314074c2193957",
+    "corrida_1/resultados_350.jsonl": "36fbbb27301c6108efd93b56575f92c91ef4ffbebdfdd9acd62bca094faa4987",
+    "corrida_1/metricas_ves.json": "5cd89444db5c96168ac622da58b84c126089110ff4aafbc546de4f94d2e1b435",
+    "corrida_1/metricas_ts.json": "3f54589cb1d718ae32d556f641abed7fadb184856cac9c68587f759b3045325d",
+    "corrida_1/configuracion_ejecucion.json": "80d19ab01e4c57d475b77fcfe3db25d2ebf4b71af9c1782613825b171090ecc1",
+    "corrida_2/comparacion_350.json": "a847ad100164f509f78d065afb4015daace89b991df39b48fc00041da5326aec",
+    "corrida_2/resultados_350.jsonl": "47ba543b3378fe34533fcb8b29427466045e20ea37928f1c52c74d588772d33c",
+    "corrida_2/metricas_ves.json": "b523a2653616a09ae7e2908fbf920422f4d65b75860155891defa69923702b7f",
+    "corrida_2/metricas_ts.json": "1d5553f473bf9b33ad0337654a932a82edba3da4da0a62984294707258cb2e35",
+    "corrida_2/configuracion_ejecucion.json": "2e10ee3f51de61c4e1ec9d1a1bd684cd521030dca653a7e03e76282f35d2ad14",
+    "corrida_3/comparacion_350.json": "d93bd87b1169cd1fe0addfef7d22925a436bd77e4e1669d18f2377860d8a2bf4",
+    "corrida_3/resultados_350.jsonl": "cec85b3a80e3c689d9b7834de1e58640cc02db91f9eb3fbda60209b31abb7060",
+    "corrida_3/metricas_ves.json": "85d0f083429aaaf175307f3e60b047316fbdd6cb4cc99af0020e16e99ad778f4",
+    "corrida_3/metricas_ts.json": "e6d7e5beb7750d9ca6ab793d0f14c6fd679cf37a127e5809616fbe2e6d052bd0",
+    "corrida_3/configuracion_ejecucion.json": "2fac344752fd1e42bec660a0a64564ee62a19c37ba5997c9df7d73880e2f2fa9",
+    "corrida_4/comparacion_350.json": "c461cdcf73e881f5f915dab0fcb62621019088d323cc48f01c21f2547c6dce50",
+    "corrida_4/resultados_350.jsonl": "e432d2e6da02b2a5d4086d42ef31838e11200853108bdbad94444d0d99fbadff",
+    "corrida_4/metricas_ves.json": "2446613425adeb511d82b1035fd521c1ac17318b5a4e151329d9bb148b17ce44",
+    "corrida_4/metricas_ts.json": "b0866dd15265075113e06161404fcc777d380c8972bfd259402c3988616e79ac",
+    "corrida_4/configuracion_ejecucion.json": "712bacfa58268260ef4392abe9831857cd8628fcbb5b135b964e7e20c91d30fe",
+    "corrida_5/comparacion_350.json": "33fa113ce4f7124c5397728ec5071b4f760d6ce1cae6aee8f8056e65807e781c",
+    "corrida_5/resultados_350.jsonl": "49da517289d22729f81e6da91f5cce8e4a02290660cf4c47c8cd3ec2d3360ea6",
+    "corrida_5/metricas_ves.json": "f4a47ebd584fce15bbd24056ac173577a33715a01f66c7a41f34615aaf4b7a0b",
+    "corrida_5/metricas_ts.json": "d32e967e659de8b1cc5f31c71c3a0a3d3c9c26a70bd7ec17171c20da4d3cadbb",
+    "corrida_5/configuracion_ejecucion.json": "6b85eedf072f7a6d0a7a3d39564a04f0369fec57a75da3ff875a7b66b19b5f6b",
+    "corrida_6/comparacion_350.json": "b4b6ee472bddf0ab55e0aa500b3b76fea0c57cdfe17c1c796189251683d8cba9",
+    "corrida_6/resultados_350.jsonl": "19f233066edb67445d1212b7e6ce2c7680fe9884b4ef136ba121e0d5a8178a7f",
+    "corrida_6/metricas_ves.json": "18a02b56a04503bc057afab05d6c63c66bd61cbc154faaf456dfcec0aacb5c5d",
+    "corrida_6/metricas_ts.json": "ddee3f62c3787ab7c7e43b9dc88cadbf49f37d47bb135e25cef6ef56b5339c33",
+    "corrida_6/configuracion_ejecucion.json": "ff73895b13077591aef055ead6b572a5e5af8701a961fd306794ef2f643a37f9",
+    "corrida_7/comparacion_350.json": "0e292c1ae70068382a6d5d3503b5930d37587d16e4fe9f174845444178ae7e5c",
+    "corrida_7/resultados_350.jsonl": "d478d7c41eb8df9d875f5ceb3ed44ef414e8c8e95a306c5c2eba22d83fe9b0fa",
+    "corrida_7/metricas_ves.json": "f213452e46b647bf9f8d97e5b0ef5e63a78b2299618179f383e77a3a8293ddec",
+    "corrida_7/metricas_ts.json": "fcfb502e4da0b616634e9e7b4bc42dd5a1cf4bcc0bf7615536c67a439d88508f",
+    "corrida_7/configuracion_ejecucion.json": "5e16f3242f74cab4a79960a536736221b9c59a3f7cf09b6acb595c97cf55e557",
+    "control/comparacion_350.json": "13da78bc5e870b4afefee060eca7aab3bdf35a7227e74bc3364d7972c3fee81f",
+    "control/resultados_350.jsonl": "ace6a88128f8a2e1292402330137e96ad5b70cda27215f57d00ea5ebe5636487",
+    "control/metricas_ves.json": "428901e673d641a64f306911426c7137fcf39c04aac0a0d9ae8e66c541288423",
+    "control/metricas_ts.json": "3f54589cb1d718ae32d556f641abed7fadb184856cac9c68587f759b3045325d",
+    "control/configuracion_ejecucion.json": "da34ce0dd5b13e0902b2d74f1e6e56f2d7b3b0ea40fbdcf07b64cebb3052589d"
+  }
+}

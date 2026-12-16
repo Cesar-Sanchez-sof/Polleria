@@ -118,6 +118,7 @@ flowchart TD
 - **Dictado y Transcripción por Voz**: Entrada rápida de consultas mediante reconocimiento de voz (`app/api/assistant/transcribe`).
 - **Aislamiento y Privacidad**: Identidad firmada por solicitud, permisos por rol y módulo, y auditoría sin filas ni preguntas.
 - 📘 **Cómo funciona y cómo se enciende**: [ai-service/docs/FUNCIONAMIENTO_Y_PUESTA_EN_MARCHA.md](ai-service/docs/FUNCIONAMIENTO_Y_PUESTA_EN_MARCHA.md).
+- 🔁 **Cómo repetir la evaluación** (versiones fijas, Docker, semillas y temperatura, resultados por caso): [ai-service/docs/REPRODUCIR_EVALUACION.md](ai-service/docs/REPRODUCIR_EVALUACION.md).
 
 ### ⚙️ 9. Configuración del Restaurante y Seguridad
 - **Datos de la Empresa**: RUC, Razón Social, Nombre Comercial, Dirección, Ubigeo, Teléfonos, Redes Sociales y Logotipo institucional.
