@@ -1,0 +1,39 @@
+# Diagnóstico del fallo extra (test_sold_units_reference_counts_only_closed_orders)
+fecha_utc: 2026-12-16T04:20:00Z
+archivo buscado: eval/sql/results/modelo_r_compuestas_v2/reservado/referencias.json
+-- en el repo original (/mnt/d):
+-rwxrwxrwx 1 ronaldo ronaldo 17900 Dec 15 18:41 /mnt/d/Study/Taller Integrador I/ERP_with_LoRA/eval/sql/results/modelo_r_compuestas_v2/reservado/referencias.json
+-- en la copia ~/erp_docker_build:
+-rwxrwxrwx 1 ronaldo ronaldo 17900 Dec 15 18:41 /home/ronaldo/erp_docker_build/eval/sql/results/modelo_r_compuestas_v2/reservado/referencias.json
+-- ¿versionado en git?
+eval/sql/results/modelo_r_compuestas_v2/reservado/referencias.json
+sí, versionado
+-- ¿ignorado por git?
+no ignorado por .gitignore
+-- ¿en GitHub develop/main?
+develop: existe
+main: existe
+-- ai-service/Dockerfile.dockerignore:
+# Contexto de "docker build -f ai-service/Dockerfile ." (raíz del repositorio). Solo entra lo que copia el Dockerfile.
+**
+!ai-service/
+!eval/
+!prisma/schema.prisma
+!test/agents/text-to-sql/benchmark_cases_350.json
+ai-service/.venv*/
+ai-service/.env*
+!ai-service/.env.example
+ai-service/perf_results/
+ai-service/**/*_backup
+ai-service/docs/modelo_r/mejora_2026-11/01_diagnostico_revision.md
+ai-service/docs/modelo_r/mejora_2026-11/04_pruebas_antes_despues.md
+ai-service/src/ai_service/gemini_sql/
+ai-service/**/__pycache__/
+ai-service/**/.pytest_cache/
+eval/**/__pycache__/
+eval/sql/results/
+!eval/sql/results/publicado/
+-- ¿dentro de la imagen?
+ls: cannot access '/repo/eval/sql/results/modelo_r_compuestas_v2/reservado/referencias.json': No such file or directory
+-- qué hay en la imagen en esa carpeta:
+ls: cannot access '/repo/eval/sql/results/modelo_r_compuestas_v2/': No such file or directory

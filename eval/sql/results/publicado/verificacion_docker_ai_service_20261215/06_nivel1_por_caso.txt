@@ -1,0 +1,18 @@
+# Nivel 1: exportar_modelo_r_por_caso --recalcular
+fecha_utc: 2026-12-16T04:19:36Z
+$ docker run --rm --network none polleria-ai-service:v1 python scripts/eval/exportar_modelo_r_por_caso.py --recalcular
+corrida_1 {'EX_oficial': 82.0, 'EX_replica': 84.0, 'TS': 66.29, 'VES': 81.58, 'R_VES': 77.37}
+corrida_2 {'EX_oficial': 81.43, 'EX_replica': 83.43, 'TS': 66.29, 'VES': 81.12, 'R_VES': 76.91}
+corrida_3 {'EX_oficial': 80.29, 'EX_replica': 82.29, 'TS': 66.57, 'VES': 79.87, 'R_VES': 75.39}
+corrida_4 {'EX_oficial': 82.57, 'EX_replica': 84.57, 'TS': 68.0, 'VES': 82.36, 'R_VES': 78.4}
+corrida_5 {'EX_oficial': 81.14, 'EX_replica': 83.14, 'TS': 65.71, 'VES': 80.77, 'R_VES': 76.4}
+corrida_6 {'EX_oficial': 83.14, 'EX_replica': 85.14, 'TS': 67.43, 'VES': 82.84, 'R_VES': 78.78}
+corrida_7 {'EX_oficial': 82.57, 'EX_replica': 84.57, 'TS': 67.14, 'VES': 82.13, 'R_VES': 77.94}
+control {'EX_oficial': 82.0, 'EX_replica': 84.0, 'TS': 66.29, 'VES': 81.8, 'R_VES': 77.33}
+EX_oficial {'media': 81.877, 'de_muestral': 0.986, 'min': 80.29, 'max': 83.14}
+EX_replica {'media': 83.877, 'de_muestral': 0.986, 'min': 82.29, 'max': 85.14}
+VES {'media': 81.524, 'de_muestral': 1.022, 'min': 79.87, 'max': 82.84}
+R_VES {'media': 77.313, 'de_muestral': 1.185, 'min': 75.39, 'max': 78.78}
+TS {'media': 66.776, 'de_muestral': 0.786, 'min': 65.71, 'max': 68.0}
+Coincide con resumen.json
+exit=0

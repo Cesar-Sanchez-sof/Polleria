@@ -1,0 +1,394 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 2.36kB 0.0s done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/python:3.11.9-slim-bookworm
+#2 DONE 2.6s
+
+#3 [1/9] FROM docker.io/library/python:3.11.9-slim-bookworm@sha256:8fb099199b9f2d70342674bd9dbccd3ed03a258f26bbd1d556822c6dfc60c317
+#3 resolve docker.io/library/python:3.11.9-slim-bookworm@sha256:8fb099199b9f2d70342674bd9dbccd3ed03a258f26bbd1d556822c6dfc60c317 0.0s done
+#3 ...
+
+#4 [internal] load build context
+#4 transferring context: 9.15MB 0.1s done
+#4 DONE 0.3s
+
+#3 [1/9] FROM docker.io/library/python:3.11.9-slim-bookworm@sha256:8fb099199b9f2d70342674bd9dbccd3ed03a258f26bbd1d556822c6dfc60c317
+#3 sha256:98d167576f7c01209fbdc09830b859d5c5cec986eced40113c709d05ec6fbb1b 0B / 3.21MB 0.2s
+#3 sha256:95b5b248c4420737e84eba208281cb893e5763023752a308c191e78c8b399b60 0B / 232B 0.2s
+#3 sha256:d534b3df1e9ee48785a58a1e8f3ad3105eafe2b0ab25b3d1b958fdfcfb2aa001 0B / 12.87MB 0.2s
+#3 sha256:334af29dc78e996fde80bf175038aeb8b976b463adbdf8075184090903fce39d 0B / 3.51MB 0.2s
+#3 sha256:95b5b248c4420737e84eba208281cb893e5763023752a308c191e78c8b399b60 232B / 232B 0.8s done
+#3 sha256:a2318d6c47ec9cac5acc500c47c79602bcf953cec711a18bc898911a0984365b 0B / 29.13MB 0.2s
+#3 sha256:98d167576f7c01209fbdc09830b859d5c5cec986eced40113c709d05ec6fbb1b 1.05MB / 3.21MB 1.1s
+#3 sha256:98d167576f7c01209fbdc09830b859d5c5cec986eced40113c709d05ec6fbb1b 2.10MB / 3.21MB 2.3s
+#3 sha256:98d167576f7c01209fbdc09830b859d5c5cec986eced40113c709d05ec6fbb1b 3.21MB / 3.21MB 3.3s done
+#3 sha256:334af29dc78e996fde80bf175038aeb8b976b463adbdf8075184090903fce39d 1.05MB / 3.51MB 3.9s
+#3 sha256:334af29dc78e996fde80bf175038aeb8b976b463adbdf8075184090903fce39d 2.10MB / 3.51MB 4.7s
+#3 sha256:d534b3df1e9ee48785a58a1e8f3ad3105eafe2b0ab25b3d1b958fdfcfb2aa001 1.05MB / 12.87MB 5.0s
+#3 sha256:334af29dc78e996fde80bf175038aeb8b976b463adbdf8075184090903fce39d 3.15MB / 3.51MB 5.3s
+#3 sha256:334af29dc78e996fde80bf175038aeb8b976b463adbdf8075184090903fce39d 3.51MB / 3.51MB 5.4s done
+#3 sha256:a2318d6c47ec9cac5acc500c47c79602bcf953cec711a18bc898911a0984365b 0B / 29.13MB 5.3s
+#3 sha256:d534b3df1e9ee48785a58a1e8f3ad3105eafe2b0ab25b3d1b958fdfcfb2aa001 2.10MB / 12.87MB 6.8s
+#3 sha256:d534b3df1e9ee48785a58a1e8f3ad3105eafe2b0ab25b3d1b958fdfcfb2aa001 3.15MB / 12.87MB 8.3s
+#3 sha256:a2318d6c47ec9cac5acc500c47c79602bcf953cec711a18bc898911a0984365b 2.10MB / 29.13MB 7.8s
+#3 sha256:d534b3df1e9ee48785a58a1e8f3ad3105eafe2b0ab25b3d1b958fdfcfb2aa001 4.19MB / 12.87MB 9.5s
+#3 sha256:d534b3df1e9ee48785a58a1e8f3ad3105eafe2b0ab25b3d1b958fdfcfb2aa001 5.24MB / 12.87MB 10.7s
+#3 sha256:d534b3df1e9ee48785a58a1e8f3ad3105eafe2b0ab25b3d1b958fdfcfb2aa001 6.29MB / 12.87MB 11.7s
+#3 sha256:a2318d6c47ec9cac5acc500c47c79602bcf953cec711a18bc898911a0984365b 4.19MB / 29.13MB 11.0s
+#3 sha256:d534b3df1e9ee48785a58a1e8f3ad3105eafe2b0ab25b3d1b958fdfcfb2aa001 7.34MB / 12.87MB 12.6s
+#3 sha256:d534b3df1e9ee48785a58a1e8f3ad3105eafe2b0ab25b3d1b958fdfcfb2aa001 8.39MB / 12.87MB 15.0s
+#3 sha256:a2318d6c47ec9cac5acc500c47c79602bcf953cec711a18bc898911a0984365b 6.29MB / 29.13MB 15.5s
+#3 sha256:d534b3df1e9ee48785a58a1e8f3ad3105eafe2b0ab25b3d1b958fdfcfb2aa001 9.44MB / 12.87MB 16.8s
+#3 sha256:d534b3df1e9ee48785a58a1e8f3ad3105eafe2b0ab25b3d1b958fdfcfb2aa001 10.49MB / 12.87MB 17.6s
+#3 sha256:d534b3df1e9ee48785a58a1e8f3ad3105eafe2b0ab25b3d1b958fdfcfb2aa001 11.53MB / 12.87MB 18.3s
+#3 sha256:d534b3df1e9ee48785a58a1e8f3ad3105eafe2b0ab25b3d1b958fdfcfb2aa001 12.58MB / 12.87MB 18.9s
+#3 sha256:d534b3df1e9ee48785a58a1e8f3ad3105eafe2b0ab25b3d1b958fdfcfb2aa001 12.87MB / 12.87MB 19.0s done
+#3 sha256:a2318d6c47ec9cac5acc500c47c79602bcf953cec711a18bc898911a0984365b 8.39MB / 29.13MB 18.3s
+#3 sha256:a2318d6c47ec9cac5acc500c47c79602bcf953cec711a18bc898911a0984365b 10.49MB / 29.13MB 20.0s
+#3 sha256:a2318d6c47ec9cac5acc500c47c79602bcf953cec711a18bc898911a0984365b 12.58MB / 29.13MB 21.2s
+#3 sha256:a2318d6c47ec9cac5acc500c47c79602bcf953cec711a18bc898911a0984365b 14.68MB / 29.13MB 25.7s
+#3 sha256:a2318d6c47ec9cac5acc500c47c79602bcf953cec711a18bc898911a0984365b 16.78MB / 29.13MB 29.0s
+#3 sha256:a2318d6c47ec9cac5acc500c47c79602bcf953cec711a18bc898911a0984365b 18.87MB / 29.13MB 31.4s
+#3 sha256:a2318d6c47ec9cac5acc500c47c79602bcf953cec711a18bc898911a0984365b 20.97MB / 29.13MB 32.7s
+#3 sha256:a2318d6c47ec9cac5acc500c47c79602bcf953cec711a18bc898911a0984365b 23.07MB / 29.13MB 33.8s
+#3 sha256:a2318d6c47ec9cac5acc500c47c79602bcf953cec711a18bc898911a0984365b 25.17MB / 29.13MB 34.7s
+#3 sha256:a2318d6c47ec9cac5acc500c47c79602bcf953cec711a18bc898911a0984365b 27.26MB / 29.13MB 35.7s
+#3 sha256:a2318d6c47ec9cac5acc500c47c79602bcf953cec711a18bc898911a0984365b 29.13MB / 29.13MB 37.3s done
+#3 extracting sha256:a2318d6c47ec9cac5acc500c47c79602bcf953cec711a18bc898911a0984365b
+#3 extracting sha256:a2318d6c47ec9cac5acc500c47c79602bcf953cec711a18bc898911a0984365b 0.8s done
+#3 DONE 39.3s
+
+#3 [1/9] FROM docker.io/library/python:3.11.9-slim-bookworm@sha256:8fb099199b9f2d70342674bd9dbccd3ed03a258f26bbd1d556822c6dfc60c317
+#3 extracting sha256:334af29dc78e996fde80bf175038aeb8b976b463adbdf8075184090903fce39d 0.1s done
+#3 DONE 39.4s
+
+#3 [1/9] FROM docker.io/library/python:3.11.9-slim-bookworm@sha256:8fb099199b9f2d70342674bd9dbccd3ed03a258f26bbd1d556822c6dfc60c317
+#3 extracting sha256:d534b3df1e9ee48785a58a1e8f3ad3105eafe2b0ab25b3d1b958fdfcfb2aa001
+#3 extracting sha256:d534b3df1e9ee48785a58a1e8f3ad3105eafe2b0ab25b3d1b958fdfcfb2aa001 0.3s done
+#3 DONE 39.7s
+
+#3 [1/9] FROM docker.io/library/python:3.11.9-slim-bookworm@sha256:8fb099199b9f2d70342674bd9dbccd3ed03a258f26bbd1d556822c6dfc60c317
+#3 extracting sha256:95b5b248c4420737e84eba208281cb893e5763023752a308c191e78c8b399b60 0.0s done
+#3 extracting sha256:98d167576f7c01209fbdc09830b859d5c5cec986eced40113c709d05ec6fbb1b
+#3 extracting sha256:98d167576f7c01209fbdc09830b859d5c5cec986eced40113c709d05ec6fbb1b 0.2s done
+#3 DONE 40.0s
+
+#5 [2/9] WORKDIR /repo/ai-service
+#5 DONE 0.2s
+
+#6 [3/9] COPY ai-service/requirements/ai-service-lock.txt requirements/ai-service-lock.txt
+#6 DONE 0.1s
+
+#7 [4/9] RUN python -m pip install -r requirements/ai-service-lock.txt
+#7 1.887 Collecting annotated-doc==0.0.5 (from -r requirements/ai-service-lock.txt (line 4))
+#7 2.315   Downloading annotated_doc-0.0.5-py3-none-any.whl.metadata (6.5 kB)
+#7 2.467 Collecting annotated-types==0.8.0 (from -r requirements/ai-service-lock.txt (line 5))
+#7 2.613   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+#7 2.877 Collecting anyio==4.15.1 (from -r requirements/ai-service-lock.txt (line 6))
+#7 3.063   Downloading anyio-4.15.1-py3-none-any.whl.metadata (4.7 kB)
+#7 3.262 Collecting cachetools==7.2.1 (from -r requirements/ai-service-lock.txt (line 7))
+#7 3.399   Downloading cachetools-7.2.1-py3-none-any.whl.metadata (5.5 kB)
+#7 3.598 Collecting certifi==2026.7.22 (from -r requirements/ai-service-lock.txt (line 8))
+#7 3.758   Downloading certifi-2026.7.22-py3-none-any.whl.metadata (2.5 kB)
+#7 4.683 Collecting charset-normalizer==3.5.2 (from -r requirements/ai-service-lock.txt (line 9))
+#7 4.819   Downloading charset_normalizer-3.5.2-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (46 kB)
+#7 4.937      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 46.4/46.4 kB 337.4 kB/s eta 0:00:00
+#7 5.112 Collecting click==8.5.0 (from -r requirements/ai-service-lock.txt (line 10))
+#7 5.240   Downloading click-8.5.0-py3-none-any.whl.metadata (2.6 kB)
+#7 5.420 Collecting cloudpickle==3.1.2 (from -r requirements/ai-service-lock.txt (line 11))
+#7 5.599   Downloading cloudpickle-3.1.2-py3-none-any.whl.metadata (7.1 kB)
+#7 5.762 Collecting colorama==0.4.6 (from -r requirements/ai-service-lock.txt (line 12))
+#7 5.954   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+#7 6.198 Collecting fastapi==0.143.0 (from -r requirements/ai-service-lock.txt (line 13))
+#7 6.319   Downloading fastapi-0.143.0-py3-none-any.whl.metadata (26 kB)
+#7 6.561 Collecting filelock==3.32.3 (from -r requirements/ai-service-lock.txt (line 14))
+#7 6.760   Downloading filelock-3.32.3-py3-none-any.whl.metadata (2.0 kB)
+#7 6.877 Collecting flatbuffers==25.12.19 (from -r requirements/ai-service-lock.txt (line 15))
+#7 7.031   Downloading flatbuffers-25.12.19-py2.py3-none-any.whl.metadata (1.0 kB)
+#7 7.185 Collecting fsspec==2026.7.0 (from -r requirements/ai-service-lock.txt (line 16))
+#7 7.325   Downloading fsspec-2026.7.0-py3-none-any.whl.metadata (10 kB)
+#7 9.890 Collecting grpcio==1.84.0 (from -r requirements/ai-service-lock.txt (line 17))
+#7 10.04   Downloading grpcio-1.84.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (3.8 kB)
+#7 10.18 Collecting h11==0.16.0 (from -r requirements/ai-service-lock.txt (line 18))
+#7 10.30   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+#7 10.92 Collecting hf-xet==1.7.0 (from -r requirements/ai-service-lock.txt (line 19))
+#7 11.05   Downloading hf_xet-1.7.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (4.9 kB)
+#7 11.20 Collecting httpcore==1.0.9 (from -r requirements/ai-service-lock.txt (line 20))
+#7 11.34   Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+#7 11.63 Collecting httpx==0.28.1 (from -r requirements/ai-service-lock.txt (line 21))
+#7 11.76   Downloading httpx-0.28.1-py3-none-any.whl.metadata (7.1 kB)
+#7 12.14 Collecting huggingface_hub==1.33.0 (from -r requirements/ai-service-lock.txt (line 22))
+#7 12.34   Downloading huggingface_hub-1.33.0-py3-none-any.whl.metadata (16 kB)
+#7 12.51 Collecting idna==3.20 (from -r requirements/ai-service-lock.txt (line 23))
+#7 12.64   Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+#7 12.80 Collecting iniconfig==2.3.1 (from -r requirements/ai-service-lock.txt (line 24))
+#7 12.95   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+#7 13.09 Collecting Jinja2==3.1.6 (from -r requirements/ai-service-lock.txt (line 25))
+#7 13.23   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+#7 13.36 Collecting joblib==1.6.0 (from -r requirements/ai-service-lock.txt (line 26))
+#7 13.52   Downloading joblib-1.6.0-py3-none-any.whl.metadata (6.5 kB)
+#7 13.67 Collecting markdown-it-py==4.2.0 (from -r requirements/ai-service-lock.txt (line 27))
+#7 13.81   Downloading markdown_it_py-4.2.0-py3-none-any.whl.metadata (7.4 kB)
+#7 14.83 Collecting MarkupSafe==3.0.3 (from -r requirements/ai-service-lock.txt (line 28))
+#7 14.94   Downloading markupsafe-3.0.3-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+#7 15.07 Collecting mdurl==0.1.2 (from -r requirements/ai-service-lock.txt (line 29))
+#7 15.20   Downloading mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
+#7 15.36 Collecting mpmath==1.3.0 (from -r requirements/ai-service-lock.txt (line 30))
+#7 15.50   Downloading mpmath-1.3.0-py3-none-any.whl.metadata (8.6 kB)
+#7 15.91 Collecting narwhals==2.27.1 (from -r requirements/ai-service-lock.txt (line 31))
+#7 16.05   Downloading narwhals-2.27.1-py3-none-any.whl.metadata (15 kB)
+#7 16.36 Collecting networkx==3.6.1 (from -r requirements/ai-service-lock.txt (line 32))
+#7 16.50   Downloading networkx-3.6.1-py3-none-any.whl.metadata (6.8 kB)
+#7 18.95 Collecting numpy==2.4.6 (from -r requirements/ai-service-lock.txt (line 33))
+#7 19.12   Downloading numpy-2.4.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+#7 20.05 Collecting onnxruntime==1.31.0 (from -r requirements/ai-service-lock.txt (line 34))
+#7 20.17   Downloading onnxruntime-1.31.0-cp311-cp311-manylinux_2_28_x86_64.whl.metadata (5.7 kB)
+#7 20.45 Collecting opentelemetry-api==1.45.1 (from -r requirements/ai-service-lock.txt (line 35))
+#7 20.58   Downloading opentelemetry_api-1.45.1-py3-none-any.whl.metadata (1.4 kB)
+#7 22.36 Collecting orjson==3.13.0 (from -r requirements/ai-service-lock.txt (line 36))
+#7 22.50   Downloading orjson-3.13.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (42 kB)
+#7 22.54      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 42.2/42.2 kB 1.8 MB/s eta 0:00:00
+#7 22.75 Collecting packaging==26.3 (from -r requirements/ai-service-lock.txt (line 37))
+#7 22.89   Downloading packaging-26.3-py3-none-any.whl.metadata (3.5 kB)
+#7 24.24 Collecting pandas==3.0.6 (from -r requirements/ai-service-lock.txt (line 38))
+#7 24.42   Downloading pandas-3.0.6-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (79 kB)
+#7 24.88      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 79.5/79.5 kB 778.7 kB/s eta 0:00:00
+#7 25.03 Collecting pluggy==1.6.0 (from -r requirements/ai-service-lock.txt (line 39))
+#7 25.17   Downloading pluggy-1.6.0-py3-none-any.whl.metadata (4.8 kB)
+#7 26.29 Collecting protobuf==7.36.2 (from -r requirements/ai-service-lock.txt (line 40))
+#7 26.45   Downloading protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl.metadata (595 bytes)
+#7 26.62 Collecting psycopg==3.3.6 (from -r requirements/ai-service-lock.txt (line 41))
+#7 26.77   Downloading psycopg-3.3.6-py3-none-any.whl.metadata (4.4 kB)
+#7 27.48 Collecting psycopg-binary==3.3.6 (from -r requirements/ai-service-lock.txt (line 42))
+#7 27.62   Downloading psycopg_binary-3.3.6-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.7 kB)
+#7 29.25 Collecting pydantic==2.14.1 (from -r requirements/ai-service-lock.txt (line 43))
+#7 29.39   Downloading pydantic-2.14.1-py3-none-any.whl.metadata (133 kB)
+#7 29.93      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 133.0/133.0 kB 234.5 kB/s eta 0:00:00
+#7 37.59 Collecting pydantic_core==2.50.1 (from -r requirements/ai-service-lock.txt (line 44))
+#7 37.76   Downloading pydantic_core-2.50.1-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (6.5 kB)
+#7 38.25 Collecting Pygments==2.21.0 (from -r requirements/ai-service-lock.txt (line 45))
+#7 38.36   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+#7 38.61 Collecting pymilvus==3.0.2 (from -r requirements/ai-service-lock.txt (line 46))
+#7 38.72   Downloading pymilvus-3.0.2-py3-none-any.whl.metadata (6.4 kB)
+#7 39.00 Collecting pytest==9.1.1 (from -r requirements/ai-service-lock.txt (line 47))
+#7 39.12   Downloading pytest-9.1.1-py3-none-any.whl.metadata (7.6 kB)
+#7 39.32 Collecting python-dateutil==2.9.0.post0 (from -r requirements/ai-service-lock.txt (line 48))
+#7 39.43   Downloading python_dateutil-2.9.0.post0-py2.py3-none-any.whl.metadata (8.4 kB)
+#7 39.61 Collecting python-dotenv==1.2.4 (from -r requirements/ai-service-lock.txt (line 49))
+#7 39.73   Downloading python_dotenv-1.2.4-py3-none-any.whl.metadata (29 kB)
+#7 40.11 Collecting PyYAML==6.0.3 (from -r requirements/ai-service-lock.txt (line 50))
+#7 40.23   Downloading pyyaml-6.0.3-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.4 kB)
+#7 43.63 Collecting regex==2026.9.29 (from -r requirements/ai-service-lock.txt (line 51))
+#7 43.75   Downloading regex-2026.9.29-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (40 kB)
+#7 43.90      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 40.6/40.6 kB 400.9 kB/s eta 0:00:00
+#7 44.17 Collecting requests==2.34.2 (from -r requirements/ai-service-lock.txt (line 52))
+#7 44.29   Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+#7 44.64 Collecting rich==15.0.0 (from -r requirements/ai-service-lock.txt (line 53))
+#7 44.77   Downloading rich-15.0.0-py3-none-any.whl.metadata (18 kB)
+#7 45.85 Collecting safetensors==0.8.0 (from -r requirements/ai-service-lock.txt (line 54))
+#7 45.98   Downloading safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.2 kB)
+#7 46.33 Collecting scikit-learn==1.9.1 (from -r requirements/ai-service-lock.txt (line 55))
+#7 46.46   Downloading scikit_learn-1.9.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.3 kB)
+#7 46.88 Collecting scipy==1.17.1 (from -r requirements/ai-service-lock.txt (line 56))
+#7 47.02   Downloading scipy-1.17.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (62 kB)
+#7 47.08      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 62.1/62.1 kB 1.0 MB/s eta 0:00:00
+#7 47.24 Collecting shellingham==1.5.4 (from -r requirements/ai-service-lock.txt (line 57))
+#7 47.37   Downloading shellingham-1.5.4-py2.py3-none-any.whl.metadata (3.5 kB)
+#7 47.52 Collecting six==1.17.0 (from -r requirements/ai-service-lock.txt (line 58))
+#7 47.65   Downloading six-1.17.0-py2.py3-none-any.whl.metadata (1.7 kB)
+#7 48.09 Collecting sqlglot==30.22.0 (from -r requirements/ai-service-lock.txt (line 59))
+#7 48.20   Downloading sqlglot-30.22.0-py3-none-any.whl.metadata (25 kB)
+#7 48.41 Collecting starlette==1.7.0 (from -r requirements/ai-service-lock.txt (line 60))
+#7 48.52   Downloading starlette-1.7.0-py3-none-any.whl.metadata (6.6 kB)
+#7 48.67 Collecting sympy==1.14.0 (from -r requirements/ai-service-lock.txt (line 61))
+#7 48.80   Downloading sympy-1.14.0-py3-none-any.whl.metadata (12 kB)
+#7 48.93 Collecting threadpoolctl==3.7.0 (from -r requirements/ai-service-lock.txt (line 62))
+#7 49.05   Downloading threadpoolctl-3.7.0-py3-none-any.whl.metadata (24 kB)
+#7 50.08 Collecting tokenizers==0.23.3 (from -r requirements/ai-service-lock.txt (line 63))
+#7 50.21   Downloading tokenizers-0.23.3-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (9.8 kB)
+#7 50.43 Collecting tqdm==4.70.1 (from -r requirements/ai-service-lock.txt (line 64))
+#7 50.55   Downloading tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+#7 50.74      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 57.4/57.4 kB 263.1 kB/s eta 0:00:00
+#7 50.92 Collecting typer==0.27.3 (from -r requirements/ai-service-lock.txt (line 65))
+#7 51.04   Downloading typer-0.27.3-py3-none-any.whl.metadata (16 kB)
+#7 51.22 Collecting typing-inspection==0.4.4 (from -r requirements/ai-service-lock.txt (line 66))
+#7 51.35   Downloading typing_inspection-0.4.4-py3-none-any.whl.metadata (2.6 kB)
+#7 51.49 Collecting typing_extensions==4.16.0 (from -r requirements/ai-service-lock.txt (line 67))
+#7 51.67   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#7 51.89 Collecting tzdata==2026.5 (from -r requirements/ai-service-lock.txt (line 68))
+#7 52.08   Downloading tzdata-2026.5-py2.py3-none-any.whl.metadata (1.4 kB)
+#7 52.26 Collecting urllib3==2.8.0 (from -r requirements/ai-service-lock.txt (line 69))
+#7 52.49   Downloading urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+#7 52.75 Collecting uvicorn==0.54.0 (from -r requirements/ai-service-lock.txt (line 70))
+#7 52.88   Downloading uvicorn-0.54.0-py3-none-any.whl.metadata (6.6 kB)
+#7 54.00 Downloading annotated_doc-0.0.5-py3-none-any.whl (5.3 kB)
+#7 54.21 Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+#7 54.42 Downloading anyio-4.15.1-py3-none-any.whl (132 kB)
+#7 54.58    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 132.1/132.1 kB 751.4 kB/s eta 0:00:00
+#7 54.69 Downloading cachetools-7.2.1-py3-none-any.whl (17 kB)
+#7 54.85 Downloading certifi-2026.7.22-py3-none-any.whl (136 kB)
+#7 54.97    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 137.0/137.0 kB 1.2 MB/s eta 0:00:00
+#7 55.09 Downloading charset_normalizer-3.5.2-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (269 kB)
+#7 55.79    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 270.0/270.0 kB 378.3 kB/s eta 0:00:00
+#7 56.18 Downloading click-8.5.0-py3-none-any.whl (125 kB)
+#7 56.54    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 125.3/125.3 kB 445.5 kB/s eta 0:00:00
+#7 56.70 Downloading cloudpickle-3.1.2-py3-none-any.whl (22 kB)
+#7 56.84 Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+#7 57.03 Downloading fastapi-0.143.0-py3-none-any.whl (144 kB)
+#7 57.41    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 144.7/144.7 kB 364.3 kB/s eta 0:00:00
+#7 57.53 Downloading filelock-3.32.3-py3-none-any.whl (98 kB)
+#7 57.76    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 98.9/98.9 kB 524.1 kB/s eta 0:00:00
+#7 57.87 Downloading flatbuffers-25.12.19-py2.py3-none-any.whl (26 kB)
+#7 58.15 Downloading fsspec-2026.7.0-py3-none-any.whl (206 kB)
+#7 58.57    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 206.6/206.6 kB 567.9 kB/s eta 0:00:00
+#7 59.00 Downloading grpcio-1.84.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (7.2 MB)
+#7 72.52    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.2/7.2 MB 536.6 kB/s eta 0:00:00
+#7 72.67 Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+#7 72.79 Downloading hf_xet-1.7.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.2 MB)
+#7 75.45    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.2/4.2 MB 1.6 MB/s eta 0:00:00
+#7 75.60 Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+#7 75.61    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 78.8/78.8 kB 8.7 MB/s eta 0:00:00
+#7 75.74 Downloading httpx-0.28.1-py3-none-any.whl (73 kB)
+#7 75.77    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 73.5/73.5 kB 2.5 MB/s eta 0:00:00
+#7 75.89 Downloading huggingface_hub-1.33.0-py3-none-any.whl (846 kB)
+#7 76.29    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 846.4/846.4 kB 2.1 MB/s eta 0:00:00
+#7 76.43 Downloading idna-3.20-py3-none-any.whl (69 kB)
+#7 76.47    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 69.6/69.6 kB 3.1 MB/s eta 0:00:00
+#7 76.60 Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+#7 76.75 Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+#7 76.96    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 134.9/134.9 kB 608.3 kB/s eta 0:00:00
+#7 77.12 Downloading joblib-1.6.0-py3-none-any.whl (306 kB)
+#7 77.69    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 306.1/306.1 kB 548.1 kB/s eta 0:00:00
+#7 77.84 Downloading markdown_it_py-4.2.0-py3-none-any.whl (91 kB)
+#7 77.93    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 91.7/91.7 kB 950.7 kB/s eta 0:00:00
+#7 78.05 Downloading markupsafe-3.0.3-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
+#7 78.21 Downloading mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+#7 78.36 Downloading mpmath-1.3.0-py3-none-any.whl (536 kB)
+#7 78.62    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 536.2/536.2 kB 2.1 MB/s eta 0:00:00
+#7 78.77 Downloading narwhals-2.27.1-py3-none-any.whl (483 kB)
+#7 78.97    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 483.2/483.2 kB 2.4 MB/s eta 0:00:00
+#7 79.09 Downloading networkx-3.6.1-py3-none-any.whl (2.1 MB)
+#7 80.63    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.1/2.1 MB 1.4 MB/s eta 0:00:00
+#7 80.75 Downloading numpy-2.4.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (16.9 MB)
+#7 104.6    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.9/16.9 MB 922.5 kB/s eta 0:00:00
+#7 104.7 Downloading onnxruntime-1.31.0-cp311-cp311-manylinux_2_28_x86_64.whl (23.8 MB)
+#7 116.7    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 23.8/23.8 MB 1.6 MB/s eta 0:00:00
+#7 116.8 Downloading opentelemetry_api-1.45.1-py3-none-any.whl (60 kB)
+#7 116.8    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 60.3/60.3 kB 3.7 MB/s eta 0:00:00
+#7 116.9 Downloading orjson-3.13.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (130 kB)
+#7 117.0    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 130.5/130.5 kB 3.8 MB/s eta 0:00:00
+#7 117.1 Downloading packaging-26.3-py3-none-any.whl (129 kB)
+#7 117.2    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 130.0/130.0 kB 1.3 MB/s eta 0:00:00
+#7 117.3 Downloading pandas-3.0.6-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (11.1 MB)
+#7 121.8    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 11.1/11.1 MB 2.5 MB/s eta 0:00:00
+#7 122.0 Downloading pluggy-1.6.0-py3-none-any.whl (20 kB)
+#7 122.1 Downloading protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl (343 kB)
+#7 122.3    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 343.2/343.2 kB 1.9 MB/s eta 0:00:00
+#7 122.4 Downloading psycopg-3.3.6-py3-none-any.whl (215 kB)
+#7 122.5    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 215.5/215.5 kB 1.5 MB/s eta 0:00:00
+#7 122.6 Downloading psycopg_binary-3.3.6-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (5.3 MB)
+#7 124.9    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.3/5.3 MB 2.4 MB/s eta 0:00:00
+#7 125.0 Downloading pydantic-2.14.1-py3-none-any.whl (488 kB)
+#7 125.4    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 488.1/488.1 kB 1.3 MB/s eta 0:00:00
+#7 125.5 Downloading pydantic_core-2.50.1-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (2.2 MB)
+#7 126.3    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.2/2.2 MB 2.8 MB/s eta 0:00:00
+#7 126.4 Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+#7 127.2    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 1.5 MB/s eta 0:00:00
+#7 127.4 Downloading pymilvus-3.0.2-py3-none-any.whl (417 kB)
+#7 127.6    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 417.7/417.7 kB 3.3 MB/s eta 0:00:00
+#7 127.7 Downloading pytest-9.1.1-py3-none-any.whl (386 kB)
+#7 127.9    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 386.5/386.5 kB 2.5 MB/s eta 0:00:00
+#7 128.0 Downloading python_dateutil-2.9.0.post0-py2.py3-none-any.whl (229 kB)
+#7 128.2    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 229.9/229.9 kB 1.5 MB/s eta 0:00:00
+#7 128.3 Downloading python_dotenv-1.2.4-py3-none-any.whl (23 kB)
+#7 128.4 Downloading pyyaml-6.0.3-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (806 kB)
+#7 128.9    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 806.6/806.6 kB 1.9 MB/s eta 0:00:00
+#7 129.0 Downloading regex-2026.9.29-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (804 kB)
+#7 129.5    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 805.0/805.0 kB 1.6 MB/s eta 0:00:00
+#7 129.7 Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+#7 129.7    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 73.1/73.1 kB 2.7 MB/s eta 0:00:00
+#7 129.8 Downloading rich-15.0.0-py3-none-any.whl (310 kB)
+#7 130.0    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 310.7/310.7 kB 2.1 MB/s eta 0:00:00
+#7 130.1 Downloading safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (516 kB)
+#7 130.4    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 516.0/516.0 kB 1.5 MB/s eta 0:00:00
+#7 130.6 Downloading scikit_learn-1.9.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (9.3 MB)
+#7 143.7    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.3/9.3 MB 709.6 kB/s eta 0:00:00
+#7 143.9 Downloading scipy-1.17.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (35.3 MB)
+#7 163.7    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 35.3/35.3 MB 2.8 MB/s eta 0:00:00
+#7 163.8 Downloading shellingham-1.5.4-py2.py3-none-any.whl (9.8 kB)
+#7 164.0 Downloading six-1.17.0-py2.py3-none-any.whl (11 kB)
+#7 164.1 Downloading sqlglot-30.22.0-py3-none-any.whl (777 kB)
+#7 164.4    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 777.8/777.8 kB 2.6 MB/s eta 0:00:00
+#7 164.5 Downloading starlette-1.7.0-py3-none-any.whl (78 kB)
+#7 164.5    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 79.0/79.0 kB 49.6 MB/s eta 0:00:00
+#7 164.6 Downloading sympy-1.14.0-py3-none-any.whl (6.3 MB)
+#7 167.0    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.3/6.3 MB 2.6 MB/s eta 0:00:00
+#7 167.2 Downloading threadpoolctl-3.7.0-py3-none-any.whl (26 kB)
+#7 167.3 Downloading tokenizers-0.23.3-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.4 MB)
+#7 168.8    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.4/3.4 MB 2.3 MB/s eta 0:00:00
+#7 168.9 Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+#7 168.9    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 80.2/80.2 kB 2.5 MB/s eta 0:00:00
+#7 169.0 Downloading typer-0.27.3-py3-none-any.whl (123 kB)
+#7 169.1    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 123.3/123.3 kB 5.4 MB/s eta 0:00:00
+#7 169.2 Downloading typing_inspection-0.4.4-py3-none-any.whl (14 kB)
+#7 169.3 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#7 169.3    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 45.6/45.6 kB 2.7 MB/s eta 0:00:00
+#7 169.5 Downloading tzdata-2026.5-py2.py3-none-any.whl (347 kB)
+#7 169.6    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 348.0/348.0 kB 3.0 MB/s eta 0:00:00
+#7 169.7 Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+#7 169.7    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 135.7/135.7 kB 2.4 MB/s eta 0:00:00
+#7 169.9 Downloading uvicorn-0.54.0-py3-none-any.whl (87 kB)
+#7 169.9    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 87.4/87.4 kB 1.4 MB/s eta 0:00:00
+#7 170.5 Installing collected packages: mpmath, flatbuffers, urllib3, tzdata, typing_extensions, tqdm, threadpoolctl, sympy, sqlglot, six, shellingham, safetensors, regex, PyYAML, python-dotenv, Pygments, psycopg-binary, protobuf, pluggy, packaging, orjson, numpy, networkx, narwhals, mdurl, MarkupSafe, iniconfig, idna, hf-xet, h11, fsspec, filelock, colorama, cloudpickle, click, charset-normalizer, certifi, cachetools, annotated-types, annotated-doc, uvicorn, typing-inspection, scipy, requests, python-dateutil, pytest, pydantic_core, psycopg, opentelemetry-api, onnxruntime, markdown-it-py, joblib, Jinja2, httpcore, grpcio, anyio, starlette, scikit-learn, rich, pydantic, pandas, httpx, typer, pymilvus, huggingface_hub, fastapi, tokenizers
+#7 192.3 Successfully installed Jinja2-3.1.6 MarkupSafe-3.0.3 PyYAML-6.0.3 Pygments-2.21.0 annotated-doc-0.0.5 annotated-types-0.8.0 anyio-4.15.1 cachetools-7.2.1 certifi-2026.7.22 charset-normalizer-3.5.2 click-8.5.0 cloudpickle-3.1.2 colorama-0.4.6 fastapi-0.143.0 filelock-3.32.3 flatbuffers-25.12.19 fsspec-2026.7.0 grpcio-1.84.0 h11-0.16.0 hf-xet-1.7.0 httpcore-1.0.9 httpx-0.28.1 huggingface_hub-1.33.0 idna-3.20 iniconfig-2.3.1 joblib-1.6.0 markdown-it-py-4.2.0 mdurl-0.1.2 mpmath-1.3.0 narwhals-2.27.1 networkx-3.6.1 numpy-2.4.6 onnxruntime-1.31.0 opentelemetry-api-1.45.1 orjson-3.13.0 packaging-26.3 pandas-3.0.6 pluggy-1.6.0 protobuf-7.36.2 psycopg-3.3.6 psycopg-binary-3.3.6 pydantic-2.14.1 pydantic_core-2.50.1 pymilvus-3.0.2 pytest-9.1.1 python-dateutil-2.9.0.post0 python-dotenv-1.2.4 regex-2026.9.29 requests-2.34.2 rich-15.0.0 safetensors-0.8.0 scikit-learn-1.9.1 scipy-1.17.1 shellingham-1.5.4 six-1.17.0 sqlglot-30.22.0 starlette-1.7.0 sympy-1.14.0 threadpoolctl-3.7.0 tokenizers-0.23.3 tqdm-4.70.1 typer-0.27.3 typing-inspection-0.4.4 typing_extensions-4.16.0 tzdata-2026.5 urllib3-2.8.0 uvicorn-0.54.0
+#7 192.3 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+#7 DONE 193.7s
+
+#8 [5/9] COPY ai-service/ /repo/ai-service/
+#8 DONE 0.2s
+
+#9 [6/9] COPY eval/ /repo/eval/
+#9 DONE 0.1s
+
+#10 [7/9] COPY prisma/schema.prisma /repo/prisma/schema.prisma
+#10 DONE 0.1s
+
+#11 [8/9] COPY test/agents/text-to-sql/benchmark_cases_350.json /repo/test/agents/text-to-sql/benchmark_cases_350.json
+#11 DONE 0.1s
+
+#12 [9/9] RUN python -m pip install --no-deps -e .  && useradd --create-home --uid 10001 evaluador  && chown -R evaluador /repo
+#12 1.257 Obtaining file:///repo/ai-service
+#12 1.259   Installing build dependencies: started
+#12 4.447   Installing build dependencies: finished with status 'done'
+#12 4.447   Checking if build backend supports build_editable: started
+#12 4.739   Checking if build backend supports build_editable: finished with status 'done'
+#12 4.739   Getting requirements to build editable: started
+#12 5.073   Getting requirements to build editable: finished with status 'done'
+#12 5.074   Preparing editable metadata (pyproject.toml): started
+#12 5.412   Preparing editable metadata (pyproject.toml): finished with status 'done'
+#12 5.430 Building wheels for collected packages: ai-service
+#12 5.431   Building editable for ai-service (pyproject.toml): started
+#12 5.776   Building editable for ai-service (pyproject.toml): finished with status 'done'
+#12 5.777   Created wheel for ai-service: filename=ai_service-0.1.0-0.editable-py3-none-any.whl size=1515 sha256=12997ecea910209805392ed8158b6f97a99bfdbdb11255d9aa96246b765ab5f9
+#12 5.777   Stored in directory: /tmp/pip-ephem-wheel-cache-sezi0l9o/wheels/49/0c/84/298ddf952fa4d05b8268b61b74bfb2ae94aa381aa207d7f0fd
+#12 5.779 Successfully built ai-service
+#12 5.779 Installing collected packages: ai-service
+#12 5.799 Successfully installed ai-service-0.1.0
+#12 5.799 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+#12 DONE 8.5s
+
+#13 exporting to image
+#13 exporting layers
+#13 exporting layers 16.2s done
+#13 exporting manifest sha256:35dd14305c0b19acea97d2ac208267741012d552fbddd33b20d4aadb24d43e3d 0.0s done
+#13 exporting config sha256:8385dc339496235df913df46f9aa50e10349e6ab5d5dd6ec11d9e7471c168038 0.0s done
+#13 exporting attestation manifest sha256:a636bce03f36cbcaf0c8ab3563a4e08ad1a9bf42621d96ce0ea78d4ad68df507 0.1s done
+#13 exporting manifest list sha256:255a5e24cdb9fe3dca06ff4b86e01d155ea32673dd37a5491810861d153215d7
+#13 exporting manifest list sha256:255a5e24cdb9fe3dca06ff4b86e01d155ea32673dd37a5491810861d153215d7 0.0s done
+#13 naming to docker.io/library/polleria-ai-service:v1 done
+#13 unpacking to docker.io/library/polleria-ai-service:v1
+#13 unpacking to docker.io/library/polleria-ai-service:v1 5.4s done
+#13 DONE 21.8s
