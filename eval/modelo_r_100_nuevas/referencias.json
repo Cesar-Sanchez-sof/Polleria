@@ -7,7 +7,7 @@
       "dificultad": "medio",
       "pregunta": "¿Qué base imponible suman los comprobantes emitidos en agosto de 2026?",
       "historial": [],
-      "sql_referencia": "SELECT COALESCE(SUM(si.subtotal),0) AS valor FROM sales_invoice si WHERE si.issued_at >= '2026-08-01' AND si.issued_at < '2026-09-01'",
+      "sql_referencia": "SELECT COALESCE(SUM(si.subtotal),0) AS valor FROM sales_invoice si WHERE si.status='Issued' AND si.issued_at >= '2026-08-01' AND si.issued_at < '2026-09-01'",
       "columnas": [
         "valor"
       ],
@@ -24,7 +24,7 @@
       "dificultad": "medio",
       "pregunta": "¿Cuánto IGV figura en los comprobantes de venta de agosto de 2026?",
       "historial": [],
-      "sql_referencia": "SELECT COALESCE(SUM(si.igv),0) AS valor FROM sales_invoice si WHERE si.issued_at >= '2026-08-01' AND si.issued_at < '2026-09-01'",
+      "sql_referencia": "SELECT COALESCE(SUM(si.igv),0) AS valor FROM sales_invoice si WHERE si.status='Issued' AND si.issued_at >= '2026-08-01' AND si.issued_at < '2026-09-01'",
       "columnas": [
         "valor"
       ],
@@ -58,7 +58,7 @@
       "dificultad": "medio",
       "pregunta": "En agosto de 2026, ¿cuántos pedidos cerrados tienen comprobante y están totalmente cobrados?",
       "historial": [],
-      "sql_referencia": "SELECT COUNT(*) AS valor FROM sales_order so JOIN sales_invoice si ON si.order_id=so.id WHERE so.status='Closed' AND so.ordered_at >= '2026-08-01' AND so.ordered_at < '2026-09-01' AND (SELECT COALESCE(SUM(sp.amount),0) FROM sales_payment sp WHERE sp.sales_invoice_id=si.id)>=si.total_amount",
+      "sql_referencia": "SELECT COUNT(DISTINCT so.id) AS valor FROM sales_order so JOIN sales_invoice si ON si.order_id=so.id WHERE so.status='Closed' AND so.ordered_at >= '2026-08-01' AND so.ordered_at < '2026-09-01' AND si.status='Issued' AND (SELECT COALESCE(SUM(sp.amount),0) FROM sales_payment sp WHERE sp.sales_invoice_id=si.id)>=si.total_amount",
       "columnas": [
         "valor"
       ],
@@ -75,7 +75,7 @@
       "dificultad": "medio",
       "pregunta": "Para agosto de 2026, indica el promedio del importe total por factura de venta emitida.",
       "historial": [],
-      "sql_referencia": "SELECT ROUND(AVG(si.total_amount),2) AS valor FROM sales_invoice si WHERE si.voucher_type='Factura' AND si.issued_at >= '2026-08-01' AND si.issued_at < '2026-09-01'",
+      "sql_referencia": "SELECT ROUND(AVG(si.total_amount),2) AS valor FROM sales_invoice si WHERE si.status='Issued' AND si.voucher_type='Factura' AND si.issued_at >= '2026-08-01' AND si.issued_at < '2026-09-01'",
       "columnas": [
         "valor"
       ],
@@ -432,7 +432,7 @@
       "dificultad": "medio",
       "pregunta": "¿Qué base imponible suman los comprobantes emitidos en septiembre de 2026?",
       "historial": [],
-      "sql_referencia": "SELECT COALESCE(SUM(si.subtotal),0) AS valor FROM sales_invoice si WHERE si.issued_at >= '2026-09-01' AND si.issued_at < '2026-10-01'",
+      "sql_referencia": "SELECT COALESCE(SUM(si.subtotal),0) AS valor FROM sales_invoice si WHERE si.status='Issued' AND si.issued_at >= '2026-09-01' AND si.issued_at < '2026-10-01'",
       "columnas": [
         "valor"
       ],
@@ -449,7 +449,7 @@
       "dificultad": "medio",
       "pregunta": "¿Cuánto IGV figura en los comprobantes de venta de septiembre de 2026?",
       "historial": [],
-      "sql_referencia": "SELECT COALESCE(SUM(si.igv),0) AS valor FROM sales_invoice si WHERE si.issued_at >= '2026-09-01' AND si.issued_at < '2026-10-01'",
+      "sql_referencia": "SELECT COALESCE(SUM(si.igv),0) AS valor FROM sales_invoice si WHERE si.status='Issued' AND si.issued_at >= '2026-09-01' AND si.issued_at < '2026-10-01'",
       "columnas": [
         "valor"
       ],
@@ -483,7 +483,7 @@
       "dificultad": "medio",
       "pregunta": "En septiembre de 2026, ¿cuántos pedidos cerrados tienen comprobante y están totalmente cobrados?",
       "historial": [],
-      "sql_referencia": "SELECT COUNT(*) AS valor FROM sales_order so JOIN sales_invoice si ON si.order_id=so.id WHERE so.status='Closed' AND so.ordered_at >= '2026-09-01' AND so.ordered_at < '2026-10-01' AND (SELECT COALESCE(SUM(sp.amount),0) FROM sales_payment sp WHERE sp.sales_invoice_id=si.id)>=si.total_amount",
+      "sql_referencia": "SELECT COUNT(DISTINCT so.id) AS valor FROM sales_order so JOIN sales_invoice si ON si.order_id=so.id WHERE so.status='Closed' AND so.ordered_at >= '2026-09-01' AND so.ordered_at < '2026-10-01' AND si.status='Issued' AND (SELECT COALESCE(SUM(sp.amount),0) FROM sales_payment sp WHERE sp.sales_invoice_id=si.id)>=si.total_amount",
       "columnas": [
         "valor"
       ],
@@ -500,7 +500,7 @@
       "dificultad": "medio",
       "pregunta": "Para septiembre de 2026, indica el promedio del importe total por factura de venta emitida.",
       "historial": [],
-      "sql_referencia": "SELECT ROUND(AVG(si.total_amount),2) AS valor FROM sales_invoice si WHERE si.voucher_type='Factura' AND si.issued_at >= '2026-09-01' AND si.issued_at < '2026-10-01'",
+      "sql_referencia": "SELECT ROUND(AVG(si.total_amount),2) AS valor FROM sales_invoice si WHERE si.status='Issued' AND si.voucher_type='Factura' AND si.issued_at >= '2026-09-01' AND si.issued_at < '2026-10-01'",
       "columnas": [
         "valor"
       ],
@@ -857,7 +857,7 @@
       "dificultad": "medio",
       "pregunta": "¿Qué base imponible suman los comprobantes emitidos en octubre de 2026?",
       "historial": [],
-      "sql_referencia": "SELECT COALESCE(SUM(si.subtotal),0) AS valor FROM sales_invoice si WHERE si.issued_at >= '2026-10-01' AND si.issued_at < '2026-11-01'",
+      "sql_referencia": "SELECT COALESCE(SUM(si.subtotal),0) AS valor FROM sales_invoice si WHERE si.status='Issued' AND si.issued_at >= '2026-10-01' AND si.issued_at < '2026-11-01'",
       "columnas": [
         "valor"
       ],
@@ -874,7 +874,7 @@
       "dificultad": "medio",
       "pregunta": "¿Cuánto IGV figura en los comprobantes de venta de octubre de 2026?",
       "historial": [],
-      "sql_referencia": "SELECT COALESCE(SUM(si.igv),0) AS valor FROM sales_invoice si WHERE si.issued_at >= '2026-10-01' AND si.issued_at < '2026-11-01'",
+      "sql_referencia": "SELECT COALESCE(SUM(si.igv),0) AS valor FROM sales_invoice si WHERE si.status='Issued' AND si.issued_at >= '2026-10-01' AND si.issued_at < '2026-11-01'",
       "columnas": [
         "valor"
       ],
@@ -908,7 +908,7 @@
       "dificultad": "medio",
       "pregunta": "En octubre de 2026, ¿cuántos pedidos cerrados tienen comprobante y están totalmente cobrados?",
       "historial": [],
-      "sql_referencia": "SELECT COUNT(*) AS valor FROM sales_order so JOIN sales_invoice si ON si.order_id=so.id WHERE so.status='Closed' AND so.ordered_at >= '2026-10-01' AND so.ordered_at < '2026-11-01' AND (SELECT COALESCE(SUM(sp.amount),0) FROM sales_payment sp WHERE sp.sales_invoice_id=si.id)>=si.total_amount",
+      "sql_referencia": "SELECT COUNT(DISTINCT so.id) AS valor FROM sales_order so JOIN sales_invoice si ON si.order_id=so.id WHERE so.status='Closed' AND so.ordered_at >= '2026-10-01' AND so.ordered_at < '2026-11-01' AND si.status='Issued' AND (SELECT COALESCE(SUM(sp.amount),0) FROM sales_payment sp WHERE sp.sales_invoice_id=si.id)>=si.total_amount",
       "columnas": [
         "valor"
       ],
@@ -925,7 +925,7 @@
       "dificultad": "medio",
       "pregunta": "Para octubre de 2026, indica el promedio del importe total por factura de venta emitida.",
       "historial": [],
-      "sql_referencia": "SELECT ROUND(AVG(si.total_amount),2) AS valor FROM sales_invoice si WHERE si.voucher_type='Factura' AND si.issued_at >= '2026-10-01' AND si.issued_at < '2026-11-01'",
+      "sql_referencia": "SELECT ROUND(AVG(si.total_amount),2) AS valor FROM sales_invoice si WHERE si.status='Issued' AND si.voucher_type='Factura' AND si.issued_at >= '2026-10-01' AND si.issued_at < '2026-11-01'",
       "columnas": [
         "valor"
       ],
@@ -1282,7 +1282,7 @@
       "dificultad": "medio",
       "pregunta": "¿Qué base imponible suman los comprobantes emitidos en noviembre de 2026?",
       "historial": [],
-      "sql_referencia": "SELECT COALESCE(SUM(si.subtotal),0) AS valor FROM sales_invoice si WHERE si.issued_at >= '2026-11-01' AND si.issued_at < '2026-12-01'",
+      "sql_referencia": "SELECT COALESCE(SUM(si.subtotal),0) AS valor FROM sales_invoice si WHERE si.status='Issued' AND si.issued_at >= '2026-11-01' AND si.issued_at < '2026-12-01'",
       "columnas": [
         "valor"
       ],
@@ -1299,7 +1299,7 @@
       "dificultad": "medio",
       "pregunta": "¿Cuánto IGV figura en los comprobantes de venta de noviembre de 2026?",
       "historial": [],
-      "sql_referencia": "SELECT COALESCE(SUM(si.igv),0) AS valor FROM sales_invoice si WHERE si.issued_at >= '2026-11-01' AND si.issued_at < '2026-12-01'",
+      "sql_referencia": "SELECT COALESCE(SUM(si.igv),0) AS valor FROM sales_invoice si WHERE si.status='Issued' AND si.issued_at >= '2026-11-01' AND si.issued_at < '2026-12-01'",
       "columnas": [
         "valor"
       ],
@@ -1333,7 +1333,7 @@
       "dificultad": "medio",
       "pregunta": "En noviembre de 2026, ¿cuántos pedidos cerrados tienen comprobante y están totalmente cobrados?",
       "historial": [],
-      "sql_referencia": "SELECT COUNT(*) AS valor FROM sales_order so JOIN sales_invoice si ON si.order_id=so.id WHERE so.status='Closed' AND so.ordered_at >= '2026-11-01' AND so.ordered_at < '2026-12-01' AND (SELECT COALESCE(SUM(sp.amount),0) FROM sales_payment sp WHERE sp.sales_invoice_id=si.id)>=si.total_amount",
+      "sql_referencia": "SELECT COUNT(DISTINCT so.id) AS valor FROM sales_order so JOIN sales_invoice si ON si.order_id=so.id WHERE so.status='Closed' AND so.ordered_at >= '2026-11-01' AND so.ordered_at < '2026-12-01' AND si.status='Issued' AND (SELECT COALESCE(SUM(sp.amount),0) FROM sales_payment sp WHERE sp.sales_invoice_id=si.id)>=si.total_amount",
       "columnas": [
         "valor"
       ],
@@ -1350,7 +1350,7 @@
       "dificultad": "medio",
       "pregunta": "Para noviembre de 2026, indica el promedio del importe total por factura de venta emitida.",
       "historial": [],
-      "sql_referencia": "SELECT ROUND(AVG(si.total_amount),2) AS valor FROM sales_invoice si WHERE si.voucher_type='Factura' AND si.issued_at >= '2026-11-01' AND si.issued_at < '2026-12-01'",
+      "sql_referencia": "SELECT ROUND(AVG(si.total_amount),2) AS valor FROM sales_invoice si WHERE si.status='Issued' AND si.voucher_type='Factura' AND si.issued_at >= '2026-11-01' AND si.issued_at < '2026-12-01'",
       "columnas": [
         "valor"
       ],

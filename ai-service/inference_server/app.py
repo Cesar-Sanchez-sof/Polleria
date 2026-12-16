@@ -95,7 +95,7 @@ class ModelState:
         seconds = time.perf_counter() - started
         resources = _resources(engine)
         model_log(
-            f"cargado {BASE_MODEL_ID} + {engine.adapter} en {seconds:.1f} s · VRAM asignada "
+            f"cargado {BASE_MODEL_ID} ({'sin LoRA' if engine.adapter == 'xiyansql_base_sin_lora' else engine.adapter}) en {seconds:.1f} s · VRAM asignada "
             f"{_gib(resources.get('allocated'))} · reservada {_gib(resources.get('reserved'))} · "
             f"libre {_gib(resources.get('free'))} de {_gib(resources.get('total'))}"
         )

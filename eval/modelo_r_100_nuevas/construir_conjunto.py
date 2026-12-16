@@ -18,6 +18,7 @@ from difflib import SequenceMatcher
 from pathlib import Path
 
 import psycopg
+from psycopg import sql as pgsql
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -46,11 +47,11 @@ def build_cases() -> None:
         im, cs, je = period("im.moved_at", m), period("cs.opened_at", m), period("je.entry_date", m)
         n = m - 8
         sales = [
-            ("facturacion", f"¿Qué base imponible suman los comprobantes emitidos en {name} de 2026?", f"SELECT COALESCE(SUM(si.subtotal),0) AS valor FROM sales_invoice si WHERE {si}"),
-            ("impuestos", f"¿Cuánto IGV figura en los comprobantes de venta de {name} de 2026?", f"SELECT COALESCE(SUM(si.igv),0) AS valor FROM sales_invoice si WHERE {si}"),
+            ("facturacion", f"¿Qué base imponible suman los comprobantes emitidos en {name} de 2026?", f"SELECT COALESCE(SUM(si.subtotal),0) AS valor FROM sales_invoice si WHERE si.status='Issued' AND {si}"),
+            ("impuestos", f"¿Cuánto IGV figura en los comprobantes de venta de {name} de 2026?", f"SELECT COALESCE(SUM(si.igv),0) AS valor FROM sales_invoice si WHERE si.status='Issued' AND {si}"),
             ("cobros", f"¿Cuál fue el importe promedio de cada cobro registrado en {name} de 2026?", f"SELECT ROUND(AVG(sp.amount),2) AS valor FROM sales_payment sp WHERE {sp}"),
-            ("pedidos", f"En {name} de 2026, ¿cuántos pedidos cerrados tienen comprobante y están totalmente cobrados?", f"SELECT COUNT(*) AS valor FROM sales_order so JOIN sales_invoice si ON si.order_id=so.id WHERE so.status='Closed' AND {so} AND (SELECT COALESCE(SUM(sp.amount),0) FROM sales_payment sp WHERE sp.sales_invoice_id=si.id)>=si.total_amount"),
-            ("comprobantes", f"Para {name} de 2026, indica el promedio del importe total por factura de venta emitida.", f"SELECT ROUND(AVG(si.total_amount),2) AS valor FROM sales_invoice si WHERE si.voucher_type='Factura' AND {si}"),
+            ("pedidos", f"En {name} de 2026, ¿cuántos pedidos cerrados tienen comprobante y están totalmente cobrados?", f"SELECT COUNT(DISTINCT so.id) AS valor FROM sales_order so JOIN sales_invoice si ON si.order_id=so.id WHERE so.status='Closed' AND {so} AND si.status='Issued' AND (SELECT COALESCE(SUM(sp.amount),0) FROM sales_payment sp WHERE sp.sales_invoice_id=si.id)>=si.total_amount"),
+            ("comprobantes", f"Para {name} de 2026, indica el promedio del importe total por factura de venta emitida.", f"SELECT ROUND(AVG(si.total_amount),2) AS valor FROM sales_invoice si WHERE si.status='Issued' AND si.voucher_type='Factura' AND {si}"),
         ]
         purchases = [
             ("compras", f"¿Cuál fue la base imponible de las compras con comprobante activas de {name} de 2026?", f"SELECT COALESCE(SUM(pi.subtotal),0) AS valor FROM purchase_invoice pi WHERE pi.active=TRUE AND {pi}"),
@@ -105,6 +106,34 @@ def scalar(v):
     return v
 
 
+def fingerprint_readable_tables(conn) -> dict[str, dict[str, str | int]]:
+    """Hashes every public table available to the read-only evaluation role without exporting its rows."""
+    tables = conn.execute(
+        "SELECT c.relname FROM pg_catalog.pg_class c "
+        "JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace "
+        "WHERE n.nspname='public' AND c.relkind IN ('r','p') "
+        "AND has_table_privilege(current_user, c.oid, 'SELECT') ORDER BY c.relname"
+    ).fetchall()
+    out = {}
+    for index, (table,) in enumerate(tables):
+        columns = conn.execute(
+            "SELECT column_name, data_type, udt_name, is_nullable "
+            "FROM information_schema.columns WHERE table_schema='public' AND table_name=%s ORDER BY ordinal_position",
+            (table,),
+        ).fetchall()
+        digest = hashlib.sha256()
+        digest.update(json.dumps(columns, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+        count = 0
+        with conn.cursor(name=f"n100_fingerprint_{index}") as cur:
+            cur.execute(pgsql.SQL("SELECT row_to_json(t)::text FROM public.{} AS t ORDER BY 1").format(pgsql.Identifier(table)))
+            for (row,) in cur:
+                digest.update(b"\n")
+                digest.update(row.encode("utf-8"))
+                count += 1
+        out[table] = {"filas": count, "sha256": digest.hexdigest()}
+    return out
+
+
 def prior_questions() -> list[tuple[str, str]]:
     out = []
     raw = subprocess.run(["git", "show", "245c50ad:eval/sql/benchmark_cases_350.json"], cwd=ROOT,
@@ -144,6 +173,7 @@ def main() -> None:
         counts = {table: conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0] for table in
                   ("sales_order", "sales_invoice", "sales_payment", "purchase_invoice", "purchase_payment",
                    "informal_purchase", "inventory_movement", "cash_session", "journal_entry", "journal_entry_detail")}
+        fingerprints = fingerprint_readable_tables(conn)
         for c in CASES:
             cur = conn.execute(c["sql_referencia"])
             c["columnas"] = [d.name for d in cur.description]
@@ -154,7 +184,8 @@ def main() -> None:
               "casos": [{k: c[k] for k in ("id", "modulo", "dificultad", "pregunta", "historial")} for c in CASES]}
     meta = {"total": len(CASES), "semilla": SEED, "modulos": dict(Counter(c["modulo"] for c in CASES)),
             "fuente_gold": "DATABASE_URL_READONLY; transacción REPEATABLE READ READ ONLY",
-            "instantanea": {"fecha_utc_bd": snapshot[0], "base": snapshot[1], "txid_snapshot": snapshot[2], "filas_por_tabla": counts},
+            "instantanea": {"fecha_utc_bd": snapshot[0], "base": snapshot[1], "txid_snapshot": snapshot[2],
+                            "filas_por_tabla": counts, "tablas_accesibles_sha256": fingerprints},
             "control": {"anteriores": len(prior), "sim_max": .85, "jaccard_max": .7, "excluidos": 0},
             "nota": "Sellado antes de ejecutar Modelo R, XiYanSQL base o agentes. No reejecutar el constructor."}
     files = {"entrada.json": inputs, "referencias.json": {"casos": CASES},

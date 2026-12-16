@@ -7,7 +7,7 @@
 #
 # Genera un token nuevo de 32 bytes (no se muestra), lo pasa a WSL por WSLENV y lo deja en %TEMP% para ai-service.
 param(
-    [ValidateSet('v17', 'v21')][string]$Adaptador = 'v17',   # v21: QLoRA v2.1 (enlaces en ~/modelos/modelo_r_adapters)
+    [ValidateSet('v17', 'v21', 'base')][string]$Adaptador = 'v17',   # base: mismo XiYanSQL sin cargar LoRA
     [ValidateRange(0, 20)][int]$PromptLookup = 0,
     [switch]$Warmup,
     [ValidateRange(0, 30)][int]$QueueWait = 0,
@@ -24,9 +24,10 @@ $env:XIYAN_QUEUE_WAIT_S = "$QueueWait"
 $adaptadores = @{
     'v17' = @('xiyansql_v17_json_v10_balanced_full', '/home/ronaldo/proyectos/modeloQLoRA/outputs/adapters')
     'v21' = @('xiyansql_v21_struct_qv_constant_s42_exploratorio', '/home/ronaldo/modelos/modelo_r_adapters')
+    'base' = @('xiyansql_base_sin_lora', '')
 }
 $env:XIYAN_ADAPTER_ID = $adaptadores[$Adaptador][0]
-$env:XIYAN_ADAPTER_DIR = "$($adaptadores[$Adaptador][1])/$($env:XIYAN_ADAPTER_ID)"
+$env:XIYAN_ADAPTER_DIR = if ($adaptadores[$Adaptador][1]) { "$($adaptadores[$Adaptador][1])/$($env:XIYAN_ADAPTER_ID)" } else { '' }
 $env:WSLENV = 'XIYAN_SERVER_TOKEN:XIYAN_PROMPT_LOOKUP:XIYAN_WARMUP:XIYAN_QUEUE_WAIT_S:XIYAN_ADAPTER_ID:XIYAN_ADAPTER_DIR'
 if ($MaxTotalTokens -gt 0) {
     $env:XIYAN_EXPERIMENTAL_MAX_TOTAL_TOKENS = "$MaxTotalTokens"
