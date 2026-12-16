@@ -48,26 +48,33 @@ def fingerprint_readable_tables(conn) -> dict[str, dict[str, str | int]]:
     tables = conn.execute(
         "SELECT c.relname FROM pg_catalog.pg_class c "
         "JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace "
-        "WHERE n.nspname='public' AND c.relkind IN ('r','p') "
-        "AND has_table_privilege(current_user, c.oid, 'SELECT') ORDER BY c.relname"
+        "WHERE n.nspname='public' AND c.relkind IN ('r','p') ORDER BY c.relname"
     ).fetchall()
     out = {}
     for index, (table,) in enumerate(tables):
-        columns = conn.execute(
-            "SELECT column_name, data_type, udt_name, is_nullable "
-            "FROM information_schema.columns WHERE table_schema='public' AND table_name=%s ORDER BY ordinal_position",
-            (table,),
-        ).fetchall()
-        digest = hashlib.sha256()
-        digest.update(json.dumps(columns, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
-        count = 0
-        with conn.cursor(name=f"n100_verify_{index}") as cur:
-            cur.execute(pgsql.SQL("SELECT row_to_json(t)::text FROM public.{} AS t ORDER BY 1").format(pgsql.Identifier(table)))
-            for (row,) in cur:
-                digest.update(b"\n")
-                digest.update(row.encode("utf-8"))
-                count += 1
-        out[table] = {"filas": count, "sha256": digest.hexdigest()}
+        conn.execute("SAVEPOINT n100_table_verify")
+        try:
+            columns = conn.execute(
+                "SELECT column_name, data_type, udt_name, is_nullable "
+                "FROM information_schema.columns WHERE table_schema='public' AND table_name=%s ORDER BY ordinal_position",
+                (table,),
+            ).fetchall()
+            digest = hashlib.sha256()
+            digest.update(json.dumps(columns, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+            count = 0
+            with conn.cursor(name=f"n100_verify_{index}") as cur:
+                cur.execute(pgsql.SQL("SELECT row_to_json(t)::text FROM public.{} AS t ORDER BY 1").format(pgsql.Identifier(table)))
+                for (row,) in cur:
+                    digest.update(b"\n")
+                    digest.update(row.encode("utf-8"))
+                    count += 1
+        except psycopg.errors.InsufficientPrivilege:
+            conn.execute("ROLLBACK TO SAVEPOINT n100_table_verify")
+            conn.execute("RELEASE SAVEPOINT n100_table_verify")
+            continue
+        else:
+            conn.execute("RELEASE SAVEPOINT n100_table_verify")
+            out[table] = {"filas": count, "sha256": digest.hexdigest()}
     return out
 
 
