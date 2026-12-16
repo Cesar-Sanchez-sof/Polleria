@@ -13,6 +13,8 @@ const m = vi.hoisted(() => ({
   linkFindMany: vi.fn(),
   linkDeleteMany: vi.fn(),
   linkCreateMany: vi.fn(),
+  linkCreate: vi.fn(),
+  contractFindMany: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => {
@@ -32,7 +34,9 @@ vi.mock("@/lib/prisma", () => {
       findMany: m.linkFindMany,
       deleteMany: m.linkDeleteMany,
       createMany: m.linkCreateMany,
+      create: m.linkCreate,
     },
+    employmentContract: { findMany: m.contractFindMany },
     $transaction: (fn: (tx: unknown) => unknown) => fn(db),
   };
   return { prisma: db };
@@ -44,6 +48,7 @@ import {
   normalizeSchedule,
   setScheduleEmployees,
   shiftHours,
+  syncScheduleFromContracts,
   updateSchedule,
 } from "@/lib/services/hr/schedules.service";
 
@@ -108,6 +113,49 @@ beforeEach(() => {
   m.linkFindMany.mockResolvedValue([]);
   m.linkDeleteMany.mockResolvedValue({ count: 0 });
   m.linkCreateMany.mockResolvedValue({ count: 1 });
+  m.linkCreate.mockResolvedValue({ id: 1 });
+  m.contractFindMany.mockResolvedValue([]);
+});
+
+describe("syncScheduleFromContracts", () => {
+  it("reutiliza turnos y asignaciones cargados para la semana", async () => {
+    const date = new Date("2099-01-05T00:00:00Z");
+    const time = (hour: string) => new Date(`1970-01-01T${hour}:00Z`);
+    const shift = { id: 3, name: "Mañana", date, startTime: time("08:00"), endTime: time("16:00") };
+    m.contractFindMany.mockResolvedValue([
+      {
+        employeeId: 1,
+        startDate: date,
+        endDate: null,
+        employee: { firstName: "Ana", paternalLastName: "Pérez", leaveRequests: [] },
+        schedule: [{ weekday: 0, shiftTemplate: shift }],
+      },
+      {
+        employeeId: 2,
+        startDate: date,
+        endDate: null,
+        employee: { firstName: "Luis", paternalLastName: "Ríos", leaveRequests: [] },
+        schedule: [{ weekday: 0, shiftTemplate: shift }],
+      },
+    ]);
+    m.shiftFindMany.mockResolvedValueOnce([shift]).mockResolvedValue([]);
+    m.linkFindMany.mockResolvedValue([{ employeeId: 1, shiftId: 3 }]);
+    const tx = {
+      employmentContract: { findMany: m.contractFindMany },
+      shift: { findMany: m.shiftFindMany, findFirst: m.shiftFindFirst, create: m.shiftCreate },
+      employeeShift: { findMany: m.linkFindMany, findFirst: vi.fn(), create: m.linkCreate },
+    };
+
+    const result = await syncScheduleFromContracts(tx as never, {
+      from: "2099-01-05",
+      to: "2099-01-05",
+    });
+
+    expect(result).toMatchObject({ shifts_created: 0, assignments: 1 });
+    expect(m.shiftFindFirst).not.toHaveBeenCalled();
+    expect(tx.employeeShift.findFirst).not.toHaveBeenCalled();
+    expect(m.linkCreate).toHaveBeenCalledWith({ data: { employeeId: 2, shiftId: 3 } });
+  });
 });
 
 describe("normalizeSchedule", () => {

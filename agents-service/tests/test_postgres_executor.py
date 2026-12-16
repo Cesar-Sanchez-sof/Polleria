@@ -25,7 +25,7 @@ from agents_service.execution.postgres_readonly import (
     PostgresReadOnlyExecutor,
     psycopg_connection_factory,
 )
-from agents_service.gemini_sql.agent import ACCEPTED_ORIGIN
+from agents_service.agent_sql.agent import ACCEPTED_ORIGIN
 from agents_service.orchestrator.ports import (
     AuthorizationContext,
     ExecutionFailed,

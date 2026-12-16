@@ -73,10 +73,13 @@ def dataset_examples() -> list[dict]:
 
 
 def fidelity(texto: str, cifras: list[dict], pregunta: str) -> bool:
-    """Cada número del texto (salvo años/días de la pregunta) debe corresponder a una cifra verificada."""
+    """Comprueba cifras de negocio sin confundir fechas o reglas documentadas con resultados."""
     vals = {round(abs(float(c["valor"])), 2) for c in cifras if c.get("valor") not in (None, "")}
     allowed = {float(n) for n in re.findall(r"\d+", pregunta)}
-    for tok in re.findall(r"-?\d[\d.,]*", texto or ""):
+    clean = re.sub(r"\b\d{1,2}/\d{1,2}/\d{4}\b|\b\d{4}-\d{1,2}-\d{1,2}\b", " ", texto or "")
+    if re.search(r"costo de ventas.{0,100}(?:estimaci[oó]n|estimad[oa]).{0,35}40\s*%", texto or "", re.I | re.S):
+        allowed.add(40.0)  # porcentaje fijo documentado en metrics/catalog.py
+    for tok in re.findall(r"-?\d[\d.,]*", clean):
         t = tok.rstrip(".,")
         t = t.replace(",", "") if re.search(r",\d{3}(\D|$)", t) else t.replace(",", ".")
         try:

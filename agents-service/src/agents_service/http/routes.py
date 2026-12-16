@@ -132,7 +132,7 @@ async def _guarded_request(
     return text, authorization, identity
 
 
-def _register_agent_route(router: APIRouter, settings: AgentsServiceSettings, path: str, agent: GeminiSqlAgent) -> None:
+def _register_agent_route(router: APIRouter, settings: AgentsServiceSettings, path: str, agent: LocalSqlAgent) -> None:
     @router.post(path)
     async def agent_queries(request: Request) -> JSONResponse:
         guarded = await _guarded_request(request, settings)
@@ -169,8 +169,8 @@ def _register_agent_route(router: APIRouter, settings: AgentsServiceSettings, pa
 
 def build_router(
     settings: AgentsServiceSettings,
-    agent: GeminiSqlAgent | None = None,
-    groq_agent: GeminiSqlAgent | None = None,
+    agent: LocalSqlAgent | None = None,
+    groq_agent: LocalSqlAgent | None = None,
 ) -> APIRouter:
     router = APIRouter(prefix="/v1")
 

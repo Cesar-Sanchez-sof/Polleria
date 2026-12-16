@@ -442,7 +442,26 @@ export async function syncScheduleFromContracts(
     },
   });
 
-  const shiftCache = new Map<string, ShiftTimes>();
+  // Cargar de una vez los turnos y asignaciones de la semana evita una consulta
+  // por trabajador y día dentro de la transacción contra la base remota.
+  const existingShifts = await tx.shift.findMany({
+    where: { date: { gte: from, lte: to } },
+    select: { id: true, name: true, date: true, startTime: true, endTime: true },
+  });
+  const shiftCache = new Map<string, ShiftTimes>(
+    existingShifts.map((shift) => [
+      `${shift.name.toLowerCase()}|${formatDateToIso(shift.date)}`,
+      shift,
+    ]),
+  );
+  const existingLinks = await tx.employeeShift.findMany({
+    where: {
+      employeeId: { in: contracts.map((contract) => contract.employeeId) },
+      shift: { date: { gte: from, lte: to } },
+    },
+    select: { employeeId: true, shiftId: true },
+  });
+  const assigned = new Set(existingLinks.map((link) => `${link.employeeId}|${link.shiftId}`));
   for (let day = fromIso; day <= opts.to; day = addDaysIso(day, 1)) {
     const date = parseUtcDate(day);
     const weekday = weekdayOf(day);
@@ -468,16 +487,10 @@ export async function syncScheduleFromContracts(
         const key = `${t.name.toLowerCase()}|${day}`;
         let shift = shiftCache.get(key);
         if (!shift) {
-          shift =
-            (await tx.shift.findFirst({
-              where: { name: { equals: t.name, mode: "insensitive" }, date },
-            })) ?? undefined;
-          if (!shift) {
-            shift = await tx.shift.create({
-              data: { name: t.name, date, startTime: t.startTime, endTime: t.endTime },
-            });
-            result.shifts_created++;
-          }
+          shift = await tx.shift.create({
+            data: { name: t.name, date, startTime: t.startTime, endTime: t.endTime },
+          });
+          result.shifts_created++;
           shiftCache.set(key, shift);
         }
         if (
@@ -492,11 +505,8 @@ export async function syncScheduleFromContracts(
           });
           continue;
         }
-        const exists = await tx.employeeShift.findFirst({
-          where: { employeeId: c.employeeId, shiftId: shift.id },
-          select: { id: true },
-        });
-        if (exists) continue;
+        const assignmentKey = `${c.employeeId}|${shift.id}`;
+        if (assigned.has(assignmentKey)) continue;
         try {
           await verifyNoOverlap(tx, shift, [c.employeeId]);
         } catch (e) {
@@ -509,6 +519,7 @@ export async function syncScheduleFromContracts(
           continue;
         }
         await tx.employeeShift.create({ data: { employeeId: c.employeeId, shiftId: shift.id } });
+        assigned.add(assignmentKey);
         result.assignments++;
       }
     }

@@ -58,8 +58,11 @@ def build_context(reports_dir: Path, compact: bool = False) -> str:
     Lee los reportes y extrae cabecera + sumarios de casos.
     compact=True: solo los EX=False para caber en cuota de Groq (~8k TPM).
     """
+    paths = sorted(reports_dir.glob("report_*.md"))
+    if not paths:
+        raise FileNotFoundError(f"No hay reportes de evaluación en {reports_dir}; no se puede calcular accuracy.")
     parts = []
-    for path in sorted(reports_dir.glob("report_*.md")):
+    for path in paths:
         lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
         header = "\n".join(lines[:15])
         if compact:
@@ -126,7 +129,16 @@ def call_groq(question: str, system: str, env: dict) -> tuple[str, float]:
     }
     headers = {"Authorization": f"Bearer {api_key}"}
     t0  = time.monotonic()
-    r   = httpx.post(url, json=payload, headers=headers, timeout=60)
+    for attempt in range(3):
+        r = httpx.post(url, json=payload, headers=headers, timeout=60)
+        if r.status_code != 429 or attempt == 2:
+            break
+        retry_after = r.headers.get("Retry-After", "")
+        try:
+            delay = min(60.0, max(1.0, float(retry_after)))
+        except ValueError:
+            delay = 5.0 * (attempt + 1)
+        time.sleep(delay)
     t1  = time.monotonic()
     r.raise_for_status()
     data = r.json()
@@ -171,7 +183,7 @@ def run(agent_key: str, cases: list[dict], system: str, env: dict) -> list[dict]
             ok, reason = score(response, gold)
         except Exception as exc:
             response = f"ERROR: {type(exc).__name__}: {exc}"
-            elapsed, ok, reason = 0.0, False, str(exc)
+            elapsed, ok, reason = 0.0, None, f"no_evaluado: {exc}"
             # Pausa extra ante errores (rate limit, timeout)
             time.sleep(5)
 
@@ -203,30 +215,33 @@ def write_report(agent_key: str, results: list[dict]) -> Path:
     with_gold = [r for r in results if r["correcto"] is not None]
     correct   = sum(1 for r in with_gold if r["correcto"])
     incorrect = len(with_gold) - correct
-    no_gold   = len(results) - len(with_gold)
+    no_gold   = sum(1 for r in results if r["razon"] == "sin_gold")
+    failed_api = len(results) - len(with_gold) - no_gold
     pct       = f"{correct / len(with_gold) * 100:.2f}%" if with_gold else "N/D"
 
     # Por categoría
     cats: dict[str, dict] = {}
     for r in results:
         c = r["categoria"]
-        cats.setdefault(c, {"total": 0, "correct": 0})
+        cats.setdefault(c, {"total": 0, "evaluated": 0, "correct": 0})
         cats[c]["total"] += 1
+        if r["correcto"] is not None:
+            cats[c]["evaluated"] += 1
         if r["correcto"]:
             cats[c]["correct"] += 1
 
     lines = [
         "# Reporte — Interpretación de Reportes\n",
-        "| Agente | Casos | Accuracy | Correctas | Incorrectas | Sin gold |",
-        "|---|---:|---:|---:|---:|---:|",
-        f"| {display} | {len(results)} | {pct} | {correct} | {incorrect} | {no_gold} |\n",
+        "| Agente | Casos | Evaluados | Accuracy | Correctas | Incorrectas | Sin gold | Error de API |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|",
+        f"| {display} | {len(results)} | {len(with_gold)} | {pct} | {correct} | {incorrect} | {no_gold} | {failed_api} |\n",
         "## Por categoría\n",
-        "| Categoría | Total | Correctas | Accuracy |",
-        "|---|---:|---:|---:|",
+        "| Categoría | Total | Evaluados | Correctas | Accuracy |",
+        "|---|---:|---:|---:|---:|",
     ]
     for cat, s in cats.items():
-        p = f"{s['correct'] / s['total'] * 100:.0f}%" if s["total"] else "N/D"
-        lines.append(f"| {cat} | {s['total']} | {s['correct']} | {p} |")
+        p = f"{s['correct'] / s['evaluated'] * 100:.0f}%" if s["evaluated"] else "N/D"
+        lines.append(f"| {cat} | {s['total']} | {s['evaluated']} | {s['correct']} | {p} |")
 
     lines.append("\n## Detalle de casos\n")
     for r in results:

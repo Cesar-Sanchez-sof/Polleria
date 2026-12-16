@@ -107,3 +107,4 @@ eval/**/__pycache__/
 # Copias temporales de trabajo
 *.v184_backup
 *.v184_compact_backup
+/work/

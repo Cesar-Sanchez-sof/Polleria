@@ -25,8 +25,8 @@ from agents_service.config.settings import (
     read_dotenv_keys,
 )
 from agents_service.execution.postgres_readonly import PostgresReadOnlyExecutor
-from agents_service.gemini_sql.agent import GeminiSqlAgent
-from agents_service.gemini_sql.config import GeminiSqlConfigError
+from agents_service.agent_sql.agent import LocalSqlAgent
+from agents_service.agent_sql.config import GeminiSqlConfigError
 from agents_service.http.app import create_app
 from agents_service.http.routes import TOKEN_HEADER
 
@@ -135,7 +135,7 @@ class ServiceHttpTests(GuardedTestCase):
         executor = PostgresReadOnlyExecutor(
             Factory(FakeConnection(rows=ROWS, names=NAMES)), VALIDATOR, accepted_origins=frozenset({"erp-session"})
         )
-        self.agent = GeminiSqlAgent(self.gemini, ALLOWLIST, VALIDATOR, executor, clock=lambda: NOW)
+        self.agent = LocalSqlAgent(self.gemini, ALLOWLIST, VALIDATOR, executor, clock=lambda: NOW)
 
     def client(self, settings=None, **kwargs) -> TestClient:
         client = TestClient(create_app(settings or self.settings, self.agent), raise_server_exceptions=False, **kwargs)
