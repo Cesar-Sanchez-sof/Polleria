@@ -1,0 +1,409 @@
+{
+  "descripcion": "Modelo R (asistente híbrido) en las 100 preguntas nuevas selladas (eval/modelo_r_100_nuevas): 5 corridas con XiYanSQL + QLoRA v1.7 y 1 con XiYanSQL sin adaptador.",
+  "conjunto": {
+    "commit_sellado": "7c4bc0a",
+    "nota_version": "primera versión sellada; develop la sustituyó en 3cde833 por otras 100 preguntas (entrada 138e593d…, referencias 922f3ed9…) que no se evaluaron",
+    "entrada_sha256": "c38063e25c480f3a3ba7528995331ca47d1245ff12058544b34f0f7cf288ec6d",
+    "referencias_sha256": "455310de123a52782e632fd8e1de7da46677086b771a81f40fa685a7faa4e21a",
+    "semilla": 20261215,
+    "instantanea_sellada": "2026-12-16 02:54:04.154493+00",
+    "forma_del_gold": "las 100 consultas Gold devuelven una fila y una columna (sin GROUP BY ni ORDER BY); dificultad 'medio'; 20 por módulo"
+  },
+  "base_de_datos": {
+    "descripcion": "réplica local congelada de Neon (solo lectura, columnas de la allowlist), PostgreSQL 16, erp_100 en 127.0.0.1:5456",
+    "replica_sha256": "ab803e4312edb7a26b0f9ecf6353db1772f9e65b8b4d850667d270d099c8e6a1",
+    "exportada": "2026-12-16 04:06:57.12434+00",
+    "gold_sellado_identico": "100/100",
+    "filas_por_tabla_iguales_al_sello": true
+  },
+  "metricas": {
+    "EX": "filas de Modelo R frente a las filas SELLADAS de referencias.json (mismo comparador estricto que el benchmark de 350)",
+    "VES_R_VES": "ves_erp.py (BIRD / mini_dev adaptados a PostgreSQL)",
+    "TS": "ts_erp.py con una suite propia de estas 100 preguntas (semilla 20261215)"
+  },
+  "corridas": {
+    "corrida_1": {
+      "EX": 63.0,
+      "VES": 58.85,
+      "R_VES": 54.83,
+      "TS": 39.0,
+      "estados_comparacion": {
+        "CORRECTO": 63,
+        "INCORRECTO": 29,
+        "ERROR": 1,
+        "NO_COMPARABLE": 7
+      },
+      "http_distinto_de_200": 0,
+      "incorrectos_solo_por_redondeo": 7
+    },
+    "corrida_2": {
+      "EX": 64.0,
+      "VES": 59.59,
+      "R_VES": 55.91,
+      "TS": 42.0,
+      "estados_comparacion": {
+        "CORRECTO": 64,
+        "INCORRECTO": 27,
+        "ERROR": 2,
+        "NO_COMPARABLE": 7
+      },
+      "http_distinto_de_200": 0,
+      "incorrectos_solo_por_redondeo": 6
+    },
+    "corrida_3": {
+      "EX": 64.0,
+      "VES": 60.03,
+      "R_VES": 55.8,
+      "TS": 40.0,
+      "estados_comparacion": {
+        "CORRECTO": 64,
+        "INCORRECTO": 27,
+        "ERROR": 1,
+        "NO_COMPARABLE": 8
+      },
+      "http_distinto_de_200": 0,
+      "incorrectos_solo_por_redondeo": 6
+    },
+    "corrida_4": {
+      "EX": 63.0,
+      "VES": 58.84,
+      "R_VES": 55.18,
+      "TS": 40.0,
+      "estados_comparacion": {
+        "CORRECTO": 63,
+        "INCORRECTO": 29,
+        "ERROR": 0,
+        "NO_COMPARABLE": 8
+      },
+      "http_distinto_de_200": 0,
+      "incorrectos_solo_por_redondeo": 6
+    },
+    "corrida_5": {
+      "EX": 67.0,
+      "VES": 64.93,
+      "R_VES": 59.05,
+      "TS": 42.0,
+      "estados_comparacion": {
+        "CORRECTO": 67,
+        "INCORRECTO": 27,
+        "ERROR": 1,
+        "NO_COMPARABLE": 5
+      },
+      "http_distinto_de_200": 0,
+      "incorrectos_solo_por_redondeo": 7
+    },
+    "sin_adaptador": {
+      "EX": 62.0,
+      "VES": 58.26,
+      "R_VES": 54.2,
+      "TS": 35.0,
+      "estados_comparacion": {
+        "CORRECTO": 62,
+        "INCORRECTO": 27,
+        "ERROR": 4,
+        "NO_COMPARABLE": 7
+      },
+      "http_distinto_de_200": 0,
+      "incorrectos_solo_por_redondeo": 7
+    }
+  },
+  "estadisticas_5_corridas_con_adaptador": {
+    "EX": {
+      "media": 64.2,
+      "de_muestral": 1.643,
+      "min": 63.0,
+      "max": 67.0
+    },
+    "VES": {
+      "media": 60.448,
+      "de_muestral": 2.556,
+      "min": 58.84,
+      "max": 64.93
+    },
+    "R_VES": {
+      "media": 56.154,
+      "de_muestral": 1.679,
+      "min": 54.83,
+      "max": 59.05
+    },
+    "TS": {
+      "media": 40.6,
+      "de_muestral": 1.342,
+      "min": 39.0,
+      "max": 42.0
+    }
+  },
+  "estabilidad_por_pregunta_5_corridas": {
+    "EX": {
+      "siempre_correctas": 57,
+      "siempre_incorrectas": 31,
+      "variables": 12
+    },
+    "TS": {
+      "siempre_correctas": 36,
+      "siempre_incorrectas": 54,
+      "variables": 10
+    }
+  },
+  "comparacion_corrida_1_vs_sin_adaptador": {
+    "EX": {
+      "corrida_1": 63,
+      "sin_adaptador": 62,
+      "solo_qlora_v17": 3,
+      "solo_sin_adaptador": 2,
+      "mcnemar_p_exacto": 1.0
+    },
+    "TS": {
+      "corrida_1": 39,
+      "sin_adaptador": 35,
+      "solo_qlora_v17": 4,
+      "solo_sin_adaptador": 0,
+      "mcnemar_p_exacto": 0.125
+    },
+    "nota": "mismas interpretaciones (sin_adaptador reproduce en modo estricto las de corrida_1): solo cambia el generador SQL"
+  },
+  "causas_de_no_acierto": {
+    "corrida_1": {
+      "INCORRECTO: mismas claves, cifras distintas": 29,
+      "NO_COMPARABLE: el pipeline ejecutó varias consultas": 7,
+      "ERROR: validación del sistema rechazó el SQL (REGISTERED_FILTER_UNGUARANTEED)": 1
+    },
+    "sin_adaptador": {
+      "INCORRECTO: mismas claves, cifras distintas": 27,
+      "NO_COMPARABLE: el pipeline ejecutó varias consultas": 7,
+      "ERROR: validación del sistema rechazó el SQL (REGISTERED_FILTER_UNGUARANTEED)": 4
+    }
+  },
+  "ex_por_modulo": {
+    "ventas": {
+      "casos": 20,
+      "EX_corrida_1": 11,
+      "EX_corrida_2": 10,
+      "EX_corrida_3": 11,
+      "EX_corrida_4": 10,
+      "EX_corrida_5": 13,
+      "EX_sin_adaptador": 13
+    },
+    "compras": {
+      "casos": 20,
+      "EX_corrida_1": 16,
+      "EX_corrida_2": 16,
+      "EX_corrida_3": 15,
+      "EX_corrida_4": 16,
+      "EX_corrida_5": 17,
+      "EX_sin_adaptador": 16
+    },
+    "inventario": {
+      "casos": 20,
+      "EX_corrida_1": 12,
+      "EX_corrida_2": 14,
+      "EX_corrida_3": 13,
+      "EX_corrida_4": 12,
+      "EX_corrida_5": 12,
+      "EX_sin_adaptador": 12
+    },
+    "caja": {
+      "casos": 20,
+      "EX_corrida_1": 9,
+      "EX_corrida_2": 9,
+      "EX_corrida_3": 9,
+      "EX_corrida_4": 9,
+      "EX_corrida_5": 9,
+      "EX_sin_adaptador": 9
+    },
+    "contabilidad": {
+      "casos": 20,
+      "EX_corrida_1": 15,
+      "EX_corrida_2": 15,
+      "EX_corrida_3": 16,
+      "EX_corrida_4": 16,
+      "EX_corrida_5": 16,
+      "EX_sin_adaptador": 12
+    }
+  },
+  "ex_por_ruta": {
+    "ampliada": {
+      "casos": 93,
+      "EX_corrida_1": 63,
+      "EX_sin_adaptador": 62
+    },
+    "(sin ruta)": {
+      "casos": 3,
+      "EX_corrida_1": 0,
+      "EX_sin_adaptador": 0
+    },
+    "metrica": {
+      "casos": 4,
+      "EX_corrida_1": 0,
+      "EX_sin_adaptador": 0
+    }
+  },
+  "configuracion_por_corrida": {
+    "corrida_1": {
+      "adaptador": "xiyansql_v17_json_v10_balanced_full",
+      "interprete": "gpt-6-luna (interpretar=low, explicar=low)",
+      "rag": "milvus",
+      "interpretaciones": "grabadas (corrida_1)",
+      "base_de_datos": {
+        "database": "erp_100",
+        "transaction_read_only": "on",
+        "server_version": "16.2"
+      },
+      "inicio": "2026-12-15 23:11:16.364871-05",
+      "fin": "2026-12-15 23:23:25.587622-05",
+      "llamadas_openai": 106,
+      "tokens_entrada": 500112,
+      "tokens_salida": 37499,
+      "costo_usd": "0.07563677"
+    },
+    "corrida_2": {
+      "adaptador": "xiyansql_v17_json_v10_balanced_full",
+      "interprete": "gpt-6-luna (interpretar=low, explicar=low)",
+      "rag": "milvus",
+      "interpretaciones": "en vivo",
+      "base_de_datos": {
+        "database": "erp_100",
+        "transaction_read_only": "on",
+        "server_version": "16.2"
+      },
+      "inicio": "2026-12-15 23:23:33.216851-05",
+      "fin": "2026-12-15 23:35:20.114392-05",
+      "llamadas_openai": 106,
+      "tokens_entrada": 500175,
+      "tokens_salida": 37652,
+      "costo_usd": "0.07572785"
+    },
+    "corrida_3": {
+      "adaptador": "xiyansql_v17_json_v10_balanced_full",
+      "interprete": "gpt-6-luna (interpretar=low, explicar=low)",
+      "rag": "milvus",
+      "interpretaciones": "en vivo",
+      "base_de_datos": {
+        "database": "erp_100",
+        "transaction_read_only": "on",
+        "server_version": "16.2"
+      },
+      "inicio": "2026-12-15 23:35:26.934879-05",
+      "fin": "2026-12-15 23:46:53.226646-05",
+      "llamadas_openai": 108,
+      "tokens_entrada": 509520,
+      "tokens_salida": 38555,
+      "costo_usd": "0.07725245"
+    },
+    "corrida_4": {
+      "adaptador": "xiyansql_v17_json_v10_balanced_full",
+      "interprete": "gpt-6-luna (interpretar=low, explicar=low)",
+      "rag": "milvus",
+      "interpretaciones": "en vivo",
+      "base_de_datos": {
+        "database": "erp_100",
+        "transaction_read_only": "on",
+        "server_version": "16.2"
+      },
+      "inicio": "2026-12-15 23:47:00.341952-05",
+      "fin": "2026-12-15 23:58:17.726924-05",
+      "llamadas_openai": 108,
+      "tokens_entrada": 509540,
+      "tokens_salida": 38954,
+      "costo_usd": "0.07747410"
+    },
+    "corrida_5": {
+      "adaptador": "xiyansql_v17_json_v10_balanced_full",
+      "interprete": "gpt-6-luna (interpretar=low, explicar=low)",
+      "rag": "milvus",
+      "interpretaciones": "en vivo",
+      "base_de_datos": {
+        "database": "erp_100",
+        "transaction_read_only": "on",
+        "server_version": "16.2"
+      },
+      "inicio": "2026-12-15 23:58:31.152034-05",
+      "fin": "2026-12-16 00:10:05.086212-05",
+      "llamadas_openai": 102,
+      "tokens_entrada": 481228,
+      "tokens_salida": 36144,
+      "costo_usd": "0.07281428"
+    },
+    "sin_adaptador": {
+      "adaptador": "xiyansql_base_sin_adaptador",
+      "interprete": "gpt-6-luna (interpretar=low, explicar=low)",
+      "rag": "milvus",
+      "interpretaciones": "reproducción estricta de corrida_1",
+      "base_de_datos": {
+        "database": "erp_100",
+        "transaction_read_only": "on",
+        "server_version": "16.2"
+      },
+      "inicio": "2026-12-16 00:11:00.652233-05",
+      "fin": "2026-12-16 00:15:05.778841-05",
+      "llamadas_openai": 0,
+      "tokens_entrada": 0,
+      "tokens_salida": 0,
+      "costo_usd": "0"
+    }
+  },
+  "decodificacion_y_semillas": {
+    "semilla_del_conjunto": 20261215,
+    "PYTHONHASHSEED": "20261215 en el proceso de evaluación",
+    "xiyansql": "voraz: do_sample=False, num_beams=1, max_new_tokens=256; sin muestreo, no hay semilla que fijar",
+    "interprete_openai": "gpt-6-luna (Responses API), reasoning effort 'low'; no se envía temperatura ni semilla, por eso hay 5 corridas con interpretaciones en vivo",
+    "explicacion": "sustituida por texto determinista con las cifras verificadas (como en el benchmark de 350)",
+    "TS": {
+      "parametros": {
+        "bases_aleatorias_por_caso": 60,
+        "max_sinteticas_seleccionadas": 10,
+        "extra_gold_no_vacio": 2,
+        "semilla": "20261215"
+      },
+      "suite_sha256": "dcd2e5865af1abbe87e4a4885846dd38ffc3359c74490a3e95cf26140de1d7d5"
+    }
+  },
+  "versiones_pipeline": {
+    "pipeline": "b3-sim",
+    "api": "t028-dev",
+    "allowlist": "readonly-erp-provisional-2026-10-24b",
+    "dataset": "dev-dataset-erp-v2",
+    "rag": "hibrido-rrf-milvus-e5-small+lexico",
+    "modules": "erp-modules-v1",
+    "modules_rag": "local-hibrido-e5+lexico",
+    "rag_interprete": "rag-v2.1.3-2026-11-30|v21_familias|local-hibrido-e5+lexico",
+    "executor": "postgres-readonly",
+    "families": "query-families-v1",
+    "sqlgen": "xiyansql:xiyansql_v17_json_v10_balanced_full",
+    "prompt": "xiyan-json-v1.0",
+    "evidence": "evidence-saldo-v1",
+    "llm": "openai:gpt-6-luna"
+  },
+  "fuentes_sha256": {
+    "corrida_1/comparacion_100.json": "4a95753b5f97245c9c3692a9bcfc64e1c8280eead67ad02c19aeb022bbec45ee",
+    "corrida_1/resultados_100.jsonl": "e48b3480cbec089659d1868795d7d2db1c575bc2032edce0ffec364dc26565e5",
+    "corrida_1/metricas_ves.json": "55a8fcbdd06f1a1e52d46bf18ad09a34aaea38d8cb1dbc61628eb93da54959c5",
+    "corrida_1/metricas_ts.json": "c22e2dd4c5ad0669cbf0a5a2e7ec02a304533e273f94e4bfa1a78097d31d3bf0",
+    "corrida_1/configuracion_ejecucion.json": "38dc4fb3219a97664cd385b4a121576dbd060a638a01bce7945aaf6567215117",
+    "corrida_2/comparacion_100.json": "09c1291dd8d3f7d426c9020d1759677629e45cc0245ca24c5905c26b2eab8a48",
+    "corrida_2/resultados_100.jsonl": "c358f9a8dad428ee1917e26dc5711ed9a1b7006c450f72025153534ebec09c7c",
+    "corrida_2/metricas_ves.json": "79d275999e4a3f8275d0a0b57b9d62e35daa8ae96e630cd2765dca4cf3b45043",
+    "corrida_2/metricas_ts.json": "3a5cc42f1879ef671d032b1d974f1873192f81b98c32f0a04c0a805239be2dc6",
+    "corrida_2/configuracion_ejecucion.json": "9d301d8efb7c0b2d1e3c00a610bbe30f6693cdb821def00b52763a87240948ad",
+    "corrida_3/comparacion_100.json": "34d070ff427c66f3f7739bf2b906248e48b0d8e4e12907b73c988867a2351200",
+    "corrida_3/resultados_100.jsonl": "63d75ea33fbca2ce15b2467d3cdc296b3c7ccdc188548a297955397135c6ac5e",
+    "corrida_3/metricas_ves.json": "f5cc1bddb3e3d4f41b84cdee803d591af294176ea7f872377102562b64b17116",
+    "corrida_3/metricas_ts.json": "c78b870345a15c1a79e1781eaa2f44e4d85ebf5430b36757acff2fa824cc2c55",
+    "corrida_3/configuracion_ejecucion.json": "ea80ffbbfeaf07855737d94202c20ecc94ecfb80c25eaa135a18dcc68eadb2c9",
+    "corrida_4/comparacion_100.json": "5d363438d66aadc72b0952d644e61b3efbfa49b09350336709f674e654d82d41",
+    "corrida_4/resultados_100.jsonl": "0aea8658d319bec76de8afdf798831209fea6f686230251486afb26a6a1f0ad6",
+    "corrida_4/metricas_ves.json": "aa72018e9df84350e4921697ce84d393577290ef6fe69988052c3b4654371c9e",
+    "corrida_4/metricas_ts.json": "f071ee9ffa3d3b6446de61fd623bbbf5a1763f70083e53b620032d688e5541b3",
+    "corrida_4/configuracion_ejecucion.json": "5c08ad4b125c4e14f075dfda44ad219fcb35981a8c3b45b61db7d09659bbc276",
+    "corrida_5/comparacion_100.json": "e4640370449738fcab9d371e3bd28069fc07245979e62ab5901f05e74997cd40",
+    "corrida_5/resultados_100.jsonl": "8340368e8b43daf5aa86d8db04d561020b72eb4b392b37dfeabed7b9e8377e71",
+    "corrida_5/metricas_ves.json": "e333b75cb7d212412e7578e5454ea8158f6ec04f5fe1b742a644f15fd5f4f17b",
+    "corrida_5/metricas_ts.json": "0ce7279ad35fac845dadf9e313c10dd5f9a1257d61bf305c05128101391cdf14",
+    "corrida_5/configuracion_ejecucion.json": "32d34fba4583773ab8b9a9d7b6ddb4e3423c0499b366e0f0fc6a2bcc7380840a",
+    "sin_adaptador/comparacion_100.json": "afff4c8dc5e7e339edefcbf7dde67b5f7dbcd7f206d740c432ca202e3452ef19",
+    "sin_adaptador/resultados_100.jsonl": "1a4a7ce8ecc6b0630c95be9b773f2561083e19006b3e3721d154812d52b61ac5",
+    "sin_adaptador/metricas_ves.json": "c7fa8a2d2e0051afd74e8fa63d70296c97106c989c17c53117e6f033434ada07",
+    "sin_adaptador/metricas_ts.json": "d0a0a1d7ccf915889c5d4770b0960d681287e81fe37fd5c091c18e5dd60e764c",
+    "sin_adaptador/configuracion_ejecucion.json": "19cb6bc9028cf974665b936bbd527b7d265efbb90aab67c29ef05756cc3737ca"
+  }
+}

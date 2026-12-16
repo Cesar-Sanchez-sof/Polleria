@@ -117,3 +117,9 @@ eval/sql/results/modelo_r_estabilidad/*/benchmark_manifest.json
 # Experimento sin adaptador: archivos crudos (filas, trazas) y registros locales; se publica depurado en publicado/.
 eval/sql/results/modelo_r_estabilidad/sin_adaptador/
 eval/sql/results/modelo_r_estabilidad/*.log
+# 100 preguntas nuevas: réplica, corridas, presupuesto y registros locales (se publica depurado en publicado/).
+eval/sql/results/modelo_r_100_nuevas/datos/
+eval/sql/results/modelo_r_100_nuevas/corrida_*/
+eval/sql/results/modelo_r_100_nuevas/sin_adaptador/
+eval/sql/results/modelo_r_100_nuevas/*.log
+eval/sql/results/modelo_r_100_nuevas/presupuesto.jsonl

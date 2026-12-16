@@ -15,7 +15,7 @@ Hay tres niveles, de menor a mayor costo:
 | Repositorio | Qué contiene | Versión evaluada |
 |---|---|---|
 | [Cesar-Sanchez-sof/Polleria](https://github.com/Cesar-Sanchez-sof/Polleria) | ERP, `ai-service` (Modelo R), `agents-service` (Groq y Gemini), benchmark de 350 y resultados | tag `v1.0.1-evaluacion`. Esta guía, los locks y los resultados por caso se añadieron después y deben ir en el siguiente release |
-| [ronaldordz7/modeloQLoRA-erp](https://github.com/ronaldordz7/modeloQLoRA-erp) | Entrenamiento QLoRA, conjuntos DEV20 y EVAL30, predicciones y script de RQ1 | tag `v1.0.0-evaluacion` |
+| [ronaldordz7/modeloQLoRA-erp](https://github.com/ronaldordz7/modeloQLoRA-erp) | Entrenamiento QLoRA, conjuntos DEV20 y EVAL30, predicciones y script de RQ1 | release [`v1.0.1-evaluacion`](https://github.com/ronaldordz7/modeloQLoRA-erp/releases/tag/v1.0.1-evaluacion) (incluye los enlaces a los adaptadores de Hugging Face; `v1.0.0-evaluacion` es la versión anterior) |
 | [ronaldordz7/xiyansql-qlora-adapters](https://huggingface.co/ronaldordz7/xiyansql-qlora-adapters) | Pesos de los adaptadores (v1.7 en el ERP, v2.1 offline) | — |
 
 - Modelo base: `XGenerationLab/XiYanSQL-QwenCoder-7B-2504`, revisión `681ba8b35480da7fd297b40fd3bb1e709148df2b`.
@@ -50,7 +50,11 @@ docker run --rm polleria-ai-service:v1 \
   python scripts/eval/exportar_modelo_r_por_caso.py --recalcular   # nivel 1
 ```
 
-> Las 67 dependencias del lock se resolvieron para Linux x86-64 y Python 3.11 con ruedas binarias (`pip install --dry-run --only-binary=:all:`). La imagen no se construyó en la máquina del proyecto porque no tiene Docker.
+> Probada el 15-12-2026 en WSL Ubuntu 24.04 con Docker Engine 29.10.2:
+> - El build tardó 269 s, con un contexto de 9,15 MB. La imagen ocupa 1,12 GB.
+> - Sin red (`--network none`), las pruebas dieron 815 pasadas, 7 omitidas, 4 fallos y 1 error. Tres de los fallos y el error ya ocurren fuera de Docker: metadatos del esquema desactualizados y dos pruebas de `LazyDriverTests` que dependen del orden.
+> - El cuarto fallo se debía a que el `.dockerignore` no incluía `modelo_r_compuestas_v2/reservado/referencias.json`; ya se corrigió.
+> - Los dos recálculos del nivel 1 terminan en «Coincide con resumen.json».
 
 ## Semillas, temperatura y decodificación
 
@@ -90,6 +94,20 @@ python ai-service/scripts/eval/exportar_modelo_r_sin_adaptador.py --recalcular
 ```
 
 Resultado esperado (QLoRA v1.7 frente a sin adaptador): EX oficial 82,00 frente a 70,57 % (McNemar p = 1,1·10⁻¹⁰) · EX réplica 84,00 frente a 76,00 % · VES 81,80 frente a 71,27 · R-VES 77,33 frente a 68,24 · TS 66,29 frente a 48,86 %.
+
+### Asistente híbrido en las 100 preguntas nuevas
+
+Está en [`eval/sql/results/publicado/modelo_r_100_nuevas/`](../../eval/sql/results/publicado/modelo_r_100_nuevas/README.md), con su reporte PDF. Son 5 corridas con QLoRA v1.7 y 1 sin adaptador sobre la **primera versión sellada** de `eval/modelo_r_100_nuevas/` (commit `7c4bc0a`), todas sobre una réplica congelada que reproduce las referencias selladas en 100/100 casos. Para recalcular las cifras:
+
+```bash
+python ai-service/scripts/eval/exportar_modelo_r_100_nuevas.py --recalcular
+```
+
+Resultado esperado:
+- Con QLoRA v1.7, media ± DE de 5 corridas: EX 64,2 ± 1,6 %, VES 60,45 ± 2,56, R-VES 56,15 ± 1,68 y TS 40,6 ± 1,3 %.
+- Corrida 1 frente a sin adaptador: EX 63 frente a 62 (McNemar p = 1) y TS 39 frente a 35 (p = 0,125).
+
+El commit `3cde833` sustituyó después ese conjunto por otras 100 preguntas diversificadas por módulo. Esa versión no tiene todavía corridas del asistente híbrido.
 
 ### Agentes Groq y Gemini
 
