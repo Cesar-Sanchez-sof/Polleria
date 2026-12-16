@@ -41,6 +41,7 @@ BENCHMARK = RAIZ / "test/agents/text-to-sql/benchmark_cases_350.json"
 ARCHIVOS = ("comparacion_350.json", "resultados_350.jsonl", "metricas_ves.json", "metricas_ts.json",
             "configuracion_ejecucion.json")
 METRICAS = ("EX_oficial", "EX_replica", "VES", "R_VES", "TS")
+CONFIGURACION = ("Configuración de las 7 corridas (1-12-2026): perfil 'final' de ai-service/scripts/perf/perfiles_modelo_r.json (commit 9dd6129, del 30-11) = consolidada + reglas semánticas del 29-11 (AI_ROBUST=claves,estados,sin_movimientos,metricas,empates) + 'definiciones' del 30-11 (pedidos,inventario,jerarquia,periodos,pronosticos). No es la configuración B del 29-11 (sin definiciones; EX 82,29 % en una corrida).")
 
 
 def sha256(p: Path) -> str:
@@ -170,6 +171,7 @@ def construir() -> dict[str, str]:
             "VES_R_VES": "VES de BIRD y R-VES de mini_dev adaptados a PostgreSQL; protocolo en 'protocolo_VES'",
             "TS": "adaptación a PostgreSQL de la test-suite accuracy (Zhong et al., 2020); no es la TS oficial de Spider",
         },
+        "configuracion_evaluada": CONFIGURACION,
         "corridas": por_corrida,
         "estadisticas_7_corridas": {m: estadisticas([por_corrida[c][m] for c in CORRIDAS]) for m in METRICAS},
         "por_pregunta_7_corridas": por_pregunta,

@@ -71,7 +71,7 @@ docker run --rm polleria-ai-service:v1 \
 
 ### Asistente híbrido (Modelo R), resultados por caso
 
-Están en [`eval/sql/results/publicado/modelo_r_350_estabilidad/`](../../eval/sql/results/publicado/modelo_r_350_estabilidad/README.md): 7 corridas independientes y el control sobre los 350 casos, con EX oficial, EX sobre la réplica, TS, VES y R-VES por caso, y el SQL generado y el validado. Para recalcular las cifras desde esos CSV:
+Corresponden al perfil `final`: consolidada + reglas semánticas del 29-11 (`AI_ROBUST`) + «definiciones» del 30-11. No es la configuración B del 29-11. Están en [`eval/sql/results/publicado/modelo_r_350_estabilidad/`](../../eval/sql/results/publicado/modelo_r_350_estabilidad/README.md): 7 corridas independientes y el control sobre los 350 casos, con EX oficial, EX sobre la réplica, TS, VES y R-VES por caso, y el SQL generado y el validado. Para recalcular las cifras desde esos CSV:
 
 ```bash
 python ai-service/scripts/eval/exportar_modelo_r_por_caso.py --recalcular

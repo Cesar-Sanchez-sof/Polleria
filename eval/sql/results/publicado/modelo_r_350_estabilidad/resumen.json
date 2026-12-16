@@ -6,6 +6,7 @@
     "VES_R_VES": "VES de BIRD y R-VES de mini_dev adaptados a PostgreSQL; protocolo en 'protocolo_VES'",
     "TS": "adaptación a PostgreSQL de la test-suite accuracy (Zhong et al., 2020); no es la TS oficial de Spider"
   },
+  "configuracion_evaluada": "Configuración de las 7 corridas (1-12-2026): perfil 'final' de ai-service/scripts/perf/perfiles_modelo_r.json (commit 9dd6129, del 30-11) = consolidada + reglas semánticas del 29-11 (AI_ROBUST=claves,estados,sin_movimientos,metricas,empates) + 'definiciones' del 30-11 (pedidos,inventario,jerarquia,periodos,pronosticos). No es la configuración B del 29-11 (sin definiciones; EX 82,29 % en una corrida).",
   "corridas": {
     "corrida_1": {
       "EX_oficial": 82.0,

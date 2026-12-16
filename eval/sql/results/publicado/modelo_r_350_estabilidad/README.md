@@ -8,6 +8,8 @@ Asistente híbrido del ERP sobre el benchmark congelado de 350 casos (`test/agen
 4. Reparaciones y validador SQL.
 5. Ejecución en solo lectura.
 
+**Configuración:** perfil `final` de `ai-service/scripts/perf/perfiles_modelo_r.json` (commit `9dd6129`, del 30-11). Es la consolidada, más las reglas semánticas del 29-11 (`AI_ROBUST=claves,estados,sin_movimientos,metricas,empates`), más «definiciones» del 30-11 (`pedidos,inventario,jerarquia,periodos,pronosticos`). No es la configuración B del 29-11, que se midió en una sola corrida (EX 82,29 %).
+
 Son 7 corridas independientes (`corrida_1` a `corrida_7`) y un `control`. El control reproduce las interpretaciones grabadas de la corrida 1 y no entra en las estadísticas.
 
 Los genera `ai-service/scripts/eval/exportar_modelo_r_por_caso.py`. Para comprobar las cifras desde estos archivos:
