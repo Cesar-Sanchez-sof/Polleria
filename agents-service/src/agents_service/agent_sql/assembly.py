@@ -40,7 +40,7 @@ def build_gemini_sql_agent(
     root: Path = SERVICE_ROOT,
     transport: httpx.BaseTransport | None = None,
     connection_factory: Callable[[], object] | None = None,
-) -> GeminiSqlAgent:
+) -> LocalSqlAgent:
     """``transport`` y ``connection_factory`` solo se usan en pruebas (sin red ni base de datos)."""
     return _assemble(GeminiHttpClient(settings, transport=transport), settings.readonly_dsn, "gemini", root, connection_factory)
 
@@ -51,6 +51,6 @@ def build_groq_sql_agent(
     root: Path = SERVICE_ROOT,
     transport: httpx.BaseTransport | None = None,
     connection_factory: Callable[[], object] | None = None,
-) -> GeminiSqlAgent:
+) -> LocalSqlAgent:
     """Mismo agente y mismas barreras que Gemini; solo cambia el proveedor que propone el SELECT."""
     return _assemble(GroqHttpClient(settings, transport=transport), settings.readonly_dsn, "groq", root, connection_factory)

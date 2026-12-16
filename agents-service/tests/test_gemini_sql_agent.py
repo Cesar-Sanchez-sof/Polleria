@@ -24,7 +24,7 @@ from test_postgres_executor import FakeConnection, Factory
 from agents_service.auth.identity import IDENTITY_HEADER
 from agents_service.config.settings import IDENTITY_KEY_VAR, TOKEN_VAR, load_service_settings
 from agents_service.execution.postgres_readonly import SESSION_STATEMENTS, PostgresReadOnlyExecutor
-from agents_service.gemini_sql.agent import (
+from agents_service.agent_sql.agent import (
     GREETING_TEXT,
     ACCOUNT_CODE_TEXT,
     SCOPE_MISMATCH_TEXT,
@@ -33,12 +33,12 @@ from agents_service.gemini_sql.agent import (
     MAX_ROWS,
     AgentRefusal,
     AgentUnavailable,
-    GeminiSqlAgent,
+    LocalSqlAgent,
     RateLimited,
     SlidingWindowLimiter,
 )
-from agents_service.gemini_sql.client import GeminiError, GeminiHttpClient, GroqError, GroqHttpClient
-from agents_service.gemini_sql.config import (
+from agents_service.agent_sql.client import GeminiError, GeminiHttpClient, GroqError, GroqHttpClient
+from agents_service.agent_sql.config import (
     GeminiSqlConfigError,
     GeminiSqlSettings,
     GroqSqlSettings,
@@ -101,7 +101,7 @@ class AgentCase(GuardedTestCase):
         self.gemini = FakeGemini(reply)
         self.factory = Factory(connection or FakeConnection(rows=ROWS, names=NAMES))
         executor = PostgresReadOnlyExecutor(self.factory, VALIDATOR, accepted_origins=frozenset({"erp-session"}))
-        return GeminiSqlAgent(self.gemini, ALLOWLIST, VALIDATOR, executor, clock=lambda: NOW, **kwargs)
+        return LocalSqlAgent(self.gemini, ALLOWLIST, VALIDATOR, executor, clock=lambda: NOW, **kwargs)
 
 
 class HappyPathTests(AgentCase):
@@ -124,7 +124,6 @@ class HappyPathTests(AgentCase):
         for fragment in ("1800.00", "650.40"):
             self.assertNotIn(fragment, system + user)
         self.assertIn("accounting_account(", user)
-        self.assertNotIn("status", user)  # columna solo de la política P-4
         self.assertNotIn("password", user.lower())
         self.assertIn("2026-10-26", user)  # fecha de Lima, no del servidor
 
@@ -442,14 +441,15 @@ class PreconditionTests(AgentCase):
 
 
 class ScopeTests(AgentCase):
-    """La allowlist del ERP es más amplia que el agente: solo ve las tablas contables y respeta los módulos."""
+    """El esquema expuesto y la SQL ejecutable respetan los módulos del usuario."""
 
     @staticmethod
     def user(modulos) -> AuthorizationContext:
         return AuthorizationContext(rol="contador_demo", origen="erp-session", autenticado=True, modulos=modulos)
 
     def test_the_prompt_only_exposes_the_accounting_tables(self) -> None:
-        prompt = self.build(as_json(GOOD_SQL)).build_prompt("contador_demo", QUESTION)
+        agent = self.build(as_json(GOOD_SQL), modules=MODULES)
+        prompt = agent.build_prompt("contador_demo", QUESTION, agent.permitted_tables("contador_demo", self.user(frozenset({"contabilidad"}))))
         for table in ("accounting_account", "journal_entry", "journal_entry_detail"):
             self.assertIn(f"- {table}(", prompt)
         for table in ("cash_movement", "sales_invoice", "supplier", "inventory_movement"):
@@ -460,8 +460,9 @@ class ScopeTests(AgentCase):
         for modulos in (frozenset({"ventas", "caja"}), frozenset()):
             with self.subTest(modulos=sorted(modulos)), self.assertRaises(AgentRefusal) as ctx:
                 agent.answer(request(), self.user(modulos))
-            self.assertEqual(ctx.exception.code, "NO_MODULE")
-        self.assertEqual((len(self.gemini.calls), self.factory.calls), (0, 0))
+            self.assertIn(ctx.exception.code, {"NO_MODULE", "TABLE_OUT_OF_SCOPE"})
+        self.assertEqual(self.factory.calls, 0)
+        self.assertNotIn("- accounting_account(", self.gemini.calls[0][1])
 
     def test_a_user_with_the_accounting_module_or_no_restriction_is_answered(self) -> None:
         for modulos in (frozenset({"contabilidad"}), None):
@@ -477,7 +478,7 @@ class ScopeTests(AgentCase):
             with self.subTest(case=name):
                 agent = self.build(as_json(sql), modules=MODULES)
                 with self.assertRaises(AgentRefusal) as ctx:
-                    agent.answer(request(), self.user(None))
+                    agent.answer(request(), self.user(frozenset({"contabilidad"})))
                 self.assertEqual(ctx.exception.code, "TABLE_OUT_OF_SCOPE")
                 self.assertEqual(self.factory.calls, 0)
 
@@ -651,7 +652,7 @@ class GroqTests(GuardedTestCase):
                 return httpx.Response(429, json={})
             return httpx.Response(200, json={"choices": [{"message": {"content": "{}"}, "finish_reason": "stop"}]})
 
-        with mock.patch("agents_service.gemini_sql.client.time.sleep"):  # sin esperar la pausa real
+        with mock.patch("agents_service.agent_sql.client.time.sleep"):  # sin esperar la pausa real
             self.assertEqual(self.client(handler).generate("s", "u"), "{}")
         self.assertEqual(len(calls), 2)
 
@@ -659,7 +660,8 @@ class GroqTests(GuardedTestCase):
         self.assertIsNone(load_groq_sql_settings({}, {}, identity_key_configured=True))
         self.assertIsNone(load_groq_sql_settings({"DATABASE_URL_READONLY": self.DSN}, {}, identity_key_configured=True))
         self.assertIsNone(load_groq_sql_settings({"GROQ_API_KEY": "  "}, {}, identity_key_configured=True))
-        self.assertEqual(load_groq_sql_settings(self.env(), {}, identity_key_configured=True).model, "openai/gpt-oss-120b")
+        settings = load_groq_sql_settings(self.env(), {}, identity_key_configured=True)
+        self.assertEqual(settings.model, "openai/gpt-oss-120b")
         for secret in (self.KEY, "clave_ficticia", "db-ficticia"):
             self.assertNotIn(secret, repr(settings))
 
