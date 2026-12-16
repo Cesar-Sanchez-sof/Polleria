@@ -6,9 +6,7 @@ on:
   pull_request:
     branches: ["develop"]
 
-# Todas las ejecuciones comparten la misma base (TEST_DATABASE_URL). Si dos corren a la vez, sus seeds
-# se pisan y duplican productos (la carta queda con una bebida «Agotado» y la E2E de ventas falla),
-# así que se ponen en cola de a una. No se cancela la que ya está corriendo.
+# Todas las suites usan TEST_DATABASE_URL; serializar ejecuciones evita que sus seeds se pisen.
 concurrency:
   group: ci-base-de-pruebas
   cancel-in-progress: false
@@ -31,21 +29,25 @@ env:
   TZ: America/Lima
 
 jobs:
-  prepare_database:
-    name: Preparar base de datos de pruebas
+  ci:
+    name: Build, Test & Lint
     runs-on: ubuntu-latest
     steps:
       - name: Checkout del código
         uses: actions/checkout@v4
+
       - name: Configurar Node.js 24
         uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
+
       - name: Instalar dependencias
         run: npm ci
+
       - name: Generar cliente de Prisma
         run: npx prisma generate
+
       - name: Configurar zona horaria y despertar Neon
         run: |
           DB_URL="${DATABASE_URL}"
@@ -71,110 +73,33 @@ jobs:
             echo "Base de datos iniciando: intento $RETRY_COUNT de $MAX_RETRIES."
             sleep 6
           done
+
       - name: Sincronizar esquema y poblar datos
         run: |
           npx prisma db push --skip-generate --accept-data-loss
           npx prisma db seed
 
-  tests:
-    name: Pruebas ${{ matrix.suite }}
-    needs: prepare_database
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        suite: [unit, black-box, white-box, integration]
-    steps:
-      - name: Checkout del código
-        uses: actions/checkout@v4
-      - name: Retirar reporte previo de la suite
-        run: rm -f test/reports/tests/${{ matrix.suite }}-latest.pdf
-      - name: Configurar Node.js 24
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-      - name: Instalar dependencias
-        run: npm ci
-      - name: Generar cliente de Prisma
-        run: npx prisma generate
-      - name: Ejecutar pruebas ${{ matrix.suite }}
-        id: run_suite
-        run: npm run test:${{ matrix.suite }}
-      - name: Guardar reporte ${{ matrix.suite }}
-        if: always() && steps.run_suite.outcome != 'skipped'
-        uses: actions/upload-artifact@v4
-        with:
-          name: pruebas-${{ matrix.suite }}
-          path: test/reports/tests/${{ matrix.suite }}-latest.pdf
-          if-no-files-found: ignore
+      - name: Ejecutar pruebas unit
+        run: npm run test:unit
 
-  build:
-    name: Compilar proyecto
-    needs: prepare_database
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout del código
-        uses: actions/checkout@v4
-      - name: Configurar Node.js 24
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-      - name: Instalar dependencias
-        run: npm ci
+      - name: Ejecutar pruebas black-box
+        run: npm run test:black-box
+
+      - name: Ejecutar pruebas white-box
+        run: npm run test:white-box
+
+      - name: Ejecutar pruebas integration
+        run: npm run test:integration
+
       - name: Compilar proyecto
         run: npm run build
 
-  lint:
-    name: Lint y formato
-    needs: prepare_database
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout del código
-        uses: actions/checkout@v4
-      - name: Configurar Node.js 24
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-      - name: Instalar dependencias
-        run: npm ci
-      - name: Ejecutar linter
+      - name: Ejecutar linter y formato
         run: npm run lint
 
-  e2e:
-    name: Pruebas E2E
-    needs: [tests, build, lint]
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout del código
-        uses: actions/checkout@v4
-      - name: Configurar Node.js 24
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-      - name: Instalar dependencias
-        run: npm ci
-      - name: Generar cliente de Prisma
-        run: npx prisma generate
       - name: Instalar Chromium de Playwright
         run: npx playwright install --with-deps chromium
-      - name: Configurar zona horaria y timeout de Neon
-        run: |
-          DB_URL="${DATABASE_URL}"
-          if [ -n "$DB_URL" ]; then
-            if [[ "$DB_URL" != *"timezone="* ]]; then
-              SEP=$([[ "$DB_URL" == *"?"* ]] && echo "&" || echo "?")
-              DB_URL="${DB_URL}${SEP}options=-c%20timezone=America/Lima"
-            fi
-            if [[ "$DB_URL" != *"connect_timeout="* ]]; then
-              SEP=$([[ "$DB_URL" == *"?"* ]] && echo "&" || echo "?")
-              DB_URL="${DB_URL}${SEP}connect_timeout=30"
-            fi
-            echo "DATABASE_URL=${DB_URL}" >> "$GITHUB_ENV"
-          fi
+
       - name: Ejecutar pruebas E2E
         env:
           NEXT_PUBLIC_APP_URL: http://localhost:3001
