@@ -84,9 +84,13 @@ La configuración del servidor admite el identificador
 `xiyansql_base_sin_lora`: carga el modelo base cuantizado con el mismo perfil y
 plantilla. El evaluador EX exige igual número de columnas y filas, compara los
 valores ignorando alias y orden de filas, e incluye fallos dentro del total. La
-carga real del modelo, disponibilidad
-de CUDA y coincidencia de plantilla solo se podrán comprobar cuando vuelva a
-estar disponible la GPU de WSL. No se ha iniciado ninguna corrida.
+carga real del modelo requiere un entorno de inferencia con CUDA.
+
+Ya se publicaron cinco corridas con adaptador y una sin adaptador para la
+primera versión del conjunto (commit `7c4bc0a`). Sus resultados y hashes
+están en [el informe publicado](../sql/results/publicado/modelo_r_100_nuevas/README.md).
+La versión diversificada de este directorio tiene otros hashes y requiere
+sus propias corridas. No se deben mezclar ambas evaluaciones.
 
 No volver a ejecutar `construir_conjunto.py` después del sellado: recalcularía
 las referencias con otra instantánea.
