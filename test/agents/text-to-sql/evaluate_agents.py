@@ -1148,7 +1148,11 @@ def main() -> int:
         if result["interrupted"]:
             interrupted = True
             break
-    markdown_paths = write_reports(results, report_number=args.report_number)
+    markdown_paths = write_reports(
+        results,
+        reports_dir=reports_dir,
+        report_number=args.report_number,
+    )
     for markdown_path in markdown_paths:
         print(f"Reporte Markdown #{args.report_number}: {markdown_path}")
     return 130 if interrupted else 0
