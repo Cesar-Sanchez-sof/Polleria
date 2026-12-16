@@ -154,3 +154,4 @@ resultados en `eval/sql/results/`. Los conjuntos de evaluación (entradas, refer
 | MCP ERP Claude | [mcp_claude/README.md](mcp_claude/README.md) |
 | Pruebas de Modelo R por grupos | [../tests/README.md](../tests/README.md) |
 | Rendimiento | [evidencias_rendimiento.md](evidencias_rendimiento.md) |
+| Repetir la evaluación: versiones fijas, Docker, semillas, temperatura y resultados por caso | [REPRODUCIR_EVALUACION.md](REPRODUCIR_EVALUACION.md) |
