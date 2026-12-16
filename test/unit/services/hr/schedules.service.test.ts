@@ -180,13 +180,15 @@ describe("syncScheduleFromContracts", () => {
       startTime: time("22:00"),
       endTime: time("09:00"),
     };
-    m.contractFindMany.mockResolvedValue([{
-      employeeId: 1,
-      startDate: date,
-      endDate: null,
-      employee: { firstName: "Ana", paternalLastName: "Pérez", leaveRequests: [] },
-      schedule: [{ weekday: 0, shiftTemplate: shift }],
-    }]);
+    m.contractFindMany.mockResolvedValue([
+      {
+        employeeId: 1,
+        startDate: date,
+        endDate: null,
+        employee: { firstName: "Ana", paternalLastName: "Pérez", leaveRequests: [] },
+        schedule: [{ weekday: 0, shiftTemplate: shift }],
+      },
+    ]);
     m.shiftFindMany.mockResolvedValue([shift]);
     m.linkFindMany.mockResolvedValue([{ employeeId: 1, shiftId: 2, shift: night }]);
     const tx = {
