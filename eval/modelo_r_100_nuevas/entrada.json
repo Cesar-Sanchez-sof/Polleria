@@ -1,0 +1,706 @@
+{
+  "descripcion": "100 consultas nuevas; sin SQL ni resultados de referencia",
+  "semilla": 20261215,
+  "casos": [
+    {
+      "id": "N100-001",
+      "modulo": "ventas",
+      "dificultad": "medio",
+      "pregunta": "¿Qué base imponible suman los comprobantes emitidos en agosto de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-002",
+      "modulo": "ventas",
+      "dificultad": "medio",
+      "pregunta": "¿Cuánto IGV figura en los comprobantes de venta de agosto de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-003",
+      "modulo": "ventas",
+      "dificultad": "medio",
+      "pregunta": "¿Cuál fue el importe promedio de cada cobro registrado en agosto de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-004",
+      "modulo": "ventas",
+      "dificultad": "medio",
+      "pregunta": "En agosto de 2026, ¿cuántos pedidos cerrados tienen comprobante y están totalmente cobrados?",
+      "historial": []
+    },
+    {
+      "id": "N100-005",
+      "modulo": "ventas",
+      "dificultad": "medio",
+      "pregunta": "Para agosto de 2026, indica el promedio del importe total por factura de venta emitida.",
+      "historial": []
+    },
+    {
+      "id": "N100-006",
+      "modulo": "compras",
+      "dificultad": "medio",
+      "pregunta": "¿Cuál fue la base imponible de las compras con comprobante activas de agosto de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-007",
+      "modulo": "compras",
+      "dificultad": "medio",
+      "pregunta": "En agosto de 2026, ¿cuál fue el IGV promedio de los comprobantes de compra vigentes?",
+      "historial": []
+    },
+    {
+      "id": "N100-008",
+      "modulo": "compras",
+      "dificultad": "medio",
+      "pregunta": "Calcula el valor medio por transacción de pago a proveedor efectuada en agosto de 2026.",
+      "historial": []
+    },
+    {
+      "id": "N100-009",
+      "modulo": "compras",
+      "dificultad": "medio",
+      "pregunta": "¿Cuántas compras sin comprobante no anuladas hubo en agosto de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-010",
+      "modulo": "compras",
+      "dificultad": "medio",
+      "pregunta": "¿Con cuántos proveedores distintos se registraron compras activas en agosto de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-011",
+      "modulo": "inventario",
+      "dificultad": "medio",
+      "pregunta": "Valora al costo unitario los ingresos de mercadería por compra anotados en agosto de 2026.",
+      "historial": []
+    },
+    {
+      "id": "N100-012",
+      "modulo": "inventario",
+      "dificultad": "medio",
+      "pregunta": "¿Qué valor al costo representan las salidas de almacén asociadas a ventas en agosto de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-013",
+      "modulo": "inventario",
+      "dificultad": "medio",
+      "pregunta": "Indica el número de artículos con al menos una salida por venta en el almacén durante agosto de 2026.",
+      "historial": []
+    },
+    {
+      "id": "N100-014",
+      "modulo": "inventario",
+      "dificultad": "medio",
+      "pregunta": "¿Cuál fue el costo unitario promedio registrado en movimientos de agosto de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-015",
+      "modulo": "inventario",
+      "dificultad": "medio",
+      "pregunta": "¿Cuál es el valor al costo de los ajustes de existencias asentados en agosto de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-016",
+      "modulo": "caja",
+      "dificultad": "medio",
+      "pregunta": "¿Con cuánto efectivo inicial abrieron las cajas durante agosto de 2026, en conjunto?",
+      "historial": []
+    },
+    {
+      "id": "N100-017",
+      "modulo": "caja",
+      "dificultad": "medio",
+      "pregunta": "¿Cuánto registraron como ventas en efectivo las sesiones abiertas en agosto de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-018",
+      "modulo": "caja",
+      "dificultad": "medio",
+      "pregunta": "¿Qué monto de ventas por otros medios consta en las cajas abiertas en agosto de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-019",
+      "modulo": "caja",
+      "dificultad": "medio",
+      "pregunta": "¿Cuántas sesiones de caja abiertas en agosto de 2026 terminaron cerradas?",
+      "historial": []
+    },
+    {
+      "id": "N100-020",
+      "modulo": "caja",
+      "dificultad": "medio",
+      "pregunta": "¿Cuál es la suma de diferencias de arqueo de las cajas abiertas en agosto de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-021",
+      "modulo": "contabilidad",
+      "dificultad": "medio",
+      "pregunta": "¿Cuántos asientos contables activos se fecharon en agosto de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-022",
+      "modulo": "contabilidad",
+      "dificultad": "medio",
+      "pregunta": "¿Cuánto sumó el debe en asientos activos de agosto de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-023",
+      "modulo": "contabilidad",
+      "dificultad": "medio",
+      "pregunta": "¿Cuánto sumó el haber en asientos activos de agosto de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-024",
+      "modulo": "contabilidad",
+      "dificultad": "medio",
+      "pregunta": "¿Cuántas cuentas contables distintas aparecen en asientos activos de agosto de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-025",
+      "modulo": "contabilidad",
+      "dificultad": "medio",
+      "pregunta": "¿Qué importe se abonó a cuentas del elemento 7 en agosto de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-026",
+      "modulo": "ventas",
+      "dificultad": "medio",
+      "pregunta": "¿Qué base imponible suman los comprobantes emitidos en septiembre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-027",
+      "modulo": "ventas",
+      "dificultad": "medio",
+      "pregunta": "¿Cuánto IGV figura en los comprobantes de venta de septiembre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-028",
+      "modulo": "ventas",
+      "dificultad": "medio",
+      "pregunta": "¿Cuál fue el importe promedio de cada cobro registrado en septiembre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-029",
+      "modulo": "ventas",
+      "dificultad": "medio",
+      "pregunta": "En septiembre de 2026, ¿cuántos pedidos cerrados tienen comprobante y están totalmente cobrados?",
+      "historial": []
+    },
+    {
+      "id": "N100-030",
+      "modulo": "ventas",
+      "dificultad": "medio",
+      "pregunta": "Para septiembre de 2026, indica el promedio del importe total por factura de venta emitida.",
+      "historial": []
+    },
+    {
+      "id": "N100-031",
+      "modulo": "compras",
+      "dificultad": "medio",
+      "pregunta": "¿Cuál fue la base imponible de las compras con comprobante activas de septiembre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-032",
+      "modulo": "compras",
+      "dificultad": "medio",
+      "pregunta": "En septiembre de 2026, ¿cuál fue el IGV promedio de los comprobantes de compra vigentes?",
+      "historial": []
+    },
+    {
+      "id": "N100-033",
+      "modulo": "compras",
+      "dificultad": "medio",
+      "pregunta": "Calcula el valor medio por transacción de pago a proveedor efectuada en septiembre de 2026.",
+      "historial": []
+    },
+    {
+      "id": "N100-034",
+      "modulo": "compras",
+      "dificultad": "medio",
+      "pregunta": "¿Cuántas compras sin comprobante no anuladas hubo en septiembre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-035",
+      "modulo": "compras",
+      "dificultad": "medio",
+      "pregunta": "¿Con cuántos proveedores distintos se registraron compras activas en septiembre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-036",
+      "modulo": "inventario",
+      "dificultad": "medio",
+      "pregunta": "Valora al costo unitario los ingresos de mercadería por compra anotados en septiembre de 2026.",
+      "historial": []
+    },
+    {
+      "id": "N100-037",
+      "modulo": "inventario",
+      "dificultad": "medio",
+      "pregunta": "¿Qué valor al costo representan las salidas de almacén asociadas a ventas en septiembre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-038",
+      "modulo": "inventario",
+      "dificultad": "medio",
+      "pregunta": "Indica el número de artículos con al menos una salida por venta en el almacén durante septiembre de 2026.",
+      "historial": []
+    },
+    {
+      "id": "N100-039",
+      "modulo": "inventario",
+      "dificultad": "medio",
+      "pregunta": "¿Cuál fue el costo unitario promedio registrado en movimientos de septiembre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-040",
+      "modulo": "inventario",
+      "dificultad": "medio",
+      "pregunta": "¿Cuál es el valor al costo de los ajustes de existencias asentados en septiembre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-041",
+      "modulo": "caja",
+      "dificultad": "medio",
+      "pregunta": "¿Con cuánto efectivo inicial abrieron las cajas durante septiembre de 2026, en conjunto?",
+      "historial": []
+    },
+    {
+      "id": "N100-042",
+      "modulo": "caja",
+      "dificultad": "medio",
+      "pregunta": "¿Cuánto registraron como ventas en efectivo las sesiones abiertas en septiembre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-043",
+      "modulo": "caja",
+      "dificultad": "medio",
+      "pregunta": "¿Qué monto de ventas por otros medios consta en las cajas abiertas en septiembre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-044",
+      "modulo": "caja",
+      "dificultad": "medio",
+      "pregunta": "¿Cuántas sesiones de caja abiertas en septiembre de 2026 terminaron cerradas?",
+      "historial": []
+    },
+    {
+      "id": "N100-045",
+      "modulo": "caja",
+      "dificultad": "medio",
+      "pregunta": "¿Cuál es la suma de diferencias de arqueo de las cajas abiertas en septiembre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-046",
+      "modulo": "contabilidad",
+      "dificultad": "medio",
+      "pregunta": "¿Cuántos asientos contables activos se fecharon en septiembre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-047",
+      "modulo": "contabilidad",
+      "dificultad": "medio",
+      "pregunta": "¿Cuánto sumó el debe en asientos activos de septiembre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-048",
+      "modulo": "contabilidad",
+      "dificultad": "medio",
+      "pregunta": "¿Cuánto sumó el haber en asientos activos de septiembre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-049",
+      "modulo": "contabilidad",
+      "dificultad": "medio",
+      "pregunta": "¿Cuántas cuentas contables distintas aparecen en asientos activos de septiembre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-050",
+      "modulo": "contabilidad",
+      "dificultad": "medio",
+      "pregunta": "¿Qué importe se abonó a cuentas del elemento 7 en septiembre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-051",
+      "modulo": "ventas",
+      "dificultad": "medio",
+      "pregunta": "¿Qué base imponible suman los comprobantes emitidos en octubre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-052",
+      "modulo": "ventas",
+      "dificultad": "medio",
+      "pregunta": "¿Cuánto IGV figura en los comprobantes de venta de octubre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-053",
+      "modulo": "ventas",
+      "dificultad": "medio",
+      "pregunta": "¿Cuál fue el importe promedio de cada cobro registrado en octubre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-054",
+      "modulo": "ventas",
+      "dificultad": "medio",
+      "pregunta": "En octubre de 2026, ¿cuántos pedidos cerrados tienen comprobante y están totalmente cobrados?",
+      "historial": []
+    },
+    {
+      "id": "N100-055",
+      "modulo": "ventas",
+      "dificultad": "medio",
+      "pregunta": "Para octubre de 2026, indica el promedio del importe total por factura de venta emitida.",
+      "historial": []
+    },
+    {
+      "id": "N100-056",
+      "modulo": "compras",
+      "dificultad": "medio",
+      "pregunta": "¿Cuál fue la base imponible de las compras con comprobante activas de octubre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-057",
+      "modulo": "compras",
+      "dificultad": "medio",
+      "pregunta": "En octubre de 2026, ¿cuál fue el IGV promedio de los comprobantes de compra vigentes?",
+      "historial": []
+    },
+    {
+      "id": "N100-058",
+      "modulo": "compras",
+      "dificultad": "medio",
+      "pregunta": "Calcula el valor medio por transacción de pago a proveedor efectuada en octubre de 2026.",
+      "historial": []
+    },
+    {
+      "id": "N100-059",
+      "modulo": "compras",
+      "dificultad": "medio",
+      "pregunta": "¿Cuántas compras sin comprobante no anuladas hubo en octubre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-060",
+      "modulo": "compras",
+      "dificultad": "medio",
+      "pregunta": "¿Con cuántos proveedores distintos se registraron compras activas en octubre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-061",
+      "modulo": "inventario",
+      "dificultad": "medio",
+      "pregunta": "Valora al costo unitario los ingresos de mercadería por compra anotados en octubre de 2026.",
+      "historial": []
+    },
+    {
+      "id": "N100-062",
+      "modulo": "inventario",
+      "dificultad": "medio",
+      "pregunta": "¿Qué valor al costo representan las salidas de almacén asociadas a ventas en octubre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-063",
+      "modulo": "inventario",
+      "dificultad": "medio",
+      "pregunta": "Indica el número de artículos con al menos una salida por venta en el almacén durante octubre de 2026.",
+      "historial": []
+    },
+    {
+      "id": "N100-064",
+      "modulo": "inventario",
+      "dificultad": "medio",
+      "pregunta": "¿Cuál fue el costo unitario promedio registrado en movimientos de octubre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-065",
+      "modulo": "inventario",
+      "dificultad": "medio",
+      "pregunta": "¿Cuál es el valor al costo de los ajustes de existencias asentados en octubre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-066",
+      "modulo": "caja",
+      "dificultad": "medio",
+      "pregunta": "¿Con cuánto efectivo inicial abrieron las cajas durante octubre de 2026, en conjunto?",
+      "historial": []
+    },
+    {
+      "id": "N100-067",
+      "modulo": "caja",
+      "dificultad": "medio",
+      "pregunta": "¿Cuánto registraron como ventas en efectivo las sesiones abiertas en octubre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-068",
+      "modulo": "caja",
+      "dificultad": "medio",
+      "pregunta": "¿Qué monto de ventas por otros medios consta en las cajas abiertas en octubre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-069",
+      "modulo": "caja",
+      "dificultad": "medio",
+      "pregunta": "¿Cuántas sesiones de caja abiertas en octubre de 2026 terminaron cerradas?",
+      "historial": []
+    },
+    {
+      "id": "N100-070",
+      "modulo": "caja",
+      "dificultad": "medio",
+      "pregunta": "¿Cuál es la suma de diferencias de arqueo de las cajas abiertas en octubre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-071",
+      "modulo": "contabilidad",
+      "dificultad": "medio",
+      "pregunta": "¿Cuántos asientos contables activos se fecharon en octubre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-072",
+      "modulo": "contabilidad",
+      "dificultad": "medio",
+      "pregunta": "¿Cuánto sumó el debe en asientos activos de octubre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-073",
+      "modulo": "contabilidad",
+      "dificultad": "medio",
+      "pregunta": "¿Cuánto sumó el haber en asientos activos de octubre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-074",
+      "modulo": "contabilidad",
+      "dificultad": "medio",
+      "pregunta": "¿Cuántas cuentas contables distintas aparecen en asientos activos de octubre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-075",
+      "modulo": "contabilidad",
+      "dificultad": "medio",
+      "pregunta": "¿Qué importe se abonó a cuentas del elemento 7 en octubre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-076",
+      "modulo": "ventas",
+      "dificultad": "medio",
+      "pregunta": "¿Qué base imponible suman los comprobantes emitidos en noviembre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-077",
+      "modulo": "ventas",
+      "dificultad": "medio",
+      "pregunta": "¿Cuánto IGV figura en los comprobantes de venta de noviembre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-078",
+      "modulo": "ventas",
+      "dificultad": "medio",
+      "pregunta": "¿Cuál fue el importe promedio de cada cobro registrado en noviembre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-079",
+      "modulo": "ventas",
+      "dificultad": "medio",
+      "pregunta": "En noviembre de 2026, ¿cuántos pedidos cerrados tienen comprobante y están totalmente cobrados?",
+      "historial": []
+    },
+    {
+      "id": "N100-080",
+      "modulo": "ventas",
+      "dificultad": "medio",
+      "pregunta": "Para noviembre de 2026, indica el promedio del importe total por factura de venta emitida.",
+      "historial": []
+    },
+    {
+      "id": "N100-081",
+      "modulo": "compras",
+      "dificultad": "medio",
+      "pregunta": "¿Cuál fue la base imponible de las compras con comprobante activas de noviembre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-082",
+      "modulo": "compras",
+      "dificultad": "medio",
+      "pregunta": "En noviembre de 2026, ¿cuál fue el IGV promedio de los comprobantes de compra vigentes?",
+      "historial": []
+    },
+    {
+      "id": "N100-083",
+      "modulo": "compras",
+      "dificultad": "medio",
+      "pregunta": "Calcula el valor medio por transacción de pago a proveedor efectuada en noviembre de 2026.",
+      "historial": []
+    },
+    {
+      "id": "N100-084",
+      "modulo": "compras",
+      "dificultad": "medio",
+      "pregunta": "¿Cuántas compras sin comprobante no anuladas hubo en noviembre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-085",
+      "modulo": "compras",
+      "dificultad": "medio",
+      "pregunta": "¿Con cuántos proveedores distintos se registraron compras activas en noviembre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-086",
+      "modulo": "inventario",
+      "dificultad": "medio",
+      "pregunta": "Valora al costo unitario los ingresos de mercadería por compra anotados en noviembre de 2026.",
+      "historial": []
+    },
+    {
+      "id": "N100-087",
+      "modulo": "inventario",
+      "dificultad": "medio",
+      "pregunta": "¿Qué valor al costo representan las salidas de almacén asociadas a ventas en noviembre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-088",
+      "modulo": "inventario",
+      "dificultad": "medio",
+      "pregunta": "Indica el número de artículos con al menos una salida por venta en el almacén durante noviembre de 2026.",
+      "historial": []
+    },
+    {
+      "id": "N100-089",
+      "modulo": "inventario",
+      "dificultad": "medio",
+      "pregunta": "¿Cuál fue el costo unitario promedio registrado en movimientos de noviembre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-090",
+      "modulo": "inventario",
+      "dificultad": "medio",
+      "pregunta": "¿Cuál es el valor al costo de los ajustes de existencias asentados en noviembre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-091",
+      "modulo": "caja",
+      "dificultad": "medio",
+      "pregunta": "¿Con cuánto efectivo inicial abrieron las cajas durante noviembre de 2026, en conjunto?",
+      "historial": []
+    },
+    {
+      "id": "N100-092",
+      "modulo": "caja",
+      "dificultad": "medio",
+      "pregunta": "¿Cuánto registraron como ventas en efectivo las sesiones abiertas en noviembre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-093",
+      "modulo": "caja",
+      "dificultad": "medio",
+      "pregunta": "¿Qué monto de ventas por otros medios consta en las cajas abiertas en noviembre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-094",
+      "modulo": "caja",
+      "dificultad": "medio",
+      "pregunta": "¿Cuántas sesiones de caja abiertas en noviembre de 2026 terminaron cerradas?",
+      "historial": []
+    },
+    {
+      "id": "N100-095",
+      "modulo": "caja",
+      "dificultad": "medio",
+      "pregunta": "¿Cuál es la suma de diferencias de arqueo de las cajas abiertas en noviembre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-096",
+      "modulo": "contabilidad",
+      "dificultad": "medio",
+      "pregunta": "¿Cuántos asientos contables activos se fecharon en noviembre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-097",
+      "modulo": "contabilidad",
+      "dificultad": "medio",
+      "pregunta": "¿Cuánto sumó el debe en asientos activos de noviembre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-098",
+      "modulo": "contabilidad",
+      "dificultad": "medio",
+      "pregunta": "¿Cuánto sumó el haber en asientos activos de noviembre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-099",
+      "modulo": "contabilidad",
+      "dificultad": "medio",
+      "pregunta": "¿Cuántas cuentas contables distintas aparecen en asientos activos de noviembre de 2026?",
+      "historial": []
+    },
+    {
+      "id": "N100-100",
+      "modulo": "contabilidad",
+      "dificultad": "medio",
+      "pregunta": "¿Qué importe se abonó a cuentas del elemento 7 en noviembre de 2026?",
+      "historial": []
+    }
+  ]
+}

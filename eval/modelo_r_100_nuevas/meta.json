@@ -1,0 +1,36 @@
+{
+  "total": 100,
+  "semilla": 20261215,
+  "modulos": {
+    "ventas": 20,
+    "compras": 20,
+    "inventario": 20,
+    "caja": 20,
+    "contabilidad": 20
+  },
+  "fuente_gold": "DATABASE_URL_READONLY; transacción REPEATABLE READ READ ONLY",
+  "instantanea": {
+    "fecha_utc_bd": "2026-12-16 02:54:04.154493+00",
+    "base": "neondb",
+    "txid_snapshot": "2208769:2208769:",
+    "filas_por_tabla": {
+      "sales_order": 179,
+      "sales_invoice": 160,
+      "sales_payment": 173,
+      "purchase_invoice": 119,
+      "purchase_payment": 122,
+      "informal_purchase": 23,
+      "inventory_movement": 459,
+      "cash_session": 88,
+      "journal_entry": 788,
+      "journal_entry_detail": 1846
+    }
+  },
+  "control": {
+    "anteriores": 690,
+    "sim_max": 0.85,
+    "jaccard_max": 0.7,
+    "excluidos": 0
+  },
+  "nota": "Sellado antes de ejecutar Modelo R, XiYanSQL base o agentes. No reejecutar el constructor."
+}

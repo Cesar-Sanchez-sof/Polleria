@@ -1,0 +1,602 @@
+[
+  {
+    "id": "N100-001",
+    "similitud": 0.806,
+    "jaccard": 0.364,
+    "mas_parecida": "TEST-246"
+  },
+  {
+    "id": "N100-002",
+    "similitud": 0.703,
+    "jaccard": 0.333,
+    "mas_parecida": "RAG-002"
+  },
+  {
+    "id": "N100-003",
+    "similitud": 0.762,
+    "jaccard": 0.417,
+    "mas_parecida": "TEST-246"
+  },
+  {
+    "id": "N100-004",
+    "similitud": 0.56,
+    "jaccard": 0.385,
+    "mas_parecida": "TEST-252"
+  },
+  {
+    "id": "N100-005",
+    "similitud": 0.5,
+    "jaccard": 0.294,
+    "mas_parecida": "SEM-010"
+  },
+  {
+    "id": "N100-006",
+    "similitud": 0.717,
+    "jaccard": 0.417,
+    "mas_parecida": "TEST-246"
+  },
+  {
+    "id": "N100-007",
+    "similitud": 0.637,
+    "jaccard": 0.417,
+    "mas_parecida": "SE-033"
+  },
+  {
+    "id": "N100-008",
+    "similitud": 0.645,
+    "jaccard": 0.333,
+    "mas_parecida": "TEST-251"
+  },
+  {
+    "id": "N100-009",
+    "similitud": 0.76,
+    "jaccard": 0.6,
+    "mas_parecida": "TEST-271"
+  },
+  {
+    "id": "N100-010",
+    "similitud": 0.691,
+    "jaccard": 0.333,
+    "mas_parecida": "RAG-033"
+  },
+  {
+    "id": "N100-011",
+    "similitud": 0.571,
+    "jaccard": 0.214,
+    "mas_parecida": "TEST-266"
+  },
+  {
+    "id": "N100-012",
+    "similitud": 0.561,
+    "jaccard": 0.267,
+    "mas_parecida": "TEST-268"
+  },
+  {
+    "id": "N100-013",
+    "similitud": 0.537,
+    "jaccard": 0.222,
+    "mas_parecida": "TEST-272"
+  },
+  {
+    "id": "N100-014",
+    "similitud": 0.642,
+    "jaccard": 0.364,
+    "mas_parecida": "TEST-260"
+  },
+  {
+    "id": "N100-015",
+    "similitud": 0.658,
+    "jaccard": 0.385,
+    "mas_parecida": "TEST-253"
+  },
+  {
+    "id": "N100-016",
+    "similitud": 0.613,
+    "jaccard": 0.308,
+    "mas_parecida": "TEST-252"
+  },
+  {
+    "id": "N100-017",
+    "similitud": 0.682,
+    "jaccard": 0.385,
+    "mas_parecida": "TEST-263"
+  },
+  {
+    "id": "N100-018",
+    "similitud": 0.61,
+    "jaccard": 0.294,
+    "mas_parecida": "RAG-059"
+  },
+  {
+    "id": "N100-019",
+    "similitud": 0.682,
+    "jaccard": 0.545,
+    "mas_parecida": "RAG-050"
+  },
+  {
+    "id": "N100-020",
+    "similitud": 0.802,
+    "jaccard": 0.385,
+    "mas_parecida": "TEST-264"
+  },
+  {
+    "id": "N100-021",
+    "similitud": 0.727,
+    "jaccard": 0.4,
+    "mas_parecida": "ESP-015"
+  },
+  {
+    "id": "N100-022",
+    "similitud": 0.757,
+    "jaccard": 0.5,
+    "mas_parecida": "TEST-274"
+  },
+  {
+    "id": "N100-023",
+    "similitud": 0.766,
+    "jaccard": 0.5,
+    "mas_parecida": "TEST-274"
+  },
+  {
+    "id": "N100-024",
+    "similitud": 0.629,
+    "jaccard": 0.273,
+    "mas_parecida": "SE-034"
+  },
+  {
+    "id": "N100-025",
+    "similitud": 0.687,
+    "jaccard": 0.273,
+    "mas_parecida": "TEST-278"
+  },
+  {
+    "id": "N100-026",
+    "similitud": 0.816,
+    "jaccard": 0.364,
+    "mas_parecida": "TEST-281"
+  },
+  {
+    "id": "N100-027",
+    "similitud": 0.75,
+    "jaccard": 0.333,
+    "mas_parecida": "RAG-002"
+  },
+  {
+    "id": "N100-028",
+    "similitud": 0.774,
+    "jaccard": 0.417,
+    "mas_parecida": "TEST-281"
+  },
+  {
+    "id": "N100-029",
+    "similitud": 0.562,
+    "jaccard": 0.385,
+    "mas_parecida": "SEM-001"
+  },
+  {
+    "id": "N100-030",
+    "similitud": 0.561,
+    "jaccard": 0.294,
+    "mas_parecida": "SEM-010"
+  },
+  {
+    "id": "N100-031",
+    "similitud": 0.731,
+    "jaccard": 0.417,
+    "mas_parecida": "TEST-281"
+  },
+  {
+    "id": "N100-032",
+    "similitud": 0.622,
+    "jaccard": 0.417,
+    "mas_parecida": "SE-033"
+  },
+  {
+    "id": "N100-033",
+    "similitud": 0.662,
+    "jaccard": 0.333,
+    "mas_parecida": "TEST-286"
+  },
+  {
+    "id": "N100-034",
+    "similitud": 0.774,
+    "jaccard": 0.6,
+    "mas_parecida": "TEST-306"
+  },
+  {
+    "id": "N100-035",
+    "similitud": 0.734,
+    "jaccard": 0.333,
+    "mas_parecida": "RAG-033"
+  },
+  {
+    "id": "N100-036",
+    "similitud": 0.601,
+    "jaccard": 0.214,
+    "mas_parecida": "ESP-075"
+  },
+  {
+    "id": "N100-037",
+    "similitud": 0.605,
+    "jaccard": 0.267,
+    "mas_parecida": "ESP-082"
+  },
+  {
+    "id": "N100-038",
+    "similitud": 0.565,
+    "jaccard": 0.222,
+    "mas_parecida": "ESP-074"
+  },
+  {
+    "id": "N100-039",
+    "similitud": 0.663,
+    "jaccard": 0.364,
+    "mas_parecida": "ESP-097"
+  },
+  {
+    "id": "N100-040",
+    "similitud": 0.675,
+    "jaccard": 0.385,
+    "mas_parecida": "TEST-288"
+  },
+  {
+    "id": "N100-041",
+    "similitud": 0.631,
+    "jaccard": 0.308,
+    "mas_parecida": "TEST-287"
+  },
+  {
+    "id": "N100-042",
+    "similitud": 0.699,
+    "jaccard": 0.385,
+    "mas_parecida": "ESP-091"
+  },
+  {
+    "id": "N100-043",
+    "similitud": 0.622,
+    "jaccard": 0.294,
+    "mas_parecida": "TEST-290"
+  },
+  {
+    "id": "N100-044",
+    "similitud": 0.735,
+    "jaccard": 0.545,
+    "mas_parecida": "RAG-050"
+  },
+  {
+    "id": "N100-045",
+    "similitud": 0.811,
+    "jaccard": 0.385,
+    "mas_parecida": "TEST-299"
+  },
+  {
+    "id": "N100-046",
+    "similitud": 0.779,
+    "jaccard": 0.4,
+    "mas_parecida": "ESP-015"
+  },
+  {
+    "id": "N100-047",
+    "similitud": 0.77,
+    "jaccard": 0.5,
+    "mas_parecida": "TEST-309"
+  },
+  {
+    "id": "N100-048",
+    "similitud": 0.779,
+    "jaccard": 0.5,
+    "mas_parecida": "TEST-309"
+  },
+  {
+    "id": "N100-049",
+    "similitud": 0.667,
+    "jaccard": 0.273,
+    "mas_parecida": "SE-032"
+  },
+  {
+    "id": "N100-050",
+    "similitud": 0.738,
+    "jaccard": 0.273,
+    "mas_parecida": "INT-035"
+  },
+  {
+    "id": "N100-051",
+    "similitud": 0.808,
+    "jaccard": 0.4,
+    "mas_parecida": "TEST-316"
+  },
+  {
+    "id": "N100-052",
+    "similitud": 0.755,
+    "jaccard": 0.444,
+    "mas_parecida": "SE-033"
+  },
+  {
+    "id": "N100-053",
+    "similitud": 0.765,
+    "jaccard": 0.417,
+    "mas_parecida": "TEST-316"
+  },
+  {
+    "id": "N100-054",
+    "similitud": 0.586,
+    "jaccard": 0.385,
+    "mas_parecida": "CMP-013"
+  },
+  {
+    "id": "N100-055",
+    "similitud": 0.522,
+    "jaccard": 0.294,
+    "mas_parecida": "SEM-010"
+  },
+  {
+    "id": "N100-056",
+    "similitud": 0.72,
+    "jaccard": 0.455,
+    "mas_parecida": "TEST-316"
+  },
+  {
+    "id": "N100-057",
+    "similitud": 0.634,
+    "jaccard": 0.455,
+    "mas_parecida": "SE-033"
+  },
+  {
+    "id": "N100-058",
+    "similitud": 0.649,
+    "jaccard": 0.333,
+    "mas_parecida": "TEST-321"
+  },
+  {
+    "id": "N100-059",
+    "similitud": 0.763,
+    "jaccard": 0.6,
+    "mas_parecida": "TEST-341"
+  },
+  {
+    "id": "N100-060",
+    "similitud": 0.723,
+    "jaccard": 0.333,
+    "mas_parecida": "RAG-033"
+  },
+  {
+    "id": "N100-061",
+    "similitud": 0.595,
+    "jaccard": 0.267,
+    "mas_parecida": "ESP-086"
+  },
+  {
+    "id": "N100-062",
+    "similitud": 0.592,
+    "jaccard": 0.357,
+    "mas_parecida": "ESP-082"
+  },
+  {
+    "id": "N100-063",
+    "similitud": 0.557,
+    "jaccard": 0.222,
+    "mas_parecida": "CMP-016"
+  },
+  {
+    "id": "N100-064",
+    "similitud": 0.692,
+    "jaccard": 0.5,
+    "mas_parecida": "ESP-006"
+  },
+  {
+    "id": "N100-065",
+    "similitud": 0.662,
+    "jaccard": 0.385,
+    "mas_parecida": "TEST-323"
+  },
+  {
+    "id": "N100-066",
+    "similitud": 0.617,
+    "jaccard": 0.308,
+    "mas_parecida": "TEST-322"
+  },
+  {
+    "id": "N100-067",
+    "similitud": 0.689,
+    "jaccard": 0.417,
+    "mas_parecida": "RAG-059"
+  },
+  {
+    "id": "N100-068",
+    "similitud": 0.663,
+    "jaccard": 0.294,
+    "mas_parecida": "RAG-059"
+  },
+  {
+    "id": "N100-069",
+    "similitud": 0.722,
+    "jaccard": 0.545,
+    "mas_parecida": "RAG-050"
+  },
+  {
+    "id": "N100-070",
+    "similitud": 0.805,
+    "jaccard": 0.385,
+    "mas_parecida": "TEST-334"
+  },
+  {
+    "id": "N100-071",
+    "similitud": 0.767,
+    "jaccard": 0.4,
+    "mas_parecida": "ESP-015"
+  },
+  {
+    "id": "N100-072",
+    "similitud": 0.761,
+    "jaccard": 0.5,
+    "mas_parecida": "TEST-344"
+  },
+  {
+    "id": "N100-073",
+    "similitud": 0.769,
+    "jaccard": 0.5,
+    "mas_parecida": "TEST-344"
+  },
+  {
+    "id": "N100-074",
+    "similitud": 0.624,
+    "jaccard": 0.273,
+    "mas_parecida": "SE-032"
+  },
+  {
+    "id": "N100-075",
+    "similitud": 0.724,
+    "jaccard": 0.286,
+    "mas_parecida": "INT-035"
+  },
+  {
+    "id": "N100-076",
+    "similitud": 0.768,
+    "jaccard": 0.364,
+    "mas_parecida": "TEST-281"
+  },
+  {
+    "id": "N100-077",
+    "similitud": 0.795,
+    "jaccard": 0.455,
+    "mas_parecida": "RAG-002"
+  },
+  {
+    "id": "N100-078",
+    "similitud": 0.808,
+    "jaccard": 0.545,
+    "mas_parecida": "ESP-101"
+  },
+  {
+    "id": "N100-079",
+    "similitud": 0.604,
+    "jaccard": 0.455,
+    "mas_parecida": "SEM-001"
+  },
+  {
+    "id": "N100-080",
+    "similitud": 0.589,
+    "jaccard": 0.385,
+    "mas_parecida": "SEM-010"
+  },
+  {
+    "id": "N100-081",
+    "similitud": 0.759,
+    "jaccard": 0.5,
+    "mas_parecida": "SE-008"
+  },
+  {
+    "id": "N100-082",
+    "similitud": 0.626,
+    "jaccard": 0.545,
+    "mas_parecida": "SE-033"
+  },
+  {
+    "id": "N100-083",
+    "similitud": 0.652,
+    "jaccard": 0.273,
+    "mas_parecida": "ESP-058"
+  },
+  {
+    "id": "N100-084",
+    "similitud": 0.794,
+    "jaccard": 0.5,
+    "mas_parecida": "ESP-056"
+  },
+  {
+    "id": "N100-085",
+    "similitud": 0.774,
+    "jaccard": 0.455,
+    "mas_parecida": "RAG-033"
+  },
+  {
+    "id": "N100-086",
+    "similitud": 0.642,
+    "jaccard": 0.286,
+    "mas_parecida": "ESP-075"
+  },
+  {
+    "id": "N100-087",
+    "similitud": 0.643,
+    "jaccard": 0.357,
+    "mas_parecida": "ESP-082"
+  },
+  {
+    "id": "N100-088",
+    "similitud": 0.611,
+    "jaccard": 0.294,
+    "mas_parecida": "ESP-082"
+  },
+  {
+    "id": "N100-089",
+    "similitud": 0.694,
+    "jaccard": 0.417,
+    "mas_parecida": "ESP-033"
+  },
+  {
+    "id": "N100-090",
+    "similitud": 0.694,
+    "jaccard": 0.385,
+    "mas_parecida": "RAG-002"
+  },
+  {
+    "id": "N100-091",
+    "similitud": 0.645,
+    "jaccard": 0.4,
+    "mas_parecida": "ESP-012"
+  },
+  {
+    "id": "N100-092",
+    "similitud": 0.727,
+    "jaccard": 0.5,
+    "mas_parecida": "ESP-091"
+  },
+  {
+    "id": "N100-093",
+    "similitud": 0.637,
+    "jaccard": 0.385,
+    "mas_parecida": "ESP-021"
+  },
+  {
+    "id": "N100-094",
+    "similitud": 0.785,
+    "jaccard": 0.556,
+    "mas_parecida": "RAG-050"
+  },
+  {
+    "id": "N100-095",
+    "similitud": 0.822,
+    "jaccard": 0.364,
+    "mas_parecida": "ESP-090"
+  },
+  {
+    "id": "N100-096",
+    "similitud": 0.83,
+    "jaccard": 0.556,
+    "mas_parecida": "ESP-015"
+  },
+  {
+    "id": "N100-097",
+    "similitud": 0.812,
+    "jaccard": 0.667,
+    "mas_parecida": "SE-017"
+  },
+  {
+    "id": "N100-098",
+    "similitud": 0.781,
+    "jaccard": 0.6,
+    "mas_parecida": "SEM-037"
+  },
+  {
+    "id": "N100-099",
+    "similitud": 0.671,
+    "jaccard": 0.364,
+    "mas_parecida": "SE-032"
+  },
+  {
+    "id": "N100-100",
+    "similitud": 0.791,
+    "jaccard": 0.364,
+    "mas_parecida": "INT-035"
+  }
+]
