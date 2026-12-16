@@ -10,9 +10,9 @@
   },
   "fuente_gold": "DATABASE_URL_READONLY; transacción REPEATABLE READ READ ONLY",
   "instantanea": {
-    "fecha_utc_bd": "2026-12-16 04:11:27.15134+00",
+    "fecha_utc_bd": "2026-12-16 04:28:36.278242+00",
     "base": "neondb",
-    "txid_snapshot": "2212870:2212870:",
+    "txid_snapshot": "2213892:2213892:",
     "filas_por_tabla": {
       "sales_order": 179,
       "sales_invoice": 160,
