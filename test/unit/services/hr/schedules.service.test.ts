@@ -47,8 +47,8 @@ import {
   deleteSchedule,
   normalizeSchedule,
   setScheduleEmployees,
-  syncScheduleFromContracts,
   shiftHours,
+  syncScheduleFromContracts,
   updateSchedule,
 } from "@/lib/services/hr/schedules.service";
 
@@ -123,8 +123,20 @@ describe("syncScheduleFromContracts", () => {
     const time = (hour: string) => new Date(`1970-01-01T${hour}:00Z`);
     const shift = { id: 3, name: "Mañana", date, startTime: time("08:00"), endTime: time("16:00") };
     m.contractFindMany.mockResolvedValue([
-      { employeeId: 1, startDate: date, endDate: null, employee: { firstName: "Ana", paternalLastName: "Pérez", leaveRequests: [] }, schedule: [{ weekday: 0, shiftTemplate: shift }] },
-      { employeeId: 2, startDate: date, endDate: null, employee: { firstName: "Luis", paternalLastName: "Ríos", leaveRequests: [] }, schedule: [{ weekday: 0, shiftTemplate: shift }] },
+      {
+        employeeId: 1,
+        startDate: date,
+        endDate: null,
+        employee: { firstName: "Ana", paternalLastName: "Pérez", leaveRequests: [] },
+        schedule: [{ weekday: 0, shiftTemplate: shift }],
+      },
+      {
+        employeeId: 2,
+        startDate: date,
+        endDate: null,
+        employee: { firstName: "Luis", paternalLastName: "Ríos", leaveRequests: [] },
+        schedule: [{ weekday: 0, shiftTemplate: shift }],
+      },
     ]);
     m.shiftFindMany.mockResolvedValueOnce([shift]).mockResolvedValue([]);
     m.linkFindMany.mockResolvedValue([{ employeeId: 1, shiftId: 3 }]);
@@ -134,7 +146,10 @@ describe("syncScheduleFromContracts", () => {
       employeeShift: { findMany: m.linkFindMany, findFirst: vi.fn(), create: m.linkCreate },
     };
 
-    const result = await syncScheduleFromContracts(tx as never, { from: "2099-01-05", to: "2099-01-05" });
+    const result = await syncScheduleFromContracts(tx as never, {
+      from: "2099-01-05",
+      to: "2099-01-05",
+    });
 
     expect(result).toMatchObject({ shifts_created: 0, assignments: 1 });
     expect(m.shiftFindFirst).not.toHaveBeenCalled();

@@ -449,7 +449,10 @@ export async function syncScheduleFromContracts(
     select: { id: true, name: true, date: true, startTime: true, endTime: true },
   });
   const shiftCache = new Map<string, ShiftTimes>(
-    existingShifts.map((shift) => [`${shift.name.toLowerCase()}|${formatDateToIso(shift.date)}`, shift]),
+    existingShifts.map((shift) => [
+      `${shift.name.toLowerCase()}|${formatDateToIso(shift.date)}`,
+      shift,
+    ]),
   );
   const existingLinks = await tx.employeeShift.findMany({
     where: {
