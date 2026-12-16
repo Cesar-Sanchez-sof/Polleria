@@ -108,3 +108,9 @@ eval/**/__pycache__/
 *.v184_backup
 *.v184_compact_backup
 /work/
+
+# Métricas crudas por corrida de la evaluación de estabilidad (se publican depuradas en eval/sql/results/publicado/).
+eval/sql/results/modelo_r_estabilidad/*/metricas_*.json
+eval/sql/results/modelo_r_estabilidad/*/configuracion_ejecucion.json
+eval/sql/results/modelo_r_estabilidad/*/replica_validacion.json
+eval/sql/results/modelo_r_estabilidad/*/benchmark_manifest.json
