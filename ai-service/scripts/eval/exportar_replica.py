@@ -47,7 +47,7 @@ def main() -> int:
            "tablas": {}, "enums": {}, "fks": []}
     with psycopg.connect(dsn(), connect_timeout=15) as conn:
         with conn.transaction():
-            conn.execute("SET TRANSACTION READ ONLY")
+            conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
             assert conn.execute("SHOW transaction_read_only").fetchone()[0] == "on"
             out["exportado"] = conn.execute("SELECT now()::text").fetchone()[0]
             out["wal_lsn"] = conn.execute("SELECT pg_current_wal_lsn()::text").fetchone()[0]
