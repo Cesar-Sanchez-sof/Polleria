@@ -139,7 +139,7 @@ describe("syncScheduleFromContracts", () => {
       },
     ]);
     m.shiftFindMany.mockResolvedValueOnce([shift]).mockResolvedValue([]);
-    m.linkFindMany.mockResolvedValue([{ employeeId: 1, shiftId: 3 }]);
+    m.linkFindMany.mockResolvedValue([{ employeeId: 1, shiftId: 3, shift }]);
     const tx = {
       employmentContract: { findMany: m.contractFindMany },
       shift: { findMany: m.shiftFindMany, findFirst: m.shiftFindFirst, create: m.shiftCreate },
@@ -155,6 +155,43 @@ describe("syncScheduleFromContracts", () => {
     expect(m.shiftFindFirst).not.toHaveBeenCalled();
     expect(tx.employeeShift.findFirst).not.toHaveBeenCalled();
     expect(m.linkCreate).toHaveBeenCalledWith({ data: { employeeId: 2, shiftId: 3 } });
+  });
+
+  it("omite el cruce con un turno nocturno previo sin consultar por cada asignación", async () => {
+    const date = new Date("2099-01-05T00:00:00Z");
+    const time = (hour: string) => new Date(`1970-01-01T${hour}:00Z`);
+    const shift = { id: 3, name: "Mañana", date, startTime: time("08:00"), endTime: time("16:00") };
+    const night = {
+      id: 2,
+      name: "Noche",
+      date: new Date("2099-01-04T00:00:00Z"),
+      startTime: time("22:00"),
+      endTime: time("09:00"),
+    };
+    m.contractFindMany.mockResolvedValue([{
+      employeeId: 1,
+      startDate: date,
+      endDate: null,
+      employee: { firstName: "Ana", paternalLastName: "Pérez", leaveRequests: [] },
+      schedule: [{ weekday: 0, shiftTemplate: shift }],
+    }]);
+    m.shiftFindMany.mockResolvedValue([shift]);
+    m.linkFindMany.mockResolvedValue([{ employeeId: 1, shiftId: 2, shift: night }]);
+    const tx = {
+      employmentContract: { findMany: m.contractFindMany },
+      shift: { findMany: m.shiftFindMany, findFirst: m.shiftFindFirst, create: m.shiftCreate },
+      employeeShift: { findMany: m.linkFindMany, create: m.linkCreate },
+    };
+
+    const result = await syncScheduleFromContracts(tx as never, {
+      from: "2099-01-05",
+      to: "2099-01-05",
+    });
+
+    expect(result.assignments).toBe(0);
+    expect(result.skipped[0].reason).toContain("Noche");
+    expect(m.linkCreate).not.toHaveBeenCalled();
+    expect(m.shiftFindMany).toHaveBeenCalledTimes(1);
   });
 });
 

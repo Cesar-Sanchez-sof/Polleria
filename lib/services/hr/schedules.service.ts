@@ -457,11 +457,26 @@ export async function syncScheduleFromContracts(
   const existingLinks = await tx.employeeShift.findMany({
     where: {
       employeeId: { in: contracts.map((contract) => contract.employeeId) },
-      shift: { date: { gte: from, lte: to } },
+      shift: {
+        date: {
+          gte: new Date(from.getTime() - DAY_MS),
+          lte: new Date(to.getTime() + DAY_MS),
+        },
+      },
     },
-    select: { employeeId: true, shiftId: true },
+    select: {
+      employeeId: true,
+      shiftId: true,
+      shift: { select: { id: true, name: true, date: true, startTime: true, endTime: true } },
+    },
   });
   const assigned = new Set(existingLinks.map((link) => `${link.employeeId}|${link.shiftId}`));
+  const occupied = new Map<number, ShiftTimes[]>();
+  for (const link of existingLinks) {
+    const shifts = occupied.get(link.employeeId) ?? [];
+    shifts.push(link.shift);
+    occupied.set(link.employeeId, shifts);
+  }
   for (let day = fromIso; day <= opts.to; day = addDaysIso(day, 1)) {
     const date = parseUtcDate(day);
     const weekday = weekdayOf(day);
@@ -507,19 +522,26 @@ export async function syncScheduleFromContracts(
         }
         const assignmentKey = `${c.employeeId}|${shift.id}`;
         if (assigned.has(assignmentKey)) continue;
-        try {
-          await verifyNoOverlap(tx, shift, [c.employeeId]);
-        } catch (e) {
+        const candidate = interval(shift);
+        const conflict = (occupied.get(c.employeeId) ?? []).find((other) => {
+          if (other.id === shift.id) return false;
+          const current = interval(other);
+          return candidate.from < current.to && current.from < candidate.to;
+        });
+        if (conflict) {
           result.skipped.push({
             employee: who,
             date: day,
             shift: t.name,
-            reason: e instanceof Error ? e.message : "Se cruza con otro horario",
+            reason: `Se cruza con «${conflict.name}» (${formatTime(conflict.startTime)}–${formatTime(conflict.endTime)}, ${formatDateToIso(conflict.date)})`,
           });
           continue;
         }
         await tx.employeeShift.create({ data: { employeeId: c.employeeId, shiftId: shift.id } });
         assigned.add(assignmentKey);
+        const shifts = occupied.get(c.employeeId) ?? [];
+        shifts.push(shift);
+        occupied.set(c.employeeId, shifts);
         result.assignments++;
       }
     }
