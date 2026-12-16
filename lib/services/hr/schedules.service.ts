@@ -477,6 +477,7 @@ export async function syncScheduleFromContracts(
     shifts.push(link.shift);
     occupied.set(link.employeeId, shifts);
   }
+  const pendingAssignments: { employeeId: number; shiftId: number }[] = [];
   for (let day = fromIso; day <= opts.to; day = addDaysIso(day, 1)) {
     const date = parseUtcDate(day);
     const weekday = weekdayOf(day);
@@ -537,14 +538,20 @@ export async function syncScheduleFromContracts(
           });
           continue;
         }
-        await tx.employeeShift.create({ data: { employeeId: c.employeeId, shiftId: shift.id } });
+        pendingAssignments.push({ employeeId: c.employeeId, shiftId: shift.id });
         assigned.add(assignmentKey);
         const shifts = occupied.get(c.employeeId) ?? [];
         shifts.push(shift);
         occupied.set(c.employeeId, shifts);
-        result.assignments++;
       }
     }
+  }
+  if (pendingAssignments.length > 0) {
+    const created = await tx.employeeShift.createMany({
+      data: pendingAssignments,
+      skipDuplicates: true,
+    });
+    result.assignments = created.count;
   }
   return result;
 }
