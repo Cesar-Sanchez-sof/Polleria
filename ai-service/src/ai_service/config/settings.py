@@ -91,7 +91,7 @@ from pathlib import Path
 from typing import Literal
 
 from ai_service.audit.masking import HMAC_KEY_ENV_VAR, AuditConfigError, load_hmac_key
-from ai_service.sqlgen.profile import DEFAULT_ADAPTER, DEFAULT_MAX_NEW_TOKENS, KNOWN_ADAPTERS
+from ai_service.sqlgen.profile import DEFAULT_ADAPTER, DEFAULT_MAX_NEW_TOKENS, EVAL_ONLY_ADAPTERS, KNOWN_ADAPTERS
 
 ENV_VAR = "AI_SERVICE_ENV"
 HOST_VAR = "AI_SERVICE_HOST"
@@ -469,6 +469,8 @@ def load_service_settings(env: Mapping[str, str], *, dotenv_path: Path | None = 
     if eval_text not in ("", "0", "1"):
         raise ServiceConfigError(f"{EVAL_MODE_VAR} debe ser '1' o no definirse.")
     eval_mode = eval_text == "1"
+    if sqlgen is not None and sqlgen.adapter in EVAL_ONLY_ADAPTERS and not eval_mode:
+        raise ServiceConfigError(f"{SQLGEN_ADAPTER_VAR}: el modelo base sin adaptador solo se admite con {EVAL_MODE_VAR}=1.")
     real_text = _read(env, EVAL_REAL_DATA_VAR)
     if real_text not in ("", "0", "1"):
         raise ServiceConfigError(f"{EVAL_REAL_DATA_VAR} debe ser '1' o no definirse.")
@@ -798,7 +800,7 @@ def _load_sqlgen_settings(
         raise ServiceConfigError(f"{SQLGEN_TIMEOUT_VAR} debe ser un número de segundos entre 1 y 300.")
 
     adapter = _read(env, SQLGEN_ADAPTER_VAR, DEFAULT_ADAPTER)
-    if adapter not in KNOWN_ADAPTERS:
+    if adapter not in KNOWN_ADAPTERS | EVAL_ONLY_ADAPTERS:
         raise ServiceConfigError(f"{SQLGEN_ADAPTER_VAR} no es un adaptador conocido.")
 
     return SqlGenSettings(url=url, token=token, timeout_s=float(timeout_text), adapter=adapter)

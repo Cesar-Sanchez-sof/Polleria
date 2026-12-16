@@ -20,7 +20,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
-from ai_service.sqlgen.profile import KNOWN_ADAPTERS, PROFILE_ID, TRAINING_MAX_LENGTH
+from ai_service.sqlgen.profile import EVAL_ONLY_ADAPTERS, KNOWN_ADAPTERS, PROFILE_ID, TRAINING_MAX_LENGTH
 from ai_service.sqlgen.prompt import MAX_USER_CONTENT_CHARS
 
 WIRE_CONTRACT = "xiyan-sqlgen/1"
@@ -59,7 +59,7 @@ class GenerateRequest(WireModel):
     @field_validator("adapter")
     @classmethod
     def _known_adapter(cls, value: str) -> str:
-        if value not in KNOWN_ADAPTERS:
+        if value not in KNOWN_ADAPTERS | EVAL_ONLY_ADAPTERS:
             raise ValueError("Adaptador no reconocido.")
         return value
 

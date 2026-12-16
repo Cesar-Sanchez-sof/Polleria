@@ -81,6 +81,16 @@ Resultado esperado (media ± DE de las 7 corridas): EX oficial 81,88 ± 0,99 · 
 
 Quien tenga los archivos crudos locales puede regenerar la publicación (sin argumentos) o comprobar que coincide byte a byte (`--verificar`). Esos archivos no se publican porque contienen filas de la base, trazas y grabaciones del intérprete.
 
+### Asistente híbrido sin el adaptador QLoRA (ablación)
+
+Está en [`eval/sql/results/publicado/modelo_r_350_sin_adaptador/`](../../eval/sql/results/publicado/modelo_r_350_sin_adaptador/README.md), con su reporte PDF. Es la corrida `control` frente a la misma corrida con XiYanSQL sin el adaptador v1.7, sobre los mismos 350 casos, con las mismas interpretaciones y la misma réplica. Para recalcular las cifras:
+
+```bash
+python ai-service/scripts/eval/exportar_modelo_r_sin_adaptador.py --recalcular
+```
+
+Resultado esperado (QLoRA v1.7 frente a sin adaptador): EX oficial 82,00 frente a 70,57 % (McNemar p = 1,1·10⁻¹⁰) · EX réplica 84,00 frente a 76,00 % · VES 81,80 frente a 71,27 · R-VES 77,33 frente a 68,24 · TS 66,29 frente a 48,86 %.
+
 ### Agentes Groq y Gemini
 
 Los informes por caso, con EX y VES de cada pregunta, están en `test/agents/text-to-sql/reports/`. Se generan con `test/agents/text-to-sql/evaluate_agents.py`.
@@ -120,6 +130,16 @@ Requisitos:
 - La réplica congelada de PostgreSQL 16, preparada con `eval/sql/results/modelo_r_comparacion_robust/preparar_replica_congelada.py`.
 
 El costo aproximado es de US$ 0,25 de OpenAI por corrida. Las rutas de WSL de los scripts son las de la máquina del proyecto; hay que ajustarlas si se usa otra.
+
+### Modelo R sin el adaptador QLoRA
+
+`experimento_sin_adaptador.py` (en la misma carpeta) arranca XiYanSQL con `iniciar_xiyan.ps1 -Adaptador base`. En ese modo se carga el modelo base con el tokenizador y la plantilla de v1.7, pero sin sus pesos QLoRA, y solo se acepta con `AI_SERVICE_EVAL_MODE=1`. Luego ejecuta los 350 casos reproduciendo en modo estricto las interpretaciones de `corrida_1`, así que no tiene costo de OpenAI. Al final calcula las métricas igual que `metricas_wsl.sh` y la comparación frente al `control`.
+
+- `ejecutar`: hace la corrida completa.
+- `rehacer`: repite solo los casos sin HTTP 200.
+- `comparar`: solo compara.
+
+Después, `scripts/eval/exportar_modelo_r_sin_adaptador.py` genera el CSV, el `resumen.json` y el PDF publicados.
 
 ### Agentes Groq y Gemini
 

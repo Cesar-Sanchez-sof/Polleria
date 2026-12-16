@@ -24,7 +24,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
 
-from ai_service.sqlgen.profile import BASE_MODEL_ID
+from ai_service.sqlgen.profile import BASE_MODEL_ID, BASE_WITHOUT_ADAPTER
 from ai_service.sqlgen.prompt import IM_END, STOP_TOKENS, render_chatml
 
 from inference_server.config import ServerSettings
@@ -121,7 +121,10 @@ class TransformersEngine:
             dtype=torch.bfloat16,
             low_cpu_mem_usage=True,
         )
-        model = PeftModel.from_pretrained(base, str(adapter_dir), is_trainable=False)
+        if self._settings.adapter_id == BASE_WITHOUT_ADAPTER:
+            model = base  # línea base experimental: mismo tokenizador, plantilla y cuantización, sin QLoRA
+        else:
+            model = PeftModel.from_pretrained(base, str(adapter_dir), is_trainable=False)
         model.eval()
         self._torch, self._tokenizer, self._model, self._stop_ids = torch, tokenizer, model, stop_ids
 

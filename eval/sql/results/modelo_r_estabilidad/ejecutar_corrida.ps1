@@ -3,8 +3,11 @@
 #   -Grabar <archivo>          graba interpretaciones (corrida 1, para el control)
 #   -Reproducir <archivo>      reproduce en modo ESTRICTO las interpretaciones grabadas (control; sin llamadas nuevas)
 #   -ConExplicacion            usa la explicación generativa real (solo en la prueba de humo)
+#   -Adaptador <id>            adaptador que debe servir XiYanSQL (por defecto QLoRA v1.7; xiyansql_base_sin_adaptador
+#                              = experimento del modelo base sin QLoRA, con iniciar_xiyan.ps1 -Adaptador base)
 param([Parameter(Mandatory)][string]$Corrida, [Parameter(Mandatory)][string]$Entrada, [string]$Grabar = '',
-      [string]$Reproducir = '', [switch]$ConExplicacion)
+      [string]$Reproducir = '', [switch]$ConExplicacion,
+      [ValidateSet('xiyansql_v17_json_v10_balanced_full', 'xiyansql_base_sin_adaptador')][string]$Adaptador = 'xiyansql_v17_json_v10_balanced_full')
 $ErrorActionPreference = 'Stop'
 # Ampliacion corregida por el usuario: 7 corridas principales en total y presupuesto adicional de US$ 0,60.
 if ($Corrida -match '^corrida_(\d+)$' -and [int]$Matches[1] -ge 8) { Write-Output 'LIMITE: solo 7 corridas principales'; exit 5 }
@@ -29,7 +32,7 @@ $env:PYTHONPATH = 'src'; $env:PYTHONUTF8 = '1'
 $env:AI_SERVICE_ENV = 'development'; $env:AI_SERVICE_PORT = '8002'
 $env:AI_SERVICE_EVAL_MODE = '1'; $env:AI_SERVICE_EVAL_REAL_DATA = '1'; $env:AI_SERVICE_EVAL_ALLOWED_USER_IDS = '1'
 $env:AI_SERVICE_DIAGNOSTICS = '1'
-$env:AI_SQL_GENERATOR = 'xiyansql'; $env:AI_SQLGEN_URL = 'http://127.0.0.1:8011'; $env:AI_SQLGEN_ADAPTER = 'xiyansql_v17_json_v10_balanced_full'
+$env:AI_SQL_GENERATOR = 'xiyansql'; $env:AI_SQLGEN_URL = 'http://127.0.0.1:8011'; $env:AI_SQLGEN_ADAPTER = $Adaptador
 $env:AI_SQL_EXECUTOR = 'postgres_readonly'; $env:AI_LLM_PROVIDER = 'openai'
 $env:AI_SQLGEN_TIMEOUT_S = '15'; $env:AI_LLM_TIMEOUT_S = '15'; $env:AI_LLM_REASONING_EFFORT = 'low'
 $env:AI_LLM_PRICE_INPUT_PER_1K_USD = '0.00011'; $env:AI_LLM_PRICE_OUTPUT_PER_1K_USD = '0.00055'

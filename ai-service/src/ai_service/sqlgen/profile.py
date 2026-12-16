@@ -44,3 +44,7 @@ ALTERNATIVE_ADAPTER = "xiyansql_v171_json_v10_semantic_full"
 # v2.1 (exploratorio, 784 ejemplos / 196 pasos): misma receta, base, contrato 1.0 y plantilla que v1.7.
 V21_ADAPTER = "xiyansql_v21_struct_qv_constant_s42_exploratorio"
 KNOWN_ADAPTERS: frozenset[str] = frozenset({DEFAULT_ADAPTER, ALTERNATIVE_ADAPTER, V21_ADAPTER})
+# Línea base experimental (solo evaluación): el modelo base sin QLoRA, con el tokenizador y la plantilla de un
+# adaptador conocido. Nunca es un adaptador de producción: ai-service lo exige con AI_SERVICE_EVAL_MODE=1.
+BASE_WITHOUT_ADAPTER = "xiyansql_base_sin_adaptador"
+EVAL_ONLY_ADAPTERS: frozenset[str] = frozenset({BASE_WITHOUT_ADAPTER})
