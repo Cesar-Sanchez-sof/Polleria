@@ -48,6 +48,6 @@ Para comprobar las cifras solo con estos archivos:
 python ai-service/scripts/eval/exportar_modelo_r_sin_adaptador.py --recalcular
 ```
 
-El modo sin adaptador (`xiyansql_base_sin_adaptador`) solo se acepta con `AI_SERVICE_EVAL_MODE=1`. El servicio de inferencia lo arranca con `scripts/perf/iniciar_xiyan.ps1 -Adaptador base`.
+El modo sin adaptador (`xiyansql_base_sin_adaptador`) solo se acepta con `AI_SERVICE_EVAL_MODE=1`. El servicio de inferencia lo arranca con `scripts/perf/iniciar_xiyan.ps1 -Adaptador sin_adaptador`. (`-Adaptador base` es otro modo sin QLoRA, `xiyansql_base_sin_lora`, que toma el tokenizador del modelo base.)
 
 No se publican filas de PostgreSQL, respuestas en texto, cifras, grabaciones de OpenAI ni rutas locales.

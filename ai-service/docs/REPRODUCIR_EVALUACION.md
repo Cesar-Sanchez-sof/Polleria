@@ -151,7 +151,7 @@ El costo aproximado es de US$ 0,25 de OpenAI por corrida. Las rutas de WSL de lo
 
 ### Modelo R sin el adaptador QLoRA
 
-`experimento_sin_adaptador.py` (en la misma carpeta) arranca XiYanSQL con `iniciar_xiyan.ps1 -Adaptador base`. En ese modo se carga el modelo base con el tokenizador y la plantilla de v1.7, pero sin sus pesos QLoRA, y solo se acepta con `AI_SERVICE_EVAL_MODE=1`. Luego ejecuta los 350 casos reproduciendo en modo estricto las interpretaciones de `corrida_1`, así que no tiene costo de OpenAI. Al final calcula las métricas igual que `metricas_wsl.sh` y la comparación frente al `control`.
+`experimento_sin_adaptador.py` (en la misma carpeta) arranca XiYanSQL con `iniciar_xiyan.ps1 -Adaptador sin_adaptador` (`xiyansql_base_sin_adaptador`). En ese modo se carga el modelo base con el tokenizador y la plantilla de v1.7, pero sin sus pesos QLoRA, y solo se acepta con `AI_SERVICE_EVAL_MODE=1`. Luego ejecuta los 350 casos reproduciendo en modo estricto las interpretaciones de `corrida_1`, así que no tiene costo de OpenAI. Al final calcula las métricas igual que `metricas_wsl.sh` y la comparación frente al `control`. El modo `-Adaptador base` (`xiyansql_base_sin_lora`, añadido para `eval/modelo_r_100_nuevas/ejecutar_model_r_100.ps1`) también sirve el modelo sin QLoRA, pero toma el tokenizador de la caché del modelo base; los dos son solo de evaluación.
 
 - `ejecutar`: hace la corrida completa.
 - `rehacer`: repite solo los casos sin HTTP 200.

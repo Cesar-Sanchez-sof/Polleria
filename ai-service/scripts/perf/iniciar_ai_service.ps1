@@ -21,7 +21,7 @@ param(
     [Parameter(Mandatory = $true)][ValidatePattern('^\d+(,\d+)*$')][string]$UsuarioEvaluador,   # uno o varios ids: 1 o 1,90001,90002
     [switch]$Cache,
     [ValidateSet('minimal', 'low', 'medium', 'high')][string]$ExplainEffort = 'minimal',
-    [ValidateSet('v17', 'v21')][string]$Adaptador = 'v17',   # debe coincidir con el de iniciar_xiyan.ps1
+    [ValidateSet('v17', 'v21', 'base')][string]$Adaptador = 'v17',   # debe coincidir con el de iniciar_xiyan.ps1
     [ValidateSet('estable', 'final')][string]$Perfil = 'estable',
     [string[]]$Componentes = @(),   # solo con -Perfil final; vacío = todos
     [switch]$SoloVerificar
@@ -61,7 +61,7 @@ $env:AI_SERVICE_EVAL_ALLOWED_USER_IDS = "$UsuarioEvaluador"
 $env:AI_SERVICE_DIAGNOSTICS = '1'
 $env:AI_SQL_GENERATOR = 'xiyansql'
 $env:AI_SQLGEN_URL = 'http://127.0.0.1:8011'
-$env:AI_SQLGEN_ADAPTER = if ($Adaptador -eq 'v21') { 'xiyansql_v21_struct_qv_constant_s42_exploratorio' } else { 'xiyansql_v17_json_v10_balanced_full' }
+$env:AI_SQLGEN_ADAPTER = if ($Adaptador -eq 'v21') { 'xiyansql_v21_struct_qv_constant_s42_exploratorio' } elseif ($Adaptador -eq 'base') { 'xiyansql_base_sin_lora' } else { 'xiyansql_v17_json_v10_balanced_full' }
 $env:AI_SQL_EXECUTOR = 'postgres_readonly'
 $env:AI_LLM_PROVIDER = 'openai'
 $env:AI_SQLGEN_TIMEOUT_S = '15'

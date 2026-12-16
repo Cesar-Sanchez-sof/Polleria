@@ -1,10 +1,10 @@
 """Motores de inferencia. Importar este módulo **no** importa ``torch`` ni ``transformers``.
 
 :class:`TransformersEngine` reproduce la carga de ``check_model.py`` del proyecto de entrenamiento
-(NF4, doble cuantización, cómputo bf16, ``device_map={"": 0}``, ``local_files_only``) y aplica el
-adaptador LoRA con PEFT en modo inferencia. Antes de quedar listo comprueba que:
+(NF4, doble cuantización, cómputo bf16, ``device_map={"": 0}``, ``local_files_only``). Puede cargar
+el adaptador LoRA con PEFT o ejecutar el mismo modelo base sin instanciar PEFT. Antes de quedar listo comprueba que:
 
-- el adaptador declara el modelo base esperado y es LoRA;
+- cuando hay adaptador, declara el modelo base esperado y es LoRA;
 - ``tokenizer.apply_chat_template`` coincide exactamente con ``render_chatml`` (plantilla del
   entrenamiento) y el ``eos_token`` es ``<|im_end|>``;
 - hay GPU CUDA (no se ejecuta un 7B en CPU).
@@ -24,7 +24,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
 
-from ai_service.sqlgen.profile import BASE_MODEL_ID, BASE_WITHOUT_ADAPTER
+from ai_service.sqlgen.profile import BASE_MODEL_ID, BASE_MODEL_ONLY, EVAL_ONLY_ADAPTERS
 from ai_service.sqlgen.prompt import IM_END, STOP_TOKENS, render_chatml
 
 from inference_server.config import ServerSettings
@@ -82,20 +82,24 @@ class TransformersEngine:
         os.environ["HF_HUB_OFFLINE"] = "1"
         os.environ["TRANSFORMERS_OFFLINE"] = "1"
         import torch
-        from peft import PeftModel
         from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
         if not torch.cuda.is_available():
             raise EngineError("CUDA_UNAVAILABLE")
-        adapter_dir = Path(self._settings.adapter_dir)
-        try:
-            adapter_config = json.loads((adapter_dir / "adapter_config.json").read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            raise EngineError("ADAPTER_NOT_READABLE") from None
-        if adapter_config.get("base_model_name_or_path") != BASE_MODEL_ID or adapter_config.get("peft_type") != "LORA":
-            raise EngineError("ADAPTER_INCOMPATIBLE")
-
-        tokenizer = AutoTokenizer.from_pretrained(str(adapter_dir), local_files_only=True)
+        adapter_dir = Path(self._settings.adapter_dir) if self._settings.adapter_dir else None
+        if self.adapter == BASE_MODEL_ONLY:
+            tokenizer = AutoTokenizer.from_pretrained(
+                BASE_MODEL_ID, cache_dir=self._settings.hf_hub_cache, local_files_only=True
+            )
+        else:
+            try:
+                assert adapter_dir is not None
+                adapter_config = json.loads((adapter_dir / "adapter_config.json").read_text(encoding="utf-8"))
+            except (AssertionError, OSError, ValueError):
+                raise EngineError("ADAPTER_NOT_READABLE") from None
+            if adapter_config.get("base_model_name_or_path") != BASE_MODEL_ID or adapter_config.get("peft_type") != "LORA":
+                raise EngineError("ADAPTER_INCOMPATIBLE")
+            tokenizer = AutoTokenizer.from_pretrained(str(adapter_dir), local_files_only=True)
         probe = "probe"
         rendered = tokenizer.apply_chat_template(
             [{"role": "user", "content": probe}], tokenize=False, add_generation_prompt=True
@@ -121,9 +125,12 @@ class TransformersEngine:
             dtype=torch.bfloat16,
             low_cpu_mem_usage=True,
         )
-        if self._settings.adapter_id == BASE_WITHOUT_ADAPTER:
-            model = base  # línea base experimental: mismo tokenizador, plantilla y cuantización, sin QLoRA
+        if self.adapter in EVAL_ONLY_ADAPTERS:
+            model = base  # mismo modelo, cuantización y plantilla, sin QLoRA (solo evaluación)
         else:
+            from peft import PeftModel
+
+            assert adapter_dir is not None
             model = PeftModel.from_pretrained(base, str(adapter_dir), is_trainable=False)
         model.eval()
         self._torch, self._tokenizer, self._model, self._stop_ids = torch, tokenizer, model, stop_ids

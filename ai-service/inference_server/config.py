@@ -7,11 +7,11 @@ Variables (solo se leen estas):
 - ``XIYAN_SERVER_PORT``: por defecto ``8011``; entre 1024 y 65535.
 - ``XIYAN_SERVER_TOKEN``: hexadecimal de al menos 32 bytes; el mismo valor que ``AI_SQLGEN_TOKEN``
   en ``ai-service``. Nunca se versiona.
-- ``XIYAN_ADAPTER_ID``: uno de los adaptadores conocidos (por defecto el de v17 balanced).
+- ``XIYAN_ADAPTER_ID``: uno de los adaptadores conocidos o ``xiyansql_base_sin_lora`` (modelo base sin PEFT).
 - ``XIYAN_ADAPTER_DIR``: ruta **absoluta** del directorio del adaptador; su nombre debe coincidir
-  con ``XIYAN_ADAPTER_ID``. Con ``XIYAN_ADAPTER_ID=xiyansql_base_sin_adaptador`` (línea base experimental,
-  solo evaluación) es un adaptador conocido del que solo se usan tokenizador y plantilla: el modelo base
-  se sirve sin pesos QLoRA.
+  con ``XIYAN_ADAPTER_ID``. Los modos sin QLoRA (solo evaluación) sirven el modelo base sin pesos LoRA:
+  con ``xiyansql_base_sin_adaptador`` el directorio debe ser un adaptador conocido, del que solo se usan
+  tokenizador y plantilla; con ``xiyansql_base_sin_lora`` no se necesita directorio.
 - ``HF_HUB_CACHE``: ruta **absoluta** de la caché local de Hugging Face con el modelo base.
 
 Rendimiento (reversibles; por defecto, el comportamiento previo):
@@ -33,7 +33,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import PurePosixPath
 
-from ai_service.sqlgen.profile import BASE_WITHOUT_ADAPTER, DEFAULT_ADAPTER, KNOWN_ADAPTERS
+from ai_service.sqlgen.profile import BASE_MODEL_ONLY, BASE_WITHOUT_ADAPTER, DEFAULT_ADAPTER, EVAL_ONLY_ADAPTERS, KNOWN_ADAPTERS
 
 ENV_VAR = "XIYAN_SERVER_ENV"
 HOST_VAR = "XIYAN_SERVER_HOST"
@@ -117,14 +117,14 @@ def load_server_settings(env: Mapping[str, str]) -> ServerSettings:
         raise ServerConfigError(f"{TOKEN_VAR} es obligatorio y debe tener al menos {MIN_TOKEN_BYTES} bytes.")
 
     adapter_id = _read(env, ADAPTER_ID_VAR, DEFAULT_ADAPTER)
-    if adapter_id not in KNOWN_ADAPTERS | {BASE_WITHOUT_ADAPTER}:
+    if adapter_id not in KNOWN_ADAPTERS | EVAL_ONLY_ADAPTERS:
         raise ServerConfigError(f"{ADAPTER_ID_VAR} no es un adaptador conocido.")
-    adapter_dir = _absolute_path(env, ADAPTER_DIR_VAR)
+    adapter_dir = "" if adapter_id == BASE_MODEL_ONLY else _absolute_path(env, ADAPTER_DIR_VAR)
     if adapter_id == BASE_WITHOUT_ADAPTER:
-        # Línea base experimental: el directorio solo aporta tokenizador y plantilla; sus pesos no se cargan.
+        # El directorio solo aporta tokenizador y plantilla; sus pesos no se cargan.
         if PurePosixPath(adapter_dir).name not in KNOWN_ADAPTERS:
             raise ServerConfigError(f"{ADAPTER_DIR_VAR} debe ser un adaptador conocido (tokenizador y plantilla).")
-    elif PurePosixPath(adapter_dir).name != adapter_id:
+    elif adapter_dir and PurePosixPath(adapter_dir).name != adapter_id:
         raise ServerConfigError(f"{ADAPTER_DIR_VAR} no corresponde a {ADAPTER_ID_VAR}.")
     hf_hub_cache = _absolute_path(env, HF_CACHE_VAR)
 

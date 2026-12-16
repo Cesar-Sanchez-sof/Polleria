@@ -10,9 +10,9 @@
   },
   "fuente_gold": "DATABASE_URL_READONLY; transacción REPEATABLE READ READ ONLY",
   "instantanea": {
-    "fecha_utc_bd": "2026-12-16 02:54:04.154493+00",
+    "fecha_utc_bd": "2026-12-16 04:33:19.215069+00",
     "base": "neondb",
-    "txid_snapshot": "2208769:2208769:",
+    "txid_snapshot": "2213899:2213899:",
     "filas_por_tabla": {
       "sales_order": 179,
       "sales_invoice": 160,
@@ -24,6 +24,48 @@
       "cash_session": 88,
       "journal_entry": 788,
       "journal_entry_detail": 1846
+    },
+    "tablas_accesibles_sha256": {
+      "cash_movement": {
+        "filas": 21,
+        "sha256": "a708f20d82b6d246a98364018f097a386a13d16619449c1a178c50ab534c7669"
+      },
+      "dining_table": {
+        "filas": 14,
+        "sha256": "a76a77bc2abbb7baf393ee85faadf6ab613ae6db850f24c45b71e2c8c0f6ea13"
+      },
+      "inventory_movement": {
+        "filas": 459,
+        "sha256": "22ce0dcf2d97ddfd85476ec7d5fd1610f54db6dc1db8352719a290d09404cb48"
+      },
+      "journal_entry_detail": {
+        "filas": 1846,
+        "sha256": "6a7119baef98d14f952eb85e986e51b676ebca83e1e3b5f700a764bbedadd187"
+      },
+      "payment_type": {
+        "filas": 6,
+        "sha256": "ef452212fd70c9931b7be43552f2ce1bd852efaa8c486d4735b05cbbe3cf9385"
+      },
+      "product_recipe": {
+        "filas": 17,
+        "sha256": "0a6344218d9c72cc918eb802ad306b4320d3c5b526d2092e99df5c95ae3dc939"
+      },
+      "purchase_payment": {
+        "filas": 122,
+        "sha256": "7f0fba315bfefdcdaac3ffafe3371097fea20877f5f52c86e80044798cee1954"
+      },
+      "sales_order": {
+        "filas": 179,
+        "sha256": "b344e6f902f7b477ee0fc15194c19986b1da0f665c9db8beab25e4410a99b0fc"
+      },
+      "sales_payment": {
+        "filas": 173,
+        "sha256": "d0e9bc17b891923a2868963a02be5e5eda2c285127c8e4f917b6ca70fe660d4f"
+      },
+      "transformation_item": {
+        "filas": 41,
+        "sha256": "0f386e0d447d0ea615c14dabd25f702c9a788aa28581f72b4a6e13d0eb2b53bf"
+      }
     }
   },
   "control": {

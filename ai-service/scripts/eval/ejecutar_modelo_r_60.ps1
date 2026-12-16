@@ -2,7 +2,7 @@
 # (-Modo optimizado -UsuarioEvaluador 1 -ExplainEffort low, sin caché) y ejecuta el lote en proceso.
 #   powershell -ExecutionPolicy Bypass -File scripts\eval\ejecutar_modelo_r_60.ps1 [-Solo TEST-001]
 #   ... -Salida modelo_r_v17_350 -Entrada casos_350_entrada.json -Resultados resultados_350.jsonl   (lote de 350)
-param([string]$Solo = '', [ValidateSet('v17', 'v21')][string]$Adaptador = 'v17', [string]$Salida = 'modelo_r_60',
+param([string]$Solo = '', [ValidateSet('v17', 'v21', 'base')][string]$Adaptador = 'v17', [string]$Salida = 'modelo_r_60',
       [string]$Entrada = '', [string]$Resultados = 'resultados_60.jsonl')
 $ErrorActionPreference = 'Stop'
 $servicio = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
@@ -24,7 +24,7 @@ $env:AI_SERVICE_ENV = 'development'; $env:AI_SERVICE_PORT = '8002'
 $env:AI_SERVICE_EVAL_MODE = '1'; $env:AI_SERVICE_EVAL_REAL_DATA = '1'; $env:AI_SERVICE_EVAL_ALLOWED_USER_IDS = '1'
 $env:AI_SERVICE_DIAGNOSTICS = '1'
 $env:AI_SQL_GENERATOR = 'xiyansql'; $env:AI_SQLGEN_URL = 'http://127.0.0.1:8011'
-$env:AI_SQLGEN_ADAPTER = if ($Adaptador -eq 'v21') { 'xiyansql_v21_struct_qv_constant_s42_exploratorio' } else { 'xiyansql_v17_json_v10_balanced_full' }
+$env:AI_SQLGEN_ADAPTER = if ($Adaptador -eq 'v21') { 'xiyansql_v21_struct_qv_constant_s42_exploratorio' } elseif ($Adaptador -eq 'base') { 'xiyansql_base_sin_lora' } else { 'xiyansql_v17_json_v10_balanced_full' }
 $env:AI_SQL_EXECUTOR = 'postgres_readonly'; $env:AI_LLM_PROVIDER = 'openai'
 $env:AI_SQLGEN_TIMEOUT_S = '15'; $env:AI_LLM_TIMEOUT_S = '15'; $env:AI_LLM_REASONING_EFFORT = 'low'
 $env:AI_LLM_PRICE_INPUT_PER_1K_USD = '0.00011'; $env:AI_LLM_PRICE_OUTPUT_PER_1K_USD = '0.00055'

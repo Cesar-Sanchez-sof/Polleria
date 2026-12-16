@@ -167,7 +167,7 @@ def todo() -> int:
             if correr(nombre, extra) == "presupuesto":
                 break
         detener_xiyan()
-        iniciar_xiyan("base")
+        iniciar_xiyan("sin_adaptador")
         correr("sin_adaptador", ["-Reproducir", str(HERE / "corrida_1" / "llm_grabado.jsonl"), "-Adaptador", BASE])
         nuevas = HERE / "sin_adaptador" / "llm_nuevas_no_esperadas.jsonl"
         log(f"sin_adaptador: interpretaciones no grabadas = {'SÍ' if nuevas.exists() else 'ninguna'}")

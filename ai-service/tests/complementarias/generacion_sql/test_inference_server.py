@@ -92,6 +92,10 @@ class ServerConfigTests(GuardedTestCase):
         settings = load_server_settings(server_env(**{ADAPTER_ID_VAR: "xiyansql_base_sin_adaptador"}))
         self.assertEqual(settings.adapter_id, "xiyansql_base_sin_adaptador")
 
+    def test_base_model_only_needs_no_adapter_directory(self) -> None:
+        settings = load_server_settings(server_env(**{ADAPTER_ID_VAR: "xiyansql_base_sin_lora", ADAPTER_DIR_VAR: ""}))
+        self.assertEqual((settings.adapter_id, settings.adapter_dir), ("xiyansql_base_sin_lora", ""))
+
     def test_rejections(self) -> None:
         cases = {
             "entorno": {ENV_VAR: "production"},

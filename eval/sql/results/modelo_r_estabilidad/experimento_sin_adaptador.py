@@ -4,7 +4,7 @@ Comparación justa con la corrida ``control`` de la evaluación de estabilidad; 
 - mismas interpretaciones: reproducción ESTRICTA de ``corrida_1/llm_grabado.jsonl`` (ninguna llamada a OpenAI);
 - misma réplica congelada (127.0.0.1:5455, solo lectura), perfil ``final``, Gold, evaluador, VES/R-VES y TS;
 - mismo modelo base, cuantización NF4, tokenizador, plantilla y decodificación greedy; sin pesos QLoRA
-  (``iniciar_xiyan.ps1 -Adaptador base`` → ``xiyansql_base_sin_adaptador``).
+  (``iniciar_xiyan.ps1 -Adaptador sin_adaptador`` → ``xiyansql_base_sin_adaptador``).
 
 Uso:  .venv\\Scripts\\python.exe ..\\eval\\sql\\results\\modelo_r_estabilidad\\experimento_sin_adaptador.py [ejecutar|comparar|rehacer]
 Salida: sin_adaptador/ (archivos locales, no versionados) y sin_adaptador/comparacion_vs_control.json
@@ -51,7 +51,7 @@ def iniciar():
     log = o.HERE / "xiyan_sin_adaptador.log"
     inicio = log.stat().st_size if log.exists() else 0  # el registro se acumula: solo cuenta lo de este arranque
     subprocess.Popen(["powershell", "-ExecutionPolicy", "Bypass", "-File", str(o.SVC / "scripts/perf/iniciar_xiyan.ps1"),
-                      "-Adaptador", "base", "-Warmup", "-QueueWait", "10"], cwd=o.SVC, stdout=open(log, "a"),
+                      "-Adaptador", "sin_adaptador", "-Warmup", "-QueueWait", "10"], cwd=o.SVC, stdout=open(log, "a"),
                      stderr=subprocess.STDOUT)
     for _ in range(120):
         time.sleep(5)
