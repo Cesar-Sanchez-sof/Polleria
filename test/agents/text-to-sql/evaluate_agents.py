@@ -183,7 +183,7 @@ class GroqQuotaLimiter:
             )
 
 
-def load_cases(path: Path = CASES_FILE) -> list[dict[str, Any]]:
+def load_cases(path: Path = CASES_FILE, references_path: Path | None = None) -> list[dict[str, Any]]:
     """Load cases from the generated suite or a simple list-based JSON file."""
     with path.open(encoding="utf-8") as file:
         data = json.load(file)
@@ -192,23 +192,47 @@ def load_cases(path: Path = CASES_FILE) -> list[dict[str, Any]]:
     if not isinstance(cases, list) or not cases:
         raise ValueError(f"{path} debe contener una lista no vacía de casos o una clave 'casos'.")
 
+    references = None
+    if references_path is not None:
+        reference_data = json.loads(references_path.read_text(encoding="utf-8"))
+        reference_cases = reference_data.get("casos") if isinstance(reference_data, dict) else reference_data
+        if not isinstance(reference_cases, list):
+            raise ValueError(f"{references_path} debe contener una lista de referencias.")
+        references = {case["id"]: case for case in reference_cases}
+        if len(references) != len(reference_cases):
+            raise ValueError(f"{references_path} contiene IDs duplicados.")
+
     normalized = []
     for index, case in enumerate(cases, start=1):
         if not isinstance(case, dict):
             raise ValueError(f"El caso {index} no es un objeto JSON.")
         question = case.get("pregunta") or case.get("question") or case.get("query")
         expected_sql = case.get("sql_gold") or case.get("gold_sql") or case.get("expected_sql")
+        reference = references.get(case.get("id")) if references is not None else None
+        if reference is not None:
+            if reference.get("pregunta") != question or not reference.get("sql_referencia"):
+                raise ValueError(f"La referencia de {case.get('id')} no coincide con la pregunta.")
+            expected_sql = reference["sql_referencia"]
         if not isinstance(question, str) or not question.strip():
             raise ValueError(f"El caso {index} no tiene pregunta/query válida.")
         if not isinstance(expected_sql, str) or not expected_sql.strip():
             raise ValueError(f"El caso {index} no tiene SQL de referencia válido.")
-        normalized.append(
-            {
+        normalized_case = {
                 "id": case.get("id", f"case-{index:03d}"),
                 "question": question.strip(),
                 "expected_sql": expected_sql.strip(),
             }
-        )
+        for field in ("modulo", "dificultad"):
+            if isinstance(case.get(field), str):
+                normalized_case[field] = case[field]
+        if reference is not None:
+            columns, rows = reference.get("columnas"), reference.get("filas")
+            if not isinstance(columns, list) or not isinstance(rows, list):
+                raise ValueError(f"La referencia de {case.get('id')} no contiene filas Gold.")
+            normalized_case["_frozen_gold_rows"] = [dict(zip(columns, row, strict=True)) for row in rows]
+        normalized.append(normalized_case)
+    if references is not None and {case["id"] for case in normalized} != set(references):
+        raise ValueError("Los IDs de preguntas y referencias no coinciden.")
     return normalized
 
 
@@ -297,6 +321,22 @@ def execution_results_match(
     return True
 
 
+def execution_results_match_strict(
+    gold_rows: list[dict[str, Any]],
+    generated_columns: list[str],
+    generated_rows: list[dict[str, Any]],
+) -> bool:
+    """Strict EX for sealed sets: same columns and row-value multisets, ignoring labels and row order."""
+    if len(gold_rows) != len(generated_rows):
+        return False
+    gold_columns = len(gold_rows[0]) if gold_rows else len(generated_columns)
+    if gold_columns != len(generated_columns):
+        return False
+    gold = Counter(tuple(_canonical_value(value) for value in row.values()) for row in gold_rows)
+    generated = Counter(tuple(_canonical_value(value) for value in row.values()) for row in generated_rows)
+    return gold == generated
+
+
 def _canonical_value(value: Any) -> str | None:
     if value is None:
         return None
@@ -359,7 +399,10 @@ def evaluate_agent(
             f"usando {gemini_api_keys[0][0]}.",
             flush=True,
         )
-    gold_validator, gold_executor = _build_gold_executor(agent_settings)
+    frozen_gold = any("_frozen_gold_rows" in case for case in cases)
+    if frozen_gold and not all("_frozen_gold_rows" in case for case in cases):
+        raise ValueError("No se permite mezclar Gold sellado con casos sin referencia.")
+    gold_validator, gold_executor = (None, None) if frozen_gold else _build_gold_executor(agent_settings)
     quota_limiter = GroqQuotaLimiter() if name == "groq" else None
     auth = AuthorizationContext(
         rol="contador_demo",
@@ -394,6 +437,7 @@ def evaluate_agent(
 
             started_at = time.perf_counter()
             generated_sql = None
+            generated_columns = None
             generated_rows = None
             answer_error = None
             try:
@@ -408,6 +452,7 @@ def evaluate_agent(
                     auth,
                 )
                 generated_sql = answer.sql
+                generated_columns = list(answer.columnas)
                 generated_rows = [
                     dict(zip(answer.columnas, row, strict=True))
                     for row in answer.filas
@@ -426,23 +471,28 @@ def evaluate_agent(
             gold_rows = None
             gold_execution_seconds = None
             gold_error = None
-            try:
-                verdict = gold_validator.validate(case["expected_sql"], "contador_demo")
-                if not verdict.approved or not verdict.normalized_sql:
-                    raise ValueError("SQL gold rechazada por el validador: " + ",".join(verdict.reasons))
-                gold_started = time.perf_counter()
-                gold_rows = gold_executor.execute_authorized(verdict, auth)
-                gold_execution_seconds = time.perf_counter() - gold_started
-            except Exception as exc:
-                gold_error = str(exc).replace(agent_settings.readonly_dsn, "[REDACTED]")
-                print(f"[{name}] SQL gold inválida para {case['id']}: {gold_error}", file=sys.stderr)
+            if frozen_gold:
+                gold_rows = case["_frozen_gold_rows"]
+            else:
+                try:
+                    verdict = gold_validator.validate(case["expected_sql"], "contador_demo")
+                    if not verdict.approved or not verdict.normalized_sql:
+                        raise ValueError("SQL gold rechazada por el validador: " + ",".join(verdict.reasons))
+                    gold_started = time.perf_counter()
+                    gold_rows = gold_executor.execute_authorized(verdict, auth)
+                    gold_execution_seconds = time.perf_counter() - gold_started
+                except Exception as exc:
+                    gold_error = str(exc).replace(agent_settings.readonly_dsn, "[REDACTED]")
+                    print(f"[{name}] SQL gold inválida para {case['id']}: {gold_error}", file=sys.stderr)
 
             exact_match = (
                 generated_sql is not None
                 and normalize_sql(generated_sql) == normalize_sql(case["expected_sql"])
             )
             execution_accuracy = (
-                execution_results_match(gold_rows, generated_rows)
+                execution_results_match_strict(gold_rows, generated_columns or [], generated_rows)
+                if frozen_gold and gold_rows is not None and generated_rows is not None
+                else execution_results_match(gold_rows, generated_rows)
                 if gold_rows is not None and generated_rows is not None
                 else False if gold_rows is not None else None
             )
@@ -457,6 +507,7 @@ def evaluate_agent(
             result = {
                 **case,
                 "generated_sql": generated_sql,
+                "generated_columns": generated_columns,
                 "gold_rows": gold_rows,
                 "generated_rows": generated_rows,
                 "exact_match": exact_match,
@@ -563,6 +614,17 @@ def _aggregate_agent_result(agent: str, cases: list[dict[str, Any]]) -> dict[str
     accuracy_cases = [case for case in cases if case["execution_accuracy"] is not None]
     execution_accuracy_count = sum(case["execution_accuracy"] is True for case in accuracy_cases)
     ves_values = [case["ves"] for case in cases if case["ves"] is not None]
+    by_module = {}
+    for module in sorted({case["modulo"] for case in cases if case.get("modulo")}):
+        module_cases = [case for case in cases if case.get("modulo") == module]
+        comparable = [case for case in module_cases if case["execution_accuracy"] is not None]
+        correct = sum(case["execution_accuracy"] is True for case in comparable)
+        by_module[module] = {
+            "total": len(module_cases),
+            "comparables": len(comparable),
+            "correctas": correct,
+            "EX": correct / len(module_cases) if module_cases else None,
+        }
     execution_known = all("execution_succeeded" in case for case in cases)
     execution_success_count = (
         sum(case["execution_succeeded"] for case in cases) if execution_known else None
@@ -587,6 +649,7 @@ def _aggregate_agent_result(agent: str, cases: list[dict[str, Any]]) -> dict[str
             execution_accuracy_count / len(accuracy_cases) if accuracy_cases else None
         ),
         "ves": sum(ves_values) / len(ves_values) if ves_values else None,
+        "por_modulo": by_module,
         "test_suite_accuracy": None,
         "interrupted": False,
         "cases": cases,
@@ -672,7 +735,7 @@ def _load_existing_agent_result(
     for match in details_pattern.finditer(text):
         summary, body = match.groups()
         summary_match = re.fullmatch(
-            r"(TEST-\d+) — EX=(True|False|N/D), VES=(N/D|[+-]?(?:\d+(?:\.\d*)?|\.\d+))",
+            r"([A-Z0-9]+-\d+) — EX=(True|False|N/D), VES=(N/D|[+-]?(?:\d+(?:\.\d*)?|\.\d+))",
             summary.strip(),
         )
         if not summary_match:
@@ -697,6 +760,7 @@ def _load_existing_agent_result(
         )
 
         state_match = state_pattern.search(body)
+        metadata_match = re.search(r"<!-- sql-agent-case-meta modulo=([a-z_]+) dificultad=([a-z_]+) -->", body)
         if state_match:
             exact_text, succeeded_text, accuracy_text, state_ves_text = state_match.groups()
             exact_match = exact_text == "true"
@@ -727,6 +791,8 @@ def _load_existing_agent_result(
             "execution_accuracy": execution_accuracy,
             "ves": ves,
         }
+        if metadata_match:
+            case["modulo"], case["dificultad"] = metadata_match.groups()
         if gold_rows_present:
             case["gold_rows"] = gold_rows
         if generated_rows_present:
@@ -851,6 +917,17 @@ def _write_agent_markdown(markdown_path: Path, result: dict[str, Any]) -> None:
             "- **VES (Valid Efficiency Score)**: media de `sqrt(tiempo_gold / tiempo_generado)`, limitada a 1; las respuestas incorrectas o con error valen 0.",
         ]
     )
+    if result.get("por_modulo"):
+        lines.extend(
+            ["", "## Exactitud por módulo", "", "| Módulo | Casos | Comparables | Correctas | EX |",
+             "|---|---:|---:|---:|---:|"]
+        )
+        for module, metrics in result["por_modulo"].items():
+            rate = metrics["EX"]
+            rate_text = f"{rate:.2%}" if rate is not None else "N/D"
+            lines.append(
+                f"| {module} | {metrics['total']} | {metrics['comparables']} | {metrics['correctas']} | {rate_text} |"
+            )
     for case in result["cases"]:
         gold_rows = (
             format_result_rows(case["gold_rows"])
@@ -875,6 +952,12 @@ def _write_agent_markdown(markdown_path: Path, result: dict[str, Any]) -> None:
             else str(case["execution_accuracy"]).lower()
         )
         ves_state = "none" if case["ves"] is None else format(case["ves"], ".17g")
+        module = case.get("modulo")
+        difficulty = case.get("dificultad")
+        metadata = (
+            f"<!-- sql-agent-case-meta modulo={module} dificultad={difficulty} -->"
+            if module and difficulty else None
+        )
         lines.extend(
             [
                 "",
@@ -885,6 +968,7 @@ def _write_agent_markdown(markdown_path: Path, result: dict[str, Any]) -> None:
                 f"<!-- sql-agent-case exact={exact_state} succeeded={succeeded_state} "
                 f"accuracy={accuracy_state} ves={ves_state} -->",
                 "",
+                *([metadata, ""] if metadata else []),
                 "**Pregunta**",
                 "",
                 question,
@@ -935,6 +1019,14 @@ def main() -> int:
         default="all",
         help="Proveedor a evaluar (por defecto, todos los configurados).",
     )
+    parser.add_argument("--cases-file", type=Path, default=CASES_FILE,
+                        help="Archivo JSON con preguntas; por defecto, el benchmark de 350 casos.")
+    parser.add_argument("--referencias-file", type=Path,
+                        help="Gold sellado asociado al --cases-file; el SQL y Gold no se pasan al agente.")
+    parser.add_argument("--reports-dir", type=Path,
+                        help="Directorio de reportes; por defecto el directorio histórico de reportes.")
+    parser.add_argument("--seed", type=int,
+                        help="Semilla para decisiones aleatorias del evaluador, como la rotación de claves Gemini.")
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument(
         "--start-at",
@@ -965,7 +1057,11 @@ def main() -> int:
         parser.error("--cases no se puede combinar con --limit.")
 
     try:
-        all_cases = load_cases()
+        if args.seed is not None:
+            random.seed(args.seed)
+        if args.referencias_file is not None and args.cases_file == CASES_FILE:
+            raise ValueError("--referencias-file requiere especificar también --cases-file.")
+        all_cases = load_cases(args.cases_file, args.referencias_file)
         cases, selection_label = select_cases(
             all_cases,
             start_at=args.start_at,
@@ -1022,7 +1118,7 @@ def main() -> int:
     if not selected:
         parser.error(f"No hay credenciales configuradas para el proveedor '{args.provider}'.")
 
-    reports_dir = Path(__file__).parent / "reports"
+    reports_dir = args.reports_dir or Path(__file__).parent / "reports"
     try:
         for name, _, _ in selected:
             _load_existing_agent_result(name, reports_dir, args.report_number)
@@ -1052,7 +1148,11 @@ def main() -> int:
         if result["interrupted"]:
             interrupted = True
             break
-    markdown_paths = write_reports(results, report_number=args.report_number)
+    markdown_paths = write_reports(
+        results,
+        reports_dir=reports_dir,
+        report_number=args.report_number,
+    )
     for markdown_path in markdown_paths:
         print(f"Reporte Markdown #{args.report_number}: {markdown_path}")
     return 130 if interrupted else 0

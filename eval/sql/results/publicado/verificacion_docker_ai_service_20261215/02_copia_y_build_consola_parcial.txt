@@ -1,0 +1,6 @@
+$ rsync -a --delete --exclude node_modules --exclude .next --exclude .git ...
+rsync: 240 s, 1.3G
+-- dockerignore junto al Dockerfile:
+-rwxrwxrwx 1 ronaldo ronaldo 1642 Dec 15 20:44 ai-service/Dockerfile
+-rwxrwxrwx 1 ronaldo ronaldo  621 Dec 15 20:45 ai-service/Dockerfile.dockerignore
+$ docker build -f ai-service/Dockerfile -t polleria-ai-service:v1 .

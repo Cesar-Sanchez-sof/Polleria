@@ -10,6 +10,7 @@ decimal, escala decimal y coincidencia solo permutando columnas.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import itertools
 import json
 import re
@@ -226,14 +227,23 @@ def main() -> int:
                     help="causas revisadas a mano (solo válidas para la corrida v1.7); no afectan a EX")
     ap.add_argument("--referencia", type=Path, default=None,
                     help="gold_N.json de ejecutar_gold.py (Gold actual ejecutado en solo lectura) en lugar de report_groq.json")
+    ap.add_argument("--benchmark", type=Path, default=None,
+                    help="JSON con casos {id, pregunta, sql_gold} (p. ej. las 100 preguntas nuevas) en lugar del "
+                         "benchmark de 350 del commit --ref; exige --referencia")
     a = ap.parse_args()
     causas = CAUSAS if a.anotaciones == "v17" else {}
-    ref_commit = subprocess.run(["git", "rev-parse", a.ref], capture_output=True, text=True, check=True).stdout.strip()
-    bench = {c["id"]: c for c in git_json(a.ref, "eval/sql/benchmark_cases_350.json")["casos"]}
+    if a.benchmark:
+        if not a.referencia:
+            raise SystemExit("--benchmark exige --referencia")
+        ref_commit = "archivo:" + hashlib.sha256(a.benchmark.read_bytes()).hexdigest()
+        bench = {c["id"]: c for c in json.loads(a.benchmark.read_text(encoding="utf-8"))["casos"]}
+    else:
+        ref_commit = subprocess.run(["git", "rev-parse", a.ref], capture_output=True, text=True, check=True).stdout.strip()
+        bench = {c["id"]: c for c in git_json(a.ref, "eval/sql/benchmark_cases_350.json")["casos"]}
     acc, origin, gold_doc = {}, {}, None
     if a.referencia:
         gold_doc = json.loads(a.referencia.read_text(encoding="utf-8"))
-        if gold_doc["commit"] != ref_commit:
+        if not a.benchmark and gold_doc["commit"] != ref_commit:
             raise SystemExit("La referencia Gold no corresponde al commit del benchmark indicado en --ref.")
         for g in gold_doc["casos"]:
             if g.get("error") is None and g["sql_gold"] == bench[g["id"]]["sql_gold"]:
@@ -316,7 +326,7 @@ def main() -> int:
     }
     if gold_doc:
         referencia = {"commit": ref_commit, "archivo": str(a.referencia), "ejecutado": gold_doc["ejecutado"],
-                      "sha256_crlf_benchmark": gold_doc["sha256_crlf"],
+                      "sha256_crlf_benchmark": gold_doc.get("sha256_crlf"),
                       "nota": "sql_gold actual ejecutado en Neon (solo lectura) tras la corrida, sin entregarse al modelo"}
         ejecucion = "ver configuracion_ejecucion.json (bd_inicio/bd_fin)"
     else:

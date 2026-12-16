@@ -1,0 +1,80 @@
+[
+    {
+        "Id": "sha256:255a5e24cdb9fe3dca06ff4b86e01d155ea32673dd37a5491810861d153215d7",
+        "RepoTags": [
+            "polleria-ai-service:v1"
+        ],
+        "RepoDigests": [
+            "polleria-ai-service@sha256:255a5e24cdb9fe3dca06ff4b86e01d155ea32673dd37a5491810861d153215d7"
+        ],
+        "Comment": "buildkit.dockerfile.v0",
+        "Created": "2026-12-15T23:18:39.957317745-05:00",
+        "Config": {
+            "User": "evaluador",
+            "Env": [
+                "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LANG=C.UTF-8",
+                "GPG_KEY=A035C8C19219BA821ECEA86B64E628F8D684696D",
+                "PYTHON_VERSION=3.11.9",
+                "PYTHON_PIP_VERSION=24.0",
+                "PYTHON_SETUPTOOLS_VERSION=65.5.1",
+                "PYTHON_GET_PIP_URL=https://github.com/pypa/get-pip/raw/def4aec84b261b939137dd1c69eff0aabb4a7bf4/public/get-pip.py",
+                "PYTHON_GET_PIP_SHA256=bc37786ec99618416cc0a0ca32833da447f4d91ab51d2c138dd15b7af21e8e9a",
+                "PYTHONDONTWRITEBYTECODE=1",
+                "PYTHONUNBUFFERED=1",
+                "PYTHONHASHSEED=0",
+                "PIP_DISABLE_PIP_VERSION_CHECK=1",
+                "PIP_NO_CACHE_DIR=1",
+                "TZ=America/Lima"
+            ],
+            "Cmd": [
+                "python",
+                "-m",
+                "pytest",
+                "tests",
+                "-q",
+                "-p",
+                "no:cacheprovider"
+            ],
+            "WorkingDir": "/repo/ai-service",
+            "ArgsEscaped": true
+        },
+        "Architecture": "amd64",
+        "Os": "linux",
+        "Size": 1120173052,
+        "RootFS": {
+            "Type": "layers",
+            "Layers": [
+                "sha256:8e2ab394fabf557b00041a8f080b10b4e91c7027b7c174f095332c7ebb6501cb",
+                "sha256:fbc55748732d0123d94fc4db6b7a810df835cc38db45a6ad1088d41f4cb2ef40",
+                "sha256:cadfff4b36cfd18d3a844aad4bc14f304c6baad6ad1f52cec0a99ee167915833",
+                "sha256:5c7e24e4a88ec3b59fd307e1d386b482be12334f7b53b06575a10d7b0a549669",
+                "sha256:7cb94502409a1280e22fcd64bb6570e5e4fc332725a928c96477994393be09db",
+                "sha256:c1248270d4ddb631fba2f86c7649f5ebced39d473192d9e59420b2dc892b8ade",
+                "sha256:8c72ee5959e95ad17bd53c26fba05ff2897f22e1b1cec05ac585fe399f5392a9",
+                "sha256:66578ab0896fef50d867d968db3eb1b1d9ad7c441ce249cbebb6ecf56e6af70c",
+                "sha256:b3c467d546d53db4d72d8de2a46dc20cf30912e4dfa95ed5302e49d33f1a01dd",
+                "sha256:9ee1e8187a28e55272bc0c011fae80e14361d8262903ba635551991a5e318ab6",
+                "sha256:511265883e52f23169196cee0762bac7a900fdc27a9bb96379140a98aec23ea5",
+                "sha256:176a57cded3b391fd8be9a4a2217d9519de8e39c849a06ba908a91016c1fe1aa",
+                "sha256:dc1cfac28441e3f5c167536049c55e5ab71e2f2d9db5227d042ec004e9284622"
+            ]
+        },
+        "Metadata": {
+            "LastTagTime": "2026-12-16T04:18:56.374056903Z"
+        },
+        "Descriptor": {
+            "mediaType": "application/vnd.oci.image.index.v1+json",
+            "digest": "sha256:255a5e24cdb9fe3dca06ff4b86e01d155ea32673dd37a5491810861d153215d7",
+            "size": 856
+        },
+        "Identity": {
+            "Build": [
+                {
+                    "Ref": "x1s6glv9tbmgrgfixf2i29cp3",
+                    "CreatedAt": "2026-12-15T23:19:01.776500095-05:00"
+                }
+            ]
+        }
+    }
+]

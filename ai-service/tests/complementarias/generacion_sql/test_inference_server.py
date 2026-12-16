@@ -88,6 +88,14 @@ class ServerConfigTests(GuardedTestCase):
         for secret in (env[TOKEN_VAR], env[ADAPTER_DIR_VAR], env[HF_CACHE_VAR]):
             self.assertNotIn(secret, repr(settings))
 
+    def test_base_without_adapter_uses_a_known_adapter_directory_for_the_tokenizer(self) -> None:
+        settings = load_server_settings(server_env(**{ADAPTER_ID_VAR: "xiyansql_base_sin_adaptador"}))
+        self.assertEqual(settings.adapter_id, "xiyansql_base_sin_adaptador")
+
+    def test_base_model_only_needs_no_adapter_directory(self) -> None:
+        settings = load_server_settings(server_env(**{ADAPTER_ID_VAR: "xiyansql_base_sin_lora", ADAPTER_DIR_VAR: ""}))
+        self.assertEqual((settings.adapter_id, settings.adapter_dir), ("xiyansql_base_sin_lora", ""))
+
     def test_rejections(self) -> None:
         cases = {
             "entorno": {ENV_VAR: "production"},
@@ -101,6 +109,9 @@ class ServerConfigTests(GuardedTestCase):
             "ruta-de-otro-adaptador": {ADAPTER_DIR_VAR: "/srv/xiyansql_v171_json_v10_semantic_full"},
             "cache-ausente": {HF_CACHE_VAR: ""},
             "cache-relativa": {HF_CACHE_VAR: "cache"},
+        }
+        cases["base-con-directorio-desconocido"] = {
+            ADAPTER_ID_VAR: "xiyansql_base_sin_adaptador", ADAPTER_DIR_VAR: "/srv/xiyansql_base_sin_adaptador",
         }
         for name, overrides in cases.items():
             with self.subTest(case=name):

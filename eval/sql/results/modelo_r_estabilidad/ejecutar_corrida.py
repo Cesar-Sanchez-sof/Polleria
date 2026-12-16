@@ -24,7 +24,7 @@ sys.path.insert(0, str(SERVICE / "scripts" / "eval"))
 from ai_service.explanation.markers import render_verified  # noqa: E402
 from ai_service.orchestrator import model_calls  # noqa: E402
 
-LEDGER = HERE / "presupuesto.jsonl"
+LEDGER = Path(os.environ["EST_LEDGER"]) if os.environ.get("EST_LEDGER") else HERE / "presupuesto.jsonl"
 CORTE = Decimal(os.environ.get("EST_CORTE_USD", "1.30"))
 CORRIDA = os.environ.get("EST_CORRIDA", "?")
 

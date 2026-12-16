@@ -31,6 +31,7 @@ from ai_service.config.settings import (
     READONLY_DSN_VAR,
     SQL_EXECUTOR_VAR,
     SQL_GENERATOR_VAR,
+    SQLGEN_ADAPTER_VAR,
     SQLGEN_TIMEOUT_VAR,
     SQLGEN_TOKEN_VAR,
     ZILLIZ_TOKEN_VAR,
@@ -66,6 +67,13 @@ def eval_env(**overrides: str) -> dict[str, str]:
 
 
 class EvalSettingsTests(GuardedTestCase):
+    def test_base_model_without_adapter_is_eval_only(self) -> None:
+        for base in ("xiyansql_base_sin_adaptador", "xiyansql_base_sin_lora"):
+            with self.subTest(adapter=base):
+                self.assertEqual(load_service_settings(eval_env(**{SQLGEN_ADAPTER_VAR: base})).sqlgen.adapter, base)
+                with self.assertRaises(ServiceConfigError):
+                    load_service_settings(xiyan_env(**{SQLGEN_ADAPTER_VAR: base}))
+
     def test_valid_profile_uses_real_models_milvus_and_fictitious_executor(self) -> None:
         settings = load_service_settings(eval_env())
         self.assertTrue(settings.eval_mode)

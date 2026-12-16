@@ -137,13 +137,21 @@ describe("syncScheduleFromContracts", () => {
         employee: { firstName: "Luis", paternalLastName: "Ríos", leaveRequests: [] },
         schedule: [{ weekday: 0, shiftTemplate: shift }],
       },
+      {
+        employeeId: 3,
+        startDate: date,
+        endDate: null,
+        employee: { firstName: "Eva", paternalLastName: "Soto", leaveRequests: [] },
+        schedule: [{ weekday: 0, shiftTemplate: shift }],
+      },
     ]);
     m.shiftFindMany.mockResolvedValueOnce([shift]).mockResolvedValue([]);
-    m.linkFindMany.mockResolvedValue([{ employeeId: 1, shiftId: 3 }]);
+    m.linkFindMany.mockResolvedValue([{ employeeId: 1, shiftId: 3, shift }]);
+    m.linkCreateMany.mockResolvedValue({ count: 2 });
     const tx = {
       employmentContract: { findMany: m.contractFindMany },
       shift: { findMany: m.shiftFindMany, findFirst: m.shiftFindFirst, create: m.shiftCreate },
-      employeeShift: { findMany: m.linkFindMany, findFirst: vi.fn(), create: m.linkCreate },
+      employeeShift: { findMany: m.linkFindMany, findFirst: vi.fn(), createMany: m.linkCreateMany },
     };
 
     const result = await syncScheduleFromContracts(tx as never, {
@@ -151,10 +159,56 @@ describe("syncScheduleFromContracts", () => {
       to: "2099-01-05",
     });
 
-    expect(result).toMatchObject({ shifts_created: 0, assignments: 1 });
+    expect(result).toMatchObject({ shifts_created: 0, assignments: 2 });
     expect(m.shiftFindFirst).not.toHaveBeenCalled();
     expect(tx.employeeShift.findFirst).not.toHaveBeenCalled();
-    expect(m.linkCreate).toHaveBeenCalledWith({ data: { employeeId: 2, shiftId: 3 } });
+    expect(m.linkCreateMany).toHaveBeenCalledWith({
+      data: [
+        { employeeId: 2, shiftId: 3 },
+        { employeeId: 3, shiftId: 3 },
+      ],
+      skipDuplicates: true,
+    });
+    expect(m.linkCreateMany).toHaveBeenCalledTimes(1);
+  });
+
+  it("omite el cruce con un turno nocturno previo sin consultar por cada asignación", async () => {
+    const date = new Date("2099-01-05T00:00:00Z");
+    const time = (hour: string) => new Date(`1970-01-01T${hour}:00Z`);
+    const shift = { id: 3, name: "Mañana", date, startTime: time("08:00"), endTime: time("16:00") };
+    const night = {
+      id: 2,
+      name: "Noche",
+      date: new Date("2099-01-04T00:00:00Z"),
+      startTime: time("22:00"),
+      endTime: time("09:00"),
+    };
+    m.contractFindMany.mockResolvedValue([
+      {
+        employeeId: 1,
+        startDate: date,
+        endDate: null,
+        employee: { firstName: "Ana", paternalLastName: "Pérez", leaveRequests: [] },
+        schedule: [{ weekday: 0, shiftTemplate: shift }],
+      },
+    ]);
+    m.shiftFindMany.mockResolvedValue([shift]);
+    m.linkFindMany.mockResolvedValue([{ employeeId: 1, shiftId: 2, shift: night }]);
+    const tx = {
+      employmentContract: { findMany: m.contractFindMany },
+      shift: { findMany: m.shiftFindMany, findFirst: m.shiftFindFirst, create: m.shiftCreate },
+      employeeShift: { findMany: m.linkFindMany, createMany: m.linkCreateMany },
+    };
+
+    const result = await syncScheduleFromContracts(tx as never, {
+      from: "2099-01-05",
+      to: "2099-01-05",
+    });
+
+    expect(result.assignments).toBe(0);
+    expect(result.skipped[0].reason).toContain("Noche");
+    expect(m.linkCreateMany).not.toHaveBeenCalled();
+    expect(m.shiftFindMany).toHaveBeenCalledTimes(1);
   });
 });
 

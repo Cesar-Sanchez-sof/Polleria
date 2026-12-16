@@ -1,0 +1,219 @@
+{
+  "descripcion": "Ablación de Modelo R en el benchmark congelado de 350 casos: el mismo pipeline con XiYanSQL sin el adaptador QLoRA v1.7 frente a la corrida 'control' de la evaluación de estabilidad.",
+  "diseno": {
+    "igual_en_ambas": [
+      "interpretaciones: reproducción estricta de las grabadas en corrida_1 (sin llamadas nuevas a OpenAI)",
+      "réplica congelada de PostgreSQL 16 (erp_congelada, solo lectura), Gold, comparador, VES/R-VES y TS",
+      "perfil 'final' de ai-service/scripts/perf/perfiles_modelo_r.json",
+      "XiYanSQL-QwenCoder-7B-2504 cuantizado NF4, mismo tokenizador y plantilla (los de v1.7)",
+      "decodificación voraz: do_sample=False, num_beams=1, max_new_tokens=256; tiempo límite 15 s"
+    ],
+    "unica_diferencia": "control: modelo base + adaptador QLoRA v1.7 (xiyansql_v17_json_v10_balanced_full); sin_adaptador: solo el modelo base (xiyansql_base_sin_adaptador)",
+    "configuracion_del_pipeline": "Configuración de las 7 corridas (1-12-2026): perfil 'final' de ai-service/scripts/perf/perfiles_modelo_r.json (commit 9dd6129, del 30-11) = consolidada + reglas semánticas del 29-11 (AI_ROBUST=claves,estados,sin_movimientos,metricas,empates) + 'definiciones' del 30-11 (pedidos,inventario,jerarquia,periodos,pronosticos). No es la configuración B del 29-11 (sin definiciones; EX 82,29 % en una corrida)."
+  },
+  "metricas": {
+    "qlora_v17": {
+      "EX_oficial": 82.0,
+      "EX_replica": 84.0,
+      "VES": 81.8,
+      "R_VES": 77.33,
+      "TS": 66.29,
+      "estados_comparacion": {
+        "CORRECTO": 287,
+        "INCORRECTO": 30,
+        "ERROR": 23,
+        "NO_COMPARABLE": 10
+      },
+      "http_distinto_de_200": 0,
+      "latencia_modelo_ms": {
+        "casos_con_xiyansql": 336,
+        "p50": 4646.5,
+        "p95": 6460
+      }
+    },
+    "sin_adaptador": {
+      "EX_oficial": 70.57,
+      "EX_replica": 76.0,
+      "VES": 71.27,
+      "R_VES": 68.24,
+      "TS": 48.86,
+      "estados_comparacion": {
+        "CORRECTO": 247,
+        "INCORRECTO": 46,
+        "ERROR": 47,
+        "NO_COMPARABLE": 10
+      },
+      "http_distinto_de_200": 0,
+      "latencia_modelo_ms": {
+        "casos_con_xiyansql": 336,
+        "p50": 3209.0,
+        "p95": 6008
+      }
+    }
+  },
+  "comparacion": {
+    "EX_oficial": {
+      "diferencia_pp": 11.43,
+      "ambas_aciertan": 245,
+      "solo_qlora_v17": 42,
+      "solo_sin_adaptador": 2,
+      "ninguna": 61,
+      "mcnemar_p_exacto": 1.13e-10
+    },
+    "EX_replica": {
+      "diferencia_pp": 8.0,
+      "ambas_aciertan": 264,
+      "solo_qlora_v17": 30,
+      "solo_sin_adaptador": 2,
+      "ninguna": 54,
+      "mcnemar_p_exacto": 2.46e-07
+    },
+    "TS": {
+      "diferencia_pp": 17.43,
+      "ambas_aciertan": 165,
+      "solo_qlora_v17": 67,
+      "solo_sin_adaptador": 6,
+      "ninguna": 112,
+      "mcnemar_p_exacto": 3.95e-14
+    },
+    "VES": {
+      "diferencia": 10.53
+    },
+    "R_VES": {
+      "diferencia": 9.09
+    }
+  },
+  "causas_sin_adaptador_en_casos_que_solo_acierta_v17": {
+    "INCORRECTO: mismas filas en distinto orden": 24,
+    "ERROR: validación del sistema rechazó el SQL (REGISTERED_FILTER_UNGUARANTEED)": 10,
+    "INCORRECTO: mismas claves, cifras distintas": 5,
+    "ERROR: validación del sistema rechazó el SQL (MISLEADING_ALIAS)": 2,
+    "ERROR: validación del sistema rechazó el SQL (UNRESOLVED_REFERENCE)": 1
+  },
+  "por_ruta": {
+    "ampliada": {
+      "casos": 289,
+      "EX_oficial_qlora_v17": 242,
+      "EX_oficial_sin_adaptador": 202,
+      "TS_qlora_v17": 188,
+      "TS_sin_adaptador": 127
+    },
+    "entrenada": {
+      "casos": 47,
+      "EX_oficial_qlora_v17": 45,
+      "EX_oficial_sin_adaptador": 45,
+      "TS_qlora_v17": 37,
+      "TS_sin_adaptador": 37
+    },
+    "metrica": {
+      "casos": 10,
+      "EX_oficial_qlora_v17": 0,
+      "EX_oficial_sin_adaptador": 0,
+      "TS_qlora_v17": 7,
+      "TS_sin_adaptador": 7
+    },
+    "saldo": {
+      "casos": 4,
+      "EX_oficial_qlora_v17": 0,
+      "EX_oficial_sin_adaptador": 0,
+      "TS_qlora_v17": 0,
+      "TS_sin_adaptador": 0
+    }
+  },
+  "por_modulo": {
+    "caja": {
+      "casos": 70,
+      "EX_oficial_qlora_v17": 67,
+      "EX_oficial_sin_adaptador": 57,
+      "TS_qlora_v17": 50,
+      "TS_sin_adaptador": 41
+    },
+    "compras": {
+      "casos": 70,
+      "EX_oficial_qlora_v17": 46,
+      "EX_oficial_sin_adaptador": 44,
+      "TS_qlora_v17": 44,
+      "TS_sin_adaptador": 29
+    },
+    "contabilidad": {
+      "casos": 70,
+      "EX_oficial_qlora_v17": 49,
+      "EX_oficial_sin_adaptador": 38,
+      "TS_qlora_v17": 41,
+      "TS_sin_adaptador": 31
+    },
+    "inventario": {
+      "casos": 70,
+      "EX_oficial_qlora_v17": 60,
+      "EX_oficial_sin_adaptador": 58,
+      "TS_qlora_v17": 50,
+      "TS_sin_adaptador": 31
+    },
+    "ventas": {
+      "casos": 70,
+      "EX_oficial_qlora_v17": 65,
+      "EX_oficial_sin_adaptador": 50,
+      "TS_qlora_v17": 47,
+      "TS_sin_adaptador": 39
+    }
+  },
+  "por_dificultad": {
+    "dificil": {
+      "casos": 70,
+      "EX_oficial_qlora_v17": 38,
+      "EX_oficial_sin_adaptador": 33,
+      "TS_qlora_v17": 10,
+      "TS_sin_adaptador": 7
+    },
+    "facil": {
+      "casos": 90,
+      "EX_oficial_qlora_v17": 86,
+      "EX_oficial_sin_adaptador": 75,
+      "TS_qlora_v17": 83,
+      "TS_sin_adaptador": 68
+    },
+    "medio": {
+      "casos": 190,
+      "EX_oficial_qlora_v17": 163,
+      "EX_oficial_sin_adaptador": 139,
+      "TS_qlora_v17": 139,
+      "TS_sin_adaptador": 96
+    }
+  },
+  "configuracion_por_ejecucion": {
+    "qlora_v17": {
+      "adaptador": "xiyansql_v17_json_v10_balanced_full",
+      "interprete": "gpt-6-luna (interpretar=low, explicar=low)",
+      "rag": "milvus",
+      "base_de_datos": {
+        "database": "erp_congelada",
+        "transaction_read_only": "on",
+        "server_version": "16.2"
+      }
+    },
+    "sin_adaptador": {
+      "adaptador": "xiyansql_base_sin_adaptador",
+      "interprete": "gpt-6-luna (interpretar=low, explicar=low)",
+      "rag": "milvus",
+      "base_de_datos": {
+        "database": "erp_congelada",
+        "transaction_read_only": "on",
+        "server_version": "16.2"
+      }
+    }
+  },
+  "incidencias": "6 casos (TEST-106, TEST-107, TEST-108, TEST-109, TEST-110, TEST-111) agotaron el tiempo límite durante un corte de energía (GPU con batería) y se repitieron en las mismas condiciones; el resto de la corrida no tuvo ningún HTTP distinto de 200. Un primer intento de repetición no llegó a generar SQL porque el servicio aún no había cargado el modelo; se descartó y se repitió.",
+  "benchmark_sha256": "65fa5ba628840504c7a57c2d4a29179bce494d5f190744b9770b972fcf5388f3",
+  "fuentes_sha256": {
+    "control/comparacion_350.json": "13da78bc5e870b4afefee060eca7aab3bdf35a7227e74bc3364d7972c3fee81f",
+    "control/resultados_350.jsonl": "ace6a88128f8a2e1292402330137e96ad5b70cda27215f57d00ea5ebe5636487",
+    "control/metricas_ves.json": "428901e673d641a64f306911426c7137fcf39c04aac0a0d9ae8e66c541288423",
+    "control/metricas_ts.json": "3f54589cb1d718ae32d556f641abed7fadb184856cac9c68587f759b3045325d",
+    "control/configuracion_ejecucion.json": "da34ce0dd5b13e0902b2d74f1e6e56f2d7b3b0ea40fbdcf07b64cebb3052589d",
+    "sin_adaptador/comparacion_350.json": "79675250ba43fba04bdd45ac047fd3af4fc1bb00cb5e538ff6d4728b8543bb4b",
+    "sin_adaptador/resultados_350.jsonl": "4e068d792bb492a882f4ebc6c08d1f4b626613bb178bceec37a7e1a2d96b97b7",
+    "sin_adaptador/metricas_ves.json": "1242d6173f0d7d3305f4ca4e6b085e3e56cdd2586586526404d553a82627664e",
+    "sin_adaptador/metricas_ts.json": "4b95baf8921e44859d9a07a4c44a22435f2c1ff183ccc360afd69ece1dcdcbf4",
+    "sin_adaptador/configuracion_ejecucion.json": "d8a2236b0c20739d5585110261053060e67c563e561b8f3ddc095d0fe653c953"
+  }
+}

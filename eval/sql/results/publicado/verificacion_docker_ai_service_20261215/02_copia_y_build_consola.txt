@@ -1,0 +1,29 @@
+$ rsync -a --delete --exclude node_modules --exclude .next --exclude .git ...
+rsync: 240 s, 1.3G
+-- dockerignore junto al Dockerfile:
+-rwxrwxrwx 1 ronaldo ronaldo 1642 Dec 15 20:44 ai-service/Dockerfile
+-rwxrwxrwx 1 ronaldo ronaldo  621 Dec 15 20:45 ai-service/Dockerfile.dockerignore
+$ docker build -f ai-service/Dockerfile -t polleria-ai-service:v1 .
+#1 DONE 0.1s
+#2 DONE 2.6s
+#4 transferring context: 9.15MB 0.1s done
+#4 DONE 0.3s
+#3 DONE 39.3s
+#3 DONE 39.4s
+#3 DONE 39.7s
+#3 DONE 40.0s
+#5 DONE 0.2s
+#6 DONE 0.1s
+#7 DONE 193.7s
+#8 DONE 0.2s
+#9 DONE 0.1s
+#10 DONE 0.1s
+#11 DONE 0.1s
+#12 DONE 8.5s
+#13 naming to docker.io/library/polleria-ai-service:v1 done
+#13 DONE 21.8s
+build exit=0 duración=269 s
+IMAGE                    ID             DISK USAGE   CONTENT SIZE   EXTRA
+polleria-ai-service:v1   255a5e24cdb9       1.12GB          253MB        
+
+[exited with code 0]
