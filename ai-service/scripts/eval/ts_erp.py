@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import pathlib
 import random
 import re
@@ -39,7 +40,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from comparar_modelo_r_60 import compare, gold_dicts  # noqa: E402
 from replica_pg import create_db, db_uri, run_ro  # noqa: E402
 
-N_RANDOM, MAX_SELECTED, EXTRA_NONEMPTY, SEED = 60, 10, 2, "ts_erp_v17"
+N_RANDOM, MAX_SELECTED, EXTRA_NONEMPTY = 60, 10, 2
+SEED = os.environ.get("TS_ERP_SEED", "ts_erp_v17")  # semilla de las bases aleatorias (por defecto, la del benchmark de 350)
 DATE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}:\d{2}))?$")
 WORK_DB = "ts_trabajo"
 

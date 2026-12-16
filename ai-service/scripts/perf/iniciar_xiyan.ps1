@@ -7,7 +7,11 @@
 #
 # Genera un token nuevo de 32 bytes (no se muestra), lo pasa a WSL por WSLENV y lo deja en %TEMP% para ai-service.
 param(
-    [ValidateSet('v17', 'v21', 'base')][string]$Adaptador = 'v17',   # base: mismo XiYanSQL sin cargar LoRA
+    # v21: QLoRA v2.1 (enlaces en ~/modelos/modelo_r_adapters). Sin QLoRA (solo evaluación):
+    #   base: XiYanSQL sin cargar LoRA, tokenizador de la caché del modelo base (xiyansql_base_sin_lora).
+    #   sin_adaptador: XiYanSQL sin cargar LoRA, tokenizador y plantilla de v1.7 (xiyansql_base_sin_adaptador);
+    #   es el modo de las ablaciones publicadas.
+    [ValidateSet('v17', 'v21', 'base', 'sin_adaptador')][string]$Adaptador = 'v17',
     [ValidateRange(0, 20)][int]$PromptLookup = 0,
     [switch]$Warmup,
     [ValidateRange(0, 30)][int]$QueueWait = 0,
@@ -26,8 +30,13 @@ $adaptadores = @{
     'v21' = @('xiyansql_v21_struct_qv_constant_s42_exploratorio', '/home/ronaldo/modelos/modelo_r_adapters')
     'base' = @('xiyansql_base_sin_lora', '')
 }
-$env:XIYAN_ADAPTER_ID = $adaptadores[$Adaptador][0]
-$env:XIYAN_ADAPTER_DIR = if ($adaptadores[$Adaptador][1]) { "$($adaptadores[$Adaptador][1])/$($env:XIYAN_ADAPTER_ID)" } else { '' }
+if ($Adaptador -eq 'sin_adaptador') {
+    $env:XIYAN_ADAPTER_ID = 'xiyansql_base_sin_adaptador'
+    $env:XIYAN_ADAPTER_DIR = "$($adaptadores['v17'][1])/$($adaptadores['v17'][0])"
+} else {
+    $env:XIYAN_ADAPTER_ID = $adaptadores[$Adaptador][0]
+    $env:XIYAN_ADAPTER_DIR = if ($adaptadores[$Adaptador][1]) { "$($adaptadores[$Adaptador][1])/$($env:XIYAN_ADAPTER_ID)" } else { '' }
+}
 $env:WSLENV = 'XIYAN_SERVER_TOKEN:XIYAN_PROMPT_LOOKUP:XIYAN_WARMUP:XIYAN_QUEUE_WAIT_S:XIYAN_ADAPTER_ID:XIYAN_ADAPTER_DIR'
 if ($MaxTotalTokens -gt 0) {
     $env:XIYAN_EXPERIMENTAL_MAX_TOTAL_TOKENS = "$MaxTotalTokens"

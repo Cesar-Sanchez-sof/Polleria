@@ -1,0 +1,73 @@
+# Contexto de la verificación
+fecha_utc: 2026-12-16T04:17:48Z  fecha_local: Tue Dec 15 23:17:48 -05 2026
+host: Linux 6.18.33.2-microsoft-standard-WSL2 x86_64
+so: Ubuntu 24.04.5 LTS
+
+## Repo ERP evaluado
+ruta: /mnt/d/Study/Taller Integrador I/ERP_with_LoRA
+rama: feature/ablacion-sin-adaptador  commit: aee50b9c02aabd3f1d4bf044d1f42c564f90a3d7
+aee50b9 2026-12-15 22:57:32 -0500 eval(modelo-r): ablación sin el adaptador QLoRA v1.7 en los 350 casos
+remoto: https://github.com/Cesar-Sanchez-sof/Polleria.git
+
+## git status --short del ERP (no modificado por esta verificación)
+ M .env.example.front
+ M .env.test.example
+ M .gitattributes
+ M .github/workflows/ci.yml
+ M .github/workflows/evaluate-text-to-sql.yml
+ M .gitignore
+ M .vscode/extensions.json
+ M .vscode/settings.json
+ M AGENTS.md
+ M LICENSE
+ M LICENSE-DATA.md
+ M agents-service/.env.example.agents
+ M agents-service/.gitignore
+ M agents-service/README.md
+ M agents-service/knowledge/allowlist.readonly_erp.json
+ M agents-service/knowledge/erp_modules_v1.json
+ M agents-service/render.yaml
+ M agents-service/requirements.txt
+ M agents-service/scripts/start-local.ps1
+ M agents-service/src/agents_service/__init__.py
+ M agents-service/src/agents_service/agent_sql/__init__.py
+ M agents-service/src/agents_service/agent_sql/agent.py
+ M agents-service/src/agents_service/agent_sql/assembly.py
+ M agents-service/src/agents_service/agent_sql/client.py
+ M agents-service/src/agents_service/agent_sql/config.py
+ M agents-service/src/agents_service/audit/__init__.py
+ M agents-service/src/agents_service/audit/masking.py
+ M agents-service/src/agents_service/audit/record.py
+ M agents-service/src/agents_service/auth/__init__.py
+ M agents-service/src/agents_service/auth/identity.py
+ M agents-service/src/agents_service/config/settings.py
+ M agents-service/src/agents_service/evaluation/__init__.py
+ M agents-service/src/agents_service/evaluation/runner.py
+ M agents-service/src/agents_service/execution/__init__.py
+ M agents-service/src/agents_service/execution/postgres_readonly.py
+ M agents-service/src/agents_service/finance/__init__.py
+ M agents-service/src/agents_service/finance/money.py
+ M agents-service/src/agents_service/http/__init__.py
+ M agents-service/src/agents_service/http/app.py
+ M agents-service/src/agents_service/http/routes.py
+ M agents-service/src/agents_service/http/schemas.py
+ M agents-service/src/agents_service/llm/__init__.py
+ M agents-service/src/agents_service/llm/provider.py
+ M agents-service/src/agents_service/main.py
+ M agents-service/src/agents_service/orchestrator/__init__.py
+ M agents-service/src/agents_service/orchestrator/ports.py
+ M agents-service/src/agents_service/orchestrator/prefilter.py
+ M agents-service/src/agents_service/policies/__init__.py
+ M agents-service/src/agents_service/policies/registered_entries.py
+ M agents-service/src/agents_service/sqlgen/__init__.py
+
+## SHA-256 de los archivos de reproducibilidad
+f3a47dc5562efc8f3eeb5fdf2083c9c508665c9563530bfd3046c96aba0a3ded  ai-service/Dockerfile
+772b82deab0f9767f803d26b2168f814c37c9a2f7b1a8892baa7d706055b94f2  ai-service/Dockerfile.dockerignore
+6b6f749ab5a516c62d1a0b193381b2ff90cf53ea85addbdae0934be92689e9ee  ai-service/requirements/ai-service-lock.txt
+f19470f1c2bab4f32796134c11df137f01be58728843a92693ab9c8730fc3d46  ai-service/requirements/inference-lock.txt
+eb6b468ba0a365de56a3d267f6d28c987e86c7df0d933821b6daddac02554d9d  ai-service/requirements/mcp-constraints.txt
+22c72bef13dfe95bb2ec1af9da6f1dc89eebe9fe2bd2d77d9fcaf32558a99ff3  ai-service/requirements/mcp-dev.txt
+194a36185807aa1af70903bcc60419bf9133eaef03a696c6a7991af0d908ff51  ai-service/requirements/mcp-lock.txt
+01a21023e46d5b2bc052a4173913fac7eb8a1679c7ae81b6fd793dfb7028ebc0  ai-service/scripts/eval/exportar_modelo_r_por_caso.py
+c26b48c3db118a01017c0d6ed43cc4049b7fc08162c1d9a0e6fa16672b07660c  ai-service/scripts/eval/exportar_modelo_r_sin_adaptador.py

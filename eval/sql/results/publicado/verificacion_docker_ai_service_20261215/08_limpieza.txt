@@ -1,0 +1,62 @@
+# Limpieza
+fecha_utc: 2026-12-16T04:20:18Z
+$ du -sh ~/erp_docker_build (antes)
+1.3G	/home/ronaldo/erp_docker_build
+$ rm -rf ~/erp_docker_build
+borrado
+$ ls ~/erp_docker_build
+ls: cannot access '/home/ronaldo/erp_docker_build': No such file or directory
+$ docker image ls polleria-ai-service (se conserva)
+IMAGE                    ID             DISK USAGE   CONTENT SIZE   EXTRA
+polleria-ai-service:v1   255a5e24cdb9       1.12GB          253MB        
+$ git status --short del ERP (sin cambios por esta verificación)
+ M .env.example.front
+ M .env.test.example
+ M .gitattributes
+ M .github/workflows/ci.yml
+ M .github/workflows/evaluate-text-to-sql.yml
+ M .gitignore
+ M .vscode/extensions.json
+ M .vscode/settings.json
+ M AGENTS.md
+ M LICENSE
+ M LICENSE-DATA.md
+ M agents-service/.env.example.agents
+ M agents-service/.gitignore
+ M agents-service/README.md
+ M agents-service/knowledge/allowlist.readonly_erp.json
+ M agents-service/knowledge/erp_modules_v1.json
+ M agents-service/render.yaml
+ M agents-service/requirements.txt
+ M agents-service/scripts/start-local.ps1
+ M agents-service/src/agents_service/__init__.py
+ M agents-service/src/agents_service/agent_sql/__init__.py
+ M agents-service/src/agents_service/agent_sql/agent.py
+ M agents-service/src/agents_service/agent_sql/assembly.py
+ M agents-service/src/agents_service/agent_sql/client.py
+ M agents-service/src/agents_service/agent_sql/config.py
+ M agents-service/src/agents_service/audit/__init__.py
+ M agents-service/src/agents_service/audit/masking.py
+ M agents-service/src/agents_service/audit/record.py
+ M agents-service/src/agents_service/auth/__init__.py
+ M agents-service/src/agents_service/auth/identity.py
+ M agents-service/src/agents_service/config/settings.py
+ M agents-service/src/agents_service/evaluation/__init__.py
+ M agents-service/src/agents_service/evaluation/runner.py
+ M agents-service/src/agents_service/execution/__init__.py
+ M agents-service/src/agents_service/execution/postgres_readonly.py
+ M agents-service/src/agents_service/finance/__init__.py
+ M agents-service/src/agents_service/finance/money.py
+ M agents-service/src/agents_service/http/__init__.py
+ M agents-service/src/agents_service/http/app.py
+ M agents-service/src/agents_service/http/routes.py
+ M agents-service/src/agents_service/http/schemas.py
+ M agents-service/src/agents_service/llm/__init__.py
+ M agents-service/src/agents_service/llm/provider.py
+ M agents-service/src/agents_service/main.py
+ M agents-service/src/agents_service/orchestrator/__init__.py
+ M agents-service/src/agents_service/orchestrator/ports.py
+ M agents-service/src/agents_service/orchestrator/prefilter.py
+ M agents-service/src/agents_service/policies/__init__.py
+ M agents-service/src/agents_service/policies/registered_entries.py
+ M agents-service/src/agents_service/sqlgen/__init__.py

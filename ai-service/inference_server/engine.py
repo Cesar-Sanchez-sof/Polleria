@@ -24,7 +24,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
 
-from ai_service.sqlgen.profile import BASE_MODEL_ID, BASE_MODEL_ONLY
+from ai_service.sqlgen.profile import BASE_MODEL_ID, BASE_MODEL_ONLY, EVAL_ONLY_ADAPTERS
 from ai_service.sqlgen.prompt import IM_END, STOP_TOKENS, render_chatml
 
 from inference_server.config import ServerSettings
@@ -125,8 +125,8 @@ class TransformersEngine:
             dtype=torch.bfloat16,
             low_cpu_mem_usage=True,
         )
-        if self.adapter == BASE_MODEL_ONLY:
-            model = base
+        if self.adapter in EVAL_ONLY_ADAPTERS:
+            model = base  # mismo modelo, cuantización y plantilla, sin QLoRA (solo evaluación)
         else:
             from peft import PeftModel
 

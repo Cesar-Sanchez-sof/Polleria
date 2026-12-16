@@ -1,0 +1,51 @@
+# Imagen construida
+fecha_utc: 2026-12-16T04:19:20Z
+$ docker image ls polleria-ai-service
+IMAGE                    ID             DISK USAGE   CONTENT SIZE   EXTRA
+polleria-ai-service:v1   255a5e24cdb9       1.12GB          253MB        
+$ docker image inspect (resumen)
+Id=sha256:255a5e24cdb9fe3dca06ff4b86e01d155ea32673dd37a5491810861d153215d7
+Created=2026-12-15T23:18:39.957317745-05:00
+Size=1120173052
+Arch=amd64/linux
+Cmd=["python","-m","pytest","tests","-q","-p","no:cacheprovider"]
+User=evaluador
+WorkingDir=/repo/ai-service
+Env=["PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin","LANG=C.UTF-8","GPG_KEY=A035C8C19219BA821ECEA86B64E628F8D684696D","PYTHON_VERSION=3.11.9","PYTHON_PIP_VERSION=24.0","PYTHON_SETUPTOOLS_VERSION=65.5.1","PYTHON_GET_PIP_URL=https://github.com/pypa/get-pip/raw/def4aec84b261b939137dd1c69eff0aabb4a7bf4/public/get-pip.py","PYTHON_GET_PIP_SHA256=bc37786ec99618416cc0a0ca32833da447f4d91ab51d2c138dd15b7af21e8e9a","PYTHONDONTWRITEBYTECODE=1","PYTHONUNBUFFERED=1","PYTHONHASHSEED=0","PIP_DISABLE_PIP_VERSION_CHECK=1","PIP_NO_CACHE_DIR=1","TZ=America/Lima"]
+Layers=13
+$ docker history
+0B	CMD ["python" "-m" "pytest" "tests" "-q" "-p" "no:cacheprovider"]
+0B	USER evaluador
+10.7MB	RUN /bin/sh -c python -m pip install --no-deps -e .  && useradd --create-home --uid 10001 evaluador  && chown -R evaluador /repo # buildkit
+225kB	COPY test/agents/text-to-sql/benchmark_cases_350.json /repo/test/agents/text-to-sql/benchmark_cases_350.json # buildkit
+81.9kB	COPY prisma/schema.prisma /repo/prisma/schema.prisma # buildkit
+5.62MB	COPY eval/ /repo/eval/ # buildkit
+4.62MB	COPY ai-service/ /repo/ai-service/ # buildkit
+699MB	RUN /bin/sh -c python -m pip install -r requirements/ai-service-lock.txt # buildkit
+20.5kB	COPY ai-service/requirements/ai-service-lock.txt requirements/ai-service-lock.txt # buildkit
+12.3kB	WORKDIR /repo/ai-service
+0B	ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONHASHSEED=0 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_NO_CACHE_DIR=1 TZ=America/Lima
+0B	CMD ["python3"]
+13.9MB	RUN /bin/sh -c set -eux;   savedAptMark="$(apt-mark showmanual)";  apt-get update;  apt-get install -y --no-install-recommends wget;   wget -O get-pip.py "$PYTHON_GET_PIP_URL";  echo "$PYTHON_GET_PIP_SHA256 *get-p
+0B	ENV PYTHON_GET_PIP_SHA256=bc37786ec99618416cc0a0ca32833da447f4d91ab51d2c138dd15b7af21e8e9a
+0B	ENV PYTHON_GET_PIP_URL=https://github.com/pypa/get-pip/raw/def4aec84b261b939137dd1c69eff0aabb4a7bf4/public/get-pip.py
+0B	ENV PYTHON_SETUPTOOLS_VERSION=65.5.1
+0B	ENV PYTHON_PIP_VERSION=24.0
+16.4kB	RUN /bin/sh -c set -eux;  for src in idle3 pydoc3 python3 python3-config; do   dst="$(echo "$src" | tr -d 3)";   [ -s "/usr/local/bin/$src" ];   [ ! -e "/usr/local/bin/$dst" ];   ln -svT "$src" "/usr/local/bin/$ds
+37.7MB	RUN /bin/sh -c set -eux;   savedAptMark="$(apt-mark showmanual)";  apt-get update;  apt-get install -y --no-install-recommends   dpkg-dev   gcc   gnupg   libbluetooth-dev   libbz2-dev   libc6-dev   libdb-dev   lib
+0B	ENV PYTHON_VERSION=3.11.9
+0B	ENV GPG_KEY=A035C8C19219BA821ECEA86B64E628F8D684696D
+10.4MB	RUN /bin/sh -c set -eux;  apt-get update;  apt-get install -y --no-install-recommends   ca-certificates   netbase   tzdata  ;  rm -rf /var/lib/apt/lists/* # buildkit
+0B	ENV LANG=C.UTF-8
+0B	ENV PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+0B	/bin/sh -c #(nop)  CMD ["bash"]
+85.2MB	/bin/sh -c #(nop) ADD file:d13afefcc2b0b02b598a3ac2598fe2187db41de1e17820e5b600a955b1429d59 in / 
+$ python y paquetes clave dentro de la imagen
+3.11.9 (main, Sep  4 2024, 23:15:21) [GCC 12.2.0]
+fastapi 0.143.0
+pydantic 2.14.1
+sqlglot 30.22.0
+onnxruntime 1.31.0
+pytest 9.1.1
+$ pip check
+No broken requirements found.

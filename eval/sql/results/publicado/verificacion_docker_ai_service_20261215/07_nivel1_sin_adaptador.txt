@@ -1,0 +1,10 @@
+# Nivel 1: exportar_modelo_r_sin_adaptador --recalcular
+fecha_utc: 2026-12-16T04:19:37Z
+$ docker run --rm --network none polleria-ai-service:v1 python scripts/eval/exportar_modelo_r_sin_adaptador.py --recalcular
+qlora_v17 {'EX_oficial': 82.0, 'EX_replica': 84.0, 'TS': 66.29, 'VES': 81.8, 'R_VES': 77.33}
+sin_adaptador {'EX_oficial': 70.57, 'EX_replica': 76.0, 'TS': 48.86, 'VES': 71.27, 'R_VES': 68.24}
+EX_oficial {'solo_qlora_v17': 42, 'solo_sin_adaptador': 2, 'mcnemar_p_exacto': 1.13e-10}
+EX_replica {'solo_qlora_v17': 30, 'solo_sin_adaptador': 2, 'mcnemar_p_exacto': 2.46e-07}
+TS {'solo_qlora_v17': 67, 'solo_sin_adaptador': 6, 'mcnemar_p_exacto': 3.95e-14}
+Coincide con resumen.json
+exit=0

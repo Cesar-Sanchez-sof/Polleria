@@ -17,3 +17,6 @@ ai-service/**/.pytest_cache/
 eval/**/__pycache__/
 eval/sql/results/
 !eval/sql/results/publicado/
+# Fuentes versionadas que leen las pruebas de semántica del Gold (tests/09_e2e_real).
+!eval/sql/results/modelo_r_estabilidad/corrida_1/benchmark_congelado.json
+!eval/sql/results/modelo_r_compuestas_v2/reservado/referencias.json

@@ -32,7 +32,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from ai_service.sqlgen.profile import BASE_MODEL_ID, MAX_TOTAL_TOKENS
+from ai_service.sqlgen.profile import BASE_MODEL_ID, EVAL_ONLY_ADAPTERS, MAX_TOTAL_TOKENS
 from ai_service.sqlgen.prompt import is_xiyan_user_content
 from ai_service.sqlgen.wire import TOKEN_HEADER, ErrorResponse, GenerateRequest, GenerateResponse, HealthResponse
 
@@ -95,7 +95,7 @@ class ModelState:
         seconds = time.perf_counter() - started
         resources = _resources(engine)
         model_log(
-            f"cargado {BASE_MODEL_ID} ({'sin LoRA' if engine.adapter == 'xiyansql_base_sin_lora' else engine.adapter}) en {seconds:.1f} s · VRAM asignada "
+            f"cargado {BASE_MODEL_ID} ({f'sin LoRA, {engine.adapter}' if engine.adapter in EVAL_ONLY_ADAPTERS else engine.adapter}) en {seconds:.1f} s · VRAM asignada "
             f"{_gib(resources.get('allocated'))} · reservada {_gib(resources.get('reserved'))} · "
             f"libre {_gib(resources.get('free'))} de {_gib(resources.get('total'))}"
         )
