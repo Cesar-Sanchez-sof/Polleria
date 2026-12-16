@@ -163,7 +163,10 @@ describe("syncScheduleFromContracts", () => {
     expect(m.shiftFindFirst).not.toHaveBeenCalled();
     expect(tx.employeeShift.findFirst).not.toHaveBeenCalled();
     expect(m.linkCreateMany).toHaveBeenCalledWith({
-      data: [{ employeeId: 2, shiftId: 3 }, { employeeId: 3, shiftId: 3 }],
+      data: [
+        { employeeId: 2, shiftId: 3 },
+        { employeeId: 3, shiftId: 3 },
+      ],
       skipDuplicates: true,
     });
     expect(m.linkCreateMany).toHaveBeenCalledTimes(1);
